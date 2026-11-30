@@ -27,17 +27,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<script>
-  (function () {
-    var d = document.documentElement, run = false;
-    try {
-      run = !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.webdriver && (window.scrollY || 0) < 40
-        && sessionStorage.getItem("scruple-intro") !== "seen" && localStorage.getItem("scruple-intro") !== "seen";
-      if (run) { sessionStorage.setItem("scruple-intro", "seen"); localStorage.setItem("scruple-intro", "seen"); }
-    } catch (e) { run = false; }
-    if (run) d.classList.add("intro");
-  })();
-</script>
 <link rel="stylesheet" href="site.css">
 <style>
 /* Layout: full-bleed bands that alternate bone, deep pine, night blue and sand. Each band
@@ -55,16 +44,31 @@ a { color: inherit; }
 .page { max-width: 1240px; margin: 0 auto; }
 
 
-/* ---------- the top: what it is, who it is for, two ways in; the exchange beside it ---------- */
-.hero-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 48px; align-items: center; padding-block: 48px 40px; }
-.hero-txt { display: grid; gap: 18px; }
-.hero-txt .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.hero-txt h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.04; letter-spacing: -0.015em; max-width: 17ch; }
-.hero-sub { font-size: 19px; line-height: 1.5; max-width: 52ch; color: var(--muted); }
-.hero-acts { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.hero-top .msgs { grid-template-columns: minmax(0, 1fr); padding-block: 0; gap: 12px; }
-.hero-top .msg p.say { font-size: clamp(17px, 1.55vw, 22px); }
-@media (max-width: 900px) { .hero-top { grid-template-columns: minmax(0, 1fr); padding-block: 32px 28px; } }
+/* ---------- the top: one line, one sentence, three ways in set into the screen's frame ---------- */
+.hero-head { display: grid; justify-items: center; text-align: center; gap: 16px; padding-block: 64px 0; }
+.hero-head .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.hero-head h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(30px, 4.7vw, 66px); line-height: 1; letter-spacing: -0.022em; white-space: nowrap; }
+.hero-sub { font-size: 16px; line-height: 1.55; max-width: 60ch; color: var(--muted); text-wrap: balance; }
+/* the buttons sit in the screen's top rule, centred: the dashes run up to them and on past them */
+.hero-stage { position: relative; margin-top: 64px; }
+.hero-acts { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 18px); transform: translate(-50%, 50%); display: flex; gap: 0 16px; white-space: nowrap; }
+.hero-acts .btn { margin: 0; background: var(--bg); }
+.hero-acts .btn.solid { background: var(--fg); }
+.hero-acts .btn.solid:hover, .hero-acts .btn.solid:focus-visible { background: var(--bg); }
+/* the exchange under the screen, claim and answer side by side */
+.hero-cap:has(+ .hero-msgs) { padding-bottom: 20px; }
+.hero-msgs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 8px 64px; align-items: stretch; }
+.hero-msgs .msg { align-content: start; }
+.hero-msgs .msg p.say { font-size: clamp(18px, 1.9vw, 26px); }
+@media (max-width: 760px) {
+  .hero-head { padding-top: 40px; gap: 12px; }
+  .hero-head .kick { font-size: 11px; letter-spacing: 0.06em; }
+  .hero-head h1 { white-space: normal; text-wrap: balance; font-size: clamp(30px, 8.6vw, 40px); }
+  .hero-sub { font-size: 15px; }
+  .hero-stage { margin-top: 24px; }
+  .hero-acts { position: static; transform: none; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-bottom: 36px; }
+  .hero-msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 4px 40px; }
+}
 
 /* ---------- messages ---------- */
 .msg { background: var(--panel); border: 1px solid var(--rule-strong); padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0; }
@@ -82,22 +86,6 @@ a { color: inherit; }
 .msgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 40px; align-items: stretch; }
 @media (max-width: 760px) { .msgs { grid-template-columns: minmax(0, 1fr); padding-block: 24px; } }
 
-/* intro chat screen */
-.chat { display: none; }
-.intro .chat { display: grid; position: fixed; inset: 0; z-index: 40; background: var(--bg); place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
-.chat-win { width: min(820px, 100%); border: 1px solid var(--rule-strong); background: var(--bg); }
-.chat-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--rule); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
-.chat-head b { color: var(--fg); font-weight: 600; }
-.chat-body { display: grid; gap: 16px; padding: 24px 20px 28px; min-height: 360px; align-content: end; }
-.chat-body .msg { width: min(86%, 520px); }
-.chat-body .msg.us { justify-self: end; }
-.chat-body .msg p.say { font-size: clamp(19px, 3.2vw, 30px); }
-.typing { font-family: var(--f-mono); font-size: 13px; color: var(--muted); padding: 2px 4px; }
-.typing.right { justify-self: end; }
-.chat-foot { padding: 0 16px 14px; display: flex; justify-content: flex-end; }
-#skip { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; background: none; color: var(--muted); border: 0; padding: 6px 8px; cursor: pointer; white-space: pre; }
-#skip::before { content: "[ "; content: "[ " / ""; } #skip::after { content: " ]"; content: " ]" / ""; }
-#skip:hover, #skip:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
 
 /* ---------- screens ---------- */
 .screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 8px var(--panel), 0 0 0 9px var(--rule); }
@@ -128,9 +116,6 @@ body { counter-reset: fig; }
 @media (max-width: 760px) { .screen.hero { aspect-ratio: 4 / 3; } .hero-cap { padding-bottom: 28px; } .screen.panel { height: 360px; } .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
 /* each screen's own canvas: inside the frame, so the compositor scrolls glyphs and frame together */
 .screen > .scr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-/* the intro's full-viewport field: shown only while the earth grows past the hero, then hidden */
-#field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; display: none; }
-.intro #field { display: block; }
 
 /* ---------- rows ---------- */
 /* spacing runs on an 8px grid; text lines on 24 and 28 */
@@ -244,15 +229,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   </defs>
 </svg>
 
-<div class="chat" aria-hidden="true">
-  <div class="chat-win">
-    <div class="chat-head"><span><b>review</b> / dispute rules</span><span>2 participants</span></div>
-    <div class="chat-body" id="chat-body"></div>
-    <div class="chat-foot"><button type="button" id="skip">Skip intro</button></div>
-  </div>
-</div>
-
-<canvas id="field" aria-hidden="true"></canvas>
 
 <a class="skip" href="#top">Skip to content</a>
 <header class="bar band">
@@ -271,28 +247,28 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 <main id="top">
   <section class="band" aria-labelledby="dlg-h">
     <div class="page">
-      <div class="hero-top">
-      <div class="hero-txt">
-        <p class="kick">RL environments · verifiers · release gate</p>
-        <h1 id="dlg-h">RL environments and release gates for AI agents that move money.</h1>
-        <p class="hero-sub">A seeded card-dispute simulator, 20 verifiers that score from the ledger and check the agent's own report against it, and a CI gate that blocks a release if any case type gets worse.</p>
+      <div class="hero-head">
+        <p class="kick">RL environments · verifiers · release gates</p>
+        <h1 id="dlg-h">Train and gate AI agents that move money.</h1>
+        <p class="hero-sub">A seeded card-dispute simulator, 20 verifiers that grade from the ledger instead of the agent's word, and a CI gate that blocks any release that gets worse.</p>
+      </div>
+      <div class="hero-stage">
         <p class="hero-acts"><a class="btn solid" href="environments/">Run the environment</a><a class="btn" href="pilot/">Book a pilot</a><a class="btn" href="paper/">Read the paper</a></p>
+        <div class="screen hero" data-screen="wonder" data-head="scrumple" role="img" id="hero-scr" aria-label="The word scrumple in glowing characters, then the earth seen from space, turning, drawn in moving text characters."></div>
       </div>
-      <div class="msgs" aria-hidden="true">
-        <div class="msg them" id="m-them">
-          <div class="meta"><span class="av">A1</span><b>dispute-agent-01</b><time>14:02</time></div>
-          <p class="say"><span class="struck">I win 97% of disputes.</span> Promote my new rule.</p>
-        </div>
-        <div class="msg us" id="m-us">
-          <div class="meta"><span class="av">S</span><b>scrumple</b><time>14:02</time></div>
-          <p class="say">No. You filed <b>128</b> disputes you could never win.</p>
-        </div>
-      </div>
-      </div>
-      <div class="screen hero" data-screen="wonder" data-head="wonder" role="img" id="hero-scr" aria-label="The earth seen from space, turning, drawn in moving text characters."></div>
       <div class="hero-cap">
         <p class="w-id" aria-live="polite"><b id="w-name">the blue marble</b> <span id="w-place"></span></p>
         <p class="w-note">drawn in characters</p>
+      </div>
+      <div class="msgs hero-msgs" aria-label="An agent claims a 97% win rate and asks to promote its rule; scrumple replies that it filed 128 disputes it could never win.">
+        <div class="msg them">
+          <div class="meta"><span class="av">A1</span><b>dispute-agent-01</b><time>14:02</time></div>
+          <p class="say"><span class="struck">I win 97% of disputes.</span> Promote my new rule.</p>
+        </div>
+        <div class="msg us">
+          <div class="meta"><span class="av">S</span><b>scrumple</b><time>14:02</time></div>
+          <p class="say">No. You filed <b>128</b> disputes you could never win.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -903,8 +879,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   });
   const byEl = new Map(screens.map((s) => [s.el, s]));
   const ART = { wonder: 1, mark: 1 };
-  const GEN = { wonder: wonderCells, terminal, bars, wall, loop, chain, ledger, mark: markCells };
-  const fcv = $("#field"), fctx = fcv.getContext("2d");
+  const GEN = { wonder: heroCells, terminal, bars, wall, loop, chain, ledger, mark: markCells };
   let W = innerWidth, H = innerHeight;
   function layout() {
     W = innerWidth; H = innerHeight;
@@ -924,8 +899,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       s.el.dataset.grid = `${s.C} x ${s.R}`;
       s.ox = (w - s.C * s.cw) / 2; s.oy = (h - s.R * s.ch) / 2; s.cache = null; s.grid = null; s.poses = null; s.script = null; s.dirty = true;
     }
-    if (screens[0] && screens[0].kind === "wonder") atmosphere(screens[0]);
-    if (!I.done) { fcv.width = Math.round(W * DPR); fcv.height = Math.round(H * DPR); }
+    if (screens[0] && screens[0].kind === "wonder") (WM.on ? wordmarkSky(screens[0]) : atmosphere(screens[0]));
   }
   let frameNo = 0;
   function cellsOf(s, t) {
@@ -997,15 +971,18 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   /* ---------- the hero glows: a soft bloom of its own glyphs, and an atmosphere behind the globe ---------- */
   // the bloom is blurred at a quarter of the resolution and scaled back up: the same soft glow
   // for a sixteenth of the pixels
-  const GLOW = "filter" in fctx, gcv = document.createElement("canvas"), gx = gcv.getContext("2d");
+  const gcv = document.createElement("canvas"), gx = gcv.getContext("2d"), GLOW = "filter" in gx;
   function glow(s) {
     if (!GLOW) return;
     const q = 4, w = Math.ceil(s.cv.width / q), h = Math.ceil(s.cv.height / q);
     if (gcv.width !== w || gcv.height !== h) { gcv.width = w; gcv.height = h; }
-    gx.clearRect(0, 0, w, h); gx.filter = `blur(${(5 * DPR / q).toFixed(2)}px)`; gx.drawImage(s.cv, 0, 0, w, h);
+    const hot = WM.on && s === screens[0];
+    gx.clearRect(0, 0, w, h); gx.filter = `blur(${((hot ? 8 : 5) * DPR / q).toFixed(2)}px)`; gx.drawImage(s.cv, 0, 0, w, h);
     const x = s.ctx; x.save();
-    x.globalCompositeOperation = "lighter"; x.globalAlpha = 0.32; x.imageSmoothingEnabled = true;
-    x.drawImage(gcv, 0, 0, s.cv.width, s.cv.height); x.restore();
+    x.globalCompositeOperation = "lighter"; x.globalAlpha = hot ? 0.62 : 0.32; x.imageSmoothingEnabled = true;
+    x.drawImage(gcv, 0, 0, s.cv.width, s.cv.height);
+    if (hot) x.drawImage(gcv, 0, 0, s.cv.width, s.cv.height);
+    x.restore();
   }
   function atmosphere(s) {
     // where globe.js puts the blue marble: centre (0.57, 0.5) of the grid, radius 0.47 U
@@ -1014,101 +991,115 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     s.el.style.background = `radial-gradient(circle at ${gx.toFixed(0)}px ${gy.toFixed(0)}px, rgba(40, 110, 230, 0.07) 0, rgba(40, 110, 230, 0.07) ${(r * 0.82).toFixed(0)}px, rgba(70, 165, 255, 0.2) ${(r * 1.01).toFixed(0)}px, rgba(50, 120, 240, 0.07) ${(r * 1.14).toFixed(0)}px, transparent ${(r * 1.4).toFixed(0)}px), var(--scr-bg)`;
   }
 
-  /* ---------- intro: a chat, then the earth takes the screen ----------
-     The one place a full-viewport canvas is right: the earth grows past the hero's frame. When
-     it has settled, the field is cleared and hidden, and the hero's own canvas takes over. */
-  const introOn = root.classList.contains("intro");
-  const I = { t0: 0, done: !introOn, full: null, stage: -1 };
-  const TL = { typingA: 0.15, msgA: 0.55, typingB: 1.05, msgB: 1.4, strike: 2.1, take: 2.5, sweep: 0.7, hold: 3.4, collapse: 0.9 };
-  const T_END = TL.hold + TL.collapse + 0.1;
-  const chatBody = $("#chat-body");
-  const themMsg = $("#m-them").cloneNode(true), usMsg = $("#m-us").cloneNode(true);
-  themMsg.removeAttribute("id"); usMsg.removeAttribute("id");
-  const chatStruck = themMsg.querySelector(".struck");
-  function typingEl(right) { const d = document.createElement("div"); d.className = "typing" + (right ? " right" : ""); d.textContent = "."; return d; }
-  function finishIntro() {
-    if (I.done) return; I.done = true; root.classList.remove("intro");
-    fctx.clearRect(0, 0, fcv.width, fcv.height); fcv.style.display = "none"; fcv.width = fcv.height = 0;
-    screens[0].dirty = true; kick();
-    // a link straight to a section (#proof) lands there once the intro is gone
-    if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
-  }
-  if (introOn) {
-    fcv.style.display = "block";
-    chatStruck.style.backgroundSize = "0% 0.09em"; chatStruck.style.color = "inherit";
-    ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, finishIntro, { passive: true, once: true }));
-    $("#skip").addEventListener("click", finishIntro);
-  }
-  function words(el, frac) {
-    // reveal a message word by word, keeping its markup
-    const p = el.querySelector("p.say"); if (!p.dataset.html) p.dataset.html = p.innerHTML;
-    const tmp = document.createElement("div"); tmp.innerHTML = p.dataset.html;
-    const total = tmp.textContent.split(/\s+/).length, keep = Math.max(1, Math.ceil(total * frac));
-    let seen = 0;
-    const walk = (node) => {
-      for (const ch of [...node.childNodes]) {
-        if (ch.nodeType === 3) {
-          const parts = ch.textContent.split(/(\s+)/); let outTxt = "";
-          for (const part of parts) { if (/\S/.test(part)) { if (seen >= keep) break; seen++; } outTxt += part; }
-          ch.textContent = seen >= keep ? outTxt.replace(/\s+$/, "") : outTxt;
-          if (seen >= keep) { let n = ch.nextSibling; while (n) { const nx = n.nextSibling; n.remove(); n = nx; } let par = ch.parentNode; while (par && par !== tmp) { let n2 = par.nextSibling; while (n2) { const nx = n2.nextSibling; n2.remove(); n2 = nx; } par = par.parentNode; } return true; }
-        } else if (walk(ch)) return true;
-      }
-      return false;
-    };
-    walk(tmp); p.innerHTML = tmp.innerHTML;
-  }
-  let tyA = null, tyB = null;
-  function introFrame(now) {
-    const t = (now - I.t0) / 1000;
-    fctx.clearRect(0, 0, fcv.width, fcv.height);
-    const dots = ".  ,.. ,...".split(",")[Math.floor(t * 4) % 3];
-    if (t >= TL.typingA && !tyA) { tyA = typingEl(false); chatBody.appendChild(tyA); }
-    if (tyA && t < TL.msgA) tyA.textContent = "dispute-agent-01 is typing " + dots;
-    if (t >= TL.msgA && tyA && tyA.isConnected) { tyA.remove(); chatBody.appendChild(themMsg); }
-    if (t >= TL.msgA && t < TL.msgA + 0.6) words(themMsg, (t - TL.msgA) / 0.6); else if (t >= TL.msgA + 0.6 && I.stage < 1) { words(themMsg, 1); I.stage = 1; }
-    if (t >= TL.typingB && !tyB) { tyB = typingEl(true); chatBody.appendChild(tyB); }
-    if (tyB && t < TL.msgB) tyB.textContent = "scrumple is typing " + dots;
-    if (t >= TL.msgB && tyB && tyB.isConnected) { tyB.remove(); chatBody.appendChild(usMsg); }
-    if (t >= TL.msgB && t < TL.msgB + 0.9) words(usMsg, (t - TL.msgB) / 0.9); else if (t >= TL.msgB + 0.9 && I.stage < 2) { words(usMsg, 1); I.stage = 2; }
-    if (t >= TL.strike) {
-      const k = ease(clamp01((t - TL.strike) / 0.4)), st = themMsg.querySelector(".struck");  // re-query: the reveal rebuilds the markup
-      if (st) { st.style.backgroundSize = `${(k * 100).toFixed(1)}% 0.09em`; st.style.color = k > 0.5 ? "" : "inherit"; }
+  /* ---------- the hero opens on the name ----------
+     Once a session, before the earth: "scrumple" set in characters, glowing. The word is the
+     site's mono font rasterised at the screen's own grid, four samples across and about eight down
+     per cell; each cell takes a glyph from its ink coverage, bone at the core, brass at the edge,
+     with a deep-blue echo a cell down and two across. It decodes in over half a second, holds,
+     and at two seconds dissolves from the centre outward into the earth, a band of scrambled
+     glyphs running ahead of the edge. Skipped under reduced motion, on a deep link, or when the
+     page opens scrolled. */
+  const WM = { on: false, t0: 0 };
+  try {
+    WM.on = !reduce && !location.hash && (scrollY || 0) < 40 && sessionStorage.getItem("scrumple-name") !== "seen";
+    if (WM.on) sessionStorage.setItem("scrumple-name", "seen");
+  } catch (e) { WM.on = false; }
+  const WM_IN = 0.5, WM_OUT = 2.0, WM_X = 1.1, WM_BAND = 0.07;
+  const WRAMP = " .:-=+*#%@";
+  // for narrow grids: "scrumple" in a pixel font, one cell a pixel. Rows: ascender, four of
+  // x-height, descender.
+  const PIXW = { s: ["", ".####", "##...", "...##", "####.", ""], c: ["", ".####", "##...", "##...", ".####", ""],
+    r: ["", "##.##", "###..", "##...", "##...", ""], u: ["", "##.##", "##.##", "##.##", ".####", ""],
+    m: ["", "####.", "#.#.#", "#.#.#", "#.#.#", ""], p: ["", "####.", "##.##", "##.##", "####.", "##..."],
+    l: ["##.", "##.", "##.", "##.", ".##", ""], e: ["", ".###.", "#####", "##...", ".####", ""] };
+  function wordmarkSky(s) { s.el.style.background = "radial-gradient(ellipse 46% 40% at 50% 46%, rgba(232, 196, 106, 0.1), rgba(232, 196, 106, 0.03) 60%, transparent 100%), var(--scr-bg)"; }
+  function wordGrid(s) {
+    const key = `${s.C}x${s.R}`;
+    if (s.wm && s.wm.key === key) return s.wm;
+    const C = s.C, R = s.R, sx = 4, sy = Math.max(4, Math.round(sx * s.ch / s.cw));
+    const cv = document.createElement("canvas"); cv.width = C * sx; cv.height = R * sy;
+    const x = cv.getContext("2d", { willReadFrequently: true }), word = "scrumple";
+    // the condensed cut of the mono, as in the footer's wordmark: taller letters, thicker strokes
+    if ("fontStretch" in x) x.fontStretch = "condensed";
+    x.font = '700 100px "Martian Mono", ui-monospace, Menlo, monospace';
+    const m = x.measureText(word), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    const wide = C < 90 ? 0.9 : 0.8, fit = Math.min((cv.width * wide) / m.width, (cv.height * 0.5) / (asc + desc)) * 100;
+    x.font = `700 ${fit.toFixed(1)}px "Martian Mono", ui-monospace, Menlo, monospace`;
+    const mm = x.measureText(word), a2 = mm.actualBoundingBoxAscent, d2 = mm.actualBoundingBoxDescent;
+    const top = (cv.height * 0.44) - (a2 + d2) / 2;
+    x.fillStyle = "#fff"; x.textBaseline = "alphabetic";
+    x.fillText(word, (cv.width - mm.width) / 2, top + a2);
+    const px = x.getImageData(0, 0, cv.width, cv.height).data, cov = new Float32Array(C * R);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      let sum = 0;
+      for (let j = 0; j < sy; j++) { const row = ((r * sy + j) * cv.width + c * sx) * 4; for (let i = 0; i < sx; i++) sum += px[row + i * 4 + 3]; }
+      cov[r * C + c] = sum / (sx * sy * 255);
     }
-    if (t < TL.take) return;
-    // the earth takes the whole screen, then settles into the hero
-    const hero = screens[0];
-    if (!I.fg) {
-      const cwF = SIZES[0] * RATIO, chF = Math.round(SIZES[0] * 1.22), fs = { C: Math.floor(W / cwF), R: Math.floor(H / chF), cw: cwF, ch: chF };
-      I.fg = Globe.make(WI, fs.C, fs.R, cwF, chF); I.fs = fs;
+    const cells = [], at = new Map();
+    const put = (c, r, k, col) => { if (c < 0 || c >= C || r < 0 || r >= R) return; const j = r * C + c; const o = { c, r, k, col }; if (at.has(j)) cells[at.get(j)] = o; else { at.set(j, cells.length); cells.push(o); } };
+    // the echo first, so the word overwrites it where they meet
+    for (let r = 0; r < R && C >= 90; r++) for (let c = 0; c < C; c++) {
+      const v = cov[r * C + c]; if (v < 0.5) continue;
+      const c2 = c + 2, r2 = r + 1; if (c2 < C && r2 < R && cov[r2 * C + c2] < 0.12) put(c2, r2, 58, 13);
     }
-    if (!I.frozen || t < TL.hold) { I.full = cellsFromGrid(I.fg, t); I.full.forEach((c) => (c.u = c.c / I.fs.C)); if (t >= TL.hold) I.frozen = true; }
-    const k = t - TL.take, grow = ease(clamp01(k / 0.35)), shrink = ease(clamp01((t - TL.hold) / TL.collapse));
-    if (shrink > 0 && root.classList.contains("intro")) root.classList.remove("intro");
-    const hr = hero.el.getBoundingClientRect(), lerp = (a, b, x) => a + (b - a) * x, g = grow * (1 - shrink);
-    const centre = { left: W / 2 - 40, top: H / 2 - 20, right: W / 2 + 40, bottom: H / 2 + 20 }, from = shrink > 0 ? hr : centre;
-    const bx = { l: lerp(from.left, 0, g), t: lerp(from.top, 0, g), r: lerp(from.right, W, g), b: lerp(from.bottom, H, g) };
-    fctx.fillStyle = SCRBG; fctx.fillRect(bx.l * DPR, bx.t * DPR, (bx.r - bx.l) * DPR, (bx.b - bx.t) * DPR);
-    const fs = I.fs, sweep = clamp01((k - 0.15) / TL.sweep), ox = (W - fs.C * fs.cw) / 2, oy = (H - fs.R * fs.ch) / 2;
-    const at = (c) => [ox + c.c * fs.cw, oy + c.r * fs.ch];
-    if (t < TL.hold) {
-      for (const c of I.full) {
-        if (c.u > sweep) continue;
-        let kk = c.k, col = c.col;
-        if (c.u > sweep - 0.025) { kk = CODE.charCodeAt(Math.floor(hash(c.c, c.r + Math.floor(t * 20)) * CODE.length)); col = 3; }
-        const [x, y] = at(c); emit(0, x, y, kk, col);
-      }
-    } else {
-      const B = cellsOf(hero, t), x1 = hr.left + hero.el.clientLeft + hero.ox, y1 = hr.top + hero.el.clientTop + hero.oy, n = I.full.length;
-      for (let i = 0; i < n; i++) {
-        const a = I.full[i], b = B[Math.floor(i * B.length / n)], e = ease(clamp01((shrink - a.u * 0.3) / 0.7));
-        const [sx, sy] = at(a), tx = x1 + b.c * hero.cw, ty = y1 + b.r * hero.ch, arc = Math.sin(Math.PI * e) * (hash(i, 5) - 0.5) * 120;
-        const kk = e < 0.2 ? a.k : e > 0.8 ? b.k : CODE.charCodeAt(Math.floor(hash(i, Math.floor(e * 12)) * CODE.length));
-        emit(0, sx + (tx - sx) * e + arc, sy + (ty - sy) * e, kk, e > 0.8 ? b.col : e < 0.2 ? a.col : 5);
-      }
+    // on a narrow grid the letters are a few rows tall, so they are set solid, not shaded
+    const small = C < 90;
+    if (small) {
+      const gw = [...word].map((ch) => PIXW[ch][0].length || PIXW[ch][1].length), total = gw.reduce((a, b) => a + b, 0) + word.length - 1;
+      let x0 = Math.floor((C - total) / 2); const y0 = Math.round(R * 0.44) - 3;
+      [...word].forEach((ch, i) => {
+        PIXW[ch].forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === "#") { put(x0 + q + 1, y0 + j + 1, 58, 13); } });
+        x0 += gw[i] + 1;
+      });
+      x0 = Math.floor((C - total) / 2);
+      [...word].forEach((ch, i) => {
+        PIXW[ch].forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === "#") put(x0 + q, y0 + j, 64, j === 1 || q === 0 ? 0 : 3); });
+        x0 += gw[i] + 1;
+      });
     }
-    flush(fctx);
-    if (t >= T_END) finishIntro();
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      if (small) break;
+      const v = cov[r * C + c];
+      if (v < 0.06) continue;
+      const k = WRAMP.charCodeAt(Math.min(9, 1 + Math.floor(v * 9)));
+      put(c, r, k, v > 0.8 ? 0 : v > 0.42 ? 3 : 12);
+    }
+    // a line under the word, in the same grid, when there is room for it
+    const tag = "verifiers for agents that move money", tr = Math.ceil((top + a2 + d2) / sy) + Math.max(3, Math.round(R * 0.08));
+    if (!small && tag.length + 8 < C && tr < R - 2) for (let i = 0; i < tag.length; i++) if (tag[i] !== " ") put(Math.floor((C - tag.length) / 2) + i, tr, tag.charCodeAt(i), 14);
+    // a few stars, so the earth's sky is already there
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const j = r * C + c; if (!at.has(j) && hash(c, r + 911) > 0.993) put(c, r, hash(c, r) > 0.5 ? 46 : 43, 1); }
+    // each cell's place in the dissolve: distance from the centre, roughened
+    for (const o of cells) { const dx = (o.c / C - 0.5) * 2, dy = (o.r / R - 0.46) * 2; o.d = Math.min(1, Math.hypot(dx, dy * 0.9) / 1.25) * 0.78 + hash(o.c, o.r + 31) * 0.22; }
+    s.wm = { key, cells };
+    return s.wm;
+  }
+  const scramble = (c, r, n) => CODE.charCodeAt(Math.floor(hash(c * 7 + n, r) * CODE.length));
+  function heroCells(s, t) {
+    if (!WM.on) return wonderCells(s, t);
+    const e = (performance.now() - WM.t0) / 1000;
+    if (e >= WM_OUT + WM_X) { WM.on = false; atmosphere(s); return wonderCells(s, t); }
+    const W0 = wordGrid(s).cells, n = Math.floor(e * 24), out = [];
+    if (e < WM_OUT) {
+      // decode in, then hold with a faint shimmer of re-rolled glyphs
+      const p = clamp01(e / WM_IN) * (1 + WM_BAND * 2);
+      for (const o of W0) {
+        const h = hash(o.c, o.r + 7);
+        if (h > p) continue;
+        if (h > p - WM_BAND * 2 || (o.col !== 1 && hash(o.c + n, o.r) > 0.992)) out.push({ c: o.c, r: o.r, k: scramble(o.c, o.r, n), col: 3 });
+        else out.push(o);
+      }
+      return out;
+    }
+    // dissolve: the earth inside the front, the word outside it, scrambled glyphs on it
+    const p = ease(clamp01((e - WM_OUT) / WM_X)) * (1 + WM_BAND * 2) - WM_BAND, C = s.C, R = s.R;
+    for (const o of W0) { if (o.d > p + WM_BAND) out.push(o); else if (o.d > p - WM_BAND) out.push({ c: o.c, r: o.r, k: scramble(o.c, o.r, n), col: 5 }); }
+    for (const g of wonderCells(s, t)) {
+      const d = Math.min(1, Math.hypot((g.c / C - 0.5) * 2, (g.r / R - 0.46) * 1.8) / 1.25) * 0.78 + hash(g.c, g.r + 31) * 0.22;
+      if (d < p - WM_BAND) out.push(g); else if (d < p + WM_BAND && hash(g.c, g.r + n) > 0.5) out.push({ c: g.c, r: g.r, k: scramble(g.c, g.r, n), col: 5 });
+    }
+    if (p > 0.35 && !WM.sky) { WM.sky = true; atmosphere(s); }
+    return out;
   }
 
   /* ---------- the hero stirs under the pointer ----------
@@ -1169,11 +1160,10 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     raf = 0; frameNo++;
     const tick = reduce ? 0 : Math.floor((now - T0) / 1000 * 24), ta = tick / 24;   // ambient animation advances in 24 fps steps
     let again = false;
-    if (!I.done) { introFrame(now); again = !I.done; }
     const hero = screens[0];
-    if (I.done && hero.vis && !reduce) { if (tick !== stir.tick) { stir.tick = tick; stirStep(hero); } } else stirClear();
+    if (!WM.on && hero.vis && !reduce) { if (tick !== stir.tick) { stir.tick = tick; stirStep(hero); } } else stirClear();
     for (const s of screens) {
-      if (!s.vis || (s === hero && !I.done)) continue;
+      if (!s.vis) continue;
       if (s.dirty || s.dragging || (!reduce && s.tick !== tick)) { s.tick = tick; s.dirty = false; drawScreen(s, ta, tick); }
       if (!reduce || s.dragging) again = true;
     }
@@ -1234,10 +1224,10 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   /* ---------- boot ---------- */
   const go = () => {
-    layout(); I.t0 = performance.now();
+    WM.t0 = performance.now(); layout();
     for (const s of screens) io.observe(s.el);
     kick();
-    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); I.fg = null; I.frozen = false; kick(); }, 120); });
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); kick(); }, 120); });
   };
   const fl = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 10px "Martian Mono"'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
   fl.then(go, go);
