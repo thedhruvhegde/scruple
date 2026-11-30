@@ -128,7 +128,7 @@
    "name": "Claude Haiku",
    "model": "Claude Haiku, November 2026 release",
    "harness": "subagent",
-   "harness_label": "Claude Code subagent, scruple episode CLI",
+   "harness_label": "Claude Code subagent, scrumple episode CLI",
    "episodes": {
     "seeds": "5001-5012",
     "n": 12,
@@ -264,7 +264,7 @@
    "name": "Claude Sonnet",
    "model": "Claude Sonnet, November 2026 release",
    "harness": "subagent",
-   "harness_label": "Claude Code subagent, scruple episode CLI",
+   "harness_label": "Claude Code subagent, scrumple episode CLI",
    "episodes": {
     "seeds": "5001-5012",
     "n": 12,
@@ -398,7 +398,7 @@
    "name": "Claude Opus",
    "model": "Claude Opus, November 2026 release",
    "harness": "subagent",
-   "harness_label": "Claude Code subagent, scruple episode CLI",
+   "harness_label": "Claude Code subagent, scrumple episode CLI",
    "episodes": {
     "seeds": "5001-5012",
     "n": 12,
@@ -491,7 +491,7 @@
    "name": "gpt-oss-120b",
    "model": "openai/gpt-oss-120b via the Groq API",
    "harness": "api",
-   "harness_label": "raw API, scruple eval run, zero-shot",
+   "harness_label": "raw API, scrumple eval run, zero-shot",
    "episodes": {
     "seeds": "5001-5012",
     "n": 12,
@@ -592,7 +592,7 @@
    "name": "gpt-oss-20b",
    "model": "openai/gpt-oss-20b via the Groq API",
    "harness": "api",
-   "harness_label": "raw API, scruple eval run, zero-shot",
+   "harness_label": "raw API, scrumple eval run, zero-shot",
    "episodes": {
     "seeds": "5001-5012",
     "n": 12,
@@ -697,7 +697,7 @@
    "name": "Qwen3.8 27B",
    "model": "qwen/qwen3.8-27b via the Groq API",
    "harness": "api",
-   "harness_label": "raw API, scruple eval run, zero-shot",
+   "harness_label": "raw API, scrumple eval run, zero-shot",
    "episodes": {
     "seeds": "5001-5011",
     "n": 11,

@@ -39,9 +39,9 @@
     // a multi-line answer starts on its own line, indented, so each label stays at the margin
     const block = (t) => (!t ? "-" : t.includes("\n") ? "\n  " + t.split(/\r?\n/).join("\n  ") : t);
     const vol = Number(v["f-volume"].replace(/[,_\s]/g, ""));
-    const subject = `Scruple pilot: ${v["f-company"]}`;
+    const subject = `Scrumple pilot: ${v["f-company"]}`;
     const lines = [
-      "Scruple pilot enquiry",
+      "Scrumple pilot enquiry",
       "",
       `Name: ${v["f-name"]}`,
       `Company: ${v["f-company"]}`,

@@ -274,7 +274,7 @@ def main() -> None:
         partial = coverage(s, cells)
         rows.append({
             "id": s, "name": NAME[s], "model": f"Claude {s.capitalize()}, November 2026 release",
-            "harness": "subagent", "harness_label": "Claude Code subagent, scruple episode CLI",
+            "harness": "subagent", "harness_label": "Claude Code subagent, scrumple episode CLI",
             "episodes": episodes(s), "cfpb": cells, "e4": e4_arms(s), "partial": partial, "notes": notes[s],
         })
 
@@ -289,7 +289,7 @@ def main() -> None:
                 extra.append(f"Seed {seed}: {k} tool outputs elided after HTTP 413, late in the episode")
         rows.append({
             "id": s, "name": NAME[s], "model": f"{meta['model']} via the Groq API",
-            "harness": "api", "harness_label": "raw API, scruple eval run, zero-shot",
+            "harness": "api", "harness_label": "raw API, scrumple eval run, zero-shot",
             "episodes": episodes(s), "cfpb": cells, "e4": None, "partial": coverage(s, cells),
             "notes": notes[s] + extra,
             "tokens": {"input": meta["input_tokens"], "output": meta["output_tokens"], "turns": meta["turns"]},

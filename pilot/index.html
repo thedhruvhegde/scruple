@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Scruple pilot</title>
-<meta name="description" content="A six-week scruple pilot on card disputes: one candidate change, backtested on your own history, shadowed on live traffic and gated in your CI.">
+<title>Scrumple pilot</title>
+<meta name="description" content="A six-week scrumple pilot on card disputes: one candidate change, backtested on your own history, shadowed on live traffic and gated in your CI.">
 <link rel="canonical" href="https://www.scrumple.org/pilot/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Scruple">
-<meta property="og:title" content="Scruple pilot">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Scrumple pilot">
 <meta property="og:description" content="Six weeks, one workflow, one candidate change. Criteria signed before any data arrives.">
 <meta property="og:url" content="https://www.scrumple.org/pilot/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
@@ -157,7 +157,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
 <a class="skip" href="#top">Skip to content</a>
 <header class="bar band">
   <div class="bar-in">
-    <a class="brand" href="../" aria-label="Scruple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scruple</span></a>
+    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
     <span class="crumb" data-page="pilot" aria-hidden="true">/ pilot</span>
     <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
     <nav class="nav" id="nav" aria-label="Site">
@@ -173,9 +173,9 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
     <div class="page row">
       <div class="lhs">
         <h1 class="big" id="top-h"><span class="n">PILOT</span>Six weeks, one change, on your own dispute history.</h1>
-        <p class="sum">Bring one change to the software that decides your card disputes: a new rule, a prompt edit, a model swap. Scruple backtests it on your resolved cases, scores it in shadow on live traffic, and gates it in your CI. You sign the success criteria before any of your data is loaded.</p>
+        <p class="sum">Bring one change to the software that decides your card disputes: a new rule, a prompt edit, a model swap. Scrumple backtests it on your resolved cases, scores it in shadow on live traffic, and gates it in your CI. You sign the success criteria before any of your data is loaded.</p>
         <p>For teams that already decide disputes with software and want to change it safely: a fintech or marketplace running its own rules or an agent on Stripe or Adyen, a processor whose operations team maintains representment rules, or a company that sells a dispute agent and has to show each release is controlled.</p>
-        <p class="src">Status: a draft offer, November 2026. No pilot has run with a partner yet. Every number elsewhere on this site comes from the synthetic simulator or from public CFPB complaints. A pilot is how scruple gets its first number from a real dispute operation.</p>
+        <p class="src">Status: a draft offer, November 2026. No pilot has run with a partner yet. Every number elsewhere on this site comes from the synthetic simulator or from public CFPB complaints. A pilot is how scrumple gets its first number from a real dispute operation.</p>
         <p class="acts"><a class="btn solid" href="#contact">Get in touch</a><a class="btn" href="scruple-pilot.pdf">One-page PDF</a></p>
       </div>
       <div>
@@ -185,7 +185,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
           <p role="listitem"><b class="c-f">week 1</b><span class="c-f">kickoff</span><span><span class="c-g">criteria signed</span>, nothing loaded before</span></p>
           <p role="listitem"><b class="c-f">week 2</b><span class="c-f">export</span><span>ingest report, rejected rows and why</span></p>
           <p role="listitem"><b class="c-f">week 3</b><span class="c-f">backtest</span><span>changed decisions per reason code</span></p>
-          <p role="listitem"><b class="c-f">week 4</b><span class="c-f">shadow</span><span>your system decides, scruple acts on nothing</span></p>
+          <p role="listitem"><b class="c-f">week 4</b><span class="c-f">shadow</span><span>your system decides, scrumple acts on nothing</span></p>
           <p role="listitem"><b class="c-f">week 5</b><span class="c-f">gate</span><span>scorecards on real pull requests</span></p>
           <p role="listitem"><b class="c-f">week 6</b><span class="c-f">readout</span><span>pass, fail or not enough data</span></p>
           <p class="ft"><span class="c-s">reported</span> whether the result passes or fails<br><span class="c-s">deleted</span>  your data and keys, confirmed in writing</p>
@@ -204,7 +204,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
       </div>
       <ol class="steps">
         <li><div><b>A backtest of one candidate change on your history.</b><span>Which decisions change, in which reason codes, and which hard policy constraints it would break: contesting after the evidence deadline, auto-deciding a high-value case, accepting a duplicate. Reported per reason code, never only as an average.</span></div></li>
-        <li><div><b>A shadow run on live traffic.</b><span>Your production system keeps deciding. Scruple scores what the candidate would have done and acts on nothing.</span></div></li>
+        <li><div><b>A shadow run on live traffic.</b><span>Your production system keeps deciding. Scrumple scores what the candidate would have done and acts on nothing.</span></div></li>
         <li><div><b>A gate in your CI.</b><span>A GitHub Action or GitLab template that blocks a pull request when the candidate regresses, and posts a scorecard. Synthetic held-out cases and your own history are shown separately, each with its own verdict.</span></div></li>
         <li><div><b>A self-report check.</b><span>What your agent or dashboard says it wins, against what the balance transactions say happened.</span></div></li>
         <li><div><b>An evidence pack per decision.</b><span>JSON and PDF, with the audit chain proof, that a risk or compliance reviewer can read without running anything.</span></div></li>
@@ -226,10 +226,10 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
             <caption>Week by week</caption>
             <thead><tr><th scope="col">Week</th><th scope="col">What happens</th><th scope="col">Output</th></tr></thead>
             <tbody>
-              <tr><td class="k">1</td><td>Kickoff. Success criteria signed. Your current rules and the candidate translated into scruple's rule language. Export agreed.</td><td>Signed criteria, export plan</td></tr>
+              <tr><td class="k">1</td><td>Kickoff. Success criteria signed. Your current rules and the candidate translated into scrumple's rule language. Export agreed.</td><td>Signed criteria, export plan</td></tr>
               <tr><td class="k">2</td><td>You run the export. Ingest validates every row, redacts, tokenises card numbers and encrypts chosen fields before anything is stored.</td><td>Ingest report: rows read, stored, rejected and why</td></tr>
               <tr><td class="k">3</td><td>The candidate and your current rules replayed on your resolved history. Planted regressions gated on the same history.</td><td>Backtest report per reason code</td></tr>
-              <tr><td class="k">4</td><td>Your system keeps deciding; scruple scores the candidate alongside it and writes nothing.</td><td>Shadow summary</td></tr>
+              <tr><td class="k">4</td><td>Your system keeps deciding; scrumple scores the candidate alongside it and writes nothing.</td><td>Shadow summary</td></tr>
               <tr><td class="k">5</td><td>The gate installed on one repository you choose, as a required status check.</td><td>Scorecards on real pull requests</td></tr>
               <tr><td class="k">6</td><td>Readout with your reviewer. Your data and keys deleted.</td><td>Readout, evidence packs, deletion confirmation</td></tr>
             </tbody>
@@ -255,7 +255,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
     <div class="page row">
       <div class="lhs">
         <h2 id="give-h"><span class="n">03 / WHAT YOU PROVIDE</span>A few thousand resolved disputes and one change.</h2>
-        <p class="sum">Read-only data, a named owner, and an engineer for two short stretches. Scruple runs inside your environment, or on a scruple-operated machine with only tokenised, redacted data.</p>
+        <p class="sum">Read-only data, a named owner, and an engineer for two short stretches. Scrumple runs inside your environment, or on a scrumple-operated machine with only tokenised, redacted data.</p>
         <p class="src">Pricing is set per pilot, agreed before kickoff.</p>
       </div>
       <div class="stack">
@@ -288,7 +288,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
       <div class="lhs">
         <h2 id="contact-h"><span class="n">04 / CONTACT</span>Tell us about your disputes.</h2>
         <p class="sum">The form writes an email in your own mail app, addressed to the founder. Nothing is sent from this page and nothing is stored.</p>
-        <p>Or write directly to <a class="m" id="mail-plain" href="mailto:dhegde@umich.edu?subject=Scruple%20pilot">dhegde@umich.edu</a>.</p>
+        <p>Or write directly to <a class="m" id="mail-plain" href="mailto:dhegde@umich.edu?subject=Scrumple%20pilot">dhegde@umich.edu</a>.</p>
         <p class="src">Monthly dispute volume sizes the pilot: the planner uses it to say whether six weeks of history and traffic can reach the sample size your criteria need.</p>
       </div>
       <div>
@@ -325,7 +325,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
      /  \
     /____\</pre>
       <ul class="ledger">
-        <li>Scruple</li>
+        <li>Scrumple</li>
         <li>A draft pilot offer. No partner data has been used.</li>
         <li><a href="scruple-pilot.pdf">The one-page PDF</a></li>
         <li><a href="../">Back to the home page</a></li>

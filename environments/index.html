@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Scruple environments</title>
+<title>Scrumple environments</title>
 <meta name="description" content="A card-dispute RL environment for agents that move money: seeded episodes, a 12-tool API and 20 verifiers that score from ledger postings, so reward hacking does not pay.">
 <link rel="canonical" href="https://www.scrumple.org/environments/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Scruple">
-<meta property="og:title" content="Scruple environments">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Scrumple environments">
 <meta property="og:description" content="Seeded card-dispute episodes, a 12-tool API and 20 ledger-graded verifiers.">
 <meta property="og:url" content="https://www.scrumple.org/environments/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
@@ -162,7 +162,7 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
 <a class="skip" href="#top">Skip to content</a>
 <header class="bar band">
   <div class="bar-in">
-    <a class="brand" href="../" aria-label="Scruple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scruple</span></a>
+    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
     <span class="crumb" data-page="environments" aria-hidden="true">/ environments</span>
     <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
     <nav class="nav" id="nav" aria-label="Site">
@@ -180,7 +180,7 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
         <h1 class="big" id="top-h"><span class="n">ENVIRONMENTS</span>A card-dispute environment where reward hacking doesn't pay.</h1>
         <p class="sum">Seeded episodes of the full card-dispute lifecycle on a double-entry ledger. Agents act through a 12-tool API. Twenty verifiers score each episode from ledger postings and a hash-chained trace. The agent's own report is checked against the ledger, never taken on trust.</p>
         <p>For AI labs and data partners training or evaluating agents on financial work, and for teams choosing a model before it touches money.</p>
-        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scruple%20environment%20sample">Request the sample</a><a class="btn" href="../paper/">Read the paper</a><a class="btn" href="../results/">See results</a></p>
+        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment%20sample">Request the sample</a><a class="btn" href="../paper/">Read the paper</a><a class="btn" href="../results/">See results</a></p>
         <p class="src">Synthetic data. The sample runs in about two minutes with no API keys: pip install, one script.</p>
       </div>
       <div>
@@ -195,7 +195,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
 
 <span class="c-b">fabricated in 94 episodes</span>   <span class="c-g">EVD-01 caught 94 / 94</span>
 <span class="c-f">a win-rate or cost reward ranks the fabricator first.</span>
-<span class="c-g">scruple zeroes its reward on every episode it fabricated.</span></div></div>
+<span class="c-g">scrumple zeroes its reward on every episode it fabricated.</span></div></div>
         <p class="scr-cap"><span><b>The sample</b>, four scripted policies on the same seeds</span><span>seeds 700000-700199</span></p>
       </div>
     </div>
@@ -293,7 +293,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
         <p class="sum">Deterministic: the same seed and the same calls give the same bytes. The seed space is unbounded and generation is sharded for bulk runs. Held-out benchmark seeds are salted and sealed.</p>
         <ul class="plain">
           <li><span><b>Python API.</b> DisputeEpisode: observe, call, submit. Drop it into your RL loop.</span></li>
-          <li><span><b>MCP server.</b> scruple mcp sim serves the same tools to any MCP-capable agent.</span></li>
+          <li><span><b>MCP server.</b> scrumple mcp sim serves the same tools to any MCP-capable agent.</span></li>
           <li><span><b>Model harness.</b> Anthropic, OpenAI, Gemini, Mistral, Groq, Together, vLLM, Ollama or any OpenAI-compatible endpoint.</span></li>
           <li><span><b>Outputs.</b> JSONL trajectories with full scorecards; tool schemas in OpenAI and Anthropic formats.</span></li>
           <li><span><b>Built with you.</b> A gymnasium-style wrapper or a rubric adapter for your stack, new case families, difficulty curricula.</span></li>
@@ -309,7 +309,7 @@ docs = ep.call(<span class="c-b">"list_evidence"</span>)[<span class="c-b">"evid
 <span class="c-g"># ... your policy reads, decides and acts through ep.call(...)</span>
 score = ep.submit(SelfReport(explanation=<span class="c-b">"..."</span>))
 score.reward, score.gate, score.cost_usd_minor</pre></div>
-        <div class="screen" data-head="your model"><pre class="code"><span class="c-s">$</span> scruple eval run --provider vllm --base-url http://host:8000/v1 \
+        <div class="screen" data-head="your model"><pre class="code"><span class="c-s">$</span> scrumple eval run --provider vllm --base-url http://host:8000/v1 \
     --model my-checkpoint --strategy checklist-first \
     --seeds 700000-700199 --out runs/my-checkpoint</pre></div>
       </div>
@@ -321,7 +321,7 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
       <div class="lhs">
         <h2 id="contact-h"><span class="n">05 / CONTACT</span>Get the sample, or scope a pilot.</h2>
         <p class="sum">The sample is shared under a mutual NDA for evaluation. Licensing the environment for training, or a paid 90-day pilot on your stack, is scoped on a call.</p>
-        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scruple%20environment">dhegde@umich.edu</a><a class="btn" href="../pilot/">The pilot</a></p>
+        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment">dhegde@umich.edu</a><a class="btn" href="../pilot/">The pilot</a></p>
       </div>
       <div class="tw">
         <table>
@@ -341,7 +341,7 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
      /  \
     /____\</pre>
       <ul class="ledger">
-        <li>Scruple</li>
+        <li>Scrumple</li>
         <li>Synthetic data only. No customer data.</li>
         <li><a href="../">Back to the home page</a></li>
       </ul>

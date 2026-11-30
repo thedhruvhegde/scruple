@@ -50,6 +50,7 @@ dependencies = [
 [project.scripts]
 agent-gate = "scruple.cli.main:main"
 scruple = "scruple.cli.main:main"
+scrumple = "scruple.cli.main:main"
 
 # The core install already carries postgres, pdf and mcp support. These extras name
 # those capabilities so `pip install "scruple-engine[postgres]"` keeps working if the

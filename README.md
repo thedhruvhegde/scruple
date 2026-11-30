@@ -1,6 +1,6 @@
-![scruple](assets/readme/hero.png)
+![scrumple](assets/readme/hero.png)
 
-# scruple
+# scrumple
 
 verifiers for agents that move money. this repo holds the website and the engine.
 
@@ -8,7 +8,7 @@ site: [www.scrumple.org](https://www.scrumple.org/) · [environments](https://ww
 
 train on it. evaluate on it. ship through it.
 
-## what scruple is
+## what scrumple is
 
 - an rl environment: seeded card disputes on a double-entry ledger, 6 hidden case types across visa and mastercard reason codes, a 12-tool api, a python api and an mcp server.
 - verifiers: 17 episode checks read cost from ledger postings and ground truth, never from the agent's own report. every case type scored on its own. 12 exploit suites attack them.
@@ -29,8 +29,8 @@ train on it. evaluate on it. ship through it.
 ## the site
 
 - one html file and one script. no build step, no framework, no tracking, no cookies.
-- the first screen says what scruple is, with two ways in: run the environment, book a pilot.
-- on a first visit it opens on a short chat. the agent says it wins 97% of disputes. scruple answers: 128 it could never win. the earth then fills the screen and settles into the hero, with a soft glow.
+- the first screen says what scrumple is, with two ways in: run the environment, book a pilot.
+- on a first visit it opens on a short chat. the agent says it wins 97% of disputes. scrumple answers: 128 it could never win. the earth then fills the screen and settles into the hero, with a soft glow.
 - every panel draws itself in characters, into its own canvas inside its frame, so the glyphs scroll with the page and never trail it. a panel redraws only while it is in view, at 24 frames a second. the intro alone uses a full-screen canvas, then hands the earth to the hero's own. the hero stirs under the pointer.
 - every number on the page comes from the engine's synthetic demo, or sits in a panel labelled illustrative.
 
@@ -39,7 +39,7 @@ train on it. evaluate on it. ship through it.
 | panel | shows | kind |
 |---|---|---|
 | hero | the earth and the moon from space, turning | art |
-| 01 how it works | `scruple demo` typed out: simulate, verify (each check, a and b), gate | terminal |
+| 01 how it works | `scrumple demo` typed out: simulate, verify (each check, a and b), gate | terminal |
 | 02 proof | loss per case by case type on an axis, current policy against the bad rule, late evidence flagged | chart |
 | 03 red team | the 7 attacks, each slipping past a naive verifier and breaking on the check that stops it | data |
 | 04 who it's for | the train, evaluate, ship loop, with an illustrative stream per buyer | diagram |
@@ -105,7 +105,7 @@ tools/              logos.py, wordmark.json, assets.html, render.js, leave-behin
 
 - type: martian mono for display and every character on a screen. ibm plex sans condensed for reading. both sil open font license.
 - mark: a beam on a fulcrum, tipped by one small weight.
-- name: scruple. a unit of weight, 20 grains, the smallest on an apothecary's scale. also, a hesitation before doing something that may be wrong.
+- name: scrumple. a unit of weight, 20 grains, the smallest on an apothecary's scale. also, a hesitation before doing something that may be wrong.
 - never: gradients, emoji, rounded pills, glass, fade-in on scroll, icon sets.
 
 ![posts and banners](assets/banners/og-1200x630.png)

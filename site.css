@@ -84,7 +84,7 @@
 main:focus { outline: none; }
 .menu { display: none; flex: none; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; color: var(--fg); padding: 6px; cursor: pointer; }
 .menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { background: var(--fg); color: var(--bg); outline: none; }
-/* under 1000px: scruple / proof, and the links fold into [ MENU ], a small dark terminal list
+/* under 1000px: scrumple / proof, and the links fold into [ MENU ], a small dark terminal list
    that drops over the page under the button, so nothing reflows */
 @media (max-width: 1000px) {
   .bar { height: 56px; padding-top: 8px; top: calc(env(safe-area-inset-top, 0px) - 8px); }
@@ -94,7 +94,7 @@ main:focus { outline: none; }
   .menu { display: block; margin-left: auto; }
   .nav { display: none; position: absolute; top: calc(100% + 13px); right: 0; width: min(340px, 100%); flex-direction: column; align-items: stretch; gap: 14px;
     background: var(--scr-bg); border: 1px solid var(--scr-edge); color: var(--c-fg); padding: 14px 14px 16px; font-size: 13px; text-transform: lowercase; }
-  .nav::before { content: "$ ls scruple/"; content: "$ ls scruple/" / ""; color: var(--c-pine); }
+  .nav::before { content: "$ ls scrumple/"; content: "$ ls scrumple/" / ""; color: var(--c-pine); }
   .bar.open .nav { display: flex; }
   .nav ul { display: grid; grid-template-columns: minmax(0, 1fr); }
   .nav ul::before { content: "# " attr(aria-label); content: "# " attr(aria-label) / ""; color: var(--c-mute); padding: 0 0 4px 0; }
