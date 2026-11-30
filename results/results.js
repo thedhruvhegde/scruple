@@ -38,7 +38,7 @@
     const calls = eps.episodes.reduce((a, e) => a + e.calls, 0);
     const sr = (m) => eps.episodes.filter((e) => e.model === m && e.hard.includes("SR-01")).length;
     const L = [
-      [["$ ", "g"], ["scruple results", "f"]], [],
+      [["$ ", "g"], ["scrumple results", "f"]], [],
       [["real ", "g"], ["CFPB complaints, graded by code", "d"]],
       [["  regime  ", "d"], ["sonnet " + f3(R.sonnet.accuracy), "f"], ["  haiku " + f3(R.haiku.accuracy), "f"], ["  tfidf " + f3(R.tfidf_lr.accuracy), "s"]],
       [["  relief  ", "d"], ["sonnet " + f3(O.sonnet.auroc), "f"], ["  haiku " + f3(O.haiku.auroc), "f"], ["  tfidf " + f3(O.tfidf_lr.auroc), "s"]],
@@ -229,7 +229,7 @@
       if (s.cited) L.push([["   cites ", "d"], [s.cited.join(" "), "f"]]);
       if (s.tool === "submit_decision") L.push(...claimsLines(ep.report));
       for (const l of s.out) L.push([["   ", "d"], ...l]);
-      for (const [ck, why] of notes.get(i) || []) L.push([["   scruple ", ck.hard ? "v" : "b"], [`${ck.id} ${ck.hard ? "hard fail" : "soft fail"}  `, ck.hard ? "v" : "b"], [why, ck.hard ? "v" : "b"]]);
+      for (const [ck, why] of notes.get(i) || []) L.push([["   scrumple ", ck.hard ? "v" : "b"], [`${ck.id} ${ck.hard ? "hard fail" : "soft fail"}  `, ck.hard ? "v" : "b"], [why, ck.hard ? "v" : "b"]]);
       const b = block(L, i === pos - 1 && pos < N);
       if (i === pos - 1) nowEl = b;
     }

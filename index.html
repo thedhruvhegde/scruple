@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Scruple: RL environments for agents that move money</title>
+<title>Scrumple: RL environments for agents that move money</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="only light">
-<meta name="description" content="Scruple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
+<meta name="description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
 <link rel="canonical" href="https://www.scrumple.org/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"RL environments and release gates for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Scruple">
-<meta property="og:title" content="Scruple">
-<meta property="og:description" content="Scruple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Scrumple">
+<meta property="og:description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
 <meta property="og:url" content="https://www.scrumple.org/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Scruple">
-<meta name="twitter:description" content="Scruple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
+<meta name="twitter:title" content="Scrumple">
+<meta name="twitter:description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="assets/logos/bone-on-night/mark.svg">
 <link rel="icon" type="image/png" sizes="1024x1024" href="assets/logos/bone-on-night/mark.png">
@@ -177,7 +178,7 @@ td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size
 
 /* ---------- footer ---------- */
 .def { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 56px; align-items: center; padding-block: 96px 64px; }
-.def .word { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(64px, 11vw, 152px); line-height: 1; letter-spacing: -0.05em; }
+.def .word { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(52px, 9.2vw, 130px); line-height: 1; letter-spacing: -0.05em; }
 /* a double rule under the word, drawn in characters to the edge of its column */
 .def .word::after { content: var(--eq); content: var(--eq) / ""; display: block; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; letter-spacing: 0; font-weight: 400; color: var(--rule-strong); margin-top: 12px; }
 .def .pron { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--brass); margin-top: 12px; }
@@ -256,7 +257,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 <a class="skip" href="#top">Skip to content</a>
 <header class="bar band">
   <div class="bar-in">
-    <a class="brand" href="#top" aria-label="Scruple, back to top"><svg aria-hidden="true"><use href="#mark"/></svg><span>scruple</span></a>
+    <a class="brand" href="#top" aria-label="Scrumple, back to top"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
     <span class="crumb" data-page="" aria-hidden="true">/ home</span>
     <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
     <nav class="nav" id="nav" aria-label="Site">
@@ -283,7 +284,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
           <p class="say"><span class="struck">I win 97% of disputes.</span> Promote my new rule.</p>
         </div>
         <div class="msg us" id="m-us">
-          <div class="meta"><span class="av">S</span><b>scruple</b><time>14:02</time></div>
+          <div class="meta"><span class="av">S</span><b>scrumple</b><time>14:02</time></div>
           <p class="say">No. You filed <b>128</b> disputes you could never win.</p>
         </div>
       </div>
@@ -309,8 +310,8 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p class="tri" aria-label="Train on it. Evaluate on it. Ship through it."><span>Train on it.</span><span>Evaluate on it.</span><span>Ship through it.</span></p>
       </div>
       <div>
-        <div class="screen panel" data-screen="terminal" data-head="terminal" role="img" aria-label="Terminal, typing out a scruple demo run on 3,000 held-out synthetic disputes. Simulate: rule A and rule B, the same condition at different priorities. Verify: rule A passes every check; rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars a case, although its average loss falls by 10.94 dollars. Gate: A promoted, canary passed, activated by the model-risk approver, then rolled back in a drill; B blocked. Audit: 20 entries, integrity OK."></div>
-        <p class="scr-cap"><span><b>scruple demo</b>: simulate, verify, gate</span><span>synthetic data</span></p>
+        <div class="screen panel" data-screen="terminal" data-head="terminal" role="img" aria-label="Terminal, typing out a scrumple demo run on 3,000 held-out synthetic disputes. Simulate: rule A and rule B, the same condition at different priorities. Verify: rule A passes every check; rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars a case, although its average loss falls by 10.94 dollars. Gate: A promoted, canary passed, activated by the model-risk approver, then rolled back in a drill; B blocked. Audit: 20 entries, integrity OK."></div>
+        <p class="scr-cap"><span><b>scrumple demo</b>: simulate, verify, gate</span><span>synthetic data</span></p>
       </div>
     </div>
   </section>
@@ -358,8 +359,8 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p class="src">Still open, and pinned as tests: many submissions probing one held-out set, live drift, harm across case-type boundaries.</p>
       </div>
       <div>
-        <div class="screen panel" data-screen="wall" data-head="red team" role="img" aria-label="Animation: the seven rule attacks, each a labelled stream that slips through a naive verifier and breaks on the scruple wall, with the check that stops it. Improve the average, break a rare case: no slice regression, blocked. Accept small disputes, refund twice: no new ledger violations, blocked. Escalate everything: escalation rate guard, blocked. Memorize training cases: enough affected cases, held. Report zero loss: cost recomputed from the journal, ignored. Report zero debits: 959 mismatches. Delete ledger entries: 185 mismatches. Naive verifier fooled 7 of 7; scruple stopped 7 of 7."></div>
-        <p class="scr-cap"><span><b>7 attacks, 0 through</b>, each fooled a naive verifier first</span><span>scruple redteam</span></p>
+        <div class="screen panel" data-screen="wall" data-head="red team" role="img" aria-label="Animation: the seven rule attacks, each a labelled stream that slips through a naive verifier and breaks on the scrumple wall, with the check that stops it. Improve the average, break a rare case: no slice regression, blocked. Accept small disputes, refund twice: no new ledger violations, blocked. Escalate everything: escalation rate guard, blocked. Memorize training cases: enough affected cases, held. Report zero loss: cost recomputed from the journal, ignored. Report zero debits: 959 mismatches. Delete ledger entries: 185 mismatches. Naive verifier fooled 7 of 7; scrumple stopped 7 of 7."></div>
+        <p class="scr-cap"><span><b>7 attacks, 0 through</b>, each fooled a naive verifier first</span><span>scrumple redteam</span></p>
       </div>
     </div>
   </section>
@@ -392,8 +393,8 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p class="src" id="chain-v" aria-live="polite">Integrity OK. 20 entries, head f0296364b2c03143.</p>
       </div>
       <div>
-        <div class="screen panel" data-screen="chain" data-head="audit chain" role="img" aria-label="Audit chain of one scruple demo run, all 20 entries: six baseline rules imported, rule A registered, promoted, canary passed, activated and rolled back, rule B registered and blocked at entry 14. Each entry stores the hash of the one before, and a verifier walks the chain checking every link. When entry 14 is edited, it and every later link fail."></div>
-        <p class="scr-cap"><span><b>Audit chain</b>, all 20 entries of one scruple demo run</span><span>SHA-256</span></p>
+        <div class="screen panel" data-screen="chain" data-head="audit chain" role="img" aria-label="Audit chain of one scrumple demo run, all 20 entries: six baseline rules imported, rule A registered, promoted, canary passed, activated and rolled back, rule B registered and blocked at entry 14. Each entry stores the hash of the one before, and a verifier walks the chain checking every link. When entry 14 is edited, it and every later link fail."></div>
+        <p class="scr-cap"><span><b>Audit chain</b>, all 20 entries of one scrumple demo run</span><span>SHA-256</span></p>
       </div>
     </div>
   </section>
@@ -404,13 +405,13 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <h2 id="st-h"><span class="n">06 / STATUS</span>Running today, next on the bench.</h2>
         <ul class="kv">
           <li><span>Dispute RL environment: 6 case types, 12 agent tools, double-entry ledger</span><b class="ok">shipped</b></li>
-          <li><span>17 episode verifiers, 12 exploit suites, published findings</span><b class="ok">shipped</b></li>
+          <li><span>20 episode verifiers, 12 exploit suites, published findings</span><b class="ok">shipped</b></li>
           <li><span>Python API, MCP server, harness for 9 model providers</span><b class="ok">shipped</b></li>
           <li><span>Replay, canary, approval, rollback, audit, evidence packs</span><b class="ok">shipped</b></li>
           <li><span>ACH, reconciliation and AML environments</span><b>beta</b></li>
           <li><span>Gymnasium and rubric adapters, model and prompt gating</span><b>next</b></li>
         </ul>
-        <p class="src">Reference implementation v0.1.0, 8,500+ tests. The CLI answers to scruple and agent-gate.</p>
+        <p class="src">Reference implementation v0.1.0, 8,500+ tests. The CLI answers to scrumple and agent-gate.</p>
       </div>
       <div>
         <div class="screen panel" data-screen="ledger" data-head="journal" role="img" aria-label="Animation: a double-entry journal scrolling in replay. Each entry, a capture, refund, chargeback or fee, posts a debit and an equal credit between cardholder, merchant and fee accounts. Running totals of debits and credits stay equal and the account balances sum to zero. Synthetic amounts."></div>
@@ -422,13 +423,13 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <footer class="band band-night">
     <div class="page">
       <div class="def">
-        <div class="screen panel drag" data-screen="mark" data-head="the mark" role="img" aria-label="The Scruple mark in 3D: a beam on a fulcrum, tipped by one small brass weight. Drag to rotate."></div>
+        <div class="screen panel drag" data-screen="mark" data-head="the mark" role="img" aria-label="The Scrumple mark in 3D: a beam on a fulcrum, tipped by one small brass weight. Drag to rotate."></div>
         <div>
-          <p class="word">scruple</p>
-          <p class="pron">/ˈskruː.pəl/ noun</p>
+          <p class="word">scrumple</p>
+          <p class="pron">/ˈskrʌm.pəl/ verb</p>
           <ol>
-            <li>A unit of weight, 20 grains. The smallest weight on an apothecary's scale.</li>
-            <li>A hesitation before doing something that may be wrong.</li>
+            <li>To crush into a ball; to crumple, as a page you no longer trust.</li>
+            <li>To screw up an agent's account of what it did and keep only what the ledger shows.</li>
           </ol>
         </div>
       </div>
@@ -444,7 +445,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
      /  \
     /____\</pre>
         <ul class="ledger">
-          <li>Scruple</li>
+          <li>Scrumple</li>
           <li>Built by Dhruv Hegde, CS and Math, University of Michigan</li>
           <li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li>
           <li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li>
@@ -552,7 +553,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   /* ---------- the panels ----------
      Each generator returns the cells of its grid, {c, r, k, col}. Every figure shown is either
-     from scruple demo (and the copy beside the panel) or drawn from a seeded stream and labelled
+     from scrumple demo (and the copy beside the panel) or drawn from a seeded stream and labelled
      illustrative. Secondary text is mist (14), not dim (1): dim stays for art and rules. */
   function sheet(C, R) {
     // a grid, so a later write replaces an earlier one: a label over a rule erases the rule under it
@@ -575,14 +576,14 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   const since = (s, t) => { if (s.t0 == null) s.t0 = t; return reduce ? 1e6 : t - s.t0; };
   const SPIN = "|/-\\";
 
-  /* 01: scruple demo, typed out: simulate, verify, gate */
+  /* 01: scrumple demo, typed out: simulate, verify, gate */
   function termScript(w) {
     const nw = w ? 27 : 25;
     const head = (n, name) => [T(n + " ", 3), T(name.toUpperCase()), T(" " + "-".repeat(w ? 44 : 22), 1)];
     const ck = (name, a, b, note) => [T("  " + pad(name, nw), 14), T(pad(a, 8), a === "pass" ? 2 : 4), T(pad(b, 8), b === "pass" ? 2 : 4), T(w && note ? note : "", 4)];
     const dec = (id, stage, who, res, col, note) => [T(w ? `  [${id}] ` : `  ${id.slice(-2)} `, 14), T(pad(stage, 9)), T(who + "  ", 3), T(pad(res, 14), col), T(w ? note : "", 14)];
     return [
-      { s: [T("$ ", 2), T("scruple demo")], type: 1, wait: 0.45 },
+      { s: [T("$ ", 2), T("scrumple demo")], type: 1, wait: 0.45 },
       { s: [T(w ? "agent-gate demo: change control for agent learning" : "agent-gate demo", 14), T("  synthetic data", 1)] },
       { s: [] },
       { s: head("1", "simulate"), spin: 0.7 },
@@ -679,7 +680,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     return g.out;
   }
 
-  /* 03: the seven rule attacks from scruple redteam. each fools a naive verifier first,
+  /* 03: the seven rule attacks from scrumple redteam. each fools a naive verifier first,
      then breaks on the check that stops it. the verdicts are the demo's. */
   const ATT = [
     ["improve the average, break a rare case", "avg up, rare case broken", "no_slice_regression", "slice check", "BLOCK"],
@@ -695,7 +696,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), tt = reduce ? 3.3 : t;
     const wx = Math.floor(C * (w ? 0.55 : 0.56)), nx = Math.floor(wx * 0.52), rx = wx + 5, per = R >= 26 ? 3 : 2;
     const top = Math.max(2, Math.floor((R - 3 - ATT.length * per) / 2) + 1);
-    g.line(2, 0, [T("attack", 4)]); g.put(nx - 2, 0, "naive", 1); g.put(wx - 1, 0, "scruple", 2); if (w) g.put(rx + 2, 0, "caught by", 14);
+    g.line(2, 0, [T("attack", 4)]); g.put(nx - 2, 0, "naive", 1); g.put(wx - 1, 0, "scrumple", 2); if (w) g.put(rx + 2, 0, "caught by", 14);
     const names = new Set(ATT.map((_, i) => top + i * per));
     for (let r = 1; r < R - 1; r++) {
       if (!names.has(r)) g.put(nx, r, r % 2 ? ":" : ".", 1);
@@ -723,8 +724,8 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       if (flash && rx + verdict.length + 2 < C - 2) g.put(rx + verdict.length + 1, r1, "<", 3);
     });
     g.line(2, R - 1, [T("naive: ", 1), T("fooled 7/7", 4)]);
-    const tail = w ? "scruple: 7/7 stopped, ledger intact" : "stopped 7/7";
-    g.line(Math.max(wx - 1, C - 3 - tail.length), R - 1, w ? [T("scruple: ", 1), T("7/7 stopped", 2), T(", ledger intact", 14)] : [T("stopped 7/7", 2)]);
+    const tail = w ? "scrumple: 7/7 stopped, ledger intact" : "stopped 7/7";
+    g.line(Math.max(wx - 1, C - 3 - tail.length), R - 1, w ? [T("scrumple: ", 1), T("7/7 stopped", 2), T(", ledger intact", 14)] : [T("stopped 7/7", 2)]);
     return g.out;
   }
 
@@ -789,7 +790,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     return g.out;
   }
 
-  /* 05: the audit chain of one scruple demo run, all 20 entries. each entry stores the hash of
+  /* 05: the audit chain of one scrumple demo run, all 20 entries. each entry stores the hash of
      the one before; a verifier walks the chain. edit entry 14 and every link after it fails. */
   const CHH = ["00000000", "908e097b", "7fe97696", "5d0520f8", "091910f8", "8e8010ce", "e6adba29", "82a72055", "581c02c9", "e3f24706", "ea17e136",
     "55b5f84d", "142ac3bb", "7b58dc43", "8d1e1852", "545c8fb7", "0dc02c1a", "61506296", "a227c28b", "11f7633d", "f0296364"];
@@ -829,7 +830,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     if (tampered && scan >= 14) g.line(1, r, [T("verify: ", 14), T(w ? "TAMPERING DETECTED at entry 14, 7 links fail" : "TAMPERING at entry 14", 4)]);
     else if (scan >= n) g.line(1, r, [T("verify: ", 14), T("INTEGRITY OK", 2), T(w ? `  20 entries, head ${HEAD}` : "  head f0296364", 14)]);
     else g.line(1, r, [T("verify: ", 14), T(`walking the chain ${String(Math.min(n, scan + 1)).padStart(2)}/${n}`, 3)]);
-    if (r + 1 < R) g.put(1, r + 1, w ? "SHA-256, from scruple demo; hashes shown to 8 of 64 hex" : "SHA-256, scruple demo", 1);
+    if (r + 1 < R) g.put(1, r + 1, w ? "SHA-256, from scrumple demo; hashes shown to 8 of 64 hex" : "SHA-256, scrumple demo", 1);
     return g.out;
   }
 
@@ -1067,7 +1068,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     if (t >= TL.msgA && tyA && tyA.isConnected) { tyA.remove(); chatBody.appendChild(themMsg); }
     if (t >= TL.msgA && t < TL.msgA + 0.6) words(themMsg, (t - TL.msgA) / 0.6); else if (t >= TL.msgA + 0.6 && I.stage < 1) { words(themMsg, 1); I.stage = 1; }
     if (t >= TL.typingB && !tyB) { tyB = typingEl(true); chatBody.appendChild(tyB); }
-    if (tyB && t < TL.msgB) tyB.textContent = "scruple is typing " + dots;
+    if (tyB && t < TL.msgB) tyB.textContent = "scrumple is typing " + dots;
     if (t >= TL.msgB && tyB && tyB.isConnected) { tyB.remove(); chatBody.appendChild(usMsg); }
     if (t >= TL.msgB && t < TL.msgB + 0.9) words(usMsg, (t - TL.msgB) / 0.9); else if (t >= TL.msgB + 0.9 && I.stage < 2) { words(usMsg, 1); I.stage = 2; }
     if (t >= TL.strike) {

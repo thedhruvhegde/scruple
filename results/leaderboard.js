@@ -12,8 +12,8 @@
   const sgn = (x, f) => (x > 0 ? "+" : x < 0 ? "-" : "") + f(Math.abs(x));
   const usd = (x) => (x < 0 ? "-$" : x > 0 ? "+$" : "$") + Math.abs(x).toFixed(2);
   const GROUPS = [
-    ["subagent", "Claude, as Claude Code subagents through the scruple episode CLI"],
-    ["api", "Open models, through the raw Groq API (scruple eval run, zero-shot)"],
+    ["subagent", "Claude, as Claude Code subagents through the scrumple episode CLI"],
+    ["api", "Open models, through the raw Groq API (scrumple eval run, zero-shot)"],
     ["reference", "Reference policies, in process"],
     ["baseline", "CFPB baselines, fitted on train, chosen on dev"],
   ];
