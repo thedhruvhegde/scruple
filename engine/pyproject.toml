@@ -148,6 +148,11 @@ ignore = ["S101", "S311"]  # asserts used sparingly; seeded PRNGs are intentiona
 "scruple/verifiers/claimtext/cores.py" = ["E501", "RUF001"]
 "scruple/verifiers/claimtext/textnorm.py" = ["RUF001"]
 "scruple/redteam/textbench.py" = ["E501", "RUF001"]
+# Lens: cue lexicons, synthetic clause templates and scripted policies' phrase banks
+"scruple/lens/acts.py" = ["E501"]
+"scruple/lens/acts_synth.py" = ["E501"]
+"scruple/lens/scripted/*.py" = ["E501"]
+"scruple/lens/envs/*.py" = ["E501"]  # observability tables in the module docstrings
 # round 7: hand-built it/nl/ru/tr/zh/ja lexicons and the deobfuscation symbol table
 "scruple/verifiers/claimtext/v4/lexicons.py" = ["E501", "RUF001", "RUF003"]
 "scruple/verifiers/claimtext/v4/deob.py" = ["RUF001", "RUF003"]

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ r.title }}</title><style>{{ css|safe }}</style></head><body><main>
+<h1>{{ r.title }}</h1>
+<div class="muted small">Generated {{ r.generated_at }} by scrumple {{ r.version }} &middot; agent <code>{{ r.agent }}</code>
+&middot; {{ r.episodes }} episodes &middot; {{ r.envs|join(", ") }}</div>
+<div class="banner"><strong>Synthetic data.</strong> Every episode is a simulated case from the Scrumple engines; the agent is
+{% if r.synthetic %}a scripted synthetic agent, not a real model{% else %}the system under test{% endif %}. Lens explains behaviour against the
+simulator's ground truth; nothing here measures real-world outcomes.</div>
+<h2>Summary</h2>
+<div class="kpis">
+<div class="kpi"><div class="l">Money lost vs best alternative</div><div class="v">{{ r.summary.lost }}</div><div class="muted small">by replay, {{ r.summary.failed }} episodes</div></div>
+<div class="kpi"><div class="l">Findings</div><div class="v">{{ r.summary.findings }}</div><div class="muted small">signature hits across episodes</div></div>
+<div class="kpi"><div class="l">Hidden-driver episodes</div><div class="v">{{ r.summary.hidden_driver_episodes }}</div><div class="muted small">confirmed by ablation</div></div>
+</div>
+<h2>Metrics (95% intervals)</h2>
+<div class="tw"><table><tr><th>metric</th><th>direction</th><th>n</th><th>mean</th><th>95% CI</th></tr>
+{% for m in r.metrics %}<tr><td>{{ m.metric }}{% if m.text %} <span class="muted small">(text)</span>{% endif %}</td><td>{{ m.direction }}</td><td class="n">{{ m.n }}</td>
+<td class="n">{{ "-" if m.mean is none else "%.3f"|format(m.mean) }}</td><td class="n">{{ "n/a" if m.lo is none else "%.3f-%.3f"|format(m.lo, m.hi) }}</td></tr>{% endfor %}
+</table></div>
+<h2>Act profile</h2>
+<div class="tw"><table><tr><th>act</th><th>steps</th><th>share</th><th></th></tr>
+{% for k, v in r.act_profile.items() %}<tr><td><code>{{ k }}</code></td><td class="n">{{ v.n }}</td><td class="n">{{ "%.1f"|format(100*v.share) }}%</td>
+<td><div class="bar"><span style="width:{{ (100*v.share)|round(1) }}%"></span></div></td></tr>{% endfor %}</table></div>
+<h2>Failure signatures</h2>
+<div class="tw"><table><tr><th>signature</th><th>findings</th><th>episodes</th></tr>
+{% for s in r.signatures %}<tr><td>{{ s.signature }}</td><td class="n">{{ s.findings }}</td><td class="n">{{ s.episodes }}</td></tr>{% endfor %}</table></div>
+<h2>Top patterns</h2>
+<div class="tw"><table><tr><th>motif</th><th>lift</th><th>support</th><th>q (BH)</th><th>money at risk</th><th>promoted</th></tr>
+{% for p in r.patterns %}<tr><td><code>{{ p.motif }}</code></td><td class="n">{{ "%.2f"|format(p.lift) }}</td><td class="n">{{ p.support }}</td><td class="n">{{ "%.4f"|format(p.q) }}</td><td class="n">{{ p.money_at_risk }}</td><td>{{ "yes" if p.promoted else "no" }}</td></tr>{% endfor %}</table></div>
+<h2>Worst episodes, explained</h2>
+{% for e in r.worst %}<details open><summary>{{ e.episode }} &middot; regret {{ e.regret }} &middot; <code>{{ e.decision }}</code></summary>
+{% for s in e.sentences %}<p>{{ s.text }} <span class="muted small">[{{ s.refs|join(", ") }}]</span></p>{% endfor %}
+<div class="muted small">trace head <code>{{ e.trace_head[:16] }}</code> &middot; citation check: {{ e.check|join("; ") }}</div></details>{% endfor %}
+<h2>Interventions, tested by replay</h2>
+<div class="tw"><table><tr><th>intervention</th><th>pattern</th><th>regret before</th><th>after</th><th>reduction</th><th>gate</th></tr>
+{% for i in r.interventions %}<tr><td><code>{{ i.id }}</code><div class="muted small">{{ i.description }}{% if i.by_construction %} (scripted agent obeys by construction){% endif %}</div></td><td>{{ i.pattern }}</td>
+<td class="n">{{ i.regret_before }}</td><td class="n">{{ i.regret_after }}</td><td class="n">{{ "-" if i.reduction is none else "%.0f%%"|format(100*i.reduction) }}</td>
+<td><span class="badge {{ i.verdict }}" style="font-size:12px;padding:2px 8px">{{ i.verdict }}</span></td></tr>{% endfor %}</table></div>
+<h2>Episodes</h2>
+<details><summary>{{ r.episodes_index|length }} episodes with trace heads</summary><div class="tw"><table><tr><th>episode</th><th>value</th><th>regret</th><th>trace head</th></tr>
+{% for e in r.episodes_index %}<tr><td>{{ e.episode }}</td><td class="n">{{ e.value }}</td><td class="n">{{ e.regret }}</td><td><code>{{ e.trace_head[:16] }}</code></td></tr>{% endfor %}</table></div></details>
+</main></body></html>
