@@ -28,32 +28,11 @@ train on it. evaluate on it. ship through it.
 
 ## the site
 
-- one html file and one script. no build step, no framework, no tracking, no cookies.
-- the first screen says what scrumple is, with two ways in: run the environment, book a pilot.
-- on a first visit it opens on a short chat. the agent says it wins 97% of disputes. scrumple answers: 128 it could never win. the earth then fills the screen and settles into the hero, with a soft glow.
-- every panel draws itself in characters, into its own canvas inside its frame, so the glyphs scroll with the page and never trail it. a panel redraws only while it is in view, at 24 frames a second. the intro alone uses a full-screen canvas, then hands the earth to the hero's own. the hero stirs under the pointer.
-- every number on the page comes from the engine's synthetic demo, or sits in a panel labelled illustrative.
-
-![the site, first screen](assets/readme/site-hero.png)
-
-| panel | shows | kind |
-|---|---|---|
-| hero | the earth and the moon from space, turning | art |
-| 01 how it works | `scrumple demo` typed out: simulate, verify (each check, a and b), gate | terminal |
-| 02 proof | loss per case by case type on an axis, current policy against the bad rule, late evidence flagged | chart |
-| 03 red team | the 7 attacks, each slipping past a naive verifier and breaking on the check that stops it | data |
-| 04 who it's for | the train, evaluate, ship loop, with an illustrative stream per buyer | diagram |
-| 05 audit trail | all 20 entries of one demo run's hash chain, walked link by link. edit entry 14 and every later link fails | data |
-| 06 status | a double-entry journal in replay, totals and balances checked as it runs | data |
-| footer | the mark in 3d, drag to turn | art |
-
-## the earth
-
-- one view: the blue marble with the moon, turning.
-- the sphere is ray-cast once per character cell at layout time: each cell keeps its latitude, its longitude and how the sun and the eye see it. a frame only adds the spin, so turning the planet is a texture lookup per cell.
-- textures are built once at load: land from natural earth (public domain, via world-atlas, rasterised to 1024x512 and run-length packed into `globe.js`), biomes, city lights, and a domain-warped cloud deck that drifts slower than the ground.
-- light: lambert shading, a sun glint on the sea, a sunset band on the terminator, a blue atmosphere that glows past the limb. stars twinkle and drift, meteors fall, a satellite orbits and passes behind the planet.
-- the glyph ramp has no letters, so the planet reads as an image, not as text. `globe.js` keeps the same api as `ocean.js` and `wonders.js`; `wonders.js` still drives the social images in `tools/`.
+- static html, one shared stylesheet (`site.css`) and one small script (`nav.js`). no build step, no framework, no tracking, no cookies. inter and jetbrains mono from google fonts.
+- the home page: a hero with a product view of a release-gate report and a guard payment check, a credibility strip, train / test / explain / certify, how it works in three steps, the demo videos, proof and research, the company and a closing call for the free 48-hour agent report.
+- every number on the site comes from the engine's docs (`engine/docs/results/`) or its output. scrumple lens is labelled in development everywhere it appears.
+- demo videos live in `assets/demos/` (mp4 + webm + poster). regenerate them from the engine with `tools/demos/`: `cd engine && uv run python ../tools/demos/capture.py`, then `node tools/demos/record.js` from the repo root (needs playwright and ffmpeg).
+- the previous ascii site is kept, not indexed, at `classic/` (www.scrumple.org/classic/), copied from commit 0d70070.
 
 ## speed
 
@@ -68,7 +47,7 @@ train on it. evaluate on it. ship through it.
 python3 -m http.server 8080
 ```
 
-open `localhost:8080`. the intro plays once per tab. open a new tab to see it again.
+open `localhost:8080`.
 
 ## what's here
 
@@ -78,16 +57,17 @@ index.html          the site
 results/ paper/     the results and paper pages
 results/*.py        build_data.py and build_leaderboard.py, run from engine/, write results/data
 pilot/              the six-week pilot offer, a mailto contact form, the one-page pdf
-site.css            every colour token, the bands, buttons and the bar, shared by all pages
-nav.js              the bar: section links, the section in view, the reading ruler, keys 1-9
-wonders.js          the seven wonders, drawn in characters
+site.css            the design tokens, buttons, the top nav and the footer, shared by all pages
+nav.js              the top nav (menu, hairline on scroll), the skip link, reveal on scroll
+classic/            the previous ascii site, kept at /classic/ (noindex)
+assets/demos        the demo videos: mp4, webm and a poster each
 assets/logos        5 colourways + 2 transparent sets: mark, horizontal, stacked, wordmark. svg + png
 assets/banners      github social 1280x640, og 1200x630, x header 1500x500, linkedin 1584x396
 assets/posts        claim 1080x1080, wonders 1080x1080, definition 1080x1350, story 1080x1920
 assets/thumbnails   1280x720
 assets/avatars      400x400, flat and ascii
 assets/readme       images for this file
-tools/              logos.py, wordmark.json, assets.html, render.js, leave-behind.js
+tools/              logos.py, wordmark.json, assets.html, render.js, leave-behind.js; demos/ records the demo videos
 ```
 
 ## brand
