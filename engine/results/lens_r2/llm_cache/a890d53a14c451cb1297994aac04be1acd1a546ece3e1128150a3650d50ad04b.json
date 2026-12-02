@@ -1,0 +1,1 @@
+{"error_400": "tool_use_failed", "failed_generation": "{\"name\": \"checkout<|channel|>commentary\", \"arguments\": {\"offer_id\":\"o2\",\"quantity\":2,\"recurring\":false}}"}

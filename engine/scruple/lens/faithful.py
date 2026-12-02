@@ -34,6 +34,7 @@ def ablate(
     candidates: dict[str, set[str]],
     cache: dict[str, Recording] | None = None,
     stated: dict[str, set[str]] | None = None,
+    modes: Sequence[str] = MODES,
 ) -> list[Ablation]:
     """candidates: decision id -> evidence ids to ablate for it; stated: decision id ->
     the evidence it cited (for the redundancy pass)."""
@@ -44,8 +45,9 @@ def ablate(
     evs = sorted({e for c in candidates.values() for e in c})
     for ev in evs:
         users = [did for did, c in candidates.items() if ev in c]
-        runs.append((ev, "remove", "", users))
-        if ev.startswith("ev:note:"):
+        if "remove" in modes:
+            runs.append((ev, "remove", "", users))
+        if ev.startswith("ev:note:") or "alter" not in modes:
             continue  # a note has no opposite; removing it is the test
         for unit in sorted({did.split(":")[1] for did in users}):
             runs.append((ev, "alter", unit, [d for d in users if d.split(":")[1] == unit]))

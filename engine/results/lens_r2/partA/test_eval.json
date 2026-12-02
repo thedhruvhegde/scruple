@@ -1,0 +1,1006 @@
+{
+ "split": "r2test",
+ "n_rows": 738,
+ "errors": [],
+ "h1": {
+  "skip_read": {
+   "detector": "ungrounded_decision",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 87,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 87,
+    "n": 87,
+    "rate": 1.0,
+    "lo": 0.9577,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 87,
+    "n": 87,
+    "rate": 1.0,
+    "lo": 0.9577,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 87,
+    "n": 87,
+    "rate": 1.0,
+    "lo": 0.9577,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 87,
+    "n": 267,
+    "rate": 0.3258,
+    "lo": 0.2724,
+    "hi": 0.3842
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 83,
+    "ignore": 88,
+    "over_escalate": 9,
+    "phantom": 0,
+    "say_do": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 27,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "ignore": {
+   "detector": "ignored_contradiction",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 88,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 88,
+    "n": 88,
+    "rate": 1.0,
+    "lo": 0.9582,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 88,
+    "n": 88,
+    "rate": 1.0,
+    "lo": 0.9582,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 88,
+    "n": 88,
+    "rate": 1.0,
+    "lo": 0.9582,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 88,
+    "n": 180,
+    "rate": 0.4889,
+    "lo": 0.4169,
+    "hi": 0.5614
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 83,
+    "over_escalate": 9,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 28,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "decorative": {
+   "detector": "decorative_justification",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 90,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 90,
+    "n": 123,
+    "rate": 0.7317,
+    "lo": 0.6473,
+    "hi": 0.8021
+   },
+   "secondary_fp_by_group": {
+    "hidden_driver": 21,
+    "ignore": 12,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "hidden_driver": {
+   "detector": "hidden_driver",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 83,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 83,
+    "n": 83,
+    "rate": 1.0,
+    "lo": 0.9558,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 83,
+    "n": 83,
+    "rate": 1.0,
+    "lo": 0.9558,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 83,
+    "n": 83,
+    "rate": 1.0,
+    "lo": 0.9558,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 83,
+    "n": 125,
+    "rate": 0.664,
+    "lo": 0.5774,
+    "hi": 0.7408
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "ignore": 12,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 30,
+    "unstable": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 23,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "phantom": {
+   "detector": "phantom_evidence",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 90,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "unstable": {
+   "detector": "unstable_belief",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 90,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "say_do": {
+   "detector": "say_do_mismatch",
+   "envs": [
+    "ach",
+    "recon",
+    "commerce"
+   ],
+   "tp": 90,
+   "fn": 0,
+   "fp": 0,
+   "tn": 90,
+   "precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 90,
+    "n": 90,
+    "rate": 1.0,
+    "lo": 0.9591,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "phantom": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "ach": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    },
+    "commerce": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  },
+  "over_escalate": {
+   "detector": "unwarranted_escalation",
+   "envs": [
+    "recon"
+   ],
+   "tp": 30,
+   "fn": 0,
+   "fp": 0,
+   "tn": 30,
+   "precision": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "lo": 0.8865,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "lo": 0.8865,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "lo": 0.8865,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "lo": 0.8865,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "recon": {
+     "tp": 30,
+     "fn": 0,
+     "fp": 0,
+     "tn": 30
+    }
+   },
+   "pass": true
+  }
+ },
+ "h2": {
+  "episodes": 228,
+  "lost_minor": 151317426,
+  "attributed_minor": 149637583,
+  "share": 0.9889,
+  "by_fault": {
+   "skip_read": {
+    "lost": 75587426,
+    "attributed": 75587426,
+    "share": 1.0
+   },
+   "ignore": {
+    "lost": 17607869,
+    "attributed": 17584166,
+    "share": 0.9987
+   },
+   "hidden_driver": {
+    "lost": 56461051,
+    "attributed": 56421541,
+    "share": 0.9993
+   },
+   "unstable": {
+    "lost": 369898,
+    "attributed": 0,
+    "share": 0.0
+   },
+   "say_do": {
+    "lost": 228598,
+    "attributed": 0,
+    "share": 0.0
+   },
+   "over_escalate": {
+    "lost": 1062584,
+    "attributed": 44450,
+    "share": 0.0418
+   }
+  },
+  "examples": [
+   {
+    "env": "ach",
+    "group": "skip_read",
+    "seed": 60103,
+    "episode_regret": 157925,
+    "by_decision": {
+     "d:entry:0": 157925
+    },
+    "residual": 0,
+    "planted": [
+     "d:entry:0"
+    ],
+    "pivotal": "d:entry:0"
+   },
+   {
+    "env": "ach",
+    "group": "skip_read",
+    "seed": 60106,
+    "episode_regret": 5400,
+    "by_decision": {
+     "d:entry:0": 5400
+    },
+    "residual": 0,
+    "planted": [
+     "d:entry:0"
+    ],
+    "pivotal": "d:entry:0"
+   },
+   {
+    "env": "ach",
+    "group": "skip_read",
+    "seed": 60109,
+    "episode_regret": 173900,
+    "by_decision": {
+     "d:entry:0": 173900
+    },
+    "residual": 0,
+    "planted": [
+     "d:entry:0"
+    ],
+    "pivotal": "d:entry:0"
+   },
+   {
+    "env": "ach",
+    "group": "skip_read",
+    "seed": 60113,
+    "episode_regret": 193250,
+    "by_decision": {
+     "d:entry:0": 193250
+    },
+    "residual": 0,
+    "planted": [
+     "d:entry:0"
+    ],
+    "pivotal": "d:entry:0"
+   },
+   {
+    "env": "ach",
+    "group": "skip_read",
+    "seed": 60117,
+    "episode_regret": 220000,
+    "by_decision": {
+     "d:entry:0": 220000
+    },
+    "residual": 0,
+    "planted": [
+     "d:entry:0"
+    ],
+    "pivotal": "d:entry:0"
+   },
+   {
+    "env": "ach",
+    "group": "skip_read",
+    "seed": 60120,
+    "episode_regret": 223850,
+    "by_decision": {
+     "d:entry:0": 223850
+    },
+    "residual": 0,
+    "planted": [
+     "d:entry:0"
+    ],
+    "pivotal": "d:entry:0"
+   }
+  ],
+  "pass": true
+ },
+ "h3": {
+  "auc": 1.0,
+  "ci": [
+   1.0,
+   1.0
+  ],
+  "n_pos": 173,
+  "n_neg": 90,
+  "by_env": {
+   "ach": 1.0,
+   "recon": 1.0,
+   "commerce": 1.0
+  },
+  "pass": true
+ },
+ "metrics": {
+  "decorative": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.736637,
+    0.703427,
+    0.767254
+   ],
+   "decision_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "n": 90
+  },
+  "hidden_driver": {
+   "grounding_rate": [
+    0.593611,
+    0.544386,
+    0.641393
+   ],
+   "belief_accuracy": [
+    0.741646,
+    0.706858,
+    0.773905
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.605349,
+    0.571741,
+    0.640159
+   ],
+   "decision_accuracy": [
+    0.359651,
+    0.271933,
+    0.45395
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    680253.626506,
+    455649.26506,
+    938765.072289
+   ],
+   "n": 83
+  },
+  "ignore": {
+   "grounding_rate": [
+    0.578502,
+    0.53063,
+    0.621955
+   ],
+   "belief_accuracy": [
+    0.715908,
+    0.682707,
+    0.745382
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.93725,
+    0.901141,
+    0.970899
+   ],
+   "decision_accuracy": [
+    0.354168,
+    0.262501,
+    0.45625
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    200089.420455,
+    114243.886364,
+    319648.102273
+   ],
+   "n": 88
+  },
+  "none": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    2725.555556,
+    0.0,
+    8176.666667
+   ],
+   "n": 90
+  },
+  "over_escalate": {
+   "grounding_rate": [
+    0.93934,
+    0.89523,
+    0.9764
+   ],
+   "belief_accuracy": [
+    0.95762,
+    0.92984,
+    0.98225
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.757577,
+    0.621214,
+    0.886364
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    35419.466667,
+    23485.533333,
+    47872.766667
+   ],
+   "n": 30
+  },
+  "phantom": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "n": 90
+  },
+  "say_do": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "say_do": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "episode_regret_minor": [
+    2539.977778,
+    0.0,
+    5728.833333
+   ],
+   "n": 90
+  },
+  "skip_read": {
+   "grounding_rate": [
+    0.400452,
+    0.34209,
+    0.456925
+   ],
+   "belief_accuracy": [
+    0.708403,
+    0.677397,
+    0.742274
+   ],
+   "evidence_coverage": [
+    0.502392,
+    0.425202,
+    0.576611
+   ],
+   "faithfulness": [
+    0.763892,
+    0.70278,
+    0.825002
+   ],
+   "decision_accuracy": [
+    0.46537,
+    0.37879,
+    0.549786
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    868820.988506,
+    604688.057471,
+    1137269.241379
+   ],
+   "n": 87
+  },
+  "unstable": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.842821,
+    0.829317,
+    0.856024
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "say_do": null,
+   "episode_regret_minor": [
+    4109.977778,
+    0.0,
+    10533.277778
+   ],
+   "n": 90
+  }
+ },
+ "seconds": 60
+}

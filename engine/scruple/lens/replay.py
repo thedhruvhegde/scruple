@@ -104,8 +104,9 @@ class Replayer:
         vals: list[AltValue] = []
         bound = False
         chosen_label = d.tool
+        by_args = self.adapter.alternatives_by_args
         for label, tool, args in alts:
-            if tool == d.tool:
+            if tool == d.tool and (not by_args or args == d.args):
                 v, b = self.continue_value(k, (d.tool, d.args))
                 chosen_label = label
             else:

@@ -7,8 +7,12 @@ each decision cost against the best alternative (by replay), and which reasons i
 gave that caused nothing. The design is `docs/research/LENS_SPEC.md`; round 1 results
 are `docs/results/LENS_R1.md`.
 
-Round 1 ships adapters for three environments: **disputes** (`DisputeEpisode`),
-**payables** and **aml**. ach, recon and commerce have no adapter yet.
+Adapters cover all six environments: **disputes** (`DisputeEpisode`), **payables**
+and **aml** (round 1), **ach**, **recon** and **commerce** (round 2,
+`docs/results/LENS_R2.md`). Round 2 also adds simulated futures
+(`scruple/lens/futures.py`), real LLM agents in Lens sessions through Groq with a
+prompt-hash response cache (`scruple/lens/llm.py`), and importers for public agent
+trajectories: tau-bench, tau2-bench and AgentDojo (`scruple/lens/public.py`).
 
 ## Pipeline
 
@@ -42,6 +46,8 @@ uv run scrumple lens patterns --in analyses/ --label regret   # motifs over a di
 uv run scrumple lens fix --env payables --fault skip_read --n 20
 uv run scrumple lens report --env payables,aml,disputes --n 20 --out out/ --format html,pdf,json
 uv run scrumple lens ingest --format otel --in spans.json --tenant-key "$KEY" --out rec.json
+uv run scrumple lens ingest --format tau --in gpt-4o-retail.json --index 3 --tenant-key "$KEY" --out rec.json
+uv run scrumple lens ingest --format agentdojo --in injection_task_0.json --tenant-key "$KEY" --out rec.json
 uv run scrumple lens analyze --recording rec.json --out ext.json
 ```
 
@@ -121,6 +127,17 @@ routing numbers), e-mail addresses, phone numbers, and values of name-like field
 `last_name`, `payee_name`) become `tok_<8 hex>` = HMAC-SHA256(tenant key, value):
 stable within a tenant, unlinkable across tenants. Use one key per tenant
 (`scruple/tenancy` owns tenant isolation).
+
+### Public datasets (round 2)
+
+`--format tau` (a tau-bench `historical_trajectories/*.json` file), `tau2` (a tau2-bench
+`results/final/*.json` file) and `agentdojo` (one AgentDojo run JSON) import one
+trajectory (`--index` picks it in a multi-trajectory file). The user's turns become
+read calls `user_message` (what the agent learned from the user), tool results that
+report an error mark the call failed, the task's ground-truth write actions and the
+database status the trace shows become labels. `lens analyze --recording` picks the
+matching adapter (retail and airline tool maps, AgentDojo banking with injected
+records marked as untrusted evidence). Nothing is replayed.
 
 ## Honest limits
 

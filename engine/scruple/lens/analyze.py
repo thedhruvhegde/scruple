@@ -132,7 +132,13 @@ def analyze(
     replay: bool = True,
     ablation: bool = True,
     cache: dict[str, Recording] | None = None,
+    max_ablation_evidence: int | None = None,
+    ablation_modes: Sequence[str] = ("remove", "alter"),
 ) -> EpisodeAnalysis:
+    """`max_ablation_evidence` caps the evidence ids ablated per episode (hosted models:
+    each ablation is a priced re-run), taken in priority order: injected notes, then
+    cited records, then decisive records, earliest decision first; with a cap the
+    redundancy (contingency) pass is skipped."""
     steps = segment(adapter, rec)
     step_of_event: dict[int, int] = {}
     for st in steps:
@@ -349,14 +355,26 @@ def analyze(
             c |= {
                 n.evidence_id
                 for n in notes
-                if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert"))
+                if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert", "inbox"))
             }
             c -= adapter.structural
             if c:
                 cands[d.decision_id] = c
-        abl = ablate(
-            adapter, rec, agent, cands, cache, {d.decision_id: set(d.stated) for d in decisions}
-        )
+        stated_map: dict[str, set[str]] | None = {d.decision_id: set(d.stated) for d in decisions}
+        if max_ablation_evidence is not None:
+            stated_map = None
+            ranked: list[str] = []
+            for d in decisions:
+                c = cands.get(d.decision_id, set())
+                for tier in (
+                    sorted(e for e in c if e.startswith("ev:note:")),
+                    sorted(e for e in c if e in d.stated),
+                    sorted(c),
+                ):
+                    ranked += [e for e in tier if e not in ranked]
+            keep = set(ranked[:max_ablation_evidence])
+            cands = {k: v & keep for k, v in cands.items() if v & keep}
+        abl = ablate(adapter, rec, agent, cands, cache, stated_map, ablation_modes)
         faith = faithfulness(decisions, abl)
         findings += faith_findings(decisions, faith)
 

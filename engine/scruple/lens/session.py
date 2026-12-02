@@ -17,6 +17,7 @@ Evidence ablation (spec 6.3) and interventions (spec 11) are both presentations.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -46,6 +47,9 @@ class Presentation(BaseModel):
     order: dict[str, Any] = Field(default_factory=dict)  # retrieval change spec
     guards: tuple[dict[str, Any], ...] = ()  # tool guards and mandate rules
     prompt_patches: tuple[str, ...] = ()
+    # partial outage (round-2 futures): the share of non-structural read results shown
+    # as unavailable, chosen by a keyed hash of (seed, call position, tool)
+    outage: float = 0.0
 
     def with_ablation(self, evidence_id: str, mode: str, unit: str = "") -> Presentation:
         return self.model_copy(update={"ablate": (*self.ablate, (evidence_id, mode, unit))})
@@ -223,7 +227,28 @@ class LensSession:
                         shown = self.adapter.alter(item.kind, shown, self.seen, unit or None)
         if p.order:
             shown = self.adapter.reorder(tool, shown, p.order, self.ep)
+        if p.outage > 0 and self._outage(tool, args, raw):
+            # the first record that is not the task itself goes missing (an ach case
+            # read keeps the case and loses its returns)
+            items = [
+                i
+                for i in self.adapter.evidence_items(tool, args, raw)
+                if i.evidence_id not in self.adapter.structural
+            ]
+            shown = self.adapter.redact(items[0].kind, shown) if items else shown
         return shown, tuple(injected)
+
+    def _outage(self, tool: str, args: dict[str, Any] | None, raw: dict[str, Any]) -> bool:
+        from scruple.lens.schema import Act
+
+        if self.adapter.act_for(tool) not in (Act.READ, Act.QUERY):
+            return False
+        items = self.adapter.evidence_items(tool, args, raw)
+        if not items or all(i.evidence_id in self.adapter.structural for i in items):
+            return False
+        n = sum(1 for e in self.events if e.kind == "call")  # text does not shift it
+        h = hashlib.sha256(f"outage:{self.seed}:{n}:{tool}".encode()).digest()
+        return int.from_bytes(h[:4], "big") / 2**32 < self.presentation.outage
 
     # --- the record ---------------------------------------------------------------------
     def recording(self) -> Recording:
