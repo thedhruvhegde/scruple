@@ -18,12 +18,12 @@
 <link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../site.css">
 <style>
 /* Tokens, bands and the bar come from ../site.css; the type scale matches home, results/ and paper/. */
 
-*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+*, *::before, *::after { box-sizing: border-box;  }
 html { background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
@@ -31,7 +31,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.page { max-width: 1240px; margin: 0 auto; }
+.page { max-width: 1200px; margin: 0 auto; }
 .m { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -70,16 +70,13 @@ caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-
 .stack { display: grid; gap: 28px; }
 
 /* ---------- screens (always dark) ---------- */
-.screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 8px var(--panel), 0 0 0 9px var(--rule); color: var(--c-fg); }
-@media (max-width: 760px) { .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
+.screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: var(--shadow-l); border-radius: var(--radius); overflow: hidden; color: var(--c-fg); }
+@media (max-width: 760px) { .screen { box-shadow: var(--shadow); } }
 .scr-cap { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); margin-top: 18px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .scr-cap b { color: var(--fg); font-weight: 600; }
 .term { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 1.65; padding: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--c-mute); }
 @media (max-width: 760px) { .term { font-size: 11px; padding: 12px; } }
 .c-f { color: var(--c-fg); } .c-g { color: var(--c-pine); } .c-b { color: var(--c-brass); } .c-v { color: var(--c-verm); } .c-s { color: var(--c-sky); }
-/* a title rule over each screen: +-- name ---------------+ */
-.screen[data-head]::before { position: absolute; bottom: calc(100% + 12px); left: -9px; right: -9px; overflow: hidden; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; content: "+-- " attr(data-head) " " var(--dash); content: "+-- " attr(data-head) " " var(--dash) / ""; }
-@media (max-width: 760px) { .screen[data-head]::before { bottom: calc(100% + 9px); left: -6px; right: -6px; } }
 
 /* ---------- the form ---------- */
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; background: var(--panel); border: 1px solid var(--rule); padding: 20px; }
@@ -120,7 +117,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 
 /* ---------- footer strip, as results/ ---------- */
 .foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
-.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
+.foot-row { border-top: 1px solid var(--rule); }
 .foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
 .foot-mark b { color: var(--brass); font-weight: 600; }
 .ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; flex: 1; min-width: 0; }
@@ -132,13 +129,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 
 /* ---------- character rules between bands, as results/ ---------- */
 main > .band { position: relative; }
-main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
 
 /* headings in the body face, labels stay mono (matches home and environments/) */
 .lhs h2, h1.big { font-family: var(--f-body); font-weight: 600; letter-spacing: -0.01em; }
 h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
 .lhs h2 { font-size: clamp(26px, 2.6vw, 34px); }
-.lhs h2 .n, h1.big .n { font-family: var(--f-mono); font-variation-settings: "wdth" 80; }
+.lhs h2 .n, h1.big .n { font-family: var(--f-body); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -155,17 +151,16 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
 </svg>
 
 <a class="skip" href="#top">Skip to content</a>
-<header class="bar band">
-  <div class="bar-in">
-    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <span class="crumb" data-page="pilot" aria-hidden="true">/ pilot</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
-    <nav class="nav" id="nav" aria-label="Site">
-      <ul class="nav-sec" aria-label="On this page"><li><a href="#get" aria-label="What you get">Get</a></li><li><a href="#weeks" aria-label="Six weeks">Weeks</a></li><li><a href="#give" aria-label="What you provide">Provide</a></li><li><a href="#contact">Contact</a></li></ul>
-      <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="./" aria-current="page">Pilot</a></li><li><a href="../deck/">Deck</a></li></ul>
+<header class="site-nav">
+  <div class="nav-in">
+    <a class="logo" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg>Scrumple</a>
+    <nav class="nav-links" id="nav" aria-label="Site">
+      <a href="../#product">Product</a><a href="../environments/">Environments</a><a href="../results/">Results</a><a href="../paper/">Research</a><a href="../pilot/" aria-current="page">Pilot</a>
+      <a class="nav-cta-m" href="../pilot/#contact">Get a free agent report</a>
     </nav>
+    <a class="btn solid nav-cta" href="../pilot/#contact">Get a free agent report</a>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
-  <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
 </header>
 
 <main id="top">
@@ -198,7 +193,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band band-pine" id="get" aria-labelledby="get-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="get-h"><span class="n">01 / WHAT YOU GET</span>Six things, each from a tool that exists today.</h2>
+        <h2 id="get-h"><span class="n">WHAT YOU GET</span>Six things, each from a tool that exists today.</h2>
         <p class="sum">The gate, the CI integration, evidence packs, the audit chain, Stripe, Adyen and CSV ingest, the backtest and shadow mode exist and are tested, on Stripe's published fixtures and on synthetic histories. None has yet run on a partner's data.</p>
         <p class="src">Still to build or agree during the pilot: your own policy constraints as checks, the import mapping if you export CSV, and anything the scope lists as not built. Nothing planned is promised as finished until it is merged with tests.</p>
       </div>
@@ -216,7 +211,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band band-night" id="weeks" aria-labelledby="weeks-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="weeks-h"><span class="n">02 / SIX WEEKS</span>Criteria first, data second, readout last.</h2>
+        <h2 id="weeks-h"><span class="n">SIX WEEKS</span>Criteria first, data second, readout last.</h2>
         <p class="sum">Each week has one output you can hold the pilot to. A failed criterion is not a reason to stop: it is a result, and it goes in the readout.</p>
         <p class="src">Outcomes lag. Decisions shadowed in week 4 mostly resolve after week 6, so the readout says which cost results are still open. A cost improvement claim is optional and sized up front; six weeks of traffic is often not enough to detect a small one, and we will say so before you start.</p>
       </div>
@@ -254,7 +249,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band band-sand" id="give" aria-labelledby="give-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="give-h"><span class="n">03 / WHAT YOU PROVIDE</span>A few thousand resolved disputes and one change.</h2>
+        <h2 id="give-h"><span class="n">WHAT YOU PROVIDE</span>A few thousand resolved disputes and one change.</h2>
         <p class="sum">Read-only data, a named owner, and an engineer for two short stretches. Scrumple runs inside your environment, or on a scrumple-operated machine with only tokenised, redacted data.</p>
         <p class="src">Pricing is set per pilot, agreed before kickoff.</p>
       </div>
@@ -286,7 +281,8 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="contact-h"><span class="n">04 / CONTACT</span>Tell us about your disputes.</h2>
+        <h2 id="contact-h"><span class="n">CONTACT</span>Get a free agent report, or scope a pilot.</h2>
+        <p class="sum">For the free report, tell us how to reach your agent (an endpoint, or a model and a prompt). We run it through Scrumple's synthetic scenarios and send the suite report within 48 hours. For a pilot, tell us about your disputes.</p>
         <p class="sum">The form writes an email in your own mail app, addressed to the founder. Nothing is sent from this page and nothing is stored.</p>
         <p>Or write directly to <a class="m" id="mail-plain" href="mailto:dhegde@umich.edu?subject=Scrumple%20pilot">dhegde@umich.edu</a>.</p>
         <p class="src">Monthly dispute volume sizes the pilot: the planner uses it to say whether six weeks of history and traffic can reach the sample size your criteria need.</p>
@@ -318,21 +314,18 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
         </div>
       </div>
     </div>
-    <div class="page foot-row">
-      <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
-===============
-      /\
-     /  \
-    /____\</pre>
-      <ul class="ledger">
-        <li>Scrumple</li>
-        <li>A draft pilot offer. No partner data has been used.</li>
-        <li><a href="scruple-pilot.pdf">The one-page PDF</a></li>
-        <li><a href="../">Back to the home page</a></li>
-      </ul>
-    </div>
   </section>
 </main>
+
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="about"><a class="logo" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg>Scrumple</a><p>RL environments, release gates and decision analysis for AI agents that move money. Synthetic data only; no customer data on this site.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="../#demos">Demos</a></li></ul></div>
+    <div><h2>Research</h2><ul><li><a href="../paper/">Paper</a></li><li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/VERIFIER_HARDENING_R7.md">Verifier hardening</a></li><li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/research/LENS_SPEC.md">Lens spec</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="../deck/">Investor deck</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div>
+  </div>
+  <div class="foot-base"><span>© 2026 Scrumple</span><a href="../classic/">Previous site</a></div>
+</footer>
 
 <script src="../nav.js" defer></script>
 <script src="pilot.js"></script>
