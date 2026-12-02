@@ -42,10 +42,8 @@
    Shared by every page: link site.css, copy the header markup, load nav.js. ul.nav-sec holds in-page
    anchors (keys 1-9 jump to them), ul.nav-pg holds the pages (aria-current="page"
    on the page you are on). The header is 60px in the flow and sticks at -12px, so once you scroll
-   it shows 48px: a compact bar with no layout shift. Its bottom edge is a character ruler that
-   fills with reading progress (span.bar-rule, set by nav.js; a plain ruler without script). */
-.bar { background-image: none; position: sticky; top: calc(env(safe-area-inset-top, 0px) - 12px); z-index: 30; height: 60px; padding-top: 12px;
-  --bar-ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; --bar-fill: "===================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================="; }
+   it shows 48px: a compact bar with no layout shift. Its bottom edge is a hairline (span.bar-rule). */
+.bar { background-image: none; position: sticky; top: calc(env(safe-area-inset-top, 0px) - 12px); z-index: 30; height: 60px; padding-top: 12px; }
 .bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 20px; height: 36px; position: relative; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); flex: none; padding: 4px 6px 4px 0; }
 .brand svg { width: 24px; height: 24px; display: block; }
@@ -71,22 +69,17 @@
 .nav-pg a { color: var(--fg); padding: 6px 6px; text-transform: lowercase; }
 .nav-pg a[aria-current="page"] { background: var(--fg); color: var(--bg); font-weight: 600; }
 .nav a:hover, .nav a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
-/* the bottom edge: +----.----+ in rule ink, overdrawn by ====> as you read, then how far */
-.bar-rule { position: absolute; bottom: 0; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); height: 12px; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
-.bar-rule::before { content: var(--bar-ruler); content: var(--bar-ruler) / ""; }
-.bar-rule i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; background: var(--bg); color: var(--fg); font-style: normal; }
-.bar-rule i::before { content: var(--bar-fill); content: var(--bar-fill) / ""; }
-.bar-rule i::after { content: ">"; content: ">" / ""; position: absolute; right: 0; top: 0; background: var(--bg); color: var(--accent); }
-.bar-rule b { position: absolute; right: 0; top: 0; background: var(--bg); color: var(--muted); font-weight: 400; padding-left: 1ch; white-space: pre; }
+/* the bottom edge: a hairline. (nav.js still keeps its reading state in i and b; they are not shown.) */
+.bar-rule { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: var(--rule); pointer-events: none; }
+.bar-rule i, .bar-rule b { display: none; }
 .skip { position: fixed; left: 16px; top: 8px; z-index: 50; transform: translateY(-300%); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; padding: 8px 12px; background: var(--fg); color: var(--bg); text-decoration: none; }
 .skip:focus { transform: none; outline: none; }
 main:focus { outline: none; }
 .menu { display: none; flex: none; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; color: var(--fg); padding: 6px; cursor: pointer; }
 .menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { background: var(--fg); color: var(--bg); outline: none; }
-/* under 1000px: scrumple / proof, and the links fold into [ MENU ], a small dark terminal list
+/* under 1180px: scrumple / proof, and the links fold into [ MENU ], a small dark terminal list
    that drops over the page under the button, so nothing reflows */
-@media (max-width: 1000px) {
+@media (max-width: 1180px) {
   .bar { height: 56px; padding-top: 8px; top: calc(env(safe-area-inset-top, 0px) - 8px); }
   .bar-in { gap: 10px; }
   .crumb { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }

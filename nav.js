@@ -1,12 +1,12 @@
 /* nav.js: the top bar, shared by every page (home, environments, results, paper, pilot, deck, 404).
  *
  * markup it expects, inside header.bar:
- *   span.crumb[data-page]  under 1000px: "/ results / watch", the page then the section in view
+ *   span.crumb[data-page]  under 1180px: "/ results / watch", the page then the section in view
  *   nav#nav > ul.nav-sec   in-page anchors, <a href="#id" aria-label="Watch a case">Watch</a>:
  *                          a short name, the full title as the label;
  *                          the one in view gets aria-current="location"
  *   nav#nav > ul.nav-pg    pages, the page you are on carries aria-current="page" in the html
- *   button#nav-menu        [ MENU ], shown under 1000px; opens nav#nav as a small terminal list
+ *   button#nav-menu        [ MENU ], shown under 1180px; opens nav#nav as a small terminal list
  *   span.bar-rule > i, b   the bottom edge: i is the ====> fill, b the percent read
  *   a.skip                 first in the body, href="#top" pointing at main; shown only on focus
  *
@@ -98,5 +98,5 @@
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
   addEventListener("pointerdown", (e) => { if (isOpen() && !bar.contains(e.target)) set(false); });
-  matchMedia("(min-width: 1001px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  matchMedia("(min-width: 1181px)").addEventListener("change", (m) => { if (m.matches) set(false); });
 })();

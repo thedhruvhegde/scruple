@@ -63,7 +63,7 @@ h1.big .n, .lhs h2 .n { font-family: var(--f-mono); font-variation-settings: "wd
 
 /* footer strip, as environments/ */
 .foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
-.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
+.foot-row { border-top: 1px solid var(--rule); }
 .foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
 .foot-mark b { color: var(--brass); font-weight: 600; }
 .ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; flex: 1; min-width: 0; }
@@ -74,7 +74,6 @@ h1.big .n, .lhs h2 .n { font-family: var(--f-mono); font-variation-settings: "wd
 .foot-row a:hover, .foot-row a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
 
 main > .band { position: relative; }
-main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
 </style>
 </head>
 <body>
@@ -115,7 +114,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       </div>
       <ul class="facts">
         <li><b>Raising</b><span>$750k pre-seed on a post-money SAFE, $12.5M cap.</span></li>
-        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 8,500+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
+        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 9,000+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
         <li><b>Proof</b><span>A scripted reward hacker caught on 94 of 94 fabricated episodes over 200 seeds.</span></li>
         <li><b>Founder</b><span>Dhruv Hegde, CS and Math, University of Michigan.</span></li>
       </ul>

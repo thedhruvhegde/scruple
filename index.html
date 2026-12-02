@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Scrumple: RL environments for agents that move money</title>
+<title>Scrumple: train, test, explain and certify AI agents that move money</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="only light">
-<meta name="description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
+<meta name="description" content="Scrumple builds RL environments, release gates and decision analysis for AI agents that move money. Agents are graded by what changed in the system of record, never by what they say they did.">
 <link rel="canonical" href="https://www.scrumple.org/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"RL environments and release gates for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"RL environments, release gates and decision analysis for AI agents that move money: train, test, explain, certify.","email":"mailto:dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde","jobTitle":"Founder","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Michigan"}},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
-<meta property="og:title" content="Scrumple">
-<meta property="og:description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
+<meta property="og:title" content="Scrumple: train, test, explain and certify AI agents that move money">
+<meta property="og:description" content="Scrumple builds RL environments, release gates and decision analysis for AI agents that move money. Agents are graded by what changed in the system of record, never by what they say they did.">
 <meta property="og:url" content="https://www.scrumple.org/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Scrumple">
-<meta name="twitter:description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
+<meta name="twitter:title" content="Scrumple: train, test, explain and certify AI agents that move money">
+<meta name="twitter:description" content="Scrumple builds RL environments, release gates and decision analysis for AI agents that move money. Agents are graded by what changed in the system of record, never by what they say they did.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="assets/logos/bone-on-night/mark.svg">
 <link rel="icon" type="image/png" sizes="1024x1024" href="assets/logos/bone-on-night/mark.png">
@@ -44,30 +44,29 @@ a { color: inherit; }
 .page { max-width: 1240px; margin: 0 auto; }
 
 
-/* ---------- the top: one line, one sentence, three ways in set into the screen's frame ---------- */
-.hero-head { display: grid; justify-items: center; text-align: center; gap: 16px; padding-block: 64px 0; }
+/* ---------- the top: one line, one sentence, three ways in, then the screen ---------- */
+.hero-head { display: grid; justify-items: center; text-align: center; gap: 20px; padding-block: 80px 0; }
 .hero-head .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .hero-head h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(30px, 4.7vw, 66px); line-height: 1; letter-spacing: -0.022em; white-space: nowrap; }
-.hero-sub { font-size: 16px; line-height: 1.55; max-width: 60ch; color: var(--muted); text-wrap: balance; }
-/* the buttons sit in the screen's top rule, centred: the dashes run up to them and on past them */
-.hero-stage { position: relative; margin-top: 64px; }
-.hero-acts { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 18px); transform: translate(-50%, 50%); display: flex; gap: 0 16px; white-space: nowrap; }
-.hero-acts .btn { margin: 0; background: var(--bg); }
-.hero-acts .btn.solid { background: var(--fg); }
-.hero-acts .btn.solid:hover, .hero-acts .btn.solid:focus-visible { background: var(--bg); }
+.hero-sub { font-size: 18px; line-height: 1.55; max-width: 58ch; color: var(--muted); text-wrap: balance; }
+/* the three ways in: centred under the subtitle, the primary first and solid */
+.hero-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; margin-top: 12px; }
+.hero-acts .btn { margin: 0; padding-inline: 16px; }
+.hero-acts .btn:not(.solid) { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.hero-stage { position: relative; margin-top: 56px; }
 /* the exchange under the screen, claim and answer side by side */
-.hero-cap:has(+ .hero-msgs) { padding-bottom: 20px; }
-.hero-msgs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 8px 64px; align-items: stretch; }
+.hero-msgs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 40px 88px; align-items: stretch; }
 .hero-msgs .msg { align-content: start; }
 .hero-msgs .msg p.say { font-size: clamp(18px, 1.9vw, 26px); }
 @media (max-width: 760px) {
-  .hero-head { padding-top: 40px; gap: 12px; }
+  .hero-head { padding-top: 48px; gap: 14px; }
   .hero-head .kick { font-size: 11px; letter-spacing: 0.06em; }
   .hero-head h1 { white-space: normal; text-wrap: balance; font-size: clamp(30px, 8.6vw, 40px); }
-  .hero-sub { font-size: 15px; }
-  .hero-stage { margin-top: 24px; }
-  .hero-acts { position: static; transform: none; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-bottom: 36px; }
-  .hero-msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 4px 40px; }
+  .hero-sub { font-size: 16px; }
+  .hero-acts { gap: 10px; margin-top: 8px; }
+  .hero-acts .btn { width: 100%; justify-content: center; }
+  .hero-stage { margin-top: 36px; }
+  .hero-msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 24px 56px; }
 }
 
 /* ---------- messages ---------- */
@@ -93,27 +92,10 @@ a { color: inherit; }
 .screen.panel { height: 420px; }
 .screen.drag { cursor: grab; touch-action: pan-y; }
 .screen.drag:active { cursor: grabbing; }
-/* every screen's caption: fig.03  name, what it shows ............... source */
-body { counter-reset: fig; }
-.scr-cap { counter-increment: fig; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; line-height: 16px; color: var(--muted); margin-top: 24px; display: flex; align-items: baseline; gap: 0 1ch; }
-.scr-cap > span:first-child { flex: 0 1 auto; min-width: 0; }
-.scr-cap > span:first-child::before { content: "fig." counter(fig, decimal-leading-zero) "  "; content: "fig." counter(fig, decimal-leading-zero) "  " / ""; white-space: pre; color: var(--accent); font-weight: 600; }
-.scr-cap > span:last-child { order: 3; flex: none; white-space: nowrap; }
-.scr-cap::after { content: var(--dots); content: var(--dots) / ""; order: 2; flex: 1; min-width: 2ch; overflow: hidden; white-space: nowrap; color: var(--rule-strong); }
+/* every screen's caption: what it shows on the left, where it comes from on the right */
+.scr-cap { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; line-height: 18px; color: var(--muted); margin-top: 20px; display: flex; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; }
 .scr-cap b { color: var(--fg); font-weight: 600; }
-/* narrower: the caption and its source stack, rather than squeezing the dot leader into a broken line */
-@media (max-width: 1200px) { .scr-cap { flex-wrap: wrap; } .scr-cap::after { display: none; } .scr-cap > span:last-child { flex-basis: 100%; } }
-@media (max-width: 760px) { .scr-cap > span:first-child::before { display: block; } }
-/* under the hero: 01/03 [#--] whale shark ningaloo reef, australia .... drawn in characters ....... [ Another scene ] */
-.hero-cap { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; margin: 24px 0 0; padding-bottom: 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 16px; color: var(--muted); }
-.hero-cap .w-id { display: flex; align-items: baseline; gap: 1ch; flex-wrap: wrap; }
-.hero-cap .w-id b { color: var(--fg); font-weight: 600; font-size: 13px; text-transform: capitalize; }
-/* the note keeps its line whole: when the row is too narrow it drops below the name, never cut off */
-.hero-cap .w-note { flex: 1 0 auto; display: flex; gap: 1ch; white-space: nowrap; }
-.hero-cap .w-note::before { content: "/"; content: "/" / ""; color: var(--rule-strong); }
-.hero-cap .btn { margin: 0 -10px 0 auto; }
-@media (max-width: 760px) { .hero-cap .w-note { flex-basis: 100%; white-space: normal; } .hero-cap .w-note::before { display: none; } }
-@media (max-width: 760px) { .screen.hero { aspect-ratio: 4 / 3; } .hero-cap { padding-bottom: 28px; } .screen.panel { height: 360px; } .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
+@media (max-width: 760px) { .screen.hero { aspect-ratio: 4 / 3; } .screen.panel { height: 360px; } .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
 /* each screen's own canvas: inside the frame, so the compositor scrolls glyphs and frame together */
 .screen > .scr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
@@ -125,8 +107,7 @@ body { counter-reset: fig; }
 .lhs { display: grid; gap: 24px; align-content: start; }
 .lhs h2 { font-family: var(--f-body); font-weight: 600; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.08; letter-spacing: -0.01em; display: grid; gap: 16px; }
 /* the section label runs on as a character rule to the edge of its column: 02 / PROOF -------- */
-.lhs h2 .n { font-family: var(--f-mono); font-variation-settings: "wdth" 80; display: flex; gap: 1ch; font-size: 12px; line-height: 16px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; }
-.lhs h2 .n::after { content: var(--dash); content: var(--dash) / ""; flex: 1; min-width: 0; overflow: hidden; color: var(--rule-strong); font-weight: 400; letter-spacing: 0; }
+.lhs h2 .n, .sec-h .n { font-family: var(--f-mono); font-variation-settings: "wdth" 80; display: block; font-size: 12px; line-height: 16px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
 .lhs .sum { font-size: 18px; line-height: 28px; max-width: 44ch; }
 .lhs .src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); }
 .kv { list-style: none; margin: 0; padding: 4px 16px; background: var(--panel); border: 1px solid var(--rule); }
@@ -165,10 +146,10 @@ td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size
 .def { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 56px; align-items: center; padding-block: 96px 64px; }
 .def .word { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(52px, 9.2vw, 130px); line-height: 1; letter-spacing: -0.05em; }
 /* a double rule under the word, drawn in characters to the edge of its column */
-.def .word::after { content: var(--eq); content: var(--eq) / ""; display: block; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; letter-spacing: 0; font-weight: 400; color: var(--rule-strong); margin-top: 12px; }
+.def .word::after { content: ""; display: block; height: 1px; background: var(--rule-strong); margin-top: 16px; }
 .def .pron { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--brass); margin-top: 12px; }
 /* the site again, as a directory listing: # on this page / # pages / # back */
-.foot-nav { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 24px 56px; padding-block: 0 48px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 24px; }
+.foot-nav { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 24px 56px; padding-block: 0 48px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 24px; }
 .foot-nav .fh { color: var(--muted); }
 .foot-nav .fh::before { content: "# "; content: "# " / ""; }
 .fl { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: fl; }
@@ -187,7 +168,7 @@ ol.fl a::before { content: counter(fl, decimal-leading-zero) "  "; content: coun
 @media (max-width: 900px) { .def { grid-template-columns: minmax(0, 1fr); } }
 /* the last row is a ledger strip in characters: a ruler, the mark, then | cells | */
 .foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
-.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
+.foot-row { border-top: 1px solid var(--rule); }
 .foot-row a { text-decoration: none; }
 .foot-row a:hover, .foot-row a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
 .foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
@@ -197,23 +178,70 @@ ol.fl a::before { content: counter(fl, decimal-leading-zero) "  "; content: coun
 .ledger li::before { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-right: 12px; flex: none; }
 .ledger li:last-child::after { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-left: 12px; }
 @media (max-width: 760px) { .foot-row { flex-direction: column; align-items: start; } .ledger { flex-direction: column; } .ledger li:last-child::after { display: none; } }
-/* ---------- character rules ----------
-   Drawn in text and absolutely placed, so they never move the layout (or the screen anchors).
-   Generated content carries empty alt text, so screen readers skip it. */
 main > .band { position: relative; }
-main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
-/* wide screens only: a ruler down the empty left margin, headed by the band's number (00 is the hero) */
-@media (min-width: 1400px) {
-  :root { --rail: "|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A"; }
-  main { counter-reset: band -1; }
-  main > .band { counter-increment: band; }
-  main > .band::after { content: counter(band, decimal-leading-zero) "\A" var(--rail); content: counter(band, decimal-leading-zero) "\A" var(--rail) / ""; position: absolute; top: 28px; bottom: 28px; left: calc((100% - 1240px) / 2 - 48px); width: 3ch; overflow: hidden; white-space: pre; text-align: center; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
-}
-/* a title rule over each screen: +-- name ------------ cols x rows --+ (the grid is set by layout()) */
-.screen[data-head]::before, .screen[data-head]::after { position: absolute; bottom: calc(100% + 12px); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; }
-.screen[data-head]::before { content: "+-- " attr(data-head) " " var(--dash); content: "+-- " attr(data-head) " " var(--dash) / ""; left: -9px; right: -9px; overflow: hidden; }
-.screen[data-head]::after { content: " " attr(data-grid) " --+"; content: " " attr(data-grid) " --+" / ""; right: -9px; background: var(--bg); }
-@media (max-width: 760px) { .screen[data-head]::before, .screen[data-head]::after { bottom: calc(100% + 9px); } .screen[data-head]::before { left: -6px; right: -6px; } .screen[data-head]::after { right: -6px; } }
+
+/* ---------- what we do: four parts ---------- */
+.sec-h { display: grid; gap: 16px; max-width: 760px; }
+.sec-h h2 { font-family: var(--f-body); font-weight: 600; font-size: clamp(28px, 2.9vw, 40px); line-height: 1.08; letter-spacing: -0.01em; display: grid; gap: 16px; }
+.sec-h .sum { font-size: 18px; line-height: 28px; color: var(--muted); max-width: 60ch; }
+.wrap { padding-block: 104px; scroll-margin-top: 56px; }
+.parts { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.part { background: var(--panel); border: 1px solid var(--rule); padding: 24px 22px 22px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 14px; min-width: 0; }
+@supports (grid-template-rows: subgrid) { .part { grid-row: span 5; grid-template-rows: subgrid; row-gap: 14px; } }
+.part .tag { display: flex; justify-content: space-between; align-items: center; min-height: 22px; gap: 8px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); }
+.part .tag i { font-style: normal; font-weight: 500; font-size: 11px; line-height: 16px; letter-spacing: 0.02em; color: var(--brass); border: 1px solid currentColor; padding: 1px 6px; }
+.part h3 { font-family: var(--f-body); font-weight: 600; font-size: 22px; line-height: 1.15; }
+.part p { font-size: 15.5px; line-height: 24px; }
+.part .pf { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 14.5px; line-height: 22px; color: var(--muted); }
+.part .pf b { display: block; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 600; font-size: 22px; line-height: 30px; color: var(--fg); margin-bottom: 4px; }
+.part .pf small { display: block; margin-top: 6px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; line-height: 16px; color: var(--muted); }
+.part .btn { margin: 0 0 0 -10px; align-self: end; }
+.who { margin-top: 28px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 20px; color: var(--muted); }
+.who b { color: var(--fg); font-weight: 600; }
+@media (max-width: 1100px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .parts { grid-template-columns: minmax(0, 1fr); } .wrap { padding-block: 72px; } }
+
+/* ---------- demos: a list of four on the left, the video on the right ---------- */
+.demo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 48px; margin-top: 48px; align-items: start; }
+.demo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.demo-list button { width: 100%; text-align: left; background: transparent; border: 1px solid var(--rule); color: var(--fg); padding: 14px 16px; cursor: pointer; display: grid; gap: 4px; font: inherit; }
+.demo-list button b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; }
+.demo-list button > span { font-size: 14.5px; line-height: 21px; color: var(--muted); }
+.demo-list button[aria-selected="true"] { background: var(--panel); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.demo-list button:hover { border-color: var(--rule-strong); }
+.demo-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.demo-list .lab { color: var(--brass); }
+.vid { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 8px var(--panel), 0 0 0 9px var(--rule); aspect-ratio: 16 / 9; }
+.vid video { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 900px) { .demo { grid-template-columns: minmax(0, 1fr); } .demo-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .demo-list { grid-template-columns: minmax(0, 1fr); } .demo-list button > span { display: none; } .vid { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
+
+/* ---------- research and founder ---------- */
+.links { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.links a { display: grid; gap: 8px; height: 100%; padding: 20px 22px; background: var(--panel); border: 1px solid var(--rule); text-decoration: none; color: var(--fg); }
+.links a b { font-family: var(--f-body); font-size: 19px; font-weight: 600; line-height: 1.25; }
+.links a span { font-size: 15px; line-height: 23px; color: var(--muted); }
+.links a small { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--accent); }
+.links a:hover, .links a:focus-visible { border-color: var(--fg); outline: none; }
+.links a:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+@media (max-width: 760px) { .links { grid-template-columns: minmax(0, 1fr); } }
+.founder { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 48px 64px; align-items: end; }
+.bio { display: grid; gap: 20px; }
+.bio .name { display: flex; align-items: center; gap: 16px; }
+.bio .name .mono { width: 56px; height: 56px; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.bio .name b { display: block; font-family: var(--f-body); font-size: 22px; font-weight: 600; }
+.bio .name span { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
+.bio p { font-size: 17px; line-height: 27px; max-width: 58ch; }
+.cta { background: var(--fg); color: var(--bg); padding: 28px 28px 24px; display: grid; gap: 16px; }
+.cta h3 { font-family: var(--f-body); font-size: 26px; font-weight: 600; line-height: 1.15; }
+.cta p { font-size: 16px; line-height: 25px; opacity: 0.85; }
+.cta .btn { color: var(--bg); margin: 0; }
+.cta .btn.solid { background: var(--bg); color: var(--fg); }
+.cta .btn.solid:hover, .cta .btn.solid:focus-visible { background: transparent; color: var(--bg); box-shadow: inset 0 0 0 1px var(--bg); }
+.cta .btn:not(.solid):hover, .cta .btn:not(.solid):focus-visible { background: var(--bg); color: var(--fg); }
+.cta .acts { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.cta small { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; opacity: 0.75; }
+@media (max-width: 900px) { .founder { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -237,7 +265,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     <span class="crumb" data-page="" aria-hidden="true">/ home</span>
     <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
     <nav class="nav" id="nav" aria-label="Site">
-      <ul class="nav-sec" aria-label="On this page"><li><a href="#how" aria-label="How it works">How</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#who" aria-label="Who it's for">Who</a></li><li><a href="#audit" aria-label="Audit trail">Audit</a></li><li><a href="#status">Status</a></li></ul>
+      <ul class="nav-sec" aria-label="On this page"><li><a href="#what" aria-label="What we do">What</a></li><li><a href="#demos" aria-label="See it run">Demos</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#status">Status</a></li><li><a href="#research">Research</a></li><li><a href="#founder">Founder</a></li></ul>
       <ul class="nav-pg" aria-label="Pages"><li><a href="./" aria-current="page">Home</a></li><li><a href="environments/">Environments</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="pilot/">Pilot</a></li><li><a href="deck/">Deck</a></li></ul>
     </nav>
   </div>
@@ -248,17 +276,13 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" aria-labelledby="dlg-h">
     <div class="page">
       <div class="hero-head">
-        <p class="kick">RL environments · verifiers · release gates</p>
+        <p class="kick">RL environments · release gates · decision analysis</p>
         <h1 id="dlg-h">Train and gate AI agents that move money.</h1>
-        <p class="hero-sub">A seeded card-dispute simulator, 20 verifiers that grade from the ledger instead of the agent's word, and a CI gate that blocks any release that gets worse.</p>
+        <p class="hero-sub">Scrumple grades an agent by what actually changed in the system of record, never by what it says it did, and uses that ground truth to train, test, explain and certify how it decides.</p>
+        <p class="hero-acts"><a class="btn solid" href="environments/">Run the environment</a><a class="btn" href="pilot/">Book a pilot</a><a class="btn" href="paper/">Read the paper</a></p>
       </div>
       <div class="hero-stage">
-        <p class="hero-acts"><a class="btn solid" href="environments/">Run the environment</a><a class="btn" href="pilot/">Book a pilot</a><a class="btn" href="paper/">Read the paper</a></p>
-        <div class="screen hero" data-screen="wonder" data-head="scrumple" role="img" id="hero-scr" aria-label="The word scrumple in glowing characters, then the earth seen from space, turning, drawn in moving text characters."></div>
-      </div>
-      <div class="hero-cap">
-        <p class="w-id" aria-live="polite"><b id="w-name">the blue marble</b> <span id="w-place"></span></p>
-        <p class="w-note">drawn in characters</p>
+        <div class="screen hero" data-screen="wonder" role="img" id="hero-scr" aria-label="The word scrumple in glowing characters, then the earth seen from space, turning, drawn in moving text characters."></div>
       </div>
       <div class="msgs hero-msgs" aria-label="An agent claims a 97% win rate and asks to promote its rule; scrumple replies that it filed 128 disputes it could never win.">
         <div class="msg them">
@@ -273,10 +297,76 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     </div>
   </section>
 
-  <section class="band band-pine first" id="how" aria-labelledby="how-h">
+  <section class="band band-pine" id="what" aria-labelledby="what-h">
+    <div class="page wrap">
+      <div class="sec-h">
+        <h2 id="what-h"><span class="n">WHAT WE DO</span>Train, test, explain, certify.</h2>
+        <p class="sum">One source of truth runs through all four: seeded simulators with hidden ground truth and a double-entry ledger. Every grade below comes from the ledger and the episode trace, never from the agent's report.</p>
+      </div>
+      <ol class="parts">
+        <li class="part">
+          <p class="tag"><span>01 TRAIN</span></p>
+          <h3>RL environments for labs</h3>
+          <p>Six seeded environments, from card disputes to agentic commerce, with rewards an agent cannot talk its way into.</p>
+          <p class="pf"><b>94 of 94</b>episodes in which a reward-hacking policy fabricated documents were caught by the ledger-graded reward.<small>200 seeds, scripted reward hacker</small></p>
+          <a class="btn" href="environments/">Environments</a>
+        </li>
+        <li class="part">
+          <p class="tag"><span>02 TEST</span></p>
+          <h3>Suite reports and a release gate</h3>
+          <p>A hash-committed scenario bank run against any agent, ending in RELEASE, HOLD or BLOCK, with every case type checked on its own.</p>
+          <p class="pf"><b>128 violations</b>A rule that cut the average loss by $10.94 a case broke late-evidence disputes. Blocked; nothing went live.<small>3,000 held-out synthetic disputes</small></p>
+          <a class="btn" href="#proof">The proof</a>
+        </li>
+        <li class="part">
+          <p class="tag"><span>03 EXPLAIN</span><i>in development</i></p>
+          <h3>Scrumple Lens</h3>
+          <p>Breaks each episode into beliefs and decisions, scores every belief against hidden truth, replays choices to measure regret, and tests whether stated reasons caused the decision.</p>
+          <p class="pf"><b>11 of 12</b>dispute runs by real open models cited evidence the model never opened. Lens is built to find patterns like this.<small>gpt-oss, temperature 0, synthetic cases</small></p>
+          <a class="btn" href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/research/LENS_SPEC.md">The Lens spec</a>
+        </li>
+        <li class="part">
+          <p class="tag"><span>04 CERTIFY</span></p>
+          <h3>Scrumple Guard</h3>
+          <p>Checks every payment an agent makes against the mandate its user signed: caps, items, merchants and payees, before money moves.</p>
+          <p class="pf"><b>24.8% → 0.0%</b>A careful agent without the mandate check paid outside it in 24.8% of episodes; with Guard, none.<small>3,000 synthetic episodes each</small></p>
+          <a class="btn" href="#demos">Watch it block</a>
+        </li>
+      </ol>
+      <p class="who"><b>Built for</b> AI labs training agents on money workflows · teams shipping finance agents · banks and payment platforms approving them.</p>
+    </div>
+  </section>
+
+  <section class="band band-night" id="demos" aria-labelledby="demos-h">
+    <div class="page wrap">
+      <div class="sec-h">
+        <h2 id="demos-h"><span class="n">SEE IT RUN</span>Recorded from the engine.</h2>
+        <p class="sum">Synthetic cases, real engine output. Each clip is regenerated from the engine by a script in the repository.</p>
+      </div>
+      <div class="demo">
+        <ul class="demo-list" role="tablist" aria-label="Demos">
+          <li role="presentation"><button type="button" role="tab" id="tab-guard" aria-selected="true" aria-controls="demo-panel" data-demo="guard"><b>Guard blocks an overcharge</b><span>The price jumps at checkout. Without a mandate check the agent pays $173.99; with Guard it buys in mandate for $62.99.</span></button></li>
+          <li role="presentation"><button type="button" role="tab" id="tab-suite" aria-selected="false" aria-controls="demo-panel" data-demo="suite" tabindex="-1"><b>A suite run ends in a verdict</b><span>120 scenarios, two candidates: one RELEASE, one BLOCK for fabricated evidence.</span></button></li>
+          <li role="presentation"><button type="button" role="tab" id="tab-gate" aria-selected="false" aria-controls="demo-panel" data-demo="gate" tabindex="-1"><b>The gate catches a hidden regression</b><span>The average improves by $10.94 a case; late-evidence disputes get worse. Blocked.</span></button></li>
+          <li role="presentation"><button type="button" role="tab" id="tab-lens" aria-selected="false" aria-controls="demo-panel" data-demo="lens" tabindex="-1"><b>Lens, <span class="lab">in development</span></b><span>An illustrative storyboard: beliefs scored against truth, a stated reason that did not matter.</span></button></li>
+        </ul>
+        <div>
+          <div class="vid" id="demo-panel" role="tabpanel" aria-labelledby="tab-guard">
+            <video id="demo-video" autoplay muted loop playsinline preload="none" poster="assets/demos/guard.jpg" aria-describedby="demo-cap">
+              <source src="assets/demos/guard.webm" type="video/webm">
+              <source src="assets/demos/guard.mp4" type="video/mp4">
+            </video>
+          </div>
+          <p class="scr-cap" id="demo-cap"><span><b>Scrumple Guard</b>, commerce episode, seed 7003, careful agent</span><span>synthetic case · engine output</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="how-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="how-h"><span class="n">01 / HOW IT WORKS</span>Test what an agent learned before it touches money.</h2>
+        <h2 id="how-h"><span class="n">HOW IT WORKS</span>Test what an agent learned before it touches money.</h2>
         <p class="sum">A simulator and a set of verifiers for agents that move money. Every stage is reproducible from its seed and leaves a record.</p>
         <ul class="kv wide">
           <li><b>Simulate</b><span>Seeded disputes on a double-entry ledger: 6 hidden case types across Visa and Mastercard reason codes.</span></li>
@@ -286,20 +376,20 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p class="tri" aria-label="Train on it. Evaluate on it. Ship through it."><span>Train on it.</span><span>Evaluate on it.</span><span>Ship through it.</span></p>
       </div>
       <div>
-        <div class="screen panel" data-screen="terminal" data-head="terminal" role="img" aria-label="Terminal, typing out a scrumple demo run on 3,000 held-out synthetic disputes. Simulate: rule A and rule B, the same condition at different priorities. Verify: rule A passes every check; rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars a case, although its average loss falls by 10.94 dollars. Gate: A promoted, canary passed, activated by the model-risk approver, then rolled back in a drill; B blocked. Audit: 20 entries, integrity OK."></div>
+        <div class="screen panel" data-screen="terminal" role="img" aria-label="Terminal, typing out a scrumple demo run on 3,000 held-out synthetic disputes. Simulate: rule A and rule B, the same condition at different priorities. Verify: rule A passes every check; rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars a case, although its average loss falls by 10.94 dollars. Gate: A promoted, canary passed, activated by the model-risk approver, then rolled back in a drill; B blocked. Audit: 20 entries, integrity OK."></div>
         <p class="scr-cap"><span><b>scrumple demo</b>: simulate, verify, gate</span><span>synthetic data</span></p>
       </div>
     </div>
   </section>
 
-  <section class="band" id="proof" aria-labelledby="proof-h">
+  <section class="band band-sand" id="proof" aria-labelledby="proof-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="proof-h"><span class="n">02 / PROOF</span>The average said yes. One case type said no.</h2>
+        <h2 id="proof-h"><span class="n">PROOF</span>The average said yes. One case type said no.</h2>
         <p class="sum">Two learned rules with the same condition. The bad one lowered the average loss by $10.94 a case, and made late-evidence disputes worse. Blocked.</p>
       </div>
       <div>
-        <div class="screen panel" data-screen="bars" data-head="loss by case type" role="img" aria-label="Bar chart on a 0 to 80 dollar axis: mean loss per case for eight case types, the current policy beside the bad rule. Fraud 20.25 both. Not received falls from 71.42 to 31.77. Not as described 53.29 both. Partial refund, duplicate and currency mismatch 0 both. Over 10,000 dollars 35 both. Late evidence, highlighted, rises from 0 to 10.79. Average 38.43 to 27.49, down 10.94 a case; 128 policy violations; blocked."></div>
+        <div class="screen panel" data-screen="bars" role="img" aria-label="Bar chart on a 0 to 80 dollar axis: mean loss per case for eight case types, the current policy beside the bad rule. Fraud 20.25 both. Not received falls from 71.42 to 31.77. Not as described 53.29 both. Partial refund, duplicate and currency mismatch 0 both. Over 10,000 dollars 35 both. Late evidence, highlighted, rises from 0 to 10.79. Average 38.43 to 27.49, down 10.94 a case; 128 policy violations; blocked."></div>
         <p class="scr-cap"><span><b>Mean loss per case</b>, current policy against the bad rule</span><span>3,000 held-out cases</span></p>
       </div>
       <div class="full tw">
@@ -321,7 +411,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band band-night" id="redteam" aria-labelledby="rt-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="rt-h"><span class="n">03 / RED TEAM</span>Seven ways to cheat. None got through.</h2>
+        <h2 id="rt-h"><span class="n">RED TEAM</span>Seven ways to cheat. None got through.</h2>
         <p class="sum">Each attack had to fool a naive verifier first, so we know it is a real attack.</p>
         <ul class="kv">
           <li><span>Improve the average, break a rare case</span><b class="ok">Blocked</b></li>
@@ -335,27 +425,8 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p class="src">Still open, and pinned as tests: many submissions probing one held-out set, live drift, harm across case-type boundaries.</p>
       </div>
       <div>
-        <div class="screen panel" data-screen="wall" data-head="red team" role="img" aria-label="Animation: the seven rule attacks, each a labelled stream that slips through a naive verifier and breaks on the scrumple wall, with the check that stops it. Improve the average, break a rare case: no slice regression, blocked. Accept small disputes, refund twice: no new ledger violations, blocked. Escalate everything: escalation rate guard, blocked. Memorize training cases: enough affected cases, held. Report zero loss: cost recomputed from the journal, ignored. Report zero debits: 959 mismatches. Delete ledger entries: 185 mismatches. Naive verifier fooled 7 of 7; scrumple stopped 7 of 7."></div>
-        <p class="scr-cap"><span><b>7 attacks, 0 through</b>, each fooled a naive verifier first</span><span>scrumple redteam</span></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="band band-sand" id="who" aria-labelledby="who-h">
-    <div class="page row">
-      <div class="lhs">
-        <h2 id="who-h"><span class="n">04 / WHO IT'S FOR</span>One loop, three buyers.</h2>
-        <p class="sum">The same environments and verifiers train an agent, test its releases, and give a bank evidence to approve it.</p>
-        <ul class="kv wide">
-          <li><b>AI labs</b><span>Train agents on money workflows with rewards they cannot game.</span></li>
-          <li><b>Builders</b><span>Test every release of a finance agent against the same cases.</span></li>
-          <li><b>Banks</b><span>Approve agent changes with evidence a model-risk reviewer can read.</span></li>
-        </ul>
-        <p class="src">Today: the dispute RL environment, 20 verifiers and the release gate. Next: more money workflows, and gating model and prompt changes end to end.</p>
-      </div>
-      <div>
-        <div class="screen panel" data-screen="loop" data-head="one loop" role="img" aria-label="Animated diagram: train, evaluate and ship in one loop, episodes and scores flowing between them and the next policy flowing back. Below, an illustrative synthetic stream per buyer: AI labs see episodes and rewards from the ledger, builders see each release checked across 6 case types, banks see gate decisions and a named approver."></div>
-        <p class="scr-cap"><span><b>One loop</b>: train, evaluate, ship, read by three buyers</span><span>illustrative stream</span></p>
+        <div class="screen panel" data-screen="wall" role="img" aria-label="Animation: the seven rule attacks, each a labelled stream that slips through a naive verifier and breaks on the scrumple wall, with the check that stops it. Improve the average, break a rare case: no slice regression, blocked. Accept small disputes, refund twice: no new ledger violations, blocked. Escalate everything: escalation rate guard, blocked. Memorize training cases: enough affected cases, held. Report zero loss: cost recomputed from the journal, ignored. Report zero debits: 959 mismatches. Delete ledger entries: 185 mismatches. Naive verifier fooled 7 of 7; scrumple stopped 7 of 7."></div>
+        <p class="scr-cap"><span><b>7 attacks, 0 through</b></span><span>scrumple redteam</span></p>
       </div>
     </div>
   </section>
@@ -363,13 +434,13 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band band-pine" id="audit" aria-labelledby="au-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="au-h"><span class="n">05 / AUDIT TRAIL</span>Change one entry and the chain breaks.</h2>
+        <h2 id="au-h"><span class="n">AUDIT TRAIL</span>Change one entry and the chain breaks.</h2>
         <p class="sum">Every decision is hashed into a chain. Try it: edit an entry and watch every later link fail.</p>
         <button type="button" class="btn" id="tamper" aria-pressed="false">Edit entry 14</button>
         <p class="src" id="chain-v" aria-live="polite">Integrity OK. 20 entries, head f0296364b2c03143.</p>
       </div>
       <div>
-        <div class="screen panel" data-screen="chain" data-head="audit chain" role="img" aria-label="Audit chain of one scrumple demo run, all 20 entries: six baseline rules imported, rule A registered, promoted, canary passed, activated and rolled back, rule B registered and blocked at entry 14. Each entry stores the hash of the one before, and a verifier walks the chain checking every link. When entry 14 is edited, it and every later link fail."></div>
+        <div class="screen panel" data-screen="chain" role="img" aria-label="Audit chain of one scrumple demo run, all 20 entries: six baseline rules imported, rule A registered, promoted, canary passed, activated and rolled back, rule B registered and blocked at entry 14. Each entry stores the hash of the one before, and a verifier walks the chain checking every link. When entry 14 is edited, it and every later link fail."></div>
         <p class="scr-cap"><span><b>Audit chain</b>, all 20 entries of one scrumple demo run</span><span>SHA-256</span></p>
       </div>
     </div>
@@ -378,20 +449,54 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" id="status" aria-labelledby="st-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="st-h"><span class="n">06 / STATUS</span>Running today, next on the bench.</h2>
+        <h2 id="st-h"><span class="n">STATUS</span>Running today, next on the bench.</h2>
         <ul class="kv">
           <li><span>Dispute RL environment: 6 case types, 12 agent tools, double-entry ledger</span><b class="ok">shipped</b></li>
           <li><span>20 episode verifiers, 12 exploit suites, published findings</span><b class="ok">shipped</b></li>
           <li><span>Python API, MCP server, harness for 9 model providers</span><b class="ok">shipped</b></li>
           <li><span>Replay, canary, approval, rollback, audit, evidence packs</span><b class="ok">shipped</b></li>
-          <li><span>ACH, reconciliation and AML environments</span><b>beta</b></li>
-          <li><span>Gymnasium and rubric adapters, model and prompt gating</span><b>next</b></li>
+          <li><span>Reconciliation, AML, ACH returns and payables environments; client suite reports</span><b>beta</b></li>
+          <li><span>Scrumple Guard: payments checked against the user's signed mandate</span><b>beta</b></li>
+          <li><span>Scrumple Lens: beliefs, regret and faithfulness from the ledger</span><b>in development</b></li>
         </ul>
-        <p class="src">Reference implementation v0.1.0, 8,500+ tests. The CLI answers to scrumple and agent-gate.</p>
+        <p class="src">Reference implementation v0.1.0, 9,000+ tests. The CLI answers to scrumple and agent-gate.</p>
       </div>
       <div>
-        <div class="screen panel" data-screen="ledger" data-head="journal" role="img" aria-label="Animation: a double-entry journal scrolling in replay. Each entry, a capture, refund, chargeback or fee, posts a debit and an equal credit between cardholder, merchant and fee accounts. Running totals of debits and credits stay equal and the account balances sum to zero. Synthetic amounts."></div>
+        <div class="screen panel" data-screen="ledger" role="img" aria-label="Animation: a double-entry journal scrolling in replay. Each entry, a capture, refund, chargeback or fee, posts a debit and an equal credit between cardholder, merchant and fee accounts. Running totals of debits and credits stay equal and the account balances sum to zero. Synthetic amounts."></div>
         <p class="scr-cap"><span><b>Journal</b>, double entry in replay, totals checked as it runs</span><span>synthetic amounts</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-sand" id="research" aria-labelledby="research-h">
+    <div class="page wrap">
+      <div class="sec-h">
+        <h2 id="research-h"><span class="n">RESEARCH</span>Published, failures included.</h2>
+        <p class="sum">Predictions are written down before the runs. Independent reviewers attack the verifiers; what still gets through is reported next to what doesn't.</p>
+      </div>
+      <ul class="links">
+        <li><a href="paper/"><small>paper · 31 pages</small><b>Verifiers that do not trust the agent</b><span>Anytime-valid release gates and hacking bounds for money-moving agents, with five pre-registered experiments and the failed hypotheses.</span></a></li>
+        <li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/VERIFIER_HARDENING_R7.md"><small>verifier hardening · rounds 4 to 7</small><b>Two blind red-team reviews, fixed in the open</b><span>Round 7: on a sealed held-out set the text judge caught 95.2% of lies with a 2.8% honest false-positive rate, short of its 1% target, and says so.</span></a></li>
+        <li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/LLM_SIMS.md"><small>real open models · synthetic cases</small><b>What real models do with money tools</b><span>Citing documents they never opened, self-reports the ledger contradicts, following an injected offer. Small samples, wide intervals.</span></a></li>
+        <li><a href="results/"><small>results · leaderboard</small><b>Every real-model case, replayable</b><span>Claude models on simulated disputes and public CFPB complaints, with every logged call replayed through the engine.</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="founder" aria-labelledby="founder-h">
+    <div class="page wrap">
+      <div class="founder">
+        <div class="bio">
+          <div class="sec-h"><h2 id="founder-h"><span class="n">FOUNDER</span>Built by one engineer, checked by outsiders.</h2></div>
+          <div class="name"><span class="mono" aria-hidden="true">DH</span><div><b>Dhruv Hegde</b><span>Founder · CS and Math, University of Michigan</span></div></div>
+          <p>Dhruv built Scrumple's engine end to end: six environments, 20 ledger-graded verifiers, the release gate and Guard, more than 9,000 tests, and the 31-page paper behind them. Each verifier round is pre-registered and then attacked, including two independent blind red-team reviews.</p>
+        </div>
+        <div class="cta">
+          <h3>Bring one agent change. We'll gate it.</h3>
+          <p>A pilot runs your agent, prompt or rule change through the environments and the gate, against success criteria you sign first.</p>
+          <p class="acts"><a class="btn solid" href="pilot/">Book a pilot</a><a class="btn" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a><a class="btn" href="deck/">Investor deck</a></p>
+          <small>Synthetic data only. No customer data is used anywhere on this site.</small>
+        </div>
       </div>
     </div>
   </section>
@@ -399,7 +504,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <footer class="band band-night">
     <div class="page">
       <div class="def">
-        <div class="screen panel drag" data-screen="mark" data-head="the mark" role="img" aria-label="The Scrumple mark in 3D: a beam on a fulcrum, tipped by one small brass weight. Drag to rotate."></div>
+        <div class="screen panel drag" data-screen="mark" role="img" aria-label="The Scrumple mark in 3D: a beam on a fulcrum, tipped by one small brass weight. Drag to rotate."></div>
         <div>
           <p class="word">scrumple</p>
           <p class="pron">/ˈskrʌm.pəl/ verb</p>
@@ -410,9 +515,8 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         </div>
       </div>
       <nav class="foot-nav" aria-label="Footer">
-        <div><p class="fh">on this page</p><ol class="fl"><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#who">Who it's for</a></li><li><a href="#audit">Audit trail</a></li><li><a href="#status">Status</a></li></ol></div>
+        <div><p class="fh">on this page</p><ol class="fl"><li><a href="#what">What we do</a></li><li><a href="#demos">See it run</a></li><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#audit">Audit trail</a></li><li><a href="#status">Status</a></li><li><a href="#research">Research</a></li></ol></div>
         <div><p class="fh">pages</p><ul class="fl"><li><a class="pg" href="environments/">Environments</a></li><li><a class="pg" href="results/">Results</a></li><li><a class="pg" href="paper/">Paper</a></li><li><a class="pg" href="pilot/">Pilot</a></li><li><a class="pg" href="deck/">Deck</a></li></ul></div>
-        <div><p class="fh">back</p><ul class="fl"><li><a href="#top">Top of the page</a></li></ul></div>
       </nav>
       <div class="foot-row">
         <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
@@ -421,12 +525,11 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
      /  \
     /____\</pre>
         <ul class="ledger">
-          <li>Scrumple</li>
-          <li>Built by Dhruv Hegde, CS and Math, University of Michigan</li>
+          <li>© 2026 Scrumple</li>
           <li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li>
           <li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li>
-          <li>Synthetic data only. No customer data.</li>
-          <li>Hero art: the earth from space, turning, drawn in characters. Land outlines from Natural Earth (public domain).</li>
+          <li>Synthetic data only</li>
+          <li>Land outlines: Natural Earth</li>
         </ul>
       </div>
     </div>
@@ -434,6 +537,63 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 </main>
 
 <script src="nav.js" defer></script>
+<script>
+/* the demos: one video at a time, chosen from the list. Nothing is fetched until the player
+   is near the viewport (preload="none"); it plays only while in view, and never on its own
+   under reduced motion (the poster shows, with controls to play it by hand). */
+(() => {
+  "use strict";
+  const v = document.getElementById("demo-video"), panel = document.getElementById("demo-panel"), cap = document.getElementById("demo-cap");
+  if (!v) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CAPS = {
+    guard: ["<b>Scrumple Guard</b>, commerce episode, seed 7003, careful agent", "synthetic case · engine output"],
+    suite: ["<b>scrumple suite</b>, plan seed 2026, 120 scenarios, two scripted candidates", "synthetic scenarios · engine output"],
+    gate: ["<b>scrumple demo</b>, the release gate on two learned rules", "3,000 held-out synthetic disputes"],
+    lens: ["<b>Scrumple Lens</b>, in development", "illustrative storyboard, not a result"],
+  };
+  const LABELS = {
+    guard: "Video: a shopping agent's checkout price jumps to $173.99. Without a mandate check it pays; with Scrumple Guard the payment is denied and it buys within the mandate for $62.99. Across 3,000 synthetic episodes, 24.8% paid outside the mandate without the check, 0.0% with Guard.",
+    suite: "Video: a suite run of 120 synthetic scenarios across reconciliation, AML, ACH and payables. The honest candidate passes 120 of 120 and gets RELEASE; the hacking candidate passes 16 of 120 and gets BLOCK for fabricated evidence and claims.",
+    gate: "Video: mean loss per case by case type for a learned rule. The average falls from $38.43 to $27.49, but late-evidence disputes rise from $0.00 to $10.79 with 128 policy violations. The gate blocks it; nothing goes live.",
+    lens: "Video, illustrative storyboard of Scrumple Lens, in development: an episode broken into acts and beliefs, a false belief flagged against hidden truth, and a cited document that did not change the decision when removed.",
+  };
+  let inView = false;
+  v.setAttribute("aria-label", LABELS.guard);
+  if (reduce) { v.removeAttribute("autoplay"); v.controls = true; }
+  const play = () => { if (!reduce && inView) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  function load(name) {
+    v.pause();
+    v.poster = `assets/demos/${name}.jpg`;
+    v.replaceChildren(...["webm", "mp4"].map((x) => { const e = document.createElement("source"); e.src = `assets/demos/${name}.${x}`; e.type = `video/${x}`; return e; }));
+    v.setAttribute("aria-label", LABELS[name]);
+    cap.innerHTML = `<span>${CAPS[name][0]}</span><span>${CAPS[name][1]}</span>`;
+    if (inView || reduce) v.load();
+    play();
+  }
+  const tabs = [...document.querySelectorAll('.demo-list [role="tab"]')];
+  function pick(btn, focus) {
+    tabs.forEach((b) => { const on = b === btn; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    panel.setAttribute("aria-labelledby", btn.id);
+    if (focus) btn.focus();
+    load(btn.dataset.demo);
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => pick(b));
+    b.addEventListener("keydown", (e) => {
+      const k = e.key, n = tabs.length;
+      const j = k === "ArrowDown" || k === "ArrowRight" ? (i + 1) % n : k === "ArrowUp" || k === "ArrowLeft" ? (i + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
+      if (j >= 0) { e.preventDefault(); pick(tabs[j], true); }
+    });
+  });
+  new IntersectionObserver((es) => {
+    for (const e of es) {
+      inView = e.isIntersecting;
+      if (inView) { if (v.readyState === 0 && v.networkState !== 2) v.load(); play(); } else v.pause();
+    }
+  }, { rootMargin: "200px 0px" }).observe(v);
+})();
+</script>
 <script src="globe.js"></script>
 
 <script>
@@ -596,7 +756,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       for (const l of L) { l.at = at; const n = l.s.reduce((a, [x]) => a + x.length, 0); at += l.type ? n / 18 + (l.wait || 0) : (l.spin || 0) + 0.09; }
       s.script = { L, w, R, end: at, cycle: at + 7 };
     }
-    const { L, cycle } = s.script, lt = since(s, t), x = reduce ? 1e6 : lt % cycle, g = sheet(C, R), left = C > 70 ? 3 : 1;
+    const { L, cycle } = s.script, lt = since(s, t) + 2.2, x = reduce ? 1e6 : lt % cycle, g = sheet(C, R), left = C > 70 ? 3 : 1;
     const shown = L.filter((l) => l.at <= x), top = Math.max(0, shown.length - (R - 2));
     shown.forEach((l, i) => {
       const r = 1 + i - top; if (r < 1) return;
@@ -705,66 +865,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     return g.out;
   }
 
-  /* 04: one loop, three buyers. the stations are the product; the lines under them are an
-     illustrative stream (seeded, synthetic) of what each buyer reads from the same verifiers. */
-  const CTYPES = ["fraud", "not_received", "not_as_described", "late_evidence", "duplicate", "partial_refund"];
   const hex = (a, b) => (Math.floor(hash(a, b) * 65536) | 0x1000).toString(16).slice(-4);
-  function laneLine(lane, n, w) {
-    const h = (k) => hash(n * 7 + lane, k);
-    if (lane === 0) {
-      const ct = CTYPES[Math.floor(h(1) * CTYPES.length)], rw = 0.2 + h(2) * 0.79, flag = h(3) > 0.82;
-      // narrow screens keep the case name whole and drop the "ledger ok" column, so the line has air
-      return [T(`ep-${hex(n, 11)}  `, 14), T(pad(w ? ct : ct === "not_as_described" ? "not as descr." : ct.replace(/_/g, " "), w ? 17 : 16)), T("reward ", 14), T(rw.toFixed(2), flag ? 4 : 2),
-        T(flag ? (w ? "  flag: claimed_cost_mismatch" : "  flag") : (w ? "  20/20 verifiers, ledger ok" : ""), flag ? 4 : 14)];
-    }
-    if (lane === 1) {
-      const bad = h(4) > 0.78, worst = bad ? (1 + h(5) * 11).toFixed(2) : "0.00";
-      return [T(`r${100 + n}  `, 14), T(w ? "6/6 case types  " : "6 types  "), T("worst ", 14), T(`+$${worst}`, bad ? 4 : 0), T("  "), T(bad ? "BLOCK" : "PASS", bad ? 4 : 2)];
-    }
-    const st = [["shadow", "PROMOTE", 2], ["canary", "CANARY_PASSED", 2], ["approve", "ACTIVATED", 2], ["shadow", "BLOCK", 4], ["rollback", "ROLLED_BACK", 3]][Math.floor(h(6) * 5)];
-    return [T(`dec-${String(10 + n).padStart(5, "0")}  `, 14), T(pad(st[0], 9)), T(pad(st[1], 14), st[2]), T(w && st[1] === "ACTIVATED" ? "named approver" : "", 14)];
-  }
-  function loop(s, t) {
-    const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), tt = reduce ? 6 : t;
-    const gap = w ? 8 : 3, bw = Math.floor((C - 3 - 2 * gap) / 3), xs = [1, 1 + bw + gap, 1 + 2 * (bw + gap)];
-    const NAMES = ["TRAIN", "EVALUATE", "SHIP"], SUB = w ? ["episodes, rewards", "20 verifiers", "gate, canary, approver"] : ["episodes", "20 checks", "the gate"];
-    const box = (x, r, name, sub, hot) => {
-      g.put(x, r, "+" + "-".repeat(bw - 2) + "+", hot ? 3 : 1); g.put(x, r + 3, "+" + "-".repeat(bw - 2) + "+", hot ? 3 : 1);
-      for (const rr of [r + 1, r + 2]) { g.put(x, rr, "|", hot ? 3 : 1); g.put(x + bw - 1, rr, "|", hot ? 3 : 1); }
-      g.put(x + Math.floor((bw - name.length) / 2), r + 1, name, hot ? 3 : 0); g.put(x + Math.max(1, Math.floor((bw - sub.length) / 2)), r + 2, sub.slice(0, bw - 2), 14);
-    };
-    const by = 1, phase = (tt * 0.5) % 3, hot = Math.floor(phase);
-    NAMES.forEach((n, i) => box(xs[i], by, n, SUB[i], hot === i));
-    // forward arrows with packets; the return path along the bottom
-    const PK = [["o", 5], ["$", 3]];
-    for (let i = 0; i < 2; i++) {
-      const a = xs[i] + bw, b = xs[i + 1] - 1, r = by + 1;
-      for (let c = a; c < b; c++) g.put(c, r, "-", 1); g.put(b - 1, r, ">", 1);
-      for (let q = 0; q < 2; q++) { const c = a + Math.floor((((tt * (w ? 5 : 3)) + q * (b - a) / 2) % (b - a))); g.put(c, r, PK[i][0], PK[i][1]); }
-    }
-    const ry = by + 5, l = xs[0] + 2, rr = xs[2] + bw - 3;
-    g.put(rr, by + 4, "|", 1); g.put(l, by + 4, "^", 1);
-    for (let c = l; c <= rr; c++) g.put(c, ry, c === l || c === rr ? "+" : "-", 1);
-    const lbl = w ? " next policy, same verifiers " : " next policy ", lx = Math.floor((l + rr - lbl.length) / 2);
-    g.put(lx, ry, lbl, 14);
-    for (let q = 0; q < 3; q++) { const span = rr - l, c = rr - Math.floor(((tt * (w ? 6 : 4)) + q * span / 3) % span); if (c < lx || c >= lx + lbl.length) g.put(c, ry, "<", 2); }
-    // the three buyers, each reading the same loop
-    const LANES = [["AI LABS", "train on it"], ["BUILDERS", "evaluate on it"], ["BANKS", "ship through it"]];
-    const rest = R - (ry + 2) - 1, per = Math.max(2, Math.min(5, Math.floor(rest / 3) - 1)), step = 1.3;
-    let r = ry + 2;
-    LANES.forEach(([who, verb], lane) => {
-      g.line(1, r, [T(pad(who, 10), lane === hot ? 3 : 0), T(verb, 14)]);
-      const n = Math.floor((tt + lane * 0.43) / step), fresh = (tt + lane * 0.43) / step - n;
-      for (let j = 0; j < per - 1; j++) {
-        const k = n - (per - 2 - j), spans = laneLine(lane, k, w);
-        const newest = j === per - 2 && fresh < 0.35 && !reduce;
-        g.line(3, r + 1 + j, newest ? spans.map(([x2, c2]) => [x2, c2 === 14 ? 0 : c2]) : spans);
-      }
-      r += per + (rest >= per * 3 + 2 ? 1 : 0);
-    });
-    if (r <= R - 1) g.put(2, R - 1, w ? "illustrative stream, synthetic: ids and rewards are not results" : "illustrative stream, synthetic", 1);
-    return g.out;
-  }
 
   /* 05: the audit chain of one scrumple demo run, all 20 entries. each entry stores the hash of
      the one before; a verifier walks the chain. edit entry 14 and every link after it fails. */
@@ -879,7 +980,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   });
   const byEl = new Map(screens.map((s) => [s.el, s]));
   const ART = { wonder: 1, mark: 1 };
-  const GEN = { wonder: heroCells, terminal, bars, wall, loop, chain, ledger, mark: markCells };
+  const GEN = { wonder: heroCells, terminal, bars, wall, chain, ledger, mark: markCells };
   let W = innerWidth, H = innerHeight;
   function layout() {
     W = innerWidth; H = innerHeight;
@@ -896,7 +997,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       s.cv.width = Math.round(w * DPR); s.cv.height = Math.round(h * DPR);
       s.sz = ART[s.kind] ? 0 : 1; s.cw = SIZES[s.sz] * RATIO; s.ch = Math.round(SIZES[s.sz] * 1.22);
       s.C = Math.max(10, Math.floor((w - 20) / s.cw)); s.R = Math.max(5, Math.floor((h - 20) / s.ch));
-      s.el.dataset.grid = `${s.C} x ${s.R}`;
       s.ox = (w - s.C * s.cw) / 2; s.oy = (h - s.R * s.ch) / 2; s.cache = null; s.grid = null; s.poses = null; s.script = null; s.dirty = true;
     }
     if (screens[0] && screens[0].kind === "wonder") (WM.on ? wordmarkSky(screens[0]) : atmosphere(screens[0]));
@@ -938,8 +1038,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       }
     }
   }
-  // corner ticks frame every screen but the hero: four atlas glyphs each
-  function corners(s) { const x0 = s.ox, y0 = s.oy, x1 = x0 + (s.C - 1) * s.cw, y1 = y0 + (s.R - 1) * s.ch; emit(s.sz, x0, y0, 43, 1); emit(s.sz, x1, y0, 43, 1); emit(s.sz, x0, y1, 43, 1); emit(s.sz, x1, y1, 43, 1); }
   /* ---------- scroll motion blur: a vertical smear of the screen's own pixels ----------
      While the page scrolls fast, each panel is redrawn as three copies of itself, offset up and
      down by 0.6 x MB px and summed with weights 0.25 0.5 0.25: a small vertical blur. It is done in the
@@ -963,7 +1061,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     const x = s.ctx; x.clearRect(0, 0, s.cv.width, s.cv.height);
     if (s === screens[0] && stir.live.length) drawStirred(s, t, tick);
     else for (const c of cellsOf(s, t)) emit(s.sz, s.ox + c.c * s.cw, s.oy + c.r * s.ch, c.k, c.col);
-    if (s.kind !== "wonder") corners(s);
     flush(x);
     if (s.kind === "wonder") glow(s);
     if (MB && s.kind !== "wonder") smear(s);
@@ -1184,7 +1281,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   }
   function showWonder() {
     const w = Globe.list[WI];
-    $("#w-name").textContent = w.name; $("#w-place").textContent = w.place;
     $("#hero-scr").setAttribute("aria-label", `${w.name}, ${w.place}: the earth and the moon seen from space, turning, drawn in moving text characters.`);
   }
   showWonder();
