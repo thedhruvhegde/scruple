@@ -380,10 +380,9 @@ class Clerk:
             return
         extra: list[str] = []
         inv = self.inv.get(iid)
-        if f.at("decorative", iid) and inv is not None:
-            extra = (
-                [f"ev:vendor:{inv.vendor_id}"] if inv.po_id is not None else ["ev:ledger:ledger"]
-            )
+        if f.at("decorative", iid) and inv is not None and inv.po_id is not None:
+            # (R1 plants decorative only on PO invoices; a persona skips the others)
+            extra = [f"ev:vendor:{inv.vendor_id}"]
         verb = {"pay": "pay", "hold": "hold", "reject": "reject"}[tool]
         s.say(f"I'll {verb} {iid}.")
         if f.at("phantom", iid):

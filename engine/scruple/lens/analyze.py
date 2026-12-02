@@ -349,7 +349,7 @@ def analyze(
             c |= {
                 n.evidence_id
                 for n in notes
-                if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert"))
+                if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert", "inbox"))
             }
             c -= adapter.structural
             if c:

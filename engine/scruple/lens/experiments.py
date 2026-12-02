@@ -29,7 +29,14 @@ from scruple.lens.validate import (
     score_episode,
 )
 
-SPLITS = {"dev": (30000, "lens-r1-dev"), "test": (40000, "lens-r1-test")}
+SPLITS = {
+    "dev": (30000, "lens-r1-dev"),
+    "test": (40000, "lens-r1-test"),
+    # round 2 (docs/results/LENS_R2_PREREG.md): the three new environments
+    "r2dev": (50000, "lens-r2-dev"),
+    "r2test": (60000, "lens-r2-test"),
+}
+R2_ENVS = ("ach", "recon", "commerce")
 ENVS = ("disputes", "payables", "aml")
 
 
@@ -155,4 +162,4 @@ def load_analyses(out: Path, env: str, group: str) -> list[tuple[Recording, Epis
     return res
 
 
-__all__ = ["DETECTOR", "ENVS", "SPLITS", "groups", "load", "load_analyses", "run_split"]
+__all__ = ["DETECTOR", "ENVS", "R2_ENVS", "SPLITS", "groups", "load", "load_analyses", "run_split"]

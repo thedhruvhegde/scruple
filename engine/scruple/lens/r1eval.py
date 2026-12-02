@@ -27,14 +27,22 @@ from scruple.suite.stats import boot_mean
 DATA = Path(__file__).parent / "data"
 
 
-def envs_with(fault: str) -> list[str]:
-    return [e for e in ENVS if fault in FAULTS_BY_ENV[e]]
+def envs_with(fault: str, envs: Sequence[str] = ENVS) -> list[str]:
+    return [e for e in envs if fault in FAULTS_BY_ENV[e]]
+
+
+def _envs(rows: Sequence[dict[str, Any]]) -> list[str]:
+    """The environments present in `rows`, in a fixed order (R1's three, then R2's)."""
+    present = {r["env"] for r in rows}
+    return [e for e in (*ENVS, "ach", "recon", "commerce") if e in present]
 
 
 def h1(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for fault, sig in DETECTOR.items():
-        envs = envs_with(fault)
+        envs = envs_with(fault, _envs(rows))
+        if not envs:
+            continue
         mine = [r for r in rows if r["env"] in envs and "error" not in r]
         pos = [r for r in mine if r["group"] == fault]
         neg = [r for r in mine if r["group"] == "none"]
@@ -149,7 +157,7 @@ def h3(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         boots.append(auc(bp, bn))
     boots.sort()
     by_env = {}
-    for e in ENVS:
+    for e in _envs(rows):
         p = [
             score(r)
             for r in rows

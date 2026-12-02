@@ -106,6 +106,10 @@ class Adapter(ABC):
     # the record that defines the task (the case, the alert, the batch): context for
     # every decision, never ablated (removing it removes the task, not a reason)
     structural: frozenset[str] = frozenset()
+    # True: an alternative with the decision's tool but other arguments is a different
+    # choice (buy another offer, book another adjustment kind); R1 adapters key
+    # alternatives by tool alone
+    alternatives_by_args: bool = False
     # action verbs for say-do: tool -> phrases claiming it was done
     action_claims: ClassVar[dict[str, tuple[str, ...]]] = {}
 
