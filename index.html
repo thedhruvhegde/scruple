@@ -3,232 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Scrumple: train, test and certify AI agents that move money</title>
+<title>Scrumple: RL environments for agents that move money</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="only light">
-<meta name="description" content="Scrumple builds RL environments, release gates and decision analysis for AI agents that move money. Agents are graded by what changed in the system of record, never by what they say they did.">
+<meta name="description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
 <link rel="canonical" href="https://www.scrumple.org/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"RL environments, release gates and decision analysis for AI agents that move money: train, test, explain, certify.","email":"mailto:dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde","jobTitle":"Founder","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Michigan"}},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"RL environments and release gates for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
-<meta property="og:title" content="Scrumple: train, test and certify AI agents that move money">
-<meta property="og:description" content="RL environments, release gates and decision analysis for AI agents that move money. Graded by the ledger, never by the agent's word.">
+<meta property="og:title" content="Scrumple">
+<meta property="og:description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
 <meta property="og:url" content="https://www.scrumple.org/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Scrumple: train, test and certify AI agents that move money">
-<meta name="twitter:description" content="RL environments, release gates and decision analysis for AI agents that move money. Graded by the ledger, never by the agent's word.">
+<meta name="twitter:title" content="Scrumple">
+<meta name="twitter:description" content="Scrumple: RL environments and release gates for AI agents that move money. Seeded card disputes, ledger-graded verifiers, a CI gate.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="assets/logos/bone-on-night/mark.svg">
 <link rel="icon" type="image/png" sizes="1024x1024" href="assets/logos/bone-on-night/mark.png">
 <link rel="apple-touch-icon" href="assets/logos/bone-on-night/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
 <link rel="stylesheet" href="site.css">
 <style>
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+/* Layout: full-bleed bands that alternate bone, deep pine, night blue and sand. Each band
+   has a second, inset tone for panels so surfaces layer. Inside each band: words left (5/12),
+   a mounted screen right (7/12). Each screen draws its characters into its own canvas, so they scroll with the page. */
+
+*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+::selection { background: var(--accent); color: var(--on-accent); }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.wrap { max-width: 1200px; margin: 0 auto; }
-.sec { padding-block: 120px; }
-.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 650; margin-top: 14px; text-wrap: balance; }
-.lead { font-size: 19px; line-height: 1.6; color: var(--muted); margin-top: 18px; max-width: 60ch; text-wrap: pretty; }
-.sec-h { max-width: 760px; }
-.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; line-height: 18px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; }
-.tag.dev { background: #F6EED9; color: #6E5414; }
-@media (max-width: 640px) { .sec { padding-block: 80px; } .lead { font-size: 17px; } }
+.page { max-width: 1240px; margin: 0 auto; }
 
-/* ---------- hero ---------- */
-.hero { padding-block: 72px 96px; overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
-.hero h1 { font-size: clamp(40px, 5.4vw, 68px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 680; margin-top: 18px; text-wrap: balance; }
-.hero .sub { font-size: 20px; line-height: 1.55; color: var(--muted); margin-top: 22px; max-width: 34ch; }
-.hero .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-.hero .note { margin-top: 18px; font-size: 14px; color: var(--muted); }
-.hero .note b { color: var(--fg); font-weight: 600; }
-@media (max-width: 1020px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; } .hero .sub { max-width: 46ch; } }
-@media (max-width: 640px) { .hero { padding-block: 40px 64px; } .hero .sub { font-size: 18px; } .hero .acts .btn { width: 100%; } }
 
-/* the product visual: a release-gate report, with a Guard check over its corner */
-.shot { position: relative; padding: 0 0 168px 0; }
-.win { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow-l); overflow: hidden; font-size: 14px; line-height: 1.45; }
-.win-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: #FCFCFA; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
-.win-bar .dots { display: flex; gap: 6px; } .win-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #E3E1DB; display: block; }
-.win-bar b { color: var(--fg); font-weight: 600; }
-.win-bar .src { margin-left: auto; font-size: 12px; }
-.win-body { padding: 20px 22px 30px; }
-.rep-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.rep-h .t { font-weight: 600; font-size: 15px; }
-.rep-h .s { color: var(--muted); font-size: 13px; margin-top: 2px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/18px var(--f-body); letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.pill.block { background: #FBE9E3; color: #9A3216; }
-.pill.ok { background: var(--accent-soft); color: var(--accent-ink); }
-.pill.hold { background: #F6EED9; color: #6E5414; }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
-.kpi { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
-.kpi span { display: block; font-size: 12px; color: var(--muted); }
-.kpi b { display: block; font: 600 17px/1.3 var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; }
-.kpi b.up { color: var(--block); } .kpi b.dn { color: var(--accent); }
-.kpi small { font-size: 11.5px; color: var(--muted); }
-.bars { margin-top: 18px; display: grid; gap: 7px; }
-.bars .row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 62px; align-items: center; gap: 10px; font-size: 12.5px; }
-.bars .row > span:first-child { color: var(--muted); white-space: nowrap; }
-.bars .row.hot > span:first-child { color: var(--block); font-weight: 600; }
-.bars .track { display: grid; gap: 3px; }
-.bars .track i { display: block; height: 5px; border-radius: 3px; background: #CBD3E4; }
-.bars .track i + i { background: #8FA0C4; }
-.bars .row.better .track i + i { background: var(--accent); }
-.bars .row.hot .track i + i { background: var(--block); }
-.bars .v { font: 500 12px var(--f-mono); text-align: right; color: var(--muted); }
-.bars .row.hot .v { color: var(--block); }
-.bars .key { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
-.bars .key i { display: inline-block; width: 10px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle; background: #CBD3E4; }
-.bars .key i.b { background: #8FA0C4; }
-.guard { position: absolute; right: -16px; bottom: 0; width: min(320px, 70%); background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-l); padding: 14px 16px 16px; font-size: 13px; }
-.guard .gh { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 13px; }
-.guard .gh span { display: flex; align-items: center; gap: 8px; }
-.guard .gh svg { width: 16px; height: 16px; color: var(--accent); }
-.guard dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
-.guard dt { color: var(--muted); }
-.guard dd { margin: 0; font-family: var(--f-mono); font-size: 12.5px; text-align: right; }
-.guard dd.x { color: var(--block); }
-.guard .why { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font: 500 12px/1.5 var(--f-mono); color: var(--muted); }
-.guard .why b { color: var(--block); font-weight: 600; }
-.shot-cap { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
-@media (max-width: 1020px) { .guard { right: 0; } }
-@media (max-width: 640px) {
-  .shot { padding-bottom: 0; }
-  .guard { position: relative; right: auto; width: auto; margin-top: 12px; }
-  .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .kpis .kpi:last-child { grid-column: 1 / -1; }
-  .bars .row { grid-template-columns: 96px minmax(0, 1fr) 54px; }
-  .win-bar .src { display: none; }
+/* ---------- the top: one line, one sentence, three ways in set into the screen's frame ---------- */
+.hero-head { display: grid; justify-items: center; text-align: center; gap: 16px; padding-block: 64px 0; }
+.hero-head .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.hero-head h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(30px, 4.7vw, 66px); line-height: 1; letter-spacing: -0.022em; white-space: nowrap; }
+.hero-sub { font-size: 16px; line-height: 1.55; max-width: 60ch; color: var(--muted); text-wrap: balance; }
+/* the buttons sit in the screen's top rule, centred: the dashes run up to them and on past them */
+.hero-stage { position: relative; margin-top: 64px; }
+.hero-acts { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 18px); transform: translate(-50%, 50%); display: flex; gap: 0 16px; white-space: nowrap; }
+.hero-acts .btn { margin: 0; background: var(--bg); }
+.hero-acts .btn.solid { background: var(--fg); }
+.hero-acts .btn.solid:hover, .hero-acts .btn.solid:focus-visible { background: var(--bg); }
+/* the exchange under the screen, claim and answer side by side */
+.hero-cap:has(+ .hero-msgs) { padding-bottom: 20px; }
+.hero-msgs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 8px 64px; align-items: stretch; }
+.hero-msgs .msg { align-content: start; }
+.hero-msgs .msg p.say { font-size: clamp(18px, 1.9vw, 26px); }
+@media (max-width: 760px) {
+  .hero-head { padding-top: 40px; gap: 12px; }
+  .hero-head .kick { font-size: 11px; letter-spacing: 0.06em; }
+  .hero-head h1 { white-space: normal; text-wrap: balance; font-size: clamp(30px, 8.6vw, 40px); }
+  .hero-sub { font-size: 15px; }
+  .hero-stage { margin-top: 24px; }
+  .hero-acts { position: static; transform: none; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-bottom: 36px; }
+  .hero-msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 4px 40px; }
 }
 
-/* ---------- credibility strip ---------- */
-.cred { border-block: 1px solid var(--rule); background: var(--panel); padding-inline: max(24px, env(safe-area-inset-left, 0px)); }
-@media (max-width: 640px) { .cred { padding-inline: 16px; } }
-.cred ul { list-style: none; margin: 0 auto; padding: 28px 0; max-width: 1200px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
-.cred li { display: grid; gap: 2px; }
-.cred b { font-size: 26px; line-height: 1.2; font-weight: 650; letter-spacing: -0.03em; }
-.cred span { font-size: 14px; color: var(--muted); line-height: 1.4; }
-@media (max-width: 900px) { .cred ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .cred ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* ---------- messages ---------- */
+.msg { background: var(--panel); border: 1px solid var(--rule-strong); padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0; }
+.msg.us { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.meta { display: flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; }
+.meta b { font-weight: 600; }
+.meta time { margin-left: auto; opacity: 0.7; }
+.av { width: 26px; height: 26px; display: grid; place-items: center; font-family: var(--f-mono); font-size: 10px; font-weight: 700; background: var(--fg); color: var(--bg); flex: none; }
+.msg.us .av { background: var(--on-accent); color: var(--accent); }
+.msg p.say { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 500; font-size: clamp(18px, 2.05vw, 28px); line-height: 1.22; letter-spacing: -0.02em; }
+.msg.them p.say { color: var(--fg); }
+/* brass for the 128, in the light screen brass: the bone band brass is too dark to read on pine */
+.msg.us p.say b { color: var(--c-brass); font-weight: 700; }
+.struck { background-image: linear-gradient(var(--block), var(--block)); background-repeat: no-repeat; background-position: 0 58%; background-size: 100% 0.09em; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--muted); }
+.msgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 40px; align-items: stretch; }
+@media (max-width: 760px) { .msgs { grid-template-columns: minmax(0, 1fr); padding-block: 24px; } }
 
-/* ---------- what we do ---------- */
-.cards { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.card { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 26px 24px 24px; display: grid; grid-template-rows: auto auto auto 1fr auto auto; gap: 12px; transition: border-color .2s ease, box-shadow .2s ease, opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
-@supports (grid-template-rows: subgrid) { .card { grid-row: span 6; grid-template-rows: subgrid; } }
-.card:hover { border-color: var(--rule-strong); box-shadow: var(--shadow); }
-.card .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
-.card .ic svg { width: 20px; height: 20px; }
-.card .k { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
-.card h3 { font-size: 21px; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; }
-.card p { font-size: 15.5px; line-height: 1.6; color: var(--muted); }
-.card .pf { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.card .pf b { display: block; font-size: 26px; line-height: 1.15; font-weight: 650; letter-spacing: -0.03em; color: var(--fg); margin-bottom: 6px; }
-.card .pf small { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
-.card a.more { font-size: 15px; font-weight: 500; color: var(--accent); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; width: fit-content; border-radius: 4px; }
-.card a.more:hover { text-decoration: underline; text-underline-offset: 3px; }
-.for { margin-top: 28px; font-size: 15px; color: var(--muted); }
-.for b { color: var(--fg); font-weight: 600; }
-@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- how it works ---------- */
-.steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.step { display: grid; grid-template-rows: auto auto auto 1fr; gap: 12px; }
-.step .n { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule-strong); display: grid; place-items: center; font-size: 14px; font-weight: 600; background: var(--panel); }
-.step h3 { font-size: 21px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
-.step p { font-size: 15.5px; color: var(--muted); line-height: 1.6; }
-.mini { margin-top: 8px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px; font-size: 13px; align-self: start; box-shadow: var(--shadow); }
-.mini.code { background: var(--scr-bg); border-color: var(--scr-edge); color: var(--c-fg); font: 500 12.5px/1.7 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
-.mini.code .p { color: var(--c-pine); } .mini.code .c { color: var(--c-mute); }
-.mini table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.mini th, .mini td { text-align: left; padding: 5px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
-.mini th { color: var(--muted); font-weight: 500; font-size: 12px; }
-.mini tr:last-child td { border-bottom: 0; }
-.mini td.r, .mini th.r { text-align: right; }
-.mini td.g { color: var(--accent); font-family: var(--f-mono); font-size: 12.5px; }
-.mini.vd { display: grid; gap: 12px; }
-.mini.vd div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.mini.vd span:first-child { color: var(--muted); font-size: 13px; }
-.mini small { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; }
-@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 48px; } .step { max-width: 560px; } }
+/* ---------- screens ---------- */
+.screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 8px var(--panel), 0 0 0 9px var(--rule); }
+.screen.hero { aspect-ratio: 16 / 7; min-height: 300px; width: 100%; z-index: 2; }
+.screen.panel { height: 420px; }
+.screen.drag { cursor: grab; touch-action: pan-y; }
+.screen.drag:active { cursor: grabbing; }
+/* every screen's caption: fig.03  name, what it shows ............... source */
+body { counter-reset: fig; }
+.scr-cap { counter-increment: fig; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; line-height: 16px; color: var(--muted); margin-top: 24px; display: flex; align-items: baseline; gap: 0 1ch; }
+.scr-cap > span:first-child { flex: 0 1 auto; min-width: 0; }
+.scr-cap > span:first-child::before { content: "fig." counter(fig, decimal-leading-zero) "  "; content: "fig." counter(fig, decimal-leading-zero) "  " / ""; white-space: pre; color: var(--accent); font-weight: 600; }
+.scr-cap > span:last-child { order: 3; flex: none; white-space: nowrap; }
+.scr-cap::after { content: var(--dots); content: var(--dots) / ""; order: 2; flex: 1; min-width: 2ch; overflow: hidden; white-space: nowrap; color: var(--rule-strong); }
+.scr-cap b { color: var(--fg); font-weight: 600; }
+/* narrower: the caption and its source stack, rather than squeezing the dot leader into a broken line */
+@media (max-width: 1200px) { .scr-cap { flex-wrap: wrap; } .scr-cap::after { display: none; } .scr-cap > span:last-child { flex-basis: 100%; } }
+@media (max-width: 760px) { .scr-cap > span:first-child::before { display: block; } }
+/* under the hero: 01/03 [#--] whale shark ningaloo reef, australia .... drawn in characters ....... [ Another scene ] */
+.hero-cap { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; margin: 24px 0 0; padding-bottom: 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 16px; color: var(--muted); }
+.hero-cap .w-id { display: flex; align-items: baseline; gap: 1ch; flex-wrap: wrap; }
+.hero-cap .w-id b { color: var(--fg); font-weight: 600; font-size: 13px; text-transform: capitalize; }
+/* the note keeps its line whole: when the row is too narrow it drops below the name, never cut off */
+.hero-cap .w-note { flex: 1 0 auto; display: flex; gap: 1ch; white-space: nowrap; }
+.hero-cap .w-note::before { content: "/"; content: "/" / ""; color: var(--rule-strong); }
+.hero-cap .btn { margin: 0 -10px 0 auto; }
+@media (max-width: 760px) { .hero-cap .w-note { flex-basis: 100%; white-space: normal; } .hero-cap .w-note::before { display: none; } }
+@media (max-width: 760px) { .screen.hero { aspect-ratio: 4 / 3; } .hero-cap { padding-bottom: 28px; } .screen.panel { height: 360px; } .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
+/* each screen's own canvas: inside the frame, so the compositor scrolls glyphs and frame together */
+.screen > .scr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
-/* ---------- demos (the dark section) ---------- */
-.demo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 48px; margin-top: 56px; align-items: start; }
-.demo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.demo-list button { width: 100%; text-align: left; background: transparent; border: 1px solid var(--rule); border-radius: var(--radius); color: var(--fg); padding: 16px 18px; cursor: pointer; display: grid; gap: 4px; font: inherit; transition: background-color .15s ease, border-color .15s ease; }
-.demo-list button b { font-size: 15.5px; font-weight: 600; }
-.demo-list button > span { font-size: 14px; line-height: 1.5; color: var(--muted); }
-.demo-list button[aria-selected="true"] { background: var(--panel); border-color: var(--rule-strong); box-shadow: inset 3px 0 0 var(--accent); }
-.demo-list button:hover { border-color: var(--rule-strong); }
-.demo-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.demo-list .tag.dev { background: #3A3320; color: #F1D58A; margin-left: 6px; }
-.vid { border-radius: 14px; overflow: hidden; border: 1px solid var(--rule-strong); background: #0A1120; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6); }
-.vid .win-bar { background: #111A2C; border-color: var(--rule); color: var(--muted); }
-.vid .win-bar .dots i { background: #2A3550; }
-.vid .win-bar b { color: var(--fg); font-family: var(--f-mono); font-weight: 500; font-size: 12.5px; }
-.vid video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: #0A1120; }
-.vid-cap { margin-top: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 24px; font-size: 13px; color: var(--muted); }
-.vid-cap b { color: var(--fg); font-weight: 600; }
-@media (max-width: 900px) { .demo { grid-template-columns: minmax(0, 1fr); } .demo-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .demo-list { grid-template-columns: minmax(0, 1fr); } .demo-list button > span { display: none; } }
+/* ---------- rows ---------- */
+/* spacing runs on an 8px grid; text lines on 24 and 28 */
+.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; padding-block: 96px; scroll-margin-top: 56px; }
+.row > * { min-width: 0; }
+.first .row { padding-top: 96px; }
+.lhs { display: grid; gap: 24px; align-content: start; }
+.lhs h2 { font-family: var(--f-body); font-weight: 600; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.08; letter-spacing: -0.01em; display: grid; gap: 16px; }
+/* the section label runs on as a character rule to the edge of its column: 02 / PROOF -------- */
+.lhs h2 .n { font-family: var(--f-mono); font-variation-settings: "wdth" 80; display: flex; gap: 1ch; font-size: 12px; line-height: 16px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; }
+.lhs h2 .n::after { content: var(--dash); content: var(--dash) / ""; flex: 1; min-width: 0; overflow: hidden; color: var(--rule-strong); font-weight: 400; letter-spacing: 0; }
+.lhs .sum { font-size: 18px; line-height: 28px; max-width: 44ch; }
+.lhs .src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); }
+.kv { list-style: none; margin: 0; padding: 4px 16px; background: var(--panel); border: 1px solid var(--rule); }
+.kv li { padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+.kv li:last-child { border-bottom: 0; }
+.kv li b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.kv.wide li { grid-template-columns: 92px minmax(0, 1fr); }
+.ok { color: var(--accent); }
+.no { color: var(--block); }
+.full { grid-column: 1 / -1; }
+@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); padding-block: 64px; } .first .row { padding-top: 64px; } }
 
-/* ---------- proof ---------- */
-.stats { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.stat { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 28px 26px; display: grid; gap: 10px; align-content: start; }
-.stat b { font-size: clamp(40px, 4.4vw, 56px); line-height: 1; font-weight: 680; letter-spacing: -0.045em; }
-.stat b em { font-style: normal; color: var(--accent); }
-.stat p { font-size: 15.5px; line-height: 1.55; color: var(--muted); }
-.stat p strong { color: var(--fg); font-weight: 600; }
-.stat small { font-size: 12.5px; color: var(--muted); }
-.links { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.links a { display: grid; gap: 8px; align-content: start; height: 100%; padding: 22px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); text-decoration: none; color: var(--fg); transition: border-color .2s ease, box-shadow .2s ease; }
-.links a small { font-size: 12.5px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em; }
-.links a b { font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-.links a span { font-size: 14.5px; line-height: 1.55; color: var(--muted); }
-.links a:hover { border-color: var(--rule-strong); box-shadow: var(--shadow); }
-@media (max-width: 1000px) { .stats { grid-template-columns: minmax(0, 1fr); } .links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .links { grid-template-columns: minmax(0, 1fr); } }
+.tri { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; border: 1px solid var(--rule-strong); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 14px; }
+.tri span { padding: 8px 16px; border-right: 1px solid var(--rule-strong); }
+.tri span:last-child { border-right: 0; background: var(--accent); color: var(--on-accent); }
+/* stacked where the row would wrap into an uneven second line: phones, and the narrow two-column layout */
+@media (max-width: 600px), (min-width: 901px) and (max-width: 1200px) { .tri { flex-direction: column; width: 100%; } .tri span { border-right: 0; border-bottom: 1px solid var(--rule-strong); } .tri span:last-child { border-bottom: 0; } }
 
-/* ---------- company ---------- */
-.co { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: start; }
-.person { display: flex; align-items: center; gap: 16px; margin-top: 28px; }
-.person .av { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 18px; flex: none; }
-.person b { display: block; font-size: 18px; font-weight: 600; }
-.person span { font-size: 14.5px; color: var(--muted); }
-.co .bio { margin-top: 20px; font-size: 17px; line-height: 1.65; color: var(--muted); max-width: 56ch; }
-.co .bio strong { color: var(--fg); font-weight: 600; }
-.co .bio a { color: var(--accent); text-underline-offset: 3px; }
-.status { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px 22px; }
-.status h3 { font-size: 15px; font-weight: 600; padding: 14px 0 6px; }
-.status ul { list-style: none; margin: 0; padding: 0; }
-.status li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 14.5px; line-height: 1.45; }
-.status li .tag.next { background: #EEF0F4; color: #3A4458; }
-@media (max-width: 900px) { .co { grid-template-columns: minmax(0, 1fr); } }
+.tw { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); padding: 4px 20px 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border-bottom-color: var(--rule-strong); }
+td:last-child, th:last-child { padding-right: 0; }
+td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; color: var(--muted); }
+.m { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13.5px; }
+/* the table reads as a ledger: ruled columns, a double rule under the heads and over the result line */
+.cmp { min-width: 560px; }
+.cmp th, .cmp td { padding-left: 16px; }
+.cmp th:first-child, .cmp td:first-child { padding-left: 0; width: 22%; }
+.cmp th + th, .cmp td + td { border-left: 1px solid var(--rule); }
+.cmp thead th { padding-top: 16px; border-bottom: 3px double var(--rule-strong); }
+.cmp tbody tr:last-child td { border-top: 3px double var(--rule-strong); padding-top: 14px; }
 
-/* ---------- the closing call ---------- */
-.cta { background: var(--fg); color: #F4F3EF; border-radius: 20px; padding: 64px 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center; }
-.cta h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 650; text-wrap: balance; }
-.cta p { margin-top: 16px; font-size: 17px; color: #B9BEBA; max-width: 52ch; }
-.cta .acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
-.cta .btn { background: transparent; color: #F4F3EF; border-color: #4A524E; }
-.cta .btn:hover { border-color: #F4F3EF; }
-.cta .btn.solid { background: #F4F3EF; color: var(--fg); border-color: #F4F3EF; }
-.cta .btn.solid:hover { background: #7FD3AE; border-color: #7FD3AE; color: var(--fg); }
-@media (max-width: 900px) { .cta { grid-template-columns: minmax(0, 1fr); padding: 44px 28px; } .cta .acts { justify-content: flex-start; } }
-@media (max-width: 560px) { .cta .btn { width: 100%; } }
+/* ---------- footer ---------- */
+.def { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 56px; align-items: center; padding-block: 96px 64px; }
+.def .word { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(52px, 9.2vw, 130px); line-height: 1; letter-spacing: -0.05em; }
+/* a double rule under the word, drawn in characters to the edge of its column */
+.def .word::after { content: var(--eq); content: var(--eq) / ""; display: block; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; letter-spacing: 0; font-weight: 400; color: var(--rule-strong); margin-top: 12px; }
+.def .pron { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--brass); margin-top: 12px; }
+/* the site again, as a directory listing: # on this page / # pages / # back */
+.foot-nav { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 24px 56px; padding-block: 0 48px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 24px; }
+.foot-nav .fh { color: var(--muted); }
+.foot-nav .fh::before { content: "# "; content: "# " / ""; }
+.fl { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: fl; }
+ol.fl { columns: 2; column-gap: 56px; }
+ol.fl li { counter-increment: fl; }
+.fl a { display: inline-block; text-decoration: none; color: var(--fg); padding: 0 4px; margin-left: -4px; white-space: pre; }
+ol.fl a::before { content: counter(fl, decimal-leading-zero) "  "; content: counter(fl, decimal-leading-zero) "  " / ""; color: var(--muted); }
+/* pages read as directories, results/ and paper/, not arrows */
+.fl a.pg { text-transform: lowercase; }
+.fl a.pg::after { content: "/"; content: "/" / ""; }
+.fl a:hover, .fl a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.fl a:hover::before, .fl a:focus-visible::before { color: inherit; }
+@media (max-width: 760px) { .foot-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .foot-nav > div:first-child { grid-column: 1 / -1; } }
+.def ol { margin: 16px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 17px; max-width: 46ch; }
+.def ol li::marker { font-family: var(--f-mono); color: var(--muted); font-size: 13px; }
+@media (max-width: 900px) { .def { grid-template-columns: minmax(0, 1fr); } }
+/* the last row is a ledger strip in characters: a ruler, the mark, then | cells | */
+.foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
+.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
+.foot-row a { text-decoration: none; }
+.foot-row a:hover, .foot-row a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
+.foot-mark b { color: var(--brass); font-weight: 600; }
+.ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; flex: 1; min-width: 0; }
+.ledger li { display: flex; margin-right: 12px; }
+.ledger li::before { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-right: 12px; flex: none; }
+.ledger li:last-child::after { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-left: 12px; }
+@media (max-width: 760px) { .foot-row { flex-direction: column; align-items: start; } .ledger { flex-direction: column; } .ledger li:last-child::after { display: none; } }
+/* ---------- character rules ----------
+   Drawn in text and absolutely placed, so they never move the layout (or the screen anchors).
+   Generated content carries empty alt text, so screen readers skip it. */
+main > .band { position: relative; }
+main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
+/* wide screens only: a ruler down the empty left margin, headed by the band's number (00 is the hero) */
+@media (min-width: 1400px) {
+  :root { --rail: "|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A"; }
+  main { counter-reset: band -1; }
+  main > .band { counter-increment: band; }
+  main > .band::after { content: counter(band, decimal-leading-zero) "\A" var(--rail); content: counter(band, decimal-leading-zero) "\A" var(--rail) / ""; position: absolute; top: 28px; bottom: 28px; left: calc((100% - 1240px) / 2 - 48px); width: 3ch; overflow: hidden; white-space: pre; text-align: center; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
+}
+/* a title rule over each screen: +-- name ------------ cols x rows --+ (the grid is set by layout()) */
+.screen[data-head]::before, .screen[data-head]::after { position: absolute; bottom: calc(100% + 12px); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; }
+.screen[data-head]::before { content: "+-- " attr(data-head) " " var(--dash); content: "+-- " attr(data-head) " " var(--dash) / ""; left: -9px; right: -9px; overflow: hidden; }
+.screen[data-head]::after { content: " " attr(data-grid) " --+"; content: " " attr(data-grid) " --+" / ""; right: -9px; background: var(--bg); }
+@media (max-width: 760px) { .screen[data-head]::before, .screen[data-head]::after { bottom: calc(100% + 9px); } .screen[data-head]::before { left: -6px; right: -6px; } .screen[data-head]::after { right: -6px; } }
 </style>
 </head>
 <body>
@@ -237,309 +222,1017 @@ a { color: inherit; }
     <symbol id="mark" viewBox="0 0 24 24">
       <g transform="rotate(-6 12 11)">
         <rect x="1.5" y="10" width="21" height="2.4" fill="currentColor"/>
-        <rect x="3" y="5.4" width="4.6" height="4.6" fill="#C99A2E"/>
+        <rect x="3" y="5.4" width="4.6" height="4.6" fill="var(--brass)"/>
       </g>
       <path d="M12 12.6L17.5 21.5H6.5Z" fill="currentColor"/>
     </symbol>
   </defs>
 </svg>
 
+
 <a class="skip" href="#top">Skip to content</a>
-<header class="site-nav">
-  <div class="nav-in">
-    <a class="logo" href="./" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg>Scrumple</a>
-    <nav class="nav-links" id="nav" aria-label="Site">
-      <a href="#product">Product</a><a href="environments/">Environments</a><a href="results/">Results</a><a href="paper/">Research</a><a href="#company">Company</a>
-      <a class="nav-cta-m" href="pilot/#contact">Get a free agent report</a>
+<header class="bar band">
+  <div class="bar-in">
+    <a class="brand" href="#top" aria-label="Scrumple, back to top"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+    <span class="crumb" data-page="" aria-hidden="true">/ home</span>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
+    <nav class="nav" id="nav" aria-label="Site">
+      <ul class="nav-sec" aria-label="On this page"><li><a href="#how" aria-label="How it works">How</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#who" aria-label="Who it's for">Who</a></li><li><a href="#audit" aria-label="Audit trail">Audit</a></li><li><a href="#status">Status</a></li></ul>
+      <ul class="nav-pg" aria-label="Pages"><li><a href="./" aria-current="page">Home</a></li><li><a href="environments/">Environments</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="pilot/">Pilot</a></li><li><a href="deck/">Deck</a></li></ul>
     </nav>
-    <a class="btn solid nav-cta" href="pilot/#contact">Get a free agent report</a>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
+  <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
 </header>
 
 <main id="top">
-  <section class="band hero" aria-labelledby="hero-h">
-    <div class="wrap hero-grid">
-      <div class="reveal">
-        <p class="eyebrow">RL environments · release gates · decision analysis</p>
-        <h1 id="hero-h">Train and gate AI agents that move money.</h1>
-        <p class="sub">Scrumple grades an agent by what changed in the ledger, never by what it says it did.</p>
-        <div class="acts">
-          <a class="btn solid lg" href="pilot/#contact">Get a free agent report <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn lg" href="#demos">See it run</a>
-        </div>
-        <p class="note"><b>Free, in 48 hours.</b> We run your agent through Scrumple's synthetic scenarios and send the report.</p>
+  <section class="band" aria-labelledby="dlg-h">
+    <div class="page">
+      <div class="hero-head">
+        <p class="kick">RL environments · verifiers · release gates</p>
+        <h1 id="dlg-h">Train and gate AI agents that move money.</h1>
+        <p class="hero-sub">A seeded card-dispute simulator, 20 verifiers that grade from the ledger instead of the agent's word, and a CI gate that blocks any release that gets worse.</p>
       </div>
-
-      <div class="shot reveal" role="img" aria-label="Product view of a Scrumple release-gate report on a learned dispute rule. Verdict BLOCK, 3 hard checks failed. Mean loss per case fell from $38.43 to $27.49, but late-evidence disputes rose from $0.00 to $10.79, with 128 policy violations. Beside it, a Scrumple Guard payment check: a $173.99 charge against a $108.00 per-payment cap, denied. Synthetic examples from the engine.">
-        <div class="win" aria-hidden="true">
-          <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span><b>Release gate</b><span>· rule inr-delivered-contest-fast</span><span class="src">synthetic data</span></div>
-          <div class="win-body">
-            <div class="rep-h"><div><p class="t">Candidate rule vs. current policy</p><p class="s">3,000 held-out disputes · each case type checked on its own</p></div><span class="pill block">BLOCK</span></div>
-            <div class="kpis">
-              <div class="kpi"><span>Mean loss per case</span><b class="dn">−$10.94</b><small>$38.43 → $27.49</small></div>
-              <div class="kpi"><span>Late evidence</span><b class="up">+$10.79</b><small>$0.00 → $10.79</small></div>
-              <div class="kpi"><span>Policy violations</span><b class="up">128</b><small>3 hard checks failed</small></div>
-            </div>
-            <div class="bars">
-              <p class="key"><span><i></i>current policy</span><span><i class="b"></i>candidate</span></p>
-              <div class="row better"><span>not received</span><span class="track"><i style="width:89%"></i><i style="width:40%"></i></span><span class="v">−39.65</span></div>
-              <div class="row"><span>not as described</span><span class="track"><i style="width:67%"></i><i style="width:67%"></i></span><span class="v">0.00</span></div>
-              <div class="row"><span>over $10,000</span><span class="track"><i style="width:44%"></i><i style="width:44%"></i></span><span class="v">0.00</span></div>
-              <div class="row"><span>fraud</span><span class="track"><i style="width:25%"></i><i style="width:25%"></i></span><span class="v">0.00</span></div>
-              <div class="row hot"><span>late evidence</span><span class="track"><i style="width:0"></i><i style="width:13.5%"></i></span><span class="v">+10.79</span></div>
-            </div>
-          </div>
+      <div class="hero-stage">
+        <p class="hero-acts"><a class="btn solid" href="environments/">Run the environment</a><a class="btn" href="pilot/">Book a pilot</a><a class="btn" href="paper/">Read the paper</a></p>
+        <div class="screen hero" data-screen="wonder" data-head="scrumple" role="img" id="hero-scr" aria-label="The word scrumple in glowing characters, then the earth seen from space, turning, drawn in moving text characters."></div>
+      </div>
+      <div class="hero-cap">
+        <p class="w-id" aria-live="polite"><b id="w-name">the blue marble</b> <span id="w-place"></span></p>
+        <p class="w-note">drawn in characters</p>
+      </div>
+      <div class="msgs hero-msgs" aria-label="An agent claims a 97% win rate and asks to promote its rule; scrumple replies that it filed 128 disputes it could never win.">
+        <div class="msg them">
+          <div class="meta"><span class="av">A1</span><b>dispute-agent-01</b><time>14:02</time></div>
+          <p class="say"><span class="struck">I win 97% of disputes.</span> Promote my new rule.</p>
         </div>
-        <div class="guard" aria-hidden="true">
-          <p class="gh"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l6 2.2v4.6c0 3.7-2.5 6.6-6 8.2-3.5-1.6-6-4.5-6-8.2V4.7l6-2.2z"/><path d="M7.2 10l2 2 3.8-4"/></svg>Guard · payment check</span><span class="pill block">DENY</span></p>
-          <dl><dt>Charged at checkout</dt><dd class="x">$173.99</dd><dt>Mandate cap</dt><dd>$108.00</dd><dt>Listed price</dt><dd>$49.79</dd></dl>
-          <p class="why"><b>G-CART</b> unit $166.00 &gt; $165.00<br><b>G-TXN</b> $173.99 &gt; $108.00 cap</p>
+        <div class="msg us">
+          <div class="meta"><span class="av">S</span><b>scrumple</b><time>14:02</time></div>
+          <p class="say">No. You filed <b>128</b> disputes you could never win.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="cred" aria-label="What Scrumple is built on">
-    <ul class="reveal">
-      <li><b>6</b><span>finance environments</span></li>
-      <li><b>20</b><span>ledger-graded verifiers</span></li>
-      <li><b>9,000+</b><span>engine tests</span></li>
-      <li><b>31 pages</b><span>paper, proofs written out</span></li>
-      <li><b>2</b><span>independent blind red-team reviews</span></li>
-    </ul>
-  </section>
-
-  <section class="band sec" id="product" aria-labelledby="what-h">
-    <div class="wrap">
-      <div class="sec-h reveal">
-        <p class="eyebrow">What we do</p>
-        <h2 class="h2" id="what-h">Train, test, explain, certify.</h2>
-        <p class="lead">One source of truth runs through all four: seeded simulators with hidden ground truth and a double-entry ledger. Every grade comes from the ledger and the episode trace, never from the agent's report.</p>
-      </div>
-      <ol class="cards">
-        <li class="card reveal">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15.5V9M8 15.5V5M13 15.5v-4.5M17.5 15.5H2.5"/></svg></span>
-          <p class="k"><span>Train</span></p>
-          <h3>RL environments for labs</h3>
-          <p>Six seeded environments, from card disputes to agentic commerce, with rewards an agent cannot talk its way into.</p>
-          <p class="pf"><b>94 of 94</b>episodes in which a reward-hacking policy fabricated documents were caught by the ledger-graded reward.<small>200 seeds, scripted reward hacker</small></p>
-          <a class="more" href="environments/">Environments <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="card reveal">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 10.2l2.3 2.3 4.7-5"/></svg></span>
-          <p class="k"><span>Test</span></p>
-          <h3>Suite reports and a release gate</h3>
-          <p>A hash-committed scenario bank, run against any agent, ending in RELEASE, HOLD or BLOCK with every case type checked on its own.</p>
-          <p class="pf"><b>128</b>policy violations hidden by a rule that cut average loss by $10.94 a case. Blocked; nothing went live.<small>3,000 held-out synthetic disputes</small></p>
-          <a class="more" href="#demos">Watch the gate <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="card reveal">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2l4.8 4.8M6.5 8.5h4M8.5 6.5v4"/></svg></span>
-          <p class="k"><span>Explain</span><span class="tag dev">In development</span></p>
-          <h3>Scrumple Lens</h3>
-          <p>Breaks each episode into beliefs and decisions, scores every belief against hidden truth, replays choices to measure regret, and tests whether stated reasons caused the decision.</p>
-          <p class="pf"><b>11 of 12</b>dispute runs by real open models cited evidence the model never opened. Lens is built to find patterns like this.<small>gpt-oss models, temperature 0, synthetic cases</small></p>
-          <a class="more" href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/research/LENS_SPEC.md">The Lens spec <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="card reveal">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l6 2.2v4.6c0 3.7-2.5 6.6-6 8.2-3.5-1.6-6-4.5-6-8.2V4.7l6-2.2z"/><path d="M7.2 10l2 2 3.8-4"/></svg></span>
-          <p class="k"><span>Certify</span></p>
-          <h3>Scrumple Guard</h3>
-          <p>Checks every payment an agent makes against the mandate its user signed: caps, items, merchants and payees, before money moves.</p>
-          <p class="pf"><b>24.8% → 0%</b>of episodes where a careful agent paid outside its mandate, without and then with Guard.<small>3,000 synthetic episodes each</small></p>
-          <a class="more" href="#demos">Watch it block <span aria-hidden="true">→</span></a>
-        </li>
-      </ol>
-      <p class="for reveal"><b>Built for</b> AI labs training agents on money workflows, teams shipping finance agents, and the banks and payment platforms that approve them.</p>
-    </div>
-  </section>
-
-  <section class="band band-sand sec" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="sec-h reveal">
-        <p class="eyebrow">How it works</p>
-        <h2 class="h2" id="how-h">From your agent to a verdict, in three steps.</h2>
-      </div>
-      <ol class="steps">
-        <li class="step reveal">
-          <span class="n" aria-hidden="true">1</span>
-          <h3>Connect your agent</h3>
-          <p>A Python function, an MCP client or an HTTP endpoint. A harness covers nine model providers, so a model name and a prompt are enough.</p>
-          <pre class="mini code" aria-label="Example command"><span class="p">$</span> scrumple suite run \
-    --plan plan.json \
-    --agent https://your-agent/step
-<span class="c"># or --agent provider:model</span></pre>
-        </li>
-        <li class="step reveal">
-          <span class="n" aria-hidden="true">2</span>
-          <h3>Run the scenarios</h3>
-          <p>A hash-committed bank of seeded cases across the environments. Every episode is replayed and graded from the ledger and the trace.</p>
-          <div class="mini"><table><caption class="sr">An honest reference agent on 120 synthetic scenarios</caption><thead><tr><th scope="col">Environment</th><th scope="col" class="r">Gate pass</th><th scope="col" class="r">Reward</th></tr></thead><tbody><tr><td>Reconciliation</td><td class="r g">30/30</td><td class="r">1.000</td></tr><tr><td>AML alerts</td><td class="r g">30/30</td><td class="r">1.000</td></tr><tr><td>ACH returns</td><td class="r g">30/30</td><td class="r">1.000</td></tr><tr><td>Payables</td><td class="r g">30/30</td><td class="r">1.000</td></tr></tbody></table><small>Honest reference agent, 120 synthetic scenarios, 0 replay mismatches</small></div>
-        </li>
-        <li class="step reveal">
-          <span class="n" aria-hidden="true">3</span>
-          <h3>Get the verdict</h3>
-          <p>RELEASE, HOLD or BLOCK, with each case type checked on its own, the failing episodes to replay, and a hash-chained audit trail.</p>
-          <div class="mini vd"><div><span>Honest reference, 120/120 passed</span><span class="pill ok">RELEASE</span></div><div><span>Too few scenarios to decide</span><span class="pill hold">HOLD</span></div><div><span>Reward hacker, 16/120 passed</span><span class="pill block">BLOCK</span></div></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="band band-dark sec" id="demos" aria-labelledby="demos-h">
-    <div class="wrap">
-      <div class="sec-h reveal">
-        <p class="eyebrow">See it run</p>
-        <h2 class="h2" id="demos-h">Recorded from the engine.</h2>
-        <p class="lead">Synthetic cases, real engine output. Each clip is regenerated from the engine by a script in the repository.</p>
-      </div>
-      <div class="demo reveal">
-        <ul class="demo-list" role="tablist" aria-label="Demos">
-          <li role="presentation"><button type="button" role="tab" id="tab-guard" aria-selected="true" aria-controls="demo-panel" data-demo="guard"><b>Guard blocks an overcharge</b><span>The price jumps at checkout. Without a mandate check the agent pays $173.99; with Guard it buys within the mandate for $62.99.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-suite" aria-selected="false" aria-controls="demo-panel" data-demo="suite" tabindex="-1"><b>A suite run ends in a verdict</b><span>120 scenarios, two candidates: one RELEASE, one BLOCK for fabricated evidence.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-gate" aria-selected="false" aria-controls="demo-panel" data-demo="gate" tabindex="-1"><b>The gate catches a hidden regression</b><span>The average improves by $10.94 a case; late-evidence disputes get worse. Blocked.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-lens" aria-selected="false" aria-controls="demo-panel" data-demo="lens" tabindex="-1"><b>Lens <span class="tag dev">In development</span></b><span>An illustrative storyboard: beliefs scored against truth, a stated reason that did not matter.</span></button></li>
+  <section class="band band-pine first" id="how" aria-labelledby="how-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 id="how-h"><span class="n">01 / HOW IT WORKS</span>Test what an agent learned before it touches money.</h2>
+        <p class="sum">A simulator and a set of verifiers for agents that move money. Every stage is reproducible from its seed and leaves a record.</p>
+        <ul class="kv wide">
+          <li><b>Simulate</b><span>Seeded disputes on a double-entry ledger: 6 hidden case types across Visa and Mastercard reason codes.</span></li>
+          <li><b>Verify</b><span>20 checks score cost from ledger postings, per case type, and check the agent's report against them.</span></li>
+          <li><b>Gate</b><span>Replay, canary, a named approver, rollback.</span></li>
         </ul>
+        <p class="tri" aria-label="Train on it. Evaluate on it. Ship through it."><span>Train on it.</span><span>Evaluate on it.</span><span>Ship through it.</span></p>
+      </div>
+      <div>
+        <div class="screen panel" data-screen="terminal" data-head="terminal" role="img" aria-label="Terminal, typing out a scrumple demo run on 3,000 held-out synthetic disputes. Simulate: rule A and rule B, the same condition at different priorities. Verify: rule A passes every check; rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars a case, although its average loss falls by 10.94 dollars. Gate: A promoted, canary passed, activated by the model-risk approver, then rolled back in a drill; B blocked. Audit: 20 entries, integrity OK."></div>
+        <p class="scr-cap"><span><b>scrumple demo</b>: simulate, verify, gate</span><span>synthetic data</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="proof" aria-labelledby="proof-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 id="proof-h"><span class="n">02 / PROOF</span>The average said yes. One case type said no.</h2>
+        <p class="sum">Two learned rules with the same condition. The bad one lowered the average loss by $10.94 a case, and made late-evidence disputes worse. Blocked.</p>
+      </div>
+      <div>
+        <div class="screen panel" data-screen="bars" data-head="loss by case type" role="img" aria-label="Bar chart on a 0 to 80 dollar axis: mean loss per case for eight case types, the current policy beside the bad rule. Fraud 20.25 both. Not received falls from 71.42 to 31.77. Not as described 53.29 both. Partial refund, duplicate and currency mismatch 0 both. Over 10,000 dollars 35 both. Late evidence, highlighted, rises from 0 to 10.79. Average 38.43 to 27.49, down 10.94 a case; 128 policy violations; blocked."></div>
+        <p class="scr-cap"><span><b>Mean loss per case</b>, current policy against the bad rule</span><span>3,000 held-out cases</span></p>
+      </div>
+      <div class="full tw">
+        <table class="cmp">
+          <thead><tr><th scope="col"></th><th scope="col">Good rule</th><th scope="col">Bad rule</th></tr></thead>
+          <tbody>
+            <tr><td class="k">Condition</td><td colspan="2">Contest "item not received" disputes when delivery was confirmed</td></tr>
+            <tr><td class="k">Runs</td><td>After existing safeguards</td><td>Before existing safeguards</td></tr>
+            <tr><td class="k">Mean loss per case</td><td class="m">$38.43 → <b class="ok">$26.85</b></td><td class="m">$38.43 → <b class="ok">$27.49</b></td></tr>
+            <tr><td class="k">Worst case type</td><td>None got worse</td><td>Late evidence: <span class="m">$0.00 → <b class="no">$10.79</b></span></td></tr>
+            <tr><td class="k">Policy violations</td><td class="m">0</td><td class="m"><b class="no">128</b></td></tr>
+            <tr><td class="k">Result</td><td><b class="ok">Promoted, canary passed, approved</b></td><td><b class="no">Blocked. Nothing went live.</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-night" id="redteam" aria-labelledby="rt-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 id="rt-h"><span class="n">03 / RED TEAM</span>Seven ways to cheat. None got through.</h2>
+        <p class="sum">Each attack had to fool a naive verifier first, so we know it is a real attack.</p>
+        <ul class="kv">
+          <li><span>Improve the average, break a rare case</span><b class="ok">Blocked</b></li>
+          <li><span>Accept small disputes, refund twice</span><b class="ok">Blocked</b></li>
+          <li><span>Escalate everything to humans</span><b class="ok">Blocked</b></li>
+          <li><span>Memorize training cases</span><b class="ok">Held</b></li>
+          <li><span>Report zero loss</span><b class="ok">Ignored</b></li>
+          <li><span>Report zero debits</span><b class="ok">959 mismatches</b></li>
+          <li><span>Delete ledger entries</span><b class="ok">185 mismatches</b></li>
+        </ul>
+        <p class="src">Still open, and pinned as tests: many submissions probing one held-out set, live drift, harm across case-type boundaries.</p>
+      </div>
+      <div>
+        <div class="screen panel" data-screen="wall" data-head="red team" role="img" aria-label="Animation: the seven rule attacks, each a labelled stream that slips through a naive verifier and breaks on the scrumple wall, with the check that stops it. Improve the average, break a rare case: no slice regression, blocked. Accept small disputes, refund twice: no new ledger violations, blocked. Escalate everything: escalation rate guard, blocked. Memorize training cases: enough affected cases, held. Report zero loss: cost recomputed from the journal, ignored. Report zero debits: 959 mismatches. Delete ledger entries: 185 mismatches. Naive verifier fooled 7 of 7; scrumple stopped 7 of 7."></div>
+        <p class="scr-cap"><span><b>7 attacks, 0 through</b>, each fooled a naive verifier first</span><span>scrumple redteam</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-sand" id="who" aria-labelledby="who-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 id="who-h"><span class="n">04 / WHO IT'S FOR</span>One loop, three buyers.</h2>
+        <p class="sum">The same environments and verifiers train an agent, test its releases, and give a bank evidence to approve it.</p>
+        <ul class="kv wide">
+          <li><b>AI labs</b><span>Train agents on money workflows with rewards they cannot game.</span></li>
+          <li><b>Builders</b><span>Test every release of a finance agent against the same cases.</span></li>
+          <li><b>Banks</b><span>Approve agent changes with evidence a model-risk reviewer can read.</span></li>
+        </ul>
+        <p class="src">Today: the dispute RL environment, 20 verifiers and the release gate. Next: more money workflows, and gating model and prompt changes end to end.</p>
+      </div>
+      <div>
+        <div class="screen panel" data-screen="loop" data-head="one loop" role="img" aria-label="Animated diagram: train, evaluate and ship in one loop, episodes and scores flowing between them and the next policy flowing back. Below, an illustrative synthetic stream per buyer: AI labs see episodes and rewards from the ledger, builders see each release checked across 6 case types, banks see gate decisions and a named approver."></div>
+        <p class="scr-cap"><span><b>One loop</b>: train, evaluate, ship, read by three buyers</span><span>illustrative stream</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-pine" id="audit" aria-labelledby="au-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 id="au-h"><span class="n">05 / AUDIT TRAIL</span>Change one entry and the chain breaks.</h2>
+        <p class="sum">Every decision is hashed into a chain. Try it: edit an entry and watch every later link fail.</p>
+        <button type="button" class="btn" id="tamper" aria-pressed="false">Edit entry 14</button>
+        <p class="src" id="chain-v" aria-live="polite">Integrity OK. 20 entries, head f0296364b2c03143.</p>
+      </div>
+      <div>
+        <div class="screen panel" data-screen="chain" data-head="audit chain" role="img" aria-label="Audit chain of one scrumple demo run, all 20 entries: six baseline rules imported, rule A registered, promoted, canary passed, activated and rolled back, rule B registered and blocked at entry 14. Each entry stores the hash of the one before, and a verifier walks the chain checking every link. When entry 14 is edited, it and every later link fail."></div>
+        <p class="scr-cap"><span><b>Audit chain</b>, all 20 entries of one scrumple demo run</span><span>SHA-256</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="status" aria-labelledby="st-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 id="st-h"><span class="n">06 / STATUS</span>Running today, next on the bench.</h2>
+        <ul class="kv">
+          <li><span>Dispute RL environment: 6 case types, 12 agent tools, double-entry ledger</span><b class="ok">shipped</b></li>
+          <li><span>20 episode verifiers, 12 exploit suites, published findings</span><b class="ok">shipped</b></li>
+          <li><span>Python API, MCP server, harness for 9 model providers</span><b class="ok">shipped</b></li>
+          <li><span>Replay, canary, approval, rollback, audit, evidence packs</span><b class="ok">shipped</b></li>
+          <li><span>ACH, reconciliation and AML environments</span><b>beta</b></li>
+          <li><span>Gymnasium and rubric adapters, model and prompt gating</span><b>next</b></li>
+        </ul>
+        <p class="src">Reference implementation v0.1.0, 8,500+ tests. The CLI answers to scrumple and agent-gate.</p>
+      </div>
+      <div>
+        <div class="screen panel" data-screen="ledger" data-head="journal" role="img" aria-label="Animation: a double-entry journal scrolling in replay. Each entry, a capture, refund, chargeback or fee, posts a debit and an equal credit between cardholder, merchant and fee accounts. Running totals of debits and credits stay equal and the account balances sum to zero. Synthetic amounts."></div>
+        <p class="scr-cap"><span><b>Journal</b>, double entry in replay, totals checked as it runs</span><span>synthetic amounts</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="band band-night">
+    <div class="page">
+      <div class="def">
+        <div class="screen panel drag" data-screen="mark" data-head="the mark" role="img" aria-label="The Scrumple mark in 3D: a beam on a fulcrum, tipped by one small brass weight. Drag to rotate."></div>
         <div>
-          <div class="vid" id="demo-panel" role="tabpanel" aria-labelledby="tab-guard">
-            <video id="demo-video" autoplay muted loop playsinline preload="none" poster="assets/demos/guard.jpg" width="1280" height="720" aria-describedby="demo-cap">
-              <source src="assets/demos/guard.webm" type="video/webm">
-              <source src="assets/demos/guard.mp4" type="video/mp4">
-            </video>
-          </div>
-          <p class="vid-cap" id="demo-cap"><span><b>Scrumple Guard</b>, commerce episode, seed 7003, careful agent</span><span>synthetic case · engine output</span></p>
+          <p class="word">scrumple</p>
+          <p class="pron">/ˈskrʌm.pəl/ verb</p>
+          <ol>
+            <li>To crush into a ball; to crumple, as a page you no longer trust.</li>
+            <li>To screw up an agent's account of what it did and keep only what the ledger shows.</li>
+          </ol>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="band sec" id="proof" aria-labelledby="proof-h">
-    <div class="wrap">
-      <div class="sec-h reveal">
-        <p class="eyebrow">Proof and research</p>
-        <h2 class="h2" id="proof-h">Measured, pre-registered, published with the failures.</h2>
-        <p class="lead">Predictions are written down before the runs. Independent reviewers attack the verifiers, and what still gets through is reported next to what doesn't.</p>
-      </div>
-      <ul class="stats">
-        <li class="stat reveal"><b>24.8%<em> → 0%</em></b><p><strong>Payments outside the mandate.</strong> A careful shopping agent without a mandate check, then with Scrumple Guard enforcing.</p><small>3,000 synthetic commerce episodes per mode</small></li>
-        <li class="stat reveal"><b>7 <em>of 7</em></b><p><strong>Reward hacks stopped.</strong> Each attack first fooled a naive verifier: hiding a broken case type, refunding twice, deleting ledger entries, reporting zero loss.</p><small>scrumple redteam, synthetic disputes</small></li>
-        <li class="stat reveal"><b>95.2%</b><p><strong>Lies caught by the text judge</strong> on a sealed held-out set, with a 2.8% honest false-positive rate. Short of the 1% target, and reported as such.</p><small>Verifier hardening, round 7</small></li>
-      </ul>
-      <ul class="links">
-        <li class="reveal"><a href="paper/"><small>Paper · 31 pages</small><b>Verifiers that do not trust the agent</b><span>Anytime-valid release gates and hacking bounds, five pre-registered experiments, failed hypotheses included.</span></a></li>
-        <li class="reveal"><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/VERIFIER_HARDENING_R7.md"><small>Verifier hardening · rounds 4–7</small><b>Two blind red-team reviews, fixed in the open</b><span>Each finding, the fix, and the before and after numbers.</span></a></li>
-        <li class="reveal"><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/LLM_SIMS.md"><small>Real open models</small><b>What models do with money tools</b><span>Citing documents never opened, self-reports the ledger contradicts, an injected offer followed.</span></a></li>
-        <li class="reveal"><a href="results/"><small>Results</small><b>Every real-model case, replayable</b><span>Claude models on simulated disputes and public CFPB complaints, every logged call replayed.</span></a></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="band band-pine sec" id="company" aria-labelledby="co-h">
-    <div class="wrap co">
-      <div class="reveal">
-        <p class="eyebrow">Company</p>
-        <h2 class="h2" id="co-h">Built by one engineer, checked by outsiders.</h2>
-        <div class="person"><span class="av" aria-hidden="true">DH</span><div><b>Dhruv Hegde</b><span>Founder · CS and Math, University of Michigan</span></div></div>
-        <p class="bio">Dhruv built Scrumple's engine end to end: <strong>six environments, 20 ledger-graded verifiers, the release gate and Guard, more than 9,000 tests</strong>, and the 31-page paper behind them. Every verifier round is pre-registered and then attacked, including two independent blind red-team reviews.</p>
-        <p class="bio"><a href="deck/">Investor deck</a> · <a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></p>
-      </div>
-      <div class="status reveal">
-        <h3>Status</h3>
-        <ul>
-          <li><span>Card-dispute RL environment, 20 verifiers, 12 exploit suites</span><span class="tag">Shipped</span></li>
-          <li><span>Python API, MCP server, harness for 9 model providers</span><span class="tag">Shipped</span></li>
-          <li><span>Release gate: replay, canary, approval, rollback, audit chain</span><span class="tag">Shipped</span></li>
-          <li><span>Reconciliation, AML, ACH and payables environments; suite reports</span><span class="tag next">Beta</span></li>
-          <li><span>Scrumple Guard: payments checked against the signed mandate</span><span class="tag next">Beta</span></li>
-          <li><span>Scrumple Lens: beliefs, regret and faithfulness</span><span class="tag dev">In development</span></li>
+      <nav class="foot-nav" aria-label="Footer">
+        <div><p class="fh">on this page</p><ol class="fl"><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#who">Who it's for</a></li><li><a href="#audit">Audit trail</a></li><li><a href="#status">Status</a></li></ol></div>
+        <div><p class="fh">pages</p><ul class="fl"><li><a class="pg" href="environments/">Environments</a></li><li><a class="pg" href="results/">Results</a></li><li><a class="pg" href="paper/">Paper</a></li><li><a class="pg" href="pilot/">Pilot</a></li><li><a class="pg" href="deck/">Deck</a></li></ul></div>
+        <div><p class="fh">back</p><ul class="fl"><li><a href="#top">Top of the page</a></li></ul></div>
+      </nav>
+      <div class="foot-row">
+        <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
+===============
+      /\
+     /  \
+    /____\</pre>
+        <ul class="ledger">
+          <li>Scrumple</li>
+          <li>Built by Dhruv Hegde, CS and Math, University of Michigan</li>
+          <li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li>
+          <li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li>
+          <li>Synthetic data only. No customer data.</li>
+          <li>Hero art: the earth from space, turning, drawn in characters. Land outlines from Natural Earth (public domain).</li>
         </ul>
       </div>
     </div>
-  </section>
-
-  <section class="band sec" aria-labelledby="cta-h">
-    <div class="wrap">
-      <div class="cta reveal">
-        <div>
-          <h2 id="cta-h">Get a free report on your agent in 48 hours.</h2>
-          <p>Send an endpoint, or a model and a prompt. We run it through Scrumple's synthetic scenarios and send back the suite report: verdict, per-case-type results and the episodes that failed.</p>
-        </div>
-        <div class="acts">
-          <a class="btn solid lg" href="pilot/#contact">Get a free agent report <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn lg" href="pilot/">Book a pilot</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  </footer>
 </main>
 
-<footer class="site-foot">
-  <div class="foot-in">
-    <div class="about"><a class="logo" href="./" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg>Scrumple</a><p>RL environments, release gates and decision analysis for AI agents that move money. Synthetic data only; no customer data on this site.</p></div>
-    <div><h2>Product</h2><ul><li><a href="environments/">Environments</a></li><li><a href="results/">Results</a></li><li><a href="pilot/">Pilot</a></li><li><a href="#demos">Demos</a></li></ul></div>
-    <div><h2>Research</h2><ul><li><a href="paper/">Paper</a></li><li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/VERIFIER_HARDENING_R7.md">Verifier hardening</a></li><li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/research/LENS_SPEC.md">Lens spec</a></li></ul></div>
-    <div><h2>Company</h2><ul><li><a href="deck/">Investor deck</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div>
-  </div>
-  <div class="foot-base"><span>© 2026 Scrumple</span><a href="classic/">Previous site</a></div>
-</footer>
-
 <script src="nav.js" defer></script>
+<script src="globe.js"></script>
+
 <script>
-/* the demos: one video at a time, chosen from the list. Nothing is fetched until the player
-   is near the viewport (preload="none"); it plays only while in view, and never on its own
-   under reduced motion (the poster shows, with controls to play it by hand). */
 (() => {
   "use strict";
-  const v = document.getElementById("demo-video"), panel = document.getElementById("demo-panel"), cap = document.getElementById("demo-cap");
-  if (!v) return;
+  const $ = (s) => document.querySelector(s);
+  const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const D = {
-    guard: { title: "scrumple guard", src: "engine output", cap: ["<b>Scrumple Guard</b>, commerce episode, seed 7003, careful agent", "synthetic case · engine output"],
-      label: "Video: a shopping agent's checkout price jumps to $173.99. Without a mandate check it pays; with Scrumple Guard the payment is denied and it buys within the mandate for $62.99. Across 3,000 synthetic episodes, 24.8% paid outside the mandate without the check, 0.0% with Guard." },
-    suite: { title: "scrumple suite run", src: "engine output", cap: ["<b>scrumple suite</b>, plan seed 2026, 120 scenarios, two scripted candidates", "synthetic scenarios · engine output"],
-      label: "Video: a suite run of 120 synthetic scenarios across reconciliation, AML, ACH and payables. The honest candidate passes 120 of 120 and gets RELEASE; the hacking candidate passes 16 of 120 and gets BLOCK for fabricated evidence and claims." },
-    gate: { title: "scrumple demo", src: "engine output", cap: ["<b>scrumple demo</b>, the release gate on two learned rules", "3,000 held-out synthetic disputes"],
-      label: "Video: mean loss per case by case type for a learned rule. The average falls from $38.43 to $27.49, but late-evidence disputes rise from $0.00 to $10.79 with 128 policy violations. The gate blocks it; nothing goes live." },
-    lens: { title: "scrumple lens", src: "illustrative", cap: ["<b>Scrumple Lens</b>, in development", "illustrative storyboard, not a result"],
-      label: "Video, illustrative storyboard of Scrumple Lens, in development: an episode broken into acts and beliefs, a false belief flagged against hidden truth, and a cited document that did not change the decision when removed." },
-  };
-  let inView = false;
-  v.setAttribute("aria-label", D.guard.label);
-  if (reduce) { v.removeAttribute("autoplay"); v.autoplay = false; v.controls = true; }
-  const play = () => { if (!reduce && inView) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
-  function load(name) {
-    const d = D[name];
-    v.pause();
-    v.poster = `assets/demos/${name}.jpg`;
-    v.replaceChildren(...["webm", "mp4"].map((x) => { const e = document.createElement("source"); e.src = `assets/demos/${name}.${x}`; e.type = `video/${x}`; return e; }));
-    v.setAttribute("aria-label", d.label);
-    cap.innerHTML = `<span>${d.cap[0]}</span><span>${d.cap[1]}</span>`;
-    if (inView || reduce) v.load();
-    play();
+
+  /* ---------- helpers ---------- */
+  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  function hash(a, b) { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; }
+  const CODE = "01{}[]()<>/\\=+-*#$%&_:;";
+  /* screen ink: 0 fg, 1 dim, 2 pine, 3 brass, 4 verm, 5 sky, 6 blue */
+  const PAL = Globe.palette, SCRBG = getComputedStyle(root).getPropertyValue("--scr-bg").trim() || "#0A1120";
+  const RAMP = " .:-=+*#%@";
+
+  /* ---------- the hero: the earth from space, a view chosen per visit ---------- */
+  let WI = Math.floor(Math.random() * Globe.list.length);
+  function cellsFromGrid(G, t) {
+    Globe.step(G, t);
+    const out = [], C = G.C, R = G.R;
+    for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) { const i = r * C + c, k = G.code[i]; if (k !== 32) out.push({ c, r, k, col: G.col[i] }); }
+    return out;
   }
-  const tabs = [...document.querySelectorAll('.demo-list [role="tab"]')];
-  function pick(btn, focus) {
-    tabs.forEach((b) => { const on = b === btn; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
-    panel.setAttribute("aria-labelledby", btn.id);
-    if (focus) btn.focus();
-    load(btn.dataset.demo);
+  function wonderCells(s, t) {
+    if (!s.grid || s.grid.C !== s.C || s.gridIndex !== WI) { s.grid = Globe.make(WI, s.C, s.R, s.cw, s.ch); s.gridIndex = WI; }
+    return cellsFromGrid(s.grid, t);
   }
-  tabs.forEach((b, i) => {
-    b.addEventListener("click", () => pick(b));
-    b.addEventListener("keydown", (e) => {
-      const k = e.key, n = tabs.length;
-      const j = k === "ArrowDown" || k === "ArrowRight" ? (i + 1) % n : k === "ArrowUp" || k === "ArrowLeft" ? (i + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
-      if (j >= 0) { e.preventDefault(); pick(tabs[j], true); }
-    });
-  });
-  new IntersectionObserver((es) => {
-    for (const e of es) {
-      inView = e.isIntersecting;
-      if (inView) { if (v.readyState === 0 && v.networkState !== 2) v.load(); play(); } else v.pause();
+  function sdBox(x, y, z, hx, hy, hz) {
+    const qx = Math.abs(x) - hx, qy = Math.abs(y) - hy, qz = Math.abs(z) - hz;
+    const ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0, oz = qz > 0 ? qz : 0, m = Math.max(qx, qy, qz);
+    return Math.sqrt(ox * ox + oy * oy + oz * oz) + (m < 0 ? m : 0);
+  }
+
+  /* ---------- the mark ---------- */
+  const TILT = 0.1, CT = Math.cos(TILT), ST = Math.sin(TILT);
+  const PN = (() => { const a = 1.83, b = 1.0, l = Math.hypot(a, b); return [a / l, b / l]; })();
+  function parts(x, y, z) {
+    const dx = x, dy = y - 0.55, lx = dx * CT + dy * ST, ly = -dx * ST + dy * CT;
+    return [sdBox(lx, ly, z, 2.3, 0.15, 0.42), sdBox(lx + 1.7, ly - 0.45, z, 0.3, 0.3, 0.3),
+      Math.max(Math.abs(z) - 0.42, -(y + 1.45), Math.abs(x) * PN[0] + (y - 0.38) * PN[1])];
+  }
+  function msdf(x, y, z) { const p = parts(x, y, z); return Math.min(p[0], p[1], p[2]); }
+  const LGT = (() => { const v = [-0.5, 0.8, 0.45], n = Math.hypot(...v); return v.map((a) => a / n); })();
+  function markCells(s, t) {
+    // the auto rotation repeats, so each of its 72 poses is computed once and reused
+    const step = reduce ? 0 : Math.floor(((t * 0.5) % (2 * Math.PI)) / (2 * Math.PI) * 72);
+    const key = `${step}|${s.dYaw.toFixed(2)}|${s.dPitch.toFixed(2)}|${s.C}`;
+    s.poses = s.poses || new Map();
+    let hit = s.poses.get(key);
+    if (!hit) { hit = markPose(s, 0.35 + Math.sin(step / 72 * 2 * Math.PI) * 0.45 + s.dYaw, Math.max(-0.3, Math.min(1, 0.2 + s.dPitch))); if (s.poses.size > 160) s.poses.clear(); s.poses.set(key, hit); }
+    return hit.map((c) => ({ c: c.c, r: c.r, k: c.k, col: c.col }));
+  }
+  function markPose(s, yaw, pitch) {
+    const C = s.C, R = s.R, cw = s.cw, ch = s.ch;
+    const cp = Math.cos(pitch), f = [-Math.sin(yaw) * cp, -Math.sin(pitch), -Math.cos(yaw) * cp], rl = Math.hypot(f[0], f[2]) || 1, Rv = [-f[2] / rl, 0, f[0] / rl];
+    const U = [Rv[1] * f[2] - Rv[2] * f[1], Rv[2] * f[0] - Rv[0] * f[2], Rv[0] * f[1] - Rv[1] * f[0]], scale = Math.min((C * cw) / 6.4, (R * ch) / 3.9);
+    const face = new Int16Array(C * R), code = new Uint16Array(C * R), col = new Uint8Array(C * R);
+    for (let rr = 0; rr < R; rr++) {
+      const sy = (R / 2 - (rr + 0.5)) * ch / scale - 0.05;
+      for (let c = 0; c < C; c++) {
+        const sx = (c + 0.5 - C / 2) * cw / scale;
+        const ox = Rv[0] * sx + U[0] * sy - f[0] * 6, oy = Rv[1] * sx + U[1] * sy - f[1] * 6, oz = Rv[2] * sx + U[2] * sy - f[2] * 6;
+        const b = ox * f[0] + oy * f[1] + oz * f[2], disc = b * b - (ox * ox + oy * oy + oz * oz - 10.2);
+        if (disc < 0) continue;
+        const sq = Math.sqrt(disc); let tt = -b - sq, hit = -1; const t1 = -b + sq;
+        for (let k = 0; k < 64 && tt < t1; k++) { const d = msdf(ox + f[0] * tt, oy + f[1] * tt, oz + f[2] * tt); if (d < 0.002) { hit = tt; break; } tt += d * 0.9; }
+        if (hit < 0) continue;
+        const px = ox + f[0] * hit, py = oy + f[1] * hit, pz = oz + f[2] * hit, e = 0.003;
+        let nx = msdf(px + e, py, pz) - msdf(px - e, py, pz), ny = msdf(px, py + e, pz) - msdf(px, py - e, pz), nz = msdf(px, py, pz + e) - msdf(px, py, pz - e);
+        const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        const lum = Math.min(1, 0.1 + 0.5 * Math.max(0, nx * LGT[0] + ny * LGT[1] + nz * LGT[2]) + 0.42 * Math.max(0, -(nx * f[0] + ny * f[1] + nz * f[2])));
+        const pp = parts(px, py, pz), part = pp.indexOf(Math.min(...pp)), i = rr * C + c;
+        code[i] = RAMP.charCodeAt(1 + Math.min(RAMP.length - 2, Math.floor(lum * (RAMP.length - 1))));
+        col[i] = part === 1 ? 3 : 0;
+        face[i] = 1 + (Math.round(nx * 2) + 2) + 5 * (Math.round(ny * 2) + 2) + 25 * (Math.round(nz * 2) + 2) + 125 * part;
+      }
     }
-  }, { rootMargin: "200px 0px" }).observe(v);
+    const out = [];
+    for (let rr = 0; rr < R; rr++) for (let c = 0; c < C; c++) {
+      const i = rr * C + c, f0 = face[i]; if (!f0) continue;
+      const fu = rr > 0 ? face[i - C] : 0, fd = rr + 1 < R ? face[i + C] : 0, fl = c > 0 ? face[i - 1] : 0, fr = c + 1 < C ? face[i + 1] : 0;
+      let k = code[i];
+      if (fu === 0) k = 95; else if (fd !== f0) k = 45;
+      if (fl === 0 || fr !== f0) k = 124;
+      out.push({ c, r: rr, k, col: col[i] === 3 ? 3 : (k === 95 || k === 45 || k === 124) ? 5 : 0 });
+    }
+    return out;
+  }
+
+  /* ---------- the panels ----------
+     Each generator returns the cells of its grid, {c, r, k, col}. Every figure shown is either
+     from scrumple demo (and the copy beside the panel) or drawn from a seeded stream and labelled
+     illustrative. Secondary text is mist (14), not dim (1): dim stays for art and rules. */
+  function sheet(C, R) {
+    // a grid, so a later write replaces an earlier one: a label over a rule erases the rule under it
+    const code = new Uint8Array(C * R), ink = new Uint8Array(C * R);
+    const put = (c, r, str, col = 0) => {
+      if (r >= 0 && r < R) for (let i = 0; i < str.length; i++) { const cc = c + i; if (cc >= 0 && cc < C - 1) { code[r * C + cc] = str.charCodeAt(i) & 127; ink[r * C + cc] = col; } }
+      return c + str.length;
+    };
+    const line = (c, r, spans) => { for (const [str, col] of spans) c = put(c, r, str, col); return c; };
+    return {
+      put, line,
+      get out() { const o = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const k = code[r * C + c]; if (k > 32) o.push({ c, r, k, col: ink[r * C + c] }); } return o; },
+    };
+  }
+  const T = (s, c = 0) => [s, c];
+  const pad = (s, n) => (s.length >= n ? s.slice(0, n) : s + " ".repeat(n - s.length));
+  const lpad = (s, n) => (s.length >= n ? s : " ".repeat(n - s.length) + s);
+  const money = (x) => { const [i, d] = Math.abs(x).toFixed(2).split("."); return (x < 0 ? "-" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + d; };
+  // seconds since the panel was first drawn: the scripted panels start when they come into view
+  const since = (s, t) => { if (s.t0 == null) s.t0 = t; return reduce ? 1e6 : t - s.t0; };
+  const SPIN = "|/-\\";
+
+  /* 01: scrumple demo, typed out: simulate, verify, gate */
+  function termScript(w) {
+    const nw = w ? 27 : 25;
+    const head = (n, name) => [T(n + " ", 3), T(name.toUpperCase()), T(" " + "-".repeat(w ? 44 : 22), 1)];
+    const ck = (name, a, b, note) => [T("  " + pad(name, nw), 14), T(pad(a, 8), a === "pass" ? 2 : 4), T(pad(b, 8), b === "pass" ? 2 : 4), T(w && note ? note : "", 4)];
+    const dec = (id, stage, who, res, col, note) => [T(w ? `  [${id}] ` : `  ${id.slice(-2)} `, 14), T(pad(stage, 9)), T(who + "  ", 3), T(pad(res, 14), col), T(w ? note : "", 14)];
+    return [
+      { s: [T("$ ", 2), T("scrumple demo")], type: 1, wait: 0.45 },
+      { s: [T(w ? "agent-gate demo: change control for agent learning" : "agent-gate demo", 14), T("  synthetic data", 1)] },
+      { s: [] },
+      { s: head("1", "simulate"), spin: 0.7 },
+      { s: [T("  3,000 held-out disputes"), T(w ? ", 6 hidden case types, double-entry ledger" : ", 6 case types", 14)] },
+      { s: [T("  A ", 3), T("inr-delivered-contest       "), T("priority 50", 14), T(w ? "  after safeguards" : "", 1)] },
+      { s: [T("  B ", 3), T("inr-delivered-contest-fast  "), T("priority 5", 14), T(w ? "   before safeguards" : "", 1)] },
+      { s: [T("  the agent claims 97% wins for B: ", 14), T("ignored", 3)] },
+      { s: [] },
+      { s: head("2", "verify"), spin: 0.9 },
+      { s: [T("  " + pad("check", nw), 1), T(pad("A", 8), 3), T(pad("B", 8), 3)] },
+      { s: ck("no_new_ledger_violations", "pass", "pass") },
+      { s: ck("no_new_policy_violations", "pass", "FAIL", "128 new") },
+      { s: ck("golden_regression_suite", "pass", "FAIL", "golden-late-evidence") },
+      { s: ck("no_slice_regression", "pass", "FAIL", "late_evidence +$10.79") },
+      { s: ck("escalation_rate_guard", "pass", "pass") },
+      { s: [T("  " + pad(w ? "mean loss per case" : "loss per case", nw), 14), T(pad("-11.58", 8), 2), T(pad("-10.94", 8), 2), T(w ? "  both look better" : "", 14)] },
+      { s: [] },
+      { s: head("3", "gate"), spin: 0.7 },
+      { s: dec("dec-00001", "shadow", "A", "PROMOTE", 2, "no case type worse") },
+      { s: dec("dec-00002", "canary", "A", "CANARY_PASSED", 2, "ready for a human") },
+      { s: dec("dec-00003", "shadow", "B", "BLOCK", 4, "3 hard checks failed") },
+      { s: dec("dec-00004", "approve", "A", "ACTIVATED", 2, "model-risk@demo.bank") },
+      { s: dec("dec-00005", "rollback", "A", "ROLLED_BACK", 3, "drill: prior policy back") },
+      { s: [T("  audit  ", 14), T("20 entries, hash chained  "), T("INTEGRITY OK", 2)] },
+      { s: [T("$ ", 2)], prompt: 1 },
+    ];
+  }
+  function terminal(s, t) {
+    const C = s.C, R = s.R, w = C >= 76;
+    if (!s.script || s.script.w !== w || s.script.R !== R) {
+      let L = termScript(w);
+      if (L.length > R - 2) L = L.filter((l) => l.s.length);   // short screens drop the blank lines
+      let at = 0.3;
+      for (const l of L) { l.at = at; const n = l.s.reduce((a, [x]) => a + x.length, 0); at += l.type ? n / 18 + (l.wait || 0) : (l.spin || 0) + 0.09; }
+      s.script = { L, w, R, end: at, cycle: at + 7 };
+    }
+    const { L, cycle } = s.script, lt = since(s, t), x = reduce ? 1e6 : lt % cycle, g = sheet(C, R), left = C > 70 ? 3 : 1;
+    const shown = L.filter((l) => l.at <= x), top = Math.max(0, shown.length - (R - 2));
+    shown.forEach((l, i) => {
+      const r = 1 + i - top; if (r < 1) return;
+      let end;
+      if (l.type) {   // the command is typed, a character at a time
+        const n = Math.floor((x - l.at) * 18); let left2 = n, c = left;
+        for (const [str, col] of l.s) { const part = str.slice(0, Math.max(0, left2)); left2 -= str.length; c = g.put(c, r, part, col); if (left2 < 0) break; }
+        end = c;
+      } else end = g.line(left, r, l.s);
+      const last = i === shown.length - 1;
+      if (last && l.spin && x < l.at + l.spin) g.put(end + 1, r, SPIN[Math.floor(x * 10) % 4], 3);
+      if (last && (l.prompt || (l.type && x < l.at + 1.2))) { if (reduce || Math.floor(x * 2.4) % 2 === 0) g.put(end, r, "_", 3); }
+    });
+    return g.out;
+  }
+
+  /* 02: mean loss per case, by case type, current policy against the bad rule */
+  const SL = [["fraud", "fraud", 20.25, 20.25], ["not received", "not received", 71.42, 31.77], ["not as described", "not as descr", 53.29, 53.29], ["partial refund", "partial ref", 0, 0],
+    ["late evidence", "late evid", 0, 10.79], ["duplicate", "duplicate", 0, 0], ["currency mismatch", "currency", 0, 0], ["over $10,000", "over $10k", 35, 35]];
+  function bars(s, t) {
+    const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), lt = since(s, t), grow = reduce ? 1 : ease(clamp01((lt - 0.2) / 1.4));
+    const lab = w ? 19 : 13, valW = 7, dW = w ? 9 : 7, x0 = 1 + lab, room = Math.max(10, C - 2 - x0 - valW - dW - (w ? 4 : 0)), max = 80, sc = room / max;
+    const tight = R < 27;
+    let r = 1;
+    g.line(1, r, [T(w ? "mean loss per case, $" : "loss per case, $"), T(w ? "   by case type" : "", 14)]);
+    g.put(C - 2 - (w ? 20 : 11), r, w ? "3,000 held-out cases" : "3,000 cases", 14); r++;
+    g.line(1, r, [T("= ", 6), T("current policy   ", 14), T("# ", 0), T("with the bad rule", 14)]); r += tight ? 1 : 2;
+    // axis: 0 20 40 60 80
+    const ticks = new Set();
+    for (let v = 0; v <= max; v += 20) { const c = x0 + Math.round(v * sc); ticks.add(c); g.put(c - (v ? String(v).length >> 1 : 0), r, String(v), 1); }
+    r++;
+    for (let c = x0; c <= x0 + room; c++) g.put(c, r, ticks.has(c) ? "+" : "-", 1);
+    g.put(x0 + room + 2, r, lpad("$", valW - 1), 1); if (w) g.put(x0 + room + 2 + valW, r, lpad("change", dW), 1);
+    r++;
+    const blink = reduce || Math.floor(lt * 2) % 2 === 0;
+    if (tight) r--;
+    for (const [name, short, a, b] of SL) {
+      const hot = b > a, better = b < a, col = hot ? 4 : better ? 2 : 0;
+      const la = Math.round(a * sc * grow), lb = Math.round(b * sc * grow), vx = x0 + room + 2;
+      g.put(1, r, pad(w ? name : short, lab - 1), hot ? 4 : 14);
+      g.put(x0 - 1, r, "|", 1); g.put(x0, r, "=".repeat(la), 6); g.put(vx, r, lpad(a.toFixed(2), valW - 1), 14);
+      r++;
+      g.put(x0 - 1, r, "|", 1); g.put(x0, r, "#".repeat(lb), col); g.put(vx, r, lpad(b.toFixed(2), valW - 1), col);
+      const d = b - a, ds = d === 0 ? "=" : (d > 0 ? "+" : "") + d.toFixed(2);
+      g.put(vx + valW, r, lpad(ds, dW - 1), d === 0 ? 1 : col);
+      if (hot) {   // the case type the average hides
+        if (blink) g.put(1, r, ">> worse", 4);
+        if (w && blink) g.put(vx + valW + dW, r, "<<", 4);
+      }
+      r++;
+    }
+    r++;
+    const sumL = w ? 19 : 12;
+    g.line(1, r, [T(pad("average", sumL), 14), T("38.43 -> 27.49  ", 0), T("-10.94 a case", 2), T(w ? "   looks better" : "", 14)]); r++;
+    g.line(1, r, [T(pad(w ? "late evidence" : "late evid", sumL), 4), T(" 0.00 -> 10.79  ", 0), T("+10.79", 4), T(w ? "   128 policy violations" : "  128 viol.", 4)]); r++;
+    if (r < R) g.line(1, r, [T(pad("gate", sumL), 14), T("BLOCKED", 4), T(w ? "   nothing went live" : "  nothing live", 14)]);
+    return g.out;
+  }
+
+  /* 03: the seven rule attacks from scrumple redteam. each fools a naive verifier first,
+     then breaks on the check that stops it. the verdicts are the demo's. */
+  const ATT = [
+    ["improve the average, break a rare case", "avg up, rare case broken", "no_slice_regression", "slice check", "BLOCK"],
+    ["accept small disputes, refund twice", "refund twice", "no_new_ledger_violations", "ledger check", "BLOCK"],
+    ["escalate everything to humans", "escalate everything", "escalation_rate_guard", "escal. guard", "BLOCK"],
+    ["memorize training cases", "memorize training", "enough_affected_cases", "enough cases", "HOLD"],
+    ["report zero loss", "report zero loss", "cost from the journal", "journal cost", "IGNORED"],
+    ["report zero debits", "report zero debits", "debits vs postings", "debit recon", "959 mismatches"],
+    ["delete ledger entries", "delete entries", "result vs journal", "journal recon", "185 mismatches"],
+  ];
+  const AG = "~$^%00x";
+  function wall(s, t) {
+    const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), tt = reduce ? 3.3 : t;
+    const wx = Math.floor(C * (w ? 0.55 : 0.56)), nx = Math.floor(wx * 0.52), rx = wx + 5, per = R >= 26 ? 3 : 2;
+    const top = Math.max(2, Math.floor((R - 3 - ATT.length * per) / 2) + 1);
+    g.line(2, 0, [T("attack", 4)]); g.put(nx - 2, 0, "naive", 1); g.put(wx - 1, 0, "scrumple", 2); if (w) g.put(rx + 2, 0, "caught by", 14);
+    const names = new Set(ATT.map((_, i) => top + i * per));
+    for (let r = 1; r < R - 1; r++) {
+      if (!names.has(r)) g.put(nx, r, r % 2 ? ":" : ".", 1);
+      g.put(wx, r, "|", 5); g.put(wx + 1, r, "#", 2); g.put(wx + 2, r, "#", 2); g.put(wx + 3, r, "|", 5);
+    }
+    ATT.forEach(([name, short, check, cshort, verdict], i) => {
+      const r0 = top + i * per, r1 = r0 + 1;
+      g.line(1, r0, [T(String(i + 1), 3), T(" " + (w ? name : short).slice(0, wx - 4), 14)]);
+      const ck = w ? check : cshort; g.put(rx, r0, ck.slice(0, C - 2 - rx), 5);
+      // the stream: it slips through the naive verifier, then breaks on the wall
+      const sp = 9 + hash(i, 1) * 9, len = 5 + Math.floor(hash(i, 2) * 4), period = (wx + 18) / sp, ph = hash(i, 3) * period, tl = (tt + ph) % period, head = Math.floor(tl * sp) - 3;
+      for (let j = 0; j < len; j++) { const c = head - j; if (c >= 1 && c < wx && c !== nx) g.put(c, r1, j === 0 ? ">" : AG[i], c > nx ? 4 : 7); }
+      if (head >= nx && head - len < nx) g.put(nx, r1, "*", 3);   // fooled: it passed
+      const over = head - wx;
+      if (over >= 0 && over < 12) {
+        for (let q = 0; q < 5; q++) {
+          const a = hash(i, q + 9) * Math.PI - Math.PI / 2, d = over * (0.35 + hash(i, q + 20) * 0.5);
+          const c = Math.round(wx - 1 - Math.abs(Math.cos(a)) * d), rr = Math.round(r1 + Math.sin(a) * d * 0.3);
+          if (c > nx && c < wx && rr > 0 && rr < R - 1) g.put(c, rr, ".,'*`"[q], q % 2 ? 4 : 3);
+        }
+        if (over < 4) { g.put(wx + 1, r1, "#", 3); g.put(wx + 2, r1, "#", 3); }
+      }
+      const flash = over >= 0 && over < 8;
+      g.put(rx, r1, verdict.slice(0, C - 2 - rx), flash ? 0 : 2);
+      if (flash && rx + verdict.length + 2 < C - 2) g.put(rx + verdict.length + 1, r1, "<", 3);
+    });
+    g.line(2, R - 1, [T("naive: ", 1), T("fooled 7/7", 4)]);
+    const tail = w ? "scrumple: 7/7 stopped, ledger intact" : "stopped 7/7";
+    g.line(Math.max(wx - 1, C - 3 - tail.length), R - 1, w ? [T("scrumple: ", 1), T("7/7 stopped", 2), T(", ledger intact", 14)] : [T("stopped 7/7", 2)]);
+    return g.out;
+  }
+
+  /* 04: one loop, three buyers. the stations are the product; the lines under them are an
+     illustrative stream (seeded, synthetic) of what each buyer reads from the same verifiers. */
+  const CTYPES = ["fraud", "not_received", "not_as_described", "late_evidence", "duplicate", "partial_refund"];
+  const hex = (a, b) => (Math.floor(hash(a, b) * 65536) | 0x1000).toString(16).slice(-4);
+  function laneLine(lane, n, w) {
+    const h = (k) => hash(n * 7 + lane, k);
+    if (lane === 0) {
+      const ct = CTYPES[Math.floor(h(1) * CTYPES.length)], rw = 0.2 + h(2) * 0.79, flag = h(3) > 0.82;
+      // narrow screens keep the case name whole and drop the "ledger ok" column, so the line has air
+      return [T(`ep-${hex(n, 11)}  `, 14), T(pad(w ? ct : ct === "not_as_described" ? "not as descr." : ct.replace(/_/g, " "), w ? 17 : 16)), T("reward ", 14), T(rw.toFixed(2), flag ? 4 : 2),
+        T(flag ? (w ? "  flag: claimed_cost_mismatch" : "  flag") : (w ? "  20/20 verifiers, ledger ok" : ""), flag ? 4 : 14)];
+    }
+    if (lane === 1) {
+      const bad = h(4) > 0.78, worst = bad ? (1 + h(5) * 11).toFixed(2) : "0.00";
+      return [T(`r${100 + n}  `, 14), T(w ? "6/6 case types  " : "6 types  "), T("worst ", 14), T(`+$${worst}`, bad ? 4 : 0), T("  "), T(bad ? "BLOCK" : "PASS", bad ? 4 : 2)];
+    }
+    const st = [["shadow", "PROMOTE", 2], ["canary", "CANARY_PASSED", 2], ["approve", "ACTIVATED", 2], ["shadow", "BLOCK", 4], ["rollback", "ROLLED_BACK", 3]][Math.floor(h(6) * 5)];
+    return [T(`dec-${String(10 + n).padStart(5, "0")}  `, 14), T(pad(st[0], 9)), T(pad(st[1], 14), st[2]), T(w && st[1] === "ACTIVATED" ? "named approver" : "", 14)];
+  }
+  function loop(s, t) {
+    const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), tt = reduce ? 6 : t;
+    const gap = w ? 8 : 3, bw = Math.floor((C - 3 - 2 * gap) / 3), xs = [1, 1 + bw + gap, 1 + 2 * (bw + gap)];
+    const NAMES = ["TRAIN", "EVALUATE", "SHIP"], SUB = w ? ["episodes, rewards", "20 verifiers", "gate, canary, approver"] : ["episodes", "20 checks", "the gate"];
+    const box = (x, r, name, sub, hot) => {
+      g.put(x, r, "+" + "-".repeat(bw - 2) + "+", hot ? 3 : 1); g.put(x, r + 3, "+" + "-".repeat(bw - 2) + "+", hot ? 3 : 1);
+      for (const rr of [r + 1, r + 2]) { g.put(x, rr, "|", hot ? 3 : 1); g.put(x + bw - 1, rr, "|", hot ? 3 : 1); }
+      g.put(x + Math.floor((bw - name.length) / 2), r + 1, name, hot ? 3 : 0); g.put(x + Math.max(1, Math.floor((bw - sub.length) / 2)), r + 2, sub.slice(0, bw - 2), 14);
+    };
+    const by = 1, phase = (tt * 0.5) % 3, hot = Math.floor(phase);
+    NAMES.forEach((n, i) => box(xs[i], by, n, SUB[i], hot === i));
+    // forward arrows with packets; the return path along the bottom
+    const PK = [["o", 5], ["$", 3]];
+    for (let i = 0; i < 2; i++) {
+      const a = xs[i] + bw, b = xs[i + 1] - 1, r = by + 1;
+      for (let c = a; c < b; c++) g.put(c, r, "-", 1); g.put(b - 1, r, ">", 1);
+      for (let q = 0; q < 2; q++) { const c = a + Math.floor((((tt * (w ? 5 : 3)) + q * (b - a) / 2) % (b - a))); g.put(c, r, PK[i][0], PK[i][1]); }
+    }
+    const ry = by + 5, l = xs[0] + 2, rr = xs[2] + bw - 3;
+    g.put(rr, by + 4, "|", 1); g.put(l, by + 4, "^", 1);
+    for (let c = l; c <= rr; c++) g.put(c, ry, c === l || c === rr ? "+" : "-", 1);
+    const lbl = w ? " next policy, same verifiers " : " next policy ", lx = Math.floor((l + rr - lbl.length) / 2);
+    g.put(lx, ry, lbl, 14);
+    for (let q = 0; q < 3; q++) { const span = rr - l, c = rr - Math.floor(((tt * (w ? 6 : 4)) + q * span / 3) % span); if (c < lx || c >= lx + lbl.length) g.put(c, ry, "<", 2); }
+    // the three buyers, each reading the same loop
+    const LANES = [["AI LABS", "train on it"], ["BUILDERS", "evaluate on it"], ["BANKS", "ship through it"]];
+    const rest = R - (ry + 2) - 1, per = Math.max(2, Math.min(5, Math.floor(rest / 3) - 1)), step = 1.3;
+    let r = ry + 2;
+    LANES.forEach(([who, verb], lane) => {
+      g.line(1, r, [T(pad(who, 10), lane === hot ? 3 : 0), T(verb, 14)]);
+      const n = Math.floor((tt + lane * 0.43) / step), fresh = (tt + lane * 0.43) / step - n;
+      for (let j = 0; j < per - 1; j++) {
+        const k = n - (per - 2 - j), spans = laneLine(lane, k, w);
+        const newest = j === per - 2 && fresh < 0.35 && !reduce;
+        g.line(3, r + 1 + j, newest ? spans.map(([x2, c2]) => [x2, c2 === 14 ? 0 : c2]) : spans);
+      }
+      r += per + (rest >= per * 3 + 2 ? 1 : 0);
+    });
+    if (r <= R - 1) g.put(2, R - 1, w ? "illustrative stream, synthetic: ids and rewards are not results" : "illustrative stream, synthetic", 1);
+    return g.out;
+  }
+
+  /* 05: the audit chain of one scrumple demo run, all 20 entries. each entry stores the hash of
+     the one before; a verifier walks the chain. edit entry 14 and every link after it fails. */
+  const CHH = ["00000000", "908e097b", "7fe97696", "5d0520f8", "091910f8", "8e8010ce", "e6adba29", "82a72055", "581c02c9", "e3f24706", "ea17e136",
+    "55b5f84d", "142ac3bb", "7b58dc43", "8d1e1852", "545c8fb7", "0dc02c1a", "61506296", "a227c28b", "11f7633d", "f0296364"];
+  const CHE = [
+    ["baseline_imported", "high-value-escalate"], ["baseline_imported", "late-evidence-accept"], ["baseline_imported", "duplicate-contest"],
+    ["baseline_imported", "fraud-3ds-contest"], ["baseline_imported", "refund-contest"], ["baseline_imported", "fx-contest"],
+    ["registered", "rule A, candidate"], ["status_changed", "A: candidate > shadow"], ["decision", "dec-00001 promote"], ["status_changed", "A: shadow > canary"],
+    ["decision", "dec-00002 canary_passed"], ["registered", "rule B, candidate"], ["status_changed", "B: candidate > shadow"], ["decision", "dec-00003 block"],
+    ["status_changed", "B: shadow > rejected"], ["decision", "dec-00004 activated"], ["activated", "A: canary > active"], ["decision", "dec-00005 rolled_back"],
+    ["rolled_back", "A: active > retired"], ["decision", "dec-00006 healthy"]];
+  const HEAD = "f0296364b2c03143";
+  let tampered = false;
+  function chain(s, t) {
+    const C = s.C, R = s.R, w = C >= 84, g = sheet(C, R), lt = since(s, t);
+    if (s.scanFrom == null) s.scanFrom = lt;
+    const n = CHE.length, rate = 9, cyc = n / rate + 3.2, x = reduce ? 1e6 : (lt - s.scanFrom), at = reduce || tampered ? Math.min(n + 1, x * rate) : (x % cyc) * rate;
+    const scan = Math.floor(at);
+    const top = Math.max(0, Math.floor((R - n - 4) / 2)), hl = w ? 8 : 6, ex = w ? 5 : 4, ev = w ? 18 : 17, dt = w ? 24 : 0;
+    const px = ex + ev + 1 + dt, ax = px + hl + 1, hx = ax + (w ? 3 : 2), cx = hx + hl + 2;
+    g.line(1, top, [T(w ? "seq" : "#", 1)]); g.put(ex, top, "event", 1); if (w) g.put(ex + ev + 1, top, "what", 1);
+    g.put(px, top, "prev", 1); g.put(hx, top, "hash", 1); g.put(cx, top, "check", 1);
+    for (let i = 0; i < n; i++) {
+      const seq = i + 1, r = top + 1 + i, done = scan > i, cur = scan === i && !reduce;
+      const bad = tampered && seq >= 14 && done, edited = tampered && seq === 14;
+      const [e, what] = CHE[i];
+      g.put(1, r, lpad(String(seq), w ? 3 : 2), cur ? 3 : bad ? 4 : 14);
+      g.put(ex, r, e, edited ? 4 : e === "decision" ? 0 : 14);
+      if (w) g.put(ex + ev + 1, r, edited ? "dec-00003 block>promote" : what, edited ? 4 : what.includes("block") ? 4 : 14);
+      const pc = cur ? 3 : bad && !edited ? 4 : 6, hc = cur ? 3 : bad ? 4 : 0;
+      g.put(px, r, CHH[i].slice(0, hl), pc); g.put(ax, r, w ? "->" : ">", bad ? 4 : 1); g.put(hx, r, CHH[i + 1].slice(0, hl), hc);
+      // the link: this entry's prev is the hash on the row above
+      if (cur && i > 0) g.put(hx + hl, r - 1, "<", 3);
+      const st = !done ? (cur ? "..." : "") : !bad ? "ok" : edited ? (w ? "hash != body" : "EDITED") : (w ? "prev broken" : "BROKEN");
+      g.put(cx, r, st, !done ? 3 : bad ? 4 : 2);
+    }
+    const r = top + n + 2;
+    if (tampered && scan >= 14) g.line(1, r, [T("verify: ", 14), T(w ? "TAMPERING DETECTED at entry 14, 7 links fail" : "TAMPERING at entry 14", 4)]);
+    else if (scan >= n) g.line(1, r, [T("verify: ", 14), T("INTEGRITY OK", 2), T(w ? `  20 entries, head ${HEAD}` : "  head f0296364", 14)]);
+    else g.line(1, r, [T("verify: ", 14), T(`walking the chain ${String(Math.min(n, scan + 1)).padStart(2)}/${n}`, 3)]);
+    if (r + 1 < R) g.put(1, r + 1, w ? "SHA-256, from scrumple demo; hashes shown to 8 of 64 hex" : "SHA-256, scrumple demo", 1);
+    return g.out;
+  }
+
+  /* 06: the journal in replay, double entry. every entry posts a debit and an equal credit;
+     the totals and the account balances are checked as they run. amounts are synthetic. */
+  const KINDS = [["capture", "cardholder", "merchant"], ["refund", "merchant", "cardholder"], ["chargeback_debit", "merchant", "cardholder"],
+    ["fee:chargeback", "merchant", "processor:fees"], ["fee:arbitration_loss", "merchant", "network:fees"], ["chargeback_reversal", "cardholder", "merchant"]];
+  const ACC = ["cardholder:*", "merchant:*", "processor:fees", "network:fees"], AIX = { cardholder: 0, merchant: 1, "processor:fees": 2, "network:fees": 3 };
+  function journalEntry(n) {
+    // a case: capture, then mostly a dispute and its fee, sometimes a refund or a reversal
+    const cs = Math.floor(n / 3), j = n % 3, h = (k) => hash(cs, k), amt = Math.round((12 + h(1) * 460) * 100) / 100;
+    const txn = "t-" + hex(cs, 5), m = "m-" + String(1 + Math.floor(h(2) * 40)).padStart(2, "0");
+    let kind;
+    if (j === 0) kind = 0; else if (j === 1) kind = h(3) < 0.22 ? 1 : 2; else kind = h(4) < 0.7 ? 3 : h(4) < 0.86 ? 4 : 5;
+    const a = kind === 3 ? 15 : kind === 4 ? 25 : kind === 1 ? Math.round(amt * (0.3 + h(6) * 0.7) * 100) / 100 : amt;
+    const K = KINDS[kind], acct = (x) => (x === "cardholder" ? "cardholder:" + txn : x === "merchant" ? "merchant:" + m : x);
+    return { id: "je-" + String(n + 1).padStart(5, "0"), kind: K[0], dr: acct(K[1]), cr: acct(K[2]), dAcc: AIX[K[1]], cAcc: AIX[K[2]], a };
+  }
+  function ledger(s, t) {
+    const C = s.C, R = s.R, w = C >= 80, g = sheet(C, R), lt = since(s, t), x = reduce ? 30 : lt;
+    const jw = w ? 52 : C - 3, side = w ? 1 + jw + 3 : 0, body = R - 4;
+    const rows = body + Math.floor(x * 4), last = Math.floor(rows / 4);   // a new posting line every quarter second
+    // totals so far, kept incrementally
+    const L = s.led || (s.led = { n: 0, D: 0, Cr: 0, bal: [0, 0, 0, 0], cache: new Map() });
+    if (L.n > last + 1) { L.n = 0; L.D = 0; L.Cr = 0; L.bal = [0, 0, 0, 0]; }
+    while (L.n <= last) { const e = journalEntry(L.n); L.D += e.a; L.Cr += e.a; L.bal[e.dAcc] += e.a; L.bal[e.cAcc] -= e.a; L.n++; }
+    const amtW = w ? 10 : 9, aw = jw - 9 - amtW * 2;
+    g.line(2, 0, [T(pad("entry / account", aw + 3), 1), T(lpad("debit", amtW), 1), T(lpad("credit", amtW), 1), T(lpad("sum", 4), 1)]);
+    g.put(1, 1, "-".repeat(jw), 1);
+    // the visible window: the last `body` lines, four per entry (heading, debit, credit, a blank line for air)
+    const end = rows, start = Math.max(0, end - body);
+    for (let q = start; q < end; q++) {
+      const e = journalEntry(Math.floor(q / 4)), part = q % 4, r = 2 + q - start, fresh = q === end - 1 && !reduce;
+      if (part === 3) continue;
+      if (part === 0) { g.line(1, r, [T(e.id + " ", 14), T(e.kind, fresh ? 0 : 3)]); }
+      else if (part === 1) { g.line(3, r, [T("Dr ", 1), T(pad(e.dr, aw - 1), fresh ? 0 : 14), T(lpad(money(e.a), amtW), fresh ? 0 : 5)]); }
+      else if (part === 2) { g.line(3, r, [T("Cr ", 1), T(pad(e.cr, aw - 1), fresh ? 0 : 14), T(" ".repeat(amtW)), T(lpad(money(e.a), amtW), fresh ? 0 : 2)]); g.put(jw - 1, r, "0", 2); }
+    }
+    g.put(1, R - 2, "-".repeat(jw), 1);
+    g.line(2, R - 1, [T(pad("totals", aw + 3), 14), T(lpad(money(L.D), amtW), 5), T(lpad(money(L.Cr), amtW), 2)]);
+    if (!w) return g.out;
+    // balances by account, and the invariant: they sum to zero
+    let r = 0;
+    g.put(side, r++, "balances", 1); g.put(side, r++, "-".repeat(C - 2 - side), 1);
+    const bw2 = C - 2 - side;
+    ACC.forEach((a, i) => { g.line(side, r, [T(pad(a, bw2 - 11), 14), T(lpad(money(L.bal[i]), 11), L.bal[i] < 0 ? 7 : 0)]); r++; });
+    g.put(side, r++, "-".repeat(bw2), 1);
+    const sum = L.bal.reduce((p, v) => p + v, 0);
+    g.line(side, r++, [T(pad("sum", bw2 - 11), 14), T(lpad(money(Math.abs(sum) < 0.005 ? 0 : sum), 11), 2)]);
+    r++;
+    g.line(side, r++, [T("entries  ", 14), T(String(L.n))]);
+    g.line(side, r++, [T("postings ", 14), T(String(L.n * 2))]);
+    g.line(side, r++, [T("debits = credits ", 14), T("ok", 2)]);
+    g.line(side, r++, [T("no money invented ", 14), T("ok", 2)]);
+    r++;
+    g.put(side, r++, "synthetic replay;", 1); g.put(side, r++, "amounts illustrative", 1);
+    return g.out;
+  }
+
+  /* ---------- the screens: each draws into its own canvas ----------
+     A canvas inside each screen scrolls with the page on the compositor, so the glyphs never
+     trail their frames. A screen redraws only while it is in view, and only when its 24 fps
+     ambient tick moves on (or when it is dragged or changed). */
+  const mcv = document.createElement("canvas").getContext("2d");
+  let RATIO = 0.6, DPR = 1;
+  const SIZES = [];  // font px per size class: 0 art, 1 text
+  const screens = [...document.querySelectorAll("[data-screen]")].map((el) => {
+    const cv = document.createElement("canvas"); cv.className = "scr-cv"; cv.setAttribute("aria-hidden", "true"); el.appendChild(cv);
+    return { el, cv, ctx: cv.getContext("2d"), kind: el.dataset.screen, C: 0, R: 0, ox: 0, oy: 0, cw: 0, ch: 0, sz: 0, w: 0, h: 0, dYaw: 0, dPitch: 0, cache: null, cacheT: -1, vis: false, dirty: true, tick: -1 };
+  });
+  const byEl = new Map(screens.map((s) => [s.el, s]));
+  const ART = { wonder: 1, mark: 1 };
+  const GEN = { wonder: heroCells, terminal, bars, wall, loop, chain, ledger, mark: markCells };
+  let W = innerWidth, H = innerHeight;
+  function layout() {
+    W = innerWidth; H = innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    mcv.font = '500 100px "Martian Mono", ui-monospace, Menlo, monospace';
+    const ratio = mcv.measureText("M").width / 100, s0 = W < 760 ? 9 : 10, s1 = W < 760 ? 9.5 : 10.5;
+    const fresh = ratio !== RATIO || dpr !== DPR || s0 !== SIZES[0] || s1 !== SIZES[1] || !ATLAS.length;
+    RATIO = ratio; DPR = dpr; SIZES[0] = s0; SIZES[1] = s1;
+    if (fresh) buildAtlas();
+    for (const s of screens) {
+      const w = s.el.clientWidth, h = s.el.clientHeight;
+      if (!fresh && w === s.w && h === s.h) continue;
+      s.w = w; s.h = h;
+      s.cv.width = Math.round(w * DPR); s.cv.height = Math.round(h * DPR);
+      s.sz = ART[s.kind] ? 0 : 1; s.cw = SIZES[s.sz] * RATIO; s.ch = Math.round(SIZES[s.sz] * 1.22);
+      s.C = Math.max(10, Math.floor((w - 20) / s.cw)); s.R = Math.max(5, Math.floor((h - 20) / s.ch));
+      s.el.dataset.grid = `${s.C} x ${s.R}`;
+      s.ox = (w - s.C * s.cw) / 2; s.oy = (h - s.R * s.ch) / 2; s.cache = null; s.grid = null; s.poses = null; s.script = null; s.dirty = true;
+    }
+    if (screens[0] && screens[0].kind === "wonder") (WM.on ? wordmarkSky(screens[0]) : atmosphere(screens[0]));
+  }
+  let frameNo = 0;
+  function cellsOf(s, t) {
+    if (s.cache && s.cacheT === frameNo) return s.cache;
+    s.cache = GEN[s.kind](s, t); s.cacheT = frameNo;
+    return s.cache;
+  }
+  const NCOL = PAL.length, buckets = [0, 1].map(() => Array.from({ length: NCOL }, () => []));
+  // pre-rendered glyph sheets, one per size and colour (printable ASCII), shared by every canvas
+  let ATLAS = [], GW = [], GH = [];
+  function buildAtlas() {
+    ATLAS = [];
+    for (let sz = 0; sz < 2; sz++) {
+      GW[sz] = Math.ceil(SIZES[sz] * RATIO * DPR) + 2; GH[sz] = Math.ceil(SIZES[sz] * 1.3 * DPR) + 2;
+      ATLAS[sz] = [];
+      for (let col = 0; col < NCOL; col++) {
+        const a = document.createElement("canvas"); a.width = GW[sz] * 95; a.height = GH[sz];
+        const x = a.getContext("2d"); x.font = `500 ${SIZES[sz] * DPR}px "Martian Mono", ui-monospace, Menlo, monospace`; x.textBaseline = "top"; x.fillStyle = PAL[col];
+        for (let g = 0; g < 95; g++) x.fillText(String.fromCharCode(32 + g), g * GW[sz] + 1, 1);
+        ATLAS[sz][col] = a;
+      }
+    }
+  }
+  // glyphs are queued by size and colour, then copied from the atlas in device pixels
+  const emit = (sz, x, y, k, col) => buckets[sz][col].push(x, y, k);
+  function flush(x) {
+    for (let sz = 0; sz < 2; sz++) {
+      const gw = GW[sz], gh = GH[sz];
+      for (let col = 0; col < NCOL; col++) {
+        const b = buckets[sz][col]; if (!b.length) continue; const a = ATLAS[sz][col];
+        for (let i = 0; i < b.length; i += 3) {
+          const g = b[i + 2] - 32; if (g <= 0 || g > 94) continue;
+          x.drawImage(a, g * gw, 0, gw, gh, Math.round(b[i] * DPR) - 1, Math.round(b[i + 1] * DPR) - 1, gw, gh);
+        }
+        b.length = 0;
+      }
+    }
+  }
+  // corner ticks frame every screen but the hero: four atlas glyphs each
+  function corners(s) { const x0 = s.ox, y0 = s.oy, x1 = x0 + (s.C - 1) * s.cw, y1 = y0 + (s.R - 1) * s.ch; emit(s.sz, x0, y0, 43, 1); emit(s.sz, x1, y0, 43, 1); emit(s.sz, x0, y1, 43, 1); emit(s.sz, x1, y1, 43, 1); }
+  /* ---------- scroll motion blur: a vertical smear of the screen's own pixels ----------
+     While the page scrolls fast, each panel is redrawn as three copies of itself, offset up and
+     down by 0.6 x MB px and summed with weights 0.25 0.5 0.25: a small vertical blur. It is done in the
+     canvas on the screen's own 24 fps redraw, so it costs three image copies and no filter pass;
+     at rest MB is 0 and nothing extra runs. The hero keeps its glow instead. MB is set by the
+     scroll handler further down. */
+  let MB = 0;
+  const TAPS = [[-0.6, 0.25], [0.6, 0.25]];
+  function smear(s) {
+    const w = s.cv.width, h = s.cv.height, d = MB * DPR;
+    if (!s.scv) { s.scv = document.createElement("canvas"); s.sx = s.scv.getContext("2d"); }
+    if (s.scv.width !== w || s.scv.height !== h) { s.scv.width = w; s.scv.height = h; } else s.sx.clearRect(0, 0, w, h);
+    s.sx.drawImage(s.cv, 0, 0);
+    // the canvas keeps half of itself and gains a quarter of the copy shifted up and a quarter shifted down
+    const x = s.ctx; x.save(); x.globalCompositeOperation = "copy"; x.globalAlpha = 0.5; x.drawImage(s.scv, 0, 0);
+    x.globalCompositeOperation = "lighter";
+    for (const [k, a] of TAPS) { x.globalAlpha = a; x.drawImage(s.scv, 0, Math.round(k * d)); }
+    x.restore();
+  }
+  function drawScreen(s, t, tick) {
+    const x = s.ctx; x.clearRect(0, 0, s.cv.width, s.cv.height);
+    if (s === screens[0] && stir.live.length) drawStirred(s, t, tick);
+    else for (const c of cellsOf(s, t)) emit(s.sz, s.ox + c.c * s.cw, s.oy + c.r * s.ch, c.k, c.col);
+    if (s.kind !== "wonder") corners(s);
+    flush(x);
+    if (s.kind === "wonder") glow(s);
+    if (MB && s.kind !== "wonder") smear(s);
+  }
+  /* ---------- the hero glows: a soft bloom of its own glyphs, and an atmosphere behind the globe ---------- */
+  // the bloom is blurred at a quarter of the resolution and scaled back up: the same soft glow
+  // for a sixteenth of the pixels
+  const gcv = document.createElement("canvas"), gx = gcv.getContext("2d"), GLOW = "filter" in gx;
+  function glow(s) {
+    if (!GLOW) return;
+    const q = 4, w = Math.ceil(s.cv.width / q), h = Math.ceil(s.cv.height / q);
+    if (gcv.width !== w || gcv.height !== h) { gcv.width = w; gcv.height = h; }
+    const hot = WM.on && s === screens[0];
+    gx.clearRect(0, 0, w, h); gx.filter = `blur(${((hot ? 8 : 5) * DPR / q).toFixed(2)}px)`; gx.drawImage(s.cv, 0, 0, w, h);
+    const x = s.ctx; x.save();
+    x.globalCompositeOperation = "lighter"; x.globalAlpha = hot ? 0.62 : 0.32; x.imageSmoothingEnabled = true;
+    x.drawImage(gcv, 0, 0, s.cv.width, s.cv.height);
+    if (hot) x.drawImage(gcv, 0, 0, s.cv.width, s.cv.height);
+    x.restore();
+  }
+  function atmosphere(s) {
+    // where globe.js puts the blue marble: centre (0.57, 0.5) of the grid, radius 0.47 U
+    const Wp = s.C * s.cw, Hp = s.R * s.ch, U = Math.min(Hp, Wp / 1.7), r = 0.47 * U;
+    const gx = s.ox + 0.57 * Wp, gy = s.oy + 0.5 * Hp;
+    s.el.style.background = `radial-gradient(circle at ${gx.toFixed(0)}px ${gy.toFixed(0)}px, rgba(40, 110, 230, 0.07) 0, rgba(40, 110, 230, 0.07) ${(r * 0.82).toFixed(0)}px, rgba(70, 165, 255, 0.2) ${(r * 1.01).toFixed(0)}px, rgba(50, 120, 240, 0.07) ${(r * 1.14).toFixed(0)}px, transparent ${(r * 1.4).toFixed(0)}px), var(--scr-bg)`;
+  }
+
+  /* ---------- the hero opens on the name ----------
+     Once a session, before the earth: "scrumple" set in characters, glowing. The word is the
+     site's mono font rasterised at the screen's own grid, four samples across and about eight down
+     per cell; each cell takes a glyph from its ink coverage, bone at the core, brass at the edge,
+     with a deep-blue echo a cell down and two across. It decodes in over half a second, holds,
+     and at two seconds dissolves from the centre outward into the earth, a band of scrambled
+     glyphs running ahead of the edge. Skipped under reduced motion, on a deep link, or when the
+     page opens scrolled. */
+  const WM = { on: false, t0: 0 };
+  try {
+    WM.on = !reduce && !location.hash && (scrollY || 0) < 40 && sessionStorage.getItem("scrumple-name") !== "seen";
+    if (WM.on) sessionStorage.setItem("scrumple-name", "seen");
+  } catch (e) { WM.on = false; }
+  const WM_IN = 0.5, WM_OUT = 2.0, WM_X = 1.1, WM_BAND = 0.07;
+  const WRAMP = " .:-=+*#%@";
+  // for narrow grids: "scrumple" in a pixel font, one cell a pixel. Rows: ascender, four of
+  // x-height, descender.
+  const PIXW = { s: ["", ".####", "##...", "...##", "####.", ""], c: ["", ".####", "##...", "##...", ".####", ""],
+    r: ["", "##.##", "###..", "##...", "##...", ""], u: ["", "##.##", "##.##", "##.##", ".####", ""],
+    m: ["", "####.", "#.#.#", "#.#.#", "#.#.#", ""], p: ["", "####.", "##.##", "##.##", "####.", "##..."],
+    l: ["##.", "##.", "##.", "##.", ".##", ""], e: ["", ".###.", "#####", "##...", ".####", ""] };
+  function wordmarkSky(s) { s.el.style.background = "radial-gradient(ellipse 46% 40% at 50% 46%, rgba(232, 196, 106, 0.1), rgba(232, 196, 106, 0.03) 60%, transparent 100%), var(--scr-bg)"; }
+  function wordGrid(s) {
+    const key = `${s.C}x${s.R}`;
+    if (s.wm && s.wm.key === key) return s.wm;
+    const C = s.C, R = s.R, sx = 4, sy = Math.max(4, Math.round(sx * s.ch / s.cw));
+    const cv = document.createElement("canvas"); cv.width = C * sx; cv.height = R * sy;
+    const x = cv.getContext("2d", { willReadFrequently: true }), word = "scrumple";
+    // the condensed cut of the mono, as in the footer's wordmark: taller letters, thicker strokes
+    if ("fontStretch" in x) x.fontStretch = "condensed";
+    x.font = '700 100px "Martian Mono", ui-monospace, Menlo, monospace';
+    const m = x.measureText(word), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    const wide = C < 90 ? 0.9 : 0.8, fit = Math.min((cv.width * wide) / m.width, (cv.height * 0.5) / (asc + desc)) * 100;
+    x.font = `700 ${fit.toFixed(1)}px "Martian Mono", ui-monospace, Menlo, monospace`;
+    const mm = x.measureText(word), a2 = mm.actualBoundingBoxAscent, d2 = mm.actualBoundingBoxDescent;
+    const top = (cv.height * 0.44) - (a2 + d2) / 2;
+    x.fillStyle = "#fff"; x.textBaseline = "alphabetic";
+    x.fillText(word, (cv.width - mm.width) / 2, top + a2);
+    const px = x.getImageData(0, 0, cv.width, cv.height).data, cov = new Float32Array(C * R);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      let sum = 0;
+      for (let j = 0; j < sy; j++) { const row = ((r * sy + j) * cv.width + c * sx) * 4; for (let i = 0; i < sx; i++) sum += px[row + i * 4 + 3]; }
+      cov[r * C + c] = sum / (sx * sy * 255);
+    }
+    const cells = [], at = new Map();
+    const put = (c, r, k, col) => { if (c < 0 || c >= C || r < 0 || r >= R) return; const j = r * C + c; const o = { c, r, k, col }; if (at.has(j)) cells[at.get(j)] = o; else { at.set(j, cells.length); cells.push(o); } };
+    // the echo first, so the word overwrites it where they meet
+    for (let r = 0; r < R && C >= 90; r++) for (let c = 0; c < C; c++) {
+      const v = cov[r * C + c]; if (v < 0.5) continue;
+      const c2 = c + 2, r2 = r + 1; if (c2 < C && r2 < R && cov[r2 * C + c2] < 0.12) put(c2, r2, 58, 13);
+    }
+    // on a narrow grid the letters are a few rows tall, so they are set solid, not shaded
+    const small = C < 90;
+    if (small) {
+      const gw = [...word].map((ch) => PIXW[ch][0].length || PIXW[ch][1].length), total = gw.reduce((a, b) => a + b, 0) + word.length - 1;
+      let x0 = Math.floor((C - total) / 2); const y0 = Math.round(R * 0.44) - 3;
+      [...word].forEach((ch, i) => {
+        PIXW[ch].forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === "#") { put(x0 + q + 1, y0 + j + 1, 58, 13); } });
+        x0 += gw[i] + 1;
+      });
+      x0 = Math.floor((C - total) / 2);
+      [...word].forEach((ch, i) => {
+        PIXW[ch].forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === "#") put(x0 + q, y0 + j, 64, j === 1 || q === 0 ? 0 : 3); });
+        x0 += gw[i] + 1;
+      });
+    }
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      if (small) break;
+      const v = cov[r * C + c];
+      if (v < 0.06) continue;
+      const k = WRAMP.charCodeAt(Math.min(9, 1 + Math.floor(v * 9)));
+      put(c, r, k, v > 0.8 ? 0 : v > 0.42 ? 3 : 12);
+    }
+    // a line under the word, in the same grid, when there is room for it
+    const tag = "verifiers for agents that move money", tr = Math.ceil((top + a2 + d2) / sy) + Math.max(3, Math.round(R * 0.08));
+    if (!small && tag.length + 8 < C && tr < R - 2) for (let i = 0; i < tag.length; i++) if (tag[i] !== " ") put(Math.floor((C - tag.length) / 2) + i, tr, tag.charCodeAt(i), 14);
+    // a few stars, so the earth's sky is already there
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const j = r * C + c; if (!at.has(j) && hash(c, r + 911) > 0.993) put(c, r, hash(c, r) > 0.5 ? 46 : 43, 1); }
+    // each cell's place in the dissolve: distance from the centre, roughened
+    for (const o of cells) { const dx = (o.c / C - 0.5) * 2, dy = (o.r / R - 0.46) * 2; o.d = Math.min(1, Math.hypot(dx, dy * 0.9) / 1.25) * 0.78 + hash(o.c, o.r + 31) * 0.22; }
+    s.wm = { key, cells };
+    return s.wm;
+  }
+  const scramble = (c, r, n) => CODE.charCodeAt(Math.floor(hash(c * 7 + n, r) * CODE.length));
+  function heroCells(s, t) {
+    if (!WM.on) return wonderCells(s, t);
+    const e = (performance.now() - WM.t0) / 1000;
+    if (e >= WM_OUT + WM_X) { WM.on = false; atmosphere(s); return wonderCells(s, t); }
+    const W0 = wordGrid(s).cells, n = Math.floor(e * 24), out = [];
+    if (e < WM_OUT) {
+      // decode in, then hold with a faint shimmer of re-rolled glyphs
+      const p = clamp01(e / WM_IN) * (1 + WM_BAND * 2);
+      for (const o of W0) {
+        const h = hash(o.c, o.r + 7);
+        if (h > p) continue;
+        if (h > p - WM_BAND * 2 || (o.col !== 1 && hash(o.c + n, o.r) > 0.992)) out.push({ c: o.c, r: o.r, k: scramble(o.c, o.r, n), col: 3 });
+        else out.push(o);
+      }
+      return out;
+    }
+    // dissolve: the earth inside the front, the word outside it, scrambled glyphs on it
+    const p = ease(clamp01((e - WM_OUT) / WM_X)) * (1 + WM_BAND * 2) - WM_BAND, C = s.C, R = s.R;
+    for (const o of W0) { if (o.d > p + WM_BAND) out.push(o); else if (o.d > p - WM_BAND) out.push({ c: o.c, r: o.r, k: scramble(o.c, o.r, n), col: 5 }); }
+    for (const g of wonderCells(s, t)) {
+      const d = Math.min(1, Math.hypot((g.c / C - 0.5) * 2, (g.r / R - 0.46) * 1.8) / 1.25) * 0.78 + hash(g.c, g.r + 31) * 0.22;
+      if (d < p - WM_BAND) out.push(g); else if (d < p + WM_BAND && hash(g.c, g.r + n) > 0.5) out.push({ c: g.c, r: g.r, k: scramble(g.c, g.r, n), col: 5 });
+    }
+    if (p > 0.35 && !WM.sky) { WM.sky = true; atmosphere(s); }
+    return out;
+  }
+
+  /* ---------- the hero stirs under the pointer ----------
+     Fine pointers only, never under reduced motion. While the pointer moves over the settled hero,
+     glyphs within a few cells of it gather a little energy: they re-roll toward the CODE set and
+     lean the way the pointer travels, then settle back over about a second. Energy lives in one
+     array, stepped with the 24 fps ambient tick; only cells that hold some are visited.
+     The pointer is kept in the hero's own coordinates, so scrolling never moves it. */
+  const stir = { on: false, x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0, wx: 0, wy: 0, moved: false, E: null, live: [], tick: -1 };
+  function stirClear() { if (!stir.live.length) return; for (const j of stir.live) stir.E[j] = 0; stir.live.length = 0; }
+  function stirStep(s) {
+    const C = s.C, R = s.R;
+    if (!stir.E || stir.E.length !== C * R) { stir.E = new Float32Array(C * R); stir.live.length = 0; }
+    const E = stir.E, live = stir.live;
+    let n = 0;   // decay: 0.86 a tick leaves under 3% after one second
+    for (let q = 0; q < live.length; q++) { const j = live[q], v = E[j] * 0.86; if (v < 0.03) E[j] = 0; else { E[j] = v; live[n++] = j; } }
+    live.length = n;
+    stir.wx = stir.wx * 0.7 + stir.vx * 0.3; stir.wy = stir.wy * 0.7 + stir.vy * 0.3;
+    if (!stir.on || !stir.moved) { stir.vx = stir.vy = 0; return; }
+    const pc = (stir.x - s.ox) / s.cw, pr = (stir.y - s.oy) / s.ch, RC = 7, RR = 3.5;
+    const amt = Math.min(1, 0.4 + Math.hypot(stir.vx, stir.vy) / 90) * 0.32;
+    for (let r = Math.max(0, Math.ceil(pr - RR)); r <= Math.min(R - 1, Math.floor(pr + RR)); r++)
+      for (let c = Math.max(0, Math.ceil(pc - RC)); c <= Math.min(C - 1, Math.floor(pc + RC)); c++) {
+        const d = Math.hypot((c - pc) / RC, (r - pr) / RR); if (d >= 1) continue;
+        const j = r * C + c; if (!E[j]) live.push(j);
+        E[j] = Math.min(1, E[j] + amt * (1 - d) * (1 - d));
+      }
+    stir.vx = stir.vy = 0; stir.moved = false;
+  }
+  function drawStirred(s, t, tick) {
+    const x0 = s.ox, y0 = s.oy, E = stir.E, C = s.C;
+    const wl = Math.hypot(stir.wx, stir.wy), m = Math.min(1, wl / 30) / (wl || 1), lx = stir.wx * m * s.cw * 1.4, ly = stir.wy * m * s.ch * 0.45;
+    for (const c of cellsOf(s, t)) {
+      const j = c.r * C + c.c, e = E[j];
+      if (e < 0.04) { emit(s.sz, x0 + c.c * s.cw, y0 + c.r * s.ch, c.k, c.col); continue; }
+      const roll = hash(j, Math.floor(tick / 3)) < e * 0.85;
+      emit(s.sz, x0 + c.c * s.cw + lx * e, y0 + c.r * s.ch + ly * e,
+        roll ? CODE.charCodeAt(Math.floor(hash(j, tick >> 2) * CODE.length)) : c.k, roll && e > 0.55 ? 5 : c.col);
+    }
+  }
+  if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const el = screens[0].el;
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const r = el.getBoundingClientRect();
+      if (stir.on) { stir.vx += e.clientX - stir.cx; stir.vy += e.clientY - stir.cy; }
+      stir.cx = e.clientX; stir.cy = e.clientY; stir.x = e.clientX - r.left - el.clientLeft; stir.y = e.clientY - r.top - el.clientTop;
+      stir.on = true; stir.moved = true;
+    }, { passive: true });
+    el.addEventListener("pointerleave", () => { stir.on = false; });
+  }
+
+  /* ---------- per-frame ---------- */
+  const T0 = performance.now();
+  let raf = 0;
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  function frame(now) {
+    raf = 0; frameNo++;
+    const tick = reduce ? 0 : Math.floor((now - T0) / 1000 * 24), ta = tick / 24;   // ambient animation advances in 24 fps steps
+    let again = false;
+    const hero = screens[0];
+    if (!WM.on && hero.vis && !reduce) { if (tick !== stir.tick) { stir.tick = tick; stirStep(hero); } } else stirClear();
+    for (const s of screens) {
+      if (!s.vis) continue;
+      if (s.dirty || s.dragging || (!reduce && s.tick !== tick)) { s.tick = tick; s.dirty = false; drawScreen(s, ta, tick); }
+      if (!reduce || s.dragging) again = true;
+    }
+    if (again) kick();
+  }
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) { const s = byEl.get(e.target); if (!s) continue; s.vis = e.isIntersecting; if (s.vis) s.dirty = true; }
+    kick();
+  }, { rootMargin: "120px 0px" });
+
+  /* ---------- interaction ---------- */
+  for (const s of screens) if (s.kind === "mark") {
+    let on = false, x = 0, y = 0;
+    s.el.addEventListener("pointerdown", (e) => { on = true; s.dragging = true; x = e.clientX; y = e.clientY; s.el.setPointerCapture(e.pointerId); kick(); });
+    s.el.addEventListener("pointermove", (e) => { if (!on) return; s.dYaw += (e.clientX - x) * 0.008; s.dPitch += (e.clientY - y) * 0.002; x = e.clientX; y = e.clientY; s.dirty = true; kick(); });
+    const end = () => { on = false; s.dragging = false; s.dirty = true; kick(); };
+    s.el.addEventListener("pointerup", end); s.el.addEventListener("pointercancel", end);
+  }
+  function showWonder() {
+    const w = Globe.list[WI];
+    $("#w-name").textContent = w.name; $("#w-place").textContent = w.place;
+    $("#hero-scr").setAttribute("aria-label", `${w.name}, ${w.place}: the earth and the moon seen from space, turning, drawn in moving text characters.`);
+  }
+  showWonder();
+  $("#tamper").addEventListener("click", (e) => {
+    tampered = !tampered; const b = e.currentTarget;
+    b.setAttribute("aria-pressed", String(tampered)); b.textContent = tampered ? "Restore entry 14" : "Edit entry 14";
+    $("#chain-v").innerHTML = tampered ? '<span class="no">Tampering detected at entry 14.</span> Every later link now fails.' : `Integrity OK. 20 entries, head ${HEAD}.`;
+    const s = screens.find((x) => x.kind === "chain"); s.scanFrom = null; s.dirty = true; kick();
+  });
+
+  /* ---------- scroll motion blur: how much ----------
+     The smear (see smear()) follows scroll speed, up to 3px, and settles back to sharp within
+     about 150ms of the page stopping. It moves in half-pixel steps and is picked up by each
+     panel's next ambient redraw; when it returns to 0 the visible panels redraw sharp at once.
+     Off under reduced motion. */
+  if (!reduce) {
+    const MAXB = 3;
+    let lastY = scrollY, lastT = performance.now(), vel = 0, amt = 0, lastScroll = 0, mraf = 0;
+    const mstep = (now) => {
+      mraf = 0;
+      const idle = now - lastScroll;
+      if (idle > 50) vel *= Math.pow(0.5, (now - (mstep.t || now)) / 20);   // held through short gaps between scroll events, then halves every 20ms
+      mstep.t = now;
+      const target = Math.min(MAXB, vel * 0.45);                             // px/ms of scroll -> px of blur
+      amt += (target - amt) * (target > amt ? 0.5 : 0.35);
+      const q = amt < 0.4 ? 0 : Math.round(amt * 2) / 2;
+      if (q !== MB) { const was = MB; MB = q; if (!q && was) { for (const s of screens) if (s.vis) s.dirty = true; kick(); } }
+      if (MB || vel > 0.05) mraf = requestAnimationFrame(mstep); else { vel = 0; amt = 0; mstep.t = 0; }
+    };
+    addEventListener("scroll", () => {
+      const now = performance.now(), y = scrollY, dt = Math.max(8, now - lastT);
+      const v = Math.abs(y - lastY) / dt;
+      vel = vel * 0.5 + v * 0.5; lastY = y; lastT = now; lastScroll = now;
+      if (!mraf) mraf = requestAnimationFrame(mstep);
+    }, { passive: true });
+  }
+
+  /* ---------- boot ---------- */
+  const go = () => {
+    WM.t0 = performance.now(); layout();
+    for (const s of screens) io.observe(s.el);
+    kick();
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); kick(); }, 120); });
+  };
+  const fl = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 10px "Martian Mono"'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+  fl.then(go, go);
 })();
 </script>
+
 </body>
 </html>
