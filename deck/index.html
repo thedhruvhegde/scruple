@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="dark">
 <title>Scrumple deck</title>
 <meta name="description" content="The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
 <link rel="canonical" href="https://www.scrumple.org/deck/">
@@ -19,10 +19,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<link rel="stylesheet" href="../site.css?v=20261202">
+<link rel="stylesheet" href="../site.css?v=20261203">
 <style>
 /* Tokens, bands and the bar come from ../site.css; layout as environments/. */
-*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
@@ -100,6 +100,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       <ul class="nav-sec" aria-label="On this page"><li><a href="#slides">Slides</a></li><li><a href="#contact">Contact</a></li></ul>
       <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="./" aria-current="page">Deck</a></li></ul>
     </nav>
+    <a class="btn solid bar-cta" href="../pilot/#contact">Free agent report</a>
   </div>
   <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
 </header>
@@ -108,14 +109,14 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" aria-labelledby="top-h">
     <div class="page row">
       <div class="lhs">
-        <h1 class="big" id="top-h"><span class="n">DECK</span>The Scrumple pre-seed deck.</h1>
+        <h1 class="big lit-type" id="top-h"><span class="n">DECK</span>The Scrumple pre-seed deck.</h1>
         <p class="sum">RL environments, verifiers and release gates for AI agents that move money: what's built, the market, pricing, the plan and the raise.</p>
         <p class="acts"><a class="btn solid big" href="scruple-pre-seed-deck.pdf" download>Download the deck (PDF)</a></p>
         <p class="src">17 slides · 16:9 · 1.4 MB · November 2026. Pricing and the financial plan are hypotheses and a plan, not a forecast. Scrumple is pre-revenue.</p>
       </div>
       <ul class="facts">
         <li><b>Raising</b><span>$750k pre-seed on a post-money SAFE, $12.5M cap.</span></li>
-        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 8,500+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
+        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 9,000+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
         <li><b>Proof</b><span>A scripted reward hacker caught on 94 of 94 fabricated episodes over 200 seeds.</span></li>
         <li><b>Founder</b><span>Dhruv Hegde, CS and Math, University of Michigan.</span></li>
       </ul>
@@ -125,7 +126,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" id="slides" aria-labelledby="slides-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="slides-h"><span class="n">01 / SLIDES</span>Six of the seventeen.</h2>
+        <h2 class="lit-type" id="slides-h"><span class="n">01 / SLIDES</span>Six of the seventeen.</h2>
         <p class="sum">Each opens the full PDF.</p>
       </div>
       <ul class="thumbs">
@@ -142,11 +143,12 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="contact-h"><span class="n">02 / CONTACT</span>Talk to the founder.</h2>
+        <h2 class="lit-type" id="contact-h"><span class="n">02 / CONTACT</span>Talk to the founder.</h2>
         <p class="sum">Questions about the deck, the round or a pilot go to one inbox.</p>
         <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20deck">dhegde@umich.edu</a><a class="btn" href="scruple-pre-seed-deck.pdf" download>Download the PDF</a></p>
       </div>
     </div>
+    <div class="rail" data-accounts="cardholder,merchant,processor:fees,network:fees" data-short="card,merch,proc,net" aria-hidden="true"></div>
     <div class="page foot-row">
       <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
 ===============
@@ -162,6 +164,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   </section>
 </main>
 
-<script src="../nav.js?v=20261202" defer></script>
+<script src="../nav.js?v=20261203" defer></script>
 </body>
 </html>

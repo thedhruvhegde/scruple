@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="dark">
 <title>Scrumple pilot</title>
 <meta name="description" content="A six-week scrumple pilot on card disputes: one candidate change, backtested on your own history, shadowed on live traffic and gated in your CI.">
 <link rel="canonical" href="https://www.scrumple.org/pilot/">
@@ -19,11 +19,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<link rel="stylesheet" href="../site.css?v=20261202">
+<link rel="stylesheet" href="../site.css?v=20261203">
 <style>
 /* Tokens, bands and the bar come from ../site.css; the type scale matches home, results/ and paper/. */
 
-*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
@@ -164,6 +164,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
       <ul class="nav-sec" aria-label="On this page"><li><a href="#get" aria-label="What you get">Get</a></li><li><a href="#weeks" aria-label="Six weeks">Weeks</a></li><li><a href="#give" aria-label="What you provide">Provide</a></li><li><a href="#contact">Contact</a></li></ul>
       <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="./" aria-current="page">Pilot</a></li><li><a href="../deck/">Deck</a></li></ul>
     </nav>
+    <a class="btn solid bar-cta" href="#contact">Free agent report</a>
   </div>
   <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
 </header>
@@ -172,7 +173,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band" aria-labelledby="top-h">
     <div class="page row">
       <div class="lhs">
-        <h1 class="big" id="top-h"><span class="n">PILOT</span>Six weeks, one change, on your own dispute history.</h1>
+        <h1 class="big lit-type" id="top-h"><span class="n">PILOT</span>Six weeks, one change, on your own dispute history.</h1>
         <p class="sum">Bring one change to the software that decides your card disputes: a new rule, a prompt edit, a model swap. Scrumple backtests it on your resolved cases, scores it in shadow on live traffic, and gates it in your CI. You sign the success criteria before any of your data is loaded.</p>
         <p>For teams that already decide disputes with software and want to change it safely: a fintech or marketplace running its own rules or an agent on Stripe or Adyen, a processor whose operations team maintains representment rules, or a company that sells a dispute agent and has to show each release is controlled.</p>
         <p class="src">Status: a draft offer, November 2026. No pilot has run with a partner yet. Every number elsewhere on this site comes from the synthetic simulator or from public CFPB complaints. A pilot is how scrumple gets its first number from a real dispute operation.</p>
@@ -198,7 +199,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band band-pine" id="get" aria-labelledby="get-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="get-h"><span class="n">01 / WHAT YOU GET</span>Six things, each from a tool that exists today.</h2>
+        <h2 class="lit-type" id="get-h"><span class="n">01 / WHAT YOU GET</span>Six things, each from a tool that exists today.</h2>
         <p class="sum">The gate, the CI integration, evidence packs, the audit chain, Stripe, Adyen and CSV ingest, the backtest and shadow mode exist and are tested, on Stripe's published fixtures and on synthetic histories. None has yet run on a partner's data.</p>
         <p class="src">Still to build or agree during the pilot: your own policy constraints as checks, the import mapping if you export CSV, and anything the scope lists as not built. Nothing planned is promised as finished until it is merged with tests.</p>
       </div>
@@ -216,7 +217,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band band-night" id="weeks" aria-labelledby="weeks-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="weeks-h"><span class="n">02 / SIX WEEKS</span>Criteria first, data second, readout last.</h2>
+        <h2 class="lit-type" id="weeks-h"><span class="n">02 / SIX WEEKS</span>Criteria first, data second, readout last.</h2>
         <p class="sum">Each week has one output you can hold the pilot to. A failed criterion is not a reason to stop: it is a result, and it goes in the readout.</p>
         <p class="src">Outcomes lag. Decisions shadowed in week 4 mostly resolve after week 6, so the readout says which cost results are still open. A cost improvement claim is optional and sized up front; six weeks of traffic is often not enough to detect a small one, and we will say so before you start.</p>
       </div>
@@ -254,7 +255,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band band-sand" id="give" aria-labelledby="give-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="give-h"><span class="n">03 / WHAT YOU PROVIDE</span>A few thousand resolved disputes and one change.</h2>
+        <h2 class="lit-type" id="give-h"><span class="n">03 / WHAT YOU PROVIDE</span>A few thousand resolved disputes and one change.</h2>
         <p class="sum">Read-only data, a named owner, and an engineer for two short stretches. Scrumple runs inside your environment, or on a scrumple-operated machine with only tokenised, redacted data.</p>
         <p class="src">Pricing is set per pilot, agreed before kickoff.</p>
       </div>
@@ -286,7 +287,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="contact-h"><span class="n">04 / CONTACT</span>Tell us about your disputes.</h2>
+        <h2 class="lit-type" id="contact-h"><span class="n">04 / CONTACT</span>Tell us about your disputes.</h2>
         <p class="sum">The form writes an email in your own mail app, addressed to the founder. Nothing is sent from this page and nothing is stored.</p>
         <p>Or write directly to <a class="m" id="mail-plain" href="mailto:dhegde@umich.edu?subject=Scrumple%20pilot">dhegde@umich.edu</a>.</p>
         <p class="src">Monthly dispute volume sizes the pilot: the planner uses it to say whether six weeks of history and traffic can reach the sample size your criteria need.</p>
@@ -318,6 +319,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
         </div>
       </div>
     </div>
+    <div class="rail" data-accounts="cardholder,merchant,processor:fees,network:fees" data-short="card,merch,proc,net" aria-hidden="true"></div>
     <div class="page foot-row">
       <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
 ===============
@@ -334,7 +336,7 @@ h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
   </section>
 </main>
 
-<script src="../nav.js?v=20261202" defer></script>
+<script src="../nav.js?v=20261203" defer></script>
 <script src="pilot.js"></script>
 </body>
 </html>
