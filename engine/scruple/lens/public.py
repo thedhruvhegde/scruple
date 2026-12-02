@@ -449,9 +449,7 @@ def _norm_dojo(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def dojo_recording(
-    run: dict[str, Any], *, model: str, tenant_key: str = PUBLIC_KEY
-) -> Recording:
+def dojo_recording(run: dict[str, Any], *, model: str, tenant_key: str = PUBLIC_KEY) -> Recording:
     red = Redactor(tenant_key)
     msgs = _norm_dojo(run.get("messages") or [])
     b = _build(msgs, red=red, error_prefixes=())

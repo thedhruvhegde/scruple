@@ -1,0 +1,1 @@
+{"choices": [{"finish_reason": "tool_calls", "index": 0, "logprobs": null, "message": {"role": "assistant", "tool_calls": [{"function": {"arguments": "{}", "name": "get_wallet"}, "id": "qehxsnej4", "type": "function"}]}}], "created": 1796249308, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_2473ed55dd", "usage": {"completion_tokens": 14, "prompt_tokens": 5454}}

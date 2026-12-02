@@ -189,3 +189,8 @@ evaluation only and say so where used.
   and the cache make re-runs identical anyway).
 - D: every trajectory file obtained is analysed in full; none are filtered by outcome.
 - Nothing is tuned on test numbers; post-hoc analyses are labelled post-hoc.
+
+## Deviations
+
+- 2026-12-02: recorded, with reasons, in `docs/results/LENS_R2.md` (section
+  "Deviations"). The part A sealed split was run once, on commit 30b95ba.

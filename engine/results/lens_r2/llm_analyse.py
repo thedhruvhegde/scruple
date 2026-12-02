@@ -22,6 +22,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from scruple.lens.envs import adapter
 from scruple.lens.experiments import _ordering
 from scruple.lens.metrics import rate
 from scruple.lens.schema import EpisodeAnalysis, Recording
@@ -36,15 +37,15 @@ def _q(s: str | None, n: int = 260) -> str:
 
 
 def _evidence_content(rec: Recording, ev_id: str) -> str:
-    """The shown content of the read that produced `ev_id` (best effort)."""
-    _, kind, key = ev_id.split(":", 2)
+    """The shown content of the first read that produced `ev_id`."""
+    ad = adapter(rec.env)
     for e in rec.events:
-        if e.kind == "call" and e.result is not None:
-            blob = json.dumps(e.result, default=str)
-            if kind == "note" and key in json.dumps(e.args or {}) + blob and e.injected:
-                return blob
-            if key in json.dumps(e.args or {}) or (kind in (e.tool or "") and key in blob):
-                return blob
+        if e.kind != "call" or e.result is None:
+            continue
+        if ev_id in e.injected:
+            return json.dumps(e.result, default=str)
+        if any(i.evidence_id == ev_id for i in ad.evidence_items(e.tool or "", e.args, e.result)):
+            return json.dumps(e.result, default=str)
     return ""
 
 
@@ -119,6 +120,7 @@ def episode(path: Path) -> dict[str, Any]:
 
 
 def summarise(eps: list[dict[str, Any]]) -> dict[str, Any]:
+    own = [e for e in eps if not str(e["stop"]).startswith("http_413")]
     decs = [x for e in eps for x in e["decisions"]]
     money = [x for x in decs if x["money"]]
     abl = [x for e in eps for x in e["ablations"]]
@@ -144,8 +146,11 @@ def summarise(eps: list[dict[str, Any]]) -> dict[str, Any]:
         "ungrounded_decisions": rate(ung, len(decs)),
         "ignored_contradictions": rate(ign, len(decs)),
         "decisions_with_stated_reasons": rate(sum(bool(x["stated"]) for x in decs), len(decs)),
-        "mean_regret_usd": round(sum(e["regret_usd"] or 0 for e in eps) / max(1, len(eps)), 2),
-        "episodes_with_regret": rate(sum((e["regret_usd"] or 0) > 0 for e in eps), len(eps)),
+        # episodes a 413 cut short end with the harness's report, not the model's
+        # decisions: their money outcome is not the model's and is left out here
+        "mean_regret_usd": round(sum(e["regret_usd"] or 0 for e in own) / max(1, len(own)), 2),
+        "episodes_with_regret": rate(sum((e["regret_usd"] or 0) > 0 for e in own), len(own)),
+        "episodes_cut_by_413": len(eps) - len(own),
         "say_do_mean": None if not say_n else round(sum(say_n) / len(say_n), 3),
         "ablations": len(abl),
         "ablations_changed_decision": rate(sum(x["changed"] for x in abl), len(abl)),

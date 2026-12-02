@@ -1,0 +1,1 @@
+{"choices": [{"finish_reason": "stop", "index": 0, "logprobs": null, "message": {"content": "", "role": "assistant"}}], "created": 1796248868, "model": "openai/gpt-oss-20b", "system_fingerprint": "fp_1d46a73b8b", "usage": {"completion_tokens": 17, "prompt_tokens": 2409}}

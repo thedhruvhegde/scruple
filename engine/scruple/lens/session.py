@@ -228,7 +228,13 @@ class LensSession:
         if p.order:
             shown = self.adapter.reorder(tool, shown, p.order, self.ep)
         if p.outage > 0 and self._outage(tool, args, raw):
-            items = self.adapter.evidence_items(tool, args, raw)
+            # the first record that is not the task itself goes missing (an ach case
+            # read keeps the case and loses its returns)
+            items = [
+                i
+                for i in self.adapter.evidence_items(tool, args, raw)
+                if i.evidence_id not in self.adapter.structural
+            ]
             shown = self.adapter.redact(items[0].kind, shown) if items else shown
         return shown, tuple(injected)
 
