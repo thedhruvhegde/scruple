@@ -18,12 +18,12 @@
 <link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../site.css">
 <style>
 /* Tokens, bands and the bar come from ../site.css; the type scale matches home and results/. */
 
-*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+*, *::before, *::after { box-sizing: border-box;  }
 html { background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
@@ -31,16 +31,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.page { max-width: 1240px; margin: 0 auto; }
+.page { max-width: 1200px; margin: 0 auto; }
 
 
 /* ---------- rows ---------- */
 .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; padding-block: 88px; scroll-margin-top: 64px; }
 .row > * { min-width: 0; }
 .lhs { display: grid; gap: 20px; align-content: start; }
-.lhs h2, h1.big { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 500; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em; display: grid; gap: 10px; }
-h1.big { font-size: clamp(30px, 4vw, 44px); }
-.lhs h2 .n, h1.big .n { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
+.lhs h2, h1.big { font-family: var(--f-body); font-weight: 650; font-size: 30px; line-height: 1.12; letter-spacing: -0.03em; display: grid; gap: 10px; }
+h1.big { font-size: clamp(32px, 4vw, 48px); line-height: 1.08; max-width: 26ch; }
+.lhs h2 .n, h1.big .n { font-family: var(--f-body); font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
 .lhs .sum { font-size: 18px; line-height: 1.5; max-width: 46ch; }
 .lhs .src, .src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); line-height: 1.6; }
 .kv { list-style: none; margin: 0; padding: 4px 16px; background: var(--panel); border: 1px solid var(--rule); }
@@ -66,8 +66,8 @@ td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size
 caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; padding: 14px 0 4px; }
 
 /* ---------- screens (always dark) ---------- */
-.screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 8px var(--panel), 0 0 0 9px var(--rule); color: var(--c-fg); }
-@media (max-width: 760px) { .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
+.screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: var(--shadow-l); border-radius: var(--radius); overflow: hidden; color: var(--c-fg); }
+@media (max-width: 760px) { .screen { box-shadow: var(--shadow); } }
 .scr-cap { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); margin-top: 18px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .scr-cap b { color: var(--fg); font-weight: 600; }
 .term { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 1.65; padding: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
@@ -85,7 +85,7 @@ caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-
 @media (max-width: 600px) { .links a { grid-template-columns: minmax(0, 1fr); } }
 /* the last row is a ledger strip in characters: a ruler, the mark, then | cells | */
 .foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
-.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
+.foot-row { border-top: 1px solid var(--rule); }
 .foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
 .foot-mark b { color: var(--brass); font-weight: 600; }
 .ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; flex: 1; min-width: 0; }
@@ -132,8 +132,8 @@ code, .f { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-
 /* grid items may shrink below their longest line, so a pre or a long path never widens the page */
 .sec > * { min-width: 0; }
 @media (max-width: 900px) { .sec { padding-block: 60px; } }
-.sec h2 { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 500; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em; display: grid; gap: 10px; max-width: 30ch; }
-.sec h2 .n { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
+.sec h2 { font-family: var(--f-body); font-weight: 650; font-size: 30px; line-height: 1.12; letter-spacing: -0.03em; display: grid; gap: 10px; max-width: 30ch; }
+.sec h2 .n { font-family: var(--f-body); font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
 .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule-strong); }
 .plain li { padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 17px; max-width: 80ch; }
 .plain li b { font-weight: 600; }
@@ -145,19 +145,7 @@ code, .f { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-
    Drawn in text and absolutely placed, so they never move the layout (or the screen anchors).
    Generated content carries empty alt text, so screen readers skip it. */
 main > .band { position: relative; }
-main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
 /* wide screens only: a ruler down the empty left margin, headed by the band's number (00 is the hero) */
-@media (min-width: 1400px) {
-  :root { --rail: "|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A|\A|\A|\A|\A+\A"; }
-  main { counter-reset: band -1; }
-  main > .band { counter-increment: band; }
-  main > .band::after { content: counter(band, decimal-leading-zero) "\A" var(--rail); content: counter(band, decimal-leading-zero) "\A" var(--rail) / ""; position: absolute; top: 28px; bottom: 28px; left: calc((100% - 1240px) / 2 - 48px); width: 3ch; overflow: hidden; white-space: pre; text-align: center; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
-}
-/* a title rule over each screen: +-- name ------------ cols x rows --+ (the grid is set by layout()) */
-.screen[data-head]::before, .screen[data-head]::after { position: absolute; bottom: calc(100% + 12px); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; }
-.screen[data-head]::before { content: "+-- " attr(data-head) " " var(--dash); content: "+-- " attr(data-head) " " var(--dash) / ""; left: -9px; right: -9px; overflow: hidden; }
-.screen[data-head]::after { content: " " attr(data-grid) " --+"; content: " " attr(data-grid) " --+" / ""; right: -9px; background: var(--bg); }
-@media (max-width: 760px) { .screen[data-head]::before, .screen[data-head]::after { bottom: calc(100% + 9px); } .screen[data-head]::before { left: -6px; right: -6px; } .screen[data-head]::after { right: -6px; } }
 
 /* ---------- v2: diagrams on screens, prose blocks ---------- */
 .fig svg .d-box { fill: var(--scr-bg); stroke: var(--c-dim); stroke-width: 1.2; }
@@ -233,28 +221,24 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 </svg>
 
 <a class="skip" href="#top">Skip to content</a>
-<header class="bar band">
-  <div class="bar-in">
-    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <span class="crumb" data-page="paper" aria-hidden="true">/ paper</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
-    <nav class="nav" id="nav" aria-label="Site">
-      <ul class="nav-sec" aria-label="On this page"><li><a href="#abstract">Abstract</a></li><li><a href="#system">System</a></li><li><a href="#figures">Figures</a></li><li><a href="#new" aria-label="New in version 2">New</a></li><li><a href="#experiments">Experiments</a></li><li><a href="#sources">Sources</a></li></ul>
-      <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="./" aria-current="page">Paper</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="../deck/">Deck</a></li></ul>
+<header class="site-nav">
+  <div class="nav-in">
+    <a class="logo" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg>Scrumple</a>
+    <nav class="nav-links" id="nav" aria-label="Site">
+      <a href="../#product">Product</a><a href="../environments/">Environments</a><a href="../results/">Results</a><a href="../paper/" aria-current="page">Research</a><a href="../pilot/">Pilot</a>
+      <a class="nav-cta-m" href="../pilot/#contact">Get a free agent report</a>
     </nav>
+    <a class="btn solid nav-cta" href="../pilot/#contact">Get a free agent report</a>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
-  <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
 </header>
 
 <main id="top">
   <section class="band" id="abstract" aria-labelledby="top-h">
-    <p class="margin-label" aria-hidden="true">scrumple preprint / nov 2026 / 31 pp</p>
     <div class="page sec">
       <div class="pp" aria-hidden="true">
-        <span class="rule">================================================================================================================================================================================================================================================================================================================================================================================================================</span>
         <div class="run"><span><b>scrumple</b> / preprint</span><span>november 2026</span></div>
         <div class="run"><span>16 sections, appendix A, 31 pages</span><span>proofs in full</span></div>
-        <span class="rule">----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</span>
       </div>
       <h1 class="big" id="top-h"><span class="n">PAPER / PREPRINT, NOVEMBER 2026</span>Verifiers That Do Not Trust the Agent: Anytime-Valid Release Gates and Hacking Bounds for AI Agents That Move Money</h1>
       <p class="meta-line">Dhruv Hegde, Scrumple. Synthetic numbers come from the scrumple simulator. Real numbers come from public CFPB complaints or from real model behaviour.</p>
@@ -299,7 +283,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-sand" id="contributions" aria-labelledby="con-h">
     <div class="page sec">
-      <h2 id="con-h"><span class="n">01 / CONTRIBUTIONS</span>Six things the paper adds.</h2>
+      <h2 id="con-h"><span class="n">CONTRIBUTIONS</span>Six things the paper adds.</h2>
       <ul class="plain">
         <li><b>Verifiers anchored to money, not to words.</b> Cost is recomputed from ledger postings. Every action is checked against a trace the environment writes. Each check ships with an attack it stops, and we report what broke.</li>
         <li><b>Tests you can watch every day.</b> Paired and per-case-type tests that stay valid however often you look and whenever you stop, with planning and a matching lower bound.</li>
@@ -313,7 +297,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-pine" id="results" aria-labelledby="res-h">
     <div class="page sec">
-      <h2 id="res-h"><span class="n">02 / KEY RESULTS</span>What we found, in plain words.</h2>
+      <h2 id="res-h"><span class="n">KEY RESULTS</span>What we found, in plain words.</h2>
       <ul class="plain">
         <li><b>Peeking breaks ordinary tests. Ours hold.</b> Checking a z-test every 10 cases rejects a harmless change 15% to 34% of the time at a nominal 5%. The betting test's worst rate over seven stopping rules was 2.7%. <span class="src">synthetic, 2,000 paths</span></li>
         <li><b>The optimiser learned to cheat, and the ledger called it cheaper.</b> Tuned on wins and self-reports, it learned to forge documents and claim wins, and cost $33.87 per case less on the simulated ledger. Provenance checks blocked it. A cost-only gate would have shipped it. <span class="src">synthetic, E2</span></li>
@@ -329,7 +313,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-night" id="system" aria-labelledby="sys-h">
     <div class="page sec">
-      <h2 id="sys-h"><span class="n">03 / HOW IT WORKS</span>The system, the lifecycle, the checks.</h2>
+      <h2 id="sys-h"><span class="n">HOW IT WORKS</span>The system, the lifecycle, the checks.</h2>
       <figure class="fig solo" style="margin:0"><div class="screen" data-head="system" data-grid="12 parts"><svg class="wide" viewBox="0 0 760 374" role="img" aria-label="The system: agent, tools, engine, ledger, record, verifiers, scorecard, gate, canary, approval, active version, evidence pack">
 <defs><marker id="ah-arch-760" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-ah" d="M0,0L8,4L0,8Z"/></marker></defs>
 <text class="t-h" x="16" y="22">The system, as built</text>
@@ -616,7 +600,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band" id="figures" aria-labelledby="fig-h">
     <div class="page sec">
-      <h2 id="fig-h"><span class="n">04 / FIGURES</span>Drawn from the result files.</h2>
+      <h2 id="fig-h"><span class="n">FIGURES</span>Drawn from the result files.</h2>
       <div class="two">
         <figure class="fig" style="margin:0">
           <div class="screen" data-head="peeking" data-grid="synthetic"><svg class="wide" viewBox="0 0 640 278" role="img" aria-label="False rollbacks when you keep checking. share of 2,000 null paths that reject, alpha 0.05, synthetic">
@@ -1041,7 +1025,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-sand" id="new" aria-labelledby="new-h">
     <div class="page sec">
-      <h2 id="new-h"><span class="n">05 / NEW IN VERSION 2</span>Agent types, E3, E4, real situations, and what broke.</h2>
+      <h2 id="new-h"><span class="n">NEW IN VERSION 2</span>Agent types, E3, E4, real situations, and what broke.</h2>
       <div class="two">
         <figure class="fig" style="margin:0"><div class="screen" data-head="agent types" data-grid="synthetic"><svg class="wide" viewBox="0 0 640 340" role="img" aria-label="Merchant cost against fair outcomes for agents trained on the scorecard and on the proxy">
 <defs><marker id="ah-zoo-640" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-ah" d="M0,0L8,4L0,8Z"/></marker></defs>
@@ -1372,7 +1356,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-pine" id="theorems" aria-labelledby="thm-h">
     <div class="page sec">
-      <h2 id="thm-h"><span class="n">06 / NEW RESULTS</span>Each one proved in full in the PDF.</h2>
+      <h2 id="thm-h"><span class="n">NEW RESULTS</span>Each one proved in full in the PDF.</h2>
       <ul class="thm">
         <li><b>Thm 10.3</b><span>If every hacked case is flagged with probability at least rho, given all the agent knew, an accepted change has a gap of at least gamma with probability at most <span class="f">(1 - rho)^ceil(n gamma / eps)</span>, and an expected accepted gap of at most <span class="f">eps / (n e ln(1/(1 - rho)))</span>. No independence needed.<span class="lab">adaptation</span></span><a class="qed" href="scruple_paper.pdf#page=14">p. 14 <span aria-hidden="true">[]</span><span class="sr">, opens the PDF</span></a></li>
         <li><b>Cor 10.5</b><span>If the agent's signal has a likelihood ratio of at least l, then <span class="f">rho = (1 - beta) q l / (q l + 1 - q)</span>. An agent that can see the audits defeats any spot check.<span class="lab">adaptation</span></span><a class="qed" href="scruple_paper.pdf#page=15">p. 15 <span aria-hidden="true">[]</span><span class="sr">, opens the PDF</span></a></li>
@@ -1389,7 +1373,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-night" id="experiments" aria-labelledby="exp-h">
     <div class="page sec">
-      <h2 id="exp-h"><span class="n">07 / EXPERIMENTS</span>Pre-registered, then reported either way.</h2>
+      <h2 id="exp-h"><span class="n">EXPERIMENTS</span>Pre-registered, then reported either way.</h2>
       <div class="two">
         <div class="tw">
           <table>
@@ -1442,7 +1426,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-sand" id="limits" aria-labelledby="lim-h">
     <div class="page sec">
-      <h2 id="lim-h"><span class="n">08 / LIMITS</span>What this does not show.</h2>
+      <h2 id="lim-h"><span class="n">LIMITS</span>What this does not show.</h2>
       <ul class="plain">
         <li><b>One synthetic engine.</b> Every synthetic number describes our simulator and our assumptions about issuers. E2 shows the ledger anchor gamed through it, and the default case mix is measurably off from the public marginals we can check.</li>
         <li><b>Small real-model samples.</b> 12 cases per model per arm, 50 to 100 complaint items per task, Claude models only. These show the method. They are not a leaderboard.</li>
@@ -1456,7 +1440,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band" id="sources" aria-labelledby="src-h">
     <div class="page sec">
-      <h2 id="src-h"><span class="n">09 / SOURCES</span>The code and files behind every number.</h2>
+      <h2 id="src-h"><span class="n">SOURCES</span>The code and files behind every number.</h2>
       <ul class="links">
 <li><a href="scruple_paper.pdf"><span>scruple_paper.pdf</span><span>The paper, PDF, 31 pages.</span></a></li>
 <li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/paper/scruple_paper.tex"><span>engine/docs/paper/scruple_paper.tex</span><span>The LaTeX source, with every proof and every diagram.</span></a></li>
@@ -1469,20 +1453,18 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 <li><a href="https://github.com/thedhruvhegde/scruple/tree/main/engine/scruple/verifiers"><span>engine/scruple/verifiers/</span><span>The verifiers and the attacks each one stops.</span></a></li>
       </ul>
     </div>
-    <div class="page foot-row">
-      <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
-===============
-      /\
-     /  \
-    /____\</pre>
-      <ul class="ledger">
-        <li>Scrumple</li>
-        <li>Public CFPB data and simulated cases. No customer data.</li>
-        <li><a href="../">Back to the home page</a></li>
-      </ul>
-    </div>
   </section>
 </main>
+
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="about"><a class="logo" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg>Scrumple</a><p>RL environments, release gates and decision analysis for AI agents that move money. Synthetic data only; no customer data on this site.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="../#demos">Demos</a></li></ul></div>
+    <div><h2>Research</h2><ul><li><a href="../paper/">Paper</a></li><li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/VERIFIER_HARDENING_R7.md">Verifier hardening</a></li><li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/research/LENS_SPEC.md">Lens spec</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="../deck/">Investor deck</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div>
+  </div>
+  <div class="foot-base"><span>© 2026 Scrumple</span><a href="../classic/">Previous site</a></div>
+</footer>
 
 <script src="../nav.js" defer></script>
 <script src="ascii.js" defer></script>
