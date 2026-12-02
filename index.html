@@ -59,17 +59,17 @@ a { color: inherit; }
 .head.center .lede { margin: 0 auto; }
 
 /* ---------- the hero ---------- */
-.hero { padding-block: 72px 24px; }
-.hero-head { display: grid; justify-items: center; text-align: center; gap: 22px; }
+.hero { padding-block: 52px 24px; }
+.hero-head { display: grid; justify-items: center; text-align: center; gap: 18px; }
 .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); text-shadow: 0 0 16px rgba(127, 211, 168, 0.6); }
 .kick::before { content: "[ "; content: "[ " / ""; color: var(--rule-strong); }
 .kick::after { content: " ]"; content: " ]" / ""; color: var(--rule-strong); }
-.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(40px, 6vw, 88px); line-height: 0.98; letter-spacing: -0.03em; max-width: 19ch; text-wrap: balance; text-shadow: 0 0 60px rgba(236, 233, 221, 0.12); }
+.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(40px, 5.6vw, 80px); line-height: 0.98; letter-spacing: -0.03em; max-width: 19ch; text-wrap: balance; text-shadow: 0 0 60px rgba(236, 233, 221, 0.12); }
 .hero h1 em { font-style: normal; color: var(--brass); -webkit-text-fill-color: var(--brass); text-shadow: 0 0 34px rgba(234, 199, 110, 0.55); }
 .hero-sub { font-size: 20px; line-height: 1.5; max-width: 50ch; color: var(--muted); text-wrap: balance; }
 .hero-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 6px; }
 .hero-acts .btn { margin: 0; }
-.hero-stage { position: relative; margin-top: 64px; }
+.hero-stage { position: relative; margin-top: 52px; }
 /* the exchange under the screen, claim and answer side by side */
 .msgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 8px 48px; align-items: stretch; }
 .msg { position: relative; background: rgba(12, 19, 34, 0.78); border: 1px solid var(--rule-strong); padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0; align-content: start; }
@@ -177,9 +177,9 @@ td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size
 /* ---------- lit cards: a lamp follows the pointer across each (nav.js sets --mx, --my) ---------- */
 .lamp { position: relative; isolation: isolate; }
 .lamp::before { content: ""; position: absolute; inset: -1px; padding: 1px; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .35s;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 232, 170, 0.85), rgba(234, 199, 110, 0.25) 35%, transparent 65%);
+  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 236, 180, 0.95), rgba(234, 199, 110, 0.45) 40%, transparent 78%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.lamp::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s; background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(234, 199, 110, 0.07), transparent 55%); }
+.lamp::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s; background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(234, 199, 110, 0.1), transparent 55%); }
 .lamp.lamp-on::before, .lamp.lamp-on::after { opacity: 1; }
 
 /* ---------- product: train, test, explain, certify ---------- */
@@ -871,7 +871,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), tt = reduce ? 3.3 : t;
     const wx = Math.floor(C * (w ? 0.55 : 0.56)), nx = Math.floor(wx * 0.52), rx = wx + 5, per = R >= 26 ? 3 : 2;
     const top = Math.max(2, Math.floor((R - 3 - ATT.length * per) / 2) + 1);
-    g.line(2, 0, [T("attack", 4)]); g.put(nx - 2, 0, "naive", 1); g.put(wx - 1, 0, "scrumple", 2); if (w) g.put(rx + 2, 0, "caught by", 14);
+    g.line(2, 0, [T("attack", 4)]); g.put(nx - 2, 0, "naive", 1); g.put(wx - 1, 0, "scrumple", 2); if (w) g.put(wx + 9, 0, "caught by", 14);
     const names = new Set(ATT.map((_, i) => top + i * per));
     for (let r = 1; r < R - 1; r++) {
       if (!names.has(r)) g.put(nx, r, r % 2 ? ":" : ".", 1);

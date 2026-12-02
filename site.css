@@ -157,3 +157,4 @@ main:focus { outline: none; }
 @media print {
   .lightfield, .scanline, .rail { display: none !important; }
 }
+.theme-paper body { background: none; }

@@ -1,4 +1,4 @@
-/* nav.js: the top bar, shared by every page (home, environments, results, paper, pilot, deck, 404).
+/* nav.js: the top bar and the light, shared by every page (home, environments, results, paper, pilot, deck, 404).
  *
  * markup it expects, inside header.bar:
  *   span.crumb[data-page]  under 1000px: "/ results / watch", the page then the section in view
@@ -218,7 +218,7 @@
     const t = now / 1000, oy = (scrollY || 0) * 0.5, r0 = Math.floor(oy / CH), fy = oy - r0 * CH;
     let lx, ly, li;
     const ambX = W * (0.62 + 0.26 * Math.sin(t * 0.11)), ambY = H * (0.3 + 0.18 * Math.sin(t * 0.17 + 1));
-    if (reduce) { lx = W * 0.74; ly = H * 0.2; li = 0.75; }
+    if (reduce) { lx = W * 0.9; ly = H * 0.1; li = 0.6; }
     else {
       const follow = lamp.live || (now - lamp.last) < 2500;
       lamp.amb += ((follow ? 0 : 1) - lamp.amb) * 0.03;
@@ -236,7 +236,7 @@
     let n = 0;
     for (let q = 0; q < elive.length; q++) { const j = elive[q], v = E[j] * (reduce ? 0 : 0.9); if (v < 0.03) E[j] = 0; else { E[j] = v; elive[n++] = j; } }
     elive.length = n;
-    const R = W < 760 ? 150 : 230, c0 = Math.max(0, Math.floor((lx - R) / CW)), c1 = Math.min(COLS - 1, Math.ceil((lx + R) / CW));
+    const R = W < 760 ? 160 : 260, c0 = Math.max(0, Math.floor((lx - R) / CW)), c1 = Math.min(COLS - 1, Math.ceil((lx + R) / CW));
     const rr0 = Math.max(0, Math.floor((ly + fy - R) / CH)), rr1 = Math.min(ROWS - 1, Math.ceil((ly + fy + R) / CH));
     for (let r = rr0; r <= rr1; r++) {
       const cy = r * CH - fy + CH / 2, wr = r + r0;
@@ -246,7 +246,7 @@
         // raking: the relief's slope against the direction to the lamp
         const hx = vn((c + 1) * 0.21, wr * 0.42) - vn((c - 1) * 0.21, wr * 0.42), hy = vn(c * 0.21, (wr + 1) * 0.42) - vn(c * 0.21, (wr - 1) * 0.42);
         const sh = 0.62 + 2.2 * ((hx * dx + hy * dy) / (d || 1));
-        const f = 1 - d / R, v = f * f * (0.55 + 0.45 * f) * li * Math.max(0.25, Math.min(1.3, sh)) * 1.05;
+        const f = 1 - d / R, v = f * (0.4 + 0.6 * f) * li * Math.max(0.25, Math.min(1.3, sh)) * 1.1;
         const j = r * COLS + c;
         if (v > E[j]) { if (!E[j]) elive.push(j); E[j] = v; }
       }
@@ -279,12 +279,12 @@
       if (p >= 1) { scans.splice(k, 1); continue; }
       const b = s.el.getBoundingClientRect(), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, by = b.top + e * b.height;
       const fade = p < 0.08 ? p / 0.08 : p > 0.85 ? (1 - p) / 0.15 : 1;
-      const ra = Math.max(0, Math.floor((by - 150 + fy) / CH)), rb = Math.min(ROWS - 1, Math.ceil((by + 30 + fy) / CH));
+      const ra = Math.max(0, Math.floor((by - 190 + fy) / CH)), rb = Math.min(ROWS - 1, Math.ceil((by + 30 + fy) / CH));
       for (let r = ra; r <= rb; r++) {
         const cy = r * CH - fy + CH / 2, dy = cy - by;
-        const v = dy > 0 ? Math.max(0, 1 - dy / 30) : Math.max(0, 1 + dy / 150) * 0.55;
+        const v = dy > 0 ? Math.max(0, 1 - dy / 30) : Math.max(0, 1 + dy / 190) * 0.6;
         if (v <= 0) continue;
-        for (let c = 0; c < COLS; c++) add(r * COLS + c, 0.62 * v * v * fade * (0.6 + 0.4 * hash(c, r + r0)), SKY);
+        for (let c = 0; c < COLS; c++) add(r * COLS + c, 0.85 * v * v * fade * (0.6 + 0.4 * hash(c, r + r0)), SKY);
       }
     }
 
