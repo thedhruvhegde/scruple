@@ -69,7 +69,7 @@ a { color: inherit; }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(7, 11, 20, 0), #070B14); }
 .screen.hero-scr { position: absolute; inset: 0; z-index: 0; border: 0; box-shadow: none; background: #03060D; transition: none; }
 .screen.hero-scr::after, .screen.hero-scr > .grid-tag { display: none; }
-.hero-in { position: relative; z-index: 3; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) max(16px, env(safe-area-inset-left, 0px)) 0; }
+.hero-in { position: relative; z-index: 3; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(56px, 9svh, 104px) max(16px, env(safe-area-inset-left, 0px)) 0; }
 .hero-head { position: relative; display: grid; justify-items: center; text-align: center; gap: 20px; transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1), filter 1s ease; }
 /* the scrim: a soft pool of night behind the words, wider than they are */
 .hero-head::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: min(1040px, 106%); height: 124%; transform: translate(-50%, -50%); pointer-events: none;
@@ -1265,7 +1265,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     if (fresh) buildAtlas();
     for (const s of screens) {
       const w = s.el.clientWidth, h = s.el.clientHeight;
-      if (!fresh && w === s.w && h === s.h) continue;
+      if (!fresh && w === s.w && h === s.h) { if (s.kind === "wonder") { s.grid = null; s.dirty = true; } continue; }   // the words over the hero may have moved
       s.w = w; s.h = h;
       s.cv.width = Math.round(w * DPR); s.cv.height = Math.round(h * DPR);
       s.sz = ART[s.kind] ? 0 : 1; s.cw = SIZES[s.sz] * RATIO; s.ch = Math.round(SIZES[s.sz] * 1.22);
@@ -1474,7 +1474,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   function heroCells(s, t) {
     if (!WM.on) return wonderCells(s, t);
     const e = (performance.now() - WM.t0) / 1000;
-    if (e >= WM_OUT - 0.25) root.classList.remove("intro");   // the words rise as the name dissolves
+    if (e >= WM_OUT + 0.3) root.classList.remove("intro");   // the words rise once the dissolve has cleared the centre
     if (e >= WM_OUT + WM_X) { WM.on = false; atmosphere(s); return wonderCells(s, t); }
     const W0 = wordGrid(s).cells, n = Math.floor(e * 24), out = [];
     if (e < WM_OUT) {
