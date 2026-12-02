@@ -132,7 +132,9 @@ def test_lapses_and_transient_failures_are_flagged(tmp_path: Path) -> None:
 
 
 def test_cli_brief_and_api_runs_mix_with_a_warning(tmp_path: Path, dirs: dict[str, Path]) -> None:
-    store = EpisodeStore(tmp_path / "store")
+    # unkeyed, so seed 5001 is always the same case: a keyed start draws a fresh salt,
+    # and some salted cases open in a stage where "accept" is refused
+    store = EpisodeStore(tmp_path / "store", keyed=False)
     eid = store.start(5001, None, "dispute").episode_id
     store.call(eid, "accept", {"reason": "x"})
     store.call(eid, "submit_decision", {"explanation": "accepted"})
