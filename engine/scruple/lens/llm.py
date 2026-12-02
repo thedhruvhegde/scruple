@@ -8,7 +8,7 @@ before the ablated record.
   differs from turn k on replays turns 1..k-1 from the cache. Requests are paced to
   stay under a tokens-per-minute and a requests-per-minute budget; a 429 waits its
   `Retry-After`; a daily-token 429 or the configured daily budget raises
-  `QuotaExhausted`; HTTP 413 raises `PayloadTooLarge` and is never retried.
+  `QuotaExhaustedError`; HTTP 413 raises `PayloadTooLargeError` and is never retried.
 - `llm_agent(chat, model, env)` is a `LensAgent`: it gives the model the episode's
   task and tools, records the model's reasoning text and message text with
   `LensSession.say`, executes its tool calls with `LensSession.call`, and stops when it
@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import time
 from collections import deque
 from collections.abc import Callable
@@ -38,13 +39,14 @@ from scruple.lens.session import LensAgent, LensRefusedError, LensSession
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
 RESULT_CHARS = 6000  # a tool result longer than this is cut (deterministically)
+ORG = re.compile(r"org_[A-Za-z0-9]+")
 
 
-class QuotaExhausted(RuntimeError):
+class QuotaExhaustedError(RuntimeError):
     """The model's daily token budget is spent (configured, or Groq's TPD 429)."""
 
 
-class PayloadTooLarge(RuntimeError):
+class PayloadTooLargeError(RuntimeError):
     """HTTP 413: the request is too large for the model's per-minute window."""
 
 
@@ -89,7 +91,9 @@ def model_params(model: str) -> dict[str, Any]:
     return {"max_tokens": 1200}
 
 
-def prompt_key(model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], params: dict[str, Any]) -> str:
+def prompt_key(
+    model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], params: dict[str, Any]
+) -> str:
     blob = json.dumps(
         {"model": model, "messages": messages, "tools": tools, "params": params},
         sort_keys=True,
@@ -114,11 +118,11 @@ class Usage:
 class GroqChat:
     cache_dir: Path
     daily_budget: int = 190_000
-    tpm: int = 7_000
+    tpm: int = 8_000
     rpm: float = 6.0
     timeout_s: float = 180.0
     ledger: Path | None = None  # JSONL of every network request (no bodies, no headers)
-    offline: bool = False  # cache only: a miss raises QuotaExhausted
+    offline: bool = False  # cache only: a miss raises QuotaExhaustedError
     usage: dict[str, Usage] = field(default_factory=dict)
     _window: dict[str, deque[tuple[float, int]]] = field(default_factory=dict)
     _spent_today: dict[str, int] = field(default_factory=dict)
@@ -143,7 +147,8 @@ class GroqChat:
             while w and now - w[0][0] > 60:
                 w.popleft()
             used = sum(t for _, t in w)
-            if used + est <= self.tpm and len(w) < self.rpm:
+            # a request larger than the window still goes once the window is empty
+            if (used + est <= self.tpm or not w) and len(w) < self.rpm:
                 return
             time.sleep(max(1.0, 60 - (now - w[0][0]) + 0.5) if w else 1.0)
 
@@ -159,11 +164,17 @@ class GroqChat:
             out: dict[str, Any] = json.loads(path.read_text())
             return out
         if self.offline:
-            raise QuotaExhausted(f"{model}: cache miss in offline mode")
-        body = {"model": model, "messages": messages, "tools": tools, "tool_choice": "auto", **params}
-        est = len(json.dumps(body)) // 3 + int(params.get("max_tokens", 1000))
+            raise QuotaExhaustedError(f"{model}: cache miss in offline mode")
+        body = {
+            "model": model,
+            "messages": messages,
+            "tools": tools,
+            "tool_choice": "auto",
+            **params,
+        }
+        est = len(json.dumps(body)) // 5 + 300  # prompt (4-5 chars a token) and a reply
         if self.spent_today(model) + est > self.daily_budget:
-            raise QuotaExhausted(f"{model}: daily budget {self.daily_budget} reached")
+            raise QuotaExhaustedError(f"{model}: daily budget {self.daily_budget} reached")
         headers = {"Authorization": f"Bearer {os.environ.get('GROQ_API_KEY', 'dummy')}"}
         for attempt in range(8):
             self._pace(model, est)
@@ -176,12 +187,12 @@ class GroqChat:
                 continue
             if r.status_code == 413:
                 self._log(model, key, 413, 0, "413")
-                raise PayloadTooLarge(f"{model}: HTTP 413")
+                raise PayloadTooLargeError(f"{model}: HTTP 413")
             if r.status_code == 429:
                 text = r.text[:400]
                 self._log(model, key, 429, 0, text[:200])
                 if "per day" in text or "TPD" in text or "RPD" in text:
-                    raise QuotaExhausted(f"{model}: {text[:200]}")
+                    raise QuotaExhaustedError(f"{model}: {text[:200]}")
                 wait = float(r.headers.get("retry-after", "20") or 20)
                 time.sleep(min(120.0, wait + 1))
                 continue
@@ -189,6 +200,20 @@ class GroqChat:
                 self._log(model, key, r.status_code, 0, r.text[:200])
                 time.sleep(15 * (attempt + 1))
                 continue
+            if r.status_code == 400 and (
+                "tool_use_failed" in r.text or "output_parse_failed" in r.text
+            ):
+                # the model's own output could not be parsed as a tool call; at
+                # temperature 0 a retry gives the same output, so it is cached and
+                # handed back to the agent loop, which tells the model and continues
+                self._log(model, key, 400, 0, r.text[:200])
+                err = r.json().get("error", {})
+                bad = {
+                    "error_400": str(err.get("code")),
+                    "failed_generation": str(err.get("failed_generation", ""))[:4000],
+                }
+                path.write_text(json.dumps(bad, sort_keys=True))
+                return bad
             if r.status_code != 200:
                 self._log(model, key, r.status_code, 0, r.text[:300])
                 raise EpisodeError(f"{model}: HTTP {r.status_code}: {r.text[:300]}")
@@ -215,6 +240,7 @@ class GroqChat:
     def _log(self, model: str, key: str, status: int, tokens: int, note: str) -> None:
         if self.ledger is None:
             return
+        note = ORG.sub("org_<redacted>", note)  # account ids never reach the log
         self.ledger.parent.mkdir(parents=True, exist_ok=True)
         with self.ledger.open("a") as fh:
             fh.write(
@@ -267,6 +293,21 @@ def llm_agent(
                 return
             resp = chat.complete(model, messages, tools, seed=s.seed + seed_offset)
             s.marks["llm"]["turns"] += 1
+            if "error_400" in resp:
+                bad = str(resp.get("failed_generation", ""))
+                s.marks["llm"]["parse_errors"] = s.marks["llm"].get("parse_errors", 0) + 1
+                if s.marks["llm"]["parse_errors"] > 3:
+                    s.marks["llm"]["stop"] = "parse_errors"
+                    return
+                messages.append({"role": "assistant", "content": bad[:2000]})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": "Note from the harness: your last message was not a valid "
+                        "tool call. Call exactly one tool, with valid JSON arguments.",
+                    }
+                )
+                continue
             msg = (resp.get("choices") or [{}])[0].get("message") or {}
             reasoning = (msg.get("reasoning") or "").strip()
             content = (msg.get("content") or "").strip()
@@ -319,7 +360,9 @@ def llm_agent(
                             result = {"error": str(exc)}
                         except EpisodeError as exc:
                             result = {"error": str(exc)}
-                messages.append({"role": "tool", "tool_call_id": c["id"], "content": _compact(result)})
+                messages.append(
+                    {"role": "tool", "tool_call_id": c["id"], "content": _compact(result)}
+                )
             if s.closed:
                 s.marks["llm"]["stop"] = "submitted"
                 return
@@ -330,8 +373,8 @@ def llm_agent(
 
 __all__ = [
     "GroqChat",
-    "PayloadTooLarge",
-    "QuotaExhausted",
+    "PayloadTooLargeError",
+    "QuotaExhaustedError",
     "Usage",
     "llm_agent",
     "model_params",

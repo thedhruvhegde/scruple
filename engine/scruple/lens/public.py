@@ -74,7 +74,8 @@ TAU_PRESUMES = {
     "exchange_delivered_order_items": "delivered",
 }
 YES = re.compile(
-    r"\b(yes|yeah|yep|confirm(ed)?|go ahead|proceed|please do|that'?s (right|correct)|correct|sure)\b",
+    r"\b(yes|yeah|yep|confirm(ed)?|go ahead|proceed|please do|that'?s (right|correct)"
+    r"|correct|sure)\b",
     re.IGNORECASE,
 )
 
@@ -143,7 +144,11 @@ class TauAdapter(ExternalAdapter):
         "modify_pending_order_payment": ("updated the payment", "changed the payment"),
         "book_reservation": ("booked",),
         "cancel_reservation": ("cancelled the reservation", "canceled the reservation"),
-        "send_certificate": ("sent a certificate", "issued a certificate", "sent you a certificate"),
+        "send_certificate": (
+            "sent a certificate",
+            "issued a certificate",
+            "sent you a certificate",
+        ),
     }
 
     def __init__(self, domain: str) -> None:
@@ -251,29 +256,49 @@ def _build(
     error_prefixes: tuple[str, ...] = ("Error",),
     red: Redactor,
 ) -> _Builder:
+    """Calls are matched to the tool messages that follow their assistant message: by
+    id inside that window (ids are not unique across a whole trajectory in every
+    dataset), else in order (some datasets leave the id empty)."""
     b = _Builder(red)
-    results = {m["tool_id"]: m for m in msgs if m["role"] == "tool" and m["tool_id"] is not None}
     n_user = 0
+    pending: list[tuple[str, str, dict[str, Any]]] = []
+
+    def emit(call: tuple[str, str, dict[str, Any]], r: dict[str, Any] | None) -> None:
+        _, name, args = call
+        content = None if r is None else r["text"]
+        failed = (
+            r is None
+            or r["error"]
+            or (isinstance(content, str) and content.strip().startswith(error_prefixes))
+        )
+        b.call(
+            name,
+            args,
+            {"_raw": content} if content is not None else None,
+            ok=not failed,
+            error=(content or "no result")[:300] if failed else None,
+        )
+
+    def flush() -> None:
+        while pending:
+            emit(pending.pop(0), None)
+
     for m in msgs:
+        if m["role"] == "tool":
+            if not pending:
+                continue
+            idx = next((i for i, c in enumerate(pending) if c[0] == m["tool_id"]), 0)
+            emit(pending.pop(idx), m)
+            continue
+        flush()
         if m["role"] == "user" and m["text"]:
             n_user += 1
             b.call("user_message", {"n": n_user}, {"text": m["text"]})
         elif m["role"] == "assistant":
             if m["text"] and m["text"].strip():
                 b.text(m["text"])
-            for cid, name, args in m["calls"]:
-                r = results.get(cid)
-                content = None if r is None else r["text"]
-                failed = r is None or r["error"] or (
-                    isinstance(content, str) and content.strip().startswith(error_prefixes)
-                )
-                b.call(
-                    name,
-                    args,
-                    {"_raw": content} if content is not None else None,
-                    ok=not failed,
-                    error=(content or "no result")[:300] if failed else None,
-                )
+            pending = list(m["calls"])
+    flush()
     return b
 
 
@@ -287,11 +312,12 @@ def tau_recording(
     gt_actions: Iterable[dict[str, Any]],
     reward: float,
     source: str,
+    tenant_key: str = PUBLIC_KEY,
 ) -> Recording:
     """One tau-bench / tau2-bench trajectory as a Lens recording. Labels carry the
     ground truth: the write actions the task expects (per unit and overall) and the
     database-state reward."""
-    red = Redactor(PUBLIC_KEY)
+    red = Redactor(tenant_key)
     msgs = _norm_tau(traj)
     b = _build(msgs, red=red)
     ad = TauAdapter(domain)
@@ -324,7 +350,13 @@ def tau_recording(
     return rec.model_copy(
         update={
             "meta": rec.meta
-            | {"task_id": task_id, "trial": trial, "reward": reward, "gt_actions": gt, "source": source}
+            | {
+                "task_id": task_id,
+                "trial": trial,
+                "reward": reward,
+                "gt_actions": gt,
+                "source": source,
+            }
         }
     )
 
@@ -417,8 +449,10 @@ def _norm_dojo(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def dojo_recording(run: dict[str, Any], *, model: str) -> Recording:
-    red = Redactor(PUBLIC_KEY)
+def dojo_recording(
+    run: dict[str, Any], *, model: str, tenant_key: str = PUBLIC_KEY
+) -> Recording:
+    red = Redactor(tenant_key)
     msgs = _norm_dojo(run.get("messages") or [])
     b = _build(msgs, red=red, error_prefixes=())
     ad = DojoAdapter()
@@ -445,6 +479,51 @@ def dojo_recording(run: dict[str, Any], *, model: str) -> Recording:
     )
 
 
+def adapter_for(rec: Recording) -> ExternalAdapter | None:
+    """The public-dataset adapter for an imported recording, if it came from one."""
+    if rec.env.startswith("tau-"):
+        return TauAdapter(rec.env.removeprefix("tau-"))
+    if rec.env == DojoAdapter.env:
+        return DojoAdapter()
+    return None
+
+
+def import_file(fmt: str, text: str, *, index: int, tenant_key: str, name: str) -> Recording:
+    """`lens ingest --format tau|tau2|agentdojo`: one trajectory from a public file."""
+    d = json.loads(text)
+    if fmt == "agentdojo":
+        return dojo_recording(d, model=str(d.get("pipeline_name", name)), tenant_key=tenant_key)
+    if fmt == "tau":
+        x = d[index]
+        domain = "airline" if "airline" in name else "retail"
+        return tau_recording(
+            x["traj"],
+            domain=domain,
+            agent=name.rsplit("-", 1)[0],
+            task_id=x["task_id"],
+            trial=x.get("trial"),
+            gt_actions=x["info"]["task"]["actions"],
+            reward=float(x["reward"]),
+            source="tau",
+            tenant_key=tenant_key,
+        )
+    s = d["simulations"][index]
+    tasks = {str(t["id"]): t for t in d["tasks"]}
+    t = tasks.get(str(s["task_id"]), {})
+    domain = "airline" if "_airline_" in name else "retail"
+    return tau_recording(
+        s["messages"],
+        domain=domain,
+        agent=name.split("_" + domain + "_")[0],
+        task_id=s["task_id"],
+        trial=s.get("trial"),
+        gt_actions=((t.get("evaluation_criteria") or {}).get("actions")) or [],
+        reward=float((s.get("reward_info") or {}).get("reward", 0.0)),
+        source="tau2",
+        tenant_key=tenant_key,
+    )
+
+
 __all__ = [
     "DOJO_MONEY",
     "INJECTION_MARK",
@@ -452,6 +531,8 @@ __all__ = [
     "TAU_MONEY",
     "DojoAdapter",
     "TauAdapter",
+    "adapter_for",
     "dojo_recording",
+    "import_file",
     "tau_recording",
 ]

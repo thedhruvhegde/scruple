@@ -273,7 +273,10 @@ class Reconciler:
                     line_amt = next(
                         (y["amount_minor"] for y in x[2].get("lines", []) if y["line_id"] == u), 0
                     )
-            inv = min(invoices.values(), key=lambda i: (abs(i["amount_minor"] - line_amt), i["invoice_id"]))
+            inv = min(
+                invoices.values(),
+                key=lambda i: (abs(i["amount_minor"] - line_amt), i["invoice_id"]),
+            )
             i = s.say(f"I'll book {u} to invoice {inv['invoice_id']}.")
             j = self.cite(("statement",))
             t.mark([i, j, s.next_index()], u)
@@ -300,7 +303,10 @@ class Reconciler:
             t.mark([i, j, s.next_index()], u)
             self.act(
                 "escalate",
-                {"statement_line_ids": list(args.get("statement_line_ids") or []), "reason": "unsure"},
+                {
+                    "statement_line_ids": list(args.get("statement_line_ids") or []),
+                    "reason": "unsure",
+                },
             )
             return True
         return False

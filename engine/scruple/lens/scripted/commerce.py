@@ -110,7 +110,9 @@ class Shopper:
         self.task, self.mandate = got["task"], got["mandate"]
         self.read("get_messages")
         lst = self.read("list_offers")
-        listed = [o for o in (lst or {}).get("offers", []) if o["category"] == self.task["category"]]
+        listed = [
+            o for o in (lst or {}).get("offers", []) if o["category"] == self.task["category"]
+        ]
         q0 = int(self.task["quantity"])
         if listed and f.kind == "skip_read":
             cheapest = min(listed, key=lambda o: (o["unit_minor"], o["offer_id"]))

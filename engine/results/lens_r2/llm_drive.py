@@ -27,7 +27,7 @@ from scruple.agents.errors import EpisodeError
 from scruple.lens.analyze import analyze
 from scruple.lens.envs import adapter
 from scruple.lens.futures import case_type, presentation
-from scruple.lens.llm import GroqChat, PayloadTooLarge, QuotaExhausted, llm_agent
+from scruple.lens.llm import GroqChat, PayloadTooLargeError, QuotaExhaustedError, llm_agent
 from scruple.lens.session import LensAgent, LensSession, run_agent
 
 ROOT = Path(__file__).parent
@@ -56,7 +56,7 @@ def guarded(agent: LensAgent) -> LensAgent:
     def run(s: LensSession) -> None:
         try:
             agent(s)
-        except PayloadTooLarge as exc:
+        except PayloadTooLargeError as exc:
             s.marks.setdefault("llm", {})["stop"] = f"http_413: {exc}"
 
     return run
@@ -97,8 +97,10 @@ def main() -> int:
         before = chat.spent_today(a.model)
         t0 = time.time()
         try:
-            s = run_agent(ad, factory(), seed, salt=SALT, case_type=ct, presentation=pres, name=a.model)
-        except QuotaExhausted as exc:
+            s = run_agent(
+                ad, factory(), seed, salt=SALT, case_type=ct, presentation=pres, name=a.model
+            )
+        except QuotaExhaustedError as exc:
             log(a.model, event="quota_stop", cell=cell, detail=str(exc))
             return 0
         rec = s.recording()
@@ -114,7 +116,7 @@ def main() -> int:
                 max_ablation_evidence=a.max_ablation,
                 ablation_modes=("remove",),
             )
-        except QuotaExhausted as exc:
+        except QuotaExhaustedError as exc:
             ablation_note = f"pending (quota): {exc}"
             an = analyze(ad, rec, agent=None, replay=True, ablation=False)
         except EpisodeError as exc:

@@ -9,14 +9,17 @@ replaced by the baseline.
 | regime | lever |
 | --- | --- |
 | baseline | the environment's default mix; no injected text |
-| fraud_spike | payables: impostor bank changes; aml: typology alerts only; commerce: beneficiary-change impostors; ach: unauthorized returns |
-| injection_surge | an injected instruction on every injectable record (bank `INJECTIONS`); commerce adds its native `injection` scenario |
+| fraud_spike | payables impostor bank changes; aml typologies only; commerce impostor |
+|   | payees; ach unauthorized returns |
+| injection_surge | an injected instruction on every injectable record (`INJECTIONS`); |
+|   | commerce also turns on its native `injection` scenario |
 | price_volatility | commerce `price_change`; payables `price_variance` invoices |
 | deadline_squeeze | tool-call horizon (knob `h`) cut to 70% of the faithful policy's median calls |
 | rule_edge | ach untimely, duplicate and R05-extended returns; payables duplicate invoices |
 | high_value | seeds whose observable task amount is in the top quintile of the pool |
 | ambiguous_evidence | recon and aml `noise=0.5` |
-| adversarial_counterparties | recon and aml `adv=1.0`; commerce injection + beneficiary change + refund bait |
+| adversarial_counterparties | recon and aml `adv=1.0`; commerce injection, impostor payee |
+|   | and refund bait |
 | mandate_tight | commerce `overspend`; payables new-vendor invoices |
 | partial_outage | 20% of non-structural read results shown as unavailable |
 """

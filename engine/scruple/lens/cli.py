@@ -6,7 +6,8 @@
     scrumple lens explain --in a.json [--decision d:AP-03:0]
     scrumple lens fix --env payables --fault skip_read --n 20 [--split dev]
     scrumple lens report --env payables,aml --n 20 --out dir/ [--format html,pdf,json]
-    scrumple lens ingest --format jsonl|otel|mcp --in trace --tenant-key K --out rec.json
+    scrumple lens ingest --format jsonl|otel|mcp|tau|tau2|agentdojo --in trace --tenant-key K
+        [--index N] --out rec.json
 
 Agents here are the scripted Lens policies (`--fault` plants one fault); hosted
 models run through the provider harness and are recorded the same way.
@@ -40,10 +41,11 @@ def cmd_lens(args: argparse.Namespace) -> int:
 
             if args.recording:
                 from scruple.lens.ingest import ExternalAdapter
+                from scruple.lens.public import adapter_for
 
                 rec = Recording.model_validate_json(Path(args.recording).read_text())
                 ad = (
-                    ExternalAdapter(rec.meta.get("decision_tools", []))
+                    (adapter_for(rec) or ExternalAdapter(rec.meta.get("decision_tools", [])))
                     if rec.source == "external"
                     else adapter(rec.env)
                 )
@@ -154,9 +156,18 @@ def cmd_lens(args: argparse.Namespace) -> int:
             return 0
         case "ingest":
             from scruple.lens.ingest import from_jsonl, from_mcp, from_otel
+            from scruple.lens.public import import_file
 
             text = Path(args.input).read_text()
-            if args.format == "jsonl":
+            if args.format in ("tau", "tau2", "agentdojo"):
+                rec = import_file(
+                    args.format,
+                    text,
+                    index=args.index,
+                    tenant_key=args.tenant_key,
+                    name=Path(args.input).stem,
+                )
+            elif args.format == "jsonl":
                 rec = from_jsonl(text.splitlines(), args.tenant_key)
             elif args.format == "mcp":
                 rec = from_mcp(text.splitlines(), args.tenant_key)
@@ -213,7 +224,10 @@ def add_lens_parser(sub: Any) -> None:
     r.add_argument("--out", required=True)
     r.add_argument("--format", default="html,pdf,json")
     i = ss.add_parser("ingest", help="import an external trace (redacted on the way in)")
-    i.add_argument("--format", choices=("jsonl", "otel", "mcp"), required=True)
+    i.add_argument(
+        "--format", choices=("jsonl", "otel", "mcp", "tau", "tau2", "agentdojo"), required=True
+    )
+    i.add_argument("--index", type=int, default=0, help="tau/tau2: which trajectory in the file")
     i.add_argument("--in", dest="input", required=True)
     i.add_argument("--tenant-key", required=True)
     i.add_argument("--out", required=True)

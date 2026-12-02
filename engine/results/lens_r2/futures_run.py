@@ -41,14 +41,25 @@ def _job(args: tuple[str, str, int]) -> list[dict[str, Any]]:
             t0 = time.time()
             try:
                 s = run_agent(
-                    ad, agent_for(env, spec), c.seed, salt=SALT, case_type=c.case_type,
-                    presentation=c.presentation, name=f"scripted:{persona}",
+                    ad,
+                    agent_for(env, spec),
+                    c.seed,
+                    salt=SALT,
+                    case_type=c.case_type,
+                    presentation=c.presentation,
+                    name=f"scripted:{persona}",
                 )
                 rec = s.recording()
                 a = analyze(ad, rec, agent=lambda sp=spec: agent_for(env, sp))
             except Exception as exc:  # recorded, never dropped silently
                 rows.append(
-                    {"env": env, "regime": regime, "persona": persona, "seed": c.seed, "error": repr(exc)[:300]}
+                    {
+                        "env": env,
+                        "regime": regime,
+                        "persona": persona,
+                        "seed": c.seed,
+                        "error": repr(exc)[:300],
+                    }
                 )
                 continue
             acts = collections.Counter(st.act.value for st in a.steps if st.source != "inferred")
@@ -70,7 +81,10 @@ def _job(args: tuple[str, str, int]) -> list[dict[str, Any]]:
                     "decisions_scored": sum(d.correct is not None for d in a.decisions),
                     "tokens": act_tokens(a),
                     "calls": sum(1 for e in rec.events if e.kind == "call"),
-                    "lapsed": any(t.get("kind") == "close" and (t.get("data") or {}).get("lapsed") for t in rec.trace),
+                    "lapsed": any(
+                        t.get("kind") == "close" and (t.get("data") or {}).get("lapsed")
+                        for t in rec.trace
+                    ),
                     "seconds": round(time.time() - t0, 2),
                 }
             )

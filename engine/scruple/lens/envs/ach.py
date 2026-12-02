@@ -74,13 +74,7 @@ def assess(case: dict[str, Any], status: dict[str, Any]) -> dict[str, Any] | Non
     )
     concede = not improper and code.group in (Group.UNAUTHORIZED, Group.STOPPED)
     action = (
-        "dishonor"
-        if improper
-        else "reinitiate"
-        if retry
-        else "accept"
-        if concede
-        else "write_off"
+        "dishonor" if improper else "reinitiate" if retry else "accept" if concede else "write_off"
     )
     return {
         "improper": improper,
@@ -281,7 +275,9 @@ class AchAdapter(Adapter):
         ep: Any,
         seen: list[tuple[str, Any, Any]] | None = None,
     ) -> list[tuple[str, Any]]:
-        v = lambda n: var(n, UNIT)  # noqa: E731
+        def v(name: str) -> str:
+            return var(name, UNIT)
+
         match tool:
             case "dishonor":
                 return [(v("improper"), True)]

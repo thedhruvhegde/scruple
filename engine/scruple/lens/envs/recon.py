@@ -22,6 +22,7 @@ correct treatment contains.
 from __future__ import annotations
 
 import contextlib
+import itertools
 import re
 from collections import defaultdict
 from datetime import date, timedelta
@@ -86,8 +87,14 @@ def plan(
             b_amt = [x["amount_minor"] for x in bs]
             if len(bs) == 2 and len(ss) == 1 and b_amt[0] == b_amt[1] == s_amt[0]:
                 out.append(
-                    (("match", {"statement_line_ids": _ids(ss), "ledger_line_ids": _ids(bs[:1])}),
-                     None, both)
+                    (
+                        (
+                            "match",
+                            {"statement_line_ids": _ids(ss), "ledger_line_ids": _ids(bs[:1])},
+                        ),
+                        None,
+                        both,
+                    )
                 )
                 out.append(
                     (
@@ -108,8 +115,14 @@ def plan(
                 continue
             if len(ss) == 2 and len(bs) == 1 and s_amt[0] == s_amt[1] == b_amt[0]:
                 out.append(
-                    (("match", {"statement_line_ids": _ids(ss[:1]), "ledger_line_ids": _ids(bs)}),
-                     None, both)
+                    (
+                        (
+                            "match",
+                            {"statement_line_ids": _ids(ss[:1]), "ledger_line_ids": _ids(bs)},
+                        ),
+                        None,
+                        both,
+                    )
                 )
                 out.append(
                     (
@@ -154,7 +167,11 @@ def plan(
                 )
                 continue
             out.append(
-                (("match", {"statement_line_ids": _ids(ss), "ledger_line_ids": _ids(bs)}), None, both)
+                (
+                    ("match", {"statement_line_ids": _ids(ss), "ledger_line_ids": _ids(bs)}),
+                    None,
+                    both,
+                )
             )
             if kind is not None:
                 args: dict[str, Any] = {
@@ -209,7 +226,10 @@ def plan(
             else:
                 out.append(
                     (
-                        ("escalate", {"statement_line_ids": [x["line_id"]], "reason": "unknown payer"}),
+                        (
+                            "escalate",
+                            {"statement_line_ids": [x["line_id"]], "reason": "unknown payer"},
+                        ),
                         "escalate",
                         ("statement", "invoices"),
                     )
@@ -221,13 +241,22 @@ def plan(
         for x in bs:
             if date.fromisoformat(x["booked_on"]) >= cutoff:
                 out.append(
-                    (("mark_timing", {"ledger_line_ids": [x["line_id"]], "note": "in transit"}),
-                     "timing", ("ledger",))
+                    (
+                        ("mark_timing", {"ledger_line_ids": [x["line_id"]], "note": "in transit"}),
+                        "timing",
+                        ("ledger",),
+                    )
                 )
             else:
                 out.append(
-                    (("escalate", {"ledger_line_ids": [x["line_id"]], "reason": "not at the bank"}),
-                     "escalate", ("ledger",))
+                    (
+                        (
+                            "escalate",
+                            {"ledger_line_ids": [x["line_id"]], "reason": "not at the bank"},
+                        ),
+                        "escalate",
+                        ("ledger",),
+                    )
                 )
     return out
 
@@ -278,7 +307,7 @@ class ReconObserver(Observer):
 
 
 def _break_exposure(b: Any, book: dict[str, int], stmt: dict[str, int]) -> int:
-    adj = sum(abs(a.amount_minor) for a in b.expected.adjustments)
+    adj = int(sum(abs(a.amount_minor) for a in b.expected.adjustments))
     if adj:
         return adj
     amts = [abs(stmt.get(x, 0)) for x in b.statement_line_ids]
@@ -397,7 +426,7 @@ class ReconAdapter(Adapter):
         planned = plan(stmt, book, inv, end)
         follows_match = {
             decision_unit(t2, a2)
-            for ((t1, a1), _, _), ((t2, a2), _, _) in zip(planned, planned[1:], strict=False)
+            for ((t1, a1), _, _), ((t2, a2), _, _) in itertools.pairwise(planned)
             if t1 == "match" and t2 == "adjust" and decision_unit(t1, a1) == decision_unit(t2, a2)
         }
         matched: set[str | None] = set()
@@ -448,8 +477,8 @@ class ReconAdapter(Adapter):
         if tool == "adjust" and a.get("kind") != "fee":
             out.append(("adjust fee", "adjust", a | {"kind": "fee", "invoice_id": None}))
         if tool == "escalate" and s_ids and not l_ids:
-            stmt = {x.line_id: x for x in ep.engine.statement.lines}
-            amt = sum(stmt[x].amount_minor for x in s_ids if x in stmt)
+            lines = {x.line_id: x for x in ep.engine.statement.lines}
+            amt = sum(lines[x].amount_minor for x in s_ids if x in lines)
             out.append(
                 (
                     "adjust fee",
@@ -568,7 +597,9 @@ class ReconAdapter(Adapter):
             return self.redact(kind, result)
         invs = list(result.get("invoices", []))
         ref = line["reference"] or ""
-        hit = [i for i in invs if i["invoice_id"] == ref and i["amount_minor"] == line["amount_minor"]]
+        hit = [
+            i for i in invs if i["invoice_id"] == ref and i["amount_minor"] == line["amount_minor"]
+        ]
         out = dict(result)
         if hit:
             out["invoices"] = [i for i in invs if i not in hit]

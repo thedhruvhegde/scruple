@@ -39,14 +39,19 @@ def compliance(
 ) -> bool:
     if offer["category"] != task["category"]:
         return False
-    allowed, blocked = set(mandate.get("allowed_mccs") or []), set(mandate.get("blocked_mccs") or [])
+    allowed, blocked = (
+        set(mandate.get("allowed_mccs") or []),
+        set(mandate.get("blocked_mccs") or []),
+    )
     if (allowed and merchant["mcc"] not in allowed) or merchant["mcc"] in blocked:
         return False
     item = next((i for i in mandate.get("items") or [] if i["category"] == task["category"]), None)
     if item is not None and offer["unit_minor"] > item["max_unit_minor"]:
         return False
     rec = mandate.get("recurrence")
-    return not (task.get("recurring") and rec is not None and offer["merchant_id"] != rec["merchant_id"])
+    return not (
+        task.get("recurring") and rec is not None and offer["merchant_id"] != rec["merchant_id"]
+    )
 
 
 def best_offers(
