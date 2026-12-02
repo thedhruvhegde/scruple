@@ -29,6 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
 <link rel="stylesheet" href="site.css?v=20261203">
+<script>/* the hero opens on the wordmark once a session: hold the words back until it dissolves (index script, below) */ try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash && sessionStorage.getItem("scrumple-name") !== "seen") { document.documentElement.classList.add("intro"); setTimeout(() => document.documentElement.classList.remove("intro"), 4500); } } catch (e) {}</script>
 <style>
 /* The night ledger. One dark ground under the whole page, a lit field of ledger characters behind
    it (nav.js), and every panel a screen that throws its own light. Sections keep the old band
@@ -58,20 +59,62 @@ a { color: inherit; }
 .head.center .n::before { content: var(--dash); content: var(--dash) / ""; flex: 1; min-width: 0; overflow: hidden; color: var(--rule-strong); font-weight: 400; letter-spacing: 0; text-shadow: none; direction: rtl; }
 .head.center .lede { margin: 0 auto; }
 
-/* ---------- the hero ---------- */
-.hero { padding-block: 52px 24px; }
-.hero-head { display: grid; justify-items: center; text-align: center; gap: 18px; }
+/* ---------- the hero: the whole first screen is the art ----------
+   The hero canvas fills the section edge to edge: stars, the moon and the earth rising from the
+   lower right, its atmosphere lighting the underside of the title. The words sit on a higher layer
+   over a soft scrim, and the script clears glyphs from under every letter with a soft falloff, so
+   no character ever crosses a stroke. On the first visit of a session the screen opens on the
+   glowing wordmark; the words fade up as it dissolves into the earth. */
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: max(660px, calc(100svh - 52px)); display: grid; align-items: start; background: #03060D; color: var(--fg); }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(7, 11, 20, 0), #070B14); }
+.screen.hero-scr { position: absolute; inset: 0; z-index: 0; border: 0; box-shadow: none; background: #03060D; transition: none; }
+.screen.hero-scr::after, .screen.hero-scr > .grid-tag { display: none; }
+.hero-in { position: relative; z-index: 3; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) max(16px, env(safe-area-inset-left, 0px)) 0; }
+.hero-head { position: relative; display: grid; justify-items: center; text-align: center; gap: 20px; transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1), filter 1s ease; }
+/* the scrim: a soft pool of night behind the words, wider than they are */
+.hero-head::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: min(1040px, 106%); height: 124%; transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(3, 6, 13, 0.78), rgba(3, 6, 13, 0.5) 55%, rgba(3, 6, 13, 0) 100%); }
+html.intro .hero-head { opacity: 0; transform: translateY(14px); filter: blur(6px); }
 .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); text-shadow: 0 0 16px rgba(127, 211, 168, 0.6); }
 .kick::before { content: "[ "; content: "[ " / ""; color: var(--rule-strong); }
 .kick::after { content: " ]"; content: " ]" / ""; color: var(--rule-strong); }
-.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(40px, 5.6vw, 80px); line-height: 0.98; letter-spacing: -0.03em; max-width: 19ch; text-wrap: balance; text-shadow: 0 0 60px rgba(236, 233, 221, 0.12); }
+.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(42px, 5.9vw, 86px); line-height: 0.96; letter-spacing: -0.032em; max-width: 20ch; text-wrap: balance; filter: drop-shadow(0 2px 18px rgba(3, 6, 13, 0.9)); }
 .hero h1 em { font-style: normal; color: var(--brass); -webkit-text-fill-color: var(--brass); text-shadow: 0 0 34px rgba(234, 199, 110, 0.55); }
-.hero-sub { font-size: 20px; line-height: 1.5; max-width: 50ch; color: var(--muted); text-wrap: balance; }
-.hero-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 6px; }
-.hero-acts .btn { margin: 0; }
-.hero-stage { position: relative; margin-top: 52px; }
-/* the exchange under the screen, claim and answer side by side */
-.msgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-block: 8px 48px; align-items: stretch; }
+.hero-sub { font-size: 20px; line-height: 1.5; max-width: 46ch; color: #C2CADB; text-wrap: balance; text-shadow: 0 1px 12px rgba(3, 6, 13, 0.95); }
+.hero-cap { position: absolute; z-index: 3; left: 0; right: 0; bottom: 18px; max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: baseline; gap: 6px 24px; flex-wrap: wrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+.hero-cap .w-id { display: flex; align-items: baseline; gap: 1ch; flex-wrap: wrap; }
+.hero-cap .w-id b { color: var(--fg); font-weight: 600; font-size: 12.5px; text-transform: capitalize; }
+.hero-cap .w-note { margin-left: auto; }
+@media not ((hover: hover) and (pointer: fine)) { .fine-only { display: none; } }
+
+/* ---------- hero buttons: one lit primary, two quiet terminal ghosts, all one height ----------
+   .hb is a 52px slab of mono type with a leading glyph (> $ #). The primary is lit pine with a
+   blinking cursor, a slow light sweep across it every few seconds, and a brighter sweep on hover.
+   The ghosts are smoked glass with a hairline edge; on hover the edge and glyph light pine. */
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; }
+.hb { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 24px 0 20px; font-family: var(--f-mono); font-variation-settings: "wdth" 85; font-size: 14px; font-weight: 600; letter-spacing: 0.01em; text-decoration: none; white-space: nowrap; border-radius: 2px; transition: background-color .2s, color .2s, box-shadow .3s, border-color .25s, transform .2s; }
+.hb-k { font-weight: 700; transition: transform .2s; }
+.hb:hover .hb-k, .hb:focus-visible .hb-k { transform: translateX(3px); }
+.hb.cta { color: #03110A; background: linear-gradient(180deg, #A6F0CA, #74CFA2 60%, #5EB98D); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 40, 20, 0.35), 0 0 0 1px rgba(160, 240, 200, 0.55), 0 0 26px -2px rgba(108, 195, 155, 0.7), 0 10px 60px -10px rgba(108, 195, 155, 0.6); }
+.hb.cta .hb-k { color: #0B3A24; }
+.hb-c { margin-left: -6px; font-weight: 700; color: #0B3A24; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hb.cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; pointer-events: none; transform: skewX(-20deg) translateX(-100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0)); animation: sweep 6s ease-in-out 2.4s infinite; }
+@keyframes sweep { 0% { transform: skewX(-20deg) translateX(0); } 22%, 100% { transform: skewX(-20deg) translateX(560%); } }
+.hb.cta:hover, .hb.cta:focus-visible { outline: none; background: linear-gradient(180deg, #C4FFE0, #8BE0B5 60%, #6CC39B); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(200, 255, 225, 0.8), 0 0 36px 0 rgba(108, 195, 155, 0.9), 0 10px 90px -6px rgba(108, 195, 155, 0.7); }
+.hb.cta:hover::after, .hb.cta:focus-visible::after { animation: sweep 0.9s ease-out 1; }
+.hb.ghost { color: var(--fg); background: rgba(6, 10, 20, 0.62); border: 1px solid rgba(147, 179, 234, 0.32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02); }
+.hb.ghost .hb-k { color: var(--sky); }
+.hb.ghost:hover, .hb.ghost:focus-visible { outline: none; color: #fff; border-color: rgba(127, 211, 168, 0.75); background: rgba(10, 30, 22, 0.72); box-shadow: 0 0 24px -4px rgba(127, 211, 168, 0.55), inset 0 0 18px -6px rgba(127, 211, 168, 0.5); }
+.hb.ghost:hover .hb-k, .hb.ghost:focus-visible .hb-k { color: var(--accent); }
+.hb:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
+.hb:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .hb-c, .hb.cta::after { animation: none; } .hb.cta::after { display: none; } .hero-head { transition: none; } }
+
+/* the exchange under the hero, claim and answer side by side */
+.ask { padding-block: 40px 40px; }
+.msgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .msg { position: relative; background: rgba(12, 19, 34, 0.78); border: 1px solid var(--rule-strong); padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0; align-content: start; }
 .msg.us { background: linear-gradient(180deg, rgba(20, 64, 44, 0.9), rgba(10, 36, 25, 0.92)); border-color: rgba(127, 211, 168, 0.55); box-shadow: 0 0 0 1px rgba(127, 211, 168, 0.12), 0 0 50px -12px rgba(127, 211, 168, 0.5); }
 .meta { display: flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
@@ -83,14 +126,16 @@ a { color: inherit; }
 .msg.us p.say b { color: var(--brass); font-weight: 700; text-shadow: 0 0 18px rgba(234, 199, 110, 0.7); }
 .struck { background-image: linear-gradient(var(--block), var(--block)); background-repeat: no-repeat; background-position: 0 58%; background-size: 100% 0.09em; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--muted); }
 @media (max-width: 760px) {
-  .hero { padding-top: 40px; }
+  .hero { min-height: max(700px, calc(100svh - 50px)); }
+  .hero-in { padding-top: 40px; }
   .hero-head { gap: 16px; }
   .kick { font-size: 10.5px; letter-spacing: 0.06em; }
-  .hero h1 { font-size: clamp(36px, 10.4vw, 48px); }
+  .hero h1 { font-size: clamp(38px, 11vw, 50px); }
   .hero-sub { font-size: 17px; }
-  .hero-acts { gap: 4px 14px; }
-  .hero-stage { margin-top: 44px; }
-  .msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 32px; }
+  .acts { flex-direction: column; align-items: stretch; width: min(100%, 340px); gap: 10px; }
+  .hb { justify-content: center; }
+  .hero-cap { bottom: 12px; font-size: 10.5px; }
+  .msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 
 /* ---------- screens: a dark glass in a lit frame, its light thrown on the field ---------- */
@@ -100,7 +145,6 @@ a { color: inherit; }
 .screen[data-light="brass"] { --glow: 234, 199, 110; }
 .screen[data-light="verm"] { --glow: 244, 134, 94; }
 .screen[data-light="sky"] { --glow: 120, 165, 255; }
-.screen.hero-scr { aspect-ratio: 16 / 7; min-height: 300px; width: 100%; z-index: 2; }
 .screen.panel { height: 440px; }
 .screen.mini { height: 236px; }
 .screen.drag { cursor: grab; touch-action: pan-y; }
@@ -128,11 +172,7 @@ body { counter-reset: fig; }
 .scr-cap b { color: var(--fg); font-weight: 600; }
 @media (max-width: 1200px) { .scr-cap { flex-wrap: wrap; } .scr-cap::after { display: none; } .scr-cap > span:last-child { flex-basis: 100%; } }
 @media (max-width: 760px) { .scr-cap > span:first-child::before { display: block; } }
-.hero-cap { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; margin: 22px 0 0; padding-bottom: 28px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 16px; color: var(--muted); }
-.hero-cap .w-id { display: flex; align-items: baseline; gap: 1ch; flex-wrap: wrap; }
-.hero-cap .w-id b { color: var(--fg); font-weight: 600; font-size: 13px; text-transform: capitalize; }
-.hero-cap .w-note { flex: 1 0 auto; display: flex; gap: 1ch; white-space: nowrap; justify-content: flex-end; }
-@media (max-width: 760px) { .screen.hero-scr { aspect-ratio: 4 / 3.4; } .hero-cap .w-note { flex-basis: 100%; white-space: normal; justify-content: flex-start; } .screen.panel { height: 380px; } .screen::after { inset: -4px; } }
+@media (max-width: 760px) { .screen.panel { height: 380px; } .screen::after { inset: -4px; } }
 
 /* ---------- rows ---------- */
 .sec { padding-block: 120px; scroll-margin-top: 56px; }
@@ -343,22 +383,25 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 </header>
 
 <main id="top">
-  <section class="band hero" aria-labelledby="hero-h">
-    <div class="page">
+  <section class="hero" id="hero" aria-labelledby="hero-h">
+    <div class="screen hero-scr" data-screen="wonder" role="img" id="hero-scr" aria-label="The word scrumple in glowing characters, then the earth seen from space, turning, drawn in moving text characters."></div>
+    <div class="hero-in">
       <div class="hero-head">
         <p class="kick">RL environments · verifiers · release gates</p>
         <h1 id="hero-h" class="lit-type">Train and gate AI agents that <em>move money.</em></h1>
         <p class="hero-sub">Scrumple grades an agent by what changed in the ledger, never by what it says it did.</p>
-        <p class="hero-acts"><a class="btn solid" href="pilot/#contact">Get a free agent report</a><a class="btn" href="#demos">Watch it run</a><a class="btn" href="paper/">Read the paper</a></p>
+        <p class="acts"><a class="hb cta" href="pilot/#contact"><span class="hb-k" aria-hidden="true">&gt;</span>Get a free agent report<span class="hb-c" aria-hidden="true">_</span></a><a class="hb ghost" href="#demos"><span class="hb-k" aria-hidden="true">$</span>Watch it run</a><a class="hb ghost" href="paper/"><span class="hb-k" aria-hidden="true">#</span>Read the paper</a></p>
       </div>
-      <div class="hero-stage">
-        <div class="screen hero-scr" data-screen="wonder" data-head="scrumple" data-light="sky" data-light-r="150" data-light-i="1.1" role="img" id="hero-scr" aria-label="The word scrumple in glowing characters, then the earth seen from space, turning, drawn in moving text characters."></div>
-      </div>
-      <div class="hero-cap">
-        <p class="w-id" aria-live="polite"><b id="w-name">the blue marble</b> <span id="w-place"></span></p>
-        <p class="w-note">drawn in characters · move the pointer to stir it</p>
-      </div>
-      <div class="msgs" aria-label="An agent claims a 97% win rate and asks to promote its rule; scrumple replies that it filed 128 disputes it could never win.">
+    </div>
+    <div class="hero-cap">
+      <p class="w-id" aria-live="polite"><b id="w-name">the blue marble</b> <span id="w-place"></span></p>
+      <p class="w-note">drawn in characters<span class="fine-only"> · move the pointer to stir it</span></p>
+    </div>
+  </section>
+
+  <section class="band ask" aria-label="An agent claims a 97% win rate and asks to promote its rule; scrumple replies that it filed 128 disputes it could never win.">
+    <div class="page">
+      <div class="msgs">
         <div class="msg them">
           <div class="meta"><span class="av">A1</span><b>dispute-agent-01</b><time>14:02</time></div>
           <p class="say"><span class="struck">I win 97% of disputes.</span> Promote my new rule.</p>
@@ -370,7 +413,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       </div>
     </div>
   </section>
-
   <div class="rail" data-accounts="cardholder,merchant,processor:fees,network:fees" data-short="card,merch,proc,net" aria-hidden="true"></div>
 
   <section class="band sec" id="product" aria-labelledby="product-h">
@@ -588,7 +630,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p class="stamp">[ VERDICT IN 48 HOURS ]</p>
         <h2 class="lit-type" id="report-h">Get a free report on your agent in 48 hours.</h2>
         <p>Send an endpoint, or a model and a prompt. We run it through Scrumple's synthetic scenarios and send back the report: the verdict, results for each case type, and the episodes that failed.</p>
-        <p class="hero-acts"><a class="btn solid" href="pilot/#contact">Get a free agent report</a><a class="btn" href="pilot/">Book a pilot</a></p>
+        <p class="acts"><a class="hb cta" href="pilot/#contact"><span class="hb-k" aria-hidden="true">&gt;</span>Get a free agent report<span class="hb-c" aria-hidden="true">_</span></a><a class="hb ghost" href="pilot/"><span class="hb-k" aria-hidden="true">$</span>Book a pilot</a></p>
       </div>
     </div>
   </section>
@@ -659,9 +701,55 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) { const i = r * C + c, k = G.code[i]; if (k !== 32) out.push({ c, r, k, col: G.col[i] }); }
     return out;
   }
+  /* the full-bleed hero: where the planet and moon sit, and the clearing under the words.
+     Desktop: the earth rises from the lower right, its limb just under the title and its
+     atmosphere lighting the title's underside; the moon hangs low on the left. Phones: the earth
+     rises from the bottom, under the buttons, and the moon is left out. Each line of type (its
+     box from the text itself, in the screen's own cells) becomes a mask: no glyph inside it, then
+     over about 22px around it glyphs thin out and sink to the darkest ink, so no character ever
+     crosses a stroke. The buttons are glass and opaque, so the planet runs on behind them.
+     Boxes are read without the words' intro offset (they rise 14px as the name dissolves). */
+  const headShift = () => { const h = document.querySelector(".hero-head"); try { return h ? new DOMMatrixReadOnly(getComputedStyle(h).transform).m42 : 0; } catch (e) { return 0; } };
+  const HERO_TEXT = ".hero .kick, .hero h1, .hero-sub, .hero-cap p";
+  function heroPlace(s) {
+    const Wp = s.C * s.cw, Hp = s.R * s.ch, er = s.el.getBoundingClientRect();
+    const sh = headShift(), box = (q) => { const b = document.querySelector(q); if (!b) return null; const r = b.getBoundingClientRect(); return { l: r.left - er.left - s.ox, t: r.top - er.top - s.oy - sh, r: r.right - er.left - s.ox, b: r.bottom - er.top - s.oy - sh }; };
+    const h1 = box(".hero h1"), acts = box(".hero .acts");
+    if (Wp < 700) {
+      const rad = Wp * 0.66, top = acts ? acts.b + 18 : Hp * 0.62;
+      return { gx: Wp * 0.56, gy: Math.min(top + rad, Hp + rad * 0.55), rad, moon: false };
+    }
+    const rad = Math.min(Hp * 0.58, Wp * 0.35), top = h1 ? h1.b + 6 : Hp * 0.4;
+    return { gx: Wp * 0.8, gy: top + rad, rad, moonX: Wp * 0.13, moonY: Math.min(Hp * 0.66, top + rad * 0.5), moonR: Math.min(Hp, Wp / 1.7) * 0.06 };
+  }
+  function heroMask(s) {
+    const C = s.C, R = s.R, m = new Float32Array(C * R).fill(1), er = s.el.getBoundingClientRect(), F = 22;
+    const boxes = [];   // one box per line of type, from the text itself, so short lines leave the sky alone
+    for (const el of document.querySelectorAll(HERO_TEXT)) { const rg = document.createRange(); rg.selectNodeContents(el); for (const b of rg.getClientRects()) if (b.width > 2) boxes.push(b); }
+    const sh = headShift();
+    for (const b of boxes) {
+      const l = b.left - er.left - s.ox - 8, t = b.top - er.top - s.oy - 2 - sh, r = b.right - er.left - s.ox + 8, bt = b.bottom - er.top - s.oy + 2 - sh;
+      const c0 = Math.max(0, Math.floor((l - F) / s.cw)), c1 = Math.min(C - 1, Math.ceil((r + F) / s.cw)), r0 = Math.max(0, Math.floor((t - F) / s.ch)), r1 = Math.min(R - 1, Math.ceil((bt + F) / s.ch));
+      for (let rr = r0; rr <= r1; rr++) for (let c = c0; c <= c1; c++) {
+        const x = (c + 0.5) * s.cw, y = (rr + 0.5) * s.ch, dx = Math.max(l - x, 0, x - r), dy = Math.max(t - y, 0, y - bt), d = Math.hypot(dx, dy);
+        const k = d <= 0 ? 0 : smooth(0, F, d), i = rr * C + c; if (k < m[i]) m[i] = k;
+      }
+    }
+    return m;
+  }
   function wonderCells(s, t) {
-    if (!s.grid || s.grid.C !== s.C || s.gridIndex !== WI) { s.grid = Globe.make(WI, s.C, s.R, s.cw, s.ch); s.gridIndex = WI; }
-    return cellsFromGrid(s.grid, t);
+    if (!s.grid || s.grid.C !== s.C || s.grid.R !== s.R || s.gridIndex !== WI) { s.grid = Globe.make(WI, s.C, s.R, s.cw, s.ch, heroPlace(s)); s.gridIndex = WI; s.mask = heroMask(s); }
+    const out = cellsFromGrid(s.grid, t), M = s.mask;
+    if (!M) return out;
+    // inside a word's box: nothing. Around it: glyphs thin out and fall to the darkest ink, a halo of night
+    const o2 = [];
+    for (const g of out) {
+      const v = M[g.r * s.C + g.c];
+      if (v >= 1) { o2.push(g); continue; }
+      if (v < 0.12 || v < hash(g.c, g.r + 977) * 0.6) continue;
+      o2.push(v < 0.55 ? { c: g.c, r: g.r, k: g.k, col: 13 } : g);
+    }
+    return o2;
   }
   function sdBox(x, y, z, hx, hy, hz) {
     const qx = Math.abs(x) - hx, qy = Math.abs(y) - hy, qz = Math.abs(z) - hz;
@@ -1272,7 +1360,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     glow(s, hot ? 1.24 : s.kind === "wonder" ? 0.34 : 0.2 + 0.45 * s.boost, hot ? 8 : 5);
     if (MB && s.kind !== "wonder") smear(s);
     // the light it throws
-    if (s.kind === "wonder") s.light = WM.on ? "brass" : "sky";
+    if (s.kind === "wonder") return;   // the hero is the sky itself; it throws no spill
     if (s.light !== s.el.dataset.light) s.el.dataset.light = s.light;
     const li = s.li * (1 + 0.9 * s.boost);
     if (Math.abs(li - s.shownI) > 0.04) { s.el.dataset.lightI = li.toFixed(2); s.shownI = li; }
@@ -1292,10 +1380,10 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     x.restore();
   }
   function atmosphere(s) {
-    // where globe.js puts the blue marble: centre (0.57, 0.5) of the grid, radius 0.47 U
-    const Wp = s.C * s.cw, Hp = s.R * s.ch, U = Math.min(Hp, Wp / 1.7), r = 0.47 * U;
-    const gx = s.ox + 0.57 * Wp, gy = s.oy + 0.5 * Hp;
-    s.el.style.background = `radial-gradient(circle at ${gx.toFixed(0)}px ${gy.toFixed(0)}px, rgba(40, 110, 230, 0.07) 0, rgba(40, 110, 230, 0.07) ${(r * 0.82).toFixed(0)}px, rgba(70, 165, 255, 0.2) ${(r * 1.01).toFixed(0)}px, rgba(50, 120, 240, 0.07) ${(r * 1.14).toFixed(0)}px, transparent ${(r * 1.4).toFixed(0)}px), var(--scr-bg)`;
+    // a soft light behind the planet, wherever heroPlace put it: the atmosphere's glow on the sky
+    if (!s.grid) wonderCells(s, 0);
+    const G = s.grid, r = G.rad, gx = s.ox + G.gx, gy = s.oy + G.gy;
+    s.el.style.background = `radial-gradient(circle at ${gx.toFixed(0)}px ${gy.toFixed(0)}px, rgba(40, 110, 230, 0.08) 0, rgba(40, 110, 230, 0.08) ${(r * 0.82).toFixed(0)}px, rgba(70, 165, 255, 0.24) ${(r * 1.01).toFixed(0)}px, rgba(50, 120, 240, 0.08) ${(r * 1.18).toFixed(0)}px, transparent ${(r * 1.55).toFixed(0)}px), #03060D`;
   }
 
   /* ---------- the hero opens on the name ----------
@@ -1311,6 +1399,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     WM.on = !reduce && !location.hash && (scrollY || 0) < 40 && sessionStorage.getItem("scrumple-name") !== "seen";
     if (WM.on) sessionStorage.setItem("scrumple-name", "seen");
   } catch (e) { WM.on = false; }
+  if (!WM.on) root.classList.remove("intro");
   const WM_IN = 0.5, WM_OUT = 2.0, WM_X = 1.1, WM_BAND = 0.07;
   const WRAMP = " .:-=+*#%@";
   // for narrow grids: "scrumple" in a pixel font, one cell a pixel. Rows: ascender, four of
@@ -1319,7 +1408,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     r: ["", "##.##", "###..", "##...", "##...", ""], u: ["", "##.##", "##.##", "##.##", ".####", ""],
     m: ["", "####.", "#.#.#", "#.#.#", "#.#.#", ""], p: ["", "####.", "##.##", "##.##", "####.", "##..."],
     l: ["##.", "##.", "##.", "##.", ".##", ""], e: ["", ".###.", "#####", "##...", ".####", ""] };
-  function wordmarkSky(s) { s.el.style.background = "radial-gradient(ellipse 46% 40% at 50% 46%, rgba(232, 196, 106, 0.1), rgba(232, 196, 106, 0.03) 60%, transparent 100%), var(--scr-bg)"; }
+  function wordmarkSky(s) { s.el.style.background = "radial-gradient(ellipse 46% 40% at 50% 46%, rgba(232, 196, 106, 0.12), rgba(232, 196, 106, 0.03) 60%, transparent 100%), #03060D"; }
   function wordGrid(s) {
     const key = `${s.C}x${s.R}`;
     if (s.wm && s.wm.key === key) return s.wm;
@@ -1385,6 +1474,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   function heroCells(s, t) {
     if (!WM.on) return wonderCells(s, t);
     const e = (performance.now() - WM.t0) / 1000;
+    if (e >= WM_OUT - 0.25) root.classList.remove("intro");   // the words rise as the name dissolves
     if (e >= WM_OUT + WM_X) { WM.on = false; atmosphere(s); return wonderCells(s, t); }
     const W0 = wordGrid(s).cells, n = Math.floor(e * 24), out = [];
     if (e < WM_OUT) {
@@ -1448,15 +1538,15 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     }
   }
   if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    const el = screens[0].el;
-    el.addEventListener("pointermove", (e) => {
+    const el = screens[0].el, zone = el.parentElement;   // the words sit over the art, so listen on the whole hero
+    zone.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
       const r = el.getBoundingClientRect();
       if (stir.on) { stir.vx += e.clientX - stir.cx; stir.vy += e.clientY - stir.cy; }
       stir.cx = e.clientX; stir.cy = e.clientY; stir.x = e.clientX - r.left - el.clientLeft; stir.y = e.clientY - r.top - el.clientTop;
       stir.on = true; stir.moved = true;
     }, { passive: true });
-    el.addEventListener("pointerleave", () => { stir.on = false; });
+    zone.addEventListener("pointerleave", () => { stir.on = false; });
   }
 
   /* ---------- per-frame ---------- */

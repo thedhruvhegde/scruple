@@ -147,10 +147,11 @@
     { name: "the blue marble", place: "earth from 35,000 km, turning", r: 0.47, cx: 0.57, cy: 0.5, sun: [0.62, 0.38, 0.69], tilt: 0.38, pitch: 0.22, lon0: 25, spin: TAU / 48, halo: 0.05, moon: true, sat: true, meteors: true, aurora: true },
   ];
 
-  function make(index, C, R, cw, ch) {
-    const T = textures(), P = LIST[index % LIST.length];
+  // o (optional) places the scene in pixels: { gx, gy, rad } for the planet, { moonX, moonY, moonR } or moon: false
+  function make(index, C, R, cw, ch, o) {
+    const T = textures(), P = o ? Object.assign({}, LIST[index % LIST.length], o) : LIST[index % LIST.length];
     const Wp = C * cw, Hp = R * ch, U = Math.min(Hp, Wp / 1.7), N = C * R;
-    const rad = P.r * U, gx = P.cx * Wp, gy = P.top !== undefined ? P.top * Hp + rad : P.cy * Hp;
+    const rad = P.rad !== undefined ? P.rad : P.r * U, gx = P.gx !== undefined ? P.gx : P.cx * Wp, gy = P.gy !== undefined ? P.gy : P.top !== undefined ? P.top * Hp + rad : P.cy * Hp;
     let L = P.sun;
     let sunX = 0, sunY = 0;
     if (P.sunAt) {   // a sun just over the limb: light from behind and above
@@ -205,7 +206,7 @@
     // moon: a small lit sphere with craters
     let moon = null;
     if (P.moon) {
-      const mx = 0.15 * Wp, my = 0.27 * Hp, mr = 0.075 * U, cells = [];
+      const mx = P.moonX ?? 0.15 * Wp, my = P.moonY ?? 0.27 * Hp, mr = P.moonR ?? 0.075 * U, cells = [];
       for (let r = Math.max(0, Math.floor((my - mr) / ch)); r <= Math.min(R - 1, Math.ceil((my + mr) / ch)); r++)
         for (let c = Math.max(0, Math.floor((mx - mr) / cw)); c <= Math.min(C - 1, Math.ceil((mx + mr) / cw)); c++) {
           const x = ((c + 0.5) * cw - mx) / mr, y = -((r + 0.5) * ch - my) / mr, d2 = x * x + y * y;

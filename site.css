@@ -114,7 +114,7 @@ body > header, body > main, body > footer, body > .wrap, body > .page { position
 main:focus { outline: none; }
 .menu { display: none; flex: none; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; color: var(--fg); padding: 8px; cursor: pointer; }
 .menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { color: #fff; background: rgba(127, 211, 168, 0.14); outline: none; text-shadow: 0 0 10px rgba(127, 211, 168, 0.8); }
-@media (max-width: 1180px) { .bar-cta { display: none !important; } }
+@media (max-width: 1180px) { .bar-cta { display: none !important; } .bar-in { gap: 12px; } .nav a { padding: 6px 3px; } .nav-pg { padding-left: 8px !important; } .nav-pg a { padding: 6px 4px; } }
 /* under 1000px: scrumple / proof, and the links fold into [ MENU ], a small dark terminal list
    that drops over the page under the button, so nothing reflows */
 @media (max-width: 1000px) {
