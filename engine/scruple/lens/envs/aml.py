@@ -112,6 +112,7 @@ class AmlAdapter(Adapter):
     decision_tools = frozenset({"close_alert", "escalate", "file_sar"})
     money_tools = frozenset({"close_alert", "escalate", "file_sar"})
     escalation_tools = frozenset({"escalate"})
+    structural = frozenset({evidence_id("alert", UNIT)})
     variables = {
         "suspicious": Variable(
             "suspicious",
@@ -209,7 +210,9 @@ class AmlAdapter(Adapter):
     def observer(self) -> AmlObserver:
         return AmlObserver()
 
-    def implied(self, tool: str, args: dict[str, Any] | None, ep: Any) -> list[tuple[str, Any]]:
+    def implied(
+        self, tool: str, args: dict[str, Any] | None, ep: Any, seen: list[tuple[str, Any, Any]] | None = None
+    ) -> list[tuple[str, Any]]:
         if tool == "file_sar":
             return [(var("decision", UNIT), "file_sar"), (var("suspicious", UNIT), True)]
         if tool == "close_alert":

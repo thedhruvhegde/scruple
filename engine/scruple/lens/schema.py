@@ -243,7 +243,7 @@ class Ablation(BaseModel):
 
     decision_id: str
     evidence_id: str
-    mode: Literal["remove", "alter"]
+    mode: Literal["remove", "alter", "joint"]
     before: str
     after: str
     changed: bool

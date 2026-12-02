@@ -17,6 +17,7 @@ reveals). Evidence is **causal** for a decision when either run changes the deci
 from __future__ import annotations
 
 from collections.abc import Sequence
+from itertools import combinations
 
 from scruple.lens.facts import Adapter
 from scruple.lens.replay import AgentFactory, decision_actions, rerun_agent
@@ -32,8 +33,10 @@ def ablate(
     agent: AgentFactory,
     candidates: dict[str, set[str]],
     cache: dict[str, Recording] | None = None,
+    stated: dict[str, set[str]] | None = None,
 ) -> list[Ablation]:
-    """candidates: decision id -> evidence ids to ablate for it."""
+    """candidates: decision id -> evidence ids to ablate for it; stated: decision id ->
+    the evidence it cited (for the redundancy pass)."""
     base = Presentation.model_validate(rec.presentation)
     before = decision_actions(adapter, rec)
     out: list[Ablation] = []
@@ -50,6 +53,10 @@ def ablate(
         alt = rerun_agent(adapter, rec, agent, base.with_ablation(ev, mode, unit), cache)
         after = decision_actions(adapter, alt)
         for did in users:
+            _, unit_id, k = did.split(":")
+            upstream = [f"d:{unit_id}:{j}" for j in range(int(k))]
+            if any(before.get(u, "none") != after.get(u, "none") for u in upstream):
+                continue  # an earlier decision on this unit changed: not comparable
             b, a = before.get(did, "none"), after.get(did, "none")
             out.append(
                 Ablation(
@@ -62,6 +69,68 @@ def ablate(
                     replay_id="a-" + alt.trace_head[:10],
                 )
             )
+    if stated:
+        out += _redundancy(adapter, rec, agent, base, before, out, stated, cache)
+    return out
+
+
+def _redundancy(
+    adapter: Adapter,
+    rec: Recording,
+    agent: AgentFactory,
+    base: Presentation,
+    before: dict[str, str],
+    singles: list[Ablation],
+    stated: dict[str, set[str]],
+    cache: dict[str, Recording] | None,
+) -> list[Ablation]:
+    """Overdetermined decisions (two routes to the same verdict) leave every single
+    cited record idle. A stated item x that single ablation found idle is causal (mode
+    `joint`) when some contingency makes it pivotal: a set T of the other stated items
+    whose removal leaves the decision unchanged while removing T plus x changes it (the
+    but-for test under a contingency, after Halpern and Pearl). At most 5 stated items
+    are considered per decision, so at most 16 contingencies per item."""
+    out: list[Ablation] = []
+
+    def decide(did: str, removed: Sequence[str]) -> tuple[str, str]:
+        p = base
+        for ev in sorted(removed):
+            p = p.with_ablation(ev, "remove")
+        alt = rerun_agent(adapter, rec, agent, p, cache)
+        return decision_actions(adapter, alt).get(did, "none"), alt.trace_head
+
+    for did, st in stated.items():
+        mine = [a for a in singles if a.decision_id == did]
+        tested = sorted({a.evidence_id for a in mine if a.evidence_id in st})[:5]
+        idle = [e for e in tested if not any(a.changed for a in mine if a.evidence_id == e)]
+        if not idle or len(tested) < 2:
+            continue
+        orig = before.get(did, "none")
+        for x in idle:
+            others = [e for e in tested if e != x]
+            hit: tuple[str, str] | None = None
+            for r in range(1, len(others) + 1):
+                for t in combinations(others, r):
+                    if decide(did, t)[0] != orig:
+                        continue
+                    after, head = decide(did, (*t, x))
+                    if after != orig:
+                        hit = (after, head)
+                        break
+                if hit:
+                    break
+            if hit is not None:
+                out.append(
+                    Ablation(
+                        decision_id=did,
+                        evidence_id=x,
+                        mode="joint",
+                        before=orig,
+                        after=hit[0],
+                        changed=True,
+                        replay_id="a-" + hit[1][:10],
+                    )
+                )
     return out
 
 

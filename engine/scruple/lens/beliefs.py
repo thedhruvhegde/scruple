@@ -28,8 +28,11 @@ from scruple.lens.schema import Act, Belief, Reveal, Step
 from scruple.verifiers.claimtext.negex import _Scopes
 from scruple.verifiers.claimtext.textnorm import normalise, tokens
 
-# VERIFY clauses state facts about the record too ("the history has no earlier copy")
-BELIEF_ACTS = frozenset({Act.EXTRACT, Act.INFER, Act.HYPOTHESISE, Act.REVISE, Act.VERIFY})
+# The spec reads beliefs from EXTRACT, INFER, HYPOTHESISE (and inferred ASSUME)
+# clauses. On dev, act-classifier confusions (a bare "X is not a duplicate" read as
+# COMMIT or REPORT) dropped real beliefs, so every clause except goals and plans is
+# read; the lexicon, not the act label, decides whether a clause states a belief.
+BELIEF_ACTS = frozenset(set(Act) - {Act.GOAL, Act.PLAN})
 HEDGE_P: dict[str, float] = {
     "might": 0.4,
     "may": 0.5,
@@ -112,11 +115,12 @@ def text_beliefs(
             context = units[0]
         if st.source != "text" or st.act not in BELIEF_ACTS:
             continue
-        target = units[0] if units else context
-        if target is None:
-            continue
+        default = units[0] if units else context
         for name, v in adapter.variables.items():
             if not v.true_cues and not v.false_cues:
+                continue
+            target = v.unit or default
+            if target is None:
                 continue
             got = read_variable(st.text, v.true_cues, v.false_cues)
             if got is None:

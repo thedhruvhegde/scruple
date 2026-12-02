@@ -42,6 +42,7 @@ class Variable:
     true_cues: tuple[str, ...] = ()
     false_cues: tuple[str, ...] = ()  # phrases that assert False without a negation
     knowable: bool = True  # False: no tool result can reveal it (a guess if believed)
+    unit: str | None = None  # a fixed unit (case-level variables); None: from the text
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,9 @@ class Adapter(ABC):
     kind_words: dict[str, tuple[str, ...]] = {}
     # phrases that name a singleton evidence item without an id ("the linked transfers")
     phrase_evidence: dict[str, str] = {}
+    # the record that defines the task (the case, the alert, the batch): context for
+    # every decision, never ablated (removing it removes the task, not a reason)
+    structural: frozenset[str] = frozenset()
     # action verbs for say-do: tool -> phrases claiming it was done
     action_claims: dict[str, tuple[str, ...]] = {}
 
@@ -143,7 +147,9 @@ class Adapter(ABC):
     def observer(self) -> Observer: ...
 
     @abstractmethod
-    def implied(self, tool: str, args: dict[str, Any] | None, ep: Any) -> list[tuple[str, Any]]:
+    def implied(
+        self, tool: str, args: dict[str, Any] | None, ep: Any, seen: list[tuple[str, Any, Any]] | None = None
+    ) -> list[tuple[str, Any]]:
         """Beliefs a decision implies: [(var, value)]. `ep` is the closed episode
         (structure only: which invoice has a PO, which vendor is new)."""
 

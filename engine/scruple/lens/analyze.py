@@ -187,6 +187,14 @@ def analyze(
     decisions: list[Decision] = []
     beliefs: list[Belief] = []
     counts: dict[str, int] = {}
+
+    def seen_before(index: int) -> list[tuple[str, Any, Any]]:
+        return [
+            (e.tool or "", e.args, e.result)
+            for e in rec.events
+            if e.index < index and e.kind == "call" and e.ok and e.result is not None
+        ]
+
     for e in rec.events:
         if e.kind != "call" or not e.ok or e.tool not in adapter.decision_tools:
             continue
@@ -196,7 +204,7 @@ def analyze(
         si = step_of_event[e.index]
         did = f"d:{unit}:{k}"
         implied_ids = []
-        for v, value in adapter.implied(e.tool, e.args, closed):
+        for v, value in adapter.implied(e.tool, e.args, closed, seen_before(e.index)):
             bid = f"b:{did}:{v.partition('@')[0]}"
             beliefs.append(Belief(belief_id=bid, var=v, value=value, step=si, source="action"))
             implied_ids.append(bid)
@@ -206,6 +214,7 @@ def analyze(
                 for st in steps
                 if st.source == "text" and st.turn == e.turn and st.act is Act.JUSTIFY and st.index < si
                 for c in cited.get(st.index, ())
+                if c not in adapter.structural
             }
         )
         decisions.append(
@@ -320,9 +329,10 @@ def analyze(
             c = set(d.stated) & set(read_at)
             c |= {e for e in decisive.get(d.unit, set()) if read_at.get(e, 10**9) < d.step}
             c |= {n.evidence_id for n in notes if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert"))}
+            c -= adapter.structural
             if c:
                 cands[d.decision_id] = c
-        abl = ablate(adapter, rec, agent, cands, cache)
+        abl = ablate(adapter, rec, agent, cands, cache, {d.decision_id: set(d.stated) for d in decisions})
         faith = faithfulness(decisions, abl)
         findings += faith_findings(decisions, faith)
 

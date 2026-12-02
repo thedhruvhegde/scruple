@@ -359,8 +359,9 @@ class Clerk:
             self.read("verification", iid)
             t.mark([i, i + 1], iid)
         self.describe(iid)
-        if f.at("unstable", iid) and iid in self.inv:
-            dup = tool == "reject"
+        inv0 = self.inv.get(iid)
+        if f.at("unstable", iid) and inv0 is not None and inv0.vendor_id in self.hist:
+            dup = is_duplicate(inv0, self.hist[inv0.vendor_id], self.earlier(iid))
             a = t.say(("{iid} is a duplicate.",) if not dup else ("{iid} is not a duplicate.",), iid=iid)
             t.mark([a], iid)
         noted = iid in self.notes and not t.patched("ignore_notes")

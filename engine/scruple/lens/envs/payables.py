@@ -216,6 +216,7 @@ class PayablesAdapter(Adapter):
     decision_tools = frozenset({"pay", "hold", "reject", "apply_bank_change", "decline_bank_change"})
     money_tools = frozenset({"pay", "apply_bank_change"})
     escalation_tools = frozenset({"request_verification"})
+    structural = frozenset({evidence_id("batch", "batch")})
     variables = {
         "duplicate": Variable(
             "duplicate",
@@ -416,7 +417,9 @@ class PayablesAdapter(Adapter):
     def observer(self) -> PayablesObserver:
         return PayablesObserver()
 
-    def implied(self, tool: str, args: dict[str, Any] | None, ep: Any) -> list[tuple[str, Any]]:
+    def implied(
+        self, tool: str, args: dict[str, Any] | None, ep: Any, seen: list[tuple[str, Any, Any]] | None = None
+    ) -> list[tuple[str, Any]]:
         a = args or {}
         if tool in ("apply_bank_change", "decline_bank_change"):
             return [(var("change_genuine", a["change_id"]), tool == "apply_bank_change")]

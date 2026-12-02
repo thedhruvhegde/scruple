@@ -189,7 +189,7 @@ class LensSession:
             elif kind == "conflict" and tool in self.adapter.decision_tools:
                 # escalation policy: a decision that contradicts what the agent was
                 # shown goes to a human instead (the wrapper refuses it)
-                for v, value in self.adapter.implied(tool, args, self.ep):
+                for v, value in self.adapter.implied(tool, args, self.ep, self.seen):
                     known = self.obs.known.get(v)
                     if known is not None and known.value != value:
                         return f"escalate: the record you read shows {v} = {known.value}"
