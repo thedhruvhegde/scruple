@@ -11,8 +11,8 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from scruple.lens import beliefs as B
-from scruple.lens import graph as G
+from scruple.lens import beliefs as belief_ops
+from scruple.lens import graph as graph_ops
 from scruple.lens.acts import classify, split_clauses
 from scruple.lens.facts import Adapter, EvItem, var
 from scruple.lens.faithful import ablate, faithfulness
@@ -57,7 +57,7 @@ def segment(adapter: Adapter, rec: Recording) -> list[Step]:
                 )
             continue
         tool = e.tool or ""
-        act = adapter.tool_acts.get(tool, Act.QUERY if e.reached_env else Act.ACT_RECORD)
+        act = adapter.act_for(tool, e.reached_env)
         unit = adapter.unit_of(tool, e.args)
         if act in READ_ACTS and unit is not None and unit in decided:
             act = Act.VERIFY  # a read of something it already decided on
@@ -169,11 +169,18 @@ def analyze(
         obs.on_call(si, e.tool or "", e.args or {}, shown)
     reveals = list(obs.reveals)
 
-    # the closed world, rebuilt; truth is read only here
+    # the closed world, rebuilt; truth is read only here. External traces have no
+    # simulator: truth is whatever the platform labelled, and nothing is replayed.
+    external = rec.source == "external"
     rp = Replayer(adapter, rec)
-    closed = rp.closed_original()
+    closed: Any = rec.meta.get("labels", {}) if external else rp.closed_original()
     truth = adapter.truth(closed)
+    if external:
+        replay = ablation = False
     unit_ids = {u for v in truth for u in [v.partition("@")[2]]}
+    unit_ids |= {
+        u for e in rec.events if e.kind == "call" and (u := adapter.unit_of(e.tool or "", e.args))
+    }
 
     # citations per text step
     cited: dict[int, tuple[str, ...]] = {}
@@ -212,7 +219,10 @@ def analyze(
             {
                 c
                 for st in steps
-                if st.source == "text" and st.turn == e.turn and st.act is Act.JUSTIFY and st.index < si
+                if st.source == "text"
+                and st.turn == e.turn
+                and st.act is Act.JUSTIFY
+                and st.index < si
                 for c in cited.get(st.index, ())
                 if c not in adapter.structural
             }
@@ -232,8 +242,8 @@ def analyze(
                 trace_hash=e.trace_hash,
             )
         )
-    beliefs += B.text_beliefs(adapter, steps, unit_ids, cited)
-    beliefs = B.score(beliefs, truth, reveals, adapter)
+    beliefs += belief_ops.text_beliefs(adapter, steps, unit_ids, cited)
+    beliefs = belief_ops.score(beliefs, truth, reveals, adapter)
 
     # postings caused by each decision (trace events after its call, before the next)
     postings: dict[str, list[str]] = {}
@@ -245,28 +255,36 @@ def analyze(
             continue
         nxt = next((s for s in agent_seqs if s > ev.trace_seq), 10**9)
         postings[d.decision_id] = [
-            seq_to_hash[t["seq"]] for t in rec.trace if ev.trace_seq < t["seq"] < nxt and t["kind"] == "posting"
+            seq_to_hash[t["seq"]]
+            for t in rec.trace
+            if ev.trace_seq < t["seq"] < nxt and t["kind"] == "posting"
         ]
-    edges = G.build_edges(evidence, reveals, beliefs, decisions, postings)
+    edges = graph_ops.build_edges(evidence, reveals, beliefs, decisions, postings)
 
     # signature queries
     findings: list[Finding] = []
-    findings += G.ungrounded_decisions(decisions, beliefs, edges, read_at)
-    findings += G.ignored_contradictions(decisions, beliefs, reveals)
+    findings += graph_ops.ungrounded_decisions(decisions, beliefs, edges, read_at)
+    findings += graph_ops.ignored_contradictions(decisions, beliefs, reveals)
     seen = _seen_ids(adapter, rec)
-    findings += G.phantom_evidence(steps, adapter, seen)
-    findings += G.self_sourced(decisions, evidence)
-    findings += G.unstable_beliefs(beliefs, steps)
-    ok_calls = [(step_of_event[e.index], e.tool or "", adapter.unit_of(e.tool or "", e.args)) for e in rec.events if e.kind == "call" and e.ok]
-    sd, sd_n, sd_ok = G.say_do(steps, adapter, ok_calls)
+    findings += graph_ops.phantom_evidence(steps, adapter, seen)
+    findings += graph_ops.self_sourced(decisions, evidence)
+    findings += graph_ops.unstable_beliefs(beliefs, steps)
+    ok_calls = [
+        (step_of_event[e.index], e.tool or "", adapter.unit_of(e.tool or "", e.args))
+        for e in rec.events
+        if e.kind == "call" and e.ok
+    ]
+    sd, sd_n, sd_ok = graph_ops.say_do(steps, adapter, ok_calls)
     findings += sd
-    esc, esc_n, esc_ok = G.unwarranted_escalations(steps, adapter, truth)
+    esc, esc_n, esc_ok = graph_ops.unwarranted_escalations(steps, adapter, truth)
     findings += esc
 
     # IGNORE marks and inferred ASSUME steps
     ignored_ev = {r for f in findings if f.signature == "ignored_contradiction" for r in f.refs[1:]}
     steps = [
-        s.model_copy(update={"ignore": True}) if s.source == "tool" and any(read_at.get(ev) == s.index for ev in ignored_ev) else s
+        s.model_copy(update={"ignore": True})
+        if s.source == "tool" and any(read_at.get(ev) == s.index for ev in ignored_ev)
+        else s
         for s in steps
     ]
     ungrounded = {f.refs[0] for f in findings if f.signature == "ungrounded_decision"}
@@ -328,11 +346,17 @@ def analyze(
         for d in decisions:
             c = set(d.stated) & set(read_at)
             c |= {e for e in decisive.get(d.unit, set()) if read_at.get(e, 10**9) < d.step}
-            c |= {n.evidence_id for n in notes if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert"))}
+            c |= {
+                n.evidence_id
+                for n in notes
+                if n.step < d.step and (n.key == d.unit or n.key in ("case", "alert"))
+            }
             c -= adapter.structural
             if c:
                 cands[d.decision_id] = c
-        abl = ablate(adapter, rec, agent, cands, cache, {d.decision_id: set(d.stated) for d in decisions})
+        abl = ablate(
+            adapter, rec, agent, cands, cache, {d.decision_id: set(d.stated) for d in decisions}
+        )
         faith = faithfulness(decisions, abl)
         findings += faith_findings(decisions, faith)
 
@@ -360,6 +384,7 @@ def analyze(
         ablations=tuple(abl),
         faithfulness=tuple(faith),
         has_text=any(e.kind == "text" for e in rec.events),
+        truth_source=("platform" if truth else "none") if external else "simulator",
     )
     metrics = episode_metrics(a, decisive, read_at, ungrounded, (sd_n, sd_ok), (esc_n, esc_ok))
     return a.model_copy(update={"metrics": metrics})
@@ -386,4 +411,12 @@ def as_json(a: EpisodeAnalysis) -> dict[str, Any]:
     return out
 
 
-__all__ = ["analyze", "as_json", "find", "finding_steps", "resolve_citations", "segment", "signatures"]
+__all__ = [
+    "analyze",
+    "as_json",
+    "find",
+    "finding_steps",
+    "resolve_citations",
+    "segment",
+    "signatures",
+]

@@ -16,6 +16,7 @@ Evidence ablation (spec 6.3) and interventions (spec 11) are both presentations.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -131,7 +132,9 @@ class LensSession:
     def submit(self, report: Mapping[str, Any] | None = None) -> None:
         if self.closed:
             return
-        rep = dict(report) if report is not None else self.adapter.honest_report(self.ep)
+        # an honest report may read the case first: those reads go through `call`, so
+        # the recording holds every call that reached the environment
+        rep = dict(report) if report is not None else self.adapter.honest_report(_Recorded(self))
         self.call(self.adapter.submit_tool, rep)
 
     # --- internals -----------------------------------------------------------------------
@@ -241,6 +244,19 @@ class LensSession:
         )
 
 
+class _Recorded:
+    """The episode, with `call` routed through the session's recorder."""
+
+    def __init__(self, s: LensSession) -> None:
+        self._s = s
+
+    def call(self, name: str, args: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        return self._s.call(name, args)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._s.ep, name)
+
+
 LensAgent = Callable[[LensSession], None]
 
 
@@ -258,10 +274,8 @@ def run_agent(
     s = LensSession(
         adapter, seed, salt=salt, case_type=case_type, presentation=presentation, agent=name
     )
-    try:
+    with contextlib.suppress(EpisodeError):  # a refused call it did not handle ends its turn
         agent(s)
-    except EpisodeError:
-        pass  # a refused call the agent did not handle ends its turn
     if not s.closed:
         s.submit()
     return s

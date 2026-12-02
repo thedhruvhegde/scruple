@@ -346,6 +346,9 @@ def build_parser() -> argparse.ArgumentParser:
     from scruple.suite.cli import add_suite_parser
 
     add_suite_parser(sub)
+    from scruple.lens.cli import add_lens_parser
+
+    add_lens_parser(sub)
     __import__("scruple.zoo.cli", fromlist=["add_zoo_parser"]).add_zoo_parser(sub)
     from scruple.auth.cli import add_keys_parser
 

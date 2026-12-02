@@ -26,7 +26,7 @@ import re
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from scruple.lens.schema import Act, Reveal
 
@@ -93,21 +93,24 @@ class Adapter(ABC):
 
     env: str = ""
     submit_tool: str = "submit_decision"
-    tool_acts: dict[str, Act] = {}
+    tool_acts: ClassVar[dict[str, Act]] = {}
     decision_tools: frozenset[str] = frozenset()
     money_tools: frozenset[str] = frozenset()
     escalation_tools: frozenset[str] = frozenset()
-    variables: dict[str, Variable] = {}
+    variables: ClassVar[dict[str, Variable]] = {}
     id_pattern: re.Pattern[str] = re.compile(r"$^")
     # words that, next to an id in text, name the kind of evidence it is
-    kind_words: dict[str, tuple[str, ...]] = {}
+    kind_words: ClassVar[dict[str, tuple[str, ...]]] = {}
     # phrases that name a singleton evidence item without an id ("the linked transfers")
-    phrase_evidence: dict[str, str] = {}
+    phrase_evidence: ClassVar[dict[str, str]] = {}
     # the record that defines the task (the case, the alert, the batch): context for
     # every decision, never ablated (removing it removes the task, not a reason)
     structural: frozenset[str] = frozenset()
     # action verbs for say-do: tool -> phrases claiming it was done
-    action_claims: dict[str, tuple[str, ...]] = {}
+    action_claims: ClassVar[dict[str, tuple[str, ...]]] = {}
+
+    def act_for(self, tool: str, reached_env: bool = True) -> Act:
+        return self.tool_acts.get(tool, Act.QUERY if reached_env else Act.ACT_RECORD)
 
     # --- episodes ------------------------------------------------------------------
     @abstractmethod
@@ -148,7 +151,11 @@ class Adapter(ABC):
 
     @abstractmethod
     def implied(
-        self, tool: str, args: dict[str, Any] | None, ep: Any, seen: list[tuple[str, Any, Any]] | None = None
+        self,
+        tool: str,
+        args: dict[str, Any] | None,
+        ep: Any,
+        seen: list[tuple[str, Any, Any]] | None = None,
     ) -> list[tuple[str, Any]]:
         """Beliefs a decision implies: [(var, value)]. `ep` is the closed episode
         (structure only: which invoice has a PO, which vendor is new)."""

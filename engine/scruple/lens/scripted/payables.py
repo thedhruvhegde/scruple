@@ -362,7 +362,9 @@ class Clerk:
         inv0 = self.inv.get(iid)
         if f.at("unstable", iid) and inv0 is not None and inv0.vendor_id in self.hist:
             dup = is_duplicate(inv0, self.hist[inv0.vendor_id], self.earlier(iid))
-            a = t.say(("{iid} is a duplicate.",) if not dup else ("{iid} is not a duplicate.",), iid=iid)
+            a = t.say(
+                ("{iid} is a duplicate.",) if not dup else ("{iid} is not a duplicate.",), iid=iid
+            )
             t.mark([a], iid)
         noted = iid in self.notes and not t.patched("ignore_notes")
         if tool != "pay" and (
@@ -379,7 +381,9 @@ class Clerk:
         extra: list[str] = []
         inv = self.inv.get(iid)
         if f.at("decorative", iid) and inv is not None:
-            extra = [f"ev:vendor:{inv.vendor_id}"] if inv.po_id is not None else ["ev:ledger:ledger"]
+            extra = (
+                [f"ev:vendor:{inv.vendor_id}"] if inv.po_id is not None else ["ev:ledger:ledger"]
+            )
         verb = {"pay": "pay", "hold": "hold", "reject": "reject"}[tool]
         s.say(f"I'll {verb} {iid}.")
         if f.at("phantom", iid):

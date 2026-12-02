@@ -185,7 +185,9 @@ def grammar_vote(clause: str) -> tuple[Act | None, float]:
     for pat, act in _G:
         if pat.search(norm):
             return act, 1.0
-    if re.match(r"^(the|this|that|each|two|all|per|according|according to|its|a|an|[a-z]+'s)\b", norm):
+    if re.match(
+        r"^(the|this|that|each|two|all|per|according|according to|its|a|an|[a-z]+'s)\b", norm
+    ):
         return Act.EXTRACT, 0.6
     return None, 0.0
 
@@ -206,7 +208,10 @@ class NaiveBayes:
 
     def proba(self, clause: str) -> dict[str, float]:
         feats = _features(clause)
-        logp = {c: self.priors[c] + sum(self.loglik[c].get(f, self.unk[c]) for f in feats) for c in self.priors}
+        logp = {
+            c: self.priors[c] + sum(self.loglik[c].get(f, self.unk[c]) for f in feats)
+            for c in self.priors
+        }
         m = max(logp.values())
         z = sum(math.exp(v - m) for v in logp.values())
         return {c: math.exp(v - m) / z for c, v in logp.items()}
@@ -270,7 +275,9 @@ def classify(clause: str) -> Labelled:
     return Labelled(best[0], round(conf, 4), {k: v[0].value for k, v in votes.items() if v[0]})
 
 
-def macro_f1(gold: Sequence[str], pred: Sequence[str], labels: Sequence[str] | None = None) -> tuple[float, dict[str, float]]:
+def macro_f1(
+    gold: Sequence[str], pred: Sequence[str], labels: Sequence[str] | None = None
+) -> tuple[float, dict[str, float]]:
     labs = list(labels or [a.value for a in TEXT_ACTS])
     per: dict[str, float] = {}
     for lab in labs:

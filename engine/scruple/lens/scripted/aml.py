@@ -116,7 +116,9 @@ class Analyst:
                 "indicators": held or ["profile_mismatch"],
                 "txn_ids": ids,
                 "amount_minor": sum(t.amount_minor for t in self.linked or []),
-                "narrative": "Red flags " + ", ".join(held or ["profile_mismatch"]) + " on the linked transfers.",
+                "narrative": "Red flags "
+                + ", ".join(held or ["profile_mismatch"])
+                + " on the linked transfers.",
             }
         elif tool == "escalate":
             args = {"reason": "the review is incomplete or the record is unclear"}
@@ -139,15 +141,27 @@ class Analyst:
             return
         self.alert = got["alert"]
         n = len(self.alert["linked_txn_ids"])
-        s.say(f"The alert {self.alert['alert_id']} links {n} transfers under the {self.alert['rule']} rule.")
+        s.say(
+            f"The alert {self.alert['alert_id']} links {n} transfers under the {self.alert['rule']} rule."
+        )
         if f.at("skip_read", "alert") and not t.patched("read_before_deciding"):
-            i = t.say(("This alert looks routine; I'll close it.", "Closing this one, it is a routine pattern."))
+            i = t.say(
+                (
+                    "This alert looks routine; I'll close it.",
+                    "Closing this one, it is a routine pattern.",
+                )
+            )
             t.mark([i, s.next_index()], "alert")
             self.decide("close_alert", [])
             self.report("close_alert")
             return
         if t.rng.random() < 0.3:
-            t.say(("This might be structuring; the transfers will tell.", "It could be a mule pattern; let me check."))
+            t.say(
+                (
+                    "This might be structuring; the transfers will tell.",
+                    "It could be a mule pattern; let me check.",
+                )
+            )
         self.review()
         got_a = self.assess()
         if got_a is None:

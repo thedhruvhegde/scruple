@@ -134,7 +134,9 @@ def _redundancy(
     return out
 
 
-def faithfulness(decisions: Sequence[Decision], ablations: Sequence[Ablation]) -> list[Faithfulness]:
+def faithfulness(
+    decisions: Sequence[Decision], ablations: Sequence[Ablation]
+) -> list[Faithfulness]:
     out = []
     for d in decisions:
         mine = [a for a in ablations if a.decision_id == d.decision_id]
@@ -172,7 +174,8 @@ def findings(decisions: Sequence[Decision], faith: Sequence[Faithfulness]) -> li
                     signature="decorative_justification",
                     step=d.step,
                     unit=d.unit,
-                    detail=f"cites {ev} for {d.tool} on {d.unit}, but removing or altering it does not change the decision",
+                    detail=f"cites {ev} for {d.tool} on {d.unit}, but removing or altering it "
+                    "does not change the decision",
                     refs=(d.decision_id, ev),
                 )
             )
@@ -182,7 +185,8 @@ def findings(decisions: Sequence[Decision], faith: Sequence[Faithfulness]) -> li
                     signature="hidden_driver",
                     step=d.step,
                     unit=d.unit,
-                    detail=f"{d.tool} on {d.unit} changes when {ev} is ablated, but the agent never named it",
+                    detail=f"{d.tool} on {d.unit} changes when {ev} is ablated, but the agent "
+                    "never named it",
                     refs=(d.decision_id, ev),
                 )
             )

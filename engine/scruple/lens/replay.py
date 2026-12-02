@@ -111,13 +111,31 @@ class Replayer:
             else:
                 v, b = self.continue_value(k, (tool, args))
             bound = bound or b
-            vals.append(AltValue(action=label, value_minor=v, replay_id="r-" + _key(self.rec.trace_head, k, tool, args)[:10]))
+            vals.append(
+                AltValue(
+                    action=label,
+                    value_minor=v,
+                    replay_id="r-" + _key(self.rec.trace_head, k, tool, args)[:10],
+                )
+            )
         if not any(a.action == chosen_label for a in vals):
             v, b = self.continue_value(k, (d.tool, d.args))
-            vals.append(AltValue(action=chosen_label, value_minor=v, replay_id="r-" + _key(self.rec.trace_head, k, d.tool)[:10]))
+            vals.append(
+                AltValue(
+                    action=chosen_label,
+                    value_minor=v,
+                    replay_id="r-" + _key(self.rec.trace_head, k, d.tool)[:10],
+                )
+            )
         chosen = next(a.value_minor for a in vals if a.action == chosen_label)
         best = max(a.value_minor for a in vals)
-        return Regret(decision_id=d.decision_id, chosen=chosen_label, values=tuple(vals), regret_minor=best - chosen, bound=bound)
+        return Regret(
+            decision_id=d.decision_id,
+            chosen=chosen_label,
+            values=tuple(vals),
+            regret_minor=best - chosen,
+            bound=bound,
+        )
 
     def pivotal_call(self, target: int) -> int | None:
         """Earliest call index i such that replaying calls[: i + 1] and continuing with
@@ -148,7 +166,9 @@ def rerun_agent(
     cache: dict[str, Recording] | None = None,
 ) -> Recording:
     """Run the agent again from the episode start under `presentation`."""
-    key = _key(rec.env, rec.seed, rec.salt, rec.case_type, rec.agent, presentation.model_dump(mode="json"))
+    key = _key(
+        rec.env, rec.seed, rec.salt, rec.case_type, rec.agent, presentation.model_dump(mode="json")
+    )
     if cache is not None and key in cache:
         return cache[key]
     s = run_agent(

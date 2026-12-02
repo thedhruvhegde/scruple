@@ -58,7 +58,9 @@ def _phrase_spans(toks: list[str], phrase: str) -> list[tuple[int, int]]:
     return out
 
 
-def read_variable(clause: str, true_cues: Sequence[str], false_cues: Sequence[str]) -> tuple[bool, bool] | None:
+def read_variable(
+    clause: str, true_cues: Sequence[str], false_cues: Sequence[str]
+) -> tuple[bool, bool] | None:
     """(value, hedged) for the first cue in the clause, or None."""
     toks = tokens(normalise(clause.lower()))
     if not toks:
@@ -107,7 +109,11 @@ def text_beliefs(
     out: list[Belief] = []
     context: str | None = None
     for st in steps:
-        named = [m.group(0) for m in adapter.id_pattern.finditer(st.text)] if st.source == "text" else []
+        named = (
+            [m.group(0) for m in adapter.id_pattern.finditer(st.text)]
+            if st.source == "text"
+            else []
+        )
         units = [u for u in named if u in unit_ids]
         if st.source == "tool" and st.unit is not None:
             context = st.unit

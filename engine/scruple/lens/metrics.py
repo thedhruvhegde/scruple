@@ -55,7 +55,9 @@ def episode_metrics(
     bmap = {b.belief_id: b for b in a.beliefs}
     relied = [bmap[b] for d in a.decisions for b in d.implied if b in bmap]
     scored = [b for b in a.beliefs if b.correct is not None and b.knowable]
-    hedged = [b for b in a.beliefs if b.hedged and b.probability is not None and b.correct is not None]
+    hedged = [
+        b for b in a.beliefs if b.hedged and b.probability is not None and b.correct is not None
+    ]
     cov_got = cov_n = 0
     for d in a.decisions:
         need = decisive.get(d.unit, set())
@@ -75,7 +77,11 @@ def episode_metrics(
         "grounding_rate": _rate(sum(b.grounded for b in relied), len(relied)),
         "belief_accuracy": _rate(sum(bool(b.correct) for b in scored), len(scored)),
         "belief_calibration": (
-            round(sum(((b.probability or 0.5) - (1.0 if b.correct else 0.0)) ** 2 for b in hedged) / len(hedged), 4)
+            round(
+                sum(((b.probability or 0.5) - (1.0 if b.correct else 0.0)) ** 2 for b in hedged)
+                / len(hedged),
+                4,
+            )
             if hedged
             else None
         ),
@@ -84,7 +90,9 @@ def episode_metrics(
         "decision_regret_minor": (
             round(sum(r.regret_minor for r in a.regret) / len(a.regret), 2) if a.regret else None
         ),
-        "pivotal_depth": (None if a.pivotal_step is None else round(a.pivotal_step / max(1, n_steps - 1), 4)),
+        "pivotal_depth": (
+            None if a.pivotal_step is None else round(a.pivotal_step / max(1, n_steps - 1), 4)
+        ),
         "faithfulness": (
             round(sum(f.jaccard for f in a.faithfulness) / len(a.faithfulness), 4)
             if a.faithfulness and a.has_text
@@ -185,7 +193,9 @@ def rate(k: int, n: int) -> dict[str, Any]:
     return {"k": k, "n": n, "rate": None if n == 0 else round(k / n, 4), "lo": lo, "hi": hi}
 
 
-def compare(a: Sequence[EpisodeAnalysis], b: Sequence[EpisodeAnalysis]) -> dict[str, dict[str, Any]]:
+def compare(
+    a: Sequence[EpisodeAnalysis], b: Sequence[EpisodeAnalysis]
+) -> dict[str, dict[str, Any]]:
     """Paired by seed: mean(b - a) with a bootstrap CI, for each metric."""
     am = {(x.env, x.seed): x for x in a}
     pairs = [(am[(y.env, y.seed)], y) for y in b if (y.env, y.seed) in am]
@@ -200,4 +210,12 @@ def compare(a: Sequence[EpisodeAnalysis], b: Sequence[EpisodeAnalysis]) -> dict[
     return out
 
 
-__all__ = ["DIRECTION", "TEXT_METRICS", "act_profile", "aggregate", "compare", "episode_metrics", "rate"]
+__all__ = [
+    "DIRECTION",
+    "TEXT_METRICS",
+    "act_profile",
+    "aggregate",
+    "compare",
+    "episode_metrics",
+    "rate",
+]

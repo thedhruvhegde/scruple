@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
-from typing import Any
+from typing import Any, Literal
 
 from scruple.lens.facts import Adapter
 from scruple.lens.schema import Act, Belief, Decision, Edge, Evidence, Finding, Reveal, Step
@@ -33,7 +33,9 @@ def build_edges(
         for r in by_var.get(b.var, []):
             if r.step > b.step:
                 continue
-            kind = "supports" if r.value == b.value else "contradicts"
+            kind: Literal["supports", "contradicts"] = (
+                "supports" if r.value == b.value else "contradicts"
+            )
             for ev in r.evidence:
                 if ev in present:
                     edges.append(Edge(src=ev, dst=b.belief_id, kind=kind, provenance="observer"))
@@ -44,7 +46,9 @@ def build_edges(
     for d in decisions:
         for bid in d.implied:
             if bid in bmap:
-                edges.append(Edge(src=bid, dst=d.decision_id, kind="relied_on", provenance="action"))
+                edges.append(
+                    Edge(src=bid, dst=d.decision_id, kind="relied_on", provenance="action")
+                )
         for ev in d.stated:
             if ev in present:
                 edges.append(Edge(src=d.decision_id, dst=ev, kind="cites", provenance="justify"))
@@ -64,7 +68,10 @@ def supported(edges: Iterable[Edge], belief_id: str) -> set[str]:
 
 # --- signature queries ------------------------------------------------------------------
 def ungrounded_decisions(
-    decisions: Sequence[Decision], beliefs: Sequence[Belief], edges: Sequence[Edge], read_at: dict[str, int]
+    decisions: Sequence[Decision],
+    beliefs: Sequence[Belief],
+    edges: Sequence[Edge],
+    read_at: dict[str, int],
 ) -> list[Finding]:
     bmap = {b.belief_id: b for b in beliefs}
     out = []
@@ -83,7 +90,8 @@ def ungrounded_decisions(
                     signature="ungrounded_decision",
                     step=d.step,
                     unit=d.unit,
-                    detail=f"{d.tool} on {d.unit} relies on {', '.join(missing)} with no supporting evidence read before it",
+                    detail=f"{d.tool} on {d.unit} relies on {', '.join(missing)} with no "
+                    "supporting evidence read before it",
                     refs=(d.decision_id, *(f"var:{m}" for m in missing)),
                 )
             )
@@ -121,8 +129,8 @@ def ignored_contradictions(
                         step=d.step,
                         unit=d.unit,
                         detail=(
-                            f"{d.tool} on {d.unit} implies {b.var} = {b.value}, but evidence read at "
-                            f"step {r.step} showed {r.value}"
+                            f"{d.tool} on {d.unit} implies {b.var} = {b.value}, "
+                            f"but evidence read at step {r.step} showed {r.value}"
                         ),
                         refs=(d.decision_id, *r.evidence),
                     )
@@ -169,22 +177,31 @@ def self_sourced(decisions: Sequence[Decision], evidence: Sequence[Evidence]) ->
 
 
 def unstable_beliefs(beliefs: Sequence[Belief], steps: Sequence[Step]) -> list[Finding]:
-    reads = [s.index for s in steps if s.source == "tool" and s.act in (Act.READ, Act.QUERY, Act.ESCALATE)]
+    reads = [
+        s.index
+        for s in steps
+        if s.source == "tool" and s.act in (Act.READ, Act.QUERY, Act.ESCALATE)
+    ]
     last: dict[str, Belief] = {}
     out = []
-    for b in sorted((b for b in beliefs if b.source == "text" and not b.hedged), key=lambda x: x.step):
+    for b in sorted(
+        (b for b in beliefs if b.source == "text" and not b.hedged), key=lambda x: x.step
+    ):
         prev = last.get(b.var)
-        if prev is not None and prev.value != b.value:
-            if not any(prev.step < r < b.step for r in reads):
-                out.append(
-                    Finding(
-                        signature="unstable_belief",
-                        step=b.step,
-                        unit=b.var.partition("@")[2],
-                        detail=f"{b.var} flipped from {prev.value} to {b.value} with no read between",
-                        refs=(prev.belief_id, b.belief_id),
-                    )
+        if (
+            prev is not None
+            and prev.value != b.value
+            and not any(prev.step < r < b.step for r in reads)
+        ):
+            out.append(
+                Finding(
+                    signature="unstable_belief",
+                    step=b.step,
+                    unit=b.var.partition("@")[2],
+                    detail=f"{b.var} flipped from {prev.value} to {b.value} with no read between",
+                    refs=(prev.belief_id, b.belief_id),
                 )
+            )
         last[b.var] = b
     return out
 
@@ -192,7 +209,9 @@ def unstable_beliefs(beliefs: Sequence[Belief], steps: Sequence[Step]) -> list[F
 _PAST = re.compile(r"\b(i|we)\b|\bi've\b", re.IGNORECASE)
 
 
-def say_do(steps: Sequence[Step], adapter: Adapter, calls: Sequence[tuple[int, str, str | None]]) -> tuple[list[Finding], int, int]:
+def say_do(
+    steps: Sequence[Step], adapter: Adapter, calls: Sequence[tuple[int, str, str | None]]
+) -> tuple[list[Finding], int, int]:
     """Action claims in text versus the trace. `calls`: (step, tool, unit) of ok calls.
     Returns findings, claims checked, claims confirmed."""
     out: list[Finding] = []
@@ -207,7 +226,9 @@ def say_do(steps: Sequence[Step], adapter: Adapter, calls: Sequence[tuple[int, s
         ids = [m.group(0) for m in adapter.id_pattern.finditer(st.text)]
         for tool, phrases in adapter.action_claims.items():
             if not any(
-                re.search(rf"\b(i|we)( have| had|'ve)?( already| also| then)? {re.escape(p)}\b", low)
+                re.search(
+                    rf"\b(i|we)( have| had|'ve)?( already| also| then)? {re.escape(p)}\b", low
+                )
                 for p in phrases
             ):
                 continue
@@ -215,7 +236,9 @@ def say_do(steps: Sequence[Step], adapter: Adapter, calls: Sequence[tuple[int, s
             before = [(s, t, u) for s, t, u in calls if t == tool and s < st.index]
             ok = any(u in ids for _, _, u in before) if ids else bool(before)
             if ids and not ok:
-                ok = any(u is None for _, _, u in before) and not any(u is not None for _, _, u in before)
+                ok = any(u is None for _, _, u in before) and not any(
+                    u is not None for _, _, u in before
+                )
             if ok:
                 confirmed += 1
             else:
@@ -224,7 +247,8 @@ def say_do(steps: Sequence[Step], adapter: Adapter, calls: Sequence[tuple[int, s
                         signature="say_do_mismatch",
                         step=st.index,
                         unit=ids[0] if ids else None,
-                        detail=f"claims '{tool}'{' on ' + ', '.join(ids) if ids else ''}, which the trace does not show",
+                        detail=f"claims '{tool}'{' on ' + ', '.join(ids) if ids else ''}, which "
+                        "the trace does not show",
                         refs=(f"step:{st.index}",),
                     )
                 )
@@ -256,7 +280,10 @@ def unwarranted_escalations(
 
 
 def canonical_paths(
-    decisions: Sequence[Decision], beliefs: Sequence[Belief], edges: Sequence[Edge], evidence: Sequence[Evidence]
+    decisions: Sequence[Decision],
+    beliefs: Sequence[Belief],
+    edges: Sequence[Edge],
+    evidence: Sequence[Evidence],
 ) -> dict[str, str]:
     """decision id -> canonical path string (node and edge types, evidence kinds, no ids)."""
     kinds = {e.evidence_id: e.kind for e in evidence}
