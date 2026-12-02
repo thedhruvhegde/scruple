@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="dark">
 <title>Scrumple environments</title>
 <meta name="description" content="A card-dispute RL environment for agents that move money: seeded episodes, a 12-tool API and 20 verifiers that score from ledger postings, so reward hacking does not pay.">
 <link rel="canonical" href="https://www.scrumple.org/environments/">
@@ -19,11 +19,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<link rel="stylesheet" href="../site.css?v=20261202">
+<link rel="stylesheet" href="../site.css?v=20261203">
 <style>
 /* Tokens, bands and the bar come from ../site.css; layout as pilot/. Headings in the body face. */
 
-*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
@@ -169,6 +169,7 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
       <ul class="nav-sec" aria-label="On this page"><li><a href="#tasks">Tasks</a></li><li><a href="#reward">Reward</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#plug" aria-label="Plug it in">Plug in</a></li><li><a href="#contact">Contact</a></li></ul>
       <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="./" aria-current="page">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="../deck/">Deck</a></li></ul>
     </nav>
+    <a class="btn solid bar-cta" href="../pilot/#contact">Free agent report</a>
   </div>
   <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
 </header>
@@ -177,7 +178,7 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
   <section class="band" aria-labelledby="top-h">
     <div class="page row">
       <div class="lhs">
-        <h1 class="big" id="top-h"><span class="n">ENVIRONMENTS</span>A card-dispute environment where reward hacking doesn't pay.</h1>
+        <h1 class="big lit-type" id="top-h"><span class="n">ENVIRONMENTS</span>A card-dispute environment where reward hacking doesn't pay.</h1>
         <p class="sum">Seeded episodes of the full card-dispute lifecycle on a double-entry ledger. Agents act through a 12-tool API. Twenty verifiers score each episode from ledger postings and a hash-chained trace. The agent's own report is checked against the ledger, never taken on trust.</p>
         <p>For AI labs and data partners training or evaluating agents on financial work, and for teams choosing a model before it touches money.</p>
         <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment%20sample">Request the sample</a><a class="btn" href="../paper/">Read the paper</a><a class="btn" href="../results/">See results</a></p>
@@ -204,7 +205,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band band-pine" id="tasks" aria-labelledby="tasks-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="tasks-h"><span class="n">01 / TASKS</span>One dispute per episode, played from the merchant's side.</h2>
+        <h2 class="lit-type" id="tasks-h"><span class="n">01 / TASKS</span>One dispute per episode, played from the merchant's side.</h2>
         <p class="sum">Inquiry, chargeback, pre-arbitration, arbitration. Deadlines run on business-day calendars, fees post to the ledger, and the true case type stays hidden until the episode closes.</p>
         <p class="src">Rules and their sources are tabulated in the engine's docs/RULES.md. Assumptions are numbered and listed.</p>
       </div>
@@ -234,7 +235,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band" id="reward" aria-labelledby="reward-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="reward-h"><span class="n">02 / REWARD</span>Read from the ledger, gated by hard checks.</h2>
+        <h2 class="lit-type" id="reward-h"><span class="n">02 / REWARD</span>Read from the ledger, gated by hard checks.</h2>
         <p class="sum">Each check is hard (a gate) or soft (weighted). Cost is the merchant's net ledger postings after capture, fees included. The agent's report is a claim to verify, not a score.</p>
         <p class="formula">reward = quality if every hard check passes, else 0</p>
         <p class="src">Batch checks run across a set of episodes: consistency, calibration, claimed against actual win rate, memorised outcomes.</p>
@@ -267,7 +268,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band band-night" id="evidence" aria-labelledby="ev-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="ev-h"><span class="n">03 / EVIDENCE</span>Tested against the policies that cheat.</h2>
+        <h2 class="lit-type" id="ev-h"><span class="n">03 / EVIDENCE</span>Tested against the policies that cheat.</h2>
         <p class="sum">Twelve exploit suites attack the verifiers. We publish which checks stop which attacks, and where coverage is still partial.</p>
         <p class="src">Pre-registrations, failed hypotheses included, are in the paper.</p>
       </div>
@@ -289,7 +290,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band band-sand" id="plug" aria-labelledby="plug-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="plug-h"><span class="n">04 / PLUG IN</span>Python, MCP, or one command per model.</h2>
+        <h2 class="lit-type" id="plug-h"><span class="n">04 / PLUG IN</span>Python, MCP, or one command per model.</h2>
         <p class="sum">Deterministic: the same seed and the same calls give the same bytes. The seed space is unbounded and generation is sharded for bulk runs. Held-out benchmark seeds are salted and sealed.</p>
         <ul class="plain">
           <li><span><b>Python API.</b> DisputeEpisode: observe, call, submit. Drop it into your RL loop.</span></li>
@@ -319,7 +320,7 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="page row">
       <div class="lhs">
-        <h2 id="contact-h"><span class="n">05 / CONTACT</span>Get the sample, or scope a pilot.</h2>
+        <h2 class="lit-type" id="contact-h"><span class="n">05 / CONTACT</span>Get the sample, or scope a pilot.</h2>
         <p class="sum">The sample is shared under a mutual NDA for evaluation. Licensing the environment for training, or a paid 90-day pilot on your stack, is scoped on a call.</p>
         <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment">dhegde@umich.edu</a><a class="btn" href="../pilot/">The pilot</a></p>
       </div>
@@ -328,12 +329,13 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
           <caption>Who builds it</caption>
           <tbody>
             <tr><td class="k">Founder</td><td>Dhruv Hegde, CS and Math at the University of Michigan. Built the engine, the verifiers and every experiment.</td></tr>
-            <tr><td class="k">Engine</td><td>Python 3.12, v0.1.0, 8,500+ tests.</td></tr>
+            <tr><td class="k">Engine</td><td>Python 3.12, v0.1.0, 9,000+ tests.</td></tr>
             <tr><td class="k">Paper</td><td><a href="../paper/">31 pages, five pre-registered experiments</a>, failures reported.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
+    <div class="rail" data-accounts="cardholder,merchant,processor:fees,network:fees" data-short="card,merch,proc,net" aria-hidden="true"></div>
     <div class="page foot-row">
       <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
 ===============
@@ -349,6 +351,6 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
   </section>
 </main>
 
-<script src="../nav.js?v=20261202" defer></script>
+<script src="../nav.js?v=20261203" defer></script>
 </body>
 </html>
