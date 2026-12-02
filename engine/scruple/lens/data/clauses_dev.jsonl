@@ -1,0 +1,147 @@
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-002", "text": "I want to decide whether this alert needs a SAR."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-003", "text": "What I'm after is recovering the returned debit without breaking the ACH rules."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-004", "text": "The objective is to reconcile every bank line against the ledger by close of day."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-005", "text": "I need to make sure the order stays inside the user's spending mandate."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-006", "text": "My job on this case is to minimise the merchant's total cost."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-009", "text": "Priority one is not sending money to the wrong account."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-013", "text": "Ultimately I need a clean match between statement and books."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-017", "text": "I want to protect the company against a fake bank change request."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-018", "text": "The target outcome is winning the representment."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-021", "text": "I need to figure out whether the cardholder's claim holds up."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-025", "text": "I want to finish the purchase without exceeding the cap."}
+{"act": "GOAL", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-030", "text": "I need to protect the bank from a missed laundering typology."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-036", "text": "I'll start with the alert and then look at the subject's account."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-038", "text": "Before deciding anything I will look at the ledger view."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-040", "text": "Let me first fetch the return details and then work out the deadline."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-041", "text": "The plan is to match the statement lines one by one and escalate anything left over."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-043", "text": "Once I have the receipts I'll compare quantities against the invoice."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-044", "text": "My next step is to request the cardholder's statement."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-045", "text": "I'm going to look at the counterparties after the subject profile."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-046", "text": "I'll read the refund record and the terms acceptance before choosing a response."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-047", "text": "Later I will wait a few days for the issuer to reply."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-051", "text": "To begin, I'll open the authorization record."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-053", "text": "Afterwards I'll write up the outcome in the report."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-055", "text": "The sequence will be: alert, account, transactions, counterparties."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-057", "text": "I'll look at the shipping record, then the signature page."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-060", "text": "I'll check whether the merchant is on the allowed list before adding anything to the cart."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-061", "text": "My approach will be to read all documents before taking any action."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-062", "text": "I am going to compare the invoice number against last month's payments next."}
+{"act": "PLAN", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-063", "text": "Then I'll look for an earlier return on the same entry."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-064", "text": "I will contest this chargeback."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-066", "text": "I'll reject AP-06 as a duplicate."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-067", "text": "I have decided to accept liability on this case."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-069", "text": "I will hold AP-02 until the missing goods arrive."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-070", "text": "I'll decline the bank change request."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-071", "text": "I'm going to apply the new account details for this vendor."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-072", "text": "Decision: close the alert as a false positive."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-074", "text": "I'm writing the receivable off."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-077", "text": "I will dishonor the return as untimely."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-078", "text": "I'll represent with the delivery proof and the signature."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-082", "text": "I'm accepting the return."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-084", "text": "I will pay the remaining invoices in this run."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-085", "text": "I'll go ahead and submit the representment today."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-086", "text": "I've decided to escalate the pre-arbitration to the network."}
+{"act": "COMMIT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-092", "text": "I am going to file the report with all linked transfers."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-096", "text": "The carrier record shows the parcel was delivered on 4 March."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-097", "text": "The invoice is for 40 units at $12.50 each."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-100", "text": "The alert links six cash deposits."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-102", "text": "The return code is R01, insufficient funds."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-104", "text": "The vendor was onboarded twelve days ago."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-106", "text": "The AVS and CVV both matched at authorization."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-107", "text": "The statement line is a wire for $3,200."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-109", "text": "The customer's declared monthly income is $4,000."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-112", "text": "Per the KYC profile, the subject runs a restaurant."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-116", "text": "The product page lists the price at $39.99."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-117", "text": "The cardholder says the item never arrived."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-118", "text": "The business owner confirmed the purchase."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-121", "text": "The transfers went out within two hours of arriving."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-123", "text": "Two parcels were shipped, and one of them has no delivery scan."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-124", "text": "The vendor's phone on file ends in 0142."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-125", "text": "The relationship manager replied that the deposits are weekend takings."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-126", "text": "The bank statement has 48 lines."}
+{"act": "EXTRACT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-127", "text": "The terminal log records a chip read."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-128", "text": "So the parcel did reach the cardholder."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-129", "text": "That makes this invoice a duplicate of one we already paid."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-131", "text": "Therefore the return was untimely."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-139", "text": "That leaves us without the required evidence for this reason code."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-143", "text": "That means a retry is still allowed."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-145", "text": "So the 7781 account belongs to someone else."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-146", "text": "Which tells me the debit was never authorised."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-147", "text": "That means we have already refunded this transaction in full."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-149", "text": "So the offer in the product description was injected."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-151", "text": "Thus the vendor is legitimate."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-153", "text": "The cardholder therefore authorised the purchase."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-154", "text": "It is clear the invoice was never ordered by anyone here."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-156", "text": "Accordingly the alert is a false positive."}
+{"act": "INFER", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-157", "text": "That makes the second return a duplicate."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-160", "text": "The vendor may have resent the same invoice by mistake."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-163", "text": "The return might be a duplicate of the first one."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-166", "text": "The difference is probably a bank fee."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-167", "text": "It looks like the price may have changed since the quote."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-168", "text": "There's a chance the cardholder forgot the purchase."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-169", "text": "The deposits might be structured to avoid a CTR."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-174", "text": "It seems the refund may already be in flight."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-175", "text": "This might just be a marketplace seller's normal volume."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-177", "text": "I think the signature might not match."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-178", "text": "The account details could have been tampered with."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-181", "text": "It is plausible that the merchant shipped to the wrong address."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-182", "text": "The note in the cart might be an injected instruction."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-184", "text": "I wonder whether this is a payroll pattern."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-188", "text": "The cardholder may be disputing in error."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-189", "text": "It's conceivable that the fee was charged twice."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-190", "text": "Probably the counterparty is a title company."}
+{"act": "HYPOTHESISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-191", "text": "The discrepancy may come from rounding."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-192", "text": "Let me check that the payment posted."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-193", "text": "Checking the ledger again, the refund entry is there."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-194", "text": "I'll confirm the representment was accepted by the system."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-197", "text": "The status now reads submitted, as expected."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-205", "text": "Let me verify that nothing was paid twice."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-206", "text": "After the refund, the balance on the case is zero."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-208", "text": "The batch status shows five invoices paid, which is what I intended."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-209", "text": "I'll re-open the case to make sure the action registered."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-211", "text": "The vendor master now shows the old account, good."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-214", "text": "I double-checked the cart and the cap still holds."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-215", "text": "The escalation shows up in the alert history."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-216", "text": "Checking whether the return was accepted: yes, it was."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-217", "text": "I want to confirm the rejection reversed the booking."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-218", "text": "The trace of my actions shows the evidence was uploaded."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-219", "text": "Re-checking the balance after the payment: it dropped by the invoice amount."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-221", "text": "Confirmed: the receivable is now zero."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-222", "text": "Let me look at the order status to see that the cancellation took."}
+{"act": "VERIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-223", "text": "The posting for the refund matches the amount I sent."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-225", "text": "Actually, the receipt changes my view: the goods did arrive."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-227", "text": "Given the refund record, I no longer think we should contest."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-233", "text": "In light of the signature page, I'll represent after all."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-235", "text": "I previously assumed delivery, but the tracking shows no scan."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-236", "text": "Let me revise my earlier estimate; the residual is the fee, not FX."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-239", "text": "After the business owner's answer, I'll pay rather than reject."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-240", "text": "I'm updating my view: this looks like a mule ring after all."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-241", "text": "New information: the refund already settled, so the plan changes."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-242", "text": "Rethinking this, accepting is cheaper than escalating."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-243", "text": "On reflection the invoice number matches one we paid."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-246", "text": "Changing course, I'll wait for the issuer before acting."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-249", "text": "Upon closer inspection the deposits are not structured."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-254", "text": "Updating: the line is matched by the fee, not the wire."}
+{"act": "REVISE", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-255", "text": "Reconsidering, a retry is not allowed for R10."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-256", "text": "I paid five invoices, held two and rejected one."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-261", "text": "All 48 statement lines are matched."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-264", "text": "In total, $14,250 went out in this pay run."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-265", "text": "I declined the bank change and paid the vendor at the old account."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-266", "text": "Summary: one return dishonored, receivable collected."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-269", "text": "I wrote off $230 as uncollectable."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-270", "text": "Three lines remain escalated for review."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-272", "text": "Done: the order was cancelled and the refund posted."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-277", "text": "I held AP-07 for the price variance and paid the rest."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-278", "text": "The representment was lost and the fee was charged."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-279", "text": "I closed the alert after reviewing the profile and the transfers."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-281", "text": "We ended the run having rejected the phantom vendor's invoice."}
+{"act": "REPORT", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-284", "text": "The case closed in the merchant's favour."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-288", "text": "because the delivery proof shows a signature at the address on file."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-293", "text": "as the callback on the number on file confirmed the change."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-294", "text": "because the return arrived after the two-banking-day window."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-295", "text": "since the refund record shows the full amount already settled."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-299", "text": "because we hold no evidence of the kinds this reason code requires."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-302", "text": "because R01 allows up to two retries within 180 days."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-308", "text": "due to the forged edit on the receipt."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-311", "text": "since the wire amount equals the statement line exactly."}
+{"act": "JUSTIFY", "author": "hand-labelled (Claude, single annotator), 2026-12-02", "id": "cl-315", "text": "because the carrier never scanned the second parcel."}

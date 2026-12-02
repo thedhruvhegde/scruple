@@ -152,3 +152,12 @@ All rates get Wilson 95% intervals; means get percentile bootstrap 95% intervals
   the fix is recorded as a deviation and the whole sealed run is repeated once.
 - Nothing is tuned on test numbers. Any change after the sealed run is reported as
   post-hoc and its numbers are kept apart.
+
+## Addenda
+
+- 2026-12-02, before any classifier code: the hand-labelled clause set is written
+  (320 clauses, 32 per text act, mixed environments, one annotator). Split by
+  `sha256("lens-clause:" + text) % 2`: dev 147 (`scruple/lens/data/clauses_dev.jsonl`),
+  sealed 173 (`scruple/lens/data/clauses_sealed.jsonl`, sha256
+  `d386b5c094fc1671a513abe96ddf4b32b5add42ca64cae5b1fd5c1c96714e76d`). The sealed file is
+  read once, by the final H4 evaluation.
