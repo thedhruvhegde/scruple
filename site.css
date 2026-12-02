@@ -1,99 +1,131 @@
 /* site.css: shared by every page (home, environments, results, paper, pilot, deck, 404).
-   The tokens live here and only here: the bone page, its three other bands, the screen ink
-   (read by the canvas on the home page) and the character rules. Then the top bar, which
-   nav.js drives. Page styles follow in each page's own <style>. */
+   The night ledger. Every page is a dark instrument: ink ground, bone type, and the old palette
+   used as light sources (pine for pass, brass for money and the mark, sky for the scan, vermilion
+   for a block). The tokens live here and only here; nav.js draws the light field behind the page
+   (the lantern, the screen spill and the scan) and drives the top bar. Page styles follow in each
+   page's own <style>. */
 :root {
-  --bg: #EDEAE1; --panel: #E3DFD4; --fg: #111412; --muted: #4E544F; --rule: #D2CEC2; --rule-strong: #959890;
-  --accent: #1A4636; --on-accent: #EDEAE1; --brass: #74561A; --block: #A1351B;
-  /* screens: the glass, its lit edge, and a darker bezel just inside it for depth (hard edged, no blur) */
-  --scr-bg: #0A1120; --scr-edge: #24324F; --scr-deep: #050912;
+  /* the ground, its inset panel tone, type, rules */
+  --bg: #070B14; --band-bg: transparent; --panel: #0C1322; --panel-2: #101A2E; --fg: #ECE9DD; --muted: #A3ADC2; --rule: #18223A; --rule-strong: #34435F;
+  --accent: #7FD3A8; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; --sky: #93B3EA;
+  /* screens: the glass, its lit edge, and a darker bezel just inside it */
+  --scr-bg: #050913; --scr-edge: #233251; --scr-deep: #02050C;
   --f-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --f-body: "IBM Plex Sans Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
-  /* screen ink; --c-mute is the night band's muted tone, for secondary text on screens */
+  /* screen ink; --c-mute is the muted tone for secondary text on screens */
   --c-fg: #E6E3D6; --c-dim: #55617D; --c-mute: #A1ABC0; --c-pine: #6CC39B; --c-brass: #E8C46A; --c-verm: #F27B55; --c-sky: #93B3EA; --c-blue: #4F6FB4;
-  /* paper: a + every 96px and a dot every 24px, a tone off the band, like a ledger's printed grid */
-  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 0h1v1h-1zM0 24h1v1h-1zM0 48h1v1h-1zM0 72h1v1h-1zM24 0h1v1h-1zM24 24h1v1h-1zM24 48h1v1h-1zM24 72h1v1h-1zM48 0h1v1h-1zM48 24h1v1h-1zM48 72h1v1h-1zM72 0h1v1h-1zM72 24h1v1h-1zM72 48h1v1h-1zM72 72h1v1h-1z' fill='%23E2DED4'/%3E%3Cpath d='M46 48h5v1h-5zM48 46h1v5h-1z' fill='%23D9D5C9'/%3E%3C/svg%3E");
-  /* one theme: the operating system's dark setting never changes the page */
-  color-scheme: only light;
+  /* light: what a surface glows with. Panels set --glow from their state (pass, money, block) */
+  --glow: 108, 195, 155; --glow-a: 0.22;
+  --tex: none;
+  color-scheme: dark;
 }
-.band-pine  { --bg: #0F2D1E; --panel: #153826; --fg: #EFECE3; --muted: #AFC4B7; --rule: #224A39; --rule-strong: #4F7A67; --accent: #8BD6B0; --on-accent: #0F2D1E; --brass: #E8CA82; --block: #F49B78; --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 0h1v1h-1zM0 24h1v1h-1zM0 48h1v1h-1zM0 72h1v1h-1zM24 0h1v1h-1zM24 24h1v1h-1zM24 48h1v1h-1zM24 72h1v1h-1zM48 0h1v1h-1zM48 24h1v1h-1zM48 72h1v1h-1zM72 0h1v1h-1zM72 24h1v1h-1zM72 48h1v1h-1zM72 72h1v1h-1z' fill='%23183826'/%3E%3Cpath d='M46 48h5v1h-5zM48 46h1v5h-1z' fill='%2321452F'/%3E%3C/svg%3E"); }
-.band-night { --bg: #0C1424; --panel: #131E35; --fg: #E8E5D9; --muted: #A7B1C6; --rule: #1D2942; --rule-strong: #43547A; --accent: #84D4AD; --on-accent: #0C1424; --brass: #EAC76E; --block: #F4865E; --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 0h1v1h-1zM0 24h1v1h-1zM0 48h1v1h-1zM0 72h1v1h-1zM24 0h1v1h-1zM24 24h1v1h-1zM24 48h1v1h-1zM24 72h1v1h-1zM48 0h1v1h-1zM48 24h1v1h-1zM48 72h1v1h-1zM72 0h1v1h-1zM72 24h1v1h-1zM72 48h1v1h-1zM72 72h1v1h-1z' fill='%23141D31'/%3E%3Cpath d='M46 48h5v1h-5zM48 46h1v5h-1z' fill='%231C2840'/%3E%3C/svg%3E"); }
-.band-sand  { --bg: #E5D8BB; --panel: #DACAA8; --fg: #15120A; --muted: #4D4536; --rule: #CCBD9A; --rule-strong: #8F8466; --accent: #1A4636; --on-accent: #E5D8BB; --brass: #664B10; --block: #93301A; --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 0h1v1h-1zM0 24h1v1h-1zM0 48h1v1h-1zM0 72h1v1h-1zM24 0h1v1h-1zM24 24h1v1h-1zM24 48h1v1h-1zM24 72h1v1h-1zM48 0h1v1h-1zM48 24h1v1h-1zM48 72h1v1h-1zM72 0h1v1h-1zM72 24h1v1h-1zM72 48h1v1h-1zM72 72h1v1h-1z' fill='%23DACEB3'/%3E%3Cpath d='M46 48h5v1h-5zM48 46h1v5h-1z' fill='%23D1C3A3'/%3E%3C/svg%3E"); }
+.band-pine  { --bg: #06130E; --band-bg: linear-gradient(180deg, rgba(10, 40, 27, 0.0), rgba(10, 40, 27, 0.42) 18%, rgba(10, 40, 27, 0.42) 82%, rgba(10, 40, 27, 0)); --panel: #0A1D15; --panel-2: #0E271C; --fg: #EEF0E6; --muted: #A9C4B6; --rule: #163728; --rule-strong: #2F6650; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EBCB82; --block: #F49B78; }
+.band-night { --bg: #09101F; --band-bg: linear-gradient(180deg, rgba(20, 34, 66, 0.0), rgba(20, 34, 66, 0.45) 18%, rgba(20, 34, 66, 0.45) 82%, rgba(20, 34, 66, 0)); --panel: #0F1830; --panel-2: #14203B; --fg: #ECE9DD; --muted: #A9B3C8; --rule: #1C2844; --rule-strong: #41527A; --accent: #84D4AD; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; }
+.band-sand  { --bg: #0E0C07; --band-bg: linear-gradient(180deg, rgba(58, 44, 14, 0.0), rgba(58, 44, 14, 0.32) 18%, rgba(58, 44, 14, 0.32) 82%, rgba(58, 44, 14, 0)); --panel: #17130A; --panel-2: #1E180D; --fg: #F0EBDD; --muted: #C4B99E; --rule: #2B2414; --rule-strong: #5F5233; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EECB78; --block: #F49B78; }
+/* the printed leave-behind keeps paper: bone ground, ink type */
+.theme-paper { --bg: #EDEAE1; --band-bg: #EDEAE1; --panel: #E3DFD4; --fg: #111412; --muted: #4E544F; --rule: #D2CEC2; --rule-strong: #959890; --accent: #1A4636; --on-accent: #EDEAE1; --brass: #74561A; --block: #A1351B; color-scheme: light; }
+.theme-paper .band-pine { --bg: #0F2D1E; --band-bg: #0F2D1E; --panel: #153826; --fg: #EFECE3; --muted: #AFC4B7; --rule: #224A39; --rule-strong: #4F7A67; --accent: #8BD6B0; --on-accent: #0F2D1E; --brass: #E8CA82; --block: #F49B78; }
+.theme-paper .band-night { --bg: #0C1424; --band-bg: #0C1424; --panel: #131E35; }
 
-:root { --eq: "================================================================================================================================================================================================================================================================================================================================================================================================================"; --dots: "................................................................................................................................................................................................................................................................................................................................................................................................................"; --dash: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; --ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; }
+:root { --eq: "================================================================================================================================================================================================================================================================================================================================================================================================================"; --dots: "................................................................................................................................................................................................................................................................................................................................................................................................................"; --dash: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; --ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; }
 
-/* every band: its own ground, printed with the grid, which runs from the page's centre line */
-.band { background: var(--bg) var(--tex) center top / 96px 96px; color: var(--fg); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+html { background: #070B14; scrollbar-color: #2A3756 #070B14; }
+/* without script the field is a printed dot grid; nav.js replaces it with the lit field */
+body { background-color: #070B14; background-image: radial-gradient(rgba(120, 140, 180, 0.13) 1px, transparent 1.2px); background-size: 24px 24px; }
+html.lit body { background-image: none; }
+/* the light field: one fixed canvas behind everything (drawn by nav.js) */
+.lightfield { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+body > header, body > main, body > footer, body > .wrap, body > .page { position: relative; z-index: 1; }
+
+/* every band: its own tinted light over the field */
+.band { background: var(--band-bg); color: var(--fg); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.theme-paper .band { background: var(--bg); }
+
+/* the scan: a line of light that sweeps a section once as it enters (placed by nav.js) */
+.scanline { position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(147, 179, 234, 0.0) 6%, rgba(160, 196, 255, 0.75) 30%, rgba(236, 233, 221, 0.95) 50%, rgba(160, 196, 255, 0.75) 70%, transparent 94%);
+  box-shadow: 0 0 18px 3px rgba(120, 165, 255, 0.35), 0 -40px 60px -30px rgba(120, 165, 255, 0.14);
+  animation: scan 1.5s cubic-bezier(.45, .05, .35, 1) forwards; }
+@keyframes scan { from { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(var(--scan-h, 600px)); opacity: 0; } }
+
+/* lit type: headings catch the lantern (nav.js sets --lx/--ly on the root, in viewport px) */
+.lit-type { background-image: radial-gradient(280px circle at var(--lx, -999px) var(--ly, -999px), #FFF6DA 0%, #F3DC9C 22%, var(--fg) 64%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) { .lit-type { color: var(--fg); background: none; } }
 
 /* ---------- buttons ----------
-   Bracketed words, [ Edit entry 14 ]: the [ sits on the text edge (hence the -10px), hover is an
-   instant inversion. .solid starts inverted; aria-pressed turns vermilion. */
-.btn { display: inline-flex; align-items: center; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; line-height: 16px; padding: 12px 10px; margin-left: -10px; border: 0; color: var(--fg); background: transparent; text-decoration: none; cursor: pointer; border-radius: 0; width: fit-content; white-space: pre; }
-.btn::before { content: "[ "; content: "[ " / ""; font-weight: 700; }
-.btn::after { content: " ]"; content: " ]" / ""; font-weight: 700; }
-.btn:hover, .btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
-.btn[aria-pressed="true"] { background: var(--block); color: var(--bg); }
-.btn.solid { background: var(--fg); color: var(--bg); }
-.btn.solid:hover, .btn.solid:focus-visible { background: transparent; color: var(--fg); }
+   Bracketed words, [ Get a free agent report ]. .solid is lit pine and glows; hover brightens it and
+   the brackets step out a character. The plain one lights its brackets on hover. aria-pressed turns vermilion. */
+.btn { position: relative; display: inline-flex; align-items: center; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; line-height: 16px; padding: 13px 14px; margin-left: -14px; border: 0; color: var(--fg); background: transparent; text-decoration: none; cursor: pointer; border-radius: 0; width: fit-content; white-space: pre; transition: background-color .18s, color .18s, box-shadow .25s, letter-spacing .2s; }
+.btn::before { content: "[ "; content: "[ " / ""; font-weight: 700; color: var(--accent); transition: transform .2s, color .2s; display: inline-block; }
+.btn::after { content: " ]"; content: " ]" / ""; font-weight: 700; color: var(--accent); transition: transform .2s, color .2s; display: inline-block; }
+.btn:hover, .btn:focus-visible { background: rgba(127, 211, 168, 0.1); color: #fff; outline: none; box-shadow: inset 0 0 0 1px rgba(127, 211, 168, 0.35), 0 0 24px -6px rgba(127, 211, 168, 0.45); }
+.btn:hover::before, .btn:focus-visible::before { transform: translateX(-4px); color: #C9F5DE; }
+.btn:hover::after, .btn:focus-visible::after { transform: translateX(4px); color: #C9F5DE; }
+.btn[aria-pressed="true"] { background: var(--block); color: #120502; box-shadow: 0 0 28px -4px rgba(244, 134, 94, 0.6); }
+.btn[aria-pressed="true"]::before, .btn[aria-pressed="true"]::after { color: #120502; }
+.btn.solid { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: 0 0 0 1px rgba(160, 240, 200, 0.5), 0 0 28px -2px rgba(108, 195, 155, 0.55), 0 0 80px -10px rgba(108, 195, 155, 0.45); }
+.btn.solid::before, .btn.solid::after { color: var(--on-accent); }
+.btn.solid:hover, .btn.solid:focus-visible { background: #A8F0CB; color: var(--on-accent); box-shadow: 0 0 0 1px rgba(200, 255, 225, 0.7), 0 0 36px 0 rgba(108, 195, 155, 0.75), 0 0 110px -6px rgba(108, 195, 155, 0.55); }
+.btn.solid:hover::before, .btn.solid:hover::after, .btn.solid:focus-visible::before, .btn.solid:focus-visible::after { color: var(--on-accent); }
 .btn[disabled] { color: var(--muted); cursor: default; }
-.btn[disabled]:hover { background: transparent; color: var(--muted); }
+.btn[disabled]:hover { background: transparent; color: var(--muted); box-shadow: none; }
+.theme-paper .btn:hover { background: var(--fg); color: var(--bg); box-shadow: none; }
 
 /* ---------- bar ----------
    Shared by every page: link site.css, copy the header markup, load nav.js. ul.nav-sec holds in-page
-   anchors (keys 1-9 jump to them), ul.nav-pg holds the pages (aria-current="page"
-   on the page you are on). The header is 60px in the flow and sticks at -12px, so once you scroll
-   it shows 48px: a compact bar with no layout shift. Its bottom edge is a character ruler that
-   fills with reading progress (span.bar-rule, set by nav.js; a plain ruler without script). */
-.bar { background-image: none; position: sticky; top: calc(env(safe-area-inset-top, 0px) - 12px); z-index: 30; height: 60px; padding-top: 12px;
+   anchors (keys 1-9 jump to them), ul.nav-pg holds the pages (aria-current="page" on the page you are
+   on). The bar is smoked glass over the field. Its bottom edge is a character ruler that fills with
+   reading progress (span.bar-rule, set by nav.js), its head a lit cursor. */
+.bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) - 12px); z-index: 30; height: 64px; padding-top: 12px; background: rgba(6, 10, 19, 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
   --bar-ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; --bar-fill: "===================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================="; }
-.bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 20px; height: 36px; position: relative; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 22px; height: 40px; position: relative; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); flex: none; padding: 4px 6px 4px 0; }
-.brand svg { width: 24px; height: 24px; display: block; }
-.brand span { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
-.brand:focus-visible { outline: none; background: var(--fg); color: var(--bg); }
+.brand svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 6px rgba(234, 199, 110, 0.45)); }
+.brand span { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; text-shadow: 0 0 18px rgba(236, 233, 221, 0.35); }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .crumb { display: none; }
 .nav { display: flex; align-items: center; flex: 1; min-width: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; text-transform: lowercase; }
 .nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
-.nav a { display: block; text-decoration: none; color: var(--muted); padding: 6px 4px; white-space: pre; }
-/* each section link: a short name, the full title is the link's aria-label. Each item reserves one
-   character on each side, so the [ ] of the current one never moves anything: [how] proof red team who */
+.nav a { display: block; text-decoration: none; color: var(--muted); padding: 6px 4px; white-space: pre; transition: color .15s, background-color .15s, text-shadow .2s; }
 .nav-sec li { display: flex; align-items: center; }
-.nav-sec li::before, .nav-sec li::after { content: " "; content: " " / ""; white-space: pre; font-weight: 700; color: var(--fg); }
+.nav-sec li::before, .nav-sec li::after { content: " "; content: " " / ""; white-space: pre; font-weight: 700; color: var(--accent); }
 .nav-sec li:has(> a[aria-current])::before { content: "["; content: "[" / ""; }
 .nav-sec li:has(> a[aria-current])::after { content: "]"; content: "]" / ""; }
-.nav-sec a[aria-current] { color: var(--fg); }
-/* the pages, one bracketed group set apart at the right: [ home | results | paper | pilot ], the page you are on inverted */
+.nav-sec a[aria-current] { color: #fff; text-shadow: 0 0 12px rgba(127, 211, 168, 0.8); }
 .nav-pg { margin-left: auto !important; padding-left: 16px !important; color: var(--fg); }
 .nav-pg li { display: flex; align-items: center; }
-.nav-pg li:first-child::before { content: "["; content: "[" / ""; font-weight: 700; padding-right: 2px; }
-.nav-pg li:last-child::after { content: "]"; content: "]" / ""; font-weight: 700; padding-left: 2px; }
+.nav-pg li:first-child::before { content: "["; content: "[" / ""; font-weight: 700; padding-right: 2px; color: var(--rule-strong); }
+.nav-pg li:last-child::after { content: "]"; content: "]" / ""; font-weight: 700; padding-left: 2px; color: var(--rule-strong); }
 .nav-pg li + li::before { content: "|"; content: "|" / ""; color: var(--rule-strong); }
 .nav-pg a { color: var(--fg); padding: 6px 6px; text-transform: lowercase; }
-.nav-pg a[aria-current="page"] { background: var(--fg); color: var(--bg); font-weight: 600; }
-.nav a:hover, .nav a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.nav-pg a[aria-current="page"] { color: var(--brass); text-shadow: 0 0 14px rgba(234, 199, 110, 0.7); font-weight: 600; }
+.nav a:hover, .nav a:focus-visible { color: #fff; background: rgba(127, 211, 168, 0.12); outline: none; text-shadow: 0 0 12px rgba(127, 211, 168, 0.7); }
+.bar-cta { flex: none; margin: 0 -14px 0 0 !important; padding: 10px 12px !important; font-size: 12px !important; }
 /* the bottom edge: +----.----+ in rule ink, overdrawn by ====> as you read, then how far */
 .bar-rule { position: absolute; bottom: 0; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); height: 12px; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
+  font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: #26324C; }
 .bar-rule::before { content: var(--bar-ruler); content: var(--bar-ruler) / ""; }
-.bar-rule i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; background: var(--bg); color: var(--fg); font-style: normal; }
+.bar-rule i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; background: #060A13; color: var(--accent); font-style: normal; text-shadow: 0 0 8px rgba(127, 211, 168, 0.9); }
 .bar-rule i::before { content: var(--bar-fill); content: var(--bar-fill) / ""; }
-.bar-rule i::after { content: ">"; content: ">" / ""; position: absolute; right: 0; top: 0; background: var(--bg); color: var(--accent); }
-.bar-rule b { position: absolute; right: 0; top: 0; background: var(--bg); color: var(--muted); font-weight: 400; padding-left: 1ch; white-space: pre; }
-.skip { position: fixed; left: 16px; top: 8px; z-index: 50; transform: translateY(-300%); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; padding: 8px 12px; background: var(--fg); color: var(--bg); text-decoration: none; }
+.bar-rule i::after { content: ">"; content: ">" / ""; position: absolute; right: 0; top: 0; background: #060A13; color: #fff; text-shadow: 0 0 6px #fff, 0 0 14px rgba(127, 211, 168, 1); }
+.bar-rule b { position: absolute; right: 0; top: 0; background: #060A13; color: var(--muted); font-weight: 400; padding-left: 1ch; white-space: pre; }
+.skip { position: fixed; left: 16px; top: 8px; z-index: 50; transform: translateY(-300%); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; padding: 8px 12px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
 .skip:focus { transform: none; outline: none; }
 main:focus { outline: none; }
-.menu { display: none; flex: none; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; color: var(--fg); padding: 6px; cursor: pointer; }
-.menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { background: var(--fg); color: var(--bg); outline: none; }
+.menu { display: none; flex: none; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; color: var(--fg); padding: 8px; cursor: pointer; }
+.menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { color: #fff; background: rgba(127, 211, 168, 0.14); outline: none; text-shadow: 0 0 10px rgba(127, 211, 168, 0.8); }
+@media (max-width: 1180px) { .bar-cta { display: none !important; } }
 /* under 1000px: scrumple / proof, and the links fold into [ MENU ], a small dark terminal list
    that drops over the page under the button, so nothing reflows */
 @media (max-width: 1000px) {
-  .bar { height: 56px; padding-top: 8px; top: calc(env(safe-area-inset-top, 0px) - 8px); }
+  .bar { height: 58px; padding-top: 8px; top: calc(env(safe-area-inset-top, 0px) - 8px); }
   .bar-in { gap: 10px; }
   .crumb { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
   .crumb i, .crumb b { font: inherit; }
+  .crumb b { color: var(--accent); }
   .menu { display: block; margin-left: auto; }
   .nav { display: none; position: absolute; top: calc(100% + 13px); right: 0; width: min(340px, 100%); flex-direction: column; align-items: stretch; gap: 14px;
-    background: var(--scr-bg); border: 1px solid var(--scr-edge); color: var(--c-fg); padding: 14px 14px 16px; font-size: 13px; text-transform: lowercase; }
+    background: rgba(5, 9, 19, 0.96); border: 1px solid var(--scr-edge); box-shadow: 0 0 0 1px rgba(127, 211, 168, 0.08), 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 50px -20px rgba(127, 211, 168, 0.4); color: var(--c-fg); padding: 14px 14px 16px; font-size: 13px; text-transform: lowercase; }
   .nav::before { content: "$ ls scrumple/"; content: "$ ls scrumple/" / ""; color: var(--c-pine); }
   .bar.open .nav { display: flex; }
   .nav ul { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -107,10 +139,21 @@ main:focus { outline: none; }
   .nav-pg { margin-left: 0 !important; padding-left: 0 !important; padding-top: 12px !important; border-top: 1px dashed var(--scr-edge) !important; display: flex !important; flex-wrap: wrap; color: var(--c-fg); }
   .nav-pg::before { flex-basis: 100%; }
   .nav-pg:first-child { padding-top: 0 !important; border-top: 0 !important; }
+  .nav-pg li:first-child::before, .nav-pg li:last-child::after { content: none; }
   .nav-pg li + li::before { color: var(--c-dim); }
   .nav-pg a { padding: 9px 8px; }
-  .nav-pg a[aria-current="page"] { background: var(--c-fg); color: var(--scr-bg); }
-  .nav a:hover, .nav a:focus-visible { background: var(--c-fg); color: var(--scr-bg); }
 }
 @media (max-width: 520px) { .crumb.in-sec[data-page]:not([data-page=""]) i { display: none; } .crumb.in-sec b { padding-left: 0; } }
 @media (max-width: 380px) { .brand span { display: none; } }
+
+/* ---------- rails: money as light, moving between accounts (drawn by nav.js into canvas.rail-cv) ---------- */
+.rail { position: relative; height: 58px; max-width: 1240px; margin: 0 auto; }
+.rail > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline { display: none; }
+  .btn, .btn::before, .btn::after, .nav a { transition: none; }
+}
+@media print {
+  .lightfield, .scanline, .rail { display: none !important; }
+}
