@@ -120,7 +120,11 @@ def cmd_lens(args: argparse.Namespace) -> int:
                             g,
                             rec,
                             agent_for(args.env, p.fault),
-                            int(a.best_value_minor or rec.value_minor),
+                            int(
+                                rec.value_minor
+                                if a.best_value_minor is None
+                                else a.best_value_minor
+                            ),
                         )
                     )
             adapter(args.env)

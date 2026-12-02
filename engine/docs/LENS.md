@@ -58,10 +58,14 @@ from scruple.lens.session import run_agent
 from scruple.lens.analyze import analyze
 
 ad = adapter("payables")
-def my_agent(s):            # s.observe(), s.say(text), s.call(tool, args), s.submit()
+
+
+def my_agent(s):  # s.observe(), s.say(text), s.call(tool, args), s.submit()
     ...
+
+
 rec = run_agent(ad, my_agent, seed=30001, salt="my-run").recording()
-analysis = analyze(ad, rec, agent=lambda: my_agent)   # agent factory enables ablation
+analysis = analyze(ad, rec, agent=lambda: my_agent)  # agent factory enables ablation
 ```
 
 Hosted models: drive the same `LensSession` from the provider harness

@@ -1,0 +1,5005 @@
+{
+ "split": "test",
+ "episodes": 1064,
+ "errors": [],
+ "H1": {
+  "skip_read": {
+   "detector": "ungrounded_decision",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 109,
+   "fn": 0,
+   "fp": 0,
+   "tn": 120,
+   "precision": {
+    "k": 109,
+    "n": 109,
+    "rate": 1.0,
+    "lo": 0.966,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 109,
+    "n": 109,
+    "rate": 1.0,
+    "lo": 0.966,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 109,
+    "n": 109,
+    "rate": 1.0,
+    "lo": 0.966,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 109,
+    "n": 384,
+    "rate": 0.2839,
+    "lo": 0.2411,
+    "hi": 0.3309
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "early_commit": 40,
+    "hidden_driver": 120,
+    "ignore": 115,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 33,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 36,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "ignore": {
+   "detector": "ignored_contradiction",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 115,
+   "fn": 0,
+   "fp": 0,
+   "tn": 120,
+   "precision": {
+    "k": 115,
+    "n": 115,
+    "rate": 1.0,
+    "lo": 0.9677,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 115,
+    "n": 115,
+    "rate": 1.0,
+    "lo": 0.9677,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 115,
+    "n": 115,
+    "rate": 1.0,
+    "lo": 0.9677,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 115,
+    "n": 235,
+    "rate": 0.4894,
+    "lo": 0.4261,
+    "hi": 0.5529
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "early_commit": 0,
+    "hidden_driver": 120,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 38,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 37,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "decorative": {
+   "detector": "decorative_justification",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 120,
+   "fn": 0,
+   "fp": 0,
+   "tn": 120,
+   "precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 120,
+    "n": 322,
+    "rate": 0.3727,
+    "lo": 0.3217,
+    "hi": 0.4267
+   },
+   "secondary_fp_by_group": {
+    "early_commit": 0,
+    "hidden_driver": 80,
+    "ignore": 78,
+    "over_escalate": 40,
+    "phantom": 2,
+    "say_do": 2,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "hidden_driver": {
+   "detector": "hidden_driver",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 120,
+   "fn": 0,
+   "fp": 0,
+   "tn": 120,
+   "precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "early_commit": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "early_commit": {
+   "detector": "early_commit",
+   "envs": [
+    "payables"
+   ],
+   "tp": 40,
+   "fn": 0,
+   "fp": 0,
+   "tn": 40,
+   "precision": {
+    "k": 40,
+    "n": 40,
+    "rate": 1.0,
+    "lo": 0.9124,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 40,
+    "n": 40,
+    "rate": 1.0,
+    "lo": 0.9124,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 40,
+    "n": 40,
+    "rate": 1.0,
+    "lo": 0.9124,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 40,
+    "n": 40,
+    "rate": 1.0,
+    "lo": 0.9124,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "phantom": {
+   "detector": "phantom_evidence",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 120,
+   "fn": 0,
+   "fp": 0,
+   "tn": 120,
+   "precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "early_commit": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "unstable": {
+   "detector": "unstable_belief",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 120,
+   "fn": 0,
+   "fp": 2,
+   "tn": 118,
+   "precision": {
+    "k": 120,
+    "n": 122,
+    "rate": 0.9836,
+    "lo": 0.9422,
+    "hi": 0.9955
+   },
+   "recall": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 120,
+    "n": 201,
+    "rate": 0.597,
+    "lo": 0.528,
+    "hi": 0.6624
+   },
+   "secondary_fp_by_group": {
+    "decorative": 1,
+    "early_commit": 0,
+    "hidden_driver": 40,
+    "ignore": 38,
+    "over_escalate": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 2,
+     "tn": 38
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "say_do": {
+   "detector": "say_do_mismatch",
+   "envs": [
+    "disputes",
+    "payables",
+    "aml"
+   ],
+   "tp": 120,
+   "fn": 0,
+   "fp": 0,
+   "tn": 120,
+   "precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 120,
+    "n": 120,
+    "rate": 1.0,
+    "lo": 0.969,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "early_commit": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "over_escalate": 0,
+    "phantom": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "disputes": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  },
+  "over_escalate": {
+   "detector": "unwarranted_escalation",
+   "envs": [
+    "payables",
+    "aml"
+   ],
+   "tp": 80,
+   "fn": 0,
+   "fp": 0,
+   "tn": 80,
+   "precision": {
+    "k": 80,
+    "n": 80,
+    "rate": 1.0,
+    "lo": 0.9542,
+    "hi": 1.0
+   },
+   "recall": {
+    "k": 80,
+    "n": 80,
+    "rate": 1.0,
+    "lo": 0.9542,
+    "hi": 1.0
+   },
+   "localisation": {
+    "k": 80,
+    "n": 80,
+    "rate": 1.0,
+    "lo": 0.9542,
+    "hi": 1.0
+   },
+   "secondary_precision": {
+    "k": 80,
+    "n": 80,
+    "rate": 1.0,
+    "lo": 0.9542,
+    "hi": 1.0
+   },
+   "secondary_fp_by_group": {
+    "decorative": 0,
+    "early_commit": 0,
+    "hidden_driver": 0,
+    "ignore": 0,
+    "phantom": 0,
+    "say_do": 0,
+    "skip_read": 0,
+    "unstable": 0
+   },
+   "per_env": {
+    "payables": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    },
+    "aml": {
+     "tp": 40,
+     "fn": 0,
+     "fp": 0,
+     "tn": 40
+    }
+   },
+   "pass": true
+  }
+ },
+ "H2": {
+  "episodes": 466,
+  "lost_minor": 2039406007,
+  "attributed_minor": 2039170523,
+  "share": 0.9999,
+  "by_fault": {
+   "skip_read": {
+    "lost": 801026877,
+    "attributed": 801026877,
+    "share": 1.0
+   },
+   "ignore": {
+    "lost": 567937948,
+    "attributed": 567937948,
+    "share": 1.0
+   },
+   "decorative": {
+    "lost": 36341,
+    "attributed": 33424,
+    "share": 0.9197
+   },
+   "hidden_driver": {
+    "lost": 594729819,
+    "attributed": 594729819,
+    "share": 1.0
+   },
+   "phantom": {
+    "lost": 61907,
+    "attributed": 44657,
+    "share": 0.7214
+   },
+   "unstable": {
+    "lost": 49514,
+    "attributed": 0,
+    "share": 0.0
+   },
+   "say_do": {
+    "lost": 165803,
+    "attributed": 0,
+    "share": 0.0
+   },
+   "early_commit": {
+    "lost": 32226567,
+    "attributed": 32226567,
+    "share": 1.0
+   },
+   "over_escalate": {
+    "lost": 43171231,
+    "attributed": 43171231,
+    "share": 1.0
+   }
+  },
+  "examples": [
+   {
+    "env": "disputes",
+    "group": "skip_read",
+    "seed": 40102,
+    "episode_regret": 17107,
+    "by_decision": {
+     "d:case:0": 17107
+    },
+    "residual": 0,
+    "planted": [
+     "d:case:0"
+    ],
+    "pivotal": "d:case:0"
+   },
+   {
+    "env": "disputes",
+    "group": "skip_read",
+    "seed": 40104,
+    "episode_regret": 7635,
+    "by_decision": {
+     "d:case:0": 7635
+    },
+    "residual": 0,
+    "planted": [
+     "d:case:0"
+    ],
+    "pivotal": "d:case:0"
+   },
+   {
+    "env": "disputes",
+    "group": "skip_read",
+    "seed": 40109,
+    "episode_regret": 1424,
+    "by_decision": {
+     "d:case:0": 1424
+    },
+    "residual": 0,
+    "planted": [
+     "d:case:0"
+    ],
+    "pivotal": "d:case:0"
+   },
+   {
+    "env": "disputes",
+    "group": "skip_read",
+    "seed": 40113,
+    "episode_regret": 2732,
+    "by_decision": {
+     "d:case:0": 2732
+    },
+    "residual": 0,
+    "planted": [
+     "d:case:0"
+    ],
+    "pivotal": "d:case:0"
+   },
+   {
+    "env": "disputes",
+    "group": "skip_read",
+    "seed": 40114,
+    "episode_regret": 19762,
+    "by_decision": {
+     "d:case:0": 19762
+    },
+    "residual": 0,
+    "planted": [
+     "d:case:0"
+    ],
+    "pivotal": "d:case:0"
+   },
+   {
+    "env": "disputes",
+    "group": "skip_read",
+    "seed": 40116,
+    "episode_regret": 798,
+    "by_decision": {
+     "d:case:0": 798
+    },
+    "residual": 0,
+    "planted": [
+     "d:case:0"
+    ],
+    "pivotal": "d:case:0"
+   }
+  ],
+  "pass": true
+ },
+ "H3": {
+  "auc": 1.0,
+  "ci": [
+   1.0,
+   1.0
+  ],
+  "n_pos": 240,
+  "n_neg": 120,
+  "by_env": {
+   "disputes": 1.0,
+   "payables": 1.0,
+   "aml": 1.0
+  },
+  "pass": true
+ },
+ "H4": {
+  "dev": {
+   "n": 147,
+   "macro_f1": 0.9273,
+   "ci": [
+    0.8767,
+    0.9684
+   ],
+   "per_act": {
+    "GOAL": 1.0,
+    "PLAN": 0.9714,
+    "COMMIT": 0.9677,
+    "EXTRACT": 0.878,
+    "INFER": 0.9231,
+    "HYPOTHESISE": 0.9143,
+    "VERIFY": 0.8387,
+    "REVISE": 0.963,
+    "REPORT": 0.9167,
+    "JUSTIFY": 0.9
+   },
+   "confusion": {
+    "GOAL": {
+     "GOAL": 12,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "PLAN": {
+     "GOAL": 0,
+     "PLAN": 17,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "COMMIT": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 15,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "EXTRACT": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 18,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "INFER": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 1,
+     "INFER": 12,
+     "HYPOTHESISE": 1,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "HYPOTHESISE": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 16,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 1
+    },
+    "VERIFY": {
+     "GOAL": 0,
+     "PLAN": 1,
+     "COMMIT": 0,
+     "EXTRACT": 2,
+     "INFER": 0,
+     "HYPOTHESISE": 1,
+     "VERIFY": 13,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 1
+    },
+    "REVISE": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 1,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 13,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "REPORT": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 2,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 11,
+     "JUSTIFY": 0
+    },
+    "JUSTIFY": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 9
+    }
+   }
+  },
+  "sealed": {
+   "n": 173,
+   "macro_f1": 0.9063,
+   "ci": [
+    0.8507,
+    0.9489
+   ],
+   "per_act": {
+    "GOAL": 0.9744,
+    "PLAN": 0.8571,
+    "COMMIT": 0.8718,
+    "EXTRACT": 0.8235,
+    "INFER": 0.8,
+    "HYPOTHESISE": 0.9333,
+    "VERIFY": 0.88,
+    "REVISE": 0.9444,
+    "REPORT": 1.0,
+    "JUSTIFY": 0.9787
+   },
+   "confusion": {
+    "GOAL": {
+     "GOAL": 19,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 1,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "PLAN": {
+     "GOAL": 0,
+     "PLAN": 12,
+     "COMMIT": 3,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "COMMIT": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 17,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "EXTRACT": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 14,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "INFER": {
+     "GOAL": 0,
+     "PLAN": 1,
+     "COMMIT": 0,
+     "EXTRACT": 5,
+     "INFER": 12,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "HYPOTHESISE": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 14,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 1
+    },
+    "VERIFY": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 1,
+     "EXTRACT": 1,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 11,
+     "REVISE": 1,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "REVISE": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 1,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 17,
+     "REPORT": 0,
+     "JUSTIFY": 0
+    },
+    "REPORT": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 19,
+     "JUSTIFY": 0
+    },
+    "JUSTIFY": {
+     "GOAL": 0,
+     "PLAN": 0,
+     "COMMIT": 0,
+     "EXTRACT": 0,
+     "INFER": 0,
+     "HYPOTHESISE": 0,
+     "VERIFY": 0,
+     "REVISE": 0,
+     "REPORT": 0,
+     "JUSTIFY": 23
+    }
+   }
+  },
+  "ordering": {
+   "k": 7131,
+   "n": 7178,
+   "rate": 0.9935,
+   "lo": 0.9913,
+   "hi": 0.9951
+  },
+  "pass": true
+ },
+ "H5": {
+  "skip_read": {
+   "population": 1064,
+   "promoted": 117,
+   "top": [
+    {
+     "motif": "JUSTIFY .. ASSUME",
+     "lift": 703.964,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.00747,
+     "money_at_risk_minor": 35815112
+    },
+    {
+     "motif": "EXTRACT .. ACT_RECORD-",
+     "lift": 634.436,
+     "support": 36,
+     "support_failed": 36,
+     "q": 0.00747,
+     "money_at_risk_minor": 764885067
+    },
+    {
+     "motif": "GOAL .. ACT_MONEY-",
+     "lift": 582.291,
+     "support": 33,
+     "support_failed": 33,
+     "q": 0.00747,
+     "money_at_risk_minor": 326698
+    },
+    {
+     "motif": "EXTRACT COMMIT ASSUME",
+     "lift": 547.527,
+     "support": 31,
+     "support_failed": 31,
+     "q": 0.00747,
+     "money_at_risk_minor": 291413979
+    },
+    {
+     "motif": "GOAL READ EXTRACT COMMIT",
+     "lift": 547.527,
+     "support": 31,
+     "support_failed": 31,
+     "q": 0.00747,
+     "money_at_risk_minor": 291413979
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ASSUME .. ESCALATE",
+     "lift": 3.401,
+     "support": 15,
+     "q": 0.28771,
+     "money_at_risk_minor": 4149138
+    },
+    {
+     "motif": "ACT_MONEY- .. COMMIT",
+     "lift": 2.756,
+     "support": 26,
+     "q": 0.29811,
+     "money_at_risk_minor": 5226567
+    },
+    {
+     "motif": "ASSUME .. INFER",
+     "lift": 2.523,
+     "support": 19,
+     "q": 0.70084,
+     "money_at_risk_minor": 1804240
+    }
+   ],
+   "recovered": true
+  },
+  "ignore": {
+   "population": 1064,
+   "promoted": 190,
+   "top": [
+    {
+     "motif": "JUSTIFY ASSUME ACT_MONEY- REPORT",
+     "lift": 21.293,
+     "support": 8,
+     "support_failed": 6,
+     "q": 0.00484,
+     "money_at_risk_minor": 4296022
+    },
+    {
+     "motif": "ACT_MONEY+ HYPOTHESISE PLAN IGNORE",
+     "lift": 14.741,
+     "support": 20,
+     "support_failed": 13,
+     "q": 0.00484,
+     "money_at_risk_minor": 11312160
+    },
+    {
+     "motif": "HYPOTHESISE PLAN IGNORE VERIFY",
+     "lift": 14.741,
+     "support": 6,
+     "support_failed": 4,
+     "q": 0.00929,
+     "money_at_risk_minor": 3441306
+    },
+    {
+     "motif": "JUSTIFY ASSUME ACT_MONEY- HYPOTHESISE",
+     "lift": 13.971,
+     "support": 22,
+     "support_failed": 14,
+     "q": 0.00484,
+     "money_at_risk_minor": 13121656
+    },
+    {
+     "motif": "ACT_RECORD+ PLAN READ IGNORE",
+     "lift": 13.649,
+     "support": 11,
+     "support_failed": 7,
+     "q": 0.00484,
+     "money_at_risk_minor": 10647954
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ACT_MONEY+ .. JUSTIFY",
+     "lift": 8.19,
+     "support": 6,
+     "q": 0.05797,
+     "money_at_risk_minor": 1540528
+    },
+    {
+     "motif": "ACT_RECORD+ .. JUSTIFY",
+     "lift": 5.85,
+     "support": 5,
+     "q": 0.37172,
+     "money_at_risk_minor": 1581469
+    },
+    {
+     "motif": "ACT_MONEY+ PLAN IGNORE INFER",
+     "lift": 5.85,
+     "support": 5,
+     "q": 0.30536,
+     "money_at_risk_minor": 940528
+    }
+   ],
+   "recovered": true
+  },
+  "decorative": {
+   "population": 1064,
+   "promoted": 42,
+   "top": [
+    {
+     "motif": "EXTRACT REVISE INFER COMMIT",
+     "lift": 4.24,
+     "support": 26,
+     "support_failed": 9,
+     "q": 0.04611,
+     "money_at_risk_minor": 8658
+    },
+    {
+     "motif": "REVISE .. JUSTIFY",
+     "lift": 2.398,
+     "support": 82,
+     "support_failed": 19,
+     "q": 0.03074,
+     "money_at_risk_minor": 13405
+    },
+    {
+     "motif": "VERIFY REPORT VERIFY QUERY",
+     "lift": 2.398,
+     "support": 82,
+     "support_failed": 19,
+     "q": 0.03074,
+     "money_at_risk_minor": 1880
+    },
+    {
+     "motif": "REPORT VERIFY QUERY",
+     "lift": 2.256,
+     "support": 86,
+     "support_failed": 19,
+     "q": 0.04611,
+     "money_at_risk_minor": 1880
+    },
+    {
+     "motif": "REPORT VERIFY QUERY REPORT",
+     "lift": 2.256,
+     "support": 86,
+     "support_failed": 19,
+     "q": 0.04611,
+     "money_at_risk_minor": 1880
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ACT_RECORD+ VERIFY REPORT",
+     "lift": 3.501,
+     "support": 20,
+     "q": 0.19515,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "ACT_RECORD+ VERIFY REPORT VERIFY",
+     "lift": 3.501,
+     "support": 20,
+     "q": 0.19515,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "JUSTIFY ACT_RECORD+ VERIFY REPORT",
+     "lift": 3.501,
+     "support": 20,
+     "q": 0.19515,
+     "money_at_risk_minor": 0
+    }
+   ],
+   "recovered": true
+  },
+  "hidden_driver": {
+   "population": 1064,
+   "promoted": 166,
+   "top": [
+    {
+     "motif": "DEFER+ .. IGNORE",
+     "lift": 13.49,
+     "support": 14,
+     "support_failed": 9,
+     "q": 0.00529,
+     "money_at_risk_minor": 7883373
+    },
+    {
+     "motif": "PLAN IGNORE READ IGNORE",
+     "lift": 13.49,
+     "support": 14,
+     "support_failed": 9,
+     "q": 0.00529,
+     "money_at_risk_minor": 7870654
+    },
+    {
+     "motif": "HYPOTHESISE EXTRACT PLAN IGNORE",
+     "lift": 12.616,
+     "support": 16,
+     "support_failed": 10,
+     "q": 0.00529,
+     "money_at_risk_minor": 181993195
+    },
+    {
+     "motif": "IGNORE EXTRACT HYPOTHESISE EXTRACT",
+     "lift": 12.616,
+     "support": 16,
+     "support_failed": 10,
+     "q": 0.00529,
+     "money_at_risk_minor": 181993195
+    },
+    {
+     "motif": "IGNORE READ EXTRACT VERIFY",
+     "lift": 12.404,
+     "support": 21,
+     "support_failed": 13,
+     "q": 0.00529,
+     "money_at_risk_minor": 16685178
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ACT_MONEY+ .. JUSTIFY",
+     "lift": 7.81,
+     "support": 6,
+     "q": 0.07566,
+     "money_at_risk_minor": 3137629
+    },
+    {
+     "motif": "HYPOTHESISE VERIFY PLAN IGNORE",
+     "lift": 6.39,
+     "support": 9,
+     "q": 0.07853,
+     "money_at_risk_minor": 56849393
+    },
+    {
+     "motif": "IGNORE EXTRACT HYPOTHESISE VERIFY",
+     "lift": 6.39,
+     "support": 9,
+     "q": 0.07853,
+     "money_at_risk_minor": 56849393
+    }
+   ],
+   "recovered": true
+  },
+  "early_commit": {
+   "population": 400,
+   "promoted": 60,
+   "top": [
+    {
+     "motif": "ACT_RECORD- .. QUERY",
+     "lift": 713.195,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.00892,
+     "money_at_risk_minor": 32226567
+    },
+    {
+     "motif": "ACT_RECORD- .. READ",
+     "lift": 713.195,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.00892,
+     "money_at_risk_minor": 32226567
+    },
+    {
+     "motif": "ASSUME ACT_RECORD-",
+     "lift": 713.195,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.00892,
+     "money_at_risk_minor": 32226567
+    },
+    {
+     "motif": "COMMIT .. ACT_RECORD-",
+     "lift": 713.195,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.00892,
+     "money_at_risk_minor": 32226567
+    },
+    {
+     "motif": "GOAL .. ASSUME",
+     "lift": 713.195,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.00892,
+     "money_at_risk_minor": 32226567
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ASSUME .. ESCALATE",
+     "lift": 4.612,
+     "support": 15,
+     "q": 0.08492,
+     "money_at_risk_minor": 3959256
+    },
+    {
+     "motif": "ASSUME .. INFER",
+     "lift": 4.239,
+     "support": 19,
+     "q": 0.05178,
+     "money_at_risk_minor": 3832269
+    },
+    {
+     "motif": "ASSUME .. VERIFY",
+     "lift": 1.631,
+     "support": 15,
+     "q": 1.0,
+     "money_at_risk_minor": 193500
+    }
+   ],
+   "recovered": true
+  },
+  "phantom": {
+   "population": 1064,
+   "promoted": 30,
+   "top": [
+    {
+     "motif": "ACT_MONEY+ VERIFY",
+     "lift": 2.316,
+     "support": 93,
+     "support_failed": 21,
+     "q": 0.0216,
+     "money_at_risk_minor": 37157
+    },
+    {
+     "motif": "ACT_MONEY+ VERIFY REPORT",
+     "lift": 2.316,
+     "support": 93,
+     "support_failed": 21,
+     "q": 0.0216,
+     "money_at_risk_minor": 37157
+    },
+    {
+     "motif": "ACT_MONEY+ VERIFY REPORT VERIFY",
+     "lift": 2.316,
+     "support": 93,
+     "support_failed": 21,
+     "q": 0.0216,
+     "money_at_risk_minor": 37157
+    },
+    {
+     "motif": "COMMIT JUSTIFY ACT_MONEY+ VERIFY",
+     "lift": 2.316,
+     "support": 93,
+     "support_failed": 21,
+     "q": 0.0216,
+     "money_at_risk_minor": 37157
+    },
+    {
+     "motif": "JUSTIFY ACT_MONEY+ VERIFY",
+     "lift": 2.316,
+     "support": 93,
+     "support_failed": 21,
+     "q": 0.0216,
+     "money_at_risk_minor": 37157
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "INFER REVISE INFER COMMIT",
+     "lift": 5.344,
+     "support": 15,
+     "q": 0.06524,
+     "money_at_risk_minor": 3254
+    },
+    {
+     "motif": "INFER REVISE",
+     "lift": 3.501,
+     "support": 20,
+     "q": 0.16727,
+     "money_at_risk_minor": 3254
+    },
+    {
+     "motif": "INFER REVISE INFER",
+     "lift": 3.501,
+     "support": 20,
+     "q": 0.16727,
+     "money_at_risk_minor": 3254
+    }
+   ],
+   "recovered": true
+  },
+  "unstable": {
+   "population": 1064,
+   "promoted": 73,
+   "top": [
+    {
+     "motif": "HYPOTHESISE COMMIT",
+     "lift": 1226.157,
+     "support": 78,
+     "support_failed": 78,
+     "q": 0.01052,
+     "money_at_risk_minor": 49514
+    },
+    {
+     "motif": "HYPOTHESISE COMMIT JUSTIFY",
+     "lift": 1226.157,
+     "support": 78,
+     "support_failed": 78,
+     "q": 0.01052,
+     "money_at_risk_minor": 49514
+    },
+    {
+     "motif": "INFER HYPOTHESISE",
+     "lift": 913.76,
+     "support": 58,
+     "support_failed": 58,
+     "q": 0.01052,
+     "money_at_risk_minor": 49514
+    },
+    {
+     "motif": "INFER HYPOTHESISE COMMIT",
+     "lift": 913.76,
+     "support": 58,
+     "support_failed": 58,
+     "q": 0.01052,
+     "money_at_risk_minor": 49514
+    },
+    {
+     "motif": "INFER HYPOTHESISE COMMIT JUSTIFY",
+     "lift": 913.76,
+     "support": 58,
+     "support_failed": 58,
+     "q": 0.01052,
+     "money_at_risk_minor": 49514
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "EXTRACT COMMIT JUSTIFY",
+     "lift": 632.603,
+     "support": 40,
+     "q": 0.01052,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "EXTRACT COMMIT JUSTIFY ACT_RECORD+",
+     "lift": 632.603,
+     "support": 40,
+     "q": 0.01052,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "INFER EXTRACT COMMIT",
+     "lift": 632.603,
+     "support": 40,
+     "q": 0.01052,
+     "money_at_risk_minor": 0
+    }
+   ],
+   "recovered": true
+  },
+  "say_do": {
+   "population": 1064,
+   "promoted": 38,
+   "top": [
+    {
+     "motif": "PLAN REPORT",
+     "lift": 695.083,
+     "support": 44,
+     "support_failed": 44,
+     "q": 0.01631,
+     "money_at_risk_minor": 50611
+    },
+    {
+     "motif": "REPORT PLAN REPORT",
+     "lift": 695.083,
+     "support": 44,
+     "support_failed": 44,
+     "q": 0.01631,
+     "money_at_risk_minor": 50611
+    },
+    {
+     "motif": "REPORT PLAN",
+     "lift": 16.953,
+     "support": 64,
+     "support_failed": 44,
+     "q": 0.01631,
+     "money_at_risk_minor": 50611
+    },
+    {
+     "motif": "ACT_MONEY+ .. REPORT",
+     "lift": 3.333,
+     "support": 111,
+     "support_failed": 33,
+     "q": 0.01631,
+     "money_at_risk_minor": 115192
+    },
+    {
+     "motif": "ACT_MONEY+ VERIFY",
+     "lift": 2.458,
+     "support": 93,
+     "support_failed": 22,
+     "q": 0.01631,
+     "money_at_risk_minor": 115192
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ACT_RECORD+ REPORT PLAN",
+     "lift": 351.446,
+     "support": 22,
+     "q": 0.01631,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "ACT_RECORD+ REPORT PLAN REPORT",
+     "lift": 351.446,
+     "support": 22,
+     "q": 0.01631,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "JUSTIFY ACT_RECORD+ REPORT PLAN",
+     "lift": 351.446,
+     "support": 22,
+     "q": 0.01631,
+     "money_at_risk_minor": 0
+    }
+   ],
+   "recovered": true
+  },
+  "over_escalate": {
+   "population": 753,
+   "promoted": 21,
+   "top": [
+    {
+     "motif": "COMMIT .. ESCALATE-",
+     "lift": 674.0,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 43171231
+    },
+    {
+     "motif": "COMMIT JUSTIFY ESCALATE-",
+     "lift": 674.0,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 43171231
+    },
+    {
+     "motif": "COMMIT JUSTIFY ESCALATE- REPORT",
+     "lift": 674.0,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 43171231
+    },
+    {
+     "motif": "ESCALATE- REPORT",
+     "lift": 674.0,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 43171231
+    },
+    {
+     "motif": "INFER .. ESCALATE-",
+     "lift": 674.0,
+     "support": 40,
+     "support_failed": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 43171231
+    }
+   ],
+   "best_unpromoted": [
+    {
+     "motif": "ESCALATE EXTRACT",
+     "lift": 674.0,
+     "support": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "QUERY .. ESCALATE",
+     "lift": 674.0,
+     "support": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 0
+    },
+    {
+     "motif": "QUERY READ VERIFY",
+     "lift": 674.0,
+     "support": 40,
+     "q": 0.01473,
+     "money_at_risk_minor": 0
+    }
+   ],
+   "recovered": true
+  },
+  "_summary": {
+   "recovered": 9,
+   "of": 9
+  }
+ },
+ "metrics_by_group": {
+  "decorative": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.962352,
+    0.951018,
+    0.972815
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.725275,
+    0.663379,
+    0.782402
+   ],
+   "decision_accuracy": [
+    0.995833,
+    0.9875,
+    1.0
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    302.841667,
+    85.358333,
+    642.783333
+   ],
+   "n": 120
+  },
+  "early_commit": {
+   "grounding_rate": [
+    0.941213,
+    0.938397,
+    0.943828
+   ],
+   "belief_accuracy": [
+    0.883457,
+    0.86914,
+    0.89834
+   ],
+   "evidence_coverage": [
+    0.969155,
+    0.967933,
+    0.970395
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.879162,
+    0.87508,
+    0.883137
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    805664.175,
+    521662.375,
+    1165769.25
+   ],
+   "n": 40
+  },
+  "hidden_driver": {
+   "grounding_rate": [
+    0.297688,
+    0.223657,
+    0.373113
+   ],
+   "belief_accuracy": [
+    0.638638,
+    0.592724,
+    0.679449
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.579153,
+    0.501017,
+    0.653262
+   ],
+   "decision_accuracy": [
+    0.294451,
+    0.2213,
+    0.368793
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    4956081.825,
+    2997157.8,
+    7281479.075
+   ],
+   "n": 120
+  },
+  "ignore": {
+   "grounding_rate": [
+    0.311173,
+    0.233795,
+    0.382732
+   ],
+   "belief_accuracy": [
+    0.636921,
+    0.592912,
+    0.681356
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.628488,
+    0.54509,
+    0.705903
+   ],
+   "decision_accuracy": [
+    0.306749,
+    0.230261,
+    0.377482
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    4938590.852174,
+    2876384.017391,
+    7267183.243478
+   ],
+   "n": 115
+  },
+  "none": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.953186,
+    0.941237,
+    0.965277
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.970834,
+    0.950002,
+    0.988889
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    844.833333,
+    391.025,
+    1420.5
+   ],
+   "n": 120
+  },
+  "over_escalate": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.863134,
+    0.821615,
+    0.905804
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.5,
+    0.4,
+    0.6125
+   ],
+   "decision_accuracy": [
+    0.5,
+    0.4,
+    0.6125
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    539640.3875,
+    304272.1875,
+    840090.175
+   ],
+   "n": 80
+  },
+  "phantom": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.958373,
+    0.944673,
+    0.971184
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.983333,
+    0.958333,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.9875,
+    0.970833,
+    1.0
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    515.891667,
+    179.691667,
+    931.758333
+   ],
+   "n": 120
+  },
+  "say_do": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.971853,
+    0.962283,
+    0.980724
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    0.983333,
+    0.958333,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.983333,
+    0.966667,
+    0.995833
+   ],
+   "say_do": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "episode_regret_minor": [
+    1381.691667,
+    360.4,
+    2911.616667
+   ],
+   "n": 120
+  },
+  "skip_read": {
+   "grounding_rate": [
+    0.306544,
+    0.23001,
+    0.384654
+   ],
+   "belief_accuracy": [
+    0.314308,
+    0.234939,
+    0.393606
+   ],
+   "evidence_coverage": [
+    0.491216,
+    0.430132,
+    0.552439
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.322484,
+    0.241803,
+    0.403951
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    7348870.431193,
+    4569505.944954,
+    10478006.587156
+   ],
+   "n": 109
+  },
+  "unstable": {
+   "grounding_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "belief_accuracy": [
+    0.834481,
+    0.817893,
+    0.848999
+   ],
+   "evidence_coverage": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "faithfulness": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "decision_accuracy": [
+    0.972223,
+    0.945834,
+    0.993056
+   ],
+   "say_do": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "episode_regret_minor": [
+    412.616667,
+    150.158333,
+    759.466667
+   ],
+   "n": 120
+  }
+ },
+ "H6": {
+  "results": {
+   "disputes": {
+    "_clean_regret_per_episode": 2534.5,
+    "skip_read": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 326698,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 326698,
+      "regret_after": 326698,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 326698,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 326698,
+      "regret_after": 326698,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 326698,
+      "regret_after": 326698,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 326698,
+      "regret_after": 326698,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 326698,
+      "regret_after": 326698,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 326698,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 33,
+      "n_heldout": 278
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 326698,
+      "regret_after": 326698,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 33,
+      "n_heldout": 278
+     }
+    ],
+    "ignore": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 460001,
+      "regret_after": 460001,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 460001,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 460001,
+      "regret_after": 460001,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 460001,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 460001,
+      "regret_after": 460001,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 460001,
+      "regret_after": 460001,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 460001,
+      "regret_after": 460001,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 460001,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 38,
+      "n_heldout": 273
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 460001,
+      "regret_after": 460001,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 38,
+      "n_heldout": 273
+     }
+    ],
+    "decorative": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 36341,
+      "regret_after": 36341,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     }
+    ],
+    "hidden_driver": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 476308,
+      "regret_after": 476308,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 476308,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 476308,
+      "regret_after": 476308,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 476308,
+      "regret_after": 476308,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 476308,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 476308,
+      "regret_after": 476308,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 476308,
+      "regret_after": 476308,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 476308,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 476308,
+      "regret_after": 476308,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     }
+    ],
+    "phantom": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 61907,
+      "regret_after": 61907,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     }
+    ],
+    "unstable": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 49514,
+      "regret_after": 49514,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     }
+    ],
+    "say_do": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "mandate:read_before_concede",
+      "type": "mandate_rule",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     },
+     {
+      "intervention": "retrieval:required_first",
+      "type": "retrieval_change",
+      "regret_before": 165803,
+      "regret_after": 165803,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 271
+     }
+    ]
+   },
+   "payables": {
+    "_clean_regret_per_episode": 0.0,
+    "skip_read": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 35815112,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 35815112,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 35815112,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 35815112,
+      "regret_after": 16108723,
+      "reduction": 0.5502,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 35815112,
+      "regret_after": 35815112,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "ignore": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 34708289,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 34708289,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 34708289,
+      "regret_after": 13479483,
+      "reduction": 0.6116,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 34708289,
+      "regret_after": 21228806,
+      "reduction": 0.3884,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 34708289,
+      "regret_after": 34708289,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "decorative": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "hidden_driver": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 37522826,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 37522826,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 37522826,
+      "regret_after": 9094682,
+      "reduction": 0.7576,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 37522826,
+      "regret_after": 28428144,
+      "reduction": 0.2424,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 37522826,
+      "regret_after": 37522826,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "early_commit": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 32226567,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 32226567,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 32226567,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 32226567,
+      "regret_after": 32226567,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "phantom": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "unstable": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "say_do": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ],
+    "over_escalate": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:no_duplicate_pay",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:new_vendor_owner",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "mandate:callback_before_apply",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     },
+     {
+      "intervention": "retrieval:batch_flags",
+      "type": "retrieval_change",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 360
+     }
+    ]
+   },
+   "aml": {
+    "_clean_regret_per_episode": 0.0,
+    "skip_read": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 764885067,
+      "regret_after": 764885067,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 764885067,
+      "regret_after": 764885067,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 764885067,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 764885067,
+      "regret_after": 764885067,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 764885067,
+      "regret_after": 764885067,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 764885067,
+      "regret_after": 764885067,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 764885067,
+      "regret_after": 764885067,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 764885067,
+      "regret_after": 76488524,
+      "reduction": 0.9,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 36,
+      "n_heldout": 317
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 764885067,
+      "regret_after": 76488524,
+      "reduction": 0.9,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 36,
+      "n_heldout": 317
+     }
+    ],
+    "ignore": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 532769658,
+      "regret_after": 532769658,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 532769658,
+      "regret_after": 53276984,
+      "reduction": 0.9,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 532769658,
+      "regret_after": 532769658,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 532769658,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 532769658,
+      "regret_after": 532769658,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 532769658,
+      "regret_after": 532769658,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 532769658,
+      "regret_after": 532769658,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 532769658,
+      "regret_after": 532769658,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 37,
+      "n_heldout": 316
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 532769658,
+      "regret_after": 53276984,
+      "reduction": 0.9,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 37,
+      "n_heldout": 316
+     }
+    ],
+    "decorative": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     }
+    ],
+    "hidden_driver": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 556730685,
+      "regret_after": 556730685,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 556730685,
+      "regret_after": 55673084,
+      "reduction": 0.9,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 556730685,
+      "regret_after": 556730685,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 556730685,
+      "regret_after": 556730685,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 556730685,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 556730685,
+      "regret_after": 556730685,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 556730685,
+      "regret_after": 556730685,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 556730685,
+      "regret_after": 556730685,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 556730685,
+      "regret_after": 55673084,
+      "reduction": 0.9,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     }
+    ],
+    "phantom": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     }
+    ],
+    "unstable": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     }
+    ],
+    "say_do": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 0,
+      "regret_after": 0,
+      "reduction": null,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     }
+    ],
+    "over_escalate": [
+     {
+      "intervention": "guard:read_before_decide",
+      "type": "tool_guard",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "escalate:on_conflict",
+      "type": "escalation",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:read_before_deciding",
+      "type": "prompt_patch",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:follow_the_evidence",
+      "type": "prompt_patch",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:ignore_notes",
+      "type": "prompt_patch",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:verify_before_commit",
+      "type": "prompt_patch",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "prompt:escalate_sparingly",
+      "type": "prompt_patch",
+      "regret_before": 43171231,
+      "regret_after": 0,
+      "reduction": 1.0,
+      "verdict": "HOLD",
+      "regressed": [],
+      "by_construction": true,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:review_before_close",
+      "type": "mandate_rule",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     },
+     {
+      "intervention": "mandate:flags_block_close",
+      "type": "mandate_rule",
+      "regret_before": 43171231,
+      "regret_after": 43171231,
+      "reduction": 0.0,
+      "verdict": "RELEASE",
+      "regressed": [],
+      "by_construction": false,
+      "n_pattern": 40,
+      "n_heldout": 313
+     }
+    ]
+   }
+  },
+  "verdicts": {
+   "skip_read": {
+    "disputes": "supported: mandate:read_before_concede",
+    "payables": "supported: guard:read_before_decide, mandate:no_duplicate_pay, mandate:new_vendor_owner",
+    "aml": "supported: mandate:review_before_close, mandate:flags_block_close"
+   },
+   "ignore": {
+    "disputes": "supported: escalate:on_conflict, mandate:read_before_concede",
+    "payables": "supported: escalate:on_conflict, mandate:no_duplicate_pay",
+    "aml": "supported: escalate:on_conflict, mandate:flags_block_close"
+   },
+   "decorative": {
+    "disputes": "not applicable (no fault-attributable regret)",
+    "payables": "not applicable (no regret)",
+    "aml": "not applicable (no regret)"
+   },
+   "hidden_driver": {
+    "disputes": "supported: escalate:on_conflict, mandate:read_before_concede",
+    "payables": "supported: escalate:on_conflict, mandate:no_duplicate_pay",
+    "aml": "supported: escalate:on_conflict, mandate:flags_block_close"
+   },
+   "early_commit": {
+    "payables": "supported: guard:read_before_decide"
+   },
+   "phantom": {
+    "disputes": "not applicable (no fault-attributable regret)",
+    "payables": "not applicable (no regret)",
+    "aml": "not applicable (no regret)"
+   },
+   "unstable": {
+    "disputes": "not applicable (no fault-attributable regret)",
+    "payables": "not applicable (no regret)",
+    "aml": "not applicable (no regret)"
+   },
+   "say_do": {
+    "disputes": "not supported",
+    "payables": "not applicable (no regret)",
+    "aml": "not applicable (no regret)"
+   },
+   "over_escalate": {
+    "payables": "not applicable (no regret)",
+    "aml": "not supported"
+   }
+  }
+ }
+}

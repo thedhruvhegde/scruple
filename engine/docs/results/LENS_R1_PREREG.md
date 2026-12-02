@@ -161,3 +161,8 @@ All rates get Wilson 95% intervals; means get percentile bootstrap 95% intervals
   sealed 173 (`scruple/lens/data/clauses_sealed.jsonl`, sha256
   `d386b5c094fc1671a513abe96ddf4b32b5add42ca64cae5b1fd5c1c96714e76d`). The sealed file is
   read once, by the final H4 evaluation.
+
+## Deviations
+
+- 2026-12-02: recorded, with reasons, in `docs/results/LENS_R1.md` (section
+  "Deviations"). The sealed split was run once, on commit 5790cb7.
