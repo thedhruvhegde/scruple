@@ -1,76 +1,44 @@
-/* nav.js: the top bar and the light, shared by every page (home, environments, results, paper, pilot, deck, 404).
+/* nav.js: the top bar and the light, shared by every page.
  *
- * markup it expects, inside header.bar:
- *   span.crumb[data-page]  under 1100px: "/ results / watch", the page then the section in view
- *   nav#nav > ul.nav-sec   in-page anchors, <a href="#id" aria-label="Watch a case">Watch</a>:
- *                          a short name, the full title as the label;
- *                          the one in view gets aria-current="location"
- *   nav#nav > ul.nav-pg    pages, the page you are on carries aria-current="page" in the html
- *   button#nav-menu        Menu, shown under 1100px; opens nav#nav as a small dark list
- *   span.bar-rule > i, b   the bottom edge: i is the ====> fill, b the percent read (hidden)
- *   a.skip                 first in the body, href="#top" pointing at main; shown only on focus
+ * markup it expects (stamped into each page by tools/site_chrome.py):
+ *   header.bar
+ *     nav#nav > ul.nav-main  the main menu; an item with a panel is li.dd > button.dd-btn[aria-controls] + div.dd-panel
+ *     button#nav-menu        Menu, shown under 1100px; opens nav#nav as one dark sheet
+ *     span.bar-rule > i      the bottom edge: i is the ====> fill of reading progress
+ *   a.skip                   first in the body, href="#top" pointing at main; shown only on focus
  *
- * keys 1-9 jump to the sections, unless you are typing or holding a modifier (no hint on screen;
- * each link carries aria-keyshortcuts).
- * to add it to a page: link site.css (tokens and bar css), copy the bar markup, then
+ * to add it to a page: link site.css, stamp the chrome, then
  *   <script src="nav.js" defer></script>   (or ../nav.js one level down)
  *
- * it only reads layout on scroll and flips attributes or text, so the state changes instantly, no fades.
+ * it only reads layout on scroll and flips attributes, so state changes instantly, no fades.
  */
 (() => {
   "use strict";
   const bar = document.querySelector(".bar"), nav = document.getElementById("nav");
   if (!bar || !nav) return;
 
-  const links = [...nav.querySelectorAll('.nav-sec a[href^="#"]')];
-  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))));
-  const crumb = bar.querySelector(".crumb"), rule = bar.querySelector(".bar-rule");
-  const fill = rule && rule.querySelector("i"), info = rule && rule.querySelector("b");
-  const page = crumb ? crumb.dataset.page || "" : "";
-  links.forEach((a, i) => { if (i < 9) a.setAttribute("aria-keyshortcuts", String(i + 1)); });
-
-  /* ---------- the section in view, the crumb and the reading ruler ---------- */
-  let cur = null, queued = false, cw = 0, lastFill = -1, lastInfo = "";
+  /* ---------- the reading ruler ---------- */
+  const rule = bar.querySelector(".bar-rule"), fill = rule && rule.querySelector("i");
+  let queued = false, cw = 0, lastFill = -1;
   function measure() {
     if (!rule) return;
     const p = document.createElement("span");
     p.textContent = "0".repeat(40); p.style.cssText = "position:absolute;visibility:hidden";
     rule.appendChild(p); cw = p.getBoundingClientRect().width / 40; p.remove();
-    lastFill = -1; lastInfo = "";
-  }
-  function setCrumb() {
-    if (!crumb) return;
-    // two parts, so a phone can drop the page name and keep the section: <i>Results</i><b> / Watch</b>
-    const sec = cur ? cur.textContent.trim() : "", cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
-    const a = document.createElement("i"), b = document.createElement("b");
-    a.textContent = page ? cap(page) : sec ? "" : "Home"; b.textContent = sec ? (page ? " / " : "") + sec : "";
-    crumb.replaceChildren(a, b); crumb.classList.toggle("in-sec", !!sec);
+    lastFill = -1;
   }
   function mark() {
     queued = false;
-    // the reading line sits a third of the way down what the bar leaves visible
-    const top = bar.getBoundingClientRect().bottom, line = top + (innerHeight - top) * 0.34;
-    let hit = null;
-    targets.forEach((t, i) => { if (t) { const r = t.getBoundingClientRect(); if (r.top <= line && r.bottom > line) hit = links[i]; } });
-    if (hit !== cur) {
-      if (cur) cur.removeAttribute("aria-current");
-      if (hit) hit.setAttribute("aria-current", "location");
-      cur = hit; setCrumb();
-    }
     if (!fill || !cw) return;
     const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    const txt = max > 0 ? `${String(Math.round(p * 100)).padStart(3, "0")}%` : "";
-    if (txt !== lastInfo && info) { info.textContent = txt; lastInfo = txt; }
-    // whole characters only, so the ====> lands on the ruler's own grid and stops short of the label
-    const room = Math.floor(rule.clientWidth / cw) - (txt ? txt.length + 2 : 0);
-    const n = Math.max(0, Math.round(p * room));
+    // whole characters only, so the ====> lands on the ruler's own grid
+    const n = Math.max(0, Math.round(p * Math.floor(rule.clientWidth / cw)));
     if (n !== lastFill) { fill.style.width = (n * cw).toFixed(2) + "px"; lastFill = n; }
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(mark); } };
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", () => { measure(); queue(); });
-  addEventListener("hashchange", queue);
-  measure(); setCrumb(); mark();
+  measure(); mark();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); mark(); });
 
   /* ---------- skip link: move focus into main, not just the scroll ---------- */
@@ -80,29 +48,47 @@
     if (m) { m.tabIndex = -1; m.focus({ preventScroll: true }); }
   });
 
-  /* ---------- keys: 1-9 jump to a section (the page's own click handler lands it) ---------- */
-  addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
-    const n = e.key >= "1" && e.key <= "9" ? +e.key : 0, el = e.target;
-    if (!n || n > links.length) return;
-    if (el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
-    e.preventDefault(); links[n - 1].click();
+  /* ---------- the menus: one panel open at a time ----------
+     A click toggles; on a fine pointer, hovering opens it too and leaving closes it after a
+     short grace, so a diagonal move to the panel does not drop it. Escape closes and returns
+     focus to the button; a click anywhere else closes. Under 1100px every group is open
+     inside the Menu sheet, so the buttons do nothing there. */
+  const wide = matchMedia("(min-width: 1100px)"), fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const dds = [...nav.querySelectorAll(".dd-btn")];
+  const close = (except) => dds.forEach((b) => { if (b !== except) b.setAttribute("aria-expanded", "false"); });
+  dds.forEach((b) => {
+    const li = b.parentElement; let t = 0, hovered = -1e9;
+    b.addEventListener("click", () => {
+      if (!wide.matches) return;
+      // a click that lands just after the hover opened the panel keeps it open
+      const open = performance.now() - hovered < 600 || b.getAttribute("aria-expanded") !== "true";
+      close(b); b.setAttribute("aria-expanded", String(open));
+    });
+    li.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || !wide.matches || !fine.matches) return; clearTimeout(t); close(b); if (b.getAttribute("aria-expanded") !== "true") hovered = performance.now(); b.setAttribute("aria-expanded", "true"); });
+    li.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse" || !wide.matches) return; clearTimeout(t); t = setTimeout(() => b.setAttribute("aria-expanded", "false"), 180); });
+    li.addEventListener("focusout", (e) => { if (wide.matches && !li.contains(e.relatedTarget)) b.setAttribute("aria-expanded", "false"); });
   });
+  const syncNarrow = () => dds.forEach((b) => b.setAttribute("aria-expanded", wide.matches ? "false" : "true"));
+  syncNarrow();
 
   /* ---------- the narrow-screen menu ---------- */
   const btn = document.getElementById("nav-menu");
-  if (!btn) return;
-  const isOpen = () => btn.getAttribute("aria-expanded") === "true";
-  function set(open) { btn.setAttribute("aria-expanded", String(open)); bar.classList.toggle("open", open); }
-  btn.addEventListener("click", () => { set(!isOpen()); if (isOpen()) { const f = nav.querySelector("a"); if (f) f.focus({ preventScroll: true }); } });
-  nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
-  addEventListener("pointerdown", (e) => { if (isOpen() && !bar.contains(e.target)) set(false); });
-  matchMedia("(min-width: 1101px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  const isOpen = () => !!btn && btn.getAttribute("aria-expanded") === "true";
+  function set(open) { if (!btn) return; btn.setAttribute("aria-expanded", String(open)); bar.classList.toggle("open", open); }
+  if (btn) btn.addEventListener("click", () => { set(!isOpen()); if (isOpen()) { const f = nav.querySelector("a, button"); if (f) f.focus({ preventScroll: true }); } });
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) { set(false); if (wide.matches) close(); } });
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = dds.find((b) => wide.matches && b.getAttribute("aria-expanded") === "true");
+    if (open) { close(); open.focus(); return; }
+    if (isOpen()) { set(false); btn.focus(); }
+  });
+  addEventListener("pointerdown", (e) => { if (bar.contains(e.target)) return; if (isOpen()) set(false); if (wide.matches) close(); });
+  wide.addEventListener("change", () => { set(false); syncNarrow(); });
 })();
 
 /* ---------- one focal motion at a time ----------
- * Everything that animates (the hero, the panels, the rails) registers here, and only the one whose
+ * Everything that animates (the hero, the panels) registers here, and only the one whose
  * visible part sits nearest the middle of the viewport moves; the others hold a still frame, and
  * whatever is off-screen does nothing. window.Focal.add(el) registers, Focal.is(el) asks. */
 window.Focal = window.Focal || (() => {
@@ -220,7 +206,7 @@ window.Focal = window.Focal || (() => {
   }
 
   /* the reading mask: 1 where light may land, 0 inside a reading area, a soft ramp between */
-  const READ = "main h1, main h2, main h3, main h4, main p, main li, main pre, main table, main dl, main figure, main label, main input, main textarea, main select, main button, main .btn, main .hb, main .card, main .pcard, main .stat, main .screen, main .msg, main .step, main .tw, main form, body > footer p, body > footer li, body > footer a, main footer p, main footer li, main footer a, .bar";
+  const READ = "main h1, main h2, main h3, main h4, main p, main li, main pre, main table, main dl, main figure, main label, main input, main textarea, main select, main button, main .btn, main .hb, main .card, main .pcard, main .stat, main .screen, main .msg, main .step, main .tw, main form, main .wf, main .tile, main .plan, main details, main .facts li, .sf, body > footer p, body > footer li, body > footer a, main footer p, main footer li, main footer a, .bar";
   const FALL = 24;
   let readEls = [], maskKey = "", maskN = 0;
   function maskFor(fy) {
@@ -354,92 +340,4 @@ window.Focal = window.Focal || (() => {
   const go = () => { build(); ready = true; wake(); };
   const fl = document.fonts && document.fonts.load ? Promise.race([document.fonts.load(`400 ${FS}px "Martian Mono"`), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
   fl.then(go, go);
-})();
-
-/* ---------- rails: money moving between accounts, as light ----------
- * div.rail[data-accounts="cardholder,merchant,processor:fees,network:fees"][data-short="card,merch,proc,net"]
- * A ledger line in characters with an account at each node. A posting leaves one account as a
- * brass $ with a fading trail of = behind it and lands on the other; the node lights, and the
- * posting is printed over the line: debit and credit equal, the sum still zero. It moves only while
- * it is the focal motion on screen (window.Focal); otherwise it holds its last posting, still.
- * Amounts are synthetic; fees are the engine's flat 15 and 25. */
-(() => {
-  "use strict";
-  const rails = [...document.querySelectorAll(".rail[data-accounts]")];
-  if (!rails.length) return;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const FLOWS = [[0, 1, "capture"], [1, 2, "fee:chargeback"], [1, 3, "fee:arbitration"], [1, 0, "refund"], [1, 0, "chargeback"], [0, 1, "capture"]];
-  function hash(a, b) { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; }
-  const R = rails.map((el, i) => {
-    const cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true"); el.appendChild(cv);
-    if (window.Focal) Focal.add(el);
-    return { el, cv, x: cv.getContext("2d"), long: el.dataset.accounts.split(","), short: (el.dataset.short || el.dataset.accounts).split(","), vis: false, pulses: [], flash: [], posts: [], next: 0, n: i * 7 };
-  });
-  let raf = 0;
-  function draw(s, now) {
-    const dpr = Math.min(devicePixelRatio || 1, 2), w = s.el.clientWidth, h = s.el.clientHeight;
-    if (s.cv.width !== Math.round(w * dpr) || s.cv.height !== Math.round(h * dpr)) { s.cv.width = Math.round(w * dpr); s.cv.height = Math.round(h * dpr); }
-    const x = s.x; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
-    x.font = '400 12px "Martian Mono", ui-monospace, Menlo, monospace'; x.textBaseline = "middle";
-    if ("fontStretch" in x) x.fontStretch = "semi-condensed";
-    const cw = x.measureText("0").width, cols = Math.floor(w / cw), names = cols < 96 ? s.short : s.long, N = names.length;
-    const labs = names.map((n) => "[" + n + "]"), pos = [];
-    const a0 = Math.ceil(labs[0].length / 2), a1 = cols - Math.ceil(labs[N - 1].length / 2) - 1;
-    for (let i = 0; i < N; i++) pos.push(Math.round(a0 + ((a1 - a0) * i) / (N - 1)));
-    const ly = Math.round(h * 0.68), py = Math.round(h * 0.24);
-    let line = "";
-    for (let c = 0; c < cols; c++) line += c % 10 === 5 ? "+" : "-";
-    x.fillStyle = "rgba(64, 84, 124, 0.9)"; x.fillText(line, 0, ly);
-    const live = !reduce && (!window.Focal || Focal.is(s.el));
-    // pulses: a brass $ and a fading trail of =
-    if (live && now >= s.next) {
-      const f = FLOWS[Math.floor(hash(s.n, 3) * FLOWS.length)], a = Math.min(f[0], N - 1), b = Math.min(f[1], N - 1);
-      const amt = f[2].startsWith("fee") ? (f[2] === "fee:chargeback" ? 15 : 25) : 12 + hash(s.n, 4) * 460;
-      if (a !== b) s.pulses.push({ a, b, t0: now, dur: 900 + Math.abs(pos[b] - pos[a]) * 16, amt, kind: f[2] });
-      s.n++; s.next = now + 2600 + hash(s.n, 5) * 1400;
-    }
-    if (!live) { s.pulses.length = 0; if (!s.posts.length || !s.posts[0].still) { s.posts = [{ a: 0, b: 1, amt: 173.99, kind: "capture", t1: now, still: true }]; s.flash[1] = now; } }
-    for (let k = s.pulses.length - 1; k >= 0; k--) {
-      const p = s.pulses[k], q = (now - p.t0) / p.dur;
-      if (q >= 1) { s.flash[p.b] = now; s.posts.push({ ...p, t1: now }); s.pulses.splice(k, 1); continue; }
-      const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2, dir = Math.sign(pos[p.b] - pos[p.a]), head = Math.round(pos[p.a] + (pos[p.b] - pos[p.a]) * e);
-      for (let j = 14; j >= 0; j--) {
-        const c = head - dir * j; if ((dir > 0 && c < pos[p.a]) || (dir < 0 && c > pos[p.a])) continue;
-        const a = j === 0 ? 1 : Math.pow(1 - j / 15, 2) * 0.85;
-        x.fillStyle = "#060A13"; x.fillRect(c * cw, ly - 8, cw, 16);
-        x.shadowColor = "rgba(234, 199, 110, 0.6)"; x.shadowBlur = j === 0 ? 6 : 0;
-        x.fillStyle = j === 0 ? "#FFF3C8" : `rgba(234, 199, 110, ${a.toFixed(3)})`;
-        x.fillText(j === 0 ? "$" : "=", c * cw, ly);
-      }
-      x.shadowBlur = 0;
-    }
-    // the nodes, lit when a posting lands
-    for (let i = 0; i < N; i++) {
-      const l = labs[i], c = Math.max(0, Math.min(cols - l.length, pos[i] - Math.floor(l.length / 2)));
-      const fl = s.flash[i] ? Math.max(0, 1 - (now - s.flash[i]) / (live ? 1400 : 1e12)) : 0;
-      x.fillStyle = "#070B14"; x.fillRect(c * cw - 3, ly - 9, l.length * cw + 6, 18);
-      x.fillStyle = fl > 0.05 ? `rgb(${Math.round(177 + 57 * fl)}, ${Math.round(186 + 13 * fl)}, ${Math.round(204 - 94 * fl)})` : "#B1BACC";
-      x.fillText(l, c * cw, ly);
-    }
-    // the posting, printed where it landed: debit equals credit, the sum still zero
-    for (let k = s.posts.length - 1; k >= 0; k--) {
-      const p = s.posts[k];
-      if (live && p.still) { s.posts.splice(k, 1); continue; }
-      const age = p.still ? 0.5 : (now - p.t1) / 3200; if (age >= 1) { s.posts.splice(k, 1); continue; }
-      const al = age < 0.08 ? age / 0.08 : 1 - Math.max(0, (age - 0.6) / 0.4);
-      const m = p.amt.toFixed(2), txt = cols < 76 ? `${p.kind} ${m}  dr = cr  ok` : `${p.kind}   Dr ${s.long[p.a]} ${m}   Cr ${s.long[p.b]} ${m}   sum 0.00  ok`;
-      const mid = Math.round((pos[p.a] + pos[p.b]) / 2), c = Math.max(0, Math.min(cols - txt.length, mid - Math.floor(txt.length / 2)));
-      x.globalAlpha = al; x.fillStyle = "#B1BACC"; x.fillText(txt.slice(0, -2), c * cw, py);
-      x.fillStyle = "#8BE0B5"; x.fillText("ok", (c + txt.length - 2) * cw, py); x.globalAlpha = 1;
-    }
-    return live;
-  }
-  const loop = (now) => { raf = 0; let any = false; for (const s of R) if (s.vis) { if (draw(s, now)) any = true; } if (any && !document.hidden) raf = requestAnimationFrame(loop); };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  const io = new IntersectionObserver((es) => { for (const e of es) { const s = R.find((r) => r.el === e.target); if (s) s.vis = e.isIntersecting; } kick(); });
-  R.forEach((s) => io.observe(s.el));
-  document.addEventListener("visibilitychange", kick);
-  addEventListener("resize", kick);
-  addEventListener("scroll", kick, { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick);
 })();

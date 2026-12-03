@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Security · Scrumple</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B14">
+<meta name="description" content="How Scrumple handles customer data: runs in your environment or on a Scrumple machine with tokenised, redacted data, deletion at the end of a pilot, a hash-chained audit trail and deterministic replay.">
+<link rel="canonical" href="https://www.scrumple.org/security/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Security · Scrumple">
+<meta property="og:description" content="How Scrumple handles customer data: runs in your environment or on a Scrumple machine with tokenised, redacted data, deletion at the end of a pilot, a hash-chained audit trail and deterministic replay.">
+<meta property="og:url" content="https://www.scrumple.org/security/">
+<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Security · Scrumple">
+<meta name="twitter:description" content="How Scrumple handles customer data: runs in your environment or on a Scrumple machine with tokenised, redacted data, deletion at the end of a pilot, a hash-chained audit trail and deterministic replay.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<link rel="icon" type="image/svg+xml" href="../assets/logos/bone-on-night/mark.svg">
+<link rel="icon" type="image/png" sizes="1024x1024" href="../assets/logos/bone-on-night/mark.png">
+<link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=20261203d">
+<link rel="stylesheet" href="../pages.css?v=20261203d">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Security \u00b7 Scrumple","description":"How Scrumple handles customer data: runs in your environment or on a Scrumple machine with tokenised, redacted data, deletion at the end of a pilot, a hash-chained audit trail and deterministic replay.","url":"https://www.scrumple.org/security/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24">
+      <g transform="rotate(-6 12 11)">
+        <rect x="1.5" y="10" width="21" height="2.4" fill="currentColor"/>
+        <rect x="3" y="5.4" width="4.6" height="4.6" fill="var(--brass)"/>
+      </g>
+      <path d="M12 12.6L17.5 21.5H6.5Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- chrome:header -->
+<a class="skip" href="#top">Skip to content</a>
+<header class="bar band">
+  <div class="bar-in">
+    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-main">
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
+          <div class="dd-panel wide" id="dd-products">
+            <ul>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
+          <div class="dd-panel" id="dd-solutions">
+            <ul>
+              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
+              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
+              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li><a href="../pricing/">Pricing</a></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Research</button>
+          <div class="dd-panel" id="dd-research">
+            <ul>
+              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
+              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
+              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
+            </ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-company">Company</button>
+          <div class="dd-panel" id="dd-company">
+            <ul>
+              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
+              <li><a href="../security/" aria-current="page"><b>Security</b><span>How customer data is handled</span></a></li>
+              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
+              <li><a href="../deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
+            </ul>
+          </div></li>
+      </ul>
+      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+    </nav>
+    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+  <span class="bar-rule" aria-hidden="true"><i></i></span>
+</header>
+<!-- /chrome:header -->
+
+<main id="top">
+  <section class="band pg-head" aria-labelledby="top-h">
+    <div class="page">
+      <div class="head">
+        <p class="eyebrow">Security</p>
+        <h1 class="h1" id="top-h">Your data stays where you put it. Every result can be checked.</h1>
+        <p class="lede">How Scrumple handles customer data, from the free report to a deployment in your environment. Each statement here describes how the engine works today; where something is a process a person carries out, rather than code, we say so.</p>
+        <p class="acts"><a class="btn solid lg" href="mailto:dhegde@umich.edu?subject=Scrumple%20security%20questionnaire">Request the security questionnaire</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <ul class="pindex" aria-label="Sections on this page">
+        <li><a href="#deployment"><b>Where it runs</b></a></li>
+        <li><a href="#data"><b>Data handling</b></a></li>
+        <li><a href="#integrity"><b>Audit trail and replay</b></a></li>
+        <li><a href="#access"><b>Access and review</b></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="deployment" aria-labelledby="dep-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="eyebrow">Where it runs</p>
+        <h2 class="h2" id="dep-h">In your environment, or on ours with tokenised data.</h2>
+        <p class="sum">Scrumple is a Python service and command line. You choose where it runs; the choice is written into the agreement before any data moves.</p>
+      </div>
+      <div class="dgrid">
+        <div><h3>Synthetic first</h3><p>The free agent report and the Startup plan use synthetic scenarios only. No customer data is needed.</p></div>
+        <div><h3>Inside your environment</h3><p>A Docker image or the Python package, run in your VPC or on-premises. The release gate needs no outbound network.</p></div>
+        <div><h3>On a Scrumple machine</h3><p>If you prefer, a Scrumple-operated machine, holding only tokenised, redacted data.</p></div>
+        <div><h3>Read-only and passive</h3><p>Imports read your exports and never write back to a processor or network. Shadow mode scores decisions and acts on nothing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="data" aria-labelledby="data-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="eyebrow">Data handling</p>
+        <h2 class="h2" id="data-h">Less data in, nothing left behind.</h2>
+        <p class="sum">Only the fields a test needs are imported. Sensitive values are tokenised, redacted or encrypted before anything is stored.</p>
+      </div>
+      <ul class="spec">
+        <li><b>Card numbers</b><span>Tokenised with a keyed HMAC before storage. The case store refuses any record whose clear text still holds a valid card number.</span></li>
+        <li><b>Free text and PII</b><span>Not stored. Emails, card numbers, IBANs, phone numbers, IP addresses, common address patterns and cued names are redacted on the way in.</span></li>
+        <li><b>Encryption</b><span>Chosen fields are encrypted with AES-256-GCM, bound to their record and field. Removing a key makes its values unrecoverable.</span></li>
+        <li><b>No training</b><span>Scrumple trains no models on your data, and never combines it with another customer's.</span></li>
+        <li><b>Retention</b><span>Per-customer retention policies purge case data after a set number of days, and each purge is written to the audit trail.</span></li>
+        <li><b>End of a pilot</b><span>Your data and keys are deleted and the deletion is confirmed in writing. This is a process step; backups expire on their own schedule, and the confirmation says when.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="integrity" aria-labelledby="int-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="eyebrow">Audit trail and replay</p>
+        <h2 class="h2" id="int-h">Change one entry and the chain breaks.</h2>
+        <p class="sum">Every state change, from a rule's registration to its approval, rollback or block, is an entry hashed with SHA-256 and chained to the one before. <code>scrumple audit verify</code> walks the chain and replays it against the stored decisions.</p>
+        <ul class="spec">
+          <li><b>Append-only</b><span>Database triggers refuse edits and deletes on audit entries and decisions.</span></li>
+          <li><b>Per customer</b><span>Each customer's chain starts from its own genesis, so a chain copied elsewhere fails verification.</span></li>
+          <li><b>Anchored</b><span>The chain head can be anchored with an RFC 3161 timestamp or a git commit, on demand.</span></li>
+          <li><b>Replayable</b><span>Every random source takes a seed. The same candidate and configuration give the same scorecard bytes, decision hashes and audit head.</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <figure class="wf">
+          <div class="wf-bar"><b>Audit chain</b><span>one <code>scrumple demo</code> run, all 20 entries</span><span class="wf-src">synthetic run</span></div>
+          <pre class="term" role="img" aria-label="The audit chain of one scrumple demo run: 20 entries, each with the hash of the entry before it. Six baseline rules imported; rule A registered, promoted, passed its canary, activated and rolled back in a drill; rule B registered and blocked at entry 14. Verification: integrity OK, head f0296364b2c03143."><span class="c">seq  event              detail                   prev      hash</span>
+  1  baseline_imported  high-value-escalate      00000000  908e097b
+  2  baseline_imported  late-evidence-accept     908e097b  7fe97696
+<span class="c">  ...</span>
+  7  registered         rule A, candidate        e6adba29  82a72055
+  9  decision           dec-00001 promote        581c02c9  e3f24706
+ 11  decision           dec-00002 canary_passed  ea17e136  55b5f84d
+ 12  registered         rule B, candidate        55b5f84d  142ac3bb
+<span class="r"> 14  decision           dec-00003 block          7b58dc43  8d1e1852</span>
+ 16  decision           dec-00004 activated      545c8fb7  0dc02c1a
+ 18  decision           dec-00005 rolled_back    61506296  a227c28b
+ 20  decision           dec-00006 healthy        11f7633d  f0296364
+
+<span class="p">$ </span>scrumple audit verify
+<span class="g">integrity OK</span>  20 entries, head f0296364b2c03143</pre>
+        </figure>
+        <figure class="wf">
+          <div class="wf-bar"><b>Evidence pack</b><span>what a reviewer receives</span></div>
+          <pre class="term"><span class="p">$ </span>scrumple ci evidence   <span class="c"># sorted JSON plus a PDF</span>
+<span class="c">  scorecard, statistics, decisions, approvals,
+  config hash, seed commitments, and an audit
+  segment whose hashes recompute to the chain head</span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="access" aria-labelledby="acc-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="eyebrow">Access and review</p>
+        <h2 class="h2" id="acc-h">No one approves their own change, including the agent.</h2>
+        <p class="sum">Every request is authenticated, every route declares the permission it needs, and every stored row belongs to one customer.</p>
+      </div>
+      <div class="dgrid">
+        <div><h3>Authentication</h3><p>API keys stored only as salted scrypt hashes, or OIDC bearer tokens verified against your identity provider.</p></div>
+        <div><h3>Roles</h3><p>Proposer, service, approver, risk admin and auditor. A route that declares no permission is closed by default.</p></div>
+        <div><h3>Separation of duties</h3><p>No credential may both propose and approve. Activation needs a named human approver; a rule's owner can never approve it.</p></div>
+        <div><h3>Customer isolation</h3><p>Each customer has its own rules, decisions and audit chain. Another customer's data answers as not found.</p></div>
+        <div><h3>Tested in the open</h3><p>Verifier rounds are pre-registered, attacked by twelve exploit suites, and published with an independent blind review.</p></div>
+        <div><h3>Questionnaires</h3><p>We answer security questionnaires on request, each answer pointing at the code and the test that shows it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tint" aria-labelledby="cert-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="eyebrow">Certifications</p>
+        <h2 class="h2" id="cert-h">What we claim, and what we do not.</h2>
+      </div>
+      <div class="prose">
+        <p>Scrumple does not hold a SOC 2 report or an ISO 27001 certificate today. We keep a written policy set covering access control, change management, incident response, vendors, retention and continuity, and we share it with the security questionnaire.</p>
+        <p>Nothing on this page is a statement that Scrumple meets a particular regulation or card-network rule. Those obligations are agreed for each customer.</p>
+        <p><a href="mailto:dhegde@umich.edu?subject=Scrumple%20security%20questionnaire">Request the security questionnaire</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- chrome:footer -->
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+        <p>Testing, release gates and payment controls for AI agents that move money.</p>
+        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+    </div>
+    <div class="sf-base">
+      <p>&copy; 2026 Scrumple</p>
+      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
+      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
+    </div>
+  </div>
+</footer>
+<!-- /chrome:footer -->
+
+<script src="../nav.js?v=20261203d" defer></script>
+</body>
+</html>

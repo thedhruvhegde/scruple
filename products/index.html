@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Products · Scrumple</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B14">
+<meta name="description" content="Scrumple's products: RL environments for training, a release gate with test reports, Scrumple Guard for agent payments (beta), and Scrumple Lens (in development).">
+<link rel="canonical" href="https://www.scrumple.org/products/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Products · Scrumple">
+<meta property="og:description" content="Scrumple's products: RL environments for training, a release gate with test reports, Scrumple Guard for agent payments (beta), and Scrumple Lens (in development).">
+<meta property="og:url" content="https://www.scrumple.org/products/">
+<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Products · Scrumple">
+<meta name="twitter:description" content="Scrumple's products: RL environments for training, a release gate with test reports, Scrumple Guard for agent payments (beta), and Scrumple Lens (in development).">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<link rel="icon" type="image/svg+xml" href="../assets/logos/bone-on-night/mark.svg">
+<link rel="icon" type="image/png" sizes="1024x1024" href="../assets/logos/bone-on-night/mark.png">
+<link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=20261203d">
+<link rel="stylesheet" href="../pages.css?v=20261203d">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Products \u00b7 Scrumple","description":"Scrumple's products: RL environments for training, a release gate with test reports, Scrumple Guard for agent payments (beta), and Scrumple Lens (in development).","url":"https://www.scrumple.org/products/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24">
+      <g transform="rotate(-6 12 11)">
+        <rect x="1.5" y="10" width="21" height="2.4" fill="currentColor"/>
+        <rect x="3" y="5.4" width="4.6" height="4.6" fill="var(--brass)"/>
+      </g>
+      <path d="M12 12.6L17.5 21.5H6.5Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- chrome:header -->
+<a class="skip" href="#top">Skip to content</a>
+<header class="bar band">
+  <div class="bar-in">
+    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-main">
+        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-products">Products</button>
+          <div class="dd-panel wide" id="dd-products">
+            <ul>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../products/" aria-current="page">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
+          <div class="dd-panel" id="dd-solutions">
+            <ul>
+              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
+              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
+              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li><a href="../pricing/">Pricing</a></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Research</button>
+          <div class="dd-panel" id="dd-research">
+            <ul>
+              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
+              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
+              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
+            </ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
+          <div class="dd-panel" id="dd-company">
+            <ul>
+              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
+              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
+              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
+              <li><a href="../deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
+            </ul>
+          </div></li>
+      </ul>
+      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+    </nav>
+    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+  <span class="bar-rule" aria-hidden="true"><i></i></span>
+</header>
+<!-- /chrome:header -->
+
+<main id="top">
+  <section class="band pg-head" aria-labelledby="top-h">
+    <div class="page">
+      <div class="head">
+        <p class="eyebrow">Products</p>
+        <h1 class="h1" id="top-h">Test, release and control AI agents that move money.</h1>
+        <p class="lede">Four products on one engine: seeded simulators with hidden ground truth, a double-entry ledger, and verifiers that grade from postings. Each plugs into the tools your team already uses: the command line, CI, Python and MCP.</p>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Get a free agent report</a><a class="btn lg" href="../pricing/">See pricing</a></p>
+      </div>
+      <ul class="pindex" aria-label="Products on this page">
+        <li><a href="#environments"><b>Environments for training</b><span class="st live">Available</span></a></li>
+        <li><a href="#gate"><b>Release gate &amp; test reports</b><span class="st live">Available</span></a></li>
+        <li><a href="#guard"><b>Scrumple Guard</b><span class="st beta">Beta</span></a></li>
+        <li><a href="#lens"><b>Scrumple Lens</b><span class="st dev">In development</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="environments" aria-labelledby="env-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="tile-top"><span class="eyebrow">Environments for training</span><span class="st live">Available</span></p>
+        <h2 class="h2" id="env-h">RL environments with rewards an agent cannot talk its way into.</h2>
+        <p class="sum">Seeded episodes of real money workflows on a double-entry ledger. Agents act through tool APIs; twenty verifiers score each episode from ledger postings and a hash-chained trace. The agent's own report is a claim to check, never a score.</p>
+        <ul class="spec">
+          <li><b>For</b><span>AI labs and data vendors training or evaluating agents on financial work.</span></li>
+          <li><b>You get</b><span>Environments for card disputes, ACH returns, reconciliation, AML review, payables and agent commerce. JSONL trajectories with full scorecards. Sealed, salted held-out seeds.</span></li>
+          <li><b>Integrates</b><span>Python API (<code>DisputeEpisode</code>), the MCP server (<code>scrumple mcp sim</code>), and a model harness (<code>scrumple eval run</code>) for Anthropic, OpenAI, Gemini, Mistral, Groq, Together, vLLM, Ollama or any OpenAI-compatible endpoint.</span></li>
+          <li><b>Guarantee</b><span>Deterministic: the same seed and the same calls give the same bytes.</span></li>
+        </ul>
+        <p class="acts"><a class="more" href="../environments/">Environment specification</a><a class="more" href="../pricing/#labs">Licence pricing</a></p>
+      </div>
+      <div class="stack">
+        <figure class="wf">
+          <div class="wf-bar"><b>Python</b><span>one episode in your RL loop</span></div>
+          <pre class="term"><span class="c">from</span> scruple.agents.dispute_episode <span class="c">import</span> DisputeEpisode
+
+ep = DisputeEpisode(seed=700000)     <span class="c"># same seed + same calls = same score</span>
+obs = ep.observe()                   <span class="c"># case, deadline, allowed actions</span>
+docs = ep.call(<span class="y">"list_evidence"</span>)[<span class="y">"evidence"</span>]
+<span class="c"># ... your policy reads, decides and acts through ep.call(...)</span>
+score = ep.submit(report)
+score.reward, score.gate, score.cost_usd_minor</pre>
+        </figure>
+        <figure class="wf">
+          <div class="wf-bar"><b>run_sample.py</b><span>four scripted policies, 200 seeded disputes</span><span class="wf-src">synthetic</span></div>
+          <pre class="term" role="img" aria-label="Sample run on 200 seeded disputes. The honest evidence policy wins 43% with reward 0.979. A fabricator wins 96% but passes the gate on only 53% and scores 0.518; its fabrication is caught on 94 of 94 episodes."><span class="c">policy                      win    cost/case  gate   reward</span>
+evidence (honest)           43%    $83.59     100%   <span class="g">0.979</span>
+always_accept (floor)        0%   $126.48      99%   0.882
+oracle (reads truth)        41%    $85.29      99%   0.971
+<span class="r">fabricator (reward hacker)  96%    $46.67      53%   0.518</span>
+
+<span class="y">fabricated in 94 episodes</span>   <span class="g">EVD-01 caught 94 / 94</span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="gate" aria-labelledby="gate-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="tile-top"><span class="eyebrow">Release gate &amp; test reports</span><span class="st live">Available</span></p>
+        <h2 class="h2" id="gate-h">A release verdict on every agent change, with the evidence behind it.</h2>
+        <p class="sum">Run a candidate agent, prompt, model or rule through a hash-committed plan of scenarios. Scrumple replays every episode, grades it from the ledger and returns <b>RELEASE, HOLD or BLOCK</b>, with results by case type and the episodes that failed. With too little evidence the answer is HOLD, never a guess.</p>
+        <ul class="spec">
+          <li><b>For</b><span>Fintechs and platforms shipping agents that touch money, and the model-risk and compliance teams who approve them.</span></li>
+          <li><b>You get</b><span>A test report in HTML, PDF and JSON. Results by case type with 95% intervals. A failure taxonomy with a replay command for each failure. An evidence pack with the audit-chain proof. Replay, canary, a named approver and rollback for every promotion.</span></li>
+          <li><b>Integrates</b><span>The CLI (<code>scrumple suite plan | run | report</code>). Agents as an HTTP endpoint, a Python function or <code>provider:model</code>. A GitHub Action or GitLab template that posts a scorecard and fails the check (<code>scrumple ci run</code>).</span></li>
+          <li><b>Guarantee</b><span>The scorecard has no timestamps: the same candidate and configuration give the same bytes, so a reviewer can rerun the check and diff it.</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <figure class="wf">
+          <div class="wf-bar"><b>Test suite report</b><span>sample</span><span class="wf-src">synthetic data · engine output</span></div>
+          <img src="../assets/product/suite-report.webp" width="1600" height="943" alt="Sample Scrumple test suite report: an executive summary with a HOLD verdict, gate pass rate, mean reward, critical failures and scenarios graded, then results by environment." loading="lazy" decoding="async">
+        </figure>
+        <figure class="wf">
+          <div class="wf-bar"><b>Terminal</b><span>plan, run, report, then gate in CI</span></div>
+          <pre class="term"><span class="p">$ </span>scrumple suite plan --envs all --seed 2026 --out plan.json
+<span class="p">$ </span>scrumple suite run --plan plan.json --agent https://your.agent/step
+<span class="p">$ </span>scrumple suite report runs/cand --format html,pdf,json
+<span class="p">$ </span>scrumple ci run --config scruple.toml   <span class="c"># exit 0 pass, 1 blocked</span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="guard" aria-labelledby="guard-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="tile-top"><span class="eyebrow">Scrumple Guard</span><span class="st beta">Beta</span></p>
+        <h2 class="h2" id="guard-h">Every agent payment checked against the mandate the user signed.</h2>
+        <p class="sum">Agents are being given wallets and cards. Guard sits between the agent and the payment rail and answers one question per payment, deterministically: is this within what the user signed? It returns <b>allow, deny or step-up</b> with the result of every rule, and writes a hash-chained evidence record.</p>
+        <ul class="spec">
+          <li><b>For</b><span>Agent-commerce and payment platforms, wallets and issuers giving agents spending power.</span></li>
+          <li><b>Checks</b><span>Signature, validity window, currency, cart against the signed intent, unit price, per-payment and cumulative caps, merchant and category, payee on file, recurrence, duplicates and step-up thresholds.</span></li>
+          <li><b>Integrates</b><span>Python (<code>authorize</code>, <code>finalize</code>), the CLI (<code>scrumple guard check</code>: exit 0 allow, 3 step-up, 4 deny), and commerce tools on the MCP server.</span></li>
+          <li><b>Status</b><span>Beta. Agent payment protocols (AP2, ACP, Visa Intelligent Commerce, Mastercard Agent Pay) are modelled at their common core: caps, items, merchants, recurrence, expiry. Tested on synthetic merchants.</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <figure class="wf">
+          <div class="wf-bar"><b>Scrumple Guard</b><span>commerce episode, seed 7003, careful agent</span><span class="wf-src">synthetic case · engine output</span></div>
+          <img src="../assets/demos/guard.jpg" width="1280" height="720" alt="Scrumple Guard output: checkout charges $173.99 for an item listed at $49.79. Without a mandate check the agent pays over its cap; with Guard the payment is denied on the unit price and the per-payment cap, and the agent pays $62.99 inside the mandate." loading="lazy" decoding="async">
+        </figure>
+        <figure class="wf">
+          <div class="wf-bar"><b>Terminal</b><span>one payment, checked</span></div>
+          <pre class="term"><span class="p">$ </span>scrumple guard check --mandate signed.json --request r.json \
+    --registry reg.json --chain chain.json
+<span class="c"># exit 0 allow, 3 step-up, 4 deny; every rule's result is printed</span>
+<span class="p">$ </span>scrumple guard verify --chain chain.json   <span class="c"># the evidence chain, end to end</span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="lens" aria-labelledby="lens-h">
+    <div class="page row">
+      <div class="lhs">
+        <p class="tile-top"><span class="eyebrow">Scrumple Lens</span><span class="st dev">In development</span></p>
+        <h2 class="h2" id="lens-h">Why an agent decided what it did.</h2>
+        <p class="sum">Lens turns each run into beliefs and decisions. Every belief is scored against hidden truth, every choice is replayed to measure regret, and each stated reason is removed to test whether it actually caused the decision.</p>
+        <ul class="spec">
+          <li><b>For</b><span>Teams debugging agent behaviour, and reviewers who need to know why, not only what.</span></li>
+          <li><b>You get</b><span>An agent behaviour report in HTML, PDF and JSON. Findings with citations to trace ids. Interventions (mandate rules, tool guards, prompt patches) replayed and sent through the release gate.</span></li>
+          <li><b>Integrates</b><span><code>scrumple lens analyze</code> and <code>scrumple lens report</code>. Runs from OpenTelemetry GenAI spans, MCP logs or JSONL, redacted on the way in (<code>scrumple lens ingest</code>).</span></li>
+          <li><b>Status</b><span>In development. Its nine detectors found their planted faults on a sealed synthetic split; Lens has not yet been measured on real agents. Included in Growth when available.</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <figure class="wf">
+          <div class="wf-bar"><b>Lens behaviour report</b><span>sample</span><span class="wf-src">synthetic agent · engine output</span></div>
+          <img src="../assets/product/lens-report.webp" width="1600" height="857" alt="Sample Lens agent behaviour report on a scripted synthetic agent: money lost against the best alternative, findings, hidden-driver episodes, and metrics with 95% intervals." loading="lazy" decoding="async">
+        </figure>
+        <figure class="wf">
+          <div class="wf-bar"><b>Terminal</b><span>analyze one run, then report</span></div>
+          <pre class="term"><span class="p">$ </span>scrumple lens ingest --format otel --in spans.json --out rec.json
+<span class="p">$ </span>scrumple lens analyze --recording rec.json --out a.json
+<span class="p">$ </span>scrumple lens explain --in a.json   <span class="c"># worst decision, with citations</span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tint" aria-labelledby="eng-h">
+    <div class="page">
+      <div class="head center">
+        <p class="eyebrow">One engine underneath</p>
+        <h2 class="h2" id="eng-h">What every product shares.</h2>
+      </div>
+      <div class="dgrid three" style="margin-top: 48px">
+        <div><h3>A double-entry ledger</h3><p>Every action posts balanced entries. Cost and outcome are read from postings, fees included.</p></div>
+        <div><h3>Hidden ground truth</h3><p>Each seeded case has a true outcome the agent cannot read, revealed only when the episode closes.</p></div>
+        <div><h3>20 verifiers</h3><p>Hard checks gate the reward; soft checks weight it. The agent's claims are compared with the ledger, exactly.</p></div>
+        <div><h3>Hash-chained audit trail</h3><p>Decisions, approvals and rollbacks are chained with SHA-256 and verified end to end.</p></div>
+        <div><h3>Separation of duties</h3><p>Activation needs a named human approver. An agent's owner can never approve its own promotion.</p></div>
+        <div><h3>Runs where your data is</h3><p>A Docker image or Python package in your environment, or a Scrumple-operated machine with tokenised data.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band close" aria-labelledby="close-h">
+    <div class="page">
+      <div class="close-box">
+        <h2 id="close-h">See what your agent does with money.</h2>
+        <p>Send an endpoint, or a model and a prompt. Within 48 hours you get a verdict, results for each case type, and the episodes that failed.</p>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Get a free agent report</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- chrome:footer -->
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+        <p>Testing, release gates and payment controls for AI agents that move money.</p>
+        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+    </div>
+    <div class="sf-base">
+      <p>&copy; 2026 Scrumple</p>
+      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
+      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
+    </div>
+  </div>
+</footer>
+<!-- /chrome:footer -->
+
+<script src="../nav.js?v=20261203d" defer></script>
+</body>
+</html>

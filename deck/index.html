@@ -19,7 +19,7 @@
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261203c">
+<link rel="stylesheet" href="../site.css?v=20261203d">
 <style>
 /* Tokens, bands and the bar come from ../site.css; layout as environments/. */
 *, *::before, *::after { box-sizing: border-box; }
@@ -90,20 +90,59 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   </defs>
 </svg>
 
+<!-- chrome:header -->
 <a class="skip" href="#top">Skip to content</a>
 <header class="bar band">
   <div class="bar-in">
     <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <span class="crumb" data-page="deck" aria-hidden="true">/ deck</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Site">
-      <ul class="nav-sec" aria-label="On this page"><li><a href="#slides">Slides</a></li><li><a href="#contact">Contact</a></li></ul>
-      <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="./" aria-current="page">Deck</a></li></ul>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-main">
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
+          <div class="dd-panel wide" id="dd-products">
+            <ul>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
+          <div class="dd-panel" id="dd-solutions">
+            <ul>
+              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
+              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
+              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li><a href="../pricing/">Pricing</a></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Research</button>
+          <div class="dd-panel" id="dd-research">
+            <ul>
+              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
+              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
+              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
+            </ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-company">Company</button>
+          <div class="dd-panel" id="dd-company">
+            <ul>
+              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
+              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
+              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
+              <li><a href="../deck/" aria-current="page"><b>Investors</b><span>The pre-seed deck</span></a></li>
+            </ul>
+          </div></li>
+      </ul>
+      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
     </nav>
-    <a class="btn solid bar-cta" href="../pilot/#contact">Free agent report</a>
+    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
-  <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
+  <span class="bar-rule" aria-hidden="true"><i></i></span>
 </header>
+<!-- /chrome:header -->
 
 <main id="top">
   <section class="band" aria-labelledby="top-h">
@@ -126,7 +165,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" id="slides" aria-labelledby="slides-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="slides-h"><span class="n">01 / Slides</span>Six of the seventeen.</h2>
+        <h2 class="lit-type" id="slides-h"><span class="n">Slides</span>Six of the seventeen.</h2>
         <p class="sum">Each opens the full PDF.</p>
       </div>
       <ul class="thumbs">
@@ -143,27 +182,34 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="contact-h"><span class="n">02 / Contact</span>Talk to the founder.</h2>
+        <h2 class="lit-type" id="contact-h"><span class="n">Contact</span>Talk to the founder.</h2>
         <p class="sum">Questions about the deck, the round or a pilot go to one inbox.</p>
         <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20deck">dhegde@umich.edu</a><a class="btn" href="scruple-pre-seed-deck.pdf" download>Download the PDF</a></p>
       </div>
     </div>
-    <div class="rail" data-accounts="cardholder,merchant,processor:fees,network:fees" data-short="card,merch,proc,net" aria-hidden="true"></div>
-    <div class="page foot-row">
-      <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
-===============
-      /\
-     /  \
-    /____\</pre>
-      <ul class="ledger">
-        <li>Scrumple</li>
-        <li>Synthetic data only. No customer data.</li>
-        <li><a href="../">Back to the home page</a></li>
-      </ul>
-    </div>
   </section>
 </main>
 
-<script src="../nav.js?v=20261203c" defer></script>
+<!-- chrome:footer -->
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+        <p>Testing, release gates and payment controls for AI agents that move money.</p>
+        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+    </div>
+    <div class="sf-base">
+      <p>&copy; 2026 Scrumple</p>
+      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
+      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
+    </div>
+  </div>
+</footer>
+<!-- /chrome:footer -->
+
+<script src="../nav.js?v=20261203d" defer></script>
 </body>
 </html>
