@@ -25,9 +25,10 @@
 <link rel="icon" type="image/svg+xml" href="assets/logos/bone-on-night/mark.svg">
 <link rel="icon" type="image/png" sizes="1024x1024" href="assets/logos/bone-on-night/mark.png">
 <link rel="apple-touch-icon" href="assets/logos/bone-on-night/mark.png">
-<link rel="preload" href="assets/fonts/figtree-v9-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=20261203b">
+<link rel="stylesheet" href="site.css?v=20261203c">
 <script>/* the hero opens on the wordmark once a session: hold the words back until it dissolves (index script, below) */ try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash && sessionStorage.getItem("scrumple-name") !== "seen") { document.documentElement.classList.add("intro"); setTimeout(() => document.documentElement.classList.remove("intro"), 2200); } } catch (e) {}</script>
 <style>
 /* The night ledger, refined. One dark ground under the whole page, a quiet field of ledger
@@ -50,7 +51,7 @@ a { color: inherit; }
 
 /* ---------- section heads: an eyebrow, then the headline ---------- */
 .n { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; line-height: 16px; color: var(--accent); font-weight: 500; }
-.h2 { font-family: var(--f-body); font-weight: 600; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.h2 { font-family: var(--f-head); font-weight: 600; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
 .head { display: grid; gap: 16px; max-width: 820px; }
 .head.center { margin: 0 auto; text-align: center; justify-items: center; }
@@ -73,7 +74,7 @@ a { color: inherit; }
   background: radial-gradient(closest-side, rgba(3, 6, 13, 0.82), rgba(3, 6, 13, 0.55) 55%, rgba(3, 6, 13, 0) 100%); }
 html.intro .hero-head { opacity: 0; transform: translateY(10px); }
 .kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; font-weight: 500; color: var(--accent); }
-.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(42px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -0.03em; max-width: 20ch; text-wrap: balance; filter: drop-shadow(0 2px 18px rgba(3, 6, 13, 0.9)); }
+.hero h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(42px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -0.015em; max-width: 20ch; text-wrap: balance; filter: drop-shadow(0 2px 18px rgba(3, 6, 13, 0.9)); }
 .hero h1 em { font-style: normal; color: var(--brass); -webkit-text-fill-color: var(--brass); text-shadow: 0 0 28px rgba(234, 199, 110, 0.16); }
 .hero-sub { font-size: 21px; line-height: 1.5; max-width: 44ch; color: #CDD4E2; text-wrap: balance; text-shadow: 0 1px 12px rgba(3, 6, 13, 0.95); }
 .hero-cap { position: absolute; z-index: 3; left: 0; right: 0; bottom: 16px; max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; font-family: var(--f-body); font-size: 14px; line-height: 20px; color: var(--muted); }
@@ -687,8 +688,8 @@ main > .band { position: relative; }
   </footer>
 </main>
 
-<script src="nav.js?v=20261203b" defer></script>
-<script src="globe.js?v=20261203b"></script>
+<script src="nav.js?v=20261203c" defer></script>
+<script src="globe.js?v=20261203c"></script>
 
 <script>
 (() => {
