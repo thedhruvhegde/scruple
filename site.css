@@ -14,7 +14,8 @@
   /* screens: the glass, its lit edge, and a darker bezel just inside it */
   --scr-bg: #050913; --scr-edge: #233251; --scr-deep: #02050C;
   --f-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --f-body: "Figtree", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", system-ui, sans-serif;
   /* screen ink; --c-mute is the muted tone for secondary text on screens */
   --c-fg: #E6E3D6; --c-dim: #55617D; --c-mute: #A1ABC0; --c-pine: #6CC39B; --c-brass: #E8C46A; --c-verm: #F27B55; --c-sky: #93B3EA; --c-blue: #4F6FB4;
   /* light: what a surface glows with. Panels set --glow from their state (pass, money, block) */
@@ -24,7 +25,11 @@
 }
 /* the body face and the mono, self-hosted: pinned files from Google Fonts (OFL), latin subset,
    one variable file each, so only the axes in use are shipped */
-@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("assets/fonts/figtree-v9-latin-var.woff2") format("woff2");
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/ibm-plex-sans-condensed-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2") format("woff2"); }
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Martian Mono"; font-style: normal; font-weight: 300 700; font-stretch: 75% 112.5%; font-display: swap; src: url("assets/fonts/martianmono-v6-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -162,3 +167,6 @@ html body .ledger li { margin-right: 0; }
   .lightfield, .rail { display: none !important; }
 }
 .theme-paper body { background: none; }
+
+/* headings keep the condensed Plex of the original site; body text uses the wider Plex for reading */
+h1, h2, h3, .h2 { font-family: var(--f-head); }
