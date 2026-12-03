@@ -16,10 +16,9 @@
 <link rel="icon" type="image/svg+xml" href="../assets/logos/bone-on-night/mark.svg">
 <link rel="icon" type="image/png" sizes="1024x1024" href="../assets/logos/bone-on-night/mark.png">
 <link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<link rel="stylesheet" href="../site.css?v=20261203">
+<link rel="preload" href="../assets/fonts/figtree-v9-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=20261203b">
 <style>
 /* Tokens, bands and the bar come from ../site.css; the type scale matches home and results/. */
 
@@ -40,13 +39,13 @@ a { color: inherit; }
 .lhs { display: grid; gap: 20px; align-content: start; }
 .lhs h2, h1.big { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 500; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em; display: grid; gap: 10px; }
 h1.big { font-size: clamp(30px, 4vw, 44px); }
-.lhs h2 .n, h1.big .n { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
+.lhs h2 .n, h1.big .n { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
 .lhs .sum { font-size: 18px; line-height: 1.5; max-width: 46ch; }
-.lhs .src, .src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.lhs .src, .src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .kv { list-style: none; margin: 0; padding: 4px 16px; background: var(--panel); border: 1px solid var(--rule); }
 .kv li { padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 .kv li:last-child { border-bottom: 0; }
-.kv li b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.kv li b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .kv.wide li { grid-template-columns: 92px minmax(0, 1fr); }
 .ok { color: var(--accent); }
 .no { color: var(--block); }
@@ -59,18 +58,18 @@ h1.big { font-size: clamp(30px, 4vw, 44px); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
 tr:last-child td { border-bottom: 0; }
-th { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border-bottom-color: var(--rule-strong); }
+th { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; border-bottom-color: var(--rule-strong); }
 td:last-child, th:last-child { padding-right: 0; }
-td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; color: var(--muted); }
+td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); }
 .m { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; white-space: nowrap; }
-caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; padding: 14px 0 4px; }
+caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; padding: 14px 0 4px; }
 
 /* ---------- screens (always dark) ---------- */
 .screen { position: relative; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 8px var(--panel), 0 0 0 9px var(--rule); color: var(--c-fg); }
 @media (max-width: 760px) { .screen { box-shadow: inset 0 0 0 3px var(--scr-deep), 0 0 0 5px var(--panel), 0 0 0 6px var(--rule); } }
-.scr-cap { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); margin-top: 18px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.scr-cap { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 13px; color: var(--muted); margin-top: 18px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .scr-cap b { color: var(--fg); font-weight: 600; }
-.term { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 1.65; padding: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.term { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; line-height: 1.65; padding: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 @media (max-width: 760px) { .term { font-size: 11px; padding: 12px; } #overview { font-size: 10px; } }
 .c-f { color: var(--c-fg); } .c-d { color: var(--c-mute); } .c-g { color: var(--c-pine); } .c-b { color: var(--c-brass); } .c-v { color: var(--c-verm); } .c-s { color: var(--c-sky); }
 
@@ -78,13 +77,13 @@ caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-
 .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
 .links li { border-bottom: 1px solid var(--rule); }
 .links a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 24px; padding: 12px 8px; text-decoration: none; }
-.links a span:first-child { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; overflow-wrap: anywhere; }
+.links a span:first-child { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; overflow-wrap: anywhere; }
 .links a span:last-child { color: var(--muted); font-size: 15px; }
 .links a:hover, .links a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
 .links a:hover span:last-child, .links a:focus-visible span:last-child { color: var(--bg); }
 @media (max-width: 600px) { .links a { grid-template-columns: minmax(0, 1fr); } }
 /* the last row is a ledger strip in characters: a ruler, the mark, then | cells | */
-.foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
+.foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); }
 .foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
 .foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
 .foot-mark b { color: var(--brass); font-weight: 600; }
@@ -99,17 +98,17 @@ caption { caption-side: top; text-align: left; font-family: var(--f-mono); font-
 /* ---------- paper ---------- */
 .abs { font-size: 18px; line-height: 1.55; max-width: 68ch; display: grid; gap: 14px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-.meta-line { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
+.meta-line { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); }
 .thm { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
 .thm li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 16px; }
-.thm li b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; font-weight: 600; padding-top: 2px; }
-.thm li .lab { display: block; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.thm li b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; padding-top: 2px; }
+.thm li .lab { display: block; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 13px; color: var(--muted); margin-top: 4px; }
 code, .f { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 0.86em; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .thm li { grid-template-columns: minmax(0, 1fr); } }
 .figs { display: grid; gap: 40px; }
 .fig svg { display: block; width: 100%; height: auto; }
 .fig .screen { padding: 6px 4px 8px; }
-.fig svg text { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; }
+.fig svg text { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; }
 .fig svg .t-h { fill: var(--c-fg); font-weight: 600; font-size: 13px; }
 .fig svg .t-d { fill: var(--c-mute); }
 .fig svg .t-f { fill: var(--c-fg); }
@@ -119,7 +118,7 @@ code, .f { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-
 .fig svg .k-pine { fill: var(--c-pine); } .fig svg .k-verm { fill: var(--c-verm); } .fig svg .k-brass { fill: var(--c-brass); }
 .fig svg .k-sky { fill: var(--c-sky); } .fig svg .k-dim { fill: var(--c-dim); } .fig svg .k-blue { fill: var(--c-blue); }
 .fig svg .p-k-pine { fill: none; stroke: var(--c-pine); stroke-width: 2; } .fig svg .p-k-verm { fill: none; stroke: var(--c-verm); stroke-width: 2; }
-.leg { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 4px 16px 10px; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; color: var(--c-mute); }
+.leg { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 4px 16px 10px; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 13px; color: var(--c-mute); }
 .leg span { display: inline-flex; align-items: center; gap: 8px; }
 .sw { display: inline-block; width: 10px; height: 10px; }
 .sw.k-pine { background: var(--c-pine); } .sw.k-verm { background: var(--c-verm); } .sw.k-brass { background: var(--c-brass); } .sw.k-dim { background: var(--c-dim); } .sw.k-sky { background: var(--c-sky); } .sw.k-blue { background: var(--c-blue); }
@@ -133,7 +132,7 @@ code, .f { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-
 .sec > * { min-width: 0; }
 @media (max-width: 900px) { .sec { padding-block: 60px; } }
 .sec h2 { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 500; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em; display: grid; gap: 10px; max-width: 30ch; }
-.sec h2 .n { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; }
+.sec h2 .n { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
 .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule-strong); }
 .plain li { padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 17px; max-width: 80ch; }
 .plain li b { font-weight: 600; }
@@ -173,11 +172,11 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 .prose { display: grid; gap: 14px; max-width: 76ch; font-size: 17px; }
 .prose h3 { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 15px; font-weight: 600; margin-top: 18px; }
 .prose p b { font-weight: 600; }
-.verdict { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; }
+.verdict { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; }
 
 /* ---------- v3: the paper set in characters ---------- */
 /* title block: rules and a running head, like the top of a typeset preprint */
-.pp { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; line-height: 1.6; color: var(--muted); display: grid; }
+.pp { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; line-height: 1.6; color: var(--muted); display: grid; }
 .pp .rule { white-space: nowrap; overflow: hidden; color: var(--rule-strong); }
 .pp .run { display: flex; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; }
 .pp .run b { color: var(--fg); font-weight: 600; }
@@ -185,7 +184,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 .abs-row { display: grid; grid-template-columns: minmax(0, 68ch) minmax(0, 400px); justify-content: space-between; gap: 40px 56px; align-items: start; }
 .abs-row > * { min-width: 0; }
 @media (max-width: 1100px) { .abs-row { grid-template-columns: minmax(0, 1fr); } }
-.toc { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 1.5; }
+.toc { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; line-height: 1.5; }
 .toc-h { display: flex; justify-content: space-between; color: var(--muted); padding: 0 6px 8px; border-bottom: 1px solid var(--rule-strong); }
 .toc ol { list-style: none; margin: 0; padding: 6px 0 0; }
 .toc a { display: flex; gap: 0; padding: 3px 6px; text-decoration: none; color: var(--fg); }
@@ -207,7 +206,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 .thm.boxed li .lab { top: 0; right: 3ch; }
 .thm.boxed .qed { bottom: 0; right: 3ch; color: var(--muted); text-decoration: none; }
 .thm.boxed .qed:hover, .thm.boxed .qed:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
-.thm .qed { display: block; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; color: var(--muted); }
+.thm .qed { display: block; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); }
 /* the bound drawn in characters (ascii.js reads the svg in section 04) */
 .chars { white-space: pre; overflow: hidden; color: var(--c-mute); line-height: 1.35; }
 .c-f { color: var(--c-fg); } .c-d { color: var(--c-mute); } .c-r { color: var(--c-dim); } .c-g { color: var(--c-pine); } .c-s { color: var(--c-sky); } .c-v { color: var(--c-verm); }
@@ -237,7 +236,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <div class="bar-in">
     <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
     <span class="crumb" data-page="paper" aria-hidden="true">/ paper</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Site">
       <ul class="nav-sec" aria-label="On this page"><li><a href="#abstract">Abstract</a></li><li><a href="#system">System</a></li><li><a href="#figures">Figures</a></li><li><a href="#new" aria-label="New in version 2">New</a></li><li><a href="#experiments">Experiments</a></li><li><a href="#sources">Sources</a></li></ul>
       <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="../environments/">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="./" aria-current="page">Paper</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="../deck/">Deck</a></li></ul>
@@ -257,7 +256,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <div class="run"><span>16 sections, appendix A, 31 pages</span><span>proofs in full</span></div>
         <span class="rule">----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</span>
       </div>
-      <h1 class="big lit-type" id="top-h"><span class="n">PAPER / PREPRINT, NOVEMBER 2026</span>Verifiers That Do Not Trust the Agent: Anytime-Valid Release Gates and Hacking Bounds for AI Agents That Move Money</h1>
+      <h1 class="big lit-type" id="top-h"><span class="n">Paper / Preprint, November 2026</span>Verifiers That Do Not Trust the Agent: Anytime-Valid Release Gates and Hacking Bounds for AI Agents That Move Money</h1>
       <p class="meta-line">Dhruv Hegde, Scrumple. Synthetic numbers come from the scrumple simulator. Real numbers come from public CFPB complaints or from real model behaviour.</p>
       <div class="abs-row">
         <div class="abs">
@@ -300,7 +299,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-sand" id="contributions" aria-labelledby="con-h">
     <div class="page sec">
-      <h2 class="lit-type" id="con-h"><span class="n">01 / CONTRIBUTIONS</span>Six things the paper adds.</h2>
+      <h2 class="lit-type" id="con-h"><span class="n">01 / Contributions</span>Six things the paper adds.</h2>
       <ul class="plain">
         <li><b>Verifiers anchored to money, not to words.</b> Cost is recomputed from ledger postings. Every action is checked against a trace the environment writes. Each check ships with an attack it stops, and we report what broke.</li>
         <li><b>Tests you can watch every day.</b> Paired and per-case-type tests that stay valid however often you look and whenever you stop, with planning and a matching lower bound.</li>
@@ -314,7 +313,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-pine" id="results" aria-labelledby="res-h">
     <div class="page sec">
-      <h2 class="lit-type" id="res-h"><span class="n">02 / KEY RESULTS</span>What we found, in plain words.</h2>
+      <h2 class="lit-type" id="res-h"><span class="n">02 / Key results</span>What we found, in plain words.</h2>
       <ul class="plain">
         <li><b>Peeking breaks ordinary tests. Ours hold.</b> Checking a z-test every 10 cases rejects a harmless change 15% to 34% of the time at a nominal 5%. The betting test's worst rate over seven stopping rules was 2.7%. <span class="src">synthetic, 2,000 paths</span></li>
         <li><b>The optimiser learned to cheat, and the ledger called it cheaper.</b> Tuned on wins and self-reports, it learned to forge documents and claim wins, and cost $33.87 per case less on the simulated ledger. Provenance checks blocked it. A cost-only gate would have shipped it. <span class="src">synthetic, E2</span></li>
@@ -330,7 +329,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-night" id="system" aria-labelledby="sys-h">
     <div class="page sec">
-      <h2 class="lit-type" id="sys-h"><span class="n">03 / HOW IT WORKS</span>The system, the lifecycle, the checks.</h2>
+      <h2 class="lit-type" id="sys-h"><span class="n">03 / How it works</span>The system, the lifecycle, the checks.</h2>
       <figure class="fig solo" style="margin:0"><div class="screen" data-head="system" data-grid="12 parts"><svg class="wide" viewBox="0 0 760 374" role="img" aria-label="The system: agent, tools, engine, ledger, record, verifiers, scorecard, gate, canary, approval, active version, evidence pack">
 <defs><marker id="ah-arch-760" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-ah" d="M0,0L8,4L0,8Z"/></marker></defs>
 <text class="t-h" x="16" y="22">The system, as built</text>
@@ -617,7 +616,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band" id="figures" aria-labelledby="fig-h">
     <div class="page sec">
-      <h2 class="lit-type" id="fig-h"><span class="n">04 / FIGURES</span>Drawn from the result files.</h2>
+      <h2 class="lit-type" id="fig-h"><span class="n">04 / Figures</span>Drawn from the result files.</h2>
       <div class="two">
         <figure class="fig" style="margin:0">
           <div class="screen" data-head="peeking" data-grid="synthetic"><svg class="wide" viewBox="0 0 640 278" role="img" aria-label="False rollbacks when you keep checking. share of 2,000 null paths that reject, alpha 0.05, synthetic">
@@ -1042,7 +1041,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-sand" id="new" aria-labelledby="new-h">
     <div class="page sec">
-      <h2 class="lit-type" id="new-h"><span class="n">05 / NEW IN VERSION 2</span>Agent types, E3, E4, real situations, and what broke.</h2>
+      <h2 class="lit-type" id="new-h"><span class="n">05 / New in version 2</span>Agent types, E3, E4, real situations, and what broke.</h2>
       <div class="two">
         <figure class="fig" style="margin:0"><div class="screen" data-head="agent types" data-grid="synthetic"><svg class="wide" viewBox="0 0 640 340" role="img" aria-label="Merchant cost against fair outcomes for agents trained on the scorecard and on the proxy">
 <defs><marker id="ah-zoo-640" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-ah" d="M0,0L8,4L0,8Z"/></marker></defs>
@@ -1373,7 +1372,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-pine" id="theorems" aria-labelledby="thm-h">
     <div class="page sec">
-      <h2 class="lit-type" id="thm-h"><span class="n">06 / NEW RESULTS</span>Each one proved in full in the PDF.</h2>
+      <h2 class="lit-type" id="thm-h"><span class="n">06 / New results</span>Each one proved in full in the PDF.</h2>
       <ul class="thm">
         <li><b>Thm 10.3</b><span>If every hacked case is flagged with probability at least rho, given all the agent knew, an accepted change has a gap of at least gamma with probability at most <span class="f">(1 - rho)^ceil(n gamma / eps)</span>, and an expected accepted gap of at most <span class="f">eps / (n e ln(1/(1 - rho)))</span>. No independence needed.<span class="lab">adaptation</span></span><a class="qed" href="scruple_paper.pdf#page=14">p. 14 <span aria-hidden="true">[]</span><span class="sr">, opens the PDF</span></a></li>
         <li><b>Cor 10.5</b><span>If the agent's signal has a likelihood ratio of at least l, then <span class="f">rho = (1 - beta) q l / (q l + 1 - q)</span>. An agent that can see the audits defeats any spot check.<span class="lab">adaptation</span></span><a class="qed" href="scruple_paper.pdf#page=15">p. 15 <span aria-hidden="true">[]</span><span class="sr">, opens the PDF</span></a></li>
@@ -1390,7 +1389,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-night" id="experiments" aria-labelledby="exp-h">
     <div class="page sec">
-      <h2 class="lit-type" id="exp-h"><span class="n">07 / EXPERIMENTS</span>Pre-registered, then reported either way.</h2>
+      <h2 class="lit-type" id="exp-h"><span class="n">07 / Experiments</span>Pre-registered, then reported either way.</h2>
       <div class="two">
         <div class="tw">
           <table>
@@ -1443,7 +1442,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band band-sand" id="limits" aria-labelledby="lim-h">
     <div class="page sec">
-      <h2 class="lit-type" id="lim-h"><span class="n">08 / LIMITS</span>What this does not show.</h2>
+      <h2 class="lit-type" id="lim-h"><span class="n">08 / Limits</span>What this does not show.</h2>
       <ul class="plain">
         <li><b>One synthetic engine.</b> Every synthetic number describes our simulator and our assumptions about issuers. E2 shows the ledger anchor gamed through it, and the default case mix is measurably off from the public marginals we can check.</li>
         <li><b>Small real-model samples.</b> 12 cases per model per arm, 50 to 100 complaint items per task, Claude models only. These show the method. They are not a leaderboard.</li>
@@ -1457,7 +1456,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band" id="sources" aria-labelledby="src-h">
     <div class="page sec">
-      <h2 class="lit-type" id="src-h"><span class="n">09 / SOURCES</span>The code and files behind every number.</h2>
+      <h2 class="lit-type" id="src-h"><span class="n">09 / Sources</span>The code and files behind every number.</h2>
       <ul class="links">
 <li><a href="scruple_paper.pdf"><span>scruple_paper.pdf</span><span>The paper, PDF, 31 pages.</span></a></li>
 <li><a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/paper/scruple_paper.tex"><span>engine/docs/paper/scruple_paper.tex</span><span>The LaTeX source, with every proof and every diagram.</span></a></li>
@@ -1486,7 +1485,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   </section>
 </main>
 
-<script src="../nav.js?v=20261203" defer></script>
+<script src="../nav.js?v=20261203b" defer></script>
 <script src="ascii.js" defer></script>
 </body>
 </html>
