@@ -7,10 +7,9 @@
 <title>Not found · Scrumple</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/logos/bone-on-night/mark.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<link rel="stylesheet" href="/site.css?v=20261203">
+<link rel="preload" href="/assets/fonts/figtree-v9-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=20261203b">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -19,7 +18,7 @@ body { background: var(--bg) var(--tex) center top / 96px 96px; color: var(--fg)
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar { margin: 0 -16px; }
 main { max-width: 1240px; margin: 0 auto; padding: 96px 0; display: grid; gap: 20px; }
-.code { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); margin: 0; }
+.code { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); margin: 0; }
 h1 { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: clamp(32px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
 p { margin: 0; max-width: 46ch; color: var(--muted); }
 .links { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; }
@@ -30,7 +29,7 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
 .scene b { color: var(--brass); font-weight: 600; }
 .tip { margin: 0; }
 .tip pre { font-size: 15px; line-height: 1.2; min-height: 7.2em; }
-.tip figcaption { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; color: var(--muted); margin-top: 10px; }
+.tip figcaption { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); margin-top: 10px; }
 @media (max-width: 400px) { .scene pre { font-size: 11px; } }
 </style>
 </head>
@@ -49,7 +48,7 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
   <div class="bar-in">
     <a class="brand" href="/" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
     <span class="crumb" data-page="not found" aria-hidden="true">/ not found</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Site">
       <ul class="nav-pg" aria-label="Pages"><li><a href="/">Home</a></li><li><a href="/environments/">Environments</a></li><li><a href="/results/">Results</a></li><li><a href="/paper/">Paper</a></li><li><a href="/pilot/">Pilot</a></li><li><a href="/deck/">Deck</a></li></ul>
     </nav>
@@ -86,7 +85,7 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
 <b>[#]</b>  /__\</pre><figcaption>nothing to weigh at this address</figcaption></figure>
   </div>
 </main>
-<script src="/nav.js?v=20261203" defer></script>
+<script src="/nav.js?v=20261203b" defer></script>
 <script>
 (() => {
   "use strict";

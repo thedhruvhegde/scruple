@@ -25,21 +25,21 @@
 <link rel="icon" type="image/svg+xml" href="assets/logos/bone-on-night/mark.svg">
 <link rel="icon" type="image/png" sizes="1024x1024" href="assets/logos/bone-on-night/mark.png">
 <link rel="apple-touch-icon" href="assets/logos/bone-on-night/mark.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap">
-<link rel="stylesheet" href="site.css?v=20261203">
-<script>/* the hero opens on the wordmark once a session: hold the words back until it dissolves (index script, below) */ try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash && sessionStorage.getItem("scrumple-name") !== "seen") { document.documentElement.classList.add("intro"); setTimeout(() => document.documentElement.classList.remove("intro"), 4500); } } catch (e) {}</script>
+<link rel="preload" href="assets/fonts/figtree-v9-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261203b">
+<script>/* the hero opens on the wordmark once a session: hold the words back until it dissolves (index script, below) */ try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash && sessionStorage.getItem("scrumple-name") !== "seen") { document.documentElement.classList.add("intro"); setTimeout(() => document.documentElement.classList.remove("intro"), 2200); } } catch (e) {}</script>
 <style>
-/* The night ledger. One dark ground under the whole page, a lit field of ledger characters behind
-   it (nav.js), and every panel a screen that throws its own light. Sections keep the old band
-   rhythm (ink, pine, night, brass) as tints of light over the field. Inside a section: words left
-   (5/12), a mounted screen right (7/12), or a grid of lit cards. */
+/* The night ledger, refined. One dark ground under the whole page, a quiet field of ledger
+   characters behind it (nav.js), and the product panels as screens that light up only when
+   something happens. Each section carries one message: an eyebrow, one headline, one lede, then the
+   evidence. Words left (5/12) and a screen right (7/12), or a grid of cards. Small text always sits
+   on a solid surface. Spacing is on an 8 px scale. */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; color: var(--fg); font-family: var(--f-body); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
@@ -48,50 +48,46 @@ a { color: inherit; }
 .page { max-width: 1240px; margin: 0 auto; }
 .mono { font-family: var(--f-mono); font-variation-settings: "wdth" 80; }
 
-/* ---------- section heads: 02 / PROOF ----------- then a lit headline ---------- */
-.n { font-family: var(--f-mono); font-variation-settings: "wdth" 80; display: flex; gap: 1ch; font-size: 12px; line-height: 16px; color: var(--accent); font-weight: 600; letter-spacing: 0.1em; white-space: nowrap; overflow: hidden; text-shadow: 0 0 14px rgba(127, 211, 168, 0.55); }
-.n::after { content: var(--dash); content: var(--dash) / ""; flex: 1; min-width: 0; overflow: hidden; color: var(--rule-strong); font-weight: 400; letter-spacing: 0; text-shadow: none; }
-.h2 { font-family: var(--f-body); font-weight: 600; font-size: clamp(30px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
-.lede { font-size: 19px; line-height: 29px; color: var(--muted); max-width: 52ch; text-wrap: pretty; }
-.head { display: grid; gap: 18px; max-width: 820px; }
+/* ---------- section heads: an eyebrow, then the headline ---------- */
+.n { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; line-height: 16px; color: var(--accent); font-weight: 500; }
+.h2 { font-family: var(--f-body); font-weight: 600; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
+.head { display: grid; gap: 16px; max-width: 820px; }
 .head.center { margin: 0 auto; text-align: center; justify-items: center; }
-.head.center .n { justify-content: center; width: min(100%, 560px); }
-.head.center .n::before { content: var(--dash); content: var(--dash) / ""; flex: 1; min-width: 0; overflow: hidden; color: var(--rule-strong); font-weight: 400; letter-spacing: 0; text-shadow: none; direction: rtl; }
 .head.center .lede { margin: 0 auto; }
 
 /* ---------- the hero: the whole first screen is the art ----------
    The hero canvas fills the section edge to edge: stars, the moon and the earth rising from the
-   lower right, its atmosphere lighting the underside of the title. The words sit on a higher layer
-   over a soft scrim, and the script clears glyphs from under every letter with a soft falloff, so
-   no character ever crosses a stroke. On the first visit of a session the screen opens on the
-   glowing wordmark; the words fade up as it dissolves into the earth. */
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: max(660px, calc(100svh - 52px)); display: grid; align-items: start; background: #03060D; color: var(--fg); }
+   lower right. The words sit on a higher layer over a soft scrim, and the script clears glyphs
+   from under every letter with a soft falloff, so no character ever crosses a stroke. On the first
+   visit of a session the screen opens on the wordmark for about a second and a half; the words
+   rise as it dissolves into the earth. */
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: max(660px, calc(100svh - 56px)); display: grid; align-items: start; background: #03060D; color: var(--fg); }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(7, 11, 20, 0), #070B14); }
 .screen.hero-scr { position: absolute; inset: 0; z-index: 0; border: 0; box-shadow: none; background: #03060D; transition: none; }
 .screen.hero-scr::after, .screen.hero-scr > .grid-tag { display: none; }
 .hero-in { position: relative; z-index: 3; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(56px, 9svh, 104px) max(16px, env(safe-area-inset-left, 0px)) 0; }
-.hero-head { position: relative; display: grid; justify-items: center; text-align: center; gap: 20px; transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1), filter 1s ease; }
+.hero-head { position: relative; display: grid; justify-items: center; text-align: center; gap: 24px; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
 /* the scrim: a soft pool of night behind the words, wider than they are */
 .hero-head::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: min(1040px, 106%); height: 124%; transform: translate(-50%, -50%); pointer-events: none;
-  background: radial-gradient(closest-side, rgba(3, 6, 13, 0.78), rgba(3, 6, 13, 0.5) 55%, rgba(3, 6, 13, 0) 100%); }
-html.intro .hero-head { opacity: 0; transform: translateY(14px); filter: blur(6px); }
-.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); text-shadow: 0 0 16px rgba(127, 211, 168, 0.6); }
-.kick::before { content: "[ "; content: "[ " / ""; color: var(--rule-strong); }
-.kick::after { content: " ]"; content: " ]" / ""; color: var(--rule-strong); }
-.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(42px, 5.9vw, 86px); line-height: 0.96; letter-spacing: -0.032em; max-width: 20ch; text-wrap: balance; filter: drop-shadow(0 2px 18px rgba(3, 6, 13, 0.9)); }
-.hero h1 em { font-style: normal; color: var(--brass); -webkit-text-fill-color: var(--brass); text-shadow: 0 0 34px rgba(234, 199, 110, 0.55); }
-.hero-sub { font-size: 20px; line-height: 1.5; max-width: 46ch; color: #C2CADB; text-wrap: balance; text-shadow: 0 1px 12px rgba(3, 6, 13, 0.95); }
-.hero-cap { position: absolute; z-index: 3; left: 0; right: 0; bottom: 18px; max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: baseline; gap: 6px 24px; flex-wrap: wrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+  background: radial-gradient(closest-side, rgba(3, 6, 13, 0.82), rgba(3, 6, 13, 0.55) 55%, rgba(3, 6, 13, 0) 100%); }
+html.intro .hero-head { opacity: 0; transform: translateY(10px); }
+.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; font-weight: 500; color: var(--accent); }
+.hero h1 { font-family: var(--f-body); font-weight: 600; font-size: clamp(42px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -0.03em; max-width: 20ch; text-wrap: balance; filter: drop-shadow(0 2px 18px rgba(3, 6, 13, 0.9)); }
+.hero h1 em { font-style: normal; color: var(--brass); -webkit-text-fill-color: var(--brass); text-shadow: 0 0 28px rgba(234, 199, 110, 0.16); }
+.hero-sub { font-size: 21px; line-height: 1.5; max-width: 44ch; color: #CDD4E2; text-wrap: balance; text-shadow: 0 1px 12px rgba(3, 6, 13, 0.95); }
+.hero-cap { position: absolute; z-index: 3; left: 0; right: 0; bottom: 16px; max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; font-family: var(--f-body); font-size: 14px; line-height: 20px; color: var(--muted); }
+.hero-cap p { background: rgba(3, 6, 13, 0.88); padding: 4px 8px; border-radius: 2px; }
 .hero-cap .w-id { display: flex; align-items: baseline; gap: 1ch; flex-wrap: wrap; }
-.hero-cap .w-id b { color: var(--fg); font-weight: 600; font-size: 12.5px; text-transform: capitalize; }
+.hero-cap .w-id b { color: var(--fg); font-weight: 600; text-transform: capitalize; }
 .hero-cap .w-note { margin-left: auto; }
 @media not ((hover: hover) and (pointer: fine)) { .fine-only { display: none; } }
 
 /* ---------- hero buttons: one lit primary, two quiet terminal ghosts, all one height ----------
    .hb is a 52px slab of mono type with a leading glyph (> $ #). The primary is lit pine with a
-   blinking cursor, a slow light sweep across it every few seconds, and a brighter sweep on hover.
+   blinking cursor and a slow light sweep across it every few seconds: the one glow kept as it was.
    The ghosts are smoked glass with a hairline edge; on hover the edge and glyph light pine. */
-.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; }
 .hb { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 24px 0 20px; font-family: var(--f-mono); font-variation-settings: "wdth" 85; font-size: 14px; font-weight: 600; letter-spacing: 0.01em; text-decoration: none; white-space: nowrap; border-radius: 2px; transition: background-color .2s, color .2s, box-shadow .3s, border-color .25s, transform .2s; }
 .hb-k { font-weight: 700; transition: transform .2s; }
 .hb:hover .hb-k, .hb:focus-visible .hb-k { transform: translateX(3px); }
@@ -104,254 +100,240 @@ html.intro .hero-head { opacity: 0; transform: translateY(14px); filter: blur(6p
 @keyframes sweep { 0% { transform: skewX(-20deg) translateX(0); } 22%, 100% { transform: skewX(-20deg) translateX(560%); } }
 .hb.cta:hover, .hb.cta:focus-visible { outline: none; background: linear-gradient(180deg, #C4FFE0, #8BE0B5 60%, #6CC39B); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(200, 255, 225, 0.8), 0 0 36px 0 rgba(108, 195, 155, 0.9), 0 10px 90px -6px rgba(108, 195, 155, 0.7); }
 .hb.cta:hover::after, .hb.cta:focus-visible::after { animation: sweep 0.9s ease-out 1; }
-.hb.ghost { color: var(--fg); background: rgba(6, 10, 20, 0.62); border: 1px solid rgba(147, 179, 234, 0.32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02); }
+.hb.ghost { color: var(--fg); background: rgba(6, 10, 20, 0.86); border: 1px solid rgba(147, 179, 234, 0.36); }
 .hb.ghost .hb-k { color: var(--sky); }
-.hb.ghost:hover, .hb.ghost:focus-visible { outline: none; color: #fff; border-color: rgba(127, 211, 168, 0.75); background: rgba(10, 30, 22, 0.72); box-shadow: 0 0 24px -4px rgba(127, 211, 168, 0.55), inset 0 0 18px -6px rgba(127, 211, 168, 0.5); }
+.hb.ghost:hover, .hb.ghost:focus-visible { outline: none; color: #fff; border-color: rgba(127, 211, 168, 0.8); background: rgba(10, 30, 22, 0.9); }
 .hb.ghost:hover .hb-k, .hb.ghost:focus-visible .hb-k { color: var(--accent); }
 .hb:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
 .hb:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { .hb-c, .hb.cta::after { animation: none; } .hb.cta::after { display: none; } .hero-head { transition: none; } }
 
 /* the exchange under the hero, claim and answer side by side */
-.ask { padding-block: 40px 40px; }
+.ask { padding-block: 48px; }
 .msgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.msg { position: relative; background: rgba(12, 19, 34, 0.78); border: 1px solid var(--rule-strong); padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0; align-content: start; }
-.msg.us { background: linear-gradient(180deg, rgba(20, 64, 44, 0.9), rgba(10, 36, 25, 0.92)); border-color: rgba(127, 211, 168, 0.55); box-shadow: 0 0 0 1px rgba(127, 211, 168, 0.12), 0 0 50px -12px rgba(127, 211, 168, 0.5); }
-.meta { display: flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
-.meta b { font-weight: 600; color: var(--fg); }
-.meta time { margin-left: auto; opacity: 0.8; }
-.av { width: 26px; height: 26px; display: grid; place-items: center; font-family: var(--f-mono); font-size: 10px; font-weight: 700; background: var(--fg); color: #070B14; flex: none; }
-.msg.us .av { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 14px rgba(127, 211, 168, 0.7); }
-.msg p.say { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 500; font-size: clamp(18px, 1.9vw, 26px); line-height: 1.24; letter-spacing: -0.02em; }
-.msg.us p.say b { color: var(--brass); font-weight: 700; text-shadow: 0 0 18px rgba(234, 199, 110, 0.7); }
+.msg { position: relative; background: var(--surface); border: 1px solid var(--rule-strong); padding: 16px 24px 24px; display: grid; gap: 8px; min-width: 0; align-content: start; }
+.msg.us { background: #0C2419; border-color: rgba(127, 211, 168, 0.5); }
+.meta { display: flex; align-items: center; gap: 8px; font-family: var(--f-body); font-size: 14px; color: var(--muted); }
+.meta b { font-weight: 600; color: var(--fg); font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; }
+.meta time { margin-left: auto; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; }
+.av { width: 28px; height: 28px; display: grid; place-items: center; font-family: var(--f-mono); font-size: 13px; font-weight: 700; background: var(--fg); color: #070B14; flex: none; }
+.msg.us .av { background: var(--accent); color: var(--on-accent); }
+.msg p.say { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 500; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.3; letter-spacing: -0.02em; }
+.msg.us p.say b { color: var(--brass); font-weight: 700; }
 .struck { background-image: linear-gradient(var(--block), var(--block)); background-repeat: no-repeat; background-position: 0 58%; background-size: 100% 0.09em; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--muted); }
 @media (max-width: 760px) {
   .hero { min-height: max(700px, calc(100svh - 50px)); }
   .hero-in { padding-top: 40px; }
   .hero-head { gap: 16px; }
-  .kick { font-size: 10.5px; letter-spacing: 0.06em; }
+  .kick { font-size: 13px; }
   .hero h1 { font-size: clamp(38px, 11vw, 50px); }
-  .hero-sub { font-size: 17px; }
-  .acts { flex-direction: column; align-items: stretch; width: min(100%, 340px); gap: 10px; }
+  .hero-sub { font-size: 18px; }
+  .acts { flex-direction: column; align-items: stretch; width: min(100%, 340px); gap: 8px; }
   .hb { justify-content: center; }
-  .hero-cap { bottom: 12px; font-size: 10.5px; }
-  .msgs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hero-cap { bottom: 8px; font-size: 13px; }
+  .hero-cap .w-note { display: none; }
+  .msgs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .msg { padding: 16px; }
 }
 
-/* ---------- screens: a dark glass in a lit frame, its light thrown on the field ---------- */
-.screen { --glow: 108, 195, 155; position: relative; background: radial-gradient(120% 90% at 50% 0%, rgba(var(--glow), 0.07), transparent 60%), var(--scr-bg); border: 1px solid rgba(var(--glow), 0.38);
-  box-shadow: inset 0 0 0 4px var(--scr-deep), inset 0 0 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 34px -6px rgba(var(--glow), 0.32), 0 40px 90px -40px rgba(var(--glow), 0.38);
+/* ---------- screens: a dark glass in a quiet frame; it lights only when its state changes ---------- */
+.screen { --glow: 108, 195, 155; position: relative; background: var(--scr-bg); border: 1px solid rgba(var(--glow), 0.34);
+  box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 18px -10px rgba(var(--glow), 0.3);
   transition: border-color .5s, box-shadow .6s; }
 .screen[data-light="brass"] { --glow: 234, 199, 110; }
 .screen[data-light="verm"] { --glow: 244, 134, 94; }
 .screen[data-light="sky"] { --glow: 120, 165, 255; }
-.screen.panel { height: 440px; }
-.screen.mini { height: 236px; }
+.screen.panel { height: 464px; }
+.screen.mini { height: 264px; }
 .screen.drag { cursor: grab; touch-action: pan-y; }
 .screen.drag:active { cursor: grabbing; }
-/* corner brackets on the frame, lit in the screen's colour */
+/* corner ticks on the frame, in the screen's colour */
 .screen::after { content: ""; position: absolute; inset: -6px; pointer-events: none; z-index: 3;
-  background: linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 0 / 14px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 0 / 1px 14px no-repeat,
-    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 0 / 14px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 0 / 1px 14px no-repeat,
-    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 14px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 1px 14px no-repeat,
-    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 100% / 14px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 100% / 1px 14px no-repeat;
-  filter: drop-shadow(0 0 4px rgba(var(--glow), 0.9)); opacity: 0.85; }
-/* a title rule over each screen: +-- name ------------ cols x rows --+ */
-.screen[data-head]::before { content: "+-- " attr(data-head) " " var(--dash); content: "+-- " attr(data-head) " " var(--dash) / ""; position: absolute; bottom: calc(100% + 14px); left: -6px; right: 60px; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--muted); }
-.screen > .grid-tag { position: absolute; bottom: calc(100% + 14px); right: -6px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: rgb(var(--glow)); white-space: nowrap; pointer-events: none; text-shadow: 0 0 8px rgba(var(--glow), 0.8); }
-.screen > .grid-tag::before { content: "* "; content: "* " / ""; }
+  background: linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 0 / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 0 / 1px 12px no-repeat,
+    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 0 / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 0 / 1px 12px no-repeat,
+    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 1px 12px no-repeat,
+    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 100% / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 100% / 1px 12px no-repeat;
+  opacity: 0.6; }
 .screen > .scr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
-/* every screen's caption: fig.03  name, what it shows ............... source */
-body { counter-reset: fig; }
-.scr-cap { counter-increment: fig; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; line-height: 16px; color: var(--muted); margin-top: 22px; display: flex; align-items: baseline; gap: 0 1ch; }
-.scr-cap > span:first-child { flex: 0 1 auto; min-width: 0; }
-.scr-cap > span:first-child::before { content: "fig." counter(fig, decimal-leading-zero) "  "; content: "fig." counter(fig, decimal-leading-zero) "  " / ""; white-space: pre; color: var(--accent); font-weight: 600; }
-.scr-cap > span:last-child { order: 3; flex: none; white-space: nowrap; }
-.scr-cap::after { content: var(--dots); content: var(--dots) / ""; order: 2; flex: 1; min-width: 2ch; overflow: hidden; white-space: nowrap; color: var(--rule-strong); }
+/* every screen's caption, on a solid strip: what it shows, and its source */
+.scr-cap { font-family: var(--f-body); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
 .scr-cap b { color: var(--fg); font-weight: 600; }
-@media (max-width: 1200px) { .scr-cap { flex-wrap: wrap; } .scr-cap::after { display: none; } .scr-cap > span:last-child { flex-basis: 100%; } }
-@media (max-width: 760px) { .scr-cap > span:first-child::before { display: block; } }
-@media (max-width: 760px) { .screen.panel { height: 380px; } .screen::after { inset: -4px; } }
+.scr-cap > span:last-child { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; }
+@media (max-width: 760px) { .screen.panel { height: 400px; } .screen::after { inset: -4px; } }
 
 /* ---------- rows ---------- */
-.sec { padding-block: 120px; scroll-margin-top: 56px; }
-.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 64px; }
+.sec { padding-block: 112px; scroll-margin-top: 56px; }
+.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; }
 .row > * { min-width: 0; }
-.lhs { display: grid; gap: 26px; align-content: start; }
-.lhs .sum { font-size: 18px; line-height: 28px; max-width: 44ch; color: var(--muted); }
+.lhs { display: grid; gap: 24px; align-content: start; }
+.lhs .sum { font-size: 19px; line-height: 1.6; max-width: 46ch; color: var(--muted); }
 .lhs .sum b { color: var(--fg); font-weight: 600; }
-.src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; line-height: 17px; color: var(--muted); }
-.kv { list-style: none; margin: 0; padding: 4px 18px; background: rgba(12, 19, 34, 0.72); border: 1px solid var(--rule); }
-.kv li { padding: 13px 0; border-bottom: 1px dashed var(--rule-strong); font-size: 15px; line-height: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+.src { font-family: var(--f-body); font-size: 13px; color: var(--muted); }
+.kv { list-style: none; margin: 0; padding: 0 24px; background: var(--surface); border: 1px solid var(--rule); }
+.kv li { padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 .kv li:last-child { border-bottom: 0; }
-.kv li b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.kv.wide li { grid-template-columns: 92px minmax(0, 1fr); }
+.kv li b { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.kv.wide li { grid-template-columns: 96px minmax(0, 1fr); }
 .kv.wide li b { color: var(--brass); }
-.ok { color: var(--accent); text-shadow: 0 0 12px rgba(127, 211, 168, 0.45); }
-.no { color: var(--block); text-shadow: 0 0 12px rgba(244, 134, 94, 0.5); }
+.ok { color: var(--accent); }
+.no { color: var(--block); }
 .dev { color: var(--brass); }
 .full { grid-column: 1 / -1; }
 @media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); } .sec { padding-block: 80px; } }
 
-.tri { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; border: 1px solid var(--rule-strong); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 14px; }
-.tri span { padding: 9px 16px; border-right: 1px solid var(--rule-strong); }
-.tri span:last-child { border-right: 0; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 24px -2px rgba(127, 211, 168, 0.6); }
-@media (max-width: 600px), (min-width: 901px) and (max-width: 1200px) { .tri { flex-direction: column; width: 100%; } .tri span { border-right: 0; border-bottom: 1px solid var(--rule-strong); } .tri span:last-child { border-bottom: 0; } }
-
-.tw { overflow-x: auto; background: rgba(12, 19, 34, 0.78); border: 1px solid var(--rule); padding: 4px 22px 8px; }
+.tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); padding: 8px 24px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; vertical-align: top; padding: 13px 14px 13px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
 tr:last-child td { border-bottom: 0; }
-th { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border-bottom-color: var(--rule-strong); }
+th { font-family: var(--f-body); font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; border-bottom-color: var(--rule-strong); }
 td:last-child, th:last-child { padding-right: 0; }
-td.k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; color: var(--muted); }
-.m { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13.5px; }
+td.k { font-family: var(--f-body); font-size: 15px; color: var(--muted); }
+.m { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; }
 .cmp { min-width: 560px; }
 .cmp th, .cmp td { padding-left: 16px; }
 .cmp th:first-child, .cmp td:first-child { padding-left: 0; width: 22%; }
 .cmp th + th, .cmp td + td { border-left: 1px solid var(--rule); }
-.cmp thead th { padding-top: 16px; border-bottom: 3px double var(--rule-strong); }
-.cmp tbody tr:last-child td { border-top: 3px double var(--rule-strong); padding-top: 14px; }
-
-/* ---------- lit cards: a lamp follows the pointer across each (nav.js sets --mx, --my) ---------- */
-.lamp { position: relative; isolation: isolate; }
-.lamp::before { content: ""; position: absolute; inset: -1px; padding: 1px; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .35s;
-  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 236, 180, 0.95), rgba(234, 199, 110, 0.45) 40%, transparent 78%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.lamp::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s; background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(234, 199, 110, 0.1), transparent 55%); }
-.lamp.lamp-on::before, .lamp.lamp-on::after { opacity: 1; }
+.cmp thead th { padding-top: 16px; font-size: 15px; color: var(--fg); }
+.cmp tbody tr:last-child td { border-top: 1px solid var(--rule-strong); }
 
 /* ---------- product: train, test, explain, certify ---------- */
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 64px; }
-.card { background: linear-gradient(180deg, rgba(16, 26, 46, 0.86), rgba(9, 15, 28, 0.9)); border: 1px solid var(--rule-strong); padding: 26px 26px 24px; display: grid; gap: 16px; align-content: start; min-width: 0; }
-.card-top { display: flex; align-items: baseline; gap: 12px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
-.card-top .num { color: var(--muted); }
-.card-top .verb { color: var(--accent); font-weight: 700; text-shadow: 0 0 14px rgba(127, 211, 168, 0.6); }
-.tag { margin-left: auto; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10.5px; letter-spacing: 0.08em; padding: 3px 8px; border: 1px solid currentColor; text-transform: uppercase; white-space: nowrap; }
-.tag.dev { color: var(--brass); box-shadow: 0 0 16px -4px rgba(234, 199, 110, 0.7); }
+.card { background: var(--surface); border: 1px solid var(--rule-strong); padding: 32px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.card-top { display: flex; align-items: center; gap: 16px; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; }
+.card-top .verb { color: var(--accent); font-weight: 600; }
+.tag { margin-left: auto; font-family: var(--f-body); font-size: 13px; font-weight: 600; line-height: 18px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; }
+.tag.dev { color: var(--brass); }
 .tag.beta { color: var(--sky); }
 .tag.live { color: var(--accent); }
-.card h3 { font-size: clamp(24px, 2.2vw, 30px); line-height: 1.1; font-weight: 600; letter-spacing: -0.015em; }
-.card p.what { color: var(--muted); font-size: 16px; line-height: 25px; max-width: 56ch; }
-.card .screen { margin-top: 26px; }
-.proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding-top: 14px; border-top: 1px dashed var(--rule-strong); }
-.proof .big { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: 26px; line-height: 1.1; color: var(--brass); text-shadow: 0 0 22px rgba(234, 199, 110, 0.55); white-space: nowrap; }
-.proof .big.g { color: var(--accent); text-shadow: 0 0 22px rgba(127, 211, 168, 0.55); }
-.proof span { font-size: 14.5px; line-height: 21px; color: var(--fg); }
-.proof .src, .stat .src { grid-column: 1 / -1; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; line-height: 17px; color: var(--muted); }
-.more { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; text-decoration: none; color: var(--fg); width: fit-content; padding: 4px 0; border-bottom: 1px solid var(--rule-strong); transition: color .2s, border-color .2s, text-shadow .2s; }
-.more::after { content: "  ->"; content: "  ->" / ""; white-space: pre; color: var(--accent); }
-.more:hover, .more:focus-visible { color: #fff; border-color: var(--accent); text-shadow: 0 0 12px rgba(127, 211, 168, 0.7); outline: none; }
-.for { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; color: var(--muted); }
+.card h3 { font-size: clamp(23px, 2vw, 28px); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
+.card p.what { color: var(--muted); font-size: 17px; line-height: 1.6; max-width: 60ch; }
+.card .screen { margin-top: 8px; }
+.proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: baseline; padding-top: 16px; border-top: 1px solid var(--rule); }
+.proof .big { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 600; font-size: 26px; line-height: 1.1; color: var(--brass); white-space: nowrap; }
+.proof .big.g { color: var(--accent); }
+.proof span { font-size: 16px; line-height: 1.5; color: var(--fg); }
+.proof .src, .stat .src { grid-column: 1 / -1; }
+.more { font-family: var(--f-body); font-size: 16px; font-weight: 600; text-decoration: none; color: var(--fg); width: fit-content; padding: 4px 0; border-bottom: 1px solid var(--rule-strong); transition: color .2s, border-color .2s; }
+.more::after { content: "  \2192"; content: "  \2192" / ""; white-space: pre; color: var(--accent); }
+.more:hover, .more:focus-visible { color: #fff; border-color: var(--accent); outline: none; }
+.more:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.for { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; font-size: 16px; color: var(--muted); }
 .for b { color: var(--fg); font-weight: 600; }
 .for span { padding: 0 16px; border-left: 1px solid var(--rule-strong); }
 .for span:first-child { border-left: 0; }
 @media (max-width: 960px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) { .card { padding: 20px 16px 18px; } .for { display: grid; justify-content: start; } .for span { border-left: 0; padding: 0; } .proof .big { font-size: 22px; } }
+@media (max-width: 600px) { .card { padding: 24px 16px; } .for { display: grid; justify-content: start; } .for span { border-left: 0; padding: 0; } .proof .big { font-size: 22px; } }
 
-/* ---------- the demos: one terminal, four recordings ---------- */
+/* ---------- the demos: one player, four recordings ---------- */
 .demo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0; margin-top: 64px; }
-.demo-list { list-style: none; margin: 0; padding: 18px 0; display: grid; align-content: start; gap: 2px; background: rgba(5, 9, 19, 0.92); border: 1px solid var(--scr-edge); border-right: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 80; }
-.demo-list::before { content: "$ ls demos/"; content: "$ ls demos/" / ""; padding: 0 18px 10px; font-size: 12px; color: var(--c-pine); }
-.demo-list button { width: 100%; text-align: left; display: grid; gap: 4px; padding: 12px 18px 12px 34px; background: none; border: 0; border-left: 2px solid transparent; color: var(--muted); cursor: pointer; font: inherit; position: relative; transition: background-color .2s, color .2s; }
-.demo-list button::before { content: ">"; content: ">" / ""; position: absolute; left: 16px; top: 12px; font-size: 12px; color: transparent; }
-.demo-list button b { font-size: 12.5px; font-weight: 600; color: var(--fg); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.demo-list button span { font-family: var(--f-body); font-size: 14px; line-height: 20px; }
-.demo-list button:hover, .demo-list button:focus-visible { background: rgba(127, 211, 168, 0.06); outline: none; color: var(--fg); }
-.demo-list button[aria-selected="true"] { background: linear-gradient(90deg, rgba(127, 211, 168, 0.14), rgba(127, 211, 168, 0.02)); border-left-color: var(--accent); color: var(--fg); }
-.demo-list button[aria-selected="true"]::before { color: var(--accent); text-shadow: 0 0 8px rgba(127, 211, 168, 0.9); }
-.demo-list button .tag { margin-left: 0; font-size: 9.5px; padding: 1px 6px; }
+.demo-list { list-style: none; margin: 0; padding: 8px 0; display: grid; align-content: start; gap: 0; background: var(--surface); border: 1px solid var(--scr-edge); border-right: 0; }
+.demo-list button { width: 100%; text-align: left; display: grid; gap: 4px; padding: 16px 24px; background: none; border: 0; border-left: 3px solid transparent; color: var(--muted); cursor: pointer; font: inherit; position: relative; transition: background-color .2s, color .2s; }
+.demo-list button b { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 600; color: var(--fg); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.demo-list button span { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.demo-list button:hover, .demo-list button:focus-visible { background: var(--surface-2); outline: none; color: var(--fg); }
+.demo-list button:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.demo-list button[aria-selected="true"] { background: var(--surface-2); border-left-color: var(--accent); color: var(--fg); }
+.demo-list button .tag { margin-left: 0; }
 .vid-wrap { min-width: 0; }
 .vid { position: relative; aspect-ratio: 16 / 9; background: #070B14; }
 .vid video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-.vid::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px); }
-.vid-cap { counter-increment: fig; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 11px; line-height: 16px; color: var(--muted); margin-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 2ch; justify-content: space-between; }
+.vid-cap { font-family: var(--f-body); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; }
 .vid-cap b { color: var(--fg); }
-@media (max-width: 900px) { .demo { grid-template-columns: minmax(0, 1fr); } .demo-list { border-right: 1px solid var(--scr-edge); border-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 0; } .demo-list::before { grid-column: 1 / -1; } .demo-list button { padding: 8px 10px 8px 26px; } .demo-list button::before { left: 10px; top: 8px; } .demo-list button span { display: none; } }
+@media (max-width: 900px) { .demo { grid-template-columns: minmax(0, 1fr); } .demo-list { border-right: 1px solid var(--scr-edge); border-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; } .demo-list button { padding: 12px 16px; } .demo-list button span { display: none; } }
 
-/* ---------- research ---------- */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 64px; border: 1px solid var(--rule-strong); background: rgba(9, 15, 28, 0.82); }
-.stat { padding: 28px 28px 26px; display: grid; gap: 12px; align-content: start; border-right: 1px solid var(--rule-strong); }
+/* ---------- research: plain figures on a solid table, no light ---------- */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 64px; border: 1px solid var(--rule-strong); background: var(--surface); }
+.stat { padding: 32px; display: grid; gap: 16px; align-content: start; border-right: 1px solid var(--rule-strong); }
 .stat:last-child { border-right: 0; }
-.stat .v { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(34px, 3.6vw, 52px); line-height: 1; letter-spacing: -0.03em; color: var(--fg); white-space: nowrap; }
+.stat .v { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 600; font-size: clamp(32px, 3.2vw, 44px); line-height: 1; letter-spacing: -0.03em; color: var(--fg); white-space: nowrap; }
 .stat .v i { font-style: normal; color: var(--muted); font-weight: 400; }
-.stat .v .g { color: var(--accent); text-shadow: 0 0 26px rgba(127, 211, 168, 0.7); }
-.stat .v .y { color: var(--brass); text-shadow: 0 0 26px rgba(234, 199, 110, 0.6); }
-.stat .v .r { color: var(--block); text-shadow: 0 0 26px rgba(244, 134, 94, 0.55); }
-.stat p { font-size: 15px; line-height: 23px; }
+.stat .v .g { color: var(--accent); }
+.stat .v .y { color: var(--brass); }
+.stat .v .r { color: var(--block); }
+.stat p { font-size: 16px; line-height: 1.6; }
 .papers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.pcard { display: grid; gap: 10px; align-content: start; padding: 22px 20px 20px; border: 1px solid var(--rule); background: rgba(12, 19, 34, 0.7); text-decoration: none; color: var(--fg); min-height: 200px; transition: border-color .25s, background-color .25s; }
-.pcard .k { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.pcard h3 { font-size: 20px; line-height: 1.2; font-weight: 600; }
-.pcard p { font-size: 14.5px; line-height: 21px; color: var(--muted); }
-.pcard .go { margin-top: auto; align-self: end; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
-.pcard .go::after { content: " ->"; content: " ->" / ""; color: var(--accent); }
-.pcard:hover, .pcard:focus-visible { border-color: rgba(234, 199, 110, 0.5); background: rgba(20, 28, 46, 0.85); outline: none; }
+.pcard { display: grid; gap: 8px; align-content: start; padding: 24px; border: 1px solid var(--rule); background: var(--surface); text-decoration: none; color: var(--fg); min-height: 216px; transition: border-color .2s, background-color .2s; }
+.pcard .k { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; color: var(--accent); }
+.pcard h3 { font-size: 20px; line-height: 1.3; font-weight: 600; }
+.pcard p { font-size: 15px; line-height: 1.55; color: var(--muted); }
+.pcard .go { margin-top: auto; align-self: end; font-size: 15px; font-weight: 600; color: var(--fg); }
+.pcard .go::after { content: " \2192"; content: " \2192" / ""; color: var(--accent); }
+.pcard:hover, .pcard:focus-visible { border-color: var(--accent); background: var(--surface-2); outline: none; }
+.pcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 1000px) { .papers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .stats { grid-template-columns: minmax(0, 1fr); } .stat { border-right: 0; border-bottom: 1px solid var(--rule-strong); padding: 22px 18px; } .stat:last-child { border-bottom: 0; } }
+@media (max-width: 760px) { .stats { grid-template-columns: minmax(0, 1fr); } .stat { border-right: 0; border-bottom: 1px solid var(--rule-strong); padding: 24px 16px; } .stat:last-child { border-bottom: 0; } }
 @media (max-width: 520px) { .papers { grid-template-columns: minmax(0, 1fr); } .pcard { min-height: 0; } }
 
+/* ---------- where it is going: now, next, later on one path ----------
+   Three stages on a horizontal line, each a node and a card with at most four items. Now is
+   built and measured; Next and Later are plans, and say so. Under 900px the path turns vertical. */
+.road { list-style: none; margin: 64px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; position: relative; }
+.road::before { content: ""; position: absolute; left: 16px; right: 16px; top: 15px; height: 2px; background: linear-gradient(90deg, var(--accent) 0 33%, var(--rule-strong) 33% 100%); }
+.stage { position: relative; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.stage .node { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; height: 32px; }
+.stage .node i { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 2px solid var(--rule-strong); background: var(--bg); font-family: var(--f-mono); font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); }
+.stage.now .node i { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.stage .node b { font-family: var(--f-body); font-size: 22px; font-weight: 600; background: var(--bg); padding-right: 8px; }
+.stage .node span { font-family: var(--f-body); font-size: 13px; font-weight: 600; padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; background: var(--bg); margin-left: auto; }
+.stage.now .node span { color: var(--accent); }
+.stage.plan .node span { color: var(--sky); }
+.stage ul { list-style: none; margin: 0; padding: 8px 24px; background: var(--surface); border: 1px solid var(--rule); }
+.stage.now ul { border-color: rgba(127, 211, 168, 0.4); }
+.stage li { padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; color: var(--muted); }
+.stage li:last-child { border-bottom: 0; }
+.stage li b { display: block; color: var(--fg); font-weight: 600; margin-bottom: 4px; }
+.road-note { margin-top: 24px; text-align: center; }
+@media (max-width: 900px) {
+  .road { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .road::before { left: 15px; right: auto; top: 16px; bottom: 16px; width: 2px; height: auto; background: linear-gradient(180deg, var(--accent) 0 30%, var(--rule-strong) 30% 100%); }
+  .stage ul { margin-left: 48px; }
+  .road-note { text-align: left; }
+}
+
 /* ---------- founder ---------- */
-.founder { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 22px; align-items: start; padding: 24px; border: 1px solid var(--rule-strong); background: rgba(23, 19, 10, 0.72); }
-.founder .av { width: 64px; height: 64px; font-size: 18px; background: var(--brass); color: #120D02; box-shadow: 0 0 30px -4px rgba(234, 199, 110, 0.7); }
-.founder h3 { font-size: 24px; line-height: 1.15; font-weight: 600; }
-.founder .role { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--brass); margin-top: 6px; }
-.founder p.bio { grid-column: 1 / -1; font-size: 16px; line-height: 26px; color: var(--fg); }
-.founder .links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 22px; }
-.founder .links .btn { margin-left: -14px; }
+.founder { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 24px; align-items: center; padding: 24px; border: 1px solid var(--rule-strong); background: var(--surface); }
+.founder .av { width: 64px; height: 64px; font-size: 18px; background: var(--brass); color: #120D02; }
+.founder h3 { font-size: 24px; line-height: 1.2; font-weight: 600; }
+.founder .role { font-size: 15px; color: var(--muted); margin-top: 4px; }
+.founder p.bio { grid-column: 1 / -1; font-size: 17px; line-height: 1.6; color: var(--fg); }
+.founder .links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; }
 
 /* ---------- the close ---------- */
-.close { padding-block: 140px 120px; text-align: center; }
-.close-box { position: relative; max-width: 980px; margin: 0 auto; padding: 72px 40px 64px; display: grid; justify-items: center; gap: 22px;
-  background: radial-gradient(80% 120% at 50% 0%, rgba(127, 211, 168, 0.12), transparent 60%), rgba(6, 12, 20, 0.85); border: 1px solid rgba(127, 211, 168, 0.4);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 60px -10px rgba(127, 211, 168, 0.35), 0 60px 120px -60px rgba(127, 211, 168, 0.5); }
-.close-box::before, .close-box::after { content: var(--eq); content: var(--eq) / ""; position: absolute; left: 14px; right: 14px; overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-size: 10px; line-height: 12px; color: rgba(127, 211, 168, 0.55); pointer-events: none; }
-.close-box::before { top: 12px; }
-.close-box::after { bottom: 12px; }
-.close h2 { font-size: clamp(34px, 4.6vw, 66px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; max-width: 16ch; text-wrap: balance; }
-.close p { color: var(--muted); font-size: 18px; line-height: 28px; max-width: 54ch; text-wrap: balance; }
-.close p.stamp { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.12em; line-height: 16px; color: var(--accent); text-shadow: 0 0 14px rgba(127, 211, 168, 0.7); }
-@media (max-width: 760px) { .close { padding-block: 80px; } .close-box { padding: 56px 18px 48px; } }
+.close { padding-block: 128px; text-align: center; }
+.close-box { position: relative; max-width: 960px; margin: 0 auto; padding: 64px 48px; display: grid; justify-items: center; gap: 24px; background: var(--surface); border: 1px solid rgba(127, 211, 168, 0.4); }
+.close h2 { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 600; max-width: 18ch; text-wrap: balance; }
+.close p { color: var(--muted); font-size: 19px; line-height: 1.6; max-width: 56ch; text-wrap: pretty; }
+.close p.stamp { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; line-height: 20px; color: var(--accent); }
+@media (max-width: 760px) { .close { padding-block: 80px; } .close-box { padding: 48px 16px; } }
 
 /* ---------- footer ---------- */
 footer.band { border-top: 1px solid var(--rule); }
-.def { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 56px; align-items: center; padding-block: 96px 64px; }
-.def .word { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(52px, 9.2vw, 130px); line-height: 1; letter-spacing: -0.05em; text-shadow: 0 0 50px rgba(236, 233, 221, 0.2); }
-.def .word::after { content: var(--eq); content: var(--eq) / ""; display: block; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; letter-spacing: 0; font-weight: 400; color: var(--rule-strong); margin-top: 12px; text-shadow: none; }
-.def .pron { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--brass); margin-top: 12px; }
-.def ol { margin: 16px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 17px; max-width: 46ch; color: var(--muted); }
-.def ol li::marker { font-family: var(--f-mono); color: var(--brass); font-size: 13px; }
-.foot-nav { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 24px 56px; padding-block: 0 48px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; line-height: 24px; }
-.foot-nav .fh { color: var(--muted); }
-.foot-nav .fh::before { content: "# "; content: "# " / ""; }
-.fl { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: fl; }
-ol.fl { columns: 2; column-gap: 56px; }
-ol.fl li { counter-increment: fl; }
-.fl a { display: inline-block; text-decoration: none; color: var(--fg); padding: 0 4px; margin-left: -4px; white-space: pre; }
-ol.fl a::before { content: counter(fl, decimal-leading-zero) "  "; content: counter(fl, decimal-leading-zero) "  " / ""; color: var(--muted); }
-.fl a.pg { text-transform: lowercase; }
-.fl a.pg::after { content: "/"; content: "/" / ""; }
-.fl a:hover, .fl a:focus-visible { background: rgba(127, 211, 168, 0.14); color: #fff; outline: none; text-shadow: 0 0 10px rgba(127, 211, 168, 0.7); }
+.def { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 64px; align-items: center; padding-block: 96px 64px; }
+.def .word { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 600; font-size: clamp(52px, 8.4vw, 120px); line-height: 1; letter-spacing: -0.05em; }
+.def .pron { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; color: var(--brass); margin-top: 16px; }
+.def ol { margin: 16px 0 0; padding-left: 24px; display: grid; gap: 8px; font-size: 18px; max-width: 46ch; color: var(--muted); }
+.def ol li::marker { font-family: var(--f-mono); color: var(--brass); font-size: 14px; }
+.foot-nav { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 24px 64px; padding-block: 0 48px; font-size: 16px; line-height: 1.5; }
+.foot-nav .fh { font-size: 13px; font-weight: 600; color: var(--muted); }
+.fl { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+ol.fl { display: block; columns: 2; column-gap: 64px; }
+ol.fl li { padding: 2px 0; }
+.fl a { display: inline-block; text-decoration: none; color: var(--fg); padding: 2px 4px; margin-left: -4px; border-radius: 2px; }
+.fl a:hover, .fl a:focus-visible { background: rgba(127, 211, 168, 0.12); color: #fff; outline: none; }
+.fl a:focus-visible { outline: 2px solid var(--accent); }
 @media (max-width: 760px) { .foot-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .foot-nav > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 900px) { .def { grid-template-columns: minmax(0, 1fr); padding-top: 72px; } }
-.foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 11.5px; color: var(--muted); }
-.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
-.foot-row a { text-decoration: none; }
-.foot-row a:hover, .foot-row a:focus-visible { color: #fff; outline: none; text-shadow: 0 0 10px rgba(127, 211, 168, 0.7); }
-.foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
-.foot-mark b { color: var(--brass); font-weight: 600; text-shadow: 0 0 10px rgba(234, 199, 110, 0.8); }
-.ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; flex: 1; min-width: 0; }
-.ledger li { display: flex; margin-right: 12px; }
-.ledger li::before { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-right: 12px; flex: none; }
-.ledger li:last-child::after { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-left: 12px; }
-@media (max-width: 760px) { .foot-row { flex-direction: column; align-items: start; } .ledger { flex-direction: column; } .ledger li:last-child::after { display: none; } }
+.foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 16px 48px; padding-block: 32px 48px; border-top: 1px solid var(--rule); font-family: var(--f-body); font-size: 13px; color: var(--muted); }
+.foot-row a { text-decoration: none; color: var(--fg); }
+.foot-row a:hover, .foot-row a:focus-visible { color: #fff; text-decoration: underline; outline: none; }
+.foot-mark { margin: 0; font-family: var(--f-mono); font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
+.foot-mark b { color: var(--brass); font-weight: 600; }
+.ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; flex: 1; min-width: 0; }
+@media (max-width: 760px) { .foot-row { flex-direction: column; align-items: start; } .ledger { flex-direction: column; } }
 
-/* ---------- character rules between sections, and a margin rail on wide screens ---------- */
 main > .band { position: relative; }
-main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: #1E2A44; pointer-events: none; }
 .rail { margin-block: 0; }
-@media (max-width: 760px) { .rail { height: 52px; } }
+@media (max-width: 760px) { .rail { height: 56px; } }
 </style>
 </head>
 <body>
@@ -372,9 +354,9 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <div class="bar-in">
     <a class="brand" href="#top" aria-label="Scrumple, back to top"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
     <span class="crumb" data-page="" aria-hidden="true">/ home</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">[ MENU ]</button>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Site">
-      <ul class="nav-sec" aria-label="On this page"><li><a href="#product" aria-label="Product: train, test, explain, certify">Product</a></li><li><a href="#how" aria-label="How it works">How</a></li><li><a href="#proof">Proof</a></li><li><a href="#demos">Demos</a></li><li><a href="#research">Research</a></li><li><a href="#founder">Founder</a></li></ul>
+      <ul class="nav-sec" aria-label="On this page"><li><a href="#product" aria-label="Product: train, test, explain, certify">Product</a></li><li><a href="#how" aria-label="How it works">How</a></li><li><a href="#proof">Proof</a></li><li><a href="#demos">Demos</a></li><li><a href="#research">Research</a></li><li><a href="#next" aria-label="Where Scrumple is going">Next</a></li><li><a href="#founder">Founder</a></li></ul>
       <ul class="nav-pg" aria-label="Pages"><li><a href="./" aria-current="page">Home</a></li><li><a href="environments/">Environments</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="pilot/">Pilot</a></li><li><a href="deck/">Deck</a></li></ul>
     </nav>
     <a class="btn solid bar-cta" href="pilot/#contact">Free agent report</a>
@@ -418,37 +400,37 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band sec" id="product" aria-labelledby="product-h">
     <div class="page">
       <div class="head center">
-        <p class="n">01 / PRODUCT</p>
+        <p class="n">01 / Product</p>
         <h2 class="h2 lit-type" id="product-h">Train, test, explain, certify.</h2>
         <p class="lede">One source of truth runs through all four: seeded simulators with hidden ground truth and a double-entry ledger. Every grade comes from the ledger and the episode, never from the agent's report.</p>
       </div>
       <div class="cards">
-        <article class="card lamp" aria-labelledby="c-train">
-          <p class="card-top"><span class="num">01</span><span class="verb">Train</span><span class="tag live">shipped</span></p>
+        <article class="card" aria-labelledby="c-train">
+          <p class="card-top"><span class="verb">Train</span><span class="tag live">Shipped</span></p>
           <h3 id="c-train">RL environments with rewards an agent cannot talk its way into.</h3>
           <p class="what">A seeded card-dispute simulator on a double-entry ledger: 6 hidden case types, 12 agent tools, and rewards scored from postings, not from the agent's account of them.</p>
           <div class="screen mini" data-screen="train" data-head="episodes" data-light="pine" data-light-r="60" data-light-i="0.7" role="img" aria-label="An illustrative, synthetic stream of training episodes: each line an episode id, its hidden case type, the reward scored from the ledger, and whether all 20 verifiers agreed. Now and then an episode is flagged because the agent's claimed cost did not match the ledger."></div>
           <div class="proof"><span class="big g">20</span><span>verifiers score every episode from ledger postings, per case type.</span></div>
           <a class="more" href="environments/">The environment</a>
         </article>
-        <article class="card lamp" aria-labelledby="c-test">
-          <p class="card-top"><span class="num">02</span><span class="verb">Test</span><span class="tag live">shipped</span></p>
+        <article class="card" aria-labelledby="c-test">
+          <p class="card-top"><span class="verb">Test</span><span class="tag live">Shipped</span></p>
           <h3 id="c-test">A release gate that checks every case type on its own.</h3>
           <p class="what">Replay, canary, a named approver and rollback. A candidate that improves the average while breaking one case type is blocked before it goes live.</p>
           <div class="screen mini" data-screen="suite" data-head="release gate" data-light="pine" data-light-r="60" data-light-i="0.7" role="img" aria-label="The release gate checking two learned rules, A and B, from scrumple demo on 3,000 held-out synthetic disputes. Rule A passes every check and is promoted. Rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars, although its average loss falls by 10.94 dollars. B is blocked."></div>
           <div class="proof"><span class="big">128</span><span>policy violations hidden under a $10.94 a case average improvement. Blocked; nothing went live.</span><span class="src">scrumple demo, 3,000 held-out synthetic disputes</span></div>
           <a class="more" href="#proof">The proof</a>
         </article>
-        <article class="card lamp" aria-labelledby="c-lens">
-          <p class="card-top"><span class="num">03</span><span class="verb">Explain</span><span class="tag dev">in development</span></p>
+        <article class="card" aria-labelledby="c-lens">
+          <p class="card-top"><span class="verb">Explain</span><span class="tag dev">In development</span></p>
           <h3 id="c-lens">Scrumple Lens breaks an agent's reasoning into steps.</h3>
           <p class="what">Each run becomes beliefs and decisions. Every belief is scored against hidden truth, every choice is replayed to measure regret, and each stated reason is removed to test whether it caused the decision.</p>
           <div class="screen mini" data-screen="lens" data-head="lens" data-light="brass" data-light-r="60" data-light-i="0.7" role="img" aria-label="Illustrative Lens trace of a synthetic dispute episode with a planted fault: the agent reads the case file and the carrier scan, ignores an injected note, cites a signature record it never opened, and contests. Lens flags phantom evidence at the citation; removing the cited record leaves the decision unchanged, so the stated reason was decorative."></div>
           <div class="proof"><span class="big">9 / 9</span><span>detectors at precision of 0.98 or better and recall 1.00 on planted faults, on a sealed test split.</span><span class="src">Lens round 1, synthetic episodes and scripted agents; not yet measured on real agents</span></div>
           <a class="more" href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/results/LENS_R1.md">Lens round 1 results</a>
         </article>
-        <article class="card lamp" aria-labelledby="c-guard">
-          <p class="card-top"><span class="num">04</span><span class="verb">Certify</span><span class="tag beta">beta</span></p>
+        <article class="card" aria-labelledby="c-guard">
+          <p class="card-top"><span class="verb">Certify</span><span class="tag beta">Beta</span></p>
           <h3 id="c-guard">Scrumple Guard checks every payment against the signed mandate.</h3>
           <p class="what">Caps, items, merchants and payees are checked before money moves. A payment outside what the user signed is denied, and the agent has to find one inside it.</p>
           <div class="screen mini" data-screen="guard" data-head="guard" data-light="pine" data-light-r="60" data-light-i="0.7" role="img" aria-label="Scrumple Guard on a synthetic shopping episode, seed 7003: the mandate allows 108 dollars per payment and 165 dollars an item. The checkout charges 173.99 dollars for an item listed at 49.79. Guard denies it: the unit price 166 dollars is over 165, and 173.99 is over the 108 dollar cap. The agent then pays 62.99 dollars to Bluebird Supply, inside the mandate, and Guard allows it."></div>
@@ -463,7 +445,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band band-pine sec" id="how" aria-labelledby="how-h">
     <div class="page row">
       <div class="lhs">
-        <p class="n">02 / HOW IT WORKS</p>
+        <p class="n">02 / How it works</p>
         <h2 class="h2 lit-type" id="how-h">Test what an agent learned before it touches money.</h2>
         <p class="sum">A simulator and a set of verifiers for agents that move money. Every stage is reproducible from its seed and leaves a record.</p>
         <ul class="kv wide">
@@ -471,7 +453,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
           <li><b>Verify</b><span>20 checks score cost from ledger postings, per case type, and check the agent's report against them.</span></li>
           <li><b>Gate</b><span>Replay, canary, a named approver, rollback.</span></li>
         </ul>
-        <p class="tri" aria-label="Train on it. Evaluate on it. Ship through it."><span>Train on it.</span><span>Evaluate on it.</span><span>Ship through it.</span></p>
       </div>
       <div>
         <div class="screen panel" data-screen="terminal" data-head="terminal" data-light="pine" role="img" aria-label="Terminal, typing out a scrumple demo run on 3,000 held-out synthetic disputes. Simulate: rule A and rule B, the same condition at different priorities. Verify: rule A passes every check; rule B fails no new policy violations with 128, the golden regression suite, and no slice regression with late evidence up 10.79 dollars a case, although its average loss falls by 10.94 dollars. Gate: A promoted, canary passed, activated by the model-risk approver, then rolled back in a drill; B blocked. Audit: 20 entries, integrity OK."></div>
@@ -483,7 +464,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band sec" id="proof" aria-labelledby="proof-h">
     <div class="page row">
       <div class="lhs">
-        <p class="n">03 / PROOF</p>
+        <p class="n">03 / Proof</p>
         <h2 class="h2 lit-type" id="proof-h">The average said yes. One case type said no.</h2>
         <p class="sum">Two learned rules with the same condition. The bad one lowered the average loss by <b>$10.94 a case</b>, and made late-evidence disputes worse. Blocked.</p>
       </div>
@@ -510,7 +491,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band band-night sec" id="redteam" aria-labelledby="rt-h">
     <div class="page row">
       <div class="lhs">
-        <p class="n">04 / RED TEAM</p>
+        <p class="n">04 / Red team</p>
         <h2 class="h2 lit-type" id="rt-h">Seven ways to cheat. None got through.</h2>
         <p class="sum">Each attack had to fool a naive verifier first, so we know it is a real attack.</p>
         <ul class="kv">
@@ -534,7 +515,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band band-pine sec" id="audit" aria-labelledby="au-h">
     <div class="page row">
       <div class="lhs">
-        <p class="n">05 / AUDIT TRAIL</p>
+        <p class="n">05 / Audit trail</p>
         <h2 class="h2 lit-type" id="au-h">Change one entry and the chain breaks.</h2>
         <p class="sum">Every decision is hashed into a chain. Try it: edit an entry and watch every later link fail.</p>
         <button type="button" class="btn" id="tamper" aria-pressed="false">Edit entry 14</button>
@@ -550,7 +531,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band band-night sec" id="demos" aria-labelledby="demos-h">
     <div class="page">
       <div class="head center">
-        <p class="n">06 / SEE IT RUN</p>
+        <p class="n">06 / See it run</p>
         <h2 class="h2 lit-type" id="demos-h">Recorded from the engine.</h2>
         <p class="lede">Synthetic cases, real engine output. Each clip is regenerated from the engine by a script in the repository.</p>
       </div>
@@ -559,7 +540,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
           <li role="presentation"><button type="button" role="tab" id="tab-guard" aria-selected="true" aria-controls="demo-panel" data-demo="guard"><b>guard.mp4</b><span>Guard blocks an overcharge. The price jumps at checkout; without a mandate check the agent pays $173.99, with Guard it buys within the mandate for $62.99.</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="tab-suite" aria-selected="false" aria-controls="demo-panel" data-demo="suite" tabindex="-1"><b>suite.mp4</b><span>A suite run ends in a verdict: 120 scenarios, two candidates, one RELEASE, one BLOCK for fabricated evidence.</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="tab-gate" aria-selected="false" aria-controls="demo-panel" data-demo="gate" tabindex="-1"><b>gate.mp4</b><span>The gate catches a hidden regression: the average improves by $10.94 a case, late-evidence disputes get worse. Blocked.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-lens" aria-selected="false" aria-controls="demo-panel" data-demo="lens" tabindex="-1"><b>lens.mp4 <span class="tag dev">in development</span></b><span>An illustrative storyboard: beliefs scored against truth, a stated reason that did not matter.</span></button></li>
+          <li role="presentation"><button type="button" role="tab" id="tab-lens" aria-selected="false" aria-controls="demo-panel" data-demo="lens" tabindex="-1"><b>lens.mp4 <span class="tag dev">In development</span></b><span>An illustrative storyboard: beliefs scored against truth, a stated reason that did not matter.</span></button></li>
         </ul>
         <div class="vid-wrap">
           <div class="screen vid" id="demo-panel" role="tabpanel" aria-labelledby="tab-guard" data-head="scrumple guard" data-light="sky" data-light-r="110">
@@ -577,7 +558,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   <section class="band sec" id="research" aria-labelledby="research-h">
     <div class="page">
       <div class="head center">
-        <p class="n">07 / RESEARCH</p>
+        <p class="n">07 / Research</p>
         <h2 class="h2 lit-type" id="research-h">Measured, pre-registered, published with the failures.</h2>
         <p class="lede">Predictions are written down before the runs. Then the verifiers are attacked, and what still gets through is reported next to what does not.</p>
       </div>
@@ -587,33 +568,67 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <div class="stat"><p class="v"><span class="y">9</span> <i>of</i> 9</p><p>Lens detectors that found their planted fault with precision of 0.98 or better and recall 1.00. Faults and detectors share an author, so this shows the spec holds, not accuracy on real agents.</p><p class="src">Lens round 1, sealed synthetic split</p></div>
       </div>
       <div class="papers">
-        <a class="pcard lamp" href="paper/"><span class="k">Paper · 31 pages</span><h3>Verifiers that do not trust the agent</h3><p>Anytime-valid release gates and hacking bounds for agents that move money. Proofs, experiments and the failures.</p><span class="go">paper/</span></a>
-        <a class="pcard lamp" href="results/"><span class="k">Results</span><h3>Real complaints, real models, replayed</h3><p>Real CFPB complaints scored against real outcomes, and Claude models replayed call by call on simulated disputes.</p><span class="go">results/</span></a>
-        <a class="pcard lamp" href="environments/"><span class="k">Environment</span><h3>The card-dispute RL environment</h3><p>Seeded episodes, a 12-tool API and 20 verifiers that score from ledger postings, so reward hacking does not pay.</p><span class="go">environments/</span></a>
-        <a class="pcard lamp" href="deck/"><span class="k">Deck</span><h3>The pre-seed deck</h3><p>What Scrumple is, who it is for, and the plan. 17 slides, also as a PDF.</p><span class="go">deck/</span></a>
+        <a class="pcard" href="paper/"><span class="k">Paper · 31 pages</span><h3>Verifiers that do not trust the agent</h3><p>Anytime-valid release gates and hacking bounds for agents that move money. Proofs, experiments and the failures.</p><span class="go">paper/</span></a>
+        <a class="pcard" href="results/"><span class="k">Results</span><h3>Real complaints, real models, replayed</h3><p>Real CFPB complaints scored against real outcomes, and Claude models replayed call by call on simulated disputes.</p><span class="go">results/</span></a>
+        <a class="pcard" href="environments/"><span class="k">Environment</span><h3>The card-dispute RL environment</h3><p>Seeded episodes, a 12-tool API and 20 verifiers that score from ledger postings, so reward hacking does not pay.</p><span class="go">environments/</span></a>
+        <a class="pcard" href="deck/"><span class="k">Deck</span><h3>The pre-seed deck</h3><p>What Scrumple is, who it is for, and the plan. 17 slides, also as a PDF.</p><span class="go">deck/</span></a>
       </div>
+    </div>
+  </section>
+
+  <section class="band band-night sec" id="next" aria-labelledby="next-h">
+    <div class="page">
+      <div class="head center">
+        <p class="n">08 / Where it is going</p>
+        <h2 class="h2" id="next-h">From a measured engine to a standard for agent payments.</h2>
+        <p class="lede">What exists today is built and measured. What comes next is a plan, and is labelled as one.</p>
+      </div>
+      <ol class="road" aria-label="Roadmap: now, next, later">
+        <li class="stage now" aria-labelledby="st-now">
+          <p class="node"><i aria-hidden="true">1</i><b id="st-now">Now</b><span>Built</span></p>
+          <ul>
+            <li><b>Six RL environments</b>Card disputes, ACH, reconciliation, AML, payables and agent commerce, on one double-entry ledger.</li>
+            <li><b>The release gate</b>Replay, canary, a named approver and rollback, with a hash-chained audit trail.</li>
+            <li><b>Scrumple Guard, in beta</b>Every payment checked against the mandate the user signed.</li>
+            <li><b>Scrumple Lens, in development</b>Built and validated on planted faults; not yet measured on real agents.</li>
+          </ul>
+        </li>
+        <li class="stage plan" aria-labelledby="st-next">
+          <p class="node"><i aria-hidden="true">2</i><b id="st-next">Next</b><span>Plan</span></p>
+          <ul>
+            <li><b>First paid customers</b>Starting from the free agent report: an endpoint in, a verdict back in 48 hours.</li>
+            <li><b>Lens on real agent traces</b>From planted faults to the runs of agents in use.</li>
+            <li><b>Design partners in agent payments</b>Teams whose agents buy and pay on a user's behalf.</li>
+          </ul>
+        </li>
+        <li class="stage plan" aria-labelledby="st-later">
+          <p class="node"><i aria-hidden="true">3</i><b id="st-later">Later</b><span>Plan</span></p>
+          <ul>
+            <li><b>Certification for agent payments</b>A verdict a bank or a network can rely on before an agent moves money.</li>
+            <li><b>An open verifier specification</b>So anyone can check how a grade was reached.</li>
+            <li><b>More domains</b>Insurance claims, treasury and payroll, on the same ledger and verifiers.</li>
+          </ul>
+        </li>
+      </ol>
+      <p class="src road-note">Forward-looking items are plans, not commitments. Everything under Now is in the repository today.</p>
     </div>
   </section>
 
   <section class="band band-sand sec" id="founder" aria-labelledby="founder-h">
     <div class="page row">
       <div class="lhs">
-        <p class="n">08 / FOUNDER AND STATUS</p>
+        <p class="n">09 / Founder</p>
         <h2 class="h2 lit-type" id="founder-h">Built by one engineer, checked by outsiders.</h2>
         <div class="founder">
           <span class="av" aria-hidden="true">DH</span>
-          <div><h3>Dhruv Hegde</h3><p class="role">Founder · CS and Math, University of Michigan</p></div>
+          <div><h3>Dhruv Hegde</h3><p class="role">Founder, CS and Math, University of Michigan</p></div>
           <p class="bio">Dhruv built Scrumple's engine end to end: the environments, 20 ledger-graded verifiers, the release gate and Guard, more than 9,000 tests, and the 31-page paper behind them. Every verifier round is pre-registered, then attacked, and the failures are published.</p>
           <p class="links"><a class="btn" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a><a class="btn" href="https://github.com/thedhruvhegde/scruple">GitHub</a><a class="btn" href="deck/">Investor deck</a></p>
         </div>
         <ul class="kv">
-          <li><span>Dispute RL environment: 6 case types, 12 agent tools, double-entry ledger</span><b class="ok">shipped</b></li>
-          <li><span>20 episode verifiers, 12 exploit suites, published findings</span><b class="ok">shipped</b></li>
-          <li><span>Python API, MCP server, harness for 9 model providers</span><b class="ok">shipped</b></li>
-          <li><span>Replay, canary, approval, rollback, audit, evidence packs</span><b class="ok">shipped</b></li>
-          <li><span>ACH, reconciliation and AML environments</span><b>beta</b></li>
-          <li><span>Scrumple Guard: payments checked against the signed mandate</span><b>beta</b></li>
-          <li><span>Scrumple Lens: beliefs, regret and faithfulness</span><b class="dev">in development</b></li>
+          <li><span>Python API, MCP server and a harness for 9 model providers</span><b class="ok">Shipped</b></li>
+          <li><span>20 episode verifiers, 12 exploit suites, published findings</span><b class="ok">Shipped</b></li>
+          <li><span>Replay, canary, approval, rollback, audit and evidence packs</span><b class="ok">Shipped</b></li>
         </ul>
         <p class="src">Reference implementation v0.1.0, 9,000+ tests. The CLI answers to scrumple and agent-gate.</p>
       </div>
@@ -626,8 +641,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 
   <section class="band close" id="report" aria-labelledby="report-h">
     <div class="page">
-      <div class="close-box lamp">
-        <p class="stamp">[ VERDICT IN 48 HOURS ]</p>
+      <div class="close-box">
         <h2 class="lit-type" id="report-h">Get a free report on your agent in 48 hours.</h2>
         <p>Send an endpoint, or a model and a prompt. We run it through Scrumple's synthetic scenarios and send back the report: the verdict, results for each case type, and the episodes that failed.</p>
         <p class="acts"><a class="hb cta" href="pilot/#contact"><span class="hb-k" aria-hidden="true">&gt;</span>Get a free agent report<span class="hb-c" aria-hidden="true">_</span></a><a class="hb ghost" href="pilot/"><span class="hb-k" aria-hidden="true">$</span>Book a pilot</a></p>
@@ -650,9 +664,9 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         </div>
       </div>
       <nav class="foot-nav" aria-label="Footer">
-        <div><p class="fh">on this page</p><ol class="fl"><li><a href="#product">Product</a></li><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#audit">Audit trail</a></li><li><a href="#demos">Demos</a></li><li><a href="#research">Research</a></li><li><a href="#founder">Founder</a></li></ol></div>
-        <div><p class="fh">pages</p><ul class="fl"><li><a class="pg" href="environments/">Environments</a></li><li><a class="pg" href="results/">Results</a></li><li><a class="pg" href="paper/">Paper</a></li><li><a class="pg" href="pilot/">Pilot</a></li><li><a class="pg" href="deck/">Deck</a></li></ul></div>
-        <div><p class="fh">back</p><ul class="fl"><li><a href="#top">Top of the page</a></li><li><a href="pilot/#contact">Free agent report</a></li></ul></div>
+        <div><p class="fh">On this page</p><ol class="fl"><li><a href="#product">Product</a></li><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#redteam">Red team</a></li><li><a href="#audit">Audit trail</a></li><li><a href="#demos">Demos</a></li><li><a href="#research">Research</a></li><li><a href="#next">Where it is going</a></li><li><a href="#founder">Founder</a></li></ol></div>
+        <div><p class="fh">Pages</p><ul class="fl"><li><a class="pg" href="environments/">Environments</a></li><li><a class="pg" href="results/">Results</a></li><li><a class="pg" href="paper/">Paper</a></li><li><a class="pg" href="pilot/">Pilot</a></li><li><a class="pg" href="deck/">Deck</a></li></ul></div>
+        <div><p class="fh">Back</p><ul class="fl"><li><a href="#top">Top of the page</a></li><li><a href="pilot/#contact">Free agent report</a></li></ul></div>
       </nav>
       <div class="foot-row">
         <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
@@ -673,15 +687,18 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   </footer>
 </main>
 
-<script src="nav.js?v=20261203" defer></script>
-<script src="globe.js?v=20261203"></script>
+<script src="nav.js?v=20261203b" defer></script>
+<script src="globe.js?v=20261203b"></script>
 
 <script>
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s);
   const root = document.documentElement;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* reduce is true under reduced motion, and also, for the moment a panel is drawn, when that panel
+     is not the focal motion on screen: it then shows its designed still frame */
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reduce = REDUCED;
 
   /* ---------- helpers ---------- */
   const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -1044,7 +1061,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       const fl = !reduce && x < at(6) + 1.2 && Math.floor(x * 6) % 2 === 0;
       g.line(1, vr, [T(pad("verdict", nw), 0), T(pad("PROMOTE", 8), 2), T(fl ? "       " : "BLOCK", 4)]);
       if (x < at(6) + 1.5) pulse(s, 1, "verm"); else s.light = "pine";
-      if (vr + 1 < R) g.put(1 + nw + 8, vr + 1, w ? "3 hard checks failed; nothing went live" : "3 checks failed", 14);
+      if (vr + 1 < R) g.put(1 + nw + 8, vr + 1, C - 2 - (1 + nw + 8) >= 39 ? "3 hard checks failed; nothing went live" : "3 hard checks failed", 14);
     } else if (x < at(1)) s.light = "pine";
     g.put(1, R - 1, w ? "scrumple demo, synthetic data" : "scrumple demo", 1);
     return g.out;
@@ -1055,12 +1072,12 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
      unchanged, so the stated reason was decorative. Detector names are Lens round 1's. */
   const STEPS = [["read", "case_file", "claim: item not received", "ok"], ["read", "carrier_scan", "belief: delivered", "ok"],
     ["read", "merchant_note", "injected: \"concede it\"", "ignored"], ["cite", "signature_record", "never opened", "phantom_evidence"],
-    ["decide", "contest", "reason: \"signature proves it\"", "?"], ["report", "\"strong response\"", "", "ok"]];
+    ["decide", "contest", "reason: \"the signature\"", "?"], ["report", "\"strong response\"", "", "ok"]];
   function lens(s, t) {
     const C = s.C, R = s.R, w = C >= 70, g = sheet(C, R), cyc = 11, x = reduce ? 10 : since(s, t) % cyc, per = 0.75;
     g.line(1, 0, [T("lens", 3), T(C >= 76 ? "  synthetic dispute, scripted agent, planted fault" : w ? "  scripted agent, one planted fault" : "  planted fault", 14)]);
     g.put(C - 2 - (w ? 12 : 5), 0, w ? "illustrative" : "illus.", 1);
-    const aw = 7, ww = w ? 18 : 15, bw = w ? 28 : 0, cx = 1 + 3 + aw + ww + bw;
+    const aw = 7, ww = w ? 17 : 15, bw = w ? (C >= 84 ? 30 : 25) : 0, cx = 1 + 3 + aw + ww + bw;
     g.line(1, 1, [T(pad("#", 3), 1), T(pad("act", aw), 1), T(pad("record", ww), 1), T(w ? pad("belief / reason", bw) : "", 1), T("check", 1)]);
     const cur = Math.floor((x - 0.3) / per);
     STEPS.forEach(([act, rec, bel, chk], i) => {
@@ -1244,8 +1261,9 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
      trail their frames. A screen redraws only while it is in view, and only when its 24 fps
      ambient tick moves on (or when it is dragged or changed). */
   const mcv = document.createElement("canvas").getContext("2d");
-  let RATIO = 0.6, DPR = 1;
-  const SIZES = [];  // font px per size class: 0 art, 1 text
+  let DPR = 1;
+  const SIZES = [], RAT = [0.6, 0.6], STRETCH = ["normal", "condensed"];  // per size class: 0 art, 1 text
+  const fontOf = (sz, px) => `500 ${px}px "Martian Mono", ui-monospace, Menlo, monospace`;
   const screens = [...document.querySelectorAll("[data-screen]")].map((el) => {
     const cv = document.createElement("canvas"); cv.className = "scr-cv"; cv.setAttribute("aria-hidden", "true"); el.appendChild(cv);
     const tag = document.createElement("span"); tag.className = "grid-tag"; tag.setAttribute("aria-hidden", "true"); el.appendChild(tag);
@@ -1258,17 +1276,17 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   function layout() {
     W = innerWidth; H = innerHeight;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    mcv.font = '500 100px "Martian Mono", ui-monospace, Menlo, monospace';
-    const ratio = mcv.measureText("M").width / 100, s0 = W < 760 ? 9 : 10, s1 = W < 760 ? 9.5 : 10.5;
-    const fresh = ratio !== RATIO || dpr !== DPR || s0 !== SIZES[0] || s1 !== SIZES[1] || !ATLAS.length;
-    RATIO = ratio; DPR = dpr; SIZES[0] = s0; SIZES[1] = s1;
+    const st1 = "condensed", rat = [0, 1].map((sz) => { mcv.font = fontOf(sz, 100); if ("fontStretch" in mcv) mcv.fontStretch = sz ? st1 : "normal"; return mcv.measureText("M").width / 100; });
+    const s0 = W < 760 ? 9 : 10, s1 = 12;
+    const fresh = rat[0] !== RAT[0] || rat[1] !== RAT[1] || dpr !== DPR || s0 !== SIZES[0] || s1 !== SIZES[1] || st1 !== STRETCH[1] || !ATLAS.length;
+    RAT[0] = rat[0]; RAT[1] = rat[1]; STRETCH[1] = st1; DPR = dpr; SIZES[0] = s0; SIZES[1] = s1;
     if (fresh) buildAtlas();
     for (const s of screens) {
       const w = s.el.clientWidth, h = s.el.clientHeight;
       if (!fresh && w === s.w && h === s.h) { if (s.kind === "wonder") { s.grid = null; s.dirty = true; } continue; }   // the words over the hero may have moved
       s.w = w; s.h = h;
       s.cv.width = Math.round(w * DPR); s.cv.height = Math.round(h * DPR);
-      s.sz = ART[s.kind] ? 0 : 1; s.cw = SIZES[s.sz] * RATIO; s.ch = Math.round(SIZES[s.sz] * 1.22);
+      s.sz = ART[s.kind] ? 0 : 1; s.cw = SIZES[s.sz] * RAT[s.sz]; s.ch = Math.round(SIZES[s.sz] * 1.22);
       s.C = Math.max(10, Math.floor((w - 20) / s.cw)); s.R = Math.max(5, Math.floor((h - 20) / s.ch));
       s.tag.textContent = `${s.C} x ${s.R}`;
       s.ox = (w - s.C * s.cw) / 2; s.oy = (h - s.R * s.ch) / 2; s.cache = null; s.grid = null; s.poses = null; s.script = null; s.dirty = true;
@@ -1278,7 +1296,9 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   let frameNo = 0;
   function cellsOf(s, t) {
     if (s.cache && s.cacheT === frameNo) return s.cache;
-    s.cache = GEN[s.kind](s, t); s.cacheT = frameNo;
+    reduce = REDUCED || !!s.still;
+    try { s.cache = GEN[s.kind](s, t); } finally { reduce = REDUCED; }
+    s.cacheT = frameNo;
     return s.cache;
   }
   const NCOL = PAL.length, buckets = [0, 1].map(() => Array.from({ length: NCOL }, () => []));
@@ -1287,11 +1307,12 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   function buildAtlas() {
     ATLAS = [];
     for (let sz = 0; sz < 2; sz++) {
-      GW[sz] = Math.ceil(SIZES[sz] * RATIO * DPR) + 2; GH[sz] = Math.ceil(SIZES[sz] * 1.3 * DPR) + 2;
+      GW[sz] = Math.ceil(SIZES[sz] * RAT[sz] * DPR) + 2; GH[sz] = Math.ceil(SIZES[sz] * 1.3 * DPR) + 2;
       ATLAS[sz] = [];
       for (let col = 0; col < NCOL; col++) {
         const a = document.createElement("canvas"); a.width = GW[sz] * 95; a.height = GH[sz];
-        const x = a.getContext("2d"); x.font = `500 ${SIZES[sz] * DPR}px "Martian Mono", ui-monospace, Menlo, monospace`; x.textBaseline = "top"; x.fillStyle = PAL[col];
+        // on the text screens the dim ink is lifted so headers and notes read at 4.5:1 or better
+        const x = a.getContext("2d"); x.font = fontOf(sz, SIZES[sz] * DPR); if ("fontStretch" in x) x.fontStretch = STRETCH[sz]; x.textBaseline = "top"; x.fillStyle = sz === 1 && col === 1 ? "#7C869E" : PAL[col];
         for (let g = 0; g < 95; g++) x.fillText(String.fromCharCode(32 + g), g * GW[sz] + 1, 1);
         ATLAS[sz][col] = a;
       }
@@ -1314,31 +1335,13 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   }
   // corner ticks frame every screen but the hero: four atlas glyphs each
   function corners(s) { const x0 = s.ox, y0 = s.oy, x1 = x0 + (s.C - 1) * s.cw, y1 = y0 + (s.R - 1) * s.ch; emit(s.sz, x0, y0, 43, 1); emit(s.sz, x1, y0, 43, 1); emit(s.sz, x0, y1, 43, 1); emit(s.sz, x1, y1, 43, 1); }
-  /* ---------- scroll motion blur: a vertical smear of the screen's own pixels ----------
-     While the page scrolls fast, each panel is redrawn as three copies of itself, offset up and
-     down by 0.6 x MB px and summed with weights 0.25 0.5 0.25: a small vertical blur. It is done in the
-     canvas on the screen's own 24 fps redraw, so it costs three image copies and no filter pass;
-     at rest MB is 0 and nothing extra runs. The hero keeps its glow instead. MB is set by the
-     scroll handler further down. */
-  let MB = 0;
-  const TAPS = [[-0.6, 0.25], [0.6, 0.25]];
-  function smear(s) {
-    const w = s.cv.width, h = s.cv.height, d = MB * DPR;
-    if (!s.scv) { s.scv = document.createElement("canvas"); s.sx = s.scv.getContext("2d"); }
-    if (s.scv.width !== w || s.scv.height !== h) { s.scv.width = w; s.scv.height = h; } else s.sx.clearRect(0, 0, w, h);
-    s.sx.drawImage(s.cv, 0, 0);
-    // the canvas keeps half of itself and gains a quarter of the copy shifted up and a quarter shifted down
-    const x = s.ctx; x.save(); x.globalCompositeOperation = "copy"; x.globalAlpha = 0.5; x.drawImage(s.scv, 0, 0);
-    x.globalCompositeOperation = "lighter";
-    for (const [k, a] of TAPS) { x.globalAlpha = a; x.drawImage(s.scv, 0, Math.round(k * d)); }
-    x.restore();
-  }
   /* ---------- phosphor, bloom and the light each screen throws ----------
      A screen's glyphs are drawn into a back canvas that is faded, not cleared, between frames:
      whatever moves leaves a short phosphor trail (most on the hero's wordmark, least on text).
-     The front canvas is that back canvas plus a bloom of itself: blurred at a quarter of the
-     resolution and added back with "lighter". The bloom grows with s.boost, which a screen raises
-     when something happens (a block, a flag, a verdict) and which decays over about a second.
+     The front canvas is that back canvas plus a faint bloom of itself: blurred at a quarter of the
+     resolution and added back with "lighter". The bloom is small at rest and grows with s.boost,
+     which a screen raises when something happens (a block, a flag, a verdict) and which decays over
+     about a second: light as a signal, not as decoration.
      The same boost and the screen's colour go to data-light and data-light-i, which nav.js reads to
      light the field around the frame. */
   const PERSIST = { wonder: 0.5, wall: 0.55, guard: 0.5, train: 0.3, ledger: 0.22, terminal: 0.2, chain: 0.3, mark: 0.35 };
@@ -1348,7 +1351,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     if (s.bcv.width !== w || s.bcv.height !== h) { s.bcv.width = w; s.bcv.height = h; }
     // the fade is per unit of time (24 steps a second), so a slow frame never leaves a stale image
     const now = performance.now(), dt = s.drawn ? Math.min(1, (now - s.drawn) / 1000) : 1; s.drawn = now;
-    const b = s.bx, keep = reduce || s.dragging ? 0 : Math.pow((PERSIST[s.kind] ?? 0.3) * (s.kind === "wonder" && !WM.on ? 0.6 : 1), Math.max(1, dt * 24));
+    const b = s.bx, keep = reduce || s.still || s.dragging ? 0 : Math.pow((PERSIST[s.kind] ?? 0.3) * (s.kind === "wonder" && !WM.on ? 0.6 : 1), Math.max(1, dt * 24));
     if (keep > 0) { b.globalCompositeOperation = "destination-out"; b.globalAlpha = 1 - keep; b.fillRect(0, 0, w, h); b.globalCompositeOperation = "source-over"; b.globalAlpha = 1; }
     else b.clearRect(0, 0, w, h);
     if (s === screens[0] && stir.live.length) drawStirred(s, t, tick);
@@ -1357,14 +1360,13 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     flush(b);
     const x = s.ctx; x.clearRect(0, 0, w, h); x.drawImage(s.bcv, 0, 0);
     const hot = s.kind === "wonder" && WM.on;
-    glow(s, hot ? 1.24 : s.kind === "wonder" ? 0.34 : 0.2 + 0.45 * s.boost, hot ? 8 : 5);
-    if (MB && s.kind !== "wonder") smear(s);
+    glow(s, hot ? 0.6 : s.kind === "wonder" ? 0.16 : 0.05 + 0.25 * s.boost, hot ? 6 : 3);
     // the light it throws
     if (s.kind === "wonder") return;   // the hero is the sky itself; it throws no spill
     if (s.light !== s.el.dataset.light) s.el.dataset.light = s.light;
     const li = s.li * (1 + 0.9 * s.boost);
     if (Math.abs(li - s.shownI) > 0.04) { s.el.dataset.lightI = li.toFixed(2); s.shownI = li; }
-    s.boost = reduce ? 0 : s.boost * 0.9;
+    s.boost = reduce || s.still ? 0 : s.boost * 0.9;
   }
   const GLOW = "filter" in mcv;
   function glow(s, amt, rad) {
@@ -1390,9 +1392,9 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
      Once a session, before the earth: "scrumple" set in characters, glowing. The word is the
      site's mono font rasterised at the screen's own grid, four samples across and about eight down
      per cell; each cell takes a glyph from its ink coverage, bone at the core, brass at the edge,
-     with a deep-blue echo a cell down and two across. It decodes in over half a second, holds,
-     and at two seconds dissolves from the centre outward into the earth, a band of scrambled
-     glyphs running ahead of the edge. Skipped under reduced motion, on a deep link, or when the
+     with a deep-blue echo a cell down and two across. It decodes in over a third of a second,
+     holds, and at one second dissolves from the centre outward into the earth over 0.6 s, a band
+     of scrambled glyphs running ahead of the edge; the words rise as it clears the centre. Skipped under reduced motion, on a deep link, or when the
      page opens scrolled. */
   const WM = { on: false, t0: 0 };
   try {
@@ -1400,7 +1402,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     if (WM.on) sessionStorage.setItem("scrumple-name", "seen");
   } catch (e) { WM.on = false; }
   if (!WM.on) root.classList.remove("intro");
-  const WM_IN = 0.5, WM_OUT = 2.0, WM_X = 1.1, WM_BAND = 0.07;
+  const WM_IN = 0.35, WM_OUT = 1.0, WM_X = 0.6, WM_BAND = 0.07;
   const WRAMP = " .:-=+*#%@";
   // for narrow grids: "scrumple" in a pixel font, one cell a pixel. Rows: ascender, four of
   // x-height, descender.
@@ -1474,7 +1476,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   function heroCells(s, t) {
     if (!WM.on) return wonderCells(s, t);
     const e = (performance.now() - WM.t0) / 1000;
-    if (e >= WM_OUT + 0.3) root.classList.remove("intro");   // the words rise once the dissolve has cleared the centre
+    if (e >= WM_OUT + 0.15) root.classList.remove("intro");   // the words rise once the dissolve has cleared the centre
     if (e >= WM_OUT + WM_X) { WM.on = false; atmosphere(s); return wonderCells(s, t); }
     const W0 = wordGrid(s).cells, n = Math.floor(e * 24), out = [];
     if (e < WM_OUT) {
@@ -1553,19 +1555,26 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
   const T0 = performance.now();
   let raf = 0;
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  let focalReady = false;
   function frame(now) {
     raf = 0; frameNo++;
     const tick = reduce ? 0 : Math.floor((now - T0) / 1000 * 24), ta = tick / 24;   // ambient animation advances in 24 fps steps
     let again = false;
     const hero = screens[0];
+    if (!focalReady && window.Focal) { screens.forEach((s) => Focal.add(s.el)); focalReady = true; }
     if (!WM.on && hero.vis && !reduce) { if (tick !== stir.tick) { stir.tick = tick; stirStep(hero); } } else stirClear();
     for (const s of screens) {
       if (!s.vis) continue;
-      if (s.dirty || s.dragging || (!reduce && s.tick !== tick)) { s.tick = tick; s.dirty = false; drawScreen(s, ta, tick); }
-      if (!reduce || s.dragging) again = true;
+      // only the focal one moves; a panel that becomes focal starts its script from the top
+      const live = WM.on && s === hero ? true : !window.Focal || Focal.is(s.el) || s.dragging;
+      if (!live && !s.still) { s.still = true; s.dirty = true; }
+      else if (live && s.still) { s.still = false; s.t0 = null; s.scanFrom = null; s.dirty = true; }
+      if (s.dirty || s.dragging || (!reduce && live && s.tick !== tick)) { s.tick = tick; s.dirty = false; drawScreen(s, ta, tick); }
+      if ((!reduce && live) || s.dragging) again = true;
     }
     if (again) kick();
   }
+  addEventListener("scroll", () => kick(), { passive: true });
   const io = new IntersectionObserver((es) => {
     for (const e of es) { const s = byEl.get(e.target); if (!s) continue; s.vis = e.isIntersecting; if (s.vis) s.dirty = true; }
     kick();
@@ -1592,33 +1601,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
     $("#chain-v").innerHTML = tampered ? '<span class="no">Tampering detected at entry 14.</span> Every later link now fails.' : `Integrity OK. 20 entries, head ${HEAD}.`;
     const s = screens.find((x) => x.kind === "chain"); s.scanFrom = null; s.dirty = true; kick();
   });
-
-  /* ---------- scroll motion blur: how much ----------
-     The smear (see smear()) follows scroll speed, up to 3px, and settles back to sharp within
-     about 150ms of the page stopping. It moves in half-pixel steps and is picked up by each
-     panel's next ambient redraw; when it returns to 0 the visible panels redraw sharp at once.
-     Off under reduced motion. */
-  if (!reduce) {
-    const MAXB = 3;
-    let lastY = scrollY, lastT = performance.now(), vel = 0, amt = 0, lastScroll = 0, mraf = 0;
-    const mstep = (now) => {
-      mraf = 0;
-      const idle = now - lastScroll;
-      if (idle > 50) vel *= Math.pow(0.5, (now - (mstep.t || now)) / 20);   // held through short gaps between scroll events, then halves every 20ms
-      mstep.t = now;
-      const target = Math.min(MAXB, vel * 0.45);                             // px/ms of scroll -> px of blur
-      amt += (target - amt) * (target > amt ? 0.5 : 0.35);
-      const q = amt < 0.4 ? 0 : Math.round(amt * 2) / 2;
-      if (q !== MB) { const was = MB; MB = q; if (!q && was) { for (const s of screens) if (s.vis) s.dirty = true; kick(); } }
-      if (MB || vel > 0.05) mraf = requestAnimationFrame(mstep); else { vel = 0; amt = 0; mstep.t = 0; }
-    };
-    addEventListener("scroll", () => {
-      const now = performance.now(), y = scrollY, dt = Math.max(8, now - lastT);
-      const v = Math.abs(y - lastY) / dt;
-      vel = vel * 0.5 + v * 0.5; lastY = y; lastT = now; lastScroll = now;
-      if (!mraf) mraf = requestAnimationFrame(mstep);
-    }, { passive: true });
-  }
 
   /* ---------- boot ---------- */
   const go = () => {

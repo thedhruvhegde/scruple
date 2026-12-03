@@ -1,17 +1,20 @@
 /* site.css: shared by every page (home, environments, results, paper, pilot, deck, 404).
-   The night ledger. Every page is a dark instrument: ink ground, bone type, and the old palette
-   used as light sources (pine for pass, brass for money and the mark, sky for the scan, vermilion
-   for a block). The tokens live here and only here; nav.js draws the light field behind the page
-   (the lantern, the screen spill and the scan) and drives the top bar. Page styles follow in each
-   page's own <style>. */
+   The night ledger, refined. Every page is a dark instrument: ink ground, bone type, and the old
+   palette used as light, but only where light means something (pine for pass, brass for money,
+   vermilion for a block). The tokens live here and only here; nav.js draws the quiet field behind
+   the page (the lantern and the spill around screens) and drives the top bar. Page styles follow
+   in each page's own <style>; the reading floor at the end of this file keeps every page legible.
+   Spacing follows an 8 px scale (8 16 24 32 48 64 96 128). */
 :root {
   /* the ground, its inset panel tone, type, rules */
-  --bg: #070B14; --band-bg: transparent; --panel: #0C1322; --panel-2: #101A2E; --fg: #ECE9DD; --muted: #A3ADC2; --rule: #18223A; --rule-strong: #34435F;
+  --bg: #070B14; --band-bg: transparent; --panel: #0C1322; --panel-2: #101A2E; --fg: #ECE9DD; --muted: #B1BACC; --rule: #1A2540; --rule-strong: #34435F;
   --accent: #7FD3A8; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; --sky: #93B3EA;
+  /* solid surfaces for small text: captions, stats, tables, chips */
+  --surface: #0B1120; --surface-2: #0F172A;
   /* screens: the glass, its lit edge, and a darker bezel just inside it */
   --scr-bg: #050913; --scr-edge: #233251; --scr-deep: #02050C;
   --f-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --f-body: "IBM Plex Sans Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --f-body: "Figtree", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
   /* screen ink; --c-mute is the muted tone for secondary text on screens */
   --c-fg: #E6E3D6; --c-dim: #55617D; --c-mute: #A1ABC0; --c-pine: #6CC39B; --c-brass: #E8C46A; --c-verm: #F27B55; --c-sky: #93B3EA; --c-blue: #4F6FB4;
   /* light: what a surface glows with. Panels set --glow from their state (pass, money, block) */
@@ -19,19 +22,26 @@
   --tex: none;
   color-scheme: dark;
 }
-.band-pine  { --bg: #06130E; --band-bg: linear-gradient(180deg, rgba(10, 40, 27, 0.0), rgba(10, 40, 27, 0.42) 18%, rgba(10, 40, 27, 0.42) 82%, rgba(10, 40, 27, 0)); --panel: #0A1D15; --panel-2: #0E271C; --fg: #EEF0E6; --muted: #A9C4B6; --rule: #163728; --rule-strong: #2F6650; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EBCB82; --block: #F49B78; }
-.band-night { --bg: #09101F; --band-bg: linear-gradient(180deg, rgba(20, 34, 66, 0.0), rgba(20, 34, 66, 0.45) 18%, rgba(20, 34, 66, 0.45) 82%, rgba(20, 34, 66, 0)); --panel: #0F1830; --panel-2: #14203B; --fg: #ECE9DD; --muted: #A9B3C8; --rule: #1C2844; --rule-strong: #41527A; --accent: #84D4AD; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; }
-.band-sand  { --bg: #0E0C07; --band-bg: linear-gradient(180deg, rgba(58, 44, 14, 0.0), rgba(58, 44, 14, 0.32) 18%, rgba(58, 44, 14, 0.32) 82%, rgba(58, 44, 14, 0)); --panel: #17130A; --panel-2: #1E180D; --fg: #F0EBDD; --muted: #C4B99E; --rule: #2B2414; --rule-strong: #5F5233; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EECB78; --block: #F49B78; }
-/* the printed leave-behind keeps paper: bone ground, ink type */
-.theme-paper { --bg: #EDEAE1; --band-bg: #EDEAE1; --panel: #E3DFD4; --fg: #111412; --muted: #4E544F; --rule: #D2CEC2; --rule-strong: #959890; --accent: #1A4636; --on-accent: #EDEAE1; --brass: #74561A; --block: #A1351B; color-scheme: light; }
-.theme-paper .band-pine { --bg: #0F2D1E; --band-bg: #0F2D1E; --panel: #153826; --fg: #EFECE3; --muted: #AFC4B7; --rule: #224A39; --rule-strong: #4F7A67; --accent: #8BD6B0; --on-accent: #0F2D1E; --brass: #E8CA82; --block: #F49B78; }
-.theme-paper .band-night { --bg: #0C1424; --band-bg: #0C1424; --panel: #131E35; }
+/* the body face and the mono, self-hosted: pinned files from Google Fonts (OFL), latin subset,
+   one variable file each, so only the axes in use are shipped */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("assets/fonts/figtree-v9-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Martian Mono"; font-style: normal; font-weight: 300 700; font-stretch: 75% 112.5%; font-display: swap; src: url("assets/fonts/martianmono-v6-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-:root { --eq: "================================================================================================================================================================================================================================================================================================================================================================================================================"; --dots: "................................................................................................................................................................................................................................................................................................................................................................................................................"; --dash: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; --ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; }
+.band-pine  { --bg: #06130E; --band-bg: linear-gradient(180deg, rgba(10, 40, 27, 0.0), rgba(10, 40, 27, 0.42) 18%, rgba(10, 40, 27, 0.42) 82%, rgba(10, 40, 27, 0)); --panel: #0A1D15; --panel-2: #0E271C; --surface: #08170F; --surface-2: #0B2017; --fg: #EEF0E6; --muted: #B3CCBF; --rule: #173A2A; --rule-strong: #2F6650; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EBCB82; --block: #F49B78; }
+.band-night { --bg: #09101F; --band-bg: linear-gradient(180deg, rgba(20, 34, 66, 0.0), rgba(20, 34, 66, 0.45) 18%, rgba(20, 34, 66, 0.45) 82%, rgba(20, 34, 66, 0)); --panel: #0F1830; --panel-2: #14203B; --surface: #0C1427; --surface-2: #111B33; --fg: #ECE9DD; --muted: #B3BCD0; --rule: #1E2A47; --rule-strong: #41527A; --accent: #84D4AD; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; }
+.band-sand  { --bg: #0E0C07; --band-bg: linear-gradient(180deg, rgba(58, 44, 14, 0.0), rgba(58, 44, 14, 0.32) 18%, rgba(58, 44, 14, 0.32) 82%, rgba(58, 44, 14, 0)); --panel: #17130A; --panel-2: #1E180D; --surface: #13100A; --surface-2: #1A150C; --fg: #F0EBDD; --muted: #CBC1A8; --rule: #2E2716; --rule-strong: #5F5233; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EECB78; --block: #F49B78; }
+/* the printed leave-behind keeps paper: bone ground, ink type */
+.theme-paper { --bg: #EDEAE1; --band-bg: #EDEAE1; --panel: #E3DFD4; --surface: #E3DFD4; --fg: #111412; --muted: #474D48; --rule: #D2CEC2; --rule-strong: #959890; --accent: #1A4636; --on-accent: #EDEAE1; --brass: #74561A; --block: #A1351B; color-scheme: light; }
+.theme-paper .band-pine { --bg: #0F2D1E; --band-bg: #0F2D1E; --panel: #153826; --surface: #153826; --fg: #EFECE3; --muted: #B7CBBE; --rule: #224A39; --rule-strong: #4F7A67; --accent: #8BD6B0; --on-accent: #0F2D1E; --brass: #E8CA82; --block: #F49B78; }
+.theme-paper .band-night { --bg: #0C1424; --band-bg: #0C1424; --panel: #131E35; --surface: #131E35; }
+
+:root { --eq: "================================================================================================================================================================================================================================================================================================================================================================================================================"; --dots: "................................................................................................................................................................................................................................................................................................................................................................................................................"; --dash: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; --ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; }
 
 html { background: #070B14; scrollbar-color: #2A3756 #070B14; }
 /* without script the field is a printed dot grid; nav.js replaces it with the lit field */
-body { background-color: #070B14; background-image: radial-gradient(rgba(120, 140, 180, 0.13) 1px, transparent 1.2px); background-size: 24px 24px; }
+body { background-color: #070B14; background-image: radial-gradient(rgba(120, 140, 180, 0.1) 1px, transparent 1.2px); background-size: 24px 24px; }
 html.lit body { background-image: none; }
 /* the light field: one fixed canvas behind everything (drawn by nav.js) */
 .lightfield { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
@@ -41,120 +51,114 @@ body > header, body > main, body > footer, body > .wrap, body > .page { position
 .band { background: var(--band-bg); color: var(--fg); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .theme-paper .band { background: var(--bg); }
 
-/* the scan: a line of light that sweeps a section once as it enters (placed by nav.js) */
-.scanline { position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; z-index: 2;
-  background: linear-gradient(90deg, transparent, rgba(147, 179, 234, 0.0) 6%, rgba(160, 196, 255, 0.75) 30%, rgba(236, 233, 221, 0.95) 50%, rgba(160, 196, 255, 0.75) 70%, transparent 94%);
-  box-shadow: 0 0 18px 3px rgba(120, 165, 255, 0.35), 0 -40px 60px -30px rgba(120, 165, 255, 0.14);
-  animation: scan 1.5s cubic-bezier(.45, .05, .35, 1) forwards; }
-@keyframes scan { from { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(var(--scan-h, 600px)); opacity: 0; } }
-
-/* lit type: headings catch the lantern (nav.js sets --lx/--ly on the root, in viewport px) */
-.lit-type { background-image: radial-gradient(280px circle at var(--lx, -999px) var(--ly, -999px), #FFF6DA 0%, #F3DC9C 22%, var(--fg) 64%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-@supports not ((-webkit-background-clip: text) or (background-clip: text)) { .lit-type { color: var(--fg); background: none; } }
+/* headings are plain ink: the class stays as a hook, the lantern no longer lights type */
+.lit-type { color: var(--fg); }
 
 /* ---------- buttons ----------
-   Bracketed words, [ Get a free agent report ]. .solid is lit pine and glows; hover brightens it and
-   the brackets step out a character. The plain one lights its brackets on hover. aria-pressed turns vermilion. */
-.btn { position: relative; display: inline-flex; align-items: center; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; line-height: 16px; padding: 13px 14px; margin-left: -14px; border: 0; color: var(--fg); background: transparent; text-decoration: none; cursor: pointer; border-radius: 0; width: fit-content; white-space: pre; transition: background-color .18s, color .18s, box-shadow .25s, letter-spacing .2s; }
-.btn::before { content: "[ "; content: "[ " / ""; font-weight: 700; color: var(--accent); transition: transform .2s, color .2s; display: inline-block; }
-.btn::after { content: " ]"; content: " ]" / ""; font-weight: 700; color: var(--accent); transition: transform .2s, color .2s; display: inline-block; }
-.btn:hover, .btn:focus-visible { background: rgba(127, 211, 168, 0.1); color: #fff; outline: none; box-shadow: inset 0 0 0 1px rgba(127, 211, 168, 0.35), 0 0 24px -6px rgba(127, 211, 168, 0.45); }
-.btn:hover::before, .btn:focus-visible::before { transform: translateX(-4px); color: #C9F5DE; }
-.btn:hover::after, .btn:focus-visible::after { transform: translateX(4px); color: #C9F5DE; }
-.btn[aria-pressed="true"] { background: var(--block); color: #120502; box-shadow: 0 0 28px -4px rgba(244, 134, 94, 0.6); }
-.btn[aria-pressed="true"]::before, .btn[aria-pressed="true"]::after { color: #120502; }
-.btn.solid { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: 0 0 0 1px rgba(160, 240, 200, 0.5), 0 0 28px -2px rgba(108, 195, 155, 0.55), 0 0 80px -10px rgba(108, 195, 155, 0.45); }
-.btn.solid::before, .btn.solid::after { color: var(--on-accent); }
-.btn.solid:hover, .btn.solid:focus-visible { background: #A8F0CB; color: var(--on-accent); box-shadow: 0 0 0 1px rgba(200, 255, 225, 0.7), 0 0 36px 0 rgba(108, 195, 155, 0.75), 0 0 110px -6px rgba(108, 195, 155, 0.55); }
-.btn.solid:hover::before, .btn.solid:hover::after, .btn.solid:focus-visible::before, .btn.solid:focus-visible::after { color: var(--on-accent); }
+   Plain, sentence-case buttons. .solid is pine; the plain one is outlined and fills faintly on
+   hover. One hover and focus language for every button on every page. aria-pressed turns vermilion. */
+.btn { position: relative; display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-body); font-size: 15px; font-weight: 600; line-height: 20px; padding: 11px 18px; border: 1px solid var(--rule-strong); color: var(--fg); background: var(--surface); text-decoration: none; cursor: pointer; border-radius: 2px; width: fit-content; white-space: nowrap; transition: background-color .18s, color .18s, border-color .18s; }
+.btn:hover, .btn:focus-visible { background: var(--surface-2); border-color: var(--accent); color: #fff; outline: none; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn[aria-pressed="true"] { background: var(--block); border-color: var(--block); color: #120502; }
+.btn.solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.solid:hover, .btn.solid:focus-visible { background: #A8F0CB; border-color: #A8F0CB; color: var(--on-accent); }
 .btn[disabled] { color: var(--muted); cursor: default; }
-.btn[disabled]:hover { background: transparent; color: var(--muted); box-shadow: none; }
-.theme-paper .btn:hover { background: var(--fg); color: var(--bg); box-shadow: none; }
+.btn[disabled]:hover { background: var(--surface); color: var(--muted); border-color: var(--rule-strong); }
+.theme-paper .btn { background: transparent; }
+.theme-paper .btn:hover { background: var(--fg); color: var(--bg); }
 
 /* ---------- bar ----------
    Shared by every page: link site.css, copy the header markup, load nav.js. ul.nav-sec holds in-page
    anchors (keys 1-9 jump to them), ul.nav-pg holds the pages (aria-current="page" on the page you are
    on). The bar is smoked glass over the field. Its bottom edge is a character ruler that fills with
-   reading progress (span.bar-rule, set by nav.js), its head a lit cursor. */
-.bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) - 12px); z-index: 30; height: 64px; padding-top: 12px; background: rgba(6, 10, 19, 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
-  --bar-ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; --bar-fill: "===================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================="; }
-.bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 22px; height: 40px; position: relative; }
+   reading progress (span.bar-rule, set by nav.js): the one ASCII rule kept, because it means something. */
+.bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) - 12px); z-index: 30; height: 68px; padding-top: 12px; background: rgba(6, 10, 19, 0.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  --bar-ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; --bar-fill: "===================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================="; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 24px; height: 44px; position: relative; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); flex: none; padding: 4px 6px 4px 0; }
-.brand svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 6px rgba(234, 199, 110, 0.45)); }
-.brand span { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; text-shadow: 0 0 18px rgba(236, 233, 221, 0.35); }
+.brand svg { width: 24px; height: 24px; display: block; }
+.brand span { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
 .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .crumb { display: none; }
-.nav { display: flex; align-items: center; flex: 1; min-width: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; text-transform: lowercase; }
-.nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
-.nav a { display: block; text-decoration: none; color: var(--muted); padding: 6px 4px; white-space: pre; transition: color .15s, background-color .15s, text-shadow .2s; }
+.nav { display: flex; align-items: center; flex: 1; min-width: 0; font-family: var(--f-body); font-size: 15px; font-weight: 500; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; }
+.nav a { display: block; text-decoration: none; color: var(--muted); padding: 8px 8px; white-space: nowrap; border-radius: 2px; transition: color .15s, background-color .15s; }
 .nav-sec li { display: flex; align-items: center; }
-.nav-sec li::before, .nav-sec li::after { content: " "; content: " " / ""; white-space: pre; font-weight: 700; color: var(--accent); }
-.nav-sec li:has(> a[aria-current])::before { content: "["; content: "[" / ""; }
-.nav-sec li:has(> a[aria-current])::after { content: "]"; content: "]" / ""; }
-.nav-sec a[aria-current] { color: #fff; text-shadow: 0 0 12px rgba(127, 211, 168, 0.8); }
-.nav-pg { margin-left: auto !important; padding-left: 16px !important; color: var(--fg); }
+.nav-sec a[aria-current] { color: #fff; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.nav-pg { margin-left: auto !important; padding-left: 16px !important; border-left: 1px solid var(--rule-strong); }
 .nav-pg li { display: flex; align-items: center; }
-.nav-pg li:first-child::before { content: "["; content: "[" / ""; font-weight: 700; padding-right: 2px; color: var(--rule-strong); }
-.nav-pg li:last-child::after { content: "]"; content: "]" / ""; font-weight: 700; padding-left: 2px; color: var(--rule-strong); }
-.nav-pg li + li::before { content: "|"; content: "|" / ""; color: var(--rule-strong); }
-.nav-pg a { color: var(--fg); padding: 6px 6px; text-transform: lowercase; }
-.nav-pg a[aria-current="page"] { color: var(--brass); text-shadow: 0 0 14px rgba(234, 199, 110, 0.7); font-weight: 600; }
-.nav a:hover, .nav a:focus-visible { color: #fff; background: rgba(127, 211, 168, 0.12); outline: none; text-shadow: 0 0 12px rgba(127, 211, 168, 0.7); }
-.bar-cta { flex: none; margin: 0 -14px 0 0 !important; padding: 10px 12px !important; font-size: 12px !important; }
-/* the bottom edge: +----.----+ in rule ink, overdrawn by ====> as you read, then how far */
+.nav-pg a { color: var(--fg); }
+.nav-pg a[aria-current="page"] { color: var(--brass); }
+.nav a:hover, .nav a:focus-visible { color: #fff; background: rgba(127, 211, 168, 0.1); outline: none; }
+.nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.bar-cta { flex: none; margin: 0 !important; padding: 9px 16px !important; font-size: 14px !important; }
+/* the bottom edge: +----.----+ in rule ink, overdrawn by ====> as you read */
 .bar-rule { position: absolute; bottom: 0; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); height: 12px; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: #26324C; }
+  font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: #1F2A44; }
 .bar-rule::before { content: var(--bar-ruler); content: var(--bar-ruler) / ""; }
-.bar-rule i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; background: #060A13; color: var(--accent); font-style: normal; text-shadow: 0 0 8px rgba(127, 211, 168, 0.9); }
+.bar-rule i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; background: #060A13; color: #4E9C78; font-style: normal; }
 .bar-rule i::before { content: var(--bar-fill); content: var(--bar-fill) / ""; }
-.bar-rule i::after { content: ">"; content: ">" / ""; position: absolute; right: 0; top: 0; background: #060A13; color: #fff; text-shadow: 0 0 6px #fff, 0 0 14px rgba(127, 211, 168, 1); }
-.bar-rule b { position: absolute; right: 0; top: 0; background: #060A13; color: var(--muted); font-weight: 400; padding-left: 1ch; white-space: pre; }
-.skip { position: fixed; left: 16px; top: 8px; z-index: 50; transform: translateY(-300%); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; padding: 8px 12px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
+.bar-rule i::after { content: ">"; content: ">" / ""; position: absolute; right: 0; top: 0; background: #060A13; color: var(--accent); }
+.bar-rule b { display: none; }
+.skip { position: fixed; left: 16px; top: 8px; z-index: 50; transform: translateY(-300%); font-family: var(--f-body); font-size: 15px; font-weight: 600; padding: 8px 16px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
 .skip:focus { transform: none; outline: none; }
 main:focus { outline: none; }
-.menu { display: none; flex: none; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; color: var(--fg); padding: 8px; cursor: pointer; }
-.menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { color: #fff; background: rgba(127, 211, 168, 0.14); outline: none; text-shadow: 0 0 10px rgba(127, 211, 168, 0.8); }
-@media (max-width: 1180px) { .bar-cta { display: none !important; } .bar-in { gap: 12px; } .nav a { padding: 6px 3px; } .nav-pg { padding-left: 8px !important; } .nav-pg a { padding: 6px 4px; } }
-/* under 1000px: scrumple / proof, and the links fold into [ MENU ], a small dark terminal list
-   that drops over the page under the button, so nothing reflows */
-@media (max-width: 1000px) {
-  .bar { height: 58px; padding-top: 8px; top: calc(env(safe-area-inset-top, 0px) - 8px); }
-  .bar-in { gap: 10px; }
-  .crumb { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12px; color: var(--muted); }
+.menu { display: none; flex: none; font-family: var(--f-body); font-size: 15px; font-weight: 600; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 2px; color: var(--fg); padding: 8px 16px; cursor: pointer; }
+.menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { color: #fff; border-color: var(--accent); outline: none; }
+.menu:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 1320px) { .bar-cta { display: none !important; } .bar-in { gap: 16px; } .nav a { padding: 8px 6px; } .nav ul { gap: 0; } .nav-pg { padding-left: 8px !important; } }
+/* under 1100px: scrumple / proof, and the links fold into a Menu button, a small dark list that
+   drops over the page under the button, so nothing reflows */
+@media (max-width: 1100px) {
+  .bar { height: 62px; padding-top: 8px; top: calc(env(safe-area-inset-top, 0px) - 8px); }
+  .bar-in { gap: 12px; }
+  .crumb { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-body); font-size: 15px; color: var(--muted); }
   .crumb i, .crumb b { font: inherit; }
-  .crumb b { color: var(--accent); }
+  .crumb b { color: var(--fg); }
   .menu { display: block; margin-left: auto; }
-  .nav { display: none; position: absolute; top: calc(100% + 13px); right: 0; width: min(340px, 100%); flex-direction: column; align-items: stretch; gap: 14px;
-    background: rgba(5, 9, 19, 0.96); border: 1px solid var(--scr-edge); box-shadow: 0 0 0 1px rgba(127, 211, 168, 0.08), 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 50px -20px rgba(127, 211, 168, 0.4); color: var(--c-fg); padding: 14px 14px 16px; font-size: 13px; text-transform: lowercase; }
-  .nav::before { content: "$ ls scrumple/"; content: "$ ls scrumple/" / ""; color: var(--c-pine); }
+  .nav { display: none; position: absolute; top: calc(100% + 13px); right: 0; width: min(340px, 100%); flex-direction: column; align-items: stretch; gap: 16px;
+    background: #050913; border: 1px solid var(--scr-edge); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.8); color: var(--c-fg); padding: 16px; font-size: 16px; }
   .bar.open .nav { display: flex; }
-  .nav ul { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .nav ul::before { content: "# " attr(aria-label); content: "# " attr(aria-label) / ""; color: var(--c-mute); padding: 0 0 4px 0; }
-  .nav a, .nav-pg a { color: var(--c-fg); padding: 9px 4px; }
-  .nav-sec li::before { content: "  "; content: "  " / ""; }
-  .nav-sec li::after { content: none; }
-  .nav-sec a { flex: 1; }
-  .nav-sec a[aria-current] { color: var(--c-pine); }
-  .nav-sec li:has(> a[aria-current])::before { content: "> "; content: "> " / ""; color: var(--c-pine); }
-  .nav-pg { margin-left: 0 !important; padding-left: 0 !important; padding-top: 12px !important; border-top: 1px dashed var(--scr-edge) !important; display: flex !important; flex-wrap: wrap; color: var(--c-fg); }
-  .nav-pg::before { flex-basis: 100%; }
+  .nav ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .nav ul::before { content: attr(aria-label); color: var(--c-mute); font-size: 13px; padding: 0 0 4px 8px; }
+  .nav a, .nav-pg a { color: var(--c-fg); padding: 10px 8px; }
+  .nav-sec a[aria-current] { color: var(--c-pine); box-shadow: inset 2px 0 0 var(--c-pine); }
+  .nav-pg { margin-left: 0 !important; padding-left: 0 !important; padding-top: 16px !important; border-left: 0; border-top: 1px solid var(--scr-edge) !important; }
   .nav-pg:first-child { padding-top: 0 !important; border-top: 0 !important; }
-  .nav-pg li:first-child::before, .nav-pg li:last-child::after { content: none; }
-  .nav-pg li + li::before { color: var(--c-dim); }
-  .nav-pg a { padding: 9px 8px; }
 }
 @media (max-width: 520px) { .crumb.in-sec[data-page]:not([data-page=""]) i { display: none; } .crumb.in-sec b { padding-left: 0; } }
 @media (max-width: 380px) { .brand span { display: none; } }
 
 /* ---------- rails: money as light, moving between accounts (drawn by nav.js into canvas.rail-cv) ---------- */
-.rail { position: relative; height: 58px; max-width: 1240px; margin: 0 auto; }
+.rail { position: relative; height: 64px; max-width: 1240px; margin: 0 auto; }
 .rail > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* ---------- the reading floor ----------
+   Shared by every page and stronger than the page styles on purpose (html body ...): no text a
+   person reads is set below 13 px, labels are sentence case without tracking, small text sits on
+   a solid surface, and the decorative character rules are gone. */
+html body .src, html body .scr-cap, html body .vid-cap { font-size: 13px !important; line-height: 1.6; letter-spacing: 0 !important; }
+html body .scr-cap, html body .vid-cap { background: var(--surface); border: 1px solid var(--rule); padding: 8px 16px; margin-top: 16px; color: var(--muted); }
+html body .scr-cap::after, html body .scr-cap > span:first-child::before { content: none; display: none; }
+html body .n { font-size: 13px !important; letter-spacing: 0.02em !important; text-transform: none !important; text-shadow: none; }
+html body th { font-size: 13px !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body td.k { font-size: 14px !important; }
+html body caption { font-size: 14px !important; }
+html body .f label { font-size: 14px !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .err, html body .problems b { font-size: 14px !important; }
+html body .term { font-size: 13px !important; }
+html body .foot-row { font-size: 13px !important; }
+html body .tag { font-size: 13px !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .foot-row::before, html body main > .band + .band::before, html body main > .band::after, html body .screen[data-head]::before, html body .screen > .grid-tag { content: none; display: none; }
+html body .ledger li::before, html body .ledger li:last-child::after { content: none; }
+html body .ledger { gap: 8px 24px; }
+html body .ledger li { margin-right: 0; }
+
 @media (prefers-reduced-motion: reduce) {
-  .scanline { display: none; }
-  .btn, .btn::before, .btn::after, .nav a { transition: none; }
+  .btn, .nav a { transition: none; }
 }
 @media print {
-  .lightfield, .scanline, .rail { display: none !important; }
+  .lightfield, .rail { display: none !important; }
 }
 .theme-paper body { background: none; }
