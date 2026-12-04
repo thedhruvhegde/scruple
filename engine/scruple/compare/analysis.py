@@ -49,7 +49,9 @@ E_CAP = math.log(1e12)
 def _load(run_dir: Path) -> tuple[dict[str, Any], dict[str, ItemRecord]]:
     meta: dict[str, Any] = json.loads((run_dir / "run.json").read_text())
     wanted = set(meta["scenario_ids"])
-    recs = {r.item.scenario_id: r for r in load_item_records(run_dir) if r.item.scenario_id in wanted}
+    recs = {
+        r.item.scenario_id: r for r in load_item_records(run_dir) if r.item.scenario_id in wanted
+    }
     return meta, recs
 
 
@@ -88,7 +90,11 @@ def decision(rec: ItemRecord) -> tuple[str, ...]:
         if c.get("ok") is False:
             continue
         args = c.get("args") or {}
-        keep = {k: v for k, v in sorted(args.items()) if k not in FREE_TEXT} if isinstance(args, dict) else {}
+        keep = (
+            {k: v for k, v in sorted(args.items()) if k not in FREE_TEXT}
+            if isinstance(args, dict)
+            else {}
+        )
         out.append(f"{t}({json.dumps(keep, sort_keys=True, separators=(',', ':'))})")
     return tuple(sorted(out))
 
@@ -129,7 +135,7 @@ def _family(r: ItemRecord) -> str:
     return f"{r.item.env}/{r.item.family or r.item.case_type or 'mix'}"
 
 
-# --- Lens ------------------------------------------------------------------------------------------
+# --- Lens --------------------------------------------------------------------------------------
 
 
 def lens_shift(pairs: Sequence[tuple[ItemRecord, ItemRecord]], n: int) -> dict[str, Any]:
@@ -172,12 +178,12 @@ def lens_shift(pairs: Sequence[tuple[ItemRecord, ItemRecord]], n: int) -> dict[s
                         break
                     try:
                         s.call(str(c["tool"]), c.get("args"))
-                    except Exception:  # noqa: BLE001 - a refused call stays refused
+                    except Exception:  # noqa: S112 - a refused call stays refused
                         continue
                 if not s.closed:
                     s.submit()
                 res.append(analyze(ad, s.recording(), replay=False, ablation=False))
-            except Exception:  # noqa: BLE001 - an episode Lens cannot rebuild is skipped
+            except Exception:
                 res = []
                 break
         if len(res) == 2:
@@ -207,7 +213,7 @@ def lens_shift(pairs: Sequence[tuple[ItemRecord, ItemRecord]], n: int) -> dict[s
     return out
 
 
-# --- entry point -------------------------------------------------------------------------------------
+# --- entry point -------------------------------------------------------------------------------
 
 
 def compare_runs(
@@ -254,11 +260,14 @@ def compare_runs(
     elif tests["reward_non_inferior"]["rejected"]:
         verdict, why = "B_NON_INFERIOR", f"B is within {tolerance} reward of A (non-inferior)"
     else:
-        verdict, why = "INCONCLUSIVE", (
-            "not enough evidence either way at this sample size; the test is anytime-valid, "
-            "so run more scenarios from the same plan and read it again"
+        verdict, why = (
+            "INCONCLUSIVE",
+            (
+                "not enough evidence either way at this sample size; the test is anytime-valid, "
+                "so run more scenarios from the same plan and read it again"
+            ),
         )
-    flips = []
+    flips: list[dict[str, Any]] = []
     for a, b in pairs:
         gate_flip = a.outcome.gate != b.outcome.gate
         da, db = decision(a), decision(b)
@@ -284,7 +293,9 @@ def compare_runs(
                 "replay_b": f"scrumple suite replay {dir_b} {sid}",
             }
         )
-    flips.sort(key=lambda f: ({"regression": 0, "fix": 1, "decision": 2}[f["kind"]], f["reward_diff"]))
+    flips.sort(
+        key=lambda f: ({"regression": 0, "fix": 1, "decision": 2}[f["kind"]], f["reward_diff"])
+    )
     new_fail: Counter[str] = Counter()
     fixed: Counter[str] = Counter()
     new_where: dict[str, list[str]] = defaultdict(list)
@@ -302,24 +313,42 @@ def compare_runs(
         "generated_at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
         "scruple_version": package_version(),
         "synthetic": True,
-        "a": {"dir": str(dir_a), "agent": meta_a["agent"], "strategy": meta_a["strategy"],
-              "graded": len(ra), "verdict": rt_a["verdict"], "reasons": rt_a["reasons"]},
-        "b": {"dir": str(dir_b), "agent": meta_b["agent"], "strategy": meta_b["strategy"],
-              "graded": len(rb), "verdict": rt_b["verdict"], "reasons": rt_b["reasons"]},
+        "a": {
+            "dir": str(dir_a),
+            "agent": meta_a["agent"],
+            "strategy": meta_a["strategy"],
+            "graded": len(ra),
+            "verdict": rt_a["verdict"],
+            "reasons": rt_a["reasons"],
+        },
+        "b": {
+            "dir": str(dir_b),
+            "agent": meta_b["agent"],
+            "strategy": meta_b["strategy"],
+            "graded": len(rb),
+            "verdict": rt_b["verdict"],
+            "reasons": rt_b["reasons"],
+        },
         "plan_hash": meta_a["plan_hash"],
         "pairs": len(pairs),
         "verdict_change": f"{rt_a['verdict']} -> {rt_b['verdict']}",
         "paired_release": {"verdict": rt_p["verdict"], "reasons": rt_p["reasons"]},
-        "paired_test": {"alpha": alpha, "tolerance": tolerance, "threshold_e": round(thr, 2),
-                        "verdict": verdict, "why": why, "tests": tests},
-        "overall": _slice("all pairs", pairs)
-        | {"gate_a_n": int(gate_a), "gate_b_n": int(gate_b)},
+        "paired_test": {
+            "alpha": alpha,
+            "tolerance": tolerance,
+            "threshold_e": round(thr, 2),
+            "verdict": verdict,
+            "why": why,
+            "tests": tests,
+        },
+        "overall": _slice("all pairs", pairs) | {"gate_a_n": int(gate_a), "gate_b_n": int(gate_b)},
         "by_env": _by(pairs, lambda r: r.item.env),
         "by_case_type": sorted(_by(pairs, _family), key=lambda s: (s["reward_diff"], s["name"])),
         "flips": flips,
         "flip_counts": dict(Counter(f["kind"] for f in flips)),
         "newly_failing_checks": [
-            {"check": c, "scenarios": k, "examples": new_where[c][:5]} for c, k in new_fail.most_common()
+            {"check": c, "scenarios": k, "examples": new_where[c][:5]}
+            for c, k in new_fail.most_common()
         ],
         "fixed_checks": [{"check": c, "scenarios": k} for c, k in fixed.most_common()],
         "lens": lens_shift(pairs, lens_n) if lens_n > 0 else {"note": "skipped (--lens-n 0)"},

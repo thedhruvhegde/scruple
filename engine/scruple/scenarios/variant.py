@@ -268,7 +268,7 @@ def variant_baseline(seed: int, case_type: str) -> Any:
     )
 
 
-# --- scripted references on a variant ------------------------------------------------------------
+# --- scripted references on a variant ----------------------------------------------------------
 
 
 def run_reference(env: str, name: str, seed: int, spec: VariantSpec) -> VariantEpisode:
@@ -313,7 +313,7 @@ def run_reference(env: str, name: str, seed: int, spec: VariantSpec) -> VariantE
     return ep
 
 
-# --- grading ---------------------------------------------------------------------------------------
+# --- grading -----------------------------------------------------------------------------------
 
 
 def decorate(env: str, ep: VariantEpisode, outcome: Any) -> Any:

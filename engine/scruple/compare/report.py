@@ -38,7 +38,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;
 overflow-x:auto;white-space:pre-wrap;word-break:break-all}
-"""
+"""  # noqa: E501
 
 _TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -109,7 +109,7 @@ B decided: <code>{{ f.decision_b|join(', ') or '(no action)' }}</code></div>
 <h2>Reproduce</h2><pre>{% for c in r.reproduce %}{{ c }}
 {% endfor %}</pre>
 </main></body></html>
-"""
+"""  # noqa: E501
 
 TEST_LABELS = {
     "reward_regression": "mean reward diff >= -tolerance (reject: B regressed)",
@@ -217,7 +217,8 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
     d.set_text_color(*ink)
     d.multi_cell(w, 8, _latin(rep["title"]), new_x="LMARGIN", new_y="NEXT")
     para(
-        f"Generated {rep['generated_at']} by scruple {rep['scruple_version']}. A: {rep['a']['agent']}; "
+        f"Generated {rep['generated_at']} by scruple {rep['scruple_version']}. "
+        f"A: {rep['a']['agent']}; "
         f"B: {rep['b']['agent']}; {rep['pairs']} paired scenarios.",
         8.5,
         muted,
@@ -262,7 +263,8 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
                 str(s["pairs"]),
                 _pct(s["gate_a"]),
                 _pct(s["gate_b"]),
-                f"{_sgn(s['gate_diff'])} [{_sgn(s['gate_diff_ci'][0])}, {_sgn(s['gate_diff_ci'][1])}]",
+                f"{_sgn(s['gate_diff'])} [{_sgn(s['gate_diff_ci'][0])}, "
+                f"{_sgn(s['gate_diff_ci'][1])}]",
                 f"{_sgn(s['reward_diff'])} [{_sgn(s['reward_diff_ci'][0])}, "
                 f"{_sgn(s['reward_diff_ci'][1])}]",
             ]
@@ -279,7 +281,12 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
     table(
         ["hypothesis", "n", "max e-value", "rejected"],
         [
-            [TEST_LABELS[k], str(t["n"]), f"{t['max_e_value']:.2f}", "yes" if t["rejected"] else "no"]
+            [
+                TEST_LABELS[k],
+                str(t["n"]),
+                f"{t['max_e_value']:.2f}",
+                "yes" if t["rejected"] else "no",
+            ]
             for k, t in pt["tests"].items()
         ],
         [60, 8, 14, 10],
@@ -318,7 +325,12 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
         table(
             ["act", "share A", "share B", "shift"],
             [
-                [k, _pct(ln["act_profile_a"].get(k, 0)), _pct(ln["act_profile_b"].get(k, 0)), _sgn(v)]
+                [
+                    k,
+                    _pct(ln["act_profile_a"].get(k, 0)),
+                    _pct(ln["act_profile_b"].get(k, 0)),
+                    _sgn(v),
+                ]
                 for k, v in ln["act_shift"].items()
             ],
             [30, 15, 15, 15],

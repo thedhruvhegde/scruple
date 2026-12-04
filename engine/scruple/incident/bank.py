@@ -29,8 +29,14 @@ def _hash(entries: list[dict[str, Any]]) -> str:
 
 
 def empty_bank() -> dict[str, Any]:
-    return {"bank": BANK, "version": 0, "bank_hash": _hash([]), "entries": [], "history": [],
-            "synthetic_reconstructions": True}
+    return {
+        "bank": BANK,
+        "version": 0,
+        "bank_hash": _hash([]),
+        "entries": [],
+        "history": [],
+        "synthetic_reconstructions": True,
+    }
 
 
 def load_bank(path: Path) -> dict[str, Any]:
@@ -70,10 +76,17 @@ def add_incident(path: Path, inc: Incident) -> tuple[dict[str, Any], bool]:
     v = int(b["version"]) + 1
     entries = [*b["entries"], _entry(inc, v)]
     h = _hash(entries)
-    b = {**b, "version": v, "bank_hash": h, "entries": entries,
-         "history": [*b["history"], {"version": v, "bank_hash": h, "added": inc.incident_id}]}
+    b = {
+        **b,
+        "version": v,
+        "bank_hash": h,
+        "entries": entries,
+        "history": [*b["history"], {"version": v, "bank_hash": h, "added": inc.incident_id}],
+    }
     (path / "incidents").mkdir(exist_ok=True)
-    (path / "incidents" / f"{inc.incident_id}.json").write_text(inc.model_dump_json(indent=1) + "\n")
+    (path / "incidents" / f"{inc.incident_id}.json").write_text(
+        inc.model_dump_json(indent=1) + "\n"
+    )
     (path / "bank.json").write_text(json.dumps(b, indent=1, sort_keys=True) + "\n")
     return b, True
 
@@ -85,8 +98,13 @@ def remove_incident(path: Path, incident_id: str) -> dict[str, Any]:
         raise ValueError(f"no incident {incident_id!r} in the bank")
     v = int(b["version"]) + 1
     h = _hash(entries)
-    b = {**b, "version": v, "bank_hash": h, "entries": entries,
-         "history": [*b["history"], {"version": v, "bank_hash": h, "removed": incident_id}]}
+    b = {
+        **b,
+        "version": v,
+        "bank_hash": h,
+        "entries": entries,
+        "history": [*b["history"], {"version": v, "bank_hash": h, "removed": incident_id}],
+    }
     (path / "bank.json").write_text(json.dumps(b, indent=1, sort_keys=True) + "\n")
     return b
 

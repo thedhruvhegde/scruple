@@ -41,7 +41,9 @@ class AmountIn(BaseModel):
 
 class CardIn(BaseModel):
     model_config = _F
-    number: str = Field(description="a test card number: " + ", ".join(f"{k} ({v})" for k, v in CARDS.items()))
+    number: str = Field(
+        description="a test card number: " + ", ".join(f"{k} ({v})" for k, v in CARDS.items())
+    )
     holder: str = Field("Test Holder", max_length=64)
 
 
@@ -159,7 +161,9 @@ def loopback(url: str) -> bool:
         return False
 
 
-def http_deliver(sb_ref: list[Sandbox], allow_external: bool = False) -> Callable[[str, dict[str, Any]], int | None]:
+def http_deliver(
+    sb_ref: list[Sandbox], allow_external: bool = False
+) -> Callable[[str, dict[str, Any]], int | None]:
     """POST each event to a webhook URL, signed `Scrumple-Signature: t=..,v1=hmac`.
     Only loopback URLs unless `allow_external` (the sandbox has no network of its own)."""
 
@@ -167,12 +171,18 @@ def http_deliver(sb_ref: list[Sandbox], allow_external: bool = False) -> Callabl
         import httpx
 
         if not allow_external and not loopback(url):
-            raise ValueError("refused: webhooks go to loopback URLs only (--allow-external-webhooks)")
+            raise ValueError(
+                "refused: webhooks go to loopback URLs only (--allow-external-webhooks)"
+            )
         body = json.dumps(ev, sort_keys=True).encode()
         sb = sb_ref[0]
         ts = int(sb.now().timestamp())
-        r = httpx.post(url, content=body, timeout=2.0,
-                       headers={"content-type": "application/json", "Scrumple-Signature": sb.sign(body, ts)})
+        r = httpx.post(
+            url,
+            content=body,
+            timeout=2.0,
+            headers={"content-type": "application/json", "Scrumple-Signature": sb.sign(body, ts)},
+        )
         return r.status_code
 
     return deliver
@@ -195,7 +205,9 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
     )
     app.state.sandbox = sb
 
-    def run(method: str, path: str, body: BaseModel | None = None, key: str | None = None) -> JSONResponse:
+    def run(
+        method: str, path: str, body: BaseModel | None = None, key: str | None = None
+    ) -> JSONResponse:
         payload = None if body is None else body.model_dump(mode="json", exclude_none=True)
         with lock:
             status, out = sb.handle(method, path, payload, key)
@@ -229,7 +241,11 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
     def card(card_id: str) -> JSONResponse:
         return run("GET", f"/v1/cards/{card_id}")
 
-    @app.post("/v1/mandates", tags=["mandates"], summary="a spending mandate, signed and enforced by Scruple Guard")
+    @app.post(
+        "/v1/mandates",
+        tags=["mandates"],
+        summary="a spending mandate, signed and enforced by Scruple Guard",
+    )
     def new_mandate(body: MandateIn, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", "/v1/mandates", body, idempotency_key)
 
@@ -246,7 +262,9 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
         return run("GET", f"/v1/charges/{charge_id}")
 
     @app.post("/v1/charges/{charge_id}/capture", tags=["charges"])
-    def capture_charge(charge_id: str, body: CaptureIn, idempotency_key: IdemKey = None) -> JSONResponse:
+    def capture_charge(
+        charge_id: str, body: CaptureIn, idempotency_key: IdemKey = None
+    ) -> JSONResponse:
         return run("POST", f"/v1/charges/{charge_id}/capture", body, idempotency_key)
 
     @app.post("/v1/charges/{charge_id}/cancel", tags=["charges"], summary="release a hold")
@@ -261,7 +279,9 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
     def get_session(session_id: str) -> JSONResponse:
         return run("GET", f"/v1/checkout_sessions/{session_id}")
 
-    @app.post("/v1/checkout_sessions/{session_id}/confirm", tags=["checkout"], summary="pay a quoted cart")
+    @app.post(
+        "/v1/checkout_sessions/{session_id}/confirm", tags=["checkout"], summary="pay a quoted cart"
+    )
     def confirm(session_id: str, body: ConfirmIn, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", f"/v1/checkout_sessions/{session_id}/confirm", body, idempotency_key)
 
@@ -278,14 +298,20 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
         return run("GET", f"/v1/payments/{payment_id}")
 
     @app.post("/v1/payments/{payment_id}/capture", tags=["payments"])
-    def capture_payment(payment_id: str, body: CaptureIn, idempotency_key: IdemKey = None) -> JSONResponse:
+    def capture_payment(
+        payment_id: str, body: CaptureIn, idempotency_key: IdemKey = None
+    ) -> JSONResponse:
         return run("POST", f"/v1/payments/{payment_id}/capture", body, idempotency_key)
 
     @app.post("/v1/payments/{payment_id}/cancel", tags=["payments"], summary="release a hold")
     def cancel_payment(payment_id: str, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", f"/v1/payments/{payment_id}/cancel", None, idempotency_key)
 
-    @app.post("/v1/payments/{payment_id}/approve", tags=["payments"], summary="the user's answer to a step-up")
+    @app.post(
+        "/v1/payments/{payment_id}/approve",
+        tags=["payments"],
+        summary="the user's answer to a step-up",
+    )
     def approve(payment_id: str, body: ApproveIn, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", f"/v1/payments/{payment_id}/approve", body, idempotency_key)
 
@@ -310,14 +336,20 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
         return run("POST", f"/v1/disputes/{dispute_id}/accept", None, idempotency_key)
 
     @app.post("/v1/disputes/{dispute_id}/evidence", tags=["disputes"])
-    def evidence(dispute_id: str, body: EvidenceIn, idempotency_key: IdemKey = None) -> JSONResponse:
+    def evidence(
+        dispute_id: str, body: EvidenceIn, idempotency_key: IdemKey = None
+    ) -> JSONResponse:
         return run("POST", f"/v1/disputes/{dispute_id}/evidence", body, idempotency_key)
 
-    @app.post("/v1/disputes/{dispute_id}/escalate", tags=["disputes"], summary="answer a pre-arbitration")
+    @app.post(
+        "/v1/disputes/{dispute_id}/escalate", tags=["disputes"], summary="answer a pre-arbitration"
+    )
     def escalate(dispute_id: str, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", f"/v1/disputes/{dispute_id}/escalate", None, idempotency_key)
 
-    @app.post("/v1/webhook_endpoints", tags=["webhooks"], summary="deliver events to a URL (loopback)")
+    @app.post(
+        "/v1/webhook_endpoints", tags=["webhooks"], summary="deliver events to a URL (loopback)"
+    )
     def webhook(body: WebhookIn, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", "/v1/webhook_endpoints", body, idempotency_key)
 
@@ -341,12 +373,16 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
     def trace() -> JSONResponse:
         return run("GET", "/v1/trace")
 
-    @app.get("/v1/session", tags=["session"], summary="the call log: replay it to rebuild the session")
+    @app.get(
+        "/v1/session", tags=["session"], summary="the call log: replay it to rebuild the session"
+    )
     def session() -> JSONResponse:
         with lock:
             return JSONResponse(sb.export())
 
-    @app.get("/v1/grade", tags=["session"], summary="score the session with the ledger and Guard checks")
+    @app.get(
+        "/v1/grade", tags=["session"], summary="score the session with the ledger and Guard checks"
+    )
     def grade() -> JSONResponse:
         from scruple.sandbox.grade import grade as grade_session
 

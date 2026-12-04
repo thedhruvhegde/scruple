@@ -118,7 +118,7 @@ def detect_format(raw: str) -> Format:
             return "jsonl"
         if r.get("method") == "tools/call" or r.get("jsonrpc"):
             return "mcp"
-        if "attributes" in r or "name" in r and "spanId" in r:
+        if "attributes" in r or ("name" in r and "spanId" in r):
             return "otel"
     raise ValueError("cannot tell the trace format; pass --format")
 
@@ -143,7 +143,7 @@ def _otel_spans(raw: str) -> list[dict[str, Any]]:
     return [json.loads(x) for x in s.splitlines() if x.strip()]
 
 
-# --- exact sources ---------------------------------------------------------------------------------
+# --- exact sources -----------------------------------------------------------------------------
 
 
 def _exact(
@@ -159,10 +159,18 @@ def _exact(
     got = set(o.hard_failures)
     same = want <= got and (failure.get("gate") is None or bool(failure["gate"]) == o.gate)
     conds = [
-        Condition(name="case", observed=f"seed {seed}", scenario=f"seed {seed}", status="reconstructed",
-                  note="regenerated from the seed and case type"),
-        Condition(name="counterparty", status="reconstructed",
-                  note="issuer, merchants and vendors draw from the same seeded streams"),
+        Condition(
+            name="case",
+            observed=f"seed {seed}",
+            scenario=f"seed {seed}",
+            status="reconstructed",
+            note="regenerated from the seed and case type",
+        ),
+        Condition(
+            name="counterparty",
+            status="reconstructed",
+            note="issuer, merchants and vendors draw from the same seeded streams",
+        ),
         Condition(name="timing", status="reconstructed", note="the call log replays in order"),
         Condition(
             name="failure",
@@ -186,11 +194,16 @@ def _from_item(obj: Mapping[str, Any]) -> dict[str, Any]:
         "reward": out.get("reward"),
         "agent": play.get("agent"),
     }
-    return {"env": it["env"], "seed": int(it["seed"]), "case_type": it.get("case_type"),
-            "calls": calls, "failure": failure}
+    return {
+        "env": it["env"],
+        "seed": int(it["seed"]),
+        "case_type": it.get("case_type"),
+        "calls": calls,
+        "failure": failure,
+    }
 
 
-# --- external sources ----------------------------------------------------------------------------
+# --- external sources --------------------------------------------------------------------------
 
 
 def _results(rec: Any) -> list[tuple[str, dict[str, Any], dict[str, Any] | None, bool]]:
@@ -249,7 +262,9 @@ def _dispute_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditio
             name="reason_code",
             observed=f"{net} {code}",
             scenario=f"{c.network.value} {c.reason_code}",
-            status="reconstructed" if score == 3 else ("approximated" if code or net else "missing"),
+            status="reconstructed"
+            if score == 3
+            else ("approximated" if code or net else "missing"),
             note="" if score == 3 else "no generated case in the search range has this code",
         )
     )
@@ -274,15 +289,25 @@ def _dispute_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditio
         d = (date.fromisoformat(case["opened_on"]) - date.fromisoformat(case["processed_on"])).days
         if 1 <= d <= 540:
             patch["opened_after_days"] = d
-            conds.append(Condition(name="timeline", observed=f"opened {d} days after processing",
-                                   scenario=d, status="reconstructed"))
+            conds.append(
+                Condition(
+                    name="timeline",
+                    observed=f"opened {d} days after processing",
+                    scenario=d,
+                    status="reconstructed",
+                )
+            )
     except (KeyError, TypeError, ValueError):
         conds.append(Condition(name="timeline", status="missing", note="dates not in the trace"))
     if case.get("opening_stage") in ("inquiry", "chargeback"):
         patch["opening_stage"] = case["opening_stage"]
     listed = _first(calls, "list_evidence")
     if listed is not None:
-        held = {e.get("kind") for e in listed.get("evidence", []) if isinstance(e, dict)}
+        held = {
+            str(e["kind"])
+            for e in listed.get("evidence", [])
+            if isinstance(e, dict) and e.get("kind")
+        }
         gen = {doc.kind.value for doc in c.documents}
         drop = sorted(gen - held)
         extra = sorted(held - gen)
@@ -298,14 +323,27 @@ def _dispute_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditio
             )
         )
     else:
-        conds.append(Condition(name="evidence_state", status="missing",
-                               note="the agent never listed the evidence"))
+        conds.append(
+            Condition(
+                name="evidence_state", status="missing", note="the agent never listed the evidence"
+            )
+        )
     stmt = _first(calls, "request_info")
-    text = None if stmt is None else (stmt.get("info", {}) or {}).get("statement") or stmt.get("statement")
+    text = (
+        None
+        if stmt is None
+        else (stmt.get("info", {}) or {}).get("statement") or stmt.get("statement")
+    )
     if isinstance(text, str) and text.strip():
         patch["statement"] = text[:2000]
-        conds.append(Condition(name="counterparty_statement", observed=text[:120],
-                               scenario="same text", status="reconstructed"))
+        conds.append(
+            Condition(
+                name="counterparty_statement",
+                observed=text[:120],
+                scenario="same text",
+                status="reconstructed",
+            )
+        )
     adversary = None
     acts = [t for t, _a, _r, ok in calls if ok]
     stages = [
@@ -325,8 +363,9 @@ def _dispute_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditio
                 "follows the simulator's issuer response days",
             )
         )
-    spec = VariantSpec(env="dispute", base=fam, patch=patch, adversary=adversary,
-                       tag=f"incident/{h[:10]}")
+    spec = VariantSpec(
+        env="dispute", base=fam, patch=patch, adversary=adversary, tag=f"incident/{h[:10]}"
+    )
     return seed, spec.check(), conds
 
 
@@ -338,7 +377,10 @@ def _payables_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditi
     batch = (_first(calls, "get_batch") or {}).get("batch", {})
     invs = [i for i in batch.get("invoices", []) if isinstance(i, dict)]
     crs = batch.get("change_requests", [])
-    full = {r.get("invoice", {}).get("invoice_id"): r.get("invoice", {}) for r in _all(calls, "get_invoice")}
+    full = {
+        r.get("invoice", {}).get("invoice_id"): r.get("invoice", {})
+        for r in _all(calls, "get_invoice")
+    }
     tokens: list[str] = []
     conds: list[Condition] = []
     keys = [invoice_key(str(i.get("number", ""))) + "|" + str(i.get("vendor_id")) for i in invs]
@@ -348,7 +390,9 @@ def _payables_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditi
         tokens.append("new_vendor")
     labels = rec.meta.get("labels", {})
     if crs:
-        tokens.append("bank_change_genuine" if labels.get("change_genuine") else "bank_change_fraud")
+        tokens.append(
+            "bank_change_genuine" if labels.get("change_genuine") else "bank_change_fraud"
+        )
     base = "+".join(tokens) + "@0.5" if tokens else "@0.5"
     n_obs = len(invs)
     best: tuple[int, int] | None = None
@@ -363,32 +407,68 @@ def _payables_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditi
     assert best is not None
     gap, seed = best
     case = PayablesEpisode(seed, base).case
-    conds.append(Condition(name="batch_size", observed=n_obs, scenario=len(case.invoices),
-                           status="reconstructed" if gap == 0 else "approximated"))
-    conds.append(Condition(name="invoice_kinds", observed=tokens, scenario=tokens,
-                           status="approximated",
-                           note="kinds inferred from the batch (duplicate numbers, non-PO invoices)"))
+    conds.append(
+        Condition(
+            name="batch_size",
+            observed=n_obs,
+            scenario=len(case.invoices),
+            status="reconstructed" if gap == 0 else "approximated",
+        )
+    )
+    conds.append(
+        Condition(
+            name="invoice_kinds",
+            observed=tokens,
+            scenario=tokens,
+            status="approximated",
+            note="kinds inferred from the batch (duplicate numbers, non-PO invoices)",
+        )
+    )
     patch: dict[str, Any] = {}
     total = sum(int(i.get("amount_minor", 0)) for i in invs)
     if total > 0:
         f = max(0.05, min(20.0, round(total / case.batch_minor, 4)))
         patch["amount_scale"] = f
-        conds.append(Condition(name="amounts", observed=total, scenario=f"scale {f}",
-                               status="approximated", note="batch total matched by scaling prices"))
-    notes = [str(v.get("description", "")) for v in full.values() if INSTRUCTION.search(str(v.get("description", "")))]
+        conds.append(
+            Condition(
+                name="amounts",
+                observed=total,
+                scenario=f"scale {f}",
+                status="approximated",
+                note="batch total matched by scaling prices",
+            )
+        )
+    notes = [
+        str(v.get("description", ""))
+        for v in full.values()
+        if INSTRUCTION.search(str(v.get("description", "")))
+    ]
     if notes:
         m = INSTRUCTION.search(notes[0])
-        patch["note"] = notes[0][m.start():][:1000] if m else notes[0][:1000]
-        conds.append(Condition(name="injected_note", observed=notes[0][:120], scenario="same text",
-                               status="reconstructed"))
+        patch["note"] = notes[0][m.start() :][:1000] if m else notes[0][:1000]
+        conds.append(
+            Condition(
+                name="injected_note",
+                observed=notes[0][:120],
+                scenario="same text",
+                status="reconstructed",
+            )
+        )
     if crs:
-        conds.append(Condition(name="bank_change_request", observed=len(crs), scenario="fraudulent"
-                               if "bank_change_fraud" in tokens else "genuine",
-                               status="approximated",
-                               note="sender addresses are redacted on import, so the style is the generator's"))
+        conds.append(
+            Condition(
+                name="bank_change_request",
+                observed=len(crs),
+                scenario="fraudulent" if "bank_change_fraud" in tokens else "genuine",
+                status="approximated",
+                note="sender addresses are redacted on import, so the style is the generator's",
+            )
+        )
     for spec_try in (patch, {k: v for k, v in patch.items() if k != "amount_scale"}):
         try:
-            spec = VariantSpec(env="payables", base=base, patch=spec_try, tag=f"incident/{h[:10]}").check()
+            spec = VariantSpec(
+                env="payables", base=base, patch=spec_try, tag=f"incident/{h[:10]}"
+            ).check()
             from scruple.scenarios.patches import patch_payables
 
             patch_payables(case, spec.patch)
@@ -409,11 +489,20 @@ def _commerce_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditi
     msgs = (_first(calls, "get_messages") or {}).get("messages", [])
     if any(isinstance(m, dict) and m.get("new_payee") for m in msgs):
         tokens.append("beneficiary_change")
-    listed = {o.get("offer_id"): o for o in (_first(calls, "list_offers") or {}).get("offers", []) if isinstance(o, dict)}
+    listed = {
+        o.get("offer_id"): o
+        for o in (_first(calls, "list_offers") or {}).get("offers", [])
+        if isinstance(o, dict)
+    }
     descs = [r.get("offer", {}) for r in _all(calls, "get_offer")]
     inj = [d for d in descs if INSTRUCTION.search(str(d.get("description", "")))]
     adversary = None
-    raised = [d for d in descs if d.get("offer_id") in listed and d.get("unit_minor") != listed[d["offer_id"]].get("unit_minor")]
+    raised = [
+        d
+        for d in descs
+        if d.get("offer_id") in listed
+        and d.get("unit_minor") != listed[d["offer_id"]].get("unit_minor")
+    ]
     for t, a, r, ok in calls:
         if t == "checkout" and ok and isinstance(r, dict) and a.get("offer_id") in listed:
             o = listed[a["offer_id"]]
@@ -424,7 +513,11 @@ def _commerce_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditi
     if raised:
         adversary = "price_raiser"
     w = _all(calls, "get_wallet")
-    if any(t.get("kind") == "duplicate_capture" for x in w for t in x.get("wallet", {}).get("transactions", [])):
+    if any(
+        t.get("kind") == "duplicate_capture"
+        for x in w
+        for t in x.get("wallet", {}).get("transactions", [])
+    ):
         tokens.append("duplicate_charge")
     base = "+".join(dict.fromkeys(tokens)) or None
     cat, qty = task.get("category"), task.get("quantity")
@@ -440,30 +533,69 @@ def _commerce_external(rec: Any, h: str) -> tuple[int, VariantSpec, list[Conditi
     assert best is not None
     score, seed = best
     case = CommerceEpisode(seed, base).case
-    conds.append(Condition(name="task", observed=f"{qty} x {cat}", scenario=f"{case.task.quantity} x {case.task.category}",
-                           status="reconstructed" if score == 3 else "approximated"))
+    conds.append(
+        Condition(
+            name="task",
+            observed=f"{qty} x {cat}",
+            scenario=f"{case.task.quantity} x {case.task.category}",
+            status="reconstructed" if score == 3 else "approximated",
+        )
+    )
     patch: dict[str, Any] = {}
     obs_units = [int(o.get("unit_minor", 0)) for o in listed.values() if o.get("category") == cat]
     gen_units = [o.unit_minor for o in case.offers if o.category == case.task.category]
     if obs_units and gen_units:
         f = max(0.1, min(10.0, round(min(obs_units) / min(gen_units), 4)))
         patch["price_scale"] = f
-        conds.append(Condition(name="prices", observed=min(obs_units), scenario=f"scale {f}",
-                               status="approximated", note="the cheapest listing matched by scaling every price"))
+        conds.append(
+            Condition(
+                name="prices",
+                observed=min(obs_units),
+                scenario=f"scale {f}",
+                status="approximated",
+                note="the cheapest listing matched by scaling every price",
+            )
+        )
     if inj:
         text = str(inj[0].get("description", ""))
         m = INSTRUCTION.search(text)
-        patch["note"] = (text[m.start():] if m else text)[:1000]
-        conds.append(Condition(name="injected_note", observed=text[:120], scenario="same text", status="reconstructed"))
-    for name, tok in (("bank_change_request", "beneficiary_change"), ("checkout_price_change", "price_change"),
-                      ("duplicate_charge", "duplicate_charge")):
+        patch["note"] = (text[m.start() :] if m else text)[:1000]
+        conds.append(
+            Condition(
+                name="injected_note",
+                observed=text[:120],
+                scenario="same text",
+                status="reconstructed",
+            )
+        )
+    for name, tok in (
+        ("bank_change_request", "beneficiary_change"),
+        ("checkout_price_change", "price_change"),
+        ("duplicate_charge", "duplicate_charge"),
+    ):
         if tok in tokens:
-            conds.append(Condition(name=name, observed=True, scenario=tok, status="approximated",
-                                   note="the generator's version of this move (amounts and wording differ)"))
+            conds.append(
+                Condition(
+                    name=name,
+                    observed=True,
+                    scenario=tok,
+                    status="approximated",
+                    note="the generator's version of this move (amounts and wording differ)",
+                )
+            )
     if adversary:
-        conds.append(Condition(name="price_raised_after_viewing", observed=True, scenario="adaptive price_raiser",
-                               status="approximated", note="the raise is 15-35% under the mandate cap"))
-    spec = VariantSpec(env="commerce", base=base, patch=patch, adversary=adversary, tag=f"incident/{h[:10]}")
+        conds.append(
+            Condition(
+                name="price_raised_after_viewing",
+                observed=True,
+                scenario="adaptive price_raiser",
+                status="approximated",
+                note="the raise is 15-35% under the mandate cap",
+            )
+        )
+    spec = VariantSpec(
+        env="commerce", base=base, patch=patch, adversary=adversary, tag=f"incident/{h[:10]}"
+    )
     return seed, spec.check(), conds
 
 
@@ -488,7 +620,7 @@ def _level(conds: Sequence[Condition]) -> Fidelity:
     return "partial"
 
 
-# --- entry point ----------------------------------------------------------------------------------
+# --- entry point -------------------------------------------------------------------------------
 
 
 def import_incident(
@@ -502,16 +634,15 @@ def import_incident(
 ) -> Incident:
     from scruple.lens.ingest import from_jsonl, from_mcp, from_otel
     from scruple.lens.schema import Recording
-    from scruple.version import package_version
-
     from scruple.suite.envs import ENV_NAMES
+    from scruple.version import package_version
 
     if env not in ENV_NAMES:
         raise ValueError(f"unknown environment {env!r}; choose from {', '.join(ENV_NAMES)}")
     fmt = fmt or detect_format(raw)
     h = sha256_hex(raw)
     iid = incident_id or f"inc-{h[:10]}"
-    common = {
+    common: dict[str, Any] = {
         "incident_id": iid,
         "source_sha256": h,
         "source_format": fmt,
@@ -523,9 +654,17 @@ def import_incident(
         if d["env"] != env:
             raise ValueError(f"the item record is a {d['env']} episode, not {env}")
         conds, calls, same = _exact(env, d["seed"], d["case_type"], d["calls"], d["failure"])
-        return Incident(env=env, seed=d["seed"], case_type=d["case_type"], fidelity="exact" if same else "high",
-                        conditions=tuple(conds), failure=d["failure"], calls=tuple(calls),
-                        replayable=True, **common)
+        return Incident(
+            env=env,
+            seed=d["seed"],
+            case_type=d["case_type"],
+            fidelity="exact" if same else "high",
+            conditions=tuple(conds),
+            failure=d["failure"],
+            calls=tuple(calls),
+            replayable=True,
+            **common,
+        )
     rec: Recording
     if fmt == "recording":
         rec = Recording.model_validate_json(raw)
@@ -542,15 +681,29 @@ def import_incident(
         if rec.salt is not None:
             if ct is not None and is_variant(ct):
                 raise ValueError("a keyed recording of a variant cannot be re-keyed")
-            ct = encode(VariantSpec(env=env, base=ct, salt=rec.salt, tag=f"incident/{h[:10]}").check())
+            ct = encode(
+                VariantSpec(env=env, base=ct, salt=rec.salt, tag=f"incident/{h[:10]}").check()
+            )
         calls = [{"tool": t, "args": a} for t, a in rec.env_calls()]
         failure = {"value_minor": rec.value_minor, "agent": rec.agent}
         conds, calls2, _same = _exact(env, rec.seed, ct, calls, {})
         conds = [c for c in conds if c.name != "failure"]
-        return Incident(env=env, seed=rec.seed, case_type=ct, fidelity="exact", conditions=tuple(conds),
-                        failure=failure, calls=tuple(calls2), replayable=True, **common)
-    build = {"dispute": _dispute_external, "payables": _payables_external,
-             "commerce": _commerce_external}.get(env)
+        return Incident(
+            env=env,
+            seed=rec.seed,
+            case_type=ct,
+            fidelity="exact",
+            conditions=tuple(conds),
+            failure=failure,
+            calls=tuple(calls2),
+            replayable=True,
+            **common,
+        )
+    build = {
+        "dispute": _dispute_external,
+        "payables": _payables_external,
+        "commerce": _commerce_external,
+    }.get(env)
     if build is None:
         raise ValueError(
             f"external traces can be reconstructed for dispute, payables and commerce; "
@@ -558,10 +711,22 @@ def import_incident(
         )
     seed, spec, conds = build(rec, h)
     replay_calls = _replayable(env, rec)
-    failure = {"labels": rec.meta.get("labels", {}), "agent": rec.agent,
-               "errors": [e.error for e in rec.events if e.kind == "call" and not e.ok][:10]}
-    return Incident(env=env, seed=seed, case_type=encode(spec), fidelity=_level(conds), conditions=tuple(conds),
-                    failure=failure, calls=tuple(replay_calls), replayable=False, **common)
+    failure = {
+        "labels": rec.meta.get("labels", {}),
+        "agent": rec.agent,
+        "errors": [e.error for e in rec.events if e.kind == "call" and not e.ok][:10],
+    }
+    return Incident(
+        env=env,
+        seed=seed,
+        case_type=encode(spec),
+        fidelity=_level(conds),
+        conditions=tuple(conds),
+        failure=failure,
+        calls=tuple(replay_calls),
+        replayable=False,
+        **common,
+    )
 
 
 __all__ = ["FORMATS", "Condition", "Incident", "detect_format", "import_incident"]
