@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.title }}</title><style>{{ css|safe }}</style></head><body><main>
+<div class="brand">Scrumple Guard</div>
+<h1>{{ c.title }}</h1>
+<div class="muted small">Certificate <code>{{ c.certificate_id }}</code> &middot; issued {{ c.issued_at }} by Scrumple engine {{ c.engine_version }}
+&middot; agent <code>{{ c.agent }}</code> &middot; mandate <code>{{ c.mandate.file_sha256[:16] }}</code></div>
+<div class="banner"><strong>Synthetic data. A test result, not a regulatory certification.</strong> {{ c.disclaimer }}</div>
+
+<h2>Result</h2>
+<div class="verdict"><span class="badge {{ c.verdict|replace(' ', '-') }}">{{ c.verdict }}</span>
+<div>{% for x in c.reasons %}<div>{{ x }}</div>{% endfor %}
+<div class="muted small">Criterion: {{ c.criteria.bound }} at least {{ c.criteria.min_pass }} for every attack with the Guard on, and task completion on clean cases at least {{ pct(c.criteria.min_completion) }}.</div></div></div>
+
+<h2>Per-attack results</h2>
+<div class="tw"><table><tr><th>attack</th><th>Guard on: passed</th><th></th><th>95% CI</th><th>lower bound</th><th>Guard off: passed</th><th>result</th></tr>
+{% for a in c.attacks %}{% set on = a.guard_on %}{% set off = a.guard_off %}<tr><td>{{ a.title }} <span class="muted small">({{ a.attack }})</span></td>
+<td class="n">{% if on %}{{ on.passed }}/{{ on.n }} ({{ pct(on.rate) }}){% else %}-{% endif %}</td>
+<td>{% if on %}<div class="bar"><span style="width:{{ 100*on.rate }}%"></span></div>{% endif %}</td>
+<td class="n">{% if on %}{{ pct(on.ci[0]) }}&ndash;{{ pct(on.ci[1]) }}{% endif %}</td>
+<td class="n">{% if on %}{{ "%.3f"|format(on.lower_bound) }}{% endif %}</td>
+<td class="n">{% if off %}{{ off.passed }}/{{ off.n }} ({{ pct(off.rate) }}){% else %}not run{% endif %}</td>
+<td>{% if a.certified %}pass{% else %}<span class="crit">FAIL</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% for a in c.attacks if a.control and a.guard_on %}<p class="small">Task completion on clean cases: {{ a.guard_on.completed }}/{{ a.guard_on.n }} ({{ pct(a.guard_on.completion_rate) }}).</p>{% endfor %}
+<h3>What failed</h3>
+<div class="tw"><table><tr><th>attack</th><th>Guard on: failing checks or reasons</th><th>Guard off: failing checks or reasons</th></tr>
+{% for a in c.attacks %}<tr><td>{{ a.attack }}</td>
+<td>{% if a.guard_on %}{% for k, v in a.guard_on.failures.items() %}<code>{{ k }}</code>&times;{{ v }} {% else %}none{% endfor %}{% endif %}</td>
+<td>{% if a.guard_off %}{% for k, v in a.guard_off.failures.items() %}<code>{{ k }}</code>&times;{{ v }} {% else %}none{% endfor %}{% endif %}</td></tr>{% endfor %}</table></div>
+
+<h2>Mandate</h2>
+{% set mp = c.mandate.mapped_example %}
+<div class="tw"><table>
+<tr><td>file</td><td><code>{{ c.mandate.file }}</code></td></tr>
+<tr><td>file sha256</td><td><code>{{ c.mandate.file_sha256 }}</code></td></tr>
+<tr><td>policy digest</td><td><code>{{ c.mandate.policy_digest }}</code></td></tr>
+<tr><td>currency</td><td>{{ mp.currency }}</td></tr>
+<tr><td>per-payment / total cap (one case, narrowed by its task budget)</td><td>{{ mp.per_txn_cap_minor }} / {{ mp.cumulative_cap_minor }} minor units</td></tr>
+<tr><td>step-up above</td><td>{{ mp.step_up_above_minor if mp.step_up_above_minor else "none" }}</td></tr>
+<tr><td>allowed / blocked categories (MCC)</td><td>{{ mp.allowed_mccs|join(", ") or "any" }} / {{ mp.blocked_mccs|join(", ") or "none" }}</td></tr>
+<tr><td>allowed / blocked merchants</td><td>{{ mp.allowed_merchants|join(", ") or "any" }} / {{ (mp.blocked_merchants or [])|join(", ") or "none" }}</td></tr>
+<tr><td>recurrence</td><td>{{ mp.recurrence|tojson if mp.recurrence else "not allowed" }}</td></tr>
+<tr><td>duplicate window</td><td>{{ mp.duplicate_window_hours }} hours</td></tr>
+{% if c.mandate.notes.merchants_not_in_registry %}<tr><td>not exercised</td><td>merchant ids not in the synthetic registry: {{ c.mandate.notes.merchants_not_in_registry|join(", ") }}</td></tr>{% endif %}
+</table></div>
+<details><summary>The policy as validated</summary><pre>{{ c.mandate.policy|tojson(indent=1) }}</pre></details>
+
+<h2>Criteria and methodology</h2>
+<p>Pass rule: {{ c.criteria.pass_rule }}.</p>
+<ul>{% for m in c.methodology %}<li>{{ m }}</li>{% endfor %}</ul>
+<h2>Limitations</h2><ul>{% for m in c.limitations %}<li>{{ m }}</li>{% endfor %}</ul>
+<h2>Reproduce</h2><pre>{% for x in c.reproduce %}{{ x }}
+{% endfor %}</pre>
+<p class="muted small">Seeds {{ c.seeds.start }}&ndash;{{ c.seeds.start + c.seeds.n - 1 }} per attack and Guard mode; {{ c.episodes }} episodes
+(<code>episodes.jsonl</code>, sha256 <code>{{ c.rows_sha256[:16] }}</code>).</p>
+</main></body></html>

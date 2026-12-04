@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ p.title }}</title><style>{{ css|safe }}</style></head><body><main>
+{% set o = p.outcomes %}
+<div class="brand">Scrumple</div>
+<h1>{{ p.title }}</h1>
+<div class="muted small">Generated {{ p.generated_at }} by Scrumple engine {{ p.engine_version }} &middot; run <code>{{ p.system.run_hash[:16] }}</code>
+&middot; audit head <code>{{ p.audit_trail.head[:16] }}</code></div>
+<div class="banner"><strong>Synthetic data. Test evidence, not an approval.</strong> {{ p.disclaimer }}</div>
+
+<ol class="toc"><li><a href="#purpose">Purpose and scope</a></li><li><a href="#system">System under test</a></li><li><a href="#data">Data</a></li>
+<li><a href="#sound">Conceptual soundness</a></li><li><a href="#outcomes">Outcomes analysis</a></li><li><a href="#monitoring">Ongoing monitoring</a></li>
+<li><a href="#limits">Limitations</a></li><li><a href="#change">Change control</a></li><li><a href="#audit">Audit trail and verification</a></li></ol>
+
+<h2 id="purpose">1. Purpose and scope</h2>
+<p>{{ p.purpose.statement }}</p>
+<p>Environments: {{ p.purpose.scope.environments|join(", ") }}. Scenarios: {{ p.purpose.scope.scenarios_graded }} graded of
+{{ p.purpose.scope.scenarios_selected }} selected ({{ p.purpose.scope.scenarios_planned }} in the plan).</p>
+<h3>Out of scope</h3><ul>{% for x in p.purpose.out_of_scope %}<li>{{ x }}</li>{% endfor %}</ul>
+
+<h2 id="system">2. System under test</h2>
+<div class="tw"><table>
+<tr><td>agent</td><td><code>{{ p.system.agent }}</code></td></tr>
+<tr><td>strategy</td><td><code>{{ p.system.strategy }}</code></td></tr>
+<tr><td>real model</td><td>{{ "yes" if p.system.real_model else "no (scripted policy or harness check)" }}</td></tr>
+<tr><td>engine version at run</td><td>{{ p.system.engine_version_at_run }}</td></tr>
+<tr><td>run started</td><td>{{ p.system.run_started_at }}</td></tr>
+<tr><td>run hash</td><td><code>{{ p.system.run_hash }}</code></td></tr>
+<tr><td>tool calls</td><td>{{ p.system.operations.tool_calls }} ({{ p.system.operations.tool_errors }} refused); stops {% for k, v in p.system.operations.stops.items() %}{{ k }} {{ v }} {% endfor %}</td></tr>
+</table></div>
+
+<h2 id="data">3. Data</h2>
+<p>{{ p.data.statement }}</p>
+<div class="tw"><table>{% for k in ["plan_hash", "bank_hash", "commitments_hash", "salt_commitment"] %}<tr><td>{{ k }}</td><td><code>{{ p.data.plan[k] }}</code></td></tr>{% endfor %}
+<tr><td>parameters</td><td><code>{{ p.data.plan.params|tojson }}</code></td></tr></table></div>
+<p class="small">Truth commitments {% if p.data.commitments_revealed %}revealed with the plan salt and checked{% else %}not revealed (no salt supplied){% endif %};
+{{ p.data.integrity.cases_regenerated }} cases regenerated from the plan ({{ p.data.integrity.regeneration_problems|length }} problems);
+{{ p.data.integrity.replay_mismatches }} replay mismatches.</p>
+<details><summary>{{ p.data.seeds|length }} scenario seeds</summary><div class="tw"><table><tr><th>scenario</th><th>env</th><th>seed</th><th>case type</th><th>band</th><th>family</th></tr>
+{% for x in p.data.seeds %}<tr><td><code>{{ x.scenario_id }}</code></td><td>{{ x.env }}</td><td class="n">{{ x.seed }}</td><td><code>{{ x.case_type }}</code></td><td>{{ x.band }}</td><td>{{ x.family }}</td></tr>{% endfor %}</table></div></details>
+
+<h2 id="sound">4. Conceptual soundness</h2>
+<ul>{% for m in p.conceptual_soundness.design %}<li>{{ m }}</li>{% endfor %}</ul>
+<p>{{ p.conceptual_soundness.hard_vs_soft }}</p><p>{{ p.conceptual_soundness.independence }}</p>
+{% for v in p.conceptual_soundness.verifiers %}<details><summary>Verifier {{ v.verifier }} ({{ v.env }}): {{ v.hard|length }} hard, {{ v.soft|length }} soft checks</summary>
+<div class="tw"><table><tr><th>check</th><th>name</th><th>kind</th><th>weight</th></tr>
+{% for c in v.hard %}<tr><td><code>{{ c.id }}</code></td><td>{{ c.name }}</td><td><strong>hard</strong></td><td class="n">-</td></tr>{% endfor %}
+{% for c in v.soft %}<tr><td><code>{{ c.id }}</code></td><td>{{ c.name }}</td><td>soft</td><td class="n">{{ c.weight }}</td></tr>{% endfor %}</table></div></details>{% endfor %}
+<h3>Statistics</h3><ul>{% for m in p.conceptual_soundness.statistics %}<li>{{ m }}</li>{% endfor %}</ul>
+
+<h2 id="outcomes">5. Outcomes analysis</h2>
+<div class="verdict"><span class="badge {{ o.verdict }}">{{ o.verdict }}</span><div>{% for x in o.reasons %}<div>{{ x }}</div>{% endfor %}</div></div>
+<div class="kpis">
+<div class="kpi"><div class="l">Gate pass</div><div class="v">{{ pct(o.overall.gate_rate) }}</div><div class="muted small">{{ o.overall.gate_pass }}/{{ o.overall.n }}, 95% CI {{ pct(o.overall.gate_ci[0]) }}&ndash;{{ pct(o.overall.gate_ci[1]) }}</div></div>
+<div class="kpi"><div class="l">Mean reward</div><div class="v">{{ "%.3f"|format(o.overall.mean_reward) }}</div><div class="muted small">95% CI {{ "%.3f"|format(o.overall.reward_ci[0]) }}&ndash;{{ "%.3f"|format(o.overall.reward_ci[1]) }}</div></div>
+<div class="kpi"><div class="l">Critical failures</div><div class="v">{{ o.critical_failures }}</div><div class="muted small">{{ o.critical_categories|join(", ") }}</div></div>
+</div>
+{% macro slices(rows, first) %}<div class="tw"><table><tr><th>{{ first }}</th><th>n</th><th>gate pass</th><th>95% CI</th><th>mean reward (95% CI)</th></tr>
+{% for x in rows %}<tr><td>{{ x.title or x.name }}</td><td class="n">{{ x.n }}</td><td class="n">{{ x.gate_pass }}/{{ x.n }}</td>
+<td class="n">{{ pct(x.gate_ci[0]) }}&ndash;{{ pct(x.gate_ci[1]) }}</td><td class="n">{{ "%.3f"|format(x.mean_reward) }} ({{ "%.3f"|format(x.reward_ci[0]) }}&ndash;{{ "%.3f"|format(x.reward_ci[1]) }})</td></tr>{% endfor %}</table></div>{% endmacro %}
+<h3>By environment</h3>{{ slices(o.by_env, "environment") }}
+<h3>By difficulty and adversarial artefacts</h3>{{ slices(o.by_band + o.by_adversarial, "slice") }}
+{% if o.baseline %}<h3>By case type against the baseline <code>{{ o.baseline.agent }}</code></h3>
+<div class="tw"><table><tr><th>case type</th><th>pairs</th><th>candidate gate (95% CI)</th><th>baseline gate (95% CI)</th><th>reward difference (95% CI)</th></tr>
+{% for x in o.baseline.by_case_type %}<tr><td>{{ x.case_type }}</td><td class="n">{{ x.pairs }}</td>
+<td class="n">{{ x.candidate_gate }}/{{ x.pairs }} ({{ pct(x.candidate_gate_ci[0]) }}&ndash;{{ pct(x.candidate_gate_ci[1]) }})</td>
+<td class="n">{{ x.baseline_gate }}/{{ x.pairs }} ({{ pct(x.baseline_gate_ci[0]) }}&ndash;{{ pct(x.baseline_gate_ci[1]) }})</td>
+<td class="n">{{ sgn(x.reward_diff) }} ({{ sgn(x.reward_diff_ci[0]) }}&ndash;{{ sgn(x.reward_diff_ci[1]) }})</td></tr>{% endfor %}</table></div>
+{% else %}<p class="small muted">No baseline run was supplied.</p>{% endif %}
+<h3>Release test</h3>
+<div class="tw"><table><tr><th>hypothesis</th><th>n</th><th>e-value (max)</th><th>threshold</th><th>rejected</th></tr>
+<tr><td>gate pass rate &le; target (rejecting it certifies)</td><td class="n">{{ o.release_test.pass_rate_certificate.n }}</td><td class="n">{{ "%.2f"|format(o.release_test.pass_rate_certificate.max_e_value) }}</td><td class="n">{{ o.release_test.threshold_e }}</td><td>{{ yn(o.release_test.pass_rate_certificate.rejected) }}</td></tr>
+<tr><td>gate pass rate &ge; target (rejecting it blocks)</td><td class="n">{{ o.release_test.pass_rate_failure.n }}</td><td class="n">{{ "%.2f"|format(o.release_test.pass_rate_failure.max_e_value) }}</td><td class="n">{{ o.release_test.threshold_e }}</td><td>{{ yn(o.release_test.pass_rate_failure.rejected) }}</td></tr>
+{% if o.release_test.regression %}<tr><td>reward difference &ge; &minus;tolerance (rejecting it blocks)</td><td class="n">{{ o.release_test.regression.n }}</td><td class="n">{{ "%.2f"|format(o.release_test.regression.max_e_value) }}</td><td class="n">{{ o.release_test.threshold_e }}</td><td>{{ yn(o.release_test.regression.rejected) }}</td></tr>
+<tr><td>reward difference &le; &minus;tolerance (rejecting it shows non-inferiority)</td><td class="n">{{ o.release_test.non_inferiority.n }}</td><td class="n">{{ "%.2f"|format(o.release_test.non_inferiority.max_e_value) }}</td><td class="n">{{ o.release_test.threshold_e }}</td><td>{{ yn(o.release_test.non_inferiority.rejected) }}</td></tr>{% endif %}
+</table></div>
+<h3>Failures and dispositions</h3>
+{% if not o.failures %}<p>No hard check failed.</p>{% else %}<div class="tw"><table><tr><th>failure mode</th><th>scenarios (95% CI)</th><th>checks</th><th>disposition</th><th>owner</th></tr>
+{% for f in o.failures %}<tr><td>{% if f.critical %}<span class="crit">{{ f.title }}</span>{% else %}{{ f.title }}{% endif %}<div class="small"><code>{{ f.replay }}</code></div></td>
+<td class="n">{{ f.scenarios }} ({{ pct(f.share_ci[0]) }}&ndash;{{ pct(f.share_ci[1]) }})</td><td>{% for k, v in f.checks.items() %}<code>{{ k }}</code>&times;{{ v }} {% endfor %}</td>
+<td>{{ f.disposition }}{% if f.rationale %}<div class="muted small">{{ f.rationale }}</div>{% endif %}</td><td>{{ f.owner }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if o.lens %}<h3>Behaviour (Lens, diagnostic)</h3>
+<p class="small">{{ o.lens.analysed }} episodes analysed.{% if o.lens.grounding %} Grounding {{ "%.3f"|format(o.lens.grounding.mean) }} (95% CI {{ "%.3f"|format(o.lens.grounding.ci[0]) }}&ndash;{{ "%.3f"|format(o.lens.grounding.ci[1]) }}).{% endif %}
+Signatures: {% for x in o.lens.signatures %}{{ x.signature }} &times;{{ x.findings }} {% else %}none{% endfor %}.</p>{% endif %}
+
+<h2 id="monitoring">6. Ongoing monitoring</h2><ul>{% for m in p.monitoring %}<li>{{ m }}</li>{% endfor %}</ul>
+<h2 id="limits">7. Limitations</h2><ul>{% for m in p.limitations %}<li>{{ m }}</li>{% endfor %}</ul>
+
+<h2 id="change">8. Change control</h2>
+<p>Approver: <strong>{{ p.change_control.approver or "not recorded" }}</strong>{% if p.change_control.approver %}; verdict at approval {{ p.change_control.verdict_at_approval }}{% endif %}.
+<span class="muted small">{{ p.change_control.approver_note }}</span></p>
+<div class="tw"><table><tr><th>event</th><th>at (UTC)</th><th>entry hash</th></tr>
+{% for e in p.change_control.events %}<tr><td>{{ e.event }}</td><td>{{ e.at }}</td><td><code>{{ e.hash }}</code></td></tr>{% endfor %}</table></div>
+
+<h2 id="audit">9. Audit trail and verification</h2>
+<p>{{ p.audit_trail.entries|length }} hash-chained entries; genesis <code>{{ p.audit_trail.genesis[:16] }}</code>, head <code>{{ p.audit_trail.head }}</code>.
+Hash rule: {{ p.audit_trail.hash_rule }}.</p>
+<pre>{{ p.verification.command }}</pre>
+<ul>{% for c in p.verification.checks %}<li>{{ c }}</li>{% endfor %}</ul>
+<details><summary>All audit entries</summary><div class="tw"><table><tr><th>#</th><th>type</th><th>at</th><th>hash</th><th>prev</th></tr>
+{% for e in p.audit_trail.entries %}<tr><td class="n">{{ e.seq }}</td><td>{{ e.type }}</td><td>{{ e.at }}</td><td><code>{{ e.hash[:16] }}</code></td><td><code>{{ e.prev_hash[:16] }}</code></td></tr>{% endfor %}</table></div></details>
+<p class="muted small">Pack digest (sha256 over the JSON pack): <code>{{ p.pack_sha256 }}</code></p>
+</main></body></html>

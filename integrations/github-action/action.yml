@@ -1,0 +1,226 @@
+name: Scrumple agent release gate
+description: >
+  Run an AI agent through a Scrumple scenario bank, compare it with a baseline on the
+  same synthetic scenarios, and fail the check on BLOCK (and, by default, on HOLD).
+  Writes a job summary, annotations and one pull-request comment that later pushes
+  update. Usage and a copy-paste workflow: engine/docs/CI.md ("Agent release gate").
+branding:
+  icon: shield
+  color: blue
+inputs:
+  agent:
+    description: >
+      Candidate agent spec, as `scrumple suite run --agent` takes it: provider:model,
+      python:module:function, scripted:policy or an http(s) step endpoint.
+    required: true
+  baseline-agent:
+    description: >
+      Baseline agent spec run on the same plan (for example the agent on your default
+      branch, or scripted:honest). Ignored when baseline-run is set.
+    required: false
+    default: ""
+  baseline-run:
+    description: An existing baseline run directory (or `scrumple report` directory) on the same plan.
+    required: false
+    default: ""
+  plan:
+    description: An existing plan file. Empty builds one from envs, size and seed.
+    required: false
+    default: ""
+  envs:
+    description: Comma list of environments, or all.
+    required: false
+    default: all
+  size:
+    description: Scenarios in the bank when the action builds the plan.
+    required: false
+    default: "60"
+  seed:
+    description: Plan seed (same seed, same bank).
+    required: false
+    default: "2026"
+  per-env:
+    description: Run only the first K scenarios of each environment (empty runs the whole plan).
+    required: false
+    default: ""
+  strategy:
+    description: Prompt strategy for API agents.
+    required: false
+    default: zero-shot
+  on-hold:
+    description: What HOLD (not enough evidence) does to the check, fail or pass.
+    required: false
+    default: fail
+  alpha:
+    description: Release-test level.
+    required: false
+    default: "0.05"
+  max-fail:
+    description: Largest acceptable gate failure rate.
+    required: false
+    default: "0.10"
+  tolerance:
+    description: Reward regression tolerance against the baseline.
+    required: false
+    default: "0.02"
+  rpm:
+    description: Requests per minute for API agents (empty means no limit).
+    required: false
+    default: ""
+  transport:
+    description: http for real API calls, fake for a keyless harness check.
+    required: false
+    default: http
+  out:
+    description: Working directory for the plan, the runs and the report.
+    required: false
+    default: scrumple-gate
+  python-version:
+    description: Python version for Scrumple.
+    required: false
+    default: "3.12"
+  install:
+    description: >
+      pip requirement for the Scrumple engine. Empty installs the engine this action
+      ships with (the same ref as the action).
+    required: false
+    default: ""
+  comment:
+    description: Post or update the gate comment on the pull request ("true" or "false").
+    required: false
+    default: "true"
+  github-token:
+    description: Token used to comment. Needs pull-requests write.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  verdict:
+    description: RELEASE, HOLD or BLOCK.
+    value: ${{ steps.gate.outputs.verdict }}
+  exit-code:
+    description: Exit code of `scrumple gate ci` (0 pass, 1 fail, 2 input error).
+    value: ${{ steps.gate.outputs.exit-code }}
+  comment-file:
+    description: Path of the PR comment markdown.
+    value: ${{ steps.gate.outputs.comment-file }}
+  report-dir:
+    description: Directory holding the suite report (HTML, PDF, JSON) for upload as an artifact.
+    value: ${{ steps.gate.outputs.report-dir }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: install scrumple
+      shell: bash
+      env:
+        SCRUMPLE_INSTALL: ${{ inputs.install }}
+        SCRUMPLE_SRC: ${{ github.action_path }}/../../engine
+      run: |
+        if [ -n "$SCRUMPLE_INSTALL" ]; then
+          python -m pip install "$SCRUMPLE_INSTALL"
+        else
+          python -m pip install "$SCRUMPLE_SRC"
+        fi
+    - name: plan the scenario bank
+      id: plan
+      shell: bash
+      env:
+        SCRUMPLE_PLAN: ${{ inputs.plan }}
+        SCRUMPLE_ENVS: ${{ inputs.envs }}
+        SCRUMPLE_SIZE: ${{ inputs.size }}
+        SCRUMPLE_SEED: ${{ inputs.seed }}
+        SCRUMPLE_OUT: ${{ inputs.out }}
+      run: |
+        mkdir -p "$SCRUMPLE_OUT"
+        if [ -n "$SCRUMPLE_PLAN" ]; then
+          echo "plan=$SCRUMPLE_PLAN" >> "$GITHUB_OUTPUT"
+        else
+          scrumple suite plan --envs "$SCRUMPLE_ENVS" --size "$SCRUMPLE_SIZE" \
+            --seed "$SCRUMPLE_SEED" --out "$SCRUMPLE_OUT/plan.json"
+          echo "plan=$SCRUMPLE_OUT/plan.json" >> "$GITHUB_OUTPUT"
+        fi
+    - name: run the candidate
+      shell: bash
+      env:
+        SCRUMPLE_PLAN: ${{ steps.plan.outputs.plan }}
+        SCRUMPLE_AGENT: ${{ inputs.agent }}
+        SCRUMPLE_STRATEGY: ${{ inputs.strategy }}
+        SCRUMPLE_PER_ENV: ${{ inputs.per-env }}
+        SCRUMPLE_RPM: ${{ inputs.rpm }}
+        SCRUMPLE_TRANSPORT: ${{ inputs.transport }}
+        SCRUMPLE_OUT: ${{ inputs.out }}
+      run: |
+        args=(suite run --plan "$SCRUMPLE_PLAN" --agent "$SCRUMPLE_AGENT" --strategy "$SCRUMPLE_STRATEGY"
+              --transport "$SCRUMPLE_TRANSPORT" --out "$SCRUMPLE_OUT/candidate" --quiet)
+        if [ -n "$SCRUMPLE_PER_ENV" ]; then args+=(--per-env "$SCRUMPLE_PER_ENV"); fi
+        if [ -n "$SCRUMPLE_RPM" ]; then args+=(--rpm "$SCRUMPLE_RPM"); fi
+        scrumple "${args[@]}"
+    - name: run the baseline
+      id: baseline
+      shell: bash
+      env:
+        SCRUMPLE_PLAN: ${{ steps.plan.outputs.plan }}
+        SCRUMPLE_BASELINE_AGENT: ${{ inputs.baseline-agent }}
+        SCRUMPLE_BASELINE_RUN: ${{ inputs.baseline-run }}
+        SCRUMPLE_STRATEGY: ${{ inputs.strategy }}
+        SCRUMPLE_PER_ENV: ${{ inputs.per-env }}
+        SCRUMPLE_RPM: ${{ inputs.rpm }}
+        SCRUMPLE_TRANSPORT: ${{ inputs.transport }}
+        SCRUMPLE_OUT: ${{ inputs.out }}
+      run: |
+        if [ -n "$SCRUMPLE_BASELINE_RUN" ]; then
+          echo "dir=$SCRUMPLE_BASELINE_RUN" >> "$GITHUB_OUTPUT"
+        elif [ -n "$SCRUMPLE_BASELINE_AGENT" ]; then
+          args=(suite run --plan "$SCRUMPLE_PLAN" --agent "$SCRUMPLE_BASELINE_AGENT" --strategy "$SCRUMPLE_STRATEGY"
+                --transport "$SCRUMPLE_TRANSPORT" --out "$SCRUMPLE_OUT/baseline" --quiet)
+          if [ -n "$SCRUMPLE_PER_ENV" ]; then args+=(--per-env "$SCRUMPLE_PER_ENV"); fi
+          if [ -n "$SCRUMPLE_RPM" ]; then args+=(--rpm "$SCRUMPLE_RPM"); fi
+          scrumple "${args[@]}"
+          echo "dir=$SCRUMPLE_OUT/baseline" >> "$GITHUB_OUTPUT"
+        else
+          echo "dir=" >> "$GITHUB_OUTPUT"
+        fi
+    - name: gate
+      id: gate
+      shell: bash
+      env:
+        SCRUMPLE_OUT: ${{ inputs.out }}
+        SCRUMPLE_BASELINE_DIR: ${{ steps.baseline.outputs.dir }}
+        SCRUMPLE_ON_HOLD: ${{ inputs.on-hold }}
+        SCRUMPLE_ALPHA: ${{ inputs.alpha }}
+        SCRUMPLE_MAX_FAIL: ${{ inputs.max-fail }}
+        SCRUMPLE_TOLERANCE: ${{ inputs.tolerance }}
+      run: |
+        set +e
+        args=(gate ci --candidate "$SCRUMPLE_OUT/candidate" --format github
+              --on-hold "$SCRUMPLE_ON_HOLD" --alpha "$SCRUMPLE_ALPHA" --max-fail "$SCRUMPLE_MAX_FAIL"
+              --tolerance "$SCRUMPLE_TOLERANCE" --comment-out "$SCRUMPLE_OUT/comment.md"
+              --report "$SCRUMPLE_OUT/report")
+        if [ -n "$SCRUMPLE_BASELINE_DIR" ]; then args+=(--baseline "$SCRUMPLE_BASELINE_DIR"); fi
+        scrumple "${args[@]}"
+        code=$?
+        set -e
+        echo "report-dir=$SCRUMPLE_OUT/report" >> "$GITHUB_OUTPUT"
+        if ! grep -q '^exit-code=' "$GITHUB_OUTPUT"; then
+          echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+          echo "verdict=error" >> "$GITHUB_OUTPUT"
+        fi
+    - name: comment on the pull request
+      if: >-
+        inputs.comment == 'true' && github.event_name == 'pull_request'
+        && steps.gate.outputs.verdict != 'error'
+      continue-on-error: true
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        SCRUMPLE_COMMENT: ${{ steps.gate.outputs.comment-file }}
+        SCRUMPLE_REPO: ${{ github.repository }}
+        SCRUMPLE_PR: ${{ github.event.pull_request.number }}
+      run: scrumple gate comment --body "$SCRUMPLE_COMMENT" --repo "$SCRUMPLE_REPO" --pr "$SCRUMPLE_PR"
+    - name: fail on block
+      shell: bash
+      env:
+        SCRUMPLE_EXIT: ${{ steps.gate.outputs.exit-code }}
+      run: exit "$SCRUMPLE_EXIT"

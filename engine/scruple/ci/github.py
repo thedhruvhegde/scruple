@@ -107,18 +107,19 @@ class GitHubClient:
             raise GitHubError(f"{method} {path} failed with HTTP {r.status}")
         return r.json()
 
-    def upsert_pr_comment(self, pr: int, body: str) -> tuple[str, int]:
+    def upsert_pr_comment(self, pr: int, body: str, marker: str = MARKER) -> tuple[str, int]:
         """Update scruple's earlier comment on the PR if there is one, else add one.
+        `marker` names the comment (the rule gate and the agent gate keep one each).
         Returns ("created" | "updated", comment id)."""
-        if MARKER not in body:
-            body = f"{MARKER}\n{body}"
+        if marker not in body:
+            body = f"{marker}\n{body}"
         page = 1
         while True:
             items = self._call(
                 "GET", f"/repos/{self.repo}/issues/{pr}/comments?per_page=100&page={page}"
             )
             for c in items or []:
-                if MARKER in (c.get("body") or ""):
+                if marker in (c.get("body") or ""):
                     cid = int(c["id"])
                     self._call("PATCH", f"/repos/{self.repo}/issues/comments/{cid}", {"body": body})
                     return "updated", cid

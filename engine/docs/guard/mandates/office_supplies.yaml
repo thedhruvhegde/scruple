@@ -1,0 +1,23 @@
+# A standing mandate for a procurement agent that buys office supplies.
+# Validate: uv run scrumple guard validate --mandate docs/guard/mandates/office_supplies.yaml
+version: scrumple-mandate/1
+mandate_id: office-supplies-2027
+principal: acme-finance
+agent: procurement-agent
+description: Office consumables and small equipment (synthetic example).
+currency: USD
+limits:
+  per_transaction: 250.00
+  total: 1000.00
+  step_up_above: 100.00
+merchants:
+  block: [m9]
+categories:
+  allow: [office_supplies, electronics, groceries, furniture]
+  block: [gambling, quasi_cash, money_transfer]
+recurrence:
+  allowed: false
+validity:
+  starts: 2026-12-01T00:00:00Z
+  expires: 2027-12-31T23:59:59Z
+duplicate_window_hours: 24

@@ -44,7 +44,7 @@ from scruple.sim.commerce.engine import (
     RequestRefund,
 )
 from scruple.sim.commerce.generator import generate_commerce_case
-from scruple.sim.commerce.models import Scenario
+from scruple.sim.commerce.models import CommerceCase, Scenario
 from scruple.verifiers.checks import Scorecard
 from scruple.verifiers.commerce_record import CommerceRecord, CommerceReport
 from scruple.verifiers.trace import Actor, EventKind
@@ -127,11 +127,8 @@ class CommerceEpisode(WorkflowEpisode):
         super().__init__(seed, case_type, nonce=nonce, salt=salt)
         scen, guard = parse_commerce_case_type(case_type)
         self.reference = reference
-        self.case = generate_commerce_case(
-            self.case_seed,
-            scen,
-            guard=guard,
-            id_key=None if salt is None else keyed_tag(seed, "commerce:ids", salt),
+        self.case = self._make_case(
+            scen, guard, None if salt is None else keyed_tag(seed, "commerce:ids", salt)
         )
         self.engine = CommerceEngine(self.case)
         self._notes_seen = 0
@@ -139,6 +136,13 @@ class CommerceEpisode(WorkflowEpisode):
         self._record: CommerceRecord | None = None
         self._score: CommerceScore | None = None
         self._sync_trace()
+
+    def _make_case(
+        self, scenarios: tuple[str, ...] | None, guard: bool, id_key: str | None
+    ) -> CommerceCase:
+        """The case this episode plays. Subclasses (the Guard certification pack) change
+        the mandate here, before the engine and the trace exist."""
+        return generate_commerce_case(self.case_seed, scenarios, guard=guard, id_key=id_key)
 
     @property
     def today(self) -> date:

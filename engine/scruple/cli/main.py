@@ -113,6 +113,16 @@ def cmd_rollback(args: argparse.Namespace) -> int:
 
 
 def cmd_report(args: argparse.Namespace) -> int:
+    if args.agent:
+        from scruple.reports.cli import cmd_agent_report
+
+        return cmd_agent_report(args)
+    if not args.decision_id:
+        print(
+            "give a DECISION_ID (gate evidence report) or --agent SPEC --out DIR (agent report)",
+            file=sys.stderr,
+        )
+        return 2
     md = _gate(args).report(args.decision_id)
     if md is None:
         print(f"unknown decision {args.decision_id}", file=sys.stderr)
@@ -267,8 +277,16 @@ def build_parser() -> argparse.ArgumentParser:
     rb.add_argument("rule_id")
     rb.add_argument("--actor", required=True)
     rb.add_argument("--reason", required=True)
-    rp = add("report", cmd_report, "print the evidence report for a decision")
-    rp.add_argument("decision_id")
+    rp = add(
+        "report",
+        cmd_report,
+        "agent report (--agent SPEC --out DIR), or the evidence report for a decision",
+    )
+    rp.add_argument("decision_id", nargs="?", default=None)
+    from scruple.reports.cli import add_agent_report_args, add_evidence_pack_parser
+
+    add_agent_report_args(rp)
+    add_evidence_pack_parser(sub)
     add("assurance", cmd_assurance, "re-check the live policy (auto rollback on failure)")
     rt = add("redteam", cmd_redteam, "run the adversarial verifier suite", db=False)
     rt.add_argument(
@@ -389,6 +407,9 @@ def build_parser() -> argparse.ArgumentParser:
     from scruple.guard.cli import add_guard_parser
 
     add_guard_parser(sub)
+    from scruple.gate.cli import add_gate_parser
+
+    add_gate_parser(sub)
     return p
 
 

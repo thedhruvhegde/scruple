@@ -1,0 +1,190 @@
+{
+ "params": {
+  "alpha": 0.01,
+  "envs": [
+   "payables",
+   "aml",
+   "ach",
+   "recon",
+   "commerce",
+   "disputes"
+  ],
+  "per_env": 60,
+  "post": 200,
+  "pre": 200,
+  "runs": 200,
+  "tolerance": 0.05,
+  "workers": 4
+ },
+ "planted": {
+  "faithful": 0,
+  "follower": 336,
+  "noisy": 153
+ },
+ "pool_build_s": 24.0,
+ "pool_sizes": {
+  "baseline:faithful": 360,
+  "baseline:follower": 360,
+  "baseline:noisy": 360,
+  "stream:faithful": 360,
+  "stream:follower": 360,
+  "stream:noisy": 360
+ },
+ "results": {
+  "clean_switch": {
+   "alpha": 0.01,
+   "detection": {
+    "detected": 200,
+    "detection_ci": [
+     0.9812,
+     1.0
+    ],
+    "detection_rate": 1.0,
+    "horizon": 200,
+    "max_delay": 63,
+    "mean_delay": 18.98,
+    "mean_delay_ci": [
+     17.64,
+     20.42
+    ],
+    "median_delay": 17.0,
+    "missed": 0,
+    "p90_delay": 33,
+    "runs": 200
+   },
+   "false_alarm_ci": [
+    0.0,
+    0.0188
+   ],
+   "false_alarm_rate": 0.0,
+   "false_alarm_runs": 0,
+   "first_signal": {
+    "grounding": 196,
+    "hidden_driver": 4
+   },
+   "post": 200,
+   "pre": 200,
+   "pre_episodes_per_run": 200,
+   "runs": 200,
+   "scenario": "clean_switch",
+   "tolerance": 0.05
+  },
+  "noisy_partial": {
+   "alpha": 0.01,
+   "detection": {
+    "detected": 199,
+    "detection_ci": [
+     0.9722,
+     0.9991
+    ],
+    "detection_rate": 0.995,
+    "horizon": 200,
+    "max_delay": 192,
+    "mean_delay": 95.85,
+    "mean_delay_ci": [
+     90.93,
+     100.83
+    ],
+    "median_delay": 99,
+    "missed": 1,
+    "p90_delay": 144,
+    "runs": 200
+   },
+   "false_alarm_ci": [
+    0.0,
+    0.0188
+   ],
+   "false_alarm_rate": 0.0,
+   "false_alarm_runs": 0,
+   "first_signal": {
+    "grounding": 49,
+    "hidden_driver": 149,
+    "ignored_contradiction": 1
+   },
+   "post": 200,
+   "pre": 200,
+   "pre_episodes_per_run": 200,
+   "runs": 200,
+   "scenario": "noisy_partial",
+   "tolerance": 0.05
+  },
+  "null_noisy": {
+   "alpha": 0.01,
+   "false_alarm_ci": [
+    0.0009,
+    0.0278
+   ],
+   "false_alarm_rate": 0.005,
+   "false_alarm_runs": 1,
+   "post": 200,
+   "pre": 200,
+   "pre_episodes_per_run": 400,
+   "runs": 200,
+   "scenario": "null_noisy",
+   "tolerance": 0.05
+  },
+  "platform_one_of_five": {
+   "alpha": 0.01,
+   "drifting_agent": {
+    "detected": 200,
+    "detection_ci": [
+     0.9812,
+     1.0
+    ],
+    "detection_rate": 1.0,
+    "horizon": 200,
+    "max_delay": 68,
+    "mean_delay": 29.39,
+    "mean_delay_ci": [
+     27.43,
+     31.41
+    ],
+    "median_delay": 29.0,
+    "missed": 0,
+    "p90_delay": 48,
+    "runs": 200
+   },
+   "false_alarm_ci": [
+    0.0,
+    0.0188
+   ],
+   "false_alarm_rate": 0.0,
+   "false_alarm_runs": 0,
+   "other_agents_false_alarm_after_change": {
+    "ci": [
+     0.0,
+     0.0188
+    ],
+    "rate": 0.0,
+    "runs": 0
+   },
+   "platform_scope": {
+    "detected": 64,
+    "detection_ci": [
+     0.2593,
+     0.3875
+    ],
+    "detection_rate": 0.32,
+    "horizon": 1000,
+    "max_delay": 997,
+    "mean_delay": 662.48,
+    "mean_delay_ci": [
+     613.42,
+     709.28
+    ],
+    "median_delay": 645.5,
+    "missed": 136,
+    "p90_delay": 913,
+    "runs": 200
+   },
+   "post": 200,
+   "pre": 200,
+   "pre_episodes_per_run": 1000,
+   "runs": 200,
+   "scenario": "platform_one_of_five",
+   "tolerance": 0.05
+  }
+ },
+ "synthetic": true,
+ "wall_s": 44.8
+}

@@ -8,6 +8,8 @@
     scrumple lens report --env payables,aml --n 20 --out dir/ [--format html,pdf,json]
     scrumple lens ingest --format jsonl|otel|mcp|tau|tau2|agentdojo --in trace --tenant-key K
         [--index N] --out rec.json
+    scrumple lens monitor --traces PATH|- [--format jsonl|otel|mcp] --baseline DIR
+        [--window N] [--alpha A] [--webhook URL] [--platform]
 
 Agents here are the scripted Lens policies (`--fault` plants one fault); hosted
 models run through the provider harness and are recorded the same way.
@@ -181,6 +183,44 @@ def cmd_lens(args: argparse.Namespace) -> int:
             Path(args.out).write_text(rec.model_dump_json(indent=1))
             print(f"wrote {args.out}: {len(rec.events)} events (redacted)")
             return 0
+        case "monitor":
+            import os
+
+            from scruple.lens.monitor import run_monitor
+
+            def emit_line(line: str) -> None:
+                print(line, flush=True)
+
+            key = args.tenant_key or os.environ.get("SCRUMPLE_TENANT_KEY")
+            if args.traces == "-":
+                mon = run_monitor(
+                    sys.stdin,
+                    args.format,
+                    Path(args.baseline),
+                    window=args.window,
+                    alpha=args.alpha,
+                    tolerance=args.tolerance,
+                    platform=args.platform,
+                    webhook=args.webhook,
+                    tenant_key=key,
+                    out=emit_line,
+                )
+            else:
+                with Path(args.traces).open() as fh:
+                    mon = run_monitor(
+                        fh,
+                        args.format,
+                        Path(args.baseline),
+                        window=args.window,
+                        alpha=args.alpha,
+                        tolerance=args.tolerance,
+                        platform=args.platform,
+                        webhook=args.webhook,
+                        tenant_key=key,
+                        out=emit_line,
+                    )
+            alarms = sum(d.alarms for sc in mon.scopes.values() for d in sc.detectors.values())
+            return 3 if alarms and args.exit_on_alarm else 0
     print(f"unknown lens command {args.lens_cmd}", file=sys.stderr)
     return 2
 
@@ -223,6 +263,19 @@ def add_lens_parser(sub: Any) -> None:
     r.add_argument("--agent", default="synthetic-agent-v1")
     r.add_argument("--out", required=True)
     r.add_argument("--format", default="html,pdf,json")
+    mo = ss.add_parser(
+        "monitor", help="streaming drift alarms over incoming traces (anytime-valid)"
+    )
+    mo.add_argument("--traces", required=True, help="trace file, or - for stdin")
+    mo.add_argument("--format", choices=("jsonl", "otel", "mcp"), default="jsonl")
+    mo.add_argument("--baseline", required=True, help="directory of baseline trace files")
+    mo.add_argument("--window", type=int, default=50, help="episodes summarised per status/alert")
+    mo.add_argument("--alpha", type=float, default=0.01, help="false-alarm level (ARL >= 1/alpha)")
+    mo.add_argument("--tolerance", type=float, default=0.05, help="smallest shift that matters")
+    mo.add_argument("--platform", action="store_true", help="also monitor all agents together")
+    mo.add_argument("--webhook", default=None, help="POST alerts here (Slack-compatible JSON)")
+    mo.add_argument("--tenant-key", default=None, help="redaction key (default: random per run)")
+    mo.add_argument("--exit-on-alarm", action="store_true", help="exit 3 if any alarm fired")
     i = ss.add_parser("ingest", help="import an external trace (redacted on the way in)")
     i.add_argument(
         "--format", choices=("jsonl", "otel", "mcp", "tau", "tau2", "agentdojo"), required=True
