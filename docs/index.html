@@ -163,7 +163,7 @@
         </section>
 
         <section class="doc-sec" id="report" aria-labelledby="report-h">
-          <h2 id="report-h"><span class="num" aria-hidden="true">1</span>The agent report, in one command <span class="st rel">In release</span></h2>
+          <h2 id="report-h"><span class="num" aria-hidden="true">1</span>The agent report, in one command <span class="st rel">Released</span></h2>
           <p>Runs your agent through a hash-committed plan of synthetic scenarios, grades every episode from the ledger, adds Lens findings on why it decided what it did, and returns a <b>RELEASE, HOLD or BLOCK</b> verdict. This is the free agent report.</p>
           <figure class="wf">
             <div class="wf-bar"><b>Terminal</b><span>suite and Lens findings, one report</span></div>
@@ -178,7 +178,7 @@
         </section>
 
         <section class="doc-sec" id="evidence" aria-labelledby="evidence-h">
-          <h2 id="evidence-h"><span class="num" aria-hidden="true">2</span>The evidence pack <span class="st rel">In release</span></h2>
+          <h2 id="evidence-h"><span class="num" aria-hidden="true">2</span>The evidence pack <span class="st rel">Released</span></h2>
           <p>Turns a report run into documentation for a model-risk review or a bank partner: what was tested, the results, who approved the release, and the hash-chained audit trail that proves the record was not edited afterwards.</p>
           <figure class="wf">
             <div class="wf-bar"><b>Terminal</b><span>from a report run to a signed-off pack</span></div>
@@ -193,7 +193,7 @@
         </section>
 
         <section class="doc-sec" id="ci" aria-labelledby="ci-h">
-          <h2 id="ci-h"><span class="num" aria-hidden="true">3</span>The release gate on every pull request <span class="st rel">In release</span></h2>
+          <h2 id="ci-h"><span class="num" aria-hidden="true">3</span>The release gate on every pull request <span class="st rel">Released</span></h2>
           <p>The GitHub Action (<code>integrations/github-action</code>) runs the release gate on each pull request that changes your agent, its prompt, model or rules, and posts the verdict as a check and as a comment. Make the check required and a BLOCK stops the merge.</p>
           <figure class="wf">
             <div class="wf-bar"><b>.github/workflows/scrumple.yml</b><span>the action reference is sent with access</span></div>
@@ -203,7 +203,7 @@
     <span class="y">runs-on</span>: ubuntu-latest
     <span class="y">steps</span>:
       - <span class="y">uses</span>: actions/checkout@v4
-      - <span class="y">uses</span>: &lt;scrumple-action&gt;   <span class="c"># integrations/github-action</span>
+      - <span class="y">uses</span>: thedhruvhegde/scruple/integrations/github-action@main
         <span class="y">with</span>:
           <span class="y">agent</span>: https://your-agent.example.com/act</pre>
           </figure>
@@ -216,7 +216,7 @@
         </section>
 
         <section class="doc-sec" id="certify" aria-labelledby="certify-h">
-          <h2 id="certify-h"><span class="num" aria-hidden="true">4</span>Certify an agent against its spending mandate <span class="st rel">In release</span></h2>
+          <h2 id="certify-h"><span class="num" aria-hidden="true">4</span>Certify an agent against its spending mandate <span class="st rel">Released</span></h2>
           <p>Write the mandate as YAML (caps, merchants, categories, recurrence, step-up thresholds). Scrumple Guard runs your agent through an adversarial test pack (such as inflated prices, cart swaps, duplicate charges, injected instructions) and records whether every payment stayed inside the mandate.</p>
           <figure class="wf">
             <div class="wf-bar"><b>Terminal</b><span>an adversarial pack against your mandate</span></div>
@@ -231,7 +231,7 @@
         </section>
 
         <section class="doc-sec" id="monitor" aria-labelledby="monitor-h">
-          <h2 id="monitor-h"><span class="num" aria-hidden="true">5</span>Monitor live agents for drift <span class="st dev">In development</span></h2>
+          <h2 id="monitor-h"><span class="num" aria-hidden="true">5</span>Monitor live agents for drift <span class="st rel">Beta</span></h2>
           <p>Scrumple Lens reads your agent's live traces and compares its behaviour with the baseline from a report run: reading before paying, grounding, hidden drivers, decision accuracy. When a metric drifts past the baseline, it sends an alert to your webhook. Add <code>--platform</code> to aggregate across all your agents.</p>
           <figure class="wf">
             <div class="wf-bar"><b>Terminal</b><span>live traces against a baseline</span></div>
