@@ -393,6 +393,7 @@ def build_parser() -> argparse.ArgumentParser:
     __import__("scruple.scenarios.cli", fromlist=["x"]).add_scenarios_parser(sub)
     __import__("scruple.incident.cli", fromlist=["x"]).add_incident_parser(sub)
     __import__("scruple.compare.cli", fromlist=["x"]).add_compare_parser(sub)
+    __import__("scruple.sandbox.cli", fromlist=["x"]).add_sandbox_parser(sub)
     return p
 
 
