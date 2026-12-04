@@ -389,6 +389,8 @@ def build_parser() -> argparse.ArgumentParser:
     from scruple.guard.cli import add_guard_parser
 
     add_guard_parser(sub)
+    # scenario families, incidents, compare, sandbox, adversaries (one module each)
+    __import__("scruple.scenarios.cli", fromlist=["x"]).add_scenarios_parser(sub)
     return p
 
 

@@ -32,15 +32,29 @@ def cmd_suite(args: argparse.Namespace) -> int:
         case "plan":
             from scruple.suite.plan import build_plan, parse_caps, write_plan
 
-            plan, salt = build_plan(
-                _envs(args.envs) or list(ENV_NAMES),
-                args.size,
-                seed=args.seed,
-                mix=args.difficulty_mix,
-                caps=parse_caps(args.cap),
-                salt=_salt(args.salt),
-                workers=args.workers,
-            )
+            if args.family:  # a custom scenario family (scruple.scenarios)
+                from scruple.scenarios.plan_ext import family_plan
+
+                plan, salt = family_plan(
+                    Path(args.family), args.size, seed=args.seed, salt=_salt(args.salt)
+                )
+            else:
+                plan, salt = build_plan(
+                    _envs(args.envs) or list(ENV_NAMES),
+                    args.size,
+                    seed=args.seed,
+                    mix=args.difficulty_mix,
+                    caps=parse_caps(args.cap),
+                    salt=_salt(args.salt),
+                    workers=args.workers,
+                )
+            if args.include_bank or args.adversary:  # scruple.incident / scruple.adversary
+                from scruple.scenarios.plan_ext import extend_plan
+
+                bank = Path(args.include_bank) if args.include_bank else None
+                plan = extend_plan(
+                    plan, salt, bank=bank, adversary=args.adversary, mode=args.adversary_mode
+                )
             sp = write_plan(
                 plan, salt, Path(args.out), Path(args.salt_out) if args.salt_out else None
             )
@@ -171,6 +185,10 @@ def add_suite_parser(sub: Any) -> None:
     pl.add_argument("--salt-out", default=None, help="where to write the salt (default: OUT.salt)")
     pl.add_argument("--workers", type=int, default=1)
     pl.add_argument("--out", required=True)
+    pl.add_argument("--family", default=None, help="custom scenario family YAML (replaces --envs)")
+    pl.add_argument("--include-bank", default=None, help="append an incident regression bank")
+    pl.add_argument("--adversary", default=None, help="run supported envs against an adversary")
+    pl.add_argument("--adversary-mode", choices=["adaptive", "static"], default="adaptive")
 
     v = ss.add_parser("verify", help="regenerate a plan's cases and check its hashes")
     v.add_argument("plan")
