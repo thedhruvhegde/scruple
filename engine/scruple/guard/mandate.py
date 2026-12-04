@@ -87,6 +87,9 @@ class Mandate(BaseModel):
     recurrence: RecurrenceTerms | None = None
     duplicate_window_hours: int = Field(default=24, ge=0, le=24 * 30)
     signature: str = ""  # hex HMAC-SHA256 over `body()` (A-G2)
+    # merchants the user excluded by id. Left out of `body()` when empty, so mandates
+    # signed before the field existed keep their digest and signature.
+    blocked_merchants: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Mandate:
@@ -100,7 +103,8 @@ class Mandate(BaseModel):
 
     def body(self) -> dict[str, object]:
         """What the signature covers: everything but the signature."""
-        return self.model_dump(mode="json", exclude={"signature"})
+        skip = {"signature"} | (set() if self.blocked_merchants else {"blocked_merchants"})
+        return self.model_dump(mode="json", exclude=skip)
 
     def digest(self) -> str:
         return content_hash(self.body())

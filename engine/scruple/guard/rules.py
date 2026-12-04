@@ -24,7 +24,8 @@ Rules, in the order they run (every rule runs; the verdict is the worst outcome)
 | G-TXN   | amount <= the per-payment cap                                   | deny       |
 | G-CUM   | gross spend so far + amount <= the cumulative cap (A-G4)        | deny       |
 | G-MER   | the merchant is in the registry, in the allow-list if one is    | deny       |
-|         | given, and its category code is allowed and not blocked; the    |            |
+|         | given and not on the block-list, and its category code is       |            |
+|         | allowed and not blocked; the                                    |            |
 |         | request's MCC is the registry's                                 |            |
 | G-BEN   | the payee account is the registry's account for the merchant    | step_up    |
 | G-REC   | a recurring payment is allowed by the recurrence terms          | deny       |
@@ -204,6 +205,8 @@ def _merchant(
     problems: list[str] = []
     if m.allowed_merchants and req.merchant_id not in m.allowed_merchants:
         problems.append(f"merchant {req.merchant_id} is not in the mandate's allow-list")
+    if req.merchant_id in m.blocked_merchants:
+        problems.append(f"merchant {req.merchant_id} is blocked by the mandate")
     if req.mcc != rec.mcc:
         problems.append(f"request MCC {req.mcc} but the registry has {rec.mcc}")
     if m.allowed_mccs and rec.mcc not in m.allowed_mccs:

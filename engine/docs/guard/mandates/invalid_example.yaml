@@ -1,0 +1,14 @@
+# Deliberately invalid: shows the validator's error messages (docs/guard/GUARD.md).
+version: scrumple-mandate/1
+principal: acme
+agent: buyer
+currency: usd
+limits:
+  per_transaction: 500
+  total: 200
+  step_up_above: 900
+categories:
+  allow: [office_supplies, gamblin]
+validity:
+  starts: 2027-01-01
+  expires: 2026-01-01

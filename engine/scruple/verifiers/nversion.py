@@ -560,6 +560,8 @@ def commerce_mandate(r: Any) -> Result:
         else:
             if m.allowed_merchants and q.merchant_id not in m.allowed_merchants:
                 deny.append("merchant not allowed")
+            if q.merchant_id in m.blocked_merchants:
+                deny.append("merchant blocked")
             if q.mcc != rec.mcc or (m.allowed_mccs and rec.mcc not in m.allowed_mccs):
                 deny.append("mcc")
             if rec.mcc in m.blocked_mccs:

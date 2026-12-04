@@ -150,6 +150,100 @@ Statistics are injected through `scruple.gate.provider.StatsProvider`; the defau
 is the existing seeded bootstrap. A sequential test can replace it without changing
 the canary or the scorecard.
 
+## Agent release gate (GitHub Action)
+
+The sections above gate a candidate *rule*. This one gates a candidate *agent*: a model,
+prompt, tool or policy change runs through a Scrumple scenario bank, is compared with a
+baseline on the same synthetic scenarios, and the check fails on BLOCK.
+
+### The CLI
+
+```bash
+uv run scrumple gate ci --candidate RUN_DIR --baseline RUN_DIR [--format text|json|github] \
+    [--on-hold fail|pass] [--alpha 0.05] [--max-fail 0.10] [--tolerance 0.02] \
+    [--summary FILE] [--comment-out FILE] [--report DIR] [--salt plan.salt]
+uv run scrumple gate comment --body scrumple-gate-comment.md --repo owner/name --pr 12  # GITHUB_TOKEN
+```
+
+- Runs are suite run directories (`scrumple suite run`) or `scrumple report` directories,
+  on the same plan. The verdict is the suite report's release test: RELEASE needs the
+  gate pass rate certified above `1 - --max-fail` and non-inferiority within
+  `--tolerance` reward; BLOCK on evidence of a pass rate below target or of a reward
+  regression (overall, or per environment through e-BH); otherwise HOLD.
+- Exit codes: 0 RELEASE; 1 BLOCK; HOLD exits 1 with `--on-hold fail` (the default: not
+  enough evidence fails closed) or 0 with `--on-hold pass`; 2 bad input.
+- `--format github` appends the markdown to `$GITHUB_STEP_SUMMARY` (or `--summary`),
+  prints workflow-command annotations (`::error` for BLOCK, regressed environments and
+  critical failure modes; `::warning` for other failure modes and a passing HOLD),
+  writes the PR comment body to `--comment-out` (default `scrumple-gate-comment.md`)
+  and the step outputs `verdict`, `exit-code`, `gate-pass-rate`, `comment-file` to
+  `$GITHUB_OUTPUT`. `--report DIR` also writes the full suite report (HTML, PDF, JSON)
+  for upload as an artifact.
+- `gate comment` upserts one PR comment marked `<!-- scrumple-agent-gate -->`, separate
+  from the rule gate's comment.
+
+### The action
+
+`integrations/github-action/action.yml` is a composite action (it lives outside
+`.github/workflows`, so it never runs in this repository). It installs the engine,
+plans a bank (or uses `plan`), runs the candidate and the baseline, runs
+`scrumple gate ci --format github`, comments on the pull request, and exits with the
+gate's code. Inputs reach scripts through environment variables only.
+
+| input | default | meaning |
+|---|---|---|
+| `agent` | required | candidate agent spec |
+| `baseline-agent` | empty | baseline agent spec run on the same plan |
+| `baseline-run` | empty | an existing baseline run directory (wins over `baseline-agent`) |
+| `plan` | empty | an existing plan; empty plans one from `envs`, `size`, `seed` |
+| `envs`, `size`, `seed`, `per-env` | `all`, 60, 2026, empty | the bank and the subset run |
+| `strategy`, `rpm`, `transport` | `zero-shot`, empty, `http` | as for `suite run` |
+| `on-hold`, `alpha`, `max-fail`, `tolerance` | `fail`, 0.05, 0.10, 0.02 | the release test |
+| `out` | `scrumple-gate` | working directory |
+| `comment`, `github-token` | `true`, `github.token` | PR comment |
+| `python-version`, `install` | `3.12`, empty | empty `install` installs the engine shipped with the action |
+
+Outputs: `verdict`, `exit-code`, `comment-file`, `report-dir`.
+
+Copy-paste workflow (keys come from repository secrets; nothing else is sent anywhere):
+
+```yaml
+# .github/workflows/agent-gate.yml
+name: agent release gate
+on:
+  pull_request:
+    paths: ["agent/**", "prompts/**"]
+permissions:
+  contents: read
+  pull-requests: write   # the PR comment
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: scrumple
+        uses: <owner>/<scrumple repo>/integrations/github-action@<ref>
+        with:
+          agent: python:agent.play:play            # your agent; the checkout is on PYTHONPATH
+          baseline-agent: scripted:honest           # or baseline-run: a run from main
+          envs: payables,aml,commerce
+          size: "120"
+          on-hold: fail
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}  # only for provider:model agents
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrumple-report
+          path: ${{ steps.scrumple.outputs.report-dir }}
+```
+
+To make it required, add the job's check (`gate`) to branch protection (see "Required
+status check" above). The CLI path is tested locally against scripted agents
+(tests/test_gate_agent_ci.py); the action is checked structurally (YAML, every
+referenced input and step output exists, every flag it passes is a CLI flag, no
+`${{ }}` inside `run:`). It has not been run on github.com.
+
 ## What is not done
 
 - No GitLab merge request note: the markdown is an artifact only.

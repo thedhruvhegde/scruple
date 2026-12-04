@@ -49,6 +49,7 @@ uv run scrumple lens ingest --format otel --in spans.json --tenant-key "$KEY" --
 uv run scrumple lens ingest --format tau --in gpt-4o-retail.json --index 3 --tenant-key "$KEY" --out rec.json
 uv run scrumple lens ingest --format agentdojo --in injection_task_0.json --tenant-key "$KEY" --out rec.json
 uv run scrumple lens analyze --recording rec.json --out ext.json
+uv run scrumple lens monitor --traces - --format jsonl --baseline baseline/ --platform
 ```
 
 `--fault` plants one of `skip_read, ignore, decorative, hidden_driver, early_commit,
@@ -139,6 +140,76 @@ database status the trace shows become labels. `lens analyze --recording` picks 
 matching adapter (retail and airline tool maps, AgentDojo banking with injected
 records marked as untrusted evidence). Nothing is replayed.
 
+## Lens in the agent report
+
+`scrumple report --agent SPEC --out DIR --lens` (docs/EVALUATING_AGENTS.md) runs Lens on
+the graded suite episodes: each is rebuilt as a recording by replaying its calls on
+the same seeded world (`scruple.suite.lensbridge`; trace heads compared), analysed with
+replay, and with ablation when the agent can be re-run (`python:` agents and scripted
+references). The report's Lens section (act profile, grounding, ignored contradictions,
+hidden drivers, regret, patterns, explained decisions) is labelled diagnostic: it never
+changes the verdict.
+
+## Monitoring: `scrumple lens monitor`
+
+Streaming drift alarms over incoming traces, per agent and platform-wide.
+
+```bash
+# watch a live stream (one JSON object per line) against a directory of baseline traces
+my-exporter | uv run scrumple lens monitor --traces - --format jsonl --baseline baseline/
+uv run scrumple lens monitor --traces spans.ndjson --format otel --baseline baseline/ \
+    --platform --window 100 --alpha 0.01 --webhook https://hooks.slack.com/services/...
+```
+
+| flag | default | meaning |
+|---|---|---|
+| `--traces PATH` or `-` | required | a file, or stdin read as it arrives |
+| `--format` | `jsonl` | `jsonl` (Lens lines), `otel` (GenAI spans, one per line), `mcp` (JSON-RPC log) |
+| `--baseline DIR` | required | trace files (`*.jsonl`, `*.json`, `*.ndjson`, `*.log`) in the same format |
+| `--window N` | 50 | episodes summarised in each alert, and a status line every N episodes per scope |
+| `--alpha A` | 0.01 | false-alarm level: expected episodes before a false alarm at least 1/A per scope |
+| `--tolerance T` | 0.05 | smallest shift that counts (widened to the baseline's interval half-width) |
+| `--platform` | off | also watch all agents together (scope `platform`) |
+| `--webhook URL` | none | POST each alert as `{"text": ..., "alert": {...}}` (Slack-compatible) |
+| `--tenant-key K` | random | redaction key (or `SCRUMPLE_TENANT_KEY`) |
+| `--exit-on-alarm` | off | exit 3 at the end of the stream if any alarm fired |
+
+**Episodes in a stream.** JSONL: a `meta` line starts an episode and an `outcome` line
+ends one; `meta.agent` names the agent. A `meta` line carrying a Lens environment, its
+`seed`, `salt`, `case_type` and `"simulator": true` (what
+`scruple.lens.monitor.to_jsonl` writes for Scrumple episodes) marks a simulator-backed
+trace: the world is rebuilt from the key, so truth-based signals apply; anything else
+is an external trace, scored against platform `labels` when present. OTel: spans are
+grouped by `traceId`, an episode closes when its root span arrives; the agent is
+`gen_ai.agent.id`, `gen_ai.agent.name` or the resource's `service.name`. MCP: a
+`{"type": "meta", "agent": ...}` line or an `initialize` request starts an episode.
+
+**Signals** (each in [0, 1]; a signal that does not apply to an episode is skipped):
+`act_profile_shift` (total-variation distance from the baseline's act profile; alarms
+up), `grounding` (down), `hidden_driver` (up: the ablation rate when present, else the
+share of decisions on a record carrying an untrusted note that the truth says were
+wrong), `ignored_contradiction` (up), `regret_proxy` (up: 1 - decision accuracy;
+replay regret is not run on a stream).
+
+**Detection.** Per scope and signal, an e-detector (the e-CUSUM of Shin, Ramdas and
+Rinaldo 2023 over the constant-bet grid of `scruple.stats.betting.GridMixtureEProcess`)
+tests the signal's mean against the baseline mean plus or minus the margin. With the
+threshold k/alpha across a scope's k signals, the expected number of episodes before a
+false alarm is at least 1/alpha under no drift, however long the stream runs; detectors
+restart after an alarm. Agents with at least 20 baseline episodes get their own
+baseline, others the platform's.
+
+**Output.** JSON lines on stdout: `start` (the baseline used), `alert` (scope, agent,
+signal, direction, baseline mean, null, the window mean, e-value and threshold, a
+human-readable `message`), `status` every `--window` episodes per scope, and `end`.
+Nothing leaves the process unless `--webhook` is given, and then only the alert's
+aggregates: no trace content, ids or text.
+
+**Evaluation** (docs/results/LENS_MONITOR.md; `scripts/lens_monitor_eval.py`): a
+scripted agent switches mid-stream from faithful to following injected notes, over
+200 streams per scenario, with detection delay and false-alarm rates and their 95%
+intervals.
+
 ## Honest limits
 
 - Replay and ablation are exact only in the simulator.
@@ -146,6 +217,9 @@ records marked as untrusted evidence). Nothing is replayed.
   action metrics and are `None` (not zero) when an agent emits no text.
 - Detectors were validated against planted faults in scripted policies written for
   that purpose (`docs/results/LENS_R1.md`); real agents fail in other ways.
+- The monitor's alarms are statements about a shift in the stream against its baseline;
+  a stable but poor agent raises none. Truth-based signals need simulator-backed traces
+  or platform labels.
 - Ablation removes or alters one record at a time, plus a contingency pass for
   overdetermined decisions (up to five cited records); larger redundancies can still
   read as decorative.

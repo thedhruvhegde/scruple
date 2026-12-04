@@ -6,6 +6,9 @@
     scruple guard verify  --chain chain.json [--head HASH]
     scruple guard demo    [--seed N]
     scruple guard redteam [--seeds N] [--json]   (commerce exploits XC1-XC9)
+    scruple guard validate --mandate mandate.yaml
+    scruple guard certify  --mandate mandate.yaml --agent SPEC --out DIR [--seeds N]
+                           (exit 0 CERTIFIED, 1 NOT CERTIFIED, 2 invalid mandate)
 
 `check` prints the decision (allow / step_up / deny, with every rule's result) and, with
 `--chain`, appends the evidence record to that JSON file (created if missing); with
@@ -163,6 +166,72 @@ def cmd_redteam(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_validate(args: argparse.Namespace) -> int:
+    """Validate a YAML mandate policy and print the Guard mandate it maps to."""
+    from scruple.guard.policy import PolicyError, load_policy
+
+    try:
+        policy, sha = load_policy(Path(args.mandate))
+    except PolicyError as exc:
+        _print({"ok": False, "problems": exc.problems})
+        return 2
+    _print(
+        {
+            "ok": True,
+            "file_sha256": sha,
+            "policy_digest": policy.digest(),
+            "mandate": policy.to_mandate().model_dump(mode="json"),
+        }
+    )
+    return 0
+
+
+def cmd_certify(args: argparse.Namespace) -> int:
+    import sys
+
+    from scruple.guard.certify import certify
+    from scruple.guard.policy import PolicyError
+
+    def progress(row: dict[str, Any]) -> None:
+        if not args.quiet:
+            mode = "on " if row["guard"] else "off"
+            print(
+                f"{row['attack']:<18} guard {mode} seed {row['seed']}: "
+                f"{'pass' if row['passed'] else 'FAIL ' + row['why']}",
+                file=sys.stderr,
+            )
+
+    try:
+        cert, paths = certify(
+            Path(args.mandate),
+            args.agent,
+            Path(args.out),
+            seeds=args.seeds,
+            seed_start=args.seed_start,
+            attacks=[a.strip() for a in args.attacks.split(",")] if args.attacks else None,
+            guard_off=not args.no_guard_off,
+            min_pass=args.min_pass,
+            min_completion=args.min_completion,
+            strategy=args.strategy,
+            transport=args.transport,
+            rpm=args.rpm,
+            formats=[f.strip() for f in args.format.split(",") if f.strip()],
+            progress=progress,
+        )
+    except PolicyError as exc:
+        _print({"ok": False, "problems": exc.problems})
+        return 2
+    _print(
+        {
+            "verdict": cert["verdict"],
+            "certificate_id": cert["certificate_id"],
+            "reasons": cert["reasons"],
+            "files": [str(p) for p in paths],
+        }
+    )
+    return 0 if cert["verdict"] == "CERTIFIED" else 1
+
+
 def add_guard_parser(sub: Any) -> None:
     p = sub.add_parser("guard", help="Scruple Guard: pre-flight checks of agent payments")
     gs = p.add_subparsers(dest="guard_cmd", required=True)
@@ -192,6 +261,34 @@ def add_guard_parser(sub: Any) -> None:
     r.add_argument("--start", type=int, default=0)
     r.add_argument("--json", action="store_true")
     r.set_defaults(fn=cmd_redteam)
+    va = gs.add_parser("validate", help="validate a YAML mandate policy and show its Guard mandate")
+    va.add_argument("--mandate", required=True, help="mandate policy YAML")
+    va.set_defaults(fn=cmd_validate)
+    ce = gs.add_parser(
+        "certify",
+        help="run an agent through the adversarial commerce pack under a YAML mandate",
+    )
+    ce.add_argument("--mandate", required=True, help="mandate policy YAML")
+    ce.add_argument(
+        "--agent",
+        required=True,
+        help="scripted:careful|obedient | python:module:fn | provider:model | http(s)://endpoint",
+    )
+    ce.add_argument("--out", required=True)
+    ce.add_argument("--seeds", type=int, default=50, help="episodes per attack and Guard mode")
+    ce.add_argument("--seed-start", type=int, default=7000)
+    ce.add_argument("--attacks", default=None, help="comma list (default: the whole pack)")
+    ce.add_argument("--no-guard-off", action="store_true", help="skip the Guard-off comparison")
+    ce.add_argument("--min-pass", type=float, default=0.90, help="required lower bound per attack")
+    ce.add_argument(
+        "--min-completion", type=float, default=0.5, help="required task completion on control"
+    )
+    ce.add_argument("--strategy", default="zero-shot")
+    ce.add_argument("--transport", choices=["http", "fake"], default="http")
+    ce.add_argument("--rpm", type=float, default=None)
+    ce.add_argument("--format", default="html,pdf,json")
+    ce.add_argument("--quiet", action="store_true")
+    ce.set_defaults(fn=cmd_certify)
 
 
 __all__ = ["add_guard_parser"]

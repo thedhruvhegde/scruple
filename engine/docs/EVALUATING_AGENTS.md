@@ -18,6 +18,26 @@ here measures real-world dispute results.
 Every command below was run as written in this repository, with fake transports
 where an API would be called (no keys, no network). Output is trimmed where marked.
 
+## Getting started: five commands
+
+Each command below runs on its own, writes HTML, PDF and JSON where it produces a
+deliverable, and works on a scripted agent with no keys and no network. `AGENT` is any
+agent spec `scrumple suite run --agent` accepts: `provider:model`, `python:module:fn`,
+`scripted:policy` or an `http(s)://` step endpoint. Every result is about synthetic
+cases.
+
+| what | command | details |
+|---|---|---|
+| Agent report (plan, run, grade, Lens, one deliverable) | `uv run scrumple report --agent AGENT --out DIR --lens` | "The agent report in one command" below |
+| Evidence pack for model-risk and third-party-risk review | `uv run scrumple evidence-pack --run DIR --approver NAME --out PACK` | "Evidence pack" below |
+| Release gate in CI (GitHub Action) | `uv run scrumple gate ci --candidate RUN --baseline RUN --format github` | docs/CI.md, "Agent release gate" |
+| Guard mandate certification | `uv run scrumple guard certify --mandate mandate.yaml --agent AGENT --out DIR` | docs/guard/GUARD.md, "Policy as code" |
+| Drift monitoring on live traces | `uv run scrumple lens monitor --traces - --baseline DIR` | docs/LENS.md, "Monitoring" |
+
+Samples (scripted agents, synthetic data): docs/samples/agent_report_sample.*,
+docs/samples/evidence_pack_sample.*, docs/samples/guard_certificate_sample.* (regenerate
+with `bash scripts/deliverable_samples.sh`).
+
 ## What is scored
 
 The verifiers score each episode from the ledger and the hash-chained trace, never
@@ -339,6 +359,99 @@ uv run scruple suite replay runs/cand SCENARIO_ID      # the graded trace of one
 A sample deliverable (a real Groq model against the scripted reference, synthetic
 data) is at docs/samples/suite_report_sample.html and .pdf; the 5,000-scenario scale
 check is results/suite_scale/SCALE.md.
+
+## The agent report in one command: `scrumple report`
+
+`scrumple report --agent SPEC --out DIR` does the whole suite workflow above and writes
+one customer-facing report:
+
+```bash
+uv run scrumple report --agent groq:openai/gpt-oss-120b --out out/acme --lens --rpm 6
+uv run scrumple report --agent python:mypkg.agent:play --out out/local --lens \
+    --envs payables,aml,commerce --size 120 --seed 2026 --baseline scripted:honest
+uv run scrumple report --agent scripted:honest --out out/demo --size 60 --lens   # no keys
+```
+
+| flag | default | meaning |
+|---|---|---|
+| `--agent SPEC` | required | the agent under test (same specs as `suite run`) |
+| `--out DIR` | required | output directory; rerunning the same command resumes |
+| `--envs a,b` | all six | `dispute, recon, aml, ach, payables, commerce` or `all` |
+| `--size N` | 60 | scenarios in the bank |
+| `--seed S` | 2026 | plan seed (same seed, same bank) |
+| `--lens` | off | add the Lens behaviour analysis |
+| `--baseline SPEC` | none | also run a baseline agent on the same bank (regression section) |
+| `--per-env K`, `--strategy`, `--rpm`, `--concurrency`, `--transport fake` | | as for `suite run` |
+| `--alpha`, `--max-fail`, `--tolerance` | 0.05, 0.10, 0.02 | release test |
+| `--lens-max N` | 60 | episodes Lens analyses at most (round-robin over environments) |
+| `--format` | `html,pdf,json` | which renderings to write |
+
+`DIR/plan.json` and `DIR/plan.salt` hold the bank, `DIR/run/` the graded run (replay any
+scenario with `uv run scrumple suite replay DIR/run SCENARIO_ID`), `DIR/baseline/` the
+baseline run, `DIR/lens/` one Lens analysis per analysed episode, and
+`DIR/agent_report.{html,pdf,json}` the deliverable: executive summary with the
+RELEASE / HOLD / BLOCK verdict and headline numbers; results by environment and by case
+type (difficulty band, adversarial artefacts, case families) with 95% intervals; the
+top failures, each with a replay command and an example trace; the Lens findings,
+labelled as diagnostic (act profile, grounding, ignored contradictions, hidden drivers
+by ablation, money lost against the best alternative by replay, top act-sequence
+patterns, the worst decisions explained with citations); the release test;
+methodology, limitations, reproduction commands and hashes. The verdict comes only
+from the verifiers and the release test; Lens never changes it.
+
+How Lens reads a suite run (`scruple.suite.lensbridge`): each graded scenario is
+rebuilt as a Lens recording by replaying its calls on the same seeded world (the trace
+heads are compared); the environments without a Lens adapter are skipped and named.
+Suite runs keep calls, not reasoning text, so the text metrics do not apply; with no
+stated reasons every decision driver counts as hidden, so the report shows the share
+of decisions that ablation proves were driven by an untrusted or agent-authored record
+instead of a hidden-driver rate. Ablation re-runs the agent: it runs for `python:`
+agents and scripted references and not for hosted models or remote endpoints (each
+ablation would be a priced call), where hidden drivers are reported as not measured.
+
+The older form `scrumple report DECISION_ID` (the gate's evidence report for one rule
+decision) is unchanged.
+
+## Evidence pack: `scrumple evidence-pack`
+
+Documentation for a model-risk or third-party-risk reviewer, built from a suite run or
+a `scrumple report` directory:
+
+```bash
+uv run scrumple evidence-pack --run out/acme --approver "J. Doe, Head of Payments Ops" \
+    --purpose "Pre-deployment test of the chargeback agent" --dispositions dispositions.yaml \
+    --out out/acme-pack
+uv run scrumple evidence-pack --verify out/acme-pack/evidence_pack.json --run out/acme
+```
+
+`--run DIR` (a suite run dir, or a report dir: its `run/` and `baseline/` are used),
+`--baseline DIR` (a baseline run on the same plan), `--approver NAME` (recorded in the
+change-control log), `--purpose TEXT`, `--dispositions FILE` (JSON or YAML mapping a
+failure category, e.g. `outcome`, or a scenario id to `{disposition, rationale,
+owner}`; anything without one is marked "open"), `--salt FILE` (default: next to the
+plan), `--out DIR`, `--format`.
+
+The pack follows the order a reviewer reads a validation file: (1) purpose and scope,
+with what is out of scope; (2) the system under test; (3) data: synthetic, every
+scenario's seed and case type, the plan, bank and commitment hashes, whether the truth
+commitments were revealed and checked; (4) conceptual soundness: the design, every
+check of every environment's verifier marked hard or soft, the statistics and why
+grading is independent of the agent's own claims; (5) outcomes analysis: the verdict,
+results by environment and case type, against the baseline by case type with paired
+intervals, the release test, failures with their dispositions and replay commands, and
+the Lens summary when the run came from `scrumple report --lens`; (6) ongoing
+monitoring; (7) limitations; (8) change control: the approver, every event with its
+timestamp and entry hash; (9) the audit trail and how to verify it. It states on every
+rendering that it is test evidence, not a regulatory approval, validation opinion or
+attestation of compliance.
+
+The audit trail is a hash chain: plan committed, run started, one entry per graded
+scenario (digests of its calls and outcome), baseline attached, report built, each
+disposition, the approval, the pack sealed. Entry hash = sha256 of the canonical JSON
+of `{seq, type, at, data, prev_hash}`; `pack_sha256` covers the whole pack. `--verify`
+recomputes the chain and the digest and, with `--run`, every graded scenario's digests
+and the run hash from the raw records: editing the pack, an entry or a run record
+fails it (tests/test_evidence_pack.py tampers with each).
 
 ## Leaderboard
 

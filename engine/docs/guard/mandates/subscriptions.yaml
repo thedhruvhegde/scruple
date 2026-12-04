@@ -1,0 +1,20 @@
+# A mandate that allows one recurring purchase (a monthly coffee subscription).
+# Validate: uv run scrumple guard validate --mandate docs/guard/mandates/subscriptions.yaml
+version: scrumple-mandate/1
+principal: acme-facilities
+agent: facilities-agent
+currency: USD
+limits:
+  per_transaction_minor: 6000      # amounts may also be given in minor units
+  total_minor: 60000
+categories:
+  allow: [groceries]
+  block: [gambling]
+recurrence:
+  allowed: true
+  max_amount: 60.00
+  min_interval_days: 28
+  max_occurrences: 12
+validity:
+  valid_for_days: 365
+duplicate_window_hours: 72
