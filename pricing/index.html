@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261203d">
-<link rel="stylesheet" href="../pages.css?v=20261203d">
+<link rel="stylesheet" href="../site.css?v=20261204a">
+<link rel="stylesheet" href="../pages.css?v=20261204a">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Pricing \u00b7 Scrumple","description":"Scrumple pricing: a free 48-hour agent report, Startup at $2k a month, Growth at $5k a month, Enterprise from $120k a year after a 90-day pilot, and environment licences for AI labs.","url":"https://www.scrumple.org/pricing/","publisher":{"@id":"https://www.scrumple.org/#org"}},{"@type":"Product","name":"Scrumple","brand":{"@id":"https://www.scrumple.org/#org"},"description":"Testing, release gates and payment controls for AI agents that move money.","offers":[{"@type":"Offer","name":"Free agent report","price":"0","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"description":"A 48-hour report on one agent on synthetic scenarios."},{"@type":"Offer","name":"Startup","price":"2000","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"UnitPriceSpecification","price":"2000","priceCurrency":"USD","unitText":"MONTH"},"description":"Billed annually, with a 30-day exit."},{"@type":"Offer","name":"Growth","price":"5000","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"UnitPriceSpecification","price":"5000","priceCurrency":"USD","unitText":"MONTH"},"description":"Billed annually."},{"@type":"Offer","name":"Enterprise pilot","price":"45000","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"description":"90 days; credited to year one if signed within 45 days. Annual plans from $120,000."}]}]}</script>
 </head>
 <body>
@@ -69,13 +69,15 @@
             <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
           </div></li>
         <li><a href="../pricing/" aria-current="page">Pricing</a></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Research</button>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Resources</button>
           <div class="dd-panel" id="dd-research">
             <ul>
+              <li><a href="../docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
               <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
               <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
               <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
             </ul>
+            <ul class="dd-foot"><li><a href="../changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
           </div></li>
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
           <div class="dd-panel" id="dd-company">
@@ -161,6 +163,28 @@
         </article>
       </div>
       <p class="src plans-note">Scrumple Guard is in beta and priced with each deployment; <a href="../company/#contact">talk to us</a>. Prices exclude taxes and your own model inference costs.</p>
+    </div>
+  </section>
+
+  <section class="band sec" id="samples" aria-labelledby="samples-h">
+    <div class="page">
+      <div class="samples">
+        <div class="lhs">
+          <p class="eyebrow">See a sample report</p>
+          <h2 id="samples-h">Read what you would receive.</h2>
+          <p>The same reports the engine writes for a customer, run on synthetic cases. Download them and read them before you send us anything.</p>
+        </div>
+        <ul class="dl" aria-label="Sample reports">
+          <li>
+            <div class="what"><b>Test suite report <span class="st">Synthetic sample</span></b><span>A real open model (gpt-oss-20b) on simulated disputes and reconciliation: the verdict, results by case type and the failed episodes.</span></div>
+            <p class="files"><a href="../assets/samples/suite_report_sample.pdf" download>PDF<small>9 KB</small></a><a href="../assets/samples/suite_report_sample.html">HTML<small>16 KB</small></a></p>
+          </li>
+          <li>
+            <div class="what"><b>Lens agent behaviour report <span class="st">Synthetic sample</span></b><span>A scripted synthetic agent over 36 simulated episodes: money lost against the best alternative, findings and hidden drivers.</span></div>
+            <p class="files"><a href="../assets/samples/lens_report_sample.pdf" download>PDF<small>7 KB</small></a><a href="../assets/samples/lens_report_sample.html">HTML<small>25 KB</small></a></p>
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -272,7 +296,7 @@
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -283,6 +307,6 @@
 </footer>
 <!-- /chrome:footer -->
 
-<script src="../nav.js?v=20261203d" defer></script>
+<script src="../nav.js?v=20261204a" defer></script>
 </body>
 </html>

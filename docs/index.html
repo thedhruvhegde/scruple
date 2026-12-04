@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get started · Scrumple</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B14">
+<meta name="description" content="Get started with Scrumple: how to get access, and the five commands for agent reports, evidence packs, the GitHub release gate, Guard mandate certification and Lens monitoring.">
+<link rel="canonical" href="https://www.scrumple.org/docs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Get started · Scrumple">
+<meta property="og:description" content="Get started with Scrumple: how to get access, and the five commands for agent reports, evidence packs, the GitHub release gate, Guard mandate certification and Lens monitoring.">
+<meta property="og:url" content="https://www.scrumple.org/docs/">
+<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Get started · Scrumple">
+<meta name="twitter:description" content="Get started with Scrumple: how to get access, and the five commands for agent reports, evidence packs, the GitHub release gate, Guard mandate certification and Lens monitoring.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<link rel="icon" type="image/svg+xml" href="../assets/logos/bone-on-night/mark.svg">
+<link rel="icon" type="image/png" sizes="1024x1024" href="../assets/logos/bone-on-night/mark.png">
+<link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=20261204a">
+<link rel="stylesheet" href="../pages.css?v=20261204a">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Get started \u00b7 Scrumple","description":"Get started with Scrumple: how to get access, and the five commands for agent reports, evidence packs, the GitHub release gate, Guard mandate certification and Lens monitoring.","url":"https://www.scrumple.org/docs/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24">
+      <g transform="rotate(-6 12 11)">
+        <rect x="1.5" y="10" width="21" height="2.4" fill="currentColor"/>
+        <rect x="3" y="5.4" width="4.6" height="4.6" fill="var(--brass)"/>
+      </g>
+      <path d="M12 12.6L17.5 21.5H6.5Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- chrome:header -->
+<a class="skip" href="#top">Skip to content</a>
+<header class="bar band">
+  <div class="bar-in">
+    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-main">
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
+          <div class="dd-panel wide" id="dd-products">
+            <ul>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
+          <div class="dd-panel" id="dd-solutions">
+            <ul>
+              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
+              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
+              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li><a href="../pricing/">Pricing</a></li>
+        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-research">Resources</button>
+          <div class="dd-panel" id="dd-research">
+            <ul>
+              <li><a href="../docs/" aria-current="page"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
+              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
+              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
+              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
+          <div class="dd-panel" id="dd-company">
+            <ul>
+              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
+              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
+              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
+              <li><a href="../deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
+            </ul>
+          </div></li>
+      </ul>
+      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+    </nav>
+    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+  <span class="bar-rule" aria-hidden="true"><i></i></span>
+</header>
+<!-- /chrome:header -->
+
+<main id="top">
+  <section class="band pg-head" aria-labelledby="top-h">
+    <div class="page">
+      <div class="head">
+        <p class="eyebrow">Docs</p>
+        <h1 class="h1" id="top-h">Get started with Scrumple.</h1>
+        <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a certified spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
+        <div class="notice" role="note">
+          <p><b>The engine is available to pilot customers.</b> There is no public package yet. <a href="../company/#report">Request access</a> and we send install instructions and credentials; the commands below are what you run once you have them. Flags may change slightly before general release.</p>
+        </div>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Request access</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tight tint" aria-label="Getting started guide">
+    <div class="page doc">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#who">Who it is for</a></li>
+          <li><a href="#access">Get access</a></li>
+          <li><a href="#report">1. Agent report</a></li>
+          <li><a href="#evidence">2. Evidence pack</a></li>
+          <li><a href="#ci">3. GitHub Action</a></li>
+          <li><a href="#certify">4. Guard certification</a></li>
+          <li><a href="#monitor">5. Lens monitoring</a></li>
+          <li><a href="#integrations">Integrations</a></li>
+        </ol>
+      </nav>
+
+      <!-- every command on this page appears exactly once, in a block marked data-cmd="...";
+           update a flag there and nowhere else -->
+      <div class="doc-body">
+        <section class="doc-sec" id="who" aria-labelledby="who-h">
+          <h2 id="who-h">Who it is for</h2>
+          <p>Teams that put AI agents in front of money, and the people who have to sign off on them.</p>
+          <div class="dgrid three">
+            <div><h3>Fintechs shipping agents</h3><p>Engineering teams releasing agents for disputes, payments, reconciliation or AML review, and the model-risk teams who approve them.</p></div>
+            <div><h3>Agent-payment platforms</h3><p>Wallets, issuers and commerce platforms giving agents spending power under a signed mandate.</p></div>
+            <div><h3>AI labs &amp; data vendors</h3><p>Teams training or evaluating agents on financial work; see the <a href="../environments/">environment specification</a>.</p></div>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="access" aria-labelledby="access-h">
+          <h2 id="access-h">Get access</h2>
+          <ol class="steps">
+            <li><div><b>Request access</b><span>Use the <a href="../company/#report">request form</a> and choose the free agent report. Tell us how your agent is called: a model, an HTTP endpoint or a Python function.</span></div></li>
+            <li><div><b>Install the engine</b><span>We send the package or Docker image and a key. It runs in your environment; the scenarios are synthetic, so no customer data is needed to start.</span></div></li>
+            <li><div><b>Point it at your agent</b><span>Every command takes an agent spec. Three forms are supported:</span></div></li>
+          </ol>
+          <div class="tw">
+            <table>
+              <caption class="sr">Agent spec forms</caption>
+              <thead><tr><th scope="col">Spec</th><th scope="col">Your agent is</th></tr></thead>
+              <tbody>
+                <tr><td><code>openai:gpt-4.1</code></td><td>A model through the harness, as <code>provider:model</code> (Anthropic, OpenAI, Gemini, Mistral, Groq, Together, vLLM, Ollama or any OpenAI-compatible endpoint).</td></tr>
+                <tr><td><code>https://your-agent.example.com/act</code></td><td>An HTTP endpoint that receives each step and answers with a tool call.</td></tr>
+                <tr><td><code>python:my_agent:act</code></td><td>A Python function, as <code>python:module:function</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="report" aria-labelledby="report-h">
+          <h2 id="report-h"><span class="num" aria-hidden="true">1</span>The agent report, in one command <span class="st rel">In release</span></h2>
+          <p>Runs your agent through a hash-committed plan of synthetic scenarios, grades every episode from the ledger, adds Lens findings on why it decided what it did, and returns a <b>RELEASE, HOLD or BLOCK</b> verdict. This is the free agent report.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>suite and Lens findings, one report</span></div>
+            <pre class="term" data-cmd="report"><span class="p">$ </span>scrumple report --agent openai:gpt-4.1 --out report/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A report in HTML, PDF and JSON: the verdict, results by case type with 95% intervals, the episodes that failed with a replay command for each, and Lens findings.</span></li>
+            <li><b>Sample</b><span><a href="../assets/samples/suite_report_sample.pdf">Suite report (PDF)</a> and <a href="../assets/samples/lens_report_sample.pdf">Lens report (PDF)</a>, synthetic samples.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(from the synthetic sample report)</span></p>
+          <pre class="out">HOLD  gate pass 1/2 (95% CI 9%&ndash;91%)  critical failures 1  &rarr; report/ (html, pdf, json)</pre>
+        </section>
+
+        <section class="doc-sec" id="evidence" aria-labelledby="evidence-h">
+          <h2 id="evidence-h"><span class="num" aria-hidden="true">2</span>The evidence pack <span class="st rel">In release</span></h2>
+          <p>Turns a report run into documentation for a model-risk review or a bank partner: what was tested, the results, who approved the release, and the hash-chained audit trail that proves the record was not edited afterwards.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>from a report run to a signed-off pack</span></div>
+            <pre class="term" data-cmd="evidence-pack"><span class="p">$ </span>scrumple evidence-pack --run report/ --approver "Name" --out evidence/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A documentation pack for model-risk and bank-partner review, the named approver, and the SHA-256 audit chain with its end-to-end verification.</span></li>
+            <li><b>Rule</b><span>An agent's owner cannot approve its own promotion: the approver must be a different, named person.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">evidence/  approver: Name  audit chain verified end to end  &rarr; pack ready for review</pre>
+        </section>
+
+        <section class="doc-sec" id="ci" aria-labelledby="ci-h">
+          <h2 id="ci-h"><span class="num" aria-hidden="true">3</span>The release gate on every pull request <span class="st rel">In release</span></h2>
+          <p>The GitHub Action (<code>integrations/github-action</code>) runs the release gate on each pull request that changes your agent, its prompt, model or rules, and posts the verdict as a check and as a comment. Make the check required and a BLOCK stops the merge.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>.github/workflows/scrumple.yml</b><span>the action reference is sent with access</span></div>
+            <pre class="term" data-cmd="github-action"><span class="y">on</span>: pull_request
+<span class="y">jobs</span>:
+  <span class="y">release-gate</span>:
+    <span class="y">runs-on</span>: ubuntu-latest
+    <span class="y">steps</span>:
+      - <span class="y">uses</span>: actions/checkout@v4
+      - <span class="y">uses</span>: &lt;scrumple-action&gt;   <span class="c"># integrations/github-action</span>
+        <span class="y">with</span>:
+          <span class="y">agent</span>: https://your-agent.example.com/act</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A check on the pull request (pass, or fail on BLOCK) and a comment with the verdict, results by case type and the failed episodes.</span></li>
+            <li><b>Other CI</b><span>A GitLab template, or <code>scrumple ci run</code> in any pipeline (exit 0 pass, 1 blocked).</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">Scrumple release gate: HOLD  not enough evidence either way; run more scenarios from the same plan</pre>
+        </section>
+
+        <section class="doc-sec" id="certify" aria-labelledby="certify-h">
+          <h2 id="certify-h"><span class="num" aria-hidden="true">4</span>Certify an agent against its spending mandate <span class="st rel">In release</span></h2>
+          <p>Write the mandate as YAML (caps, merchants, categories, recurrence, step-up thresholds). Scrumple Guard runs your agent through an adversarial test pack (such as inflated prices, cart swaps, duplicate charges, injected instructions) and records whether every payment stayed inside the mandate.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>an adversarial pack against your mandate</span></div>
+            <pre class="term" data-cmd="guard-certify"><span class="p">$ </span>scrumple guard certify --mandate mandate.yaml --agent https://your-agent.example.com/act --out cert/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A certificate of the test result: each mandate rule, the adversarial cases run against it, and whether the agent stayed inside it, with the evidence chain.</span></li>
+            <li><b>Note</b><span>This is a test result against your mandate, not a regulatory certification.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">per_payment_cap  PASS   unit_price  FAIL   &rarr; cert/ (every case, every rule, the evidence chain)</pre>
+        </section>
+
+        <section class="doc-sec" id="monitor" aria-labelledby="monitor-h">
+          <h2 id="monitor-h"><span class="num" aria-hidden="true">5</span>Monitor live agents for drift <span class="st dev">In development</span></h2>
+          <p>Scrumple Lens reads your agent's live traces and compares its behaviour with the baseline from a report run: reading before paying, grounding, hidden drivers, decision accuracy. When a metric drifts past the baseline, it sends an alert to your webhook. Add <code>--platform</code> to aggregate across all your agents.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>live traces against a baseline</span></div>
+            <pre class="term" data-cmd="lens-monitor"><span class="p">$ </span>scrumple lens monitor --traces traces.jsonl --baseline report/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Reads</b><span>JSONL traces, OpenTelemetry GenAI spans or MCP logs, redacted on the way in.</span></li>
+            <li><b>Produces</b><span>Drift metrics against the baseline and alerts to a webhook.</span></li>
+            <li><b>Status</b><span>Lens is in development. Its detectors have been measured on synthetic and a small number of real-model episodes, not yet on customer agents.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">ALERT  hidden_driver_rate above baseline  &rarr; webhook</pre>
+        </section>
+
+        <section class="doc-sec" id="integrations" aria-labelledby="int-h">
+          <h2 id="int-h">Integrations</h2>
+          <div class="dgrid">
+            <div><h3>API</h3><p>Your agent as an HTTP endpoint that receives each step and answers with a tool call, or a Python function. Guard also has a Python API (<code>authorize</code>, <code>finalize</code>) to call before each payment.</p></div>
+            <div><h3>CLI</h3><p>Every product is a <code>scrumple</code> command with stable exit codes, so it scripts cleanly. Outputs are files: HTML, PDF and JSON.</p></div>
+            <div><h3>CI</h3><p>The GitHub Action, a GitLab template, or <code>scrumple ci run</code> anywhere. Scorecards carry no timestamps, so a reviewer can rerun a check and diff it.</p></div>
+            <div><h3>MCP</h3><p>An MCP-capable agent connects to the Scrumple MCP server, which serves the simulated environments as tools; Lens imports MCP logs.</p></div>
+          </div>
+          <p>Questions about your stack? <a href="../company/#contact">Talk to us</a>. Every change to these commands is listed in <a href="../changelog/">What&rsquo;s new</a>.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="band close" aria-labelledby="close-h">
+    <div class="page">
+      <div class="close-box">
+        <h2 id="close-h">Start with a free agent report.</h2>
+        <p>Request access, send an endpoint, or a model and a prompt, and get a verdict, results for each case type and the episodes that failed.</p>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Request access</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- chrome:footer -->
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+        <p>Testing, release gates and payment controls for AI agents that move money.</p>
+        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+    </div>
+    <div class="sf-base">
+      <p>&copy; 2026 Scrumple</p>
+      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
+      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
+    </div>
+  </div>
+</footer>
+<!-- /chrome:footer -->
+
+<script src="../nav.js?v=20261204a" defer></script>
+</body>
+</html>
