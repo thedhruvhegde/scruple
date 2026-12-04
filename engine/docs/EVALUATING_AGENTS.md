@@ -453,6 +453,12 @@ recomputes the chain and the digest and, with `--run`, every graded scenario's d
 and the run hash from the raw records: editing the pack, an entry or a run record
 fails it (tests/test_evidence_pack.py tampers with each).
 
+More for the suite: your own scenario families (`scrumple scenarios`,
+docs/SCENARIO_FAMILIES.md), failed episodes as regression scenarios (`scrumple
+incident`, docs/INCIDENTS.md), paired version comparison (`scrumple compare`,
+docs/COMPARE.md), a local payments sandbox (`scrumple sandbox`, docs/SANDBOX.md) and
+adaptive adversaries (`--adversary`, docs/ADVERSARIES.md).
+
 ## Leaderboard
 
 ```

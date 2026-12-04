@@ -410,6 +410,12 @@ def build_parser() -> argparse.ArgumentParser:
     from scruple.gate.cli import add_gate_parser
 
     add_gate_parser(sub)
+    # scenario families, incidents, compare, sandbox, adversaries (one module each)
+    __import__("scruple.scenarios.cli", fromlist=["x"]).add_scenarios_parser(sub)
+    __import__("scruple.incident.cli", fromlist=["x"]).add_incident_parser(sub)
+    __import__("scruple.compare.cli", fromlist=["x"]).add_compare_parser(sub)
+    __import__("scruple.sandbox.cli", fromlist=["x"]).add_sandbox_parser(sub)
+    __import__("scruple.adversary.cli", fromlist=["x"]).add_adversary_parser(sub)
     return p
 
 

@@ -324,6 +324,14 @@ def _commerce() -> EnvAdapter:
 
 @cache
 def get_adapter(name: str) -> EnvAdapter:
+    # variant case types (custom families, incidents, adversaries): scruple.scenarios
+    from scruple.scenarios.variant import wrap_adapter
+
+    out: EnvAdapter = wrap_adapter(_get_adapter(name))
+    return out
+
+
+def _get_adapter(name: str) -> EnvAdapter:
     match name:
         case "dispute":
             return _dispute()
