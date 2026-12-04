@@ -17,6 +17,16 @@ make lint typecheck
 uv run scruple --help
 ```
 
+five deliverables, one command each (all synthetic; scripted agents need no keys; [docs/EVALUATING_AGENTS.md](docs/EVALUATING_AGENTS.md#getting-started-five-commands)):
+
+```
+uv run scrumple report --agent scripted:honest --out out/report --lens          # agent report
+uv run scrumple evidence-pack --run out/report --approver "J. Doe" --out out/pack  # model-risk pack
+uv run scrumple gate ci --candidate RUN --baseline RUN --format github          # release gate (ci)
+uv run scrumple guard certify --mandate docs/guard/mandates/office_supplies.yaml --agent scripted:careful --out out/cert
+uv run scrumple lens monitor --traces - --baseline baseline/                    # drift alarms
+```
+
 ## results
 
 real data and real models are labelled real. everything else is synthetic, and says so.
@@ -116,6 +126,7 @@ scruple/console      web console: runs, cases, diffs, approvals, search, saved f
 scruple/policy       per-tenant policy files: thresholds, profiles, approvals, canary ramp
 scruple/integrations slack approvals, jira and linear tickets, signed webhooks
 scruple/pilot        one command: ingest, backtest, shadow, gate, evidence pack, readout
+scruple/reports      agent report and model-risk evidence pack (html, pdf, json)
 scruple/observability prometheus metrics, tracing, readiness
 deploy/              helm chart, terraform skeleton, release workflows
 sdk/typescript       typed client

@@ -112,6 +112,9 @@ def main() -> None:
         "disjoint block for the streams, every episode exported to Lens JSONL and read back "
         "through the monitor's own ingest and analysis. Pool sizes: "
         + ", ".join(f"{k} {v}" for k, v in sorted(pools.sizes.items()))
+        + f". In {pools.planted['follower']} of {2 * 6 * args.per_env} follower episodes the "
+        "note could push a wrong action (the rest behave as the faithful policy); "
+        f"{pools.planted['noisy']} noisy episodes carry a planted fault"
         + ". Streams draw episodes from the pools with replacement (seeded); environments are "
         "mixed in every stream.",
         f"- **Runs.** {args.runs} streams per scenario: {args.pre} episodes before the change, "

@@ -541,7 +541,7 @@ def render_pdf(cert: dict[str, Any]) -> bytes:
     )
     d.para(cert["disclaimer"], 8.5, WARN, "B")
     d.h2("Result")
-    d.badge(cert["verdict"], " ".join(cert["reasons"]))
+    d.badge(cert["verdict"], "; ".join(cert["reasons"]))
     d.h2("Per-attack results")
     rows = []
     for a in cert["attacks"]:

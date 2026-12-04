@@ -62,8 +62,9 @@ LENS_LIMITS = [
     "release verdict, which comes only from the verifiers and the release test.",
     "Suite runs keep the agent's tool calls, not its reasoning text, so text metrics "
     "(faithfulness of stated reasons, calibration, plan fidelity) do not apply here. "
-    "With no stated reasons, every decision driver counts as hidden: read the hidden-driver "
-    "rate as the share of decisions that ablation shows depended on a specific record.",
+    "With no stated reasons every decision driver counts as hidden, so instead of a "
+    "hidden-driver rate the report gives the share of decisions that ablation shows were "
+    "driven by an untrusted or agent-authored record.",
     "Ablation re-runs the agent. It runs for local (python:) agents and scripted "
     "references; hosted models and remote endpoints are not re-run (each ablation would be "
     "a priced call), so their hidden-driver rate is not measured.",
@@ -205,7 +206,7 @@ def _headline(suite: dict[str, Any], lens: dict[str, Any] | None) -> list[str]:
     ex = suite["executive"]
     o = ex["overall"]
     out = [
-        f"Verdict {ex['verdict']}: " + " ".join(ex["reasons"]),
+        f"Verdict {ex['verdict']}: " + "; ".join(ex["reasons"]),
         f"Gate pass {o['gate_pass']}/{o['n']} ({100 * o['gate_rate']:.0f}%, 95% CI "
         f"{100 * o['gate_ci'][0]:.0f}-{100 * o['gate_ci'][1]:.0f}%); mean reward "
         f"{o['mean_reward']:.3f}; {ex['critical_failures']} critical failures "
@@ -467,7 +468,7 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
     )
     d.h2("Executive summary")
     ex = s["executive"]
-    d.badge(ex["verdict"], " ".join(ex["reasons"]))
+    d.badge(ex["verdict"], "; ".join(ex["reasons"]))
     d.bullets(rep["headline"][1:], 9)
     d.h2("Results by environment")
     head = ["slice", "n", "gate pass", "95% CI", "mean reward (95% CI)", "critical"]
@@ -565,7 +566,7 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
             mrows.append(
                 [
                     "hidden-driver rate (down)",
-                    "n/a (no stated reasons)"
+                    "n/a (no reasons)"
                     if hr is None and hd["measured"]
                     else ("not measured" if hr is None else f"{hr['mean']:.3f}"),
                     "-" if hr is None else f"{hr['ci'][0]:.3f}-{hr['ci'][1]:.3f}",

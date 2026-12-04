@@ -107,9 +107,9 @@ def checks_for_env(env: str, rec: Any) -> list[dict[str, Any]]:
     if env in ("dispute", "commerce"):
         card = ep.score.scorecard
     else:
-        from scruple.finops.envs import get_env
+        from scruple.finops.verifiers import score_default
 
-        card = get_env(env).verifier().score(ep.record())
+        card = score_default(env, ep.record())
     return [
         {"id": c.id, "name": c.name, "hard": c.hard, "weight": c.weight}
         for c in sorted(card.checks, key=lambda c: (not c.hard, c.id))
@@ -657,7 +657,7 @@ def render_pdf(pack: dict[str, Any]) -> bytes:
     d.para("Statistics:", 9, style="B")
     d.bullets(pack["conceptual_soundness"]["statistics"])
     d.h2("5. Outcomes analysis")
-    d.badge(o["verdict"], " ".join(o["reasons"]))
+    d.badge(o["verdict"], "; ".join(o["reasons"]))
     ov = o["overall"]
     d.para(
         f"Gate pass {ov['gate_pass']}/{ov['n']} ({pct(ov['gate_rate'])}, 95% CI "

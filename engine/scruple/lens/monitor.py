@@ -469,7 +469,7 @@ class Detector:
     null: float
     log_threshold: float
     max_bet: float = 0.9
-    grid: int = 10
+    grid: int = 6
     bets: tuple[float, ...] = field(default=(), init=False)
     logs: list[float] = field(default_factory=list, init=False)
     since: int = field(default=0, init=False)

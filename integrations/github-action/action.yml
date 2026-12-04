@@ -144,6 +144,7 @@ runs:
     - name: run the candidate
       shell: bash
       env:
+        PYTHONPATH: ${{ github.workspace }}
         SCRUMPLE_PLAN: ${{ steps.plan.outputs.plan }}
         SCRUMPLE_AGENT: ${{ inputs.agent }}
         SCRUMPLE_STRATEGY: ${{ inputs.strategy }}
@@ -161,6 +162,7 @@ runs:
       id: baseline
       shell: bash
       env:
+        PYTHONPATH: ${{ github.workspace }}
         SCRUMPLE_PLAN: ${{ steps.plan.outputs.plan }}
         SCRUMPLE_BASELINE_AGENT: ${{ inputs.baseline-agent }}
         SCRUMPLE_BASELINE_RUN: ${{ inputs.baseline-run }}

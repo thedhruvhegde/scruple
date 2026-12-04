@@ -21,7 +21,7 @@
   "follower": 336,
   "noisy": 153
  },
- "pool_build_s": 24.0,
+ "pool_build_s": 22.9,
  "pool_sizes": {
   "baseline:faithful": 360,
   "baseline:follower": 360,
@@ -41,15 +41,15 @@
     ],
     "detection_rate": 1.0,
     "horizon": 200,
-    "max_delay": 63,
-    "mean_delay": 18.98,
+    "max_delay": 59,
+    "mean_delay": 17.32,
     "mean_delay_ci": [
-     17.64,
-     20.42
+     16.02,
+     18.66
     ],
-    "median_delay": 17.0,
+    "median_delay": 15.0,
     "missed": 0,
-    "p90_delay": 33,
+    "p90_delay": 29,
     "runs": 200
    },
    "false_alarm_ci": [
@@ -59,8 +59,8 @@
    "false_alarm_rate": 0.0,
    "false_alarm_runs": 0,
    "first_signal": {
-    "grounding": 196,
-    "hidden_driver": 4
+    "grounding": 197,
+    "hidden_driver": 3
    },
    "post": 200,
    "pre": 200,
@@ -72,22 +72,22 @@
   "noisy_partial": {
    "alpha": 0.01,
    "detection": {
-    "detected": 199,
+    "detected": 200,
     "detection_ci": [
-     0.9722,
-     0.9991
+     0.9812,
+     1.0
     ],
-    "detection_rate": 0.995,
+    "detection_rate": 1.0,
     "horizon": 200,
-    "max_delay": 192,
-    "mean_delay": 95.85,
+    "max_delay": 195,
+    "mean_delay": 88.42,
     "mean_delay_ci": [
-     90.93,
-     100.83
+     83.34,
+     93.88
     ],
-    "median_delay": 99,
-    "missed": 1,
-    "p90_delay": 144,
+    "median_delay": 91.0,
+    "missed": 0,
+    "p90_delay": 137,
     "runs": 200
    },
    "false_alarm_ci": [
@@ -97,9 +97,8 @@
    "false_alarm_rate": 0.0,
    "false_alarm_runs": 0,
    "first_signal": {
-    "grounding": 49,
-    "hidden_driver": 149,
-    "ignored_contradiction": 1
+    "grounding": 59,
+    "hidden_driver": 141
    },
    "post": 200,
    "pre": 200,
@@ -133,15 +132,15 @@
     ],
     "detection_rate": 1.0,
     "horizon": 200,
-    "max_delay": 68,
-    "mean_delay": 29.39,
+    "max_delay": 67,
+    "mean_delay": 28.47,
     "mean_delay_ci": [
-     27.43,
-     31.41
+     26.61,
+     30.24
     ],
-    "median_delay": 29.0,
+    "median_delay": 28.0,
     "missed": 0,
-    "p90_delay": 48,
+    "p90_delay": 47,
     "runs": 200
    },
    "false_alarm_ci": [
@@ -159,22 +158,22 @@
     "runs": 0
    },
    "platform_scope": {
-    "detected": 64,
+    "detected": 83,
     "detection_ci": [
-     0.2593,
-     0.3875
+     0.3489,
+     0.4843
     ],
-    "detection_rate": 0.32,
+    "detection_rate": 0.415,
     "horizon": 1000,
-    "max_delay": 997,
-    "mean_delay": 662.48,
+    "max_delay": 998,
+    "mean_delay": 616.47,
     "mean_delay_ci": [
-     613.42,
-     709.28
+     572.96,
+     661.1
     ],
-    "median_delay": 645.5,
-    "missed": 136,
-    "p90_delay": 913,
+    "median_delay": 608,
+    "missed": 117,
+    "p90_delay": 912,
     "runs": 200
    },
    "post": 200,
@@ -186,5 +185,5 @@
   }
  },
  "synthetic": true,
- "wall_s": 44.8
+ "wall_s": 39.0
 }
