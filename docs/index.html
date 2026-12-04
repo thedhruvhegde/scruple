@@ -125,6 +125,7 @@
           <li><a href="#ci">3. GitHub Action</a></li>
           <li><a href="#certify">4. Guard certification</a></li>
           <li><a href="#monitor">5. Lens monitoring</a></li>
+          <li><a href="#more">6. More tools</a></li>
           <li><a href="#integrations">Integrations</a></li>
         </ol>
       </nav>
@@ -244,6 +245,18 @@
           </ul>
           <p class="out-l">Example output <span>(illustrative)</span></p>
           <pre class="out">ALERT  hidden_driver_rate above baseline  &rarr; webhook</pre>
+        </section>
+
+        <section class="doc-sec" id="more" aria-labelledby="more-h">
+          <h2 id="more-h"><span class="num" aria-hidden="true">6</span>More tools <span class="st rel">Released</span></h2>
+          <p>Five more commands for teams that run Scrumple on every release.</p>
+          <ul class="spec">
+            <li><b>Your own scenarios</b><span><code>scrumple scenarios validate family.yaml</code>, then <code>scrumple suite plan --family family.yaml</code>. Describe your case mix in YAML (amounts, case types, deadlines, missing or forged evidence, adversarial twists) and test against it.</span></li>
+            <li><b>Incidents become tests</b><span><code>scrumple incident import trace.jsonl --env commerce --out bank/</code>, then <code>scrumple suite plan --include-bank bank/</code>. A failure from production or a report is rebuilt as a seeded scenario and runs on every future version, with its fidelity stated.</span></li>
+            <li><b>Compare two versions</b><span><code>scrumple compare --agent-a SPEC --agent-b SPEC --out compare/</code>. Both versions on identical scenarios: the verdict change, case types that got worse, decisions that flipped, with replay commands.</span></li>
+            <li><b>Payments sandbox</b><span><code>scrumple sandbox serve</code> starts a local payments API (wallets, cards, payments, refunds, disputes, mandates, webhooks, test cards that fail on purpose) on Scrumple's ledger. Build against it like a payment provider's test mode, then <code>scrumple sandbox grade</code>.</span></li>
+            <li><b>Adaptive adversaries</b><span><code>--adversary price_raiser</code>, <code>escalating_fraudster</code> or <code>evidence_fabricator</code> on a plan or the sandbox: counterparties that change tactics during the episode. In tests, a price raiser that reacts to the agent succeeded far more often than the same attack applied up front.</span></li>
+          </ul>
         </section>
 
         <section class="doc-sec" id="integrations" aria-labelledby="int-h">
