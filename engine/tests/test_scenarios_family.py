@@ -92,7 +92,9 @@ def test_dispute_amount_patch_keeps_documents_sealed_and_truth_consistent() -> N
     from scruple.sim.evidence import document_problems
 
     for seed in range(5):
-        ep = make_variant("dispute", seed, VariantSpec(env="dispute", patch={"amount_minor": 77_700}))
+        ep = make_variant(
+            "dispute", seed, VariantSpec(env="dispute", patch={"amount_minor": 77_700})
+        )
         c = ep.session.case
         assert c.captured_minor >= c.amount_minor
         for d in c.documents:
@@ -135,8 +137,18 @@ def test_variant_replay_reproduces_the_trace_and_truth_commitment_covers_the_var
 def test_suite_plan_with_family_runs_and_verifies(tmp_path: Path) -> None:
     plan = tmp_path / "plan.json"
     assert (
-        main(["suite", "plan", "--family", str(SAMPLES / "commerce.yaml"), "--size", "6",
-              "--out", str(plan)])  # fmt: skip
+        main(
+            [
+                "suite",
+                "plan",
+                "--family",
+                str(SAMPLES / "commerce.yaml"),
+                "--size",
+                "6",
+                "--out",
+                str(plan),
+            ]
+        )
         == 0
     )
     p = load_plan(plan)
@@ -150,14 +162,18 @@ def test_suite_plan_with_family_runs_and_verifies(tmp_path: Path) -> None:
     assert main(["suite", "report", str(out), "--format", "json"]) == 0
 
 
-def test_scenarios_cli_validate_compile_preview(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_scenarios_cli_validate_compile_preview(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     f = SAMPLES / "disputes.yaml"
     assert main(["scenarios", "validate", str(f)]) == 0
     assert json.loads(capsys.readouterr().out)["ok"] is True
     assert main(["scenarios", "preview", str(f), "--n", "2", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert len(rows) == 2 and "truth" in rows[0]
-    assert main(["scenarios", "compile", str(f), "--n", "4", "--out", str(tmp_path / "p.json")]) == 0
+    assert (
+        main(["scenarios", "compile", str(f), "--n", "4", "--out", str(tmp_path / "p.json")]) == 0
+    )
     capsys.readouterr()
     bad = tmp_path / "bad.yaml"
     bad.write_text("family: Bad Name\nenv: nowhere\n")

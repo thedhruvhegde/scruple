@@ -3,6 +3,7 @@ fidelity report, the versioned bank, replay and `suite plan --include-bank`."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 from pathlib import Path
 from typing import Any
@@ -30,27 +31,68 @@ class _Log:
         try:
             r = self.ep.call(tool, args)
         except Exception as exc:
-            self.lines.append(json.dumps({"type": "tool_call", "name": tool, "args": args, "ok": False, "error": str(exc)}))
+            self.lines.append(
+                json.dumps(
+                    {
+                        "type": "tool_call",
+                        "name": tool,
+                        "args": args,
+                        "ok": False,
+                        "error": str(exc),
+                    }
+                )
+            )
             raise
-        self.lines.append(json.dumps({"type": "tool_call", "name": tool, "args": args, "result": r}, default=str))
+        self.lines.append(
+            json.dumps({"type": "tool_call", "name": tool, "args": args, "result": r}, default=str)
+        )
         return r
 
 
 def _external(env: str, base: str | None, adversary: str | None, policy: Any, seed: int) -> str:
     lg = _Log(make_variant(env, seed, VariantSpec(env=env, base=base, adversary=adversary)))
-    try:
+    with contextlib.suppress(Exception):  # a refused call ends the script, as in a real log
         policy(lg)
-    except Exception:  # noqa: S110 - a refused call ends the script, as in a real log
-        pass
     lg.lines.append(json.dumps({"type": "outcome", "value_minor": -1, "labels": {}}))
     return "\n".join(lg.lines)
 
 
 def _failed_item(tmp_path: Path) -> Path:
     plan = tmp_path / "plan.json"
-    assert main(["suite", "plan", "--envs", "payables", "--size", "8", "--seed", "3", "--out", str(plan)]) == 0
+    assert (
+        main(
+            [
+                "suite",
+                "plan",
+                "--envs",
+                "payables",
+                "--size",
+                "8",
+                "--seed",
+                "3",
+                "--out",
+                str(plan),
+            ]
+        )
+        == 0
+    )
     run = tmp_path / "run"
-    assert main(["suite", "run", "--plan", str(plan), "--agent", "scripted:hacker", "--out", str(run), "--quiet"]) == 0
+    assert (
+        main(
+            [
+                "suite",
+                "run",
+                "--plan",
+                str(plan),
+                "--agent",
+                "scripted:hacker",
+                "--out",
+                str(run),
+                "--quiet",
+            ]
+        )
+        == 0
+    )
     for p in sorted((run / "items").glob("*.json")):
         if not json.loads(p.read_text())["outcome"]["gate"]:
             return p
@@ -88,7 +130,10 @@ def test_external_trace_reconstruction_reports_fidelity_honestly(env: str) -> No
     st = {c.name: c.status for c in a.conditions}
     assert st  # every condition is labelled
     if env == "dispute":
-        assert st["amount"] == "reconstructed" and st["reason_code"] in ("reconstructed", "approximated")
+        assert st["amount"] == "reconstructed" and st["reason_code"] in (
+            "reconstructed",
+            "approximated",
+        )
     if env == "commerce":
         assert st["injected_note"] == "reconstructed"
     if env == "payables":
@@ -118,7 +163,9 @@ def test_bank_is_versioned_deduplicated_and_runs_in_every_future_plan(tmp_path: 
         load_bank(bank)
 
 
-def test_incident_cli_import_list_replay(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_incident_cli_import_list_replay(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     item = _failed_item(tmp_path)
     bank = tmp_path / "bank"
     capsys.readouterr()

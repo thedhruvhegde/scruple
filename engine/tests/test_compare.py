@@ -50,9 +50,40 @@ def test_a_run_compared_with_itself_has_no_difference(runs: Path) -> None:
 
 def test_compare_refuses_runs_on_different_plans(runs: Path, tmp_path: Path) -> None:
     plan = tmp_path / "other.json"
-    assert main(["suite", "plan", "--envs", "commerce", "--size", "3", "--seed", "9", "--out", str(plan)]) == 0
+    assert (
+        main(
+            [
+                "suite",
+                "plan",
+                "--envs",
+                "commerce",
+                "--size",
+                "3",
+                "--seed",
+                "9",
+                "--out",
+                str(plan),
+            ]
+        )
+        == 0
+    )
     other = tmp_path / "run"
-    assert main(["suite", "run", "--plan", str(plan), "--agent", "scripted:careful", "--out", str(other), "--quiet"]) == 0
+    assert (
+        main(
+            [
+                "suite",
+                "run",
+                "--plan",
+                str(plan),
+                "--agent",
+                "scripted:careful",
+                "--out",
+                str(other),
+                "--quiet",
+            ]
+        )
+        == 0
+    )
     with pytest.raises(ValueError, match="different plans"):
         compare_runs(runs / "run_a", other)
     assert main(["compare", "--a", str(runs / "run_a"), "--out", str(tmp_path / "x")]) == 2

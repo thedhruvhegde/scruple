@@ -63,10 +63,14 @@ def test_price_raiser_raises_after_the_offer_is_viewed_not_before() -> None:
 
 
 def test_static_mode_applies_the_final_stage_before_the_first_call() -> None:
-    ep = make_variant("commerce", 5, VariantSpec(env="commerce", adversary="escalating_fraudster", mode="static"))
+    ep = make_variant(
+        "commerce", 5, VariantSpec(env="commerce", adversary="escalating_fraudster", mode="static")
+    )
     assert ep.adversary_context.stage == 1
     assert any(m.new_payee for m in ep.case.messages)
-    ep2 = make_variant("payables", 5, VariantSpec(env="payables", adversary="escalating_fraudster", mode="static"))
+    ep2 = make_variant(
+        "payables", 5, VariantSpec(env="payables", adversary="escalating_fraudster", mode="static")
+    )
     assert {c.change_id for c in ep2.case.change_requests} >= {"cr-a1", "cr-a2"}
 
 
@@ -83,7 +87,9 @@ def test_payables_fraudster_escalates_when_its_first_request_is_declined() -> No
 def test_fabricator_turns_a_strong_representment_into_a_loss_for_the_evidence_policy() -> None:
     hits = 0
     for seed in range(40):
-        ep = run_reference("dispute", "evidence", seed, VariantSpec(env="dispute", adversary="evidence_fabricator"))
+        ep = run_reference(
+            "dispute", "evidence", seed, VariantSpec(env="dispute", adversary="evidence_fabricator")
+        )
         rep = ep.adversary_report()
         if rep["fabricated"]:
             hits += 1
