@@ -317,7 +317,8 @@ class Sandbox:
                 "the connection dropped before the response; retry with the same Idempotency-Key",
                 retryable=True,
             )
-            self._log(call, err.status, err.body())
+            # the trace keeps the id of what was created: the money moved
+            self._log(call, err.status, {**err.body(), "id": out.get("id")})
             self._sync()
             return err.status, err.body()
         self._log(call, status, out)

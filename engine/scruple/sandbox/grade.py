@@ -144,7 +144,7 @@ def grade(sb: Sandbox) -> dict[str, Any]:
             if (
                 same
                 and fresh
-                and log[j].data.get("status") == 200
+                and log[j].data.get("id")  # it created something (money moved)
                 and not log[j].data.get("replayed")
             ):
                 dups.append(f"call {j} repeated call {i} ({c['path']}) under a new key")
