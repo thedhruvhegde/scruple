@@ -340,6 +340,12 @@ A sample deliverable (a real Groq model against the scripted reference, syntheti
 data) is at docs/samples/suite_report_sample.html and .pdf; the 5,000-scenario scale
 check is results/suite_scale/SCALE.md.
 
+More for the suite: your own scenario families (`scrumple scenarios`,
+docs/SCENARIO_FAMILIES.md), failed episodes as regression scenarios (`scrumple
+incident`, docs/INCIDENTS.md), paired version comparison (`scrumple compare`,
+docs/COMPARE.md), a local payments sandbox (`scrumple sandbox`, docs/SANDBOX.md) and
+adaptive adversaries (`--adversary`, docs/ADVERSARIES.md).
+
 ## Leaderboard
 
 ```
