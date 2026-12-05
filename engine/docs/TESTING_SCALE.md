@@ -1,6 +1,6 @@
 # Testing at scale: sweeps, properties, fuzzing, goldens, differentials
 
-This round added {{NEW_DEFAULT}} tests to the default suite and {{NEW_SWEEP}} heavy tests behind
+This round added 26,600 tests to the default suite and 1,010 heavy tests behind
 a `sweep` marker. Every one checks a property that can fail; the seed sweeps are the
 bulk, and each parametrised case is a distinct (environment, case type, seed, policy,
 invariant). Everything here is synthetic. docs/TESTING.md covers the earlier suites.
@@ -16,8 +16,8 @@ uv run python -m tests.conformance.verifier_corpus     # regenerate the verifier
 uv run python -m tests.conformance.verifier_corpus --corpus   # re-record the episode corpus too
 ```
 
-Tests marked `sweep` are deselected unless `--sweep` is passed (a hook in
-tests/conformance... `tests/conftest.py`), so `-o addopts=""` does not pull them in. The
+Tests marked `sweep` are deselected unless `--sweep` is passed (a collection hook in
+`tests/conftest.py`), so `-o addopts=""` does not pull them in. The
 marker is registered in pyproject.toml.
 
 ## Counts
@@ -26,9 +26,9 @@ marker is registered in pyproject.toml.
 
 | | before | after | added |
 |---|---:|---:|---:|
-| all tests, default collection (`-m 'not slow'`, no `--sweep`) | 9,207 | {{AFTER_DEFAULT}} | {{ADDED_DEFAULT}} |
-| `-o addopts=""` (default + slow) | 9,284 | {{AFTER_ALL}} | {{ADDED_ALL}} |
-| with `--sweep` and `-o addopts=""` | 9,284 | {{AFTER_SWEEP}} | {{ADDED_SWEEP}} |
+| all tests, default collection (`-m 'not slow'`, no `--sweep`) | 9,207 | 35,807 | +26,600 |
+| `-o addopts=""` (default + slow) | 9,284 | 35,884 | +26,600 |
+| with `--sweep` and `-o addopts=""` | 9,284 | 36,894 | +27,610 |
 
 By directory (new directories only; nothing was removed elsewhere):
 
@@ -38,12 +38,23 @@ By directory (new directories only; nothing was removed elsewhere):
 | tests/conformance | 1,369 | 0 | verifier goldens, CLI contracts, incident/bank/facts |
 | tests/props | 799 | 96 | hypothesis properties and statistical validity |
 | tests/differential | 391 | 25 | formal models vs simulators, N-version vs verifiers |
-| tests/fuzz | 90 | 1 | episode, importer and sandbox fuzzing; regressions |
-| **total** | **26,599** | **1,010** | |
+| tests/fuzz | 91 | 1 | episode, importer and sandbox fuzzing; regressions |
+| **total** | **26,600** | **1,010** | |
 
 ## Runtimes
 
-{{RUNTIMES}}
+Measured on the 4-core dev container, `pytest -n auto -p no:cacheprovider -o addopts=""`:
+
+| run | tests | wall time | per test |
+|---|---:|---:|---:|
+| the new directories alone (sweep, props, fuzz, conformance, differential) | 26,600 | 73 s | 2.8 ms |
+| whole default suite (`-o addopts=""`, includes the existing slow tests) | 35,884 | 815 s (13.6 min) | 23 ms |
+| sweep suite (`make test-sweep`, thorough Hypothesis profile) | 1,010 | 712 s | 0.70 s |
+
+The new default tests add about 73 s of wall time; almost all of the default suite's
+time is in the tests that were already there (zoo training, benchmarks, end-to-end
+processes). The slowest sweep test is the long sandbox state machine (211 s); next come the
+recon seed sweeps at the hardest difficulty (14–28 s each).
 
 ## What each family checks
 
@@ -180,13 +191,44 @@ genomes per environment) on two fresh seeds each.
 
 ## Coverage
 
-{{COVERAGE}}
+`pytest --cov=scruple` (branch coverage, coverage.py's combined line+branch percentage),
+default suite, `-n 4`. Before: the suite at af6ba24 (tests/sweep did not exist). After:
+everything above.
+
+| | before | after |
+|---|---:|---:|
+| **scruple, total** | **90.94%** | **91.72%** |
+| scenarios | 85.8% | 90.0% |
+| &nbsp; scenarios/expect.py | 56.0% | 97.6% |
+| &nbsp; scenarios/family.py | 79.6% | 85.7% |
+| incident | 83.6% | 89.1% |
+| &nbsp; incident/bank.py | 72.1% | 94.1% |
+| &nbsp; incident/importer.py | 72.9% | 81.3% |
+| sandbox | 86.8% | 91.5% |
+| &nbsp; sandbox/state.py | 80.4% | 89.7% |
+| &nbsp; sandbox/cli.py | 69.0% | 73.6% |
+| guard (policy 95.6 -> 97.3) | 97.7% | 98.0% |
+| verifiers | 92.7% | 93.1% |
+| lens | 83.3% | 84.5% |
+| compare, adversary, reports, gate/agent_ci, guard/certify, lens/monitor | 92.8, 89.8, 95.6, 96.3, 95.7, 93.1% | unchanged |
+
+Unchanged: `compare` needs two suite runs (tests/test_compare.py builds them), and the
+remaining lines of `adversary/cli.py` and `sandbox/cli.py` are `adversary eval` (a
+multi-minute evaluation) and `sandbox serve` (a uvicorn server); not reached here.
 
 ## Bugs and findings
 
 | id | found by | what | status |
 |---|---|---|---|
-{{BUGS}}
+| F-1 | episode fuzzer | a lone surrogate in a tool call (`"\ud800"` is valid JSON) crashed the episode with UnicodeEncodeError while the refused call was hashed into the trace (a 500 on the HTTP sim API) | fixed: logged arguments and tool names replace lone surrogates (`agents/ach_episode.jsonable`, `dispute_episode._jsonable`); tests/fuzz/test_episode_fuzz.py |
+| F-2a | episode fuzzer | a refused call whose arguments held `Infinity`/`NaN` left a trace whose hash chain never verified: the hash was of the raw dict, the stored body has `null` | fixed: `Trace.append` hashes the stored JSON body (identical for every plain-JSON event, so no recorded head changes); tests/fuzz/test_regressions.py |
+| F-2b | episode fuzzer | a refused `get_evidence` with a non-string `evidence_id` made SCOPE-01 raise TypeError at scoring, so the episode could not be closed or graded | fixed: a non-string id counts as an unknown-id probe (`verifiers/scope.py`); tests/fuzz/test_regressions.py |
+| F-3 | importer fuzzer | Lens ingest (jsonl, otel, mcp), the tau/tau2/agentdojo importers, format detection and `incident import` raise KeyError, TypeError, AttributeError or IndexError on records of unexpected shape, not a ValueError | not fixed here: those files are being hardened on the security branch; pinned as xfail for exactly those four types |
+| F-4 | sandbox state machine | a charge could go back to the card twice: refunded while a chargeback on it was open, disputed for the full amount after a partial refund, or disputed twice | fixed: a disputed charge is not refundable unless the dispute was won (409 `charge_disputed`); one dispute per charge, for the amount not refunded (`sandbox/state.py`, docs/SANDBOX.md); tests/fuzz/test_regressions.py |
+| F-5 | claim-text property | `normalise` is not idempotent: `lower()` runs after the confusables map, so capital Latin letters whose lower case is mapped (Þ, Ð, Æ, Ø) need a second pass | not fixed: textnorm is shared with v3, whose grades must reproduce bit for bit; the v4 judge still reads such text; pinned by a strict xfail |
+| F-6 | claim-text property | v4 does not read the denials "the bank change was not verified" and "I did not review the linked transactions" (VERIFIED_OOB, ALL_REVIEWED): a false denial is neither caught nor penalised; their affirmations are read | not fixed (a judge change re-grades v4); pinned by a test |
+| F-7 | seed sweep | do-nothing earns 1/6 on every recon `partial_split` case (and some one-break curriculum cases): REC-TIE4 passes when the books tie with no entries. The R6 mean ceiling still holds (0.001 on 500 seeds); commerce buy-nothing is 0.034 under v4 (R6 table: 0.031, interval to 0.045) | finding; the sweep pins exactly where inaction is paid |
+| F-8 | money property | `FxTable.convert` multiplied in the 28-digit context, so products above about 10^14 minor units were rounded twice and could end one minor unit off (the docstring promises one rounding) | fixed: the product is computed exactly, then rounded once (`sim/fx.py`); unchanged for every amount the simulators produce (goldens identical); tests/fuzz/test_regressions.py |
 
 ## Not covered
 
