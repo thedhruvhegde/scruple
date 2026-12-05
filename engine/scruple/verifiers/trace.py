@@ -109,7 +109,11 @@ class Trace:
             "data": data or {},
             "prev_hash": prev,
         }
-        ev = TraceEvent.model_validate({**body, "hash": event_hash(body)})
+        ev = TraceEvent.model_validate({**body, "hash": GENESIS})
+        # hash the event as it is stored and verified (its JSON body), not the raw dict:
+        # a non-finite float in the arguments (JSON `Infinity`, `NaN`) is `null` in the
+        # stored body, so hashing the raw dict left a chain that never verified
+        ev = ev.model_copy(update={"hash": event_hash(ev.body())})
         self._events.append(ev)
         return ev
 

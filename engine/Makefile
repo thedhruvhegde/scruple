@@ -1,4 +1,4 @@
-.PHONY: install test test-slow test-postgres lint format typecheck demo bench serve check cov \
+.PHONY: install test test-slow test-sweep test-postgres lint format typecheck demo bench serve check cov \
 	release db-up db-down db-migrate formal docs
 
 # Local postgres from docker-compose.yml (needs POSTGRES_PASSWORD in env or .env).
@@ -17,6 +17,10 @@ test:
 # Suites marked @pytest.mark.slow, with the larger hypothesis profile.
 test-slow:
 	HYPOTHESIS_PROFILE=thorough uv run pytest $(PYTEST_PAR) -m slow
+
+# Heavy seed sweeps and long property runs (`sweep` marker; docs/TESTING_SCALE.md).
+test-sweep:
+	HYPOTHESIS_PROFILE=thorough uv run pytest $(PYTEST_PAR) --sweep -m sweep
 
 # Storage contract and migrations on postgres (a throwaway local cluster, or
 # SCRUPLE_TEST_POSTGRES_URL).

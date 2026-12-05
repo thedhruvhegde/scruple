@@ -189,6 +189,7 @@ filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
 markers = [
     "postgres: needs a PostgreSQL server (throwaway local cluster or SCRUPLE_TEST_POSTGRES_URL)",
     "slow: long-running suites, skipped by default; run with `make test-slow`",
+    "sweep: heavy seed sweeps, deselected unless `--sweep` (docs/TESTING_SCALE.md); run with `make test-sweep`",
 ]
 
 [tool.coverage.run]

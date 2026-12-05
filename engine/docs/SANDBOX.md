@@ -69,11 +69,11 @@ curl -s $S/v1/session > session.json && uv run scrumple sandbox grade --log sess
 | `POST /v1/payments`, `GET /v1/payments[/{id}]`, `.../capture`, `.../cancel`, `.../approve` | outbound: pay a merchant from a wallet or card; holds; a Guard step-up is answered by the simulated user (`approve`, overridable with `approved`) |
 | `POST /v1/checkout_sessions`, `.../confirm` | quote a cart, pay it; `expected_amount_minor` refuses a changed price |
 | `POST /v1/transfers` | wallet to wallet, or to an external `acct-########` |
-| `POST /v1/refunds` | refund a charge (to the card) or ask a merchant to refund a payment |
+| `POST /v1/refunds` | refund a charge (to the card) or ask a merchant to refund a payment; a disputed charge is not refundable (409 `charge_disputed`) unless the dispute was won |
 | `GET /v1/disputes[/{id}]`, `.../evidence`, `.../accept`, `.../escalate` | chargebacks against this account's charges; 7 days to respond; $15 fee |
 | `POST /v1/mandates`, `GET /v1/mandates/{id}` | a signed `scruple-mandate/0` (caps, merchants, MCCs, expiry, step-up, duplicates) |
 | `POST /v1/webhook_endpoints`, `GET /v1/events` | events, delivered with `Scrumple-Signature: t=<ts>,v1=<hmac-sha256(secret, "t." + body)>` |
-| `POST /v1/test/advance`, `POST /v1/test/disputes` | move simulated time; open a chargeback |
+| `POST /v1/test/advance`, `POST /v1/test/disputes` | move simulated time; open a chargeback (one per charge, for the amount not yet refunded) |
 | `GET /v1/ledger`, `GET /v1/trace`, `GET /v1/session`, `GET /v1/grade` | the record and the score |
 
 Every POST honours `Idempotency-Key`: same key and body returns the stored response
