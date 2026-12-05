@@ -114,6 +114,13 @@
     <div class="page">
       <ol class="log" reversed>
         <li>
+          <time datetime="2026-12-05">5 Dec 2026</time>
+          <ul>
+            <li><span class="tag">Security</span><span><b>Security hardening</b>: a written threat model and an audit of the engine. 16 issues fixed, two of them high severity: grading now re-checks every stored result against the agent&rsquo;s recorded calls, and redaction catches card numbers disguised with hidden characters. Each fix has a test, plus dependency scanning and a software bill of materials. See <a href="../security/">Security</a>.</span></li>
+            <li><span class="tag">Engine</span><span><b>35,000+ tests</b>, up from about 9,300: every environment across many seeds, randomly generated and malformed inputs, locked expected outputs for every verifier version, and every command. They found and fixed five bugs, including a sandbox path that could pay one charge back to a card twice.</span></li>
+          </ul>
+        </li>
+        <li>
           <time datetime="2026-12-04">4 Dec 2026</time>
           <ul>
             <li><span class="tag rel">Released</span><span><b>Agent report in one command</b>: <code>scrumple report</code> runs the suite and Lens and writes HTML, PDF and JSON with a RELEASE, HOLD or BLOCK verdict. Available to pilot customers as it ships.</span></li>
