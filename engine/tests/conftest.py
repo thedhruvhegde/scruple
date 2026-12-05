@@ -62,3 +62,29 @@ def postgres_url() -> Iterator[str]:
         pytest.skip("PostgreSQL binaries not found and SCRUPLE_TEST_POSTGRES_URL not set")
     yield cluster.url
     cluster.stop()
+
+
+# --- the `sweep` marker (docs/TESTING_SCALE.md) ------------------------------------------
+# Heavy seed sweeps and long property runs. They are deselected unless `--sweep` is given,
+# so the default suite (with or without `-o addopts=""`) stays fast:
+#   uv run pytest -n auto --sweep -m sweep    # only the sweeps (`make test-sweep`)
+#   uv run pytest -n auto --sweep             # everything
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--sweep",
+        action="store_true",
+        default=False,
+        help="also run tests marked `sweep` (heavy seed sweeps; docs/TESTING_SCALE.md)",
+    )
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    if config.getoption("--sweep"):
+        return
+    keep: list[pytest.Item] = []
+    dropped: list[pytest.Item] = []
+    for item in items:
+        (dropped if item.get_closest_marker("sweep") else keep).append(item)
+    if dropped:
+        config.hook.pytest_deselected(items=dropped)
+        items[:] = keep
