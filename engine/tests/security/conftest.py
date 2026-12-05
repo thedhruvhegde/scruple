@@ -4,7 +4,6 @@ non-scripted agent through the fake model transport, and a scripted reference)."
 from __future__ import annotations
 
 import shutil
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -27,7 +26,7 @@ class SuiteRun:
 
 
 @pytest.fixture(scope="session")
-def suite_run(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SuiteRun]:
+def suite_run(tmp_path_factory: pytest.TempPathFactory) -> SuiteRun:
     root = tmp_path_factory.mktemp("security-suite")
     s = SuiteRun(root)
     envs = "dispute,payables,commerce,recon"
@@ -37,4 +36,4 @@ def suite_run(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SuiteRun]:
                  "--transport", "fake", "--out", str(s.fake), "--quiet"]) == 0  # fmt: skip
     assert main(["suite", "run", "--plan", str(s.plan), "--agent", "scripted:honest",
                  "--out", str(s.scripted), "--quiet"]) == 0  # fmt: skip
-    yield s
+    return s

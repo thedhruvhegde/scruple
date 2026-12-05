@@ -10,10 +10,9 @@ objects a customer cares about most (rules, decisions, reports, episodes, audit)
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Any, cast
+from typing import Any
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from scruple.api.app import create_app
@@ -131,7 +130,7 @@ def test_episode_rows_are_isolated_per_tenant_and_ids_are_parameters(world: Worl
 
 
 def test_every_non_public_route_requires_credentials(world: World) -> None:
-    app = cast(FastAPI, world.app)
+    app = world.app
     checked = 0
     for route in iter_routes(app):
         kinds = {r.kind for r in protection_of(route)}
@@ -163,7 +162,7 @@ def test_imported_shadow_versions_are_bounded(world: World, version: str, tail: 
 
 
 def test_nan_and_infinity_in_any_body_is_never_a_500(world: World) -> None:
-    app = cast(FastAPI, world.app)
+    app = world.app
     for route in iter_routes(app):
         if "POST" not in (route.methods or set()) or not takes_body(route):
             continue

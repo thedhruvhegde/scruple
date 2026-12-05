@@ -476,7 +476,7 @@ def parse_scenario(text: str, name: str = "<scenario>") -> Scenario:
     """Parse and validate one scenario; raise `ScenarioError` naming file, line, field."""
     try:
         root = yaml.compose(text, Loader=_StrictLoader)
-        data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # nosec B506 - SafeLoader
+        data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # SafeLoader  # nosec B506
     except yaml.YAMLError as exc:
         raise ScenarioError(f"{name}: invalid YAML: {exc}") from exc
     if not isinstance(data, dict):

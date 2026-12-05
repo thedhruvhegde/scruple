@@ -97,7 +97,7 @@ class SQLSavedFilters:
         at: datetime,
     ) -> None:
         self._c.execute(
-            f"INSERT INTO {_T} (tenant_id, filter_id, action, list, name, query, actor, at) "  # noqa: S608
+            f"INSERT INTO {_T} (tenant_id, filter_id, action, list, name, query, actor, at) "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "VALUES (?,?,?,?,?,?,?,?)",
             (tenant, fid, action, list_, name, query, actor, at.isoformat()),
         )
@@ -105,7 +105,7 @@ class SQLSavedFilters:
     def list(self, tenant: str, list_: str) -> list[SavedFilter]:
         """The tenant's live filters on one list, by name."""
         rows = self._c.query(
-            f"SELECT filter_id, action, list, name, query, actor, at FROM {_T} "  # noqa: S608
+            f"SELECT filter_id, action, list, name, query, actor, at FROM {_T} "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "WHERE tenant_id=? AND list=? ORDER BY id",
             (tenant, list_),
         )

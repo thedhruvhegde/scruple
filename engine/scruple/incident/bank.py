@@ -20,6 +20,7 @@ from typing import Any
 
 from scruple.hashing import sha256_hex
 from scruple.incident.importer import Incident
+from scruple.security.files import safe_name
 
 BANK = "scruple-regression-bank"
 
@@ -84,7 +85,7 @@ def add_incident(path: Path, inc: Incident) -> tuple[dict[str, Any], bool]:
         "history": [*b["history"], {"version": v, "bank_hash": h, "added": inc.incident_id}],
     }
     (path / "incidents").mkdir(exist_ok=True)
-    (path / "incidents" / f"{inc.incident_id}.json").write_text(
+    (path / "incidents" / f"{safe_name(inc.incident_id, 'incident id')}.json").write_text(
         inc.model_dump_json(indent=1) + "\n"
     )
     (path / "bank.json").write_text(json.dumps(b, indent=1, sort_keys=True) + "\n")
@@ -110,7 +111,7 @@ def remove_incident(path: Path, incident_id: str) -> dict[str, Any]:
 
 
 def get_incident(path: Path, incident_id: str) -> Incident:
-    p = path / "incidents" / f"{incident_id}.json"
+    p = path / "incidents" / f"{safe_name(incident_id, 'incident id')}.json"
     if not p.exists():
         raise ValueError(f"no incident {incident_id!r} in {path}")
     return Incident.model_validate_json(p.read_text())

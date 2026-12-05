@@ -89,10 +89,11 @@ Legend: **M** = existing mitigation, **F-nn** = fixed in this pass (FINDINGS.md)
 | S | forged identity via `X-Actor` or a guessed key | M: actor is the authenticated subject (`actor_of`); keys are scrypt-hashed and compared with `hmac.compare_digest` (`auth/keys.py`); `X-Actor` only with the dev-only setting |
 | T | mass assignment (extra JSON fields set server-owned values) | M: `extra="forbid"` models and `reject_unknown_inputs` on every route (`api/strict.py`) |
 | R | a change without an attributable actor | M: append-only audit hash chain per tenant (`audit/`) |
-| I | tenant B reads tenant A's rules, decisions, episodes, grades (IDOR) | M: `TenantGates` gives each route only the caller's tenant; storage rows carry `tenant_id` in every key and `WHERE`; covered by `tests/test_tenancy_api.py` and `tests/security/test_tenant_isolation.py` |
+| I | tenant B reads tenant A's rules, decisions, episodes, grades (IDOR) | M: `TenantGates` gives each route only the caller's tenant; storage rows carry `tenant_id` in every key and `WHERE`; covered by `tests/test_tenancy_api.py` and `tests/security/test_api.py` |
 | I | stack traces / secrets in errors | M: exception handlers return `{"detail": str(exc)}` of domain errors only |
 | D | huge bodies, request floods | M: body-size and per-caller rate limits (`auth/limits.py`, `auth/ratelimit*.py`) |
 | D | out-of-range path integers reaching the driver (500) | M on most routes (`VersionPath`); F-09 for the imported-shadow routes |
+| D | `NaN`/`Infinity` in a JSON body breaking the validation-error response (500) | F-15 |
 | E | a read-only role calling a write route | M: `require(Permission.X)` per route, and `tests/test_auth_rbac.py` |
 | - | CORS, security headers | M: no CORS middleware (same-origin only); `SecurityHeadersMiddleware` sets CSP, `X-Frame-Options`, `nosniff`, HSTS behind TLS |
 
@@ -124,6 +125,8 @@ Legend: **M** = existing mitigation, **F-nn** = fixed in this pass (FINDINGS.md)
 | D | deeply nested or huge JSON lines | F-05 (line size and nesting caps on trace import) |
 | D | zlib bomb in a variant case type (`x1:` blobs inside incident banks and plans) | F-01 |
 | T | incident trace claims a hidden value it never saw | M: the importer reconstructs only from tool results; levels say "exact" or "approximate" |
+| I | redaction tokens under a public key (incident import defaulted to a constant) | F-13 |
+| T | an incident id or a plan's scenario id with `../` becomes a file path | F-16 |
 
 ### 4.5 Scenario, family, policy and mandate YAML (`scruple/sim/scenario.py`, `scruple/scenarios/`, `scruple/policy/files.py`, `scruple/guard/policy.py`, `scruple/sandbox/cli.py`)
 
@@ -148,13 +151,14 @@ Legend: **M** = existing mitigation, **F-nn** = fixed in this pass (FINDINGS.md)
 | T | a plan whose hash no longer matches, or a run on a plan made with another verifier version (downgrade) | F-08: plan problems and verifier fingerprint drift force BLOCK |
 | T | audit or Guard evidence chain edits, reordering, truncation | M: hash chains with `expected_head` (`audit/log.py`, `guard/evidence.py`); extended tamper tests in `tests/security/test_integrity.py` |
 | I | salt files readable by other local users | F-10: salt and commitment files are written 0600 |
+| D | agent-written report text stalls the claim-text verifier (regex backtracking) | F-14 |
 | E | an in-process `python:module:function` agent monkeypatches the grader | A: in-process agents are trusted code by definition; isolate untrusted agents behind the HTTP step protocol (`suite run --agent http(s)://...`) and run them in a separate process or container |
 
 ### 4.8 Storage (`scruple/storage/` and the other SQL stores)
 
 | | threat | status |
 |---|---|---|
-| T/I | SQL injection | M: every query uses `?` placeholders; f-strings interpolate only module constants (table and column lists). Bandit B608 hits are annotated `# nosec B608` with that reason; `tests/security/test_sql.py` feeds injection payloads through tenant ids and identifiers |
+| T/I | SQL injection | M: every query uses `?` placeholders; f-strings interpolate only module constants (table and column lists). Bandit B608 hits are annotated `# nosec B608` with that reason; `tests/security/test_api.py` feeds injection payloads through episode ids and tool names and checks tenant ids are validated |
 | I | cross-tenant rows | M: `tenant_id` leads every primary key and `WHERE` clause |
 
 ### 4.9 Outbound HTTP (`scruple/integrations/`, `scruple/lens/monitor.py`, `scruple/ci/github.py`, providers)
@@ -170,7 +174,7 @@ Legend: **M** = existing mitigation, **F-nn** = fixed in this pass (FINDINGS.md)
 
 | | threat | status |
 |---|---|---|
-| E | script injection: `${{ inputs.x }}` or `${{ github.head_ref }}` expanded inside `run:` | M: inputs reach `run:` only through `env:` and quoted `"$VAR"`; asserted by `tests/security/test_github_action.py` |
+| E | script injection: `${{ inputs.x }}` or `${{ github.head_ref }}` expanded inside `run:` | M: inputs reach `run:` only through `env:` and quoted `"$VAR"`; asserted by `tests/security/test_injection.py` |
 | T | output injection: an input with a newline writes extra `key=value` lines to `$GITHUB_OUTPUT` (e.g. `exit-code=0`) | F-11 |
 | T5 | a third-party action re-tagged to malicious code | F-12: `actions/setup-python` pinned to a commit SHA |
 | T5 | a vulnerable or malicious PyPI dependency | M: `uv.lock` pins every version and hash; `scripts/security_check.sh` runs `pip-audit`; `scripts/sbom.sh` emits a CycloneDX SBOM |

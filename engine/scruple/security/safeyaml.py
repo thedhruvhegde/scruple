@@ -93,7 +93,7 @@ def check_size(text: str | bytes, max_bytes: int = MAX_YAML_BYTES) -> None:
 def safe_load(text: str | bytes, *, max_bytes: int = MAX_YAML_BYTES) -> Any:
     """`yaml.safe_load` with the byte cap and the expansion limit."""
     check_size(text, max_bytes)
-    return yaml.load(text, Loader=LimitedSafeLoader)  # noqa: S506  # nosec B506 - SafeLoader subclass
+    return yaml.load(text, Loader=LimitedSafeLoader)  # noqa: S506  # SafeLoader subclass  # nosec B506
 
 
 __all__ = [

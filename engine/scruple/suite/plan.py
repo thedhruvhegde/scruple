@@ -37,10 +37,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from scruple.hashing import sha256_hex
-from scruple.security.files import write_private
+from scruple.security.files import SAFE_NAME, write_private
 from scruple.suite.envs import ENV_NAMES, get_adapter
 from scruple.version import package_version
 
@@ -58,7 +58,7 @@ DEFAULT_MIX = "easy:0.3,medium:0.4,hard:0.3"
 class Scenario(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    scenario_id: str
+    scenario_id: str = Field(pattern=SAFE_NAME)  # a file name in the run directory
     index: int  # position in the run order
     env: str
     seed: int

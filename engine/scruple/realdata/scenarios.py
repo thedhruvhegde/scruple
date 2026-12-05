@@ -108,7 +108,7 @@ def _strict_load(text: str, name: str) -> dict[str, object]:
     from scruple.sim.scenario import _StrictLoader
 
     try:
-        data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # nosec B506 - SafeLoader
+        data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # SafeLoader  # nosec B506
     except yaml.YAMLError as exc:
         raise ScenarioError(f"{name}: invalid YAML: {exc}") from exc
     if not isinstance(data, dict):

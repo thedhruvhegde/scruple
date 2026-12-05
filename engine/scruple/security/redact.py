@@ -47,6 +47,9 @@ IBAN = re.compile(r"\b[A-Z]{2}[0-9]{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,
 PHONE = re.compile(
     r"(?<![\w+])(?:\+[0-9][0-9 ().\-]{6,20}[0-9]"
     r"|\(?[0-9]{3}\)?[ .\-]?[0-9]{3}[ .\-][0-9]{4}"
+    # NANP without separators or with a leading 1 ("2025550123" leaked before); area
+    # code and exchange start 2-9, so a Unix timestamp (1xxxxxxxxx) is not a phone
+    r"|(?:1[ .\-]?)?\(?[2-9][0-9]{2}\)?[ .\-]?[2-9][0-9]{2}[ .\-]?[0-9]{4}"
     r"|0[0-9]{2,4}[ .\-]?[0-9]{3,4}[ .\-]?[0-9]{3,4})(?![\w])"
 )
 IPV4 = re.compile(r"(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9.])")

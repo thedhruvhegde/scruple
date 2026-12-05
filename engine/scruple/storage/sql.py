@@ -170,7 +170,7 @@ class _Scoped:
 class SQLRuleVersions(_Scoped):
     def insert_rule_version(self, rv: RuleVersion) -> None:
         self._c.execute(
-            f"INSERT INTO rule_versions (tenant_id, {_RULE_COLS}) "  # noqa: S608
+            f"INSERT INTO rule_versions (tenant_id, {_RULE_COLS}) "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "VALUES (?,?,?,?,?,?,?,?,?,?)",
             (self._t, *encode_rule(rv)),
         )
@@ -189,7 +189,7 @@ class SQLRuleVersions(_Scoped):
 
     def get_rule_version(self, rule_id: str, version: int) -> RuleVersion | None:
         rows = self._c.query(
-            f"SELECT {_RULE_COLS} FROM rule_versions "  # noqa: S608
+            f"SELECT {_RULE_COLS} FROM rule_versions "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "WHERE tenant_id=? AND rule_id=? AND version=?",
             (self._t, rule_id, version),
         )
@@ -198,13 +198,13 @@ class SQLRuleVersions(_Scoped):
     def list_rule_versions(self, rule_id: str | None = None) -> list[RuleVersion]:
         if rule_id is None:
             rows = self._c.query(
-                f"SELECT {_RULE_COLS} FROM rule_versions WHERE tenant_id=? "  # noqa: S608
+                f"SELECT {_RULE_COLS} FROM rule_versions WHERE tenant_id=? "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 "ORDER BY rule_id, version",
                 (self._t,),
             )
         else:
             rows = self._c.query(
-                f"SELECT {_RULE_COLS} FROM rule_versions "  # noqa: S608
+                f"SELECT {_RULE_COLS} FROM rule_versions "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 "WHERE tenant_id=? AND rule_id=? ORDER BY version",
                 (self._t, rule_id),
             )
@@ -214,14 +214,14 @@ class SQLRuleVersions(_Scoped):
 class SQLAudit(_Scoped):
     def append_audit(self, entry: AuditEntry) -> None:
         self._c.execute(
-            f"INSERT INTO audit_events (tenant_id, {_AUDIT_COLS}) "  # noqa: S608
+            f"INSERT INTO audit_events (tenant_id, {_AUDIT_COLS}) "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "VALUES (?,?,?,?,?,?,?,?)",
             (self._t, *encode_audit(entry)),
         )
 
     def last_audit(self) -> AuditEntry | None:
         rows = self._c.query(
-            f"SELECT {_AUDIT_COLS} FROM audit_events WHERE tenant_id=? "  # noqa: S608
+            f"SELECT {_AUDIT_COLS} FROM audit_events WHERE tenant_id=? "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "ORDER BY seq DESC LIMIT 1",
             (self._t,),
         )
@@ -229,7 +229,7 @@ class SQLAudit(_Scoped):
 
     def list_audit(self) -> list[AuditEntry]:
         rows = self._c.query(
-            f"SELECT {_AUDIT_COLS} FROM audit_events WHERE tenant_id=? ORDER BY seq",  # noqa: S608
+            f"SELECT {_AUDIT_COLS} FROM audit_events WHERE tenant_id=? ORDER BY seq",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             (self._t,),
         )
         return [decode_audit(r) for r in rows]
@@ -282,20 +282,20 @@ class SQLApiKeys:
 
     def insert_api_key(self, rec: ApiKeyRecord) -> None:
         self._c.execute(
-            f"INSERT INTO api_keys ({_KEY_COLS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",  # noqa: S608
+            f"INSERT INTO api_keys ({_KEY_COLS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             encode_key(rec),
         )
 
     def get_api_key(self, key_id: str) -> ApiKeyRecord | None:
         rows = self._c.query(
-            f"SELECT {_KEY_COLS} FROM api_keys WHERE key_id=?",  # noqa: S608
+            f"SELECT {_KEY_COLS} FROM api_keys WHERE key_id=?",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             (key_id,),
         )
         return decode_key(rows[0]) if rows else None
 
     def list_api_keys(self, tenant: str) -> list[ApiKeyRecord]:
         rows = self._c.query(
-            f"SELECT {_KEY_COLS} FROM api_keys WHERE tenant_id=? "  # noqa: S608
+            f"SELECT {_KEY_COLS} FROM api_keys WHERE tenant_id=? "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "ORDER BY created_at, key_id",
             (tenant,),
         )

@@ -157,7 +157,7 @@ def _tenancy_upgrade_script() -> str:
     parts.append(SCHEMA)
     for t in _LEGACY_TABLES:
         # table names are the constants above, never input
-        parts.append(f"INSERT INTO {t} SELECT *, 'default' FROM {t}_pre_tenancy;")  # noqa: S608
+        parts.append(f"INSERT INTO {t} SELECT *, 'default' FROM {t}_pre_tenancy;")  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
         parts.append(f"DROP TABLE {t}_pre_tenancy;")
     parts.append("COMMIT;")
     return "\n".join(parts)

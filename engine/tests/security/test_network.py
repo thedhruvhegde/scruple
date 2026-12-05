@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import io
+from collections.abc import Callable
 from contextlib import redirect_stderr
 from pathlib import Path
 from typing import Any
@@ -103,9 +104,14 @@ def test_monitor_webhook_private_target_needs_the_explicit_flag() -> None:
 def test_sandbox_external_webhooks_never_reach_private_or_metadata_addresses() -> None:
     sb = Sandbox(0)
     rec = Recorder()
+
+    def resolves_to(addr: str) -> Callable[[str, int], list[str]]:
+        return lambda _h, _p: [addr]
+
     for addr in ("169.254.169.254", "10.0.0.1", "127.0.0.1", "::ffff:10.0.0.1"):
-        deliver = http_deliver([sb], allow_external=True, transport=rec.transport,
-                               resolver=lambda h, p, a=addr: [a])  # fmt: skip
+        deliver = http_deliver(
+            [sb], allow_external=True, transport=rec.transport, resolver=resolves_to(addr)
+        )
         with pytest.raises(ValueError, match="blocked"):
             deliver("https://hooks.example/x", {"id": "evt_1"})
     with pytest.raises(ValueError, match="blocked"):
@@ -154,9 +160,11 @@ def test_tls_verification_is_never_disabled() -> None:
                 bad.append(f"{rel}:{node.lineno}")
             if k.arg == "follow_redirects" and isinstance(k.value, ast.Constant) and k.value.value:
                 bad.append(f"{rel}:{node.lineno} follow_redirects=True")
-        if _name(node) in ("ssl._create_unverified_context", "ssl.create_default_context"):
-            if any(k.arg == "check_hostname" for k in node.keywords):
-                bad.append(f"{rel}:{node.lineno}")
+        if _name(node) == "ssl._create_unverified_context":
+            bad.append(f"{rel}:{node.lineno} unverified TLS context")
+    for p in sorted(SRC.rglob("*.py")):
+        text = p.read_text()
+        assert "check_hostname = False" not in text and "CERT_NONE" not in text, p
     assert bad == []
 
 
@@ -166,11 +174,10 @@ def test_every_outbound_http_call_sets_a_timeout() -> None:
              "urllib.request.urlopen"}  # fmt: skip
     bad = []
     for rel, node in _calls():
-        if _name(node) in names and not any(k.arg == "timeout" for k in node.keywords):
-            # a client handed in by the caller (tests, or a configured transport) is exempt
-            # only when the call also passes **kwargs carrying it
-            if not any(k.arg is None for k in node.keywords):
-                bad.append(f"{rel}:{node.lineno} {_name(node)}")
+        # a call that forwards **kwargs is checked where those are built
+        kws = {k.arg for k in node.keywords}
+        if _name(node) in names and "timeout" not in kws and None not in kws:
+            bad.append(f"{rel}:{node.lineno} {_name(node)}")
     assert bad == [], bad
 
 

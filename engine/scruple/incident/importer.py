@@ -35,6 +35,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scruple.hashing import sha256_hex
 from scruple.ingest.limits import check_size, load_json
 from scruple.scenarios.variant import VariantSpec, encode, is_variant
+from scruple.security.files import SAFE_NAME
 
 Format = Literal["item", "recording", "jsonl", "otel", "mcp"]
 FORMATS: tuple[str, ...] = ("item", "recording", "jsonl", "otel", "mcp")
@@ -73,7 +74,7 @@ class Condition(BaseModel):
 class Incident(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    incident_id: str
+    incident_id: str = Field(pattern=SAFE_NAME)  # a file name in the bank
     env: str
     seed: int
     case_type: str | None

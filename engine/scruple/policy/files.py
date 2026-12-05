@@ -76,7 +76,7 @@ def parse_policy(data: bytes, fmt: str, source: str = "<policy>") -> Policy:
         raise PolicyFileError(f"{source}: not UTF-8") from None
     try:
         if fmt == "yaml":
-            doc = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # nosec B506 - SafeLoader
+            doc = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # SafeLoader  # nosec B506
         elif fmt == "toml":
             doc = tomllib.loads(text)
         else:

@@ -138,10 +138,13 @@ def cmd_suite(args: argparse.Namespace) -> int:
             )
             return 0
         case "replay":
+            from scruple.security.files import safe_name
             from scruple.suite.runner import ItemRecord, grade_calls
 
             rec = ItemRecord.model_validate_json(
-                (Path(args.dir) / "items" / f"{args.scenario}.json").read_text()
+                (
+                    Path(args.dir) / "items" / f"{safe_name(args.scenario, 'scenario id')}.json"
+                ).read_text()
             )
             outcome, head = grade_calls(rec.item, rec.play.calls)
             print(

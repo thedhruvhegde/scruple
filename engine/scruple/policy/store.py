@@ -47,7 +47,7 @@ class PolicyStore:
         if not table_exists(self._conn, self._dialect, TABLE):
             return []
         rows = self._conn.query(
-            f"SELECT number, policy_sha256, body_json, actor, created_at FROM {TABLE} "  # noqa: S608
+            f"SELECT number, policy_sha256, body_json, actor, created_at FROM {TABLE} "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             f"WHERE tenant_id=? {where} ORDER BY number",
             (self.tenant, *params),
         )
@@ -75,7 +75,7 @@ class PolicyStore:
         if not table_exists(self._conn, self._dialect, TABLE):
             return None
         rows = self._conn.query(
-            f"SELECT policy_sha256 FROM {TABLE} WHERE tenant_id=? "  # noqa: S608
+            f"SELECT policy_sha256 FROM {TABLE} WHERE tenant_id=? "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "ORDER BY number DESC LIMIT 1",
             (self.tenant,),
         )
@@ -90,7 +90,7 @@ class PolicyStore:
         ensure_tables(self._conn, DDL, self._dialect)
         with self._conn.transaction():
             rows = self._conn.query(
-                f"SELECT MAX(number) AS n FROM {TABLE} WHERE tenant_id=?",  # noqa: S608
+                f"SELECT MAX(number) AS n FROM {TABLE} WHERE tenant_id=?",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 (self.tenant,),
             )
             number = int(rows[0]["n"] or 0) + 1
@@ -103,7 +103,7 @@ class PolicyStore:
                 created_at=now,
             )
             self._conn.execute(
-                f"INSERT INTO {TABLE} (tenant_id, number, policy_sha256, body_json, actor, "  # noqa: S608
+                f"INSERT INTO {TABLE} (tenant_id, number, policy_sha256, body_json, actor, "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 "created_at) VALUES (?,?,?,?,?,?)",
                 (
                     self.tenant,

@@ -39,7 +39,7 @@ def test_serve_binds_loopback_by_default_and_refuses_other_hosts() -> None:
     add_sandbox_parser(p.add_subparsers())
     args = p.parse_args(["sandbox", "serve"])
     assert args.host == "127.0.0.1" and not args.allow_remote
-    for host in ("0.0.0.0", "192.168.1.5", "::"):  # noqa: S104 - the refusal is the test
+    for host in ("0.0.0.0", "192.168.1.5", "::"):
         bad = p.parse_args(["sandbox", "serve", "--host", host])
         with pytest.raises(ValueError, match="loopback"):
             cmd_sandbox(bad)
@@ -78,7 +78,7 @@ def test_hostile_amounts_are_a_clean_4xx_never_a_500(
 @settings(max_examples=60, deadline=None, suppress_health_check=list(HealthCheck))
 @given(st.integers(min_value=-(10**20), max_value=10**20))
 def test_wallet_balance_never_goes_negative_or_overflows(amount: int) -> None:
-    sb, c = _client()
+    _sb, c = _client()
     w = _wallet(c, 1_000)
     r = c.post(f"/v1/wallets/{w}/fund", json={"amount_minor": amount})
     assert r.status_code < 500
@@ -125,7 +125,7 @@ def test_lists_and_ids_are_bounded() -> None:
         (
             "/v1/payments",
             {"merchant_id": "m_bluebird", "source": "w", "amount_minor": 1, "status": "succeeded"},
-        ),  # fmt: skip
+        ),
         ("/v1/mandates", {"signature": "00" * 32}),
         ("/v1/mandates", {"per_txn_cap_minor": 10**9}),  # the full mandate body path
     ],
@@ -136,7 +136,7 @@ def test_mass_assignment_is_refused(path: str, body: dict[str, Any]) -> None:
 
 
 def test_idempotency_key_replays_without_a_second_charge_and_refuses_reuse() -> None:
-    sb, c = _client()
+    _sb, c = _client()
     w = _wallet(c, 50_000)
     pay = {"merchant_id": "m_bluebird", "source": w, "amount_minor": 10_000}
     h = {"Idempotency-Key": "pay-1"}

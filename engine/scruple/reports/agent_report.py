@@ -33,6 +33,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from scruple.security.files import safe_name
 from scruple.suite.envs import ENV_NAMES
 from scruple.version import package_version
 
@@ -118,7 +119,7 @@ def _lens_section(
     lr = analyse_records(recs, agent_spec, strategy=strategy, limit=limit)
     lens_dir.mkdir(parents=True, exist_ok=True)
     for sid, a in zip(lr.scenario_ids, lr.analyses, strict=True):
-        (lens_dir / f"{sid}.json").write_text(a.model_dump_json())
+        (lens_dir / f"{safe_name(sid, 'scenario id')}.json").write_text(a.model_dump_json())
     base: dict[str, Any] = {
         "label": "Lens behaviour analysis (diagnostic; does not change the verdict)",
         "analysed": len(lr.analyses),
