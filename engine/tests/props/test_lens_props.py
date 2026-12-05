@@ -153,11 +153,11 @@ def test_lens_report_renders_any_title_and_agent_name_escaped(title: str, agent:
 
     got = analysed("payables", "skip_read", 50) or analysed("payables", "none", 50)
     assert got is not None
-    rep = build_report([got[1]], title=title, agent=agent)
-    html = render_html(rep)
-    for s in (title, agent):
-        if "<" in s:
-            assert s not in html
+    html = render_html(build_report([got[1]], title=title, agent=agent))
+    plain = render_html(build_report([got[1]], title="t", agent="a"))
+    # escaped text adds no markup: the page has exactly the tags of a plain-named page
+    # (a lone "<" in the input is not a useful probe: every page contains "<")
+    assert html.count("<") == plain.count("<")
     assert "<script>alert(1)</script>" not in html
 
 
