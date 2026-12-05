@@ -15,7 +15,7 @@ from __future__ import annotations
 from fastapi import Depends, FastAPI
 from fastapi.responses import RedirectResponse
 
-from scruple.api.strict import reject_unknown_inputs
+from scruple.api.strict import install_validation_handler, reject_unknown_inputs
 from scruple.auth import guard_route, public
 from scruple.auth.authn import Authenticator
 from scruple.auth.limits import Limits
@@ -43,6 +43,7 @@ def create_console_app(
         openapi_url=None,
         dependencies=[Depends(guard_route), Depends(reject_unknown_inputs)],
     )
+    install_validation_handler(app)
     from scruple.settings import load_settings
 
     settings = load_settings()

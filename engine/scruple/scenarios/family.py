@@ -55,6 +55,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from scruple.hashing import sha256_hex
 from scruple.scenarios.expect import OPS, ExpectRule, known_fact
 from scruple.scenarios.variant import VariantSpec, encode
+from scruple.security import safeyaml
 
 FAMILY_VERSION = 1
 FAMILY_ENVS = ("dispute", "payables", "commerce")
@@ -468,7 +469,7 @@ def parse_family(raw: Any, *, source: str = "family") -> Family:
 
 def load_family(path: Path) -> Family:
     try:
-        raw = yaml.safe_load(path.read_text())
+        raw = safeyaml.safe_load(path.read_text())
     except yaml.YAMLError as exc:
         raise FamilyError([f"{path.name}: not valid YAML ({exc})"]) from None
     return parse_family(raw, source=path.name)

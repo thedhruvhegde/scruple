@@ -83,13 +83,20 @@ def load_json(
     max_bytes: int = MAX_JSON_BYTES,
     max_depth: int = MAX_JSON_DEPTH,
     what: str = "JSON",
+    strict: bool = True,
 ) -> Any:
-    """Parse JSON with byte, depth, constant and duplicate-key limits."""
+    """Parse JSON with byte and depth limits and, when `strict` (the default), no
+    NaN/Infinity and no duplicate keys. `strict=False` keeps Python's leniency for
+    those two (third-party traces written by `json.dumps` can carry NaN) but never
+    the size and depth limits."""
     check_size(data, max_bytes, what)
     text = decode_utf8(data, what) if isinstance(data, bytes) else data
     _bracket_depth(text, max_depth)
+    hooks: dict[str, Any] = (
+        {"parse_constant": _no_constants, "object_pairs_hook": _no_duplicates} if strict else {}
+    )
     try:
-        obj = json.loads(text, parse_constant=_no_constants, object_pairs_hook=_no_duplicates)
+        obj = json.loads(text, **hooks)
     except MalformedInputError:
         raise
     except (json.JSONDecodeError, RecursionError, ValueError) as e:

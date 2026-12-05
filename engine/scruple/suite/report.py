@@ -41,7 +41,7 @@ from scruple.hashing import sha256_hex
 from scruple.stats import BettingEProcess, e_bh
 from scruple.suite.envs import get_adapter
 from scruple.suite.plan import load_plan, scenarios_of, verify_plan
-from scruple.suite.runner import ItemRecord, load_item_records
+from scruple.suite.runner import ItemRecord, grade_calls, load_item_records
 from scruple.suite.stats import boot_mean, paired_diff, wilson
 from scruple.suite.taxonomy import CATEGORIES, category
 from scruple.version import package_version
@@ -58,6 +58,48 @@ def _load(run_dir: Path) -> tuple[dict[str, Any], list[ItemRecord]]:
     wanted = set(meta["scenario_ids"])
     recs = [r for r in load_item_records(run_dir) if r.item.scenario_id in wanted]
     return meta, recs
+
+
+def record_problems(
+    recs: Sequence[ItemRecord], plan: dict[str, Any], *, limit: int | None = None
+) -> list[str]:
+    """Run records that cannot be trusted as written (the run directory is a file a user
+    can hand over, so it is input, not evidence):
+
+    - a record whose scenario is not in the plan, or whose env, seed or case type
+      differs from the plan's scenario (a passing grade copied onto another scenario);
+    - a record whose stored outcome differs from a regrade of its own call log under
+      the current verifiers (an edited outcome, or one graded by another verifier);
+    - a self-graded outcome (`live_outcome`, which only the scripted reference
+      policies produce) on a record from any other agent.
+
+    Scripted reference records are graded on their own live episode, not from the call
+    log, so they are checked for consistency only."""
+    by_id = {s.scenario_id: s for s in scenarios_of(plan)}
+    out: list[str] = []
+    for r in recs[: limit if limit is not None else len(recs)]:
+        sid = r.item.scenario_id
+        s = by_id.get(sid)
+        if s is None:
+            out.append(f"{sid}: the record names a scenario that is not in the plan")
+            continue
+        if (r.item.env, r.item.seed, r.item.case_type) != (s.env, s.seed, s.case_type):
+            out.append(f"{sid}: the record is for another case than the plan's scenario")
+            continue
+        if r.play.live_outcome is not None:
+            if not r.play.agent.startswith("scripted:"):
+                out.append(f"{sid}: a self-graded outcome from a non-scripted agent")
+            elif r.play.live_outcome != r.outcome:
+                out.append(f"{sid}: the stored outcome is not the live episode's")
+            continue
+        try:
+            regraded, _head = grade_calls(r.item, r.play.calls)
+        except Exception as exc:  # a hostile call log must not crash the report
+            out.append(f"{sid}: the call log does not replay ({type(exc).__name__})")
+            continue
+        if regraded.model_dump(mode="json") != r.outcome.model_dump(mode="json"):
+            out.append(f"{sid}: the stored outcome differs from a regrade of its call log")
+    return out
 
 
 def run_hash(recs: Iterable[ItemRecord]) -> str:
@@ -429,12 +471,27 @@ def build_report(
         p for p in probs if not p.startswith(("plan_hash", "bank_hash"))
     ]  # subset: whole-plan hashes n/a
     full = [p for p in verify_plan({**plan, "scenarios": plan["scenarios"]}, limit=0)]
+    tampered = record_problems(recs, plan)
+    base_tampered = record_problems(list(base_recs.values()), plan) if base_recs is not None else []
     overall = _slice("all scenarios", recs)
     fm = failure_modes(recs, run_dir, meta["plan"])
     crit_n = sum(any(category(h) in CRITICAL for h in r.outcome.hard_failures) for r in recs)
     rt = release_test(
         recs, order, alpha=alpha, max_fail=max_fail, tolerance=tolerance, base=base_recs
     )
+    integrity_fail = [
+        what
+        for what, bad in (
+            ("the plan does not verify", full),
+            ("regenerated cases differ from the plan", probs),
+            ("run records do not match a regrade or the plan", tampered),
+            ("baseline records do not match a regrade or the plan", base_tampered),
+        )
+        if bad
+    ]
+    if integrity_fail:  # no statistic computed from untrustworthy records may release
+        rt["verdict"] = "BLOCK"
+        rt["reasons"] = [f"integrity: {w}" for w in integrity_fail] + list(rt["reasons"])
     real = any(r.play.real_model for r in recs)
     rep: dict[str, Any] = {
         "report_version": REPORT_VERSION,
@@ -484,6 +541,10 @@ def build_report(
             "regeneration_problems": probs[:20],
             "commitments_revealed": salt is not None,
             "plan_problems": full,
+            "record_problems": tampered[:20],
+            "record_problem_count": len(tampered),
+            "baseline_record_problems": base_tampered[:20],
+            "passed": not integrity_fail,
         },
         "hashes": {
             "plan_hash": plan["plan_hash"],

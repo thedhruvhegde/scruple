@@ -52,10 +52,10 @@ def cmd_settings(args: argparse.Namespace) -> int:
         if args.action == "show":
             _print(store.settings().model_dump(mode="json"))
             return 0
-        import yaml
+        from scruple.security.safeyaml import safe_load
 
         with open(args.file, encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh)
+            doc = safe_load(fh.read())
         body = IntegrationSettings.model_validate(doc or {})
         n = set_settings(g, body, args.actor)
         print(f"integration settings #{n} in force for tenant {g.storage.tenant}")

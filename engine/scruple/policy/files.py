@@ -19,6 +19,7 @@ import yaml
 from pydantic import ValidationError
 
 from scruple.policy.models import Policy
+from scruple.security.safeyaml import LimitedSafeLoader
 
 MAX_BYTES = 256 * 1024
 FORMATS = ("yaml", "toml", "json")
@@ -28,7 +29,7 @@ class PolicyFileError(ValueError):
     """The file cannot be read as a policy. The message says where and why."""
 
 
-class _StrictLoader(yaml.SafeLoader):
+class _StrictLoader(LimitedSafeLoader):
     pass
 
 
@@ -75,7 +76,7 @@ def parse_policy(data: bytes, fmt: str, source: str = "<policy>") -> Policy:
         raise PolicyFileError(f"{source}: not UTF-8") from None
     try:
         if fmt == "yaml":
-            doc = yaml.load(text, Loader=_StrictLoader)  # noqa: S506 - a SafeLoader subclass
+            doc = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # nosec B506 - SafeLoader
         elif fmt == "toml":
             doc = tomllib.loads(text)
         else:

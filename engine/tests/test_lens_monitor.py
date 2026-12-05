@@ -239,7 +239,11 @@ def test_webhook_posts_slack_payloads_and_only_https() -> None:
         got.append(json.loads(req.content))
         return httpx.Response(200)
 
-    post = webhook_poster("https://hooks.example/abc", transport=httpx.MockTransport(handler))
+    post = webhook_poster(
+        "https://hooks.example/abc",
+        transport=httpx.MockTransport(handler),
+        resolver=lambda _h, _p: ["93.184.215.14"],  # a public address (no DNS in tests)
+    )
     post({"type": "status"})
     post({"type": "alert", "message": "m", "signal": "grounding"})
     assert got == [{"text": "m", "alert": {"type": "alert", "message": "m", "signal": "grounding"}}]

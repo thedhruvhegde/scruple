@@ -11,9 +11,9 @@ from typing import Any
 def _mandate(path: str | None) -> dict[str, Any] | None:
     if path is None:
         return None
-    import yaml
+    from scruple.security.safeyaml import safe_load
 
-    raw = yaml.safe_load(Path(path).read_text())
+    raw = safe_load(Path(path).read_text())
     if not isinstance(raw, dict):
         raise ValueError(f"{path}: a mandate file holds a mapping")
     return raw

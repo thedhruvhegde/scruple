@@ -66,4 +66,4 @@ def test_runs_ci_run_and_fails_on_block(action: dict[str, Any]) -> None:
     assert "ci run --config" in scripts
     assert _steps(action)[-1]["run"].strip() == 'exit "$SCRUPLE_EXIT"'
     uses = [s["uses"] for s in _steps(action) if "uses" in s]
-    assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@v\d+", u) for u in uses)
+    assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses)  # SHA pins

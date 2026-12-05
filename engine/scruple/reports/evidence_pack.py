@@ -80,9 +80,9 @@ def load_dispositions(path: Path | None) -> dict[str, dict[str, str]]:
         return {}
     text = path.read_text()
     if path.suffix in (".yaml", ".yml"):
-        import yaml
+        from scruple.security.safeyaml import safe_load
 
-        raw = yaml.safe_load(text) or {}
+        raw = safe_load(text) or {}
     else:
         raw = json.loads(text)
     if not isinstance(raw, dict):

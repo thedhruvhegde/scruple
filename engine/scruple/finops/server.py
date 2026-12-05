@@ -43,6 +43,7 @@ from pydantic import BaseModel, Field
 
 from scruple.agents.errors import EpisodeError
 from scruple.agents.keys import new_salt
+from scruple.api.strict import install_validation_handler
 from scruple.finops.envs import ENVS, SUITE_VERSION, get_env
 from scruple.finops.tasks import (
     Call,
@@ -118,6 +119,7 @@ def build_app(
     `operator_token` unlocks `/v1/grade` and full grades (none: both refused to
     everyone); `full_grades` gives every live-episode grade in full (operators only)."""
     app = FastAPI(title="scruple finops grader", version=package_version())
+    install_validation_handler(app)  # NaN in a body is a 422, not a 500
     live: OrderedDict[str, _Live] = OrderedDict()
 
     def spec_of(tid: str) -> TaskSpec:

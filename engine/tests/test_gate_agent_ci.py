@@ -201,7 +201,7 @@ def test_action_steps_are_safe_and_call_the_cli(action: dict[str, Any]) -> None:
             assert s["shell"] == "bash"
             assert "${{" not in s["run"], s.get("name")  # inputs reach scripts through env only
     uses = [s["uses"] for s in steps if "uses" in s]
-    assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@v\d+", u) for u in uses)
+    assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses)  # SHA pins
     scripts = "\n".join(s.get("run", "") for s in steps)
     assert "suite plan" in scripts and "suite run" in scripts
     assert "gate ci" in scripts and "--format github" in scripts

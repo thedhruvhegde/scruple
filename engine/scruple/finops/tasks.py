@@ -35,6 +35,7 @@ from scruple.finops.difficulty import curriculum, measured, nominal
 from scruple.finops.envs import SUITE_VERSION, get_env
 from scruple.finops.knobs import parse_knobs
 from scruple.hashing import sha256_hex
+from scruple.security.files import write_private
 from scruple.version import package_version
 
 _FROZEN = ConfigDict(frozen=True, extra="forbid")
@@ -287,7 +288,7 @@ def export_tasks(
         "synthetic": True,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
-    (out / "commitments.salt").write_text(salt + "\n")
+    write_private(out / "commitments.salt", salt + "\n")  # 0600: opens the commitments
     return manifest
 
 

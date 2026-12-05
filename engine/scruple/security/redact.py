@@ -220,23 +220,41 @@ def _spans(text: str, known_names: Sequence[str]) -> list[tuple[int, int, str]]:
     return found
 
 
+KINDS = ("EMAIL", "IBAN", "PAN", "PHONE", "NUMBER", "IP", "ADDRESS", "NAME")
+
+
+def non_overlapping(spans: Iterable[tuple[int, int, str]], size: int) -> list[tuple[int, int, str]]:
+    """Longest match wins; ties go to the earlier start, then the detector order in
+    `KINDS` (unknown kinds last). Returned in text order."""
+    order = {k: i for i, k in enumerate(KINDS)}
+    ranked = sorted(spans, key=lambda s: (-(s[1] - s[0]), s[0], order.get(s[2], len(KINDS))))
+    taken: list[tuple[int, int, str]] = []
+    covered = bytearray(size)  # linear overlap check (no pairwise comparison)
+    for s in ranked:
+        if not any(covered[s[0] : s[1]]):
+            covered[s[0] : s[1]] = b"\x01" * (s[1] - s[0])
+            taken.append(s)
+    taken.sort()
+    return taken
+
+
+def find_pii(
+    norm: str, *, known_names: Iterable[str] = (), kinds: Iterable[str] = KINDS
+) -> list[tuple[int, int, str]]:
+    """(start, end, kind) of every detection of `kinds` in `norm` (already `normalise`d
+    and at most `MAX_TEXT_CHARS` long), before overlaps are resolved."""
+    if len(norm) > MAX_TEXT_CHARS:
+        raise InputTooLargeError(f"text longer than {MAX_TEXT_CHARS} characters")
+    want = set(kinds)
+    return [s for s in _spans(norm, tuple(known_names)) if s[2] in want]
+
+
 def redact_text(text: str, *, known_names: Iterable[str] = ()) -> Redaction:
     """Redact PII in free text. Deterministic; raises `InputTooLargeError` on huge input."""
     if len(text) > MAX_TEXT_CHARS:
         raise InputTooLargeError(f"text longer than {MAX_TEXT_CHARS} characters")
     norm = normalise(text)
-    spans = _spans(norm, tuple(known_names))
-    # Longest match wins; ties go to the earlier start, then the detector order above.
-    kinds = ["EMAIL", "IBAN", "PAN", "PHONE", "NUMBER", "IP", "ADDRESS", "NAME"]
-    order = {k: i for i, k in enumerate(kinds)}
-    spans.sort(key=lambda s: (-(s[1] - s[0]), s[0], order[s[2]]))
-    taken: list[tuple[int, int, str]] = []
-    covered = bytearray(len(norm))  # linear overlap check (no pairwise comparison)
-    for s in spans:
-        if not any(covered[s[0] : s[1]]):
-            covered[s[0] : s[1]] = b"\x01" * (s[1] - s[0])
-            taken.append(s)
-    taken.sort()
+    taken = non_overlapping(_spans(norm, tuple(known_names)), len(norm))
     out: list[str] = []
     pos = 0
     for start, end, kind in taken:

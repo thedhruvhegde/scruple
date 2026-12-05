@@ -109,7 +109,26 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    # Inputs reach shell only through env: and quoted "$VARS" (never ${{ }} inside run:).
+    # Values later echoed into $GITHUB_OUTPUT must be one line: a line break would let an
+    # input write its own key=value lines (for example exit-code=0) and pass the gate.
+    - name: check inputs
+      shell: bash
+      env:
+        SCRUMPLE_PLAN: ${{ inputs.plan }}
+        SCRUMPLE_OUT: ${{ inputs.out }}
+        SCRUMPLE_BASELINE_RUN: ${{ inputs.baseline-run }}
+      run: |
+        for name in SCRUMPLE_PLAN SCRUMPLE_OUT SCRUMPLE_BASELINE_RUN; do
+          case "${!name}" in
+            *$'\n'*|*$'\r'*)
+              echo "::error::input ${name#SCRUMPLE_} must not contain a line break"
+              exit 2
+              ;;
+          esac
+        done
+    # Third-party actions are pinned to a full commit SHA (a tag can be moved).
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
       with:
         python-version: ${{ inputs.python-version }}
     - name: install scrumple
