@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from tests.sweep import _harness as hx
-from tests.sweep.test_env_invariants import CASE_CHECKS, POLICY_CHECKS
+from tests.sweep.test_env_invariants import CASE_CHECKS, POLICY_CHECKS, _has_shadows
 
 pytestmark = pytest.mark.sweep
 
@@ -24,6 +24,8 @@ def _cells() -> list[Any]:
         for ct in hx.case_types(env):
             for prop in (*POLICY_CHECKS, *CASE_CHECKS):
                 if prop == "ledger" and env == "aml":
+                    continue
+                if prop == "nversion" and not _has_shadows(env):
                     continue
                 out.append(pytest.param(env, ct, prop, id=f"{env}-{hx.ct_id(ct)}-{prop}"))
     return out

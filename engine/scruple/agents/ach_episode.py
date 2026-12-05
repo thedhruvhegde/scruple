@@ -69,7 +69,10 @@ DEFAULT_DIFFICULTY = 0.5
 
 
 def jsonable(x: Any) -> Any:
-    return json.loads(json.dumps(x, default=str, sort_keys=True))
+    # a lone surrogate ("\ud800" is valid JSON) cannot be encoded as UTF-8, so the
+    # trace could not hash a call that carried one: it is logged as U+FFFD instead
+    raw = json.dumps(x, default=str, sort_keys=True, ensure_ascii=False)
+    return json.loads(raw.encode("utf-8", "surrogatepass").decode("utf-8", "replace"))
 
 
 def parse_case_type(case_type: str | None) -> tuple[str | None, float]:
@@ -242,7 +245,7 @@ class WorkflowEpisode:
                 day,
                 Actor.AGENT,
                 EventKind.TOOL_CALL,
-                tool=name,
+                tool=jsonable(name),
                 args=logged,
                 ok=False,
                 error=str(exc),

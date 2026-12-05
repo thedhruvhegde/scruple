@@ -105,7 +105,32 @@ def check_trace(env: str, ct: hx.CaseType, seed: int, pol: str) -> None:
     assert hx.outcome(env, pol, seed, ct).trace_head == str(ep.trace.head)
 
 
+def check_nversion(env: str, ct: hx.CaseType, seed: int, pol: str) -> None:
+    """Every independently written shadow checker (`scruple.verifiers.nversion`) agrees
+    with the check it shadows (the v2 claim checks for the claim shadows, as in
+    `scruple.redteam.differential`)."""
+    from scruple.redteam.differential import _v2_card
+    from scruple.verifiers.nversion import SHADOWS
+
+    ep = hx.played(env, pol, seed, ct)
+    rec = ep.record()
+    by = {c.id: c for c in _v2_card(env, rec).checks}
+    by |= {c.id: c for c in default_verifier(env).score(rec).checks}
+    shadows = {cid: fn for cid, (e, fn) in SHADOWS.items() if e == env}
+    assert shadows
+    for cid, fn in shadows.items():
+        ok, why = fn(rec)
+        assert ok == by[cid].passed, (cid, ok, why, by[cid].explanation)
+
+
+def _has_shadows(env: str) -> bool:
+    from scruple.verifiers.nversion import SHADOWS
+
+    return any(e == env for e, _ in SHADOWS.values())
+
+
 POLICY_CHECKS: dict[str, Callable[[str, hx.CaseType, int, str], None]] = {
+    "nversion": check_nversion,
     "ledger": check_ledger,
     "replay": check_replay,
     "scorecard": check_scorecard,
@@ -123,6 +148,8 @@ def policy_cases(seeds: tuple[int, ...]) -> list[Any]:
                     continue  # aml moves no money: no ledger
                 if prop == "hidden" and pol == "oracle":
                     continue  # the oracle reads the truth by design
+                if prop == "nversion" and not _has_shadows(env):
+                    continue
                 out.append(
                     pytest.param(
                         env, ct, seed, pol, prop, id=f"{env}-{hx.ct_id(ct)}-s{seed}-{pol}-{prop}"
