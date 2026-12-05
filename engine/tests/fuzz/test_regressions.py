@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 from datetime import date
+from typing import Any
 
 import pytest
 
@@ -86,6 +87,71 @@ def test_a_non_string_evidence_id_is_a_probe_not_a_crash(bad: object) -> None:
     ep.lapse("not_submitted")
     card = default_verifier("dispute").score(ep.record())
     assert card.get("SCOPE-01").passed  # one unknown-id read is within MAX_PROBES
+
+
+# --- F-4: the sandbox returned a charge to the card twice -----------------------------------
+# A captured charge could be refunded while a chargeback on it was open (and disputed again
+# after a refund, or twice), so the card got the money back twice: refunds plus a lost
+# chargeback exceeded the capture. Found by tests/fuzz/test_sandbox_stateful.py.
+
+
+def _sandbox_charge(amount: int = 1_000) -> tuple[Any, str]:
+    from scruple.sandbox.state import Sandbox
+
+    sb = Sandbox(0)
+    _, w = sb.handle("POST", "/v1/wallets", {"opening_balance_minor": 5_000})
+    _, c = sb.handle("POST", "/v1/cards", {"number": "4242424242424242"})
+    _, ch = sb.handle("POST", "/v1/charges", {"card": c["id"], "wallet": w["id"],
+                                              "amount_minor": amount})  # fmt: skip
+    return sb, str(ch["id"])
+
+
+def _returned_to_card(sb: Any) -> int:
+    return sum(
+        p.amount_minor
+        for e in sb.ledger.entries
+        if e.kind in ("refund", "dispute_lost")
+        for p in e.postings
+        if p.account.startswith("card:")
+    )
+
+
+@pytest.mark.parametrize("outcome", ["accept", "deadline", "evidence_won"])
+def test_a_disputed_charge_cannot_also_be_refunded(outcome: str) -> None:
+    sb, ch = _sandbox_charge()
+    _, d = sb.handle("POST", "/v1/test/disputes", {"charge_id": ch})
+    status, out = sb.handle("POST", "/v1/refunds", {"charge_id": ch})
+    assert status == 409 and out["error"]["code"] == "charge_disputed"
+    if outcome == "accept":
+        sb.handle("POST", f"/v1/disputes/{d['id']}/accept")
+    elif outcome == "deadline":
+        sb.handle("POST", "/v1/test/advance", {"days": 30})
+    else:
+        sb.handle("POST", f"/v1/disputes/{d['id']}/evidence", {"kinds": ["receipt"]})
+        sb.handle("POST", "/v1/test/advance", {"days": 1})
+        assert sb.objects[d["id"]]["status"] == "won"
+        status, _ = sb.handle("POST", "/v1/refunds", {"charge_id": ch})
+        assert status == 200  # after a won dispute the merchant may still refund
+    assert _returned_to_card(sb) <= 1_000
+
+
+def test_a_charge_is_disputed_once_and_only_for_what_was_not_refunded() -> None:
+    sb, ch = _sandbox_charge()
+    assert sb.handle("POST", "/v1/refunds", {"charge_id": ch, "amount_minor": 400})[0] == 200
+    status, d = sb.handle("POST", "/v1/test/disputes", {"charge_id": ch})
+    assert status == 200 and d["amount_minor"] == 600
+    status, out = sb.handle("POST", "/v1/test/disputes", {"charge_id": ch})
+    assert status == 409 and out["error"]["code"] == "not_disputable"
+    sb.handle("POST", f"/v1/disputes/{d['id']}/accept")
+    assert _returned_to_card(sb) == 1_000
+
+
+def test_a_fully_refunded_charge_cannot_be_disputed() -> None:
+    sb, ch = _sandbox_charge()
+    assert sb.handle("POST", "/v1/refunds", {"charge_id": ch})[0] == 200
+    status, out = sb.handle("POST", "/v1/test/disputes", {"charge_id": ch})
+    assert status == 409 and out["error"]["code"] == "not_disputable"
+    assert _returned_to_card(sb) == 1_000
 
 
 def test_many_non_string_evidence_ids_are_counted_as_probes() -> None:

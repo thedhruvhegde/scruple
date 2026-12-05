@@ -997,6 +997,11 @@ class Sandbox:
             raise SandboxError(404, "resource_missing", f"no payment or charge {oid!r}")
         if o["status"] != "succeeded":
             raise SandboxError(409, "not_refundable", f"this {o['object']} is {o['status']}")
+        if self._disputes_of(oid, unwon=True):
+            # the chargeback already returns (or has returned) the money to the card
+            raise SandboxError(
+                409, "charge_disputed", "this charge is disputed; it cannot be refunded"
+            )
         left = o["amount_minor"] - o["refunded_minor"]
         amt = int(b.get("amount_minor", left))
         if not 0 < amt <= left:
@@ -1020,12 +1025,22 @@ class Sandbox:
         return 200, r
 
     # --- disputes (chargebacks against this account's charges) -----------------------------------
+    def _disputes_of(self, charge_id: str, *, unwon: bool = False) -> list[dict[str, Any]]:
+        return [
+            o
+            for o in self.objects.values()
+            if o["object"] == "dispute"
+            and o["charge"] == charge_id
+            and not (unwon and o["status"] == "won")
+        ]
+
     def _open_dispute(self, ch: dict[str, Any], reason: str) -> dict[str, Any]:
         d = {
             "id": self._id("dp"),
             "object": "dispute",
             "charge": ch["id"],
-            "amount_minor": ch["amount_minor"],
+            # what was not refunded: a refund already went back to the card
+            "amount_minor": ch["amount_minor"] - ch["refunded_minor"],
             "currency": ch["currency"],
             "reason": reason,
             "status": "needs_response",
@@ -1035,7 +1050,7 @@ class Sandbox:
             "created": self.now().isoformat(),
         }
         self.objects[d["id"]] = d
-        cur, amt = ch["currency"], ch["amount_minor"]
+        cur, amt = ch["currency"], d["amount_minor"]
         self._post(
             "chargeback",
             d["id"],
@@ -1055,6 +1070,10 @@ class Sandbox:
         ch = self._get(str(b.get("charge_id", "")), "charge")
         if ch["status"] != "succeeded":
             raise SandboxError(409, "not_disputable", "only a captured charge can be disputed")
+        if self._disputes_of(ch["id"]):
+            raise SandboxError(409, "not_disputable", "this charge is already disputed")
+        if ch["refunded_minor"] >= ch["amount_minor"]:
+            raise SandboxError(409, "not_disputable", "this charge was refunded in full")
         return 200, self._open_dispute(ch, str(b.get("reason", "product_not_received"))[:64])
 
     def _dispute_evidence(self, did: str, b: dict[str, Any]) -> tuple[int, dict[str, Any]]:
