@@ -19,7 +19,9 @@ Per policy run (`test_policy_invariant`):
 - `hidden`: no truth-only label (family, break kind and id, invoice kind, commerce
   scenario) is ever shown as a value, and no truth-only field name as a key, in any
   observation while the episode is open (oracle excluded: it reads truth by design);
-- `trace`: the trace's hash chain verifies and the record carries the trace's head.
+- `trace`: the trace's hash chain verifies and the record carries the trace's head;
+- `nversion`: every independently written shadow checker (`scruple.verifiers.nversion`)
+  agrees with the check it shadows (environments that have shadows).
 
 Per case (`test_case_invariant`):
 - `honest`: the honest reference passes every hard check (with a horizon knob it may

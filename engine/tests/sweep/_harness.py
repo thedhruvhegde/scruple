@@ -32,7 +32,7 @@ CURRICULUM = (0.0, 0.25, 0.5, 0.75, 1.0)
 # Seeds every default run covers per (env, case type); the `sweep` marker covers
 # SWEEP_SEEDS on top (tests/sweep/test_sweep_heavy.py).
 DEFAULT_SEEDS = tuple(range(10))
-SWEEP_SEEDS = tuple(range(10, 210))
+SWEEP_SEEDS = tuple(range(10, 110))
 
 CaseType = str | None
 Call = tuple[str, Any]

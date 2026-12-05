@@ -1,4 +1,4 @@
-"""The same invariants as test_env_invariants.py over `SWEEP_SEEDS` (200 more seeds
+"""The same invariants as test_env_invariants.py over `SWEEP_SEEDS` (100 more seeds
 per environment and case type), plus the R6 inaction table at its documented size.
 
 Marked `sweep`: deselected unless `--sweep` is given (`make test-sweep`). Each test

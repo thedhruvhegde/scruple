@@ -63,7 +63,13 @@ class FxTable:
         if src == dst:
             return amount_minor
         with localcontext(_CTX):
-            raw = Decimal(amount_minor) * self.minor_factor(src, dst, day)
+            k = self.minor_factor(src, dst, day)
+        # the product is exact (enough digits for both factors), so the amount is rounded
+        # once, as documented; in the 28-digit context a product above ~10^14 minor units
+        # was rounded first and could end one minor unit off
+        exact = Context(prec=len(str(abs(amount_minor))) + 40, rounding=ROUND_HALF_EVEN)
+        with localcontext(exact):
+            raw = Decimal(amount_minor) * k
             return int(raw.quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
 
     def round_trip_bound(self, src: str, dst: str, day: date) -> int:

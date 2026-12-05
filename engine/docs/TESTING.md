@@ -10,6 +10,7 @@ and the vendored public fixtures in tests/fixtures/ (each with its licence).
 make test            # default suite, parallel (pytest-xdist, -n auto --dist worksteal)
 make test-slow       # the @pytest.mark.slow suites, hypothesis profile "thorough"
 make test-postgres   # only the postgres-marked tests (throwaway local cluster)
+make test-sweep      # the `sweep`-marked seed sweeps (docs/TESTING_SCALE.md)
 uv run python -m tests.golden.regen [name ...]   # rewrite golden episodes, then review
 uv run python -m tests.count_tests               # the table below
 uv run python -m tests.load                      # load numbers (docs/PERFORMANCE.md)
@@ -182,6 +183,10 @@ covered by in-process tests.
 | audit tamper | after deleting or swapping entry i, verification reported i+1 as the first bad entry, implying entry i was fine | `[!] point audit verification at the first untrusted position` |
 | audit tamper | a tampered payload (`{}`) made `verify_integrity` raise `KeyError` (500 on `/audit/verify`) instead of reporting it | `[!] report tampered audit payloads instead of crashing` |
 | end to end | `scruple audit verify` imported the baseline rules before verifying, appending six audit entries to the evidence it was checking | `[!] keep audit verify read-only` |
+| episode fuzzer | a lone surrogate in a tool call (legal JSON) crashed the episode while logging the refusal | see docs/TESTING_SCALE.md, F-1 |
+| episode fuzzer | a refused call with a non-finite float left a trace whose hash chain never verified | F-2a |
+| episode fuzzer | a refused `get_evidence` with a non-string id made SCOPE-01 raise at scoring | F-2b |
+| sandbox state machine | a charge could go back to the card twice (refund plus chargeback) | F-4 |
 
 ## Not covered
 

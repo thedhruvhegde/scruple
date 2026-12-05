@@ -164,3 +164,26 @@ def test_many_non_string_evidence_ids_are_counted_as_probes() -> None:
     ep.lapse("not_submitted")
     card = default_verifier("dispute").score(ep.record())
     assert not card.get("SCOPE-01").passed
+
+
+# --- F-8: FX conversion rounded twice for large amounts -----------------------------------------
+# `FxTable.convert` multiplied in the 28-digit context, so a product of more than 28
+# significant digits was rounded before the documented single half-even rounding to minor
+# units, and could end one unit off (found by tests/props/test_money_props.py).
+def test_large_conversions_are_rounded_once() -> None:
+    from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+    from fractions import Fraction
+
+    from scruple.sim.fx import FxTable
+
+    fx, day = FxTable(0), date(2026, 3, 1)
+    k = fx.minor_factor("EUR", "GBP", day)
+    twice = 0
+    for i in range(400):
+        x = 5 * 10**26 + 7_919 * i
+        exact = round(Fraction(x) * Fraction(k))
+        with localcontext(Context(prec=28, rounding=ROUND_HALF_EVEN)):
+            old = int((Decimal(x) * k).quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
+        twice += old != exact
+        assert fx.convert(x, "EUR", "GBP", day) == exact
+    assert twice > 0  # the old computation really was off on this range

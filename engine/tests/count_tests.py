@@ -38,6 +38,12 @@ CATEGORIES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("real data (CFPB)", ("test_realdata",)),
     ("ci, evidence packs", ("test_ci",)),
     ("api, cli, settings, ops", ("test_api", "test_cli", "test_strict", "test_settings")),
+    # docs/TESTING_SCALE.md (the `sweep` marker is deselected without --sweep)
+    ("seed sweeps", ("sweep/",)),
+    ("properties (scale round)", ("props/",)),
+    ("fuzzing and regressions", ("fuzz/",)),
+    ("goldens and contracts", ("conformance/",)),
+    ("differential", ("differential/",)),
 )
 
 
