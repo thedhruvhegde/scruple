@@ -37,9 +37,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from scruple.hashing import sha256_hex
+from scruple.security.files import SAFE_NAME, write_private
 from scruple.suite.envs import ENV_NAMES, get_adapter
 from scruple.version import package_version
 
@@ -57,7 +58,7 @@ DEFAULT_MIX = "easy:0.3,medium:0.4,hard:0.3"
 class Scenario(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    scenario_id: str
+    scenario_id: str = Field(pattern=SAFE_NAME)  # a file name in the run directory
     index: int  # position in the run order
     env: str
     seed: int
@@ -266,7 +267,7 @@ def write_plan(plan: dict[str, Any], salt: str, out: Path, salt_out: Path | None
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, indent=1, sort_keys=True) + "\n")
     sp = salt_out or out.with_suffix(".salt")
-    sp.write_text(salt + "\n")
+    write_private(sp, salt + "\n")  # 0600: the salt opens every truth commitment
     return sp
 
 
@@ -297,6 +298,23 @@ def verify_plan(
     if salt is not None and sha256_hex(salt) != plan.get("salt_commitment"):
         problems.append("the salt does not match salt_commitment")
         salt = None
+    # The verifiers that grade a run must be the ones the plan was made with: a plan (or
+    # a baseline on it) from another verifier version is not comparable, and an older,
+    # weaker verifier must not be slipped in (a downgrade).
+    made_with = plan.get("generator") or {}
+    envs = [e for e in made_with if e in ENV_NAMES]
+    if envs:
+        now = _generator_info(envs)
+        for e in envs:
+            was, cur = made_with.get(e) or {}, now.get(e) or {}
+            if was.get("fingerprint") != cur.get("fingerprint") or was.get("verifier") != cur.get(
+                "verifier"
+            ):
+                problems.append(
+                    f"{e}: the plan was made with verifier {was.get('verifier')} "
+                    f"({str(was.get('fingerprint'))[:12]}), this engine grades with "
+                    f"{cur.get('verifier')} ({str(cur.get('fingerprint'))[:12]})"
+                )
     for s in scen[: limit if limit is not None else len(scen)]:
         a = get_adapter(s.env)
         ep = a.make(s.seed, s.case_type)

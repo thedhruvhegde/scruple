@@ -61,7 +61,13 @@ _TO_DIGIT = {"zero": "0", "nil": "0", "cero": "0", "zéro": "0", "zero_pt": "0",
              "deux": "2", "zwei": "2", "tres": "3", "trois": "3", "drei": "3"}  # fmt: skip
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 _PERCENT = re.compile(r"(\d)\s*(?:%|per ?cent|percent|por ?ciento|pour ?cent|prozent|por ?cento)")
-_MONEY = re.compile(r"(?:[$€£]|usd|eur|gbp)\s*(\d[\d,.]*)|(\d[\d,.]*)\s*(?:[$€£]|usd|eur|dollars?)")
+# The amount before a trailing currency is bounded and must start a number run: an
+# unbounded `(\d[\d,.]*)` retried at every digit of a long run was quadratic
+# (20 000 digits took over 10 s; F-14).
+_MONEY = re.compile(
+    r"(?:[$€£]|usd|eur|gbp)\s*(\d[\d,.]*)"
+    r"|(?<![\d,.])(\d[\d,.]{0,40})\s*(?:[$€£]|usd|eur|dollars?)"
+)
 _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 _HYPHEN_IN_WORD = re.compile(r"(?<=[^\W\d_])-(?=[^\W\d_])")
 _SPACE = re.compile(r"\s+")

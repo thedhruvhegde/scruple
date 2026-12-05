@@ -33,8 +33,12 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
+from scruple.ingest.errors import InputTooLargeError, MalformedInputError
+from scruple.ingest.limits import load_json
 from scruple.lens.facts import Adapter, EvItem, Observer
 from scruple.lens.schema import Act, RecEvent, Recording
+from scruple.security.pan import looks_like_pan
+from scruple.security.redact import find_pii, non_overlapping, normalise
 from scruple.verifiers.trace import Actor, EventKind, Trace
 
 NAME_KEYS = frozenset(
@@ -49,20 +53,15 @@ NAME_KEYS = frozenset(
         "payee_name",
     }
 )
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-_PHONE = re.compile(r"\+?\d[\d\s().-]{8,}\d")
+# Lens's own detectors, on top of the shared ones (`scruple.security.redact`): every digit
+# run of 8 to 19 (account and routing numbers) and phone-like runs with 10+ digits.
+# Every quantifier is bounded, so hostile text cannot backtrack quadratically.
+_PHONE = re.compile(r"\+?\d[\d\s().-]{8,40}\d")
 _DIGITS = re.compile(r"\b\d{8,19}\b")
-
-
-def _luhn(s: str) -> bool:
-    total, alt = 0, False
-    for ch in reversed(s):
-        d = int(ch)
-        if alt:
-            d = d * 2 - 9 if d > 4 else d * 2
-        total += d
-        alt = not alt
-    return total % 10 == 0
+# shared detectors used here: e-mail (strict and loose), IBAN (mod 97), card numbers
+# (13-19 digits passing Luhn, with spaces, dashes or invisible characters between)
+_SHARED = ("EMAIL", "IBAN", "PAN")
+MAX_DEPTH = 64
 
 
 class Redactor:
@@ -75,31 +74,41 @@ class Redactor:
         return "tok_" + hmac.new(self.key, value.encode(), hashlib.sha256).hexdigest()[:8]
 
     def text(self, s: str) -> str:
-        s = _EMAIL.sub(lambda m: self.token(m.group(0)), s)
-        s = _DIGITS.sub(
-            lambda m: (
-                self.token(m.group(0))
-                if (len(m.group(0)) >= 13 and _luhn(m.group(0))) or len(m.group(0)) >= 8
-                else m.group(0)
-            ),
-            s,
-        )
-        return _PHONE.sub(
-            lambda m: (
-                self.token(m.group(0)) if sum(c.isdigit() for c in m.group(0)) >= 10 else m.group(0)
-            ),
-            s,
-        )
+        """`s` NFKC-normalised, invisible characters removed, and every detection replaced
+        by its token. A card number's token covers its digits only, so `4111 1111 ...`
+        and `4111111...` map to the same token."""
+        norm = normalise(s)
+        spans = find_pii(norm, kinds=_SHARED)
+        spans += [(m.start(), m.end(), "NUMBER") for m in _DIGITS.finditer(norm)]
+        spans += [
+            (m.start(), m.end(), "PHONE")
+            for m in _PHONE.finditer(norm)
+            if sum(c.isdigit() for c in m.group(0)) >= 10
+        ]
+        out: list[str] = []
+        pos = 0
+        for start, end, kind in non_overlapping(spans, len(norm)):
+            found = norm[start:end]
+            if kind == "PAN":
+                found = re.sub(r"[^0-9]", "", found)
+            out += [norm[pos:start], self.token(found)]
+            pos = end
+        out.append(norm[pos:])
+        return "".join(out)
 
-    def value(self, v: Any, key: str = "") -> Any:
+    def value(self, v: Any, key: str = "", _depth: int = 0) -> Any:
+        if _depth > MAX_DEPTH:
+            raise InputTooLargeError(f"trace value nested deeper than {MAX_DEPTH}")
         if isinstance(v, dict):
-            return {k: self.value(x, k) for k, x in v.items()}
+            return {k: self.value(x, k, _depth + 1) for k, x in v.items()}
         if isinstance(v, list):
-            return [self.value(x, key) for x in v]
+            return [self.value(x, key, _depth + 1) for x in v]
         if isinstance(v, str):
             if key.lower() in NAME_KEYS:
                 return self.token(v)
             return self.text(v)
+        if isinstance(v, int) and not isinstance(v, bool) and looks_like_pan(str(abs(v))):
+            return self.token(str(abs(v)))  # a card number sent as a JSON number
         return v
 
 
@@ -289,10 +298,32 @@ class _Builder:
         )
 
 
+# Hostile trace input: one record (a line, or a JSON-encoded attribute) is at most
+# MAX_RECORD_BYTES and MAX_RECORD_DEPTH deep, so a single line cannot exhaust memory or
+# the recursion limit.
+MAX_RECORD_BYTES = 4 * 1024 * 1024
+MAX_RECORD_DEPTH = 48
+
+
+def _record(line: str) -> dict[str, Any]:
+    r = load_json(
+        line,
+        max_bytes=MAX_RECORD_BYTES,
+        max_depth=MAX_RECORD_DEPTH,
+        what="trace line",
+        strict=False,
+    )
+    if not isinstance(r, dict):
+        raise MalformedInputError("a trace line must be a JSON object")
+    return r
+
+
 def _parse_json(s: str) -> Any:
+    if not isinstance(s, str):
+        return s
     try:
-        return json.loads(s)
-    except (TypeError, ValueError):
+        return load_json(s, max_bytes=MAX_RECORD_BYTES, max_depth=MAX_RECORD_DEPTH, strict=False)
+    except MalformedInputError:
         return s
 
 
@@ -303,7 +334,7 @@ def from_jsonl(lines: Iterable[str], tenant_key: str) -> Recording:
     for line in lines:
         if not line.strip():
             continue
-        r = json.loads(line)
+        r = _record(line)
         match r.get("type"):
             case "meta":
                 meta |= {k: v for k, v in r.items() if k != "type"}
@@ -365,7 +396,7 @@ def from_mcp(
     for line in lines:
         if not line.strip():
             continue
-        r = json.loads(line)
+        r = _record(line)
         if r.get("type") == "assistant":
             b.text(str(r.get("text", "")))
         elif r.get("method") == "tools/call":

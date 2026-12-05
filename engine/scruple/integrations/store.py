@@ -113,7 +113,7 @@ class IntegrationStore:
             if table_exists(conn, dialect, table):
                 found |= {
                     str(r["tenant_id"])
-                    for r in conn.query(f"SELECT DISTINCT tenant_id FROM {table}")  # noqa: S608
+                    for r in conn.query(f"SELECT DISTINCT tenant_id FROM {table}")  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 }
         return sorted(found)
 

@@ -222,7 +222,7 @@ class SQLImportedShadow:
     def append_event(self, event: ShadowEvent) -> None:
         with self._c.transaction():
             self._c.execute(
-                f"INSERT INTO imported_shadow_events ({_EVENT_COLS}) "  # noqa: S608
+                f"INSERT INTO imported_shadow_events ({_EVENT_COLS}) "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 "VALUES (?,?,?,?,?,?,?,?,?)",
                 (
                     event.tenant_id,
@@ -241,7 +241,7 @@ class SQLImportedShadow:
         self, tenant_id: str, rule_id: str, version: int, after_seq: int
     ) -> list[ShadowEvent]:
         rows = self._c.query(
-            f"SELECT {_EVENT_COLS} FROM imported_shadow_events "  # noqa: S608
+            f"SELECT {_EVENT_COLS} FROM imported_shadow_events "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "WHERE tenant_id=? AND rule_id=? AND version=? AND seq>? ORDER BY seq",
             (tenant_id, rule_id, version, after_seq),
         )
@@ -276,7 +276,7 @@ class SQLImportedShadow:
     def append_snapshot(self, snap: ShadowSnapshot) -> None:
         with self._c.transaction():
             self._c.execute(
-                f"INSERT INTO imported_shadow_summaries ({_SNAP_COLS}) "  # noqa: S608
+                f"INSERT INTO imported_shadow_summaries ({_SNAP_COLS}) "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 "VALUES (?,?,?,?,?,?)",
                 (
                     snap.tenant_id,
@@ -290,7 +290,7 @@ class SQLImportedShadow:
 
     def snapshots(self, tenant_id: str, rule_id: str, version: int) -> list[ShadowSnapshot]:
         rows = self._c.query(
-            f"SELECT {_SNAP_COLS} FROM imported_shadow_summaries "  # noqa: S608
+            f"SELECT {_SNAP_COLS} FROM imported_shadow_summaries "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "WHERE tenant_id=? AND rule_id=? AND version=? ORDER BY seq",
             (tenant_id, rule_id, version),
         )

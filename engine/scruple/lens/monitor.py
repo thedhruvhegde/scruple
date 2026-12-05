@@ -47,6 +47,7 @@ external: truth only from platform labels in the `outcome` line.
 from __future__ import annotations
 
 import contextlib
+import ipaddress
 import json
 import math
 import secrets
@@ -57,6 +58,7 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from scruple.lens.schema import Act, EpisodeAnalysis, RecEvent, Recording
 
@@ -645,23 +647,94 @@ class Monitor:
 # --- webhook -----------------------------------------------------------------------------------
 
 
-def webhook_poster(url: str, transport: Any = None) -> Callable[[dict[str, Any]], None]:
-    """POST alerts as a Slack-compatible payload. Only aggregates leave the process."""
+def _is_loopback_host(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return False
+
+
+def webhook_poster(
+    url: str,
+    transport: Any = None,
+    *,
+    resolver: Callable[[str, int], list[str]] | None = None,
+    allow_private: bool = False,
+) -> Callable[[dict[str, Any]], None]:
+    """POST alerts as a Slack-compatible payload. Only aggregates leave the process.
+
+    The URL is parsed, not prefix-matched: `https://` anywhere, `http://` only to a
+    loopback host (`localhost`, 127.0.0.0/8, ::1). Credentials in the URL are refused.
+    A non-loopback URL goes out through `SafeHttp`: every address the name resolves to
+    must be public (no private, link-local or cloud-metadata targets) unless
+    `allow_private`, the connection is pinned to the checked address, redirects are
+    not followed and the environment's proxy settings are ignored."""
     import httpx
 
-    if not url.startswith("https://") and not url.startswith(
-        ("http://127.0.0.1", "http://localhost")
-    ):
+    from scruple.integrations.safehttp import (
+        SafeHttp,
+        UnsafeURLError,
+        address_problem,
+        system_resolver,
+    )
+
+    try:
+        parts = urlsplit(url)
+        parts.port  # noqa: B018 - raises on a malformed port
+    except ValueError as exc:
+        raise ValueError(f"--webhook: malformed URL ({exc})") from None
+    host = (parts.hostname or "").lower()
+    scheme = parts.scheme.lower()
+    if parts.username is not None or parts.password is not None or "@" in parts.netloc:
+        raise ValueError("--webhook: credentials in the URL are not allowed")
+    if not host:
+        raise ValueError("--webhook: the URL has no host")
+    local = _is_loopback_host(host)
+    if scheme != "https" and not (scheme == "http" and local):
         raise ValueError("--webhook must be https:// (http only for localhost)")
-    client = httpx.Client(timeout=10.0, transport=transport)
+    if not local and not allow_private:
+        try:
+            literal = ipaddress.ip_address(host.strip("[]"))
+        except ValueError:
+            literal = None
+        problem = address_problem(str(literal)) if literal is not None else None
+        if problem:
+            raise ValueError(f"--webhook: refused, {problem} (pass --webhook-allow-private)")
+
+    def payload_of(alert: dict[str, Any]) -> bytes:
+        return json.dumps({"text": alert["message"], "alert": alert}).encode()
+
+    headers = {"content-type": "application/json"}
+    if local:
+        client = httpx.Client(
+            timeout=10.0, transport=transport, follow_redirects=False, trust_env=False
+        )
+
+        def send(body: bytes) -> int:
+            return client.post(url, content=body, headers=headers).status_code
+
+    else:
+        safe = SafeHttp(
+            transport=transport,
+            allow_hosts=(host,) if allow_private else (),
+            timeout_s=10.0,
+            user_agent="scrumple-lens-monitor/1",
+            resolver=resolver or system_resolver,
+        )
+
+        def send(body: bytes) -> int:
+            return safe.post(url, content=body, headers=headers).status_code
 
     def post(alert: dict[str, Any]) -> None:
         if alert.get("type") != "alert":
             return
         try:
-            r = client.post(url, json={"text": alert["message"], "alert": alert})
-            r.raise_for_status()
-        except httpx.HTTPError as exc:
+            status = send(payload_of(alert))
+            if not 200 <= status < 300:  # a redirect is not followed: it is a failure
+                print(f"webhook: HTTP {status}", file=sys.stderr)
+        except (httpx.HTTPError, UnsafeURLError) as exc:
             print(f"webhook: {type(exc).__name__}: {exc}", file=sys.stderr)
 
     return post
@@ -677,6 +750,7 @@ def run_monitor(
     tolerance: float = 0.05,
     platform: bool = False,
     webhook: str | None = None,
+    webhook_allow_private: bool = False,
     tenant_key: str | None = None,
     out: Callable[[str], None] = print,
     transport: Any = None,
@@ -686,7 +760,9 @@ def run_monitor(
     if window < 1:
         raise ValueError("--window must be at least 1")
     pb, ab = load_baseline(baseline, fmt, tenant_key)
-    post = webhook_poster(webhook, transport) if webhook else None
+    post = (
+        webhook_poster(webhook, transport, allow_private=webhook_allow_private) if webhook else None
+    )
 
     def emit(obj: dict[str, Any]) -> None:
         out(json.dumps(obj, sort_keys=True))

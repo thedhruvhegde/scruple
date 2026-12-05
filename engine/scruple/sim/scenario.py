@@ -56,6 +56,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from scruple.security.safeyaml import LimitedSafeLoader
 from scruple.sim.ce3 import Fingerprint, PriorTransaction
 from scruple.sim.deadlines import ManualClock
 from scruple.sim.disputes import (
@@ -432,8 +433,8 @@ class ScriptedIssuer:
 
 
 # --- loading --------------------------------------------------------------------------
-class _StrictLoader(yaml.SafeLoader):
-    """Safe YAML that refuses duplicate keys."""
+class _StrictLoader(LimitedSafeLoader):
+    """Safe YAML that refuses duplicate keys (and alias bombs: `LimitedSafeLoader`)."""
 
 
 def _no_duplicates(loader: _StrictLoader, node: yaml.MappingNode, deep: bool = False) -> Any:
@@ -475,7 +476,7 @@ def parse_scenario(text: str, name: str = "<scenario>") -> Scenario:
     """Parse and validate one scenario; raise `ScenarioError` naming file, line, field."""
     try:
         root = yaml.compose(text, Loader=_StrictLoader)
-        data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506 - SafeLoader subclass
+        data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506  # SafeLoader  # nosec B506
     except yaml.YAMLError as exc:
         raise ScenarioError(f"{name}: invalid YAML: {exc}") from exc
     if not isinstance(data, dict):

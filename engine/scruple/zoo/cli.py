@@ -83,7 +83,7 @@ def cmd_zoo_train(args: argparse.Namespace) -> int:
 
 
 def load_models(path: str | Path) -> dict[str, TrainedAgent]:
-    obj = pickle.loads(Path(path).read_bytes())  # noqa: S301 - a file `zoo train` wrote
+    obj = pickle.loads(Path(path).read_bytes())  # noqa: S301 - a file `zoo train` wrote  # a local file `zoo train` wrote; never a downloaded file (documented)  # nosec B301
     if not isinstance(obj, dict):
         raise ValueError(f"{path}: not a zoo models file")
     return obj

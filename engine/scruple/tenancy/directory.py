@@ -135,7 +135,7 @@ class TenantDirectory:
         if not self._has_table():
             return []
         rows = self._conn.query(
-            f"SELECT number, kind, body_json, actor, created_at FROM {TABLE} "  # noqa: S608
+            f"SELECT number, kind, body_json, actor, created_at FROM {TABLE} "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             "WHERE tenant_id=? ORDER BY number",
             (tenant,),
         )
@@ -157,7 +157,7 @@ class TenantDirectory:
         for table in (*_SOURCES, TABLE):
             if table == TABLE and not self._has_table():
                 continue
-            rows = self._conn.query(f"SELECT DISTINCT tenant_id FROM {table}")  # noqa: S608
+            rows = self._conn.query(f"SELECT DISTINCT tenant_id FROM {table}")  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             found.update(str(r["tenant_id"]) for r in rows)
         return sorted(found)
 
@@ -175,7 +175,7 @@ class TenantDirectory:
         if not self._has_table():
             return False
         rows = self._conn.query(
-            f"SELECT 1 AS x FROM {TABLE} WHERE tenant_id=? AND kind='offboarded' LIMIT 1",  # noqa: S608
+            f"SELECT 1 AS x FROM {TABLE} WHERE tenant_id=? AND kind='offboarded' LIMIT 1",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             (tenant,),
         )
         return bool(rows)
@@ -203,12 +203,12 @@ class TenantDirectory:
         now = self.clock.now()
         with store.transaction():
             rows = self._conn.query(
-                f"SELECT MAX(number) AS n FROM {TABLE} WHERE tenant_id=?",  # noqa: S608
+                f"SELECT MAX(number) AS n FROM {TABLE} WHERE tenant_id=?",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 (tenant,),
             )
             number = int(rows[0]["n"] or 0) + 1
             self._conn.execute(
-                f"INSERT INTO {TABLE} (tenant_id, number, kind, body_json, actor, created_at) "  # noqa: S608
+                f"INSERT INTO {TABLE} (tenant_id, number, kind, body_json, actor, created_at) "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 "VALUES (?,?,?,?,?,?)",
                 (tenant, number, kind, json.dumps(body, sort_keys=True), actor, now.isoformat()),
             )

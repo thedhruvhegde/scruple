@@ -20,10 +20,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from scruple.agents.providers import TRANSIENT_STOPS
 from scruple.agents.providers.limits import DailyQuota
+from scruple.security.files import SAFE_NAME, safe_name
 from scruple.suite.agents import Agent, PlayResult
 from scruple.suite.envs import Outcome, get_adapter, replay
 
@@ -31,7 +32,7 @@ from scruple.suite.envs import Outcome, get_adapter, replay
 class Item(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    scenario_id: str
+    scenario_id: str = Field(pattern=SAFE_NAME)
     env: str
     seed: int
     case_type: str | None
@@ -78,7 +79,7 @@ def play_item(
 
 
 def record_file(out: Path, item: Item) -> Path:
-    return out / "items" / f"{item.scenario_id}.json"
+    return out / "items" / f"{safe_name(item.scenario_id, 'scenario id')}.json"
 
 
 def load_item_records(out: Path) -> list[ItemRecord]:

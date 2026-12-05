@@ -136,7 +136,7 @@ class Unrolling:
         self.p: Params = {k: _var(f"p_{k}", t) for k, t in model.params.items()}
         self.solver.add(*model.param_constraints(self.p, self.ops))
         if extra is not None:
-            self.solver.add(*extra(self.p))
+            self.solver.add(*extra(self.p))  # not Django: a callback argument named `extra`  # nosec B610
         i0 = self._inputs(0)
         s0 = model.init(self.p, i0, self.ops)
         self.solver.add(*self.ops.take())
@@ -309,7 +309,7 @@ def induction(
     p: Params = {k: _var(f"p_{k}", t) for k, t in model.params.items()}
     base.add(*model.param_constraints(p, ops))
     if extra is not None:
-        base.add(*extra(p))
+        base.add(*extra(p))  # not Django: a callback argument named `extra`  # nosec B610
     s: State = {k: _var(f"a_{k}", t) for k, t in model.state.items()}
     inp: Inputs = {k: _var(f"i_{k}", t) for k, t in model.inputs.items()}
     i0: Inputs = {k: _var(f"i0_{k}", t) for k, t in model.inputs.items()}
@@ -341,7 +341,7 @@ def induction(
         z = z3.Solver()
         z.add(*model.param_constraints(p, ops), *init_side, z3.Not(inv.state(s0, p, ops)))
         if extra is not None:
-            z.add(*extra(p))
+            z.add(*extra(p))  # not Django: a callback argument named `extra`  # nosec B610
         if z.check() == z3.unsat:
             alive.append(inv)
     changed = True

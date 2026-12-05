@@ -155,7 +155,7 @@ class JobQueue:
         )
 
     def _get(self, n: int) -> Job | None:
-        rows = self._c.query(f"SELECT {_JOB_COLS} FROM jobs WHERE id=?", (n,))  # noqa: S608
+        rows = self._c.query(f"SELECT {_JOB_COLS} FROM jobs WHERE id=?", (n,))  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
         return _decode(rows[0]) if rows else None
 
     # --- submit ----------------------------------------------------------------------
@@ -222,7 +222,7 @@ class JobQueue:
                 assert job is not None
                 return job, True
         existing = self._c.query(
-            f"SELECT {_JOB_COLS} FROM jobs WHERE tenant_id=? AND idempotency_key=?",  # noqa: S608
+            f"SELECT {_JOB_COLS} FROM jobs WHERE tenant_id=? AND idempotency_key=?",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
             (tenant_id, idempotency_key),
         )
         job = _decode(existing[0])
@@ -259,7 +259,7 @@ class JobQueue:
             if val is not None:
                 where.append(f"{col}=?")
                 args.append(val)
-        sql = f"SELECT {_JOB_COLS} FROM jobs"  # noqa: S608
+        sql = f"SELECT {_JOB_COLS} FROM jobs"  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
         if where:
             sql += " WHERE " + " AND ".join(where)
         rows = self._c.query(sql + f" ORDER BY id LIMIT {int(limit)}", tuple(args))
@@ -297,7 +297,7 @@ class JobQueue:
                 kind_args = tuple(sorted(kinds))
             with self._tx():
                 rows = self._c.query(
-                    "UPDATE jobs SET status='running', attempts=attempts+1, lease_owner=?, "  # noqa: S608
+                    "UPDATE jobs SET status='running', attempts=attempts+1, lease_owner=?, "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     "lease_expires_at=?, updated_at=?, "
                     # SET reads the old row: a running row here is one whose worker died.
                     f"error=CASE WHEN status='running' THEN '{LEASE_LOST}' ELSE error END "

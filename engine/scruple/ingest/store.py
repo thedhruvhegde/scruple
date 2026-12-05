@@ -481,21 +481,21 @@ class CaseStore:
             marks = ",".join("?" * len(ids))
             plan = {
                 "cases": (
-                    f"SELECT case_id || '|' || version AS k, body_json FROM cases "  # noqa: S608
+                    f"SELECT case_id || '|' || version AS k, body_json FROM cases "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     f"WHERE case_id IN ({marks})",
-                    f"DELETE FROM cases WHERE case_id IN ({marks})",  # noqa: S608
+                    f"DELETE FROM cases WHERE case_id IN ({marks})",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     tuple(ids),
                 ),
                 "movements": (
-                    f"SELECT movement_id AS k, body_json FROM movements "  # noqa: S608
+                    f"SELECT movement_id AS k, body_json FROM movements "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     f"WHERE case_id IN ({marks})",
-                    f"DELETE FROM movements WHERE case_id IN ({marks})",  # noqa: S608
+                    f"DELETE FROM movements WHERE case_id IN ({marks})",  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     tuple(ids),
                 ),
                 "webhook_case_events": (
-                    "SELECT case_id || '|' || source || '|' || event_id AS k, body_json "  # noqa: S608
+                    "SELECT case_id || '|' || source || '|' || event_id AS k, body_json "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     f"FROM webhook_case_events WHERE tenant_id = ? AND case_id IN ({marks})",
-                    f"DELETE FROM webhook_case_events WHERE tenant_id = ? "  # noqa: S608
+                    f"DELETE FROM webhook_case_events WHERE tenant_id = ? "  # noqa: S608  # identifiers are module constants; values are bound ? parameters  # nosec B608
                     f"AND case_id IN ({marks})",
                     (tenant_id, *ids),
                 ),
@@ -629,7 +629,7 @@ class CaseStore:
     def all_text(self) -> Iterator[str]:
         """Every text value in every table, for the raw-PAN scan in `ingest verify`."""
         for t in _TABLES:
-            for row in self._db.execute(f"SELECT * FROM {t}"):  # noqa: S608 - fixed names
+            for row in self._db.execute(f"SELECT * FROM {t}"):  # noqa: S608 - fixed names  # identifiers are module constants; values are bound ? parameters  # nosec B608
                 for v in tuple(row):
                     if isinstance(v, str):
                         yield v

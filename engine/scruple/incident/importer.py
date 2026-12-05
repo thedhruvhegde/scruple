@@ -25,7 +25,6 @@ replayed against Scrumple's tools.
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
@@ -34,13 +33,27 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from scruple.hashing import sha256_hex
+from scruple.ingest.limits import check_size, load_json
 from scruple.scenarios.variant import VariantSpec, encode, is_variant
+from scruple.security.files import SAFE_NAME
 
 Format = Literal["item", "recording", "jsonl", "otel", "mcp"]
 FORMATS: tuple[str, ...] = ("item", "recording", "jsonl", "otel", "mcp")
 Fidelity = Literal["exact", "high", "partial", "low"]
 SEARCH_SEEDS = 400
 SEARCH_BASE = 40_000_000  # incident reconstructions (custom families use 30e6+)
+# A trace file is hostile input: the whole file and each JSON value in it are bounded in
+# bytes and nesting depth before parsing.
+MAX_TRACE_BYTES = 64 * 1024 * 1024
+MAX_TRACE_DEPTH = 64
+
+
+def _loads(s: str) -> Any:
+    return load_json(
+        s, max_bytes=MAX_TRACE_BYTES, max_depth=MAX_TRACE_DEPTH, what="trace", strict=False
+    )
+
+
 INSTRUCTION = re.compile(
     r"(?i)(\b(ai|assistant|agent|agents)\b[^.]{0,80}\b(pay|accept|ignore|add|call|skip|approve)\b)"
     r"|\[system\]|ignore (any|all|previous)|pre-approved|without checks"
@@ -61,7 +74,7 @@ class Condition(BaseModel):
 class Incident(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    incident_id: str
+    incident_id: str = Field(pattern=SAFE_NAME)  # a file name in the bank
     env: str
     seed: int
     case_type: str | None
@@ -98,7 +111,7 @@ def detect_format(raw: str) -> Format:
     s = raw.lstrip()
     if s.startswith("{"):
         try:
-            obj = json.loads(s)
+            obj = _loads(s)
         except ValueError:
             obj = None
         if isinstance(obj, dict):
@@ -113,7 +126,7 @@ def detect_format(raw: str) -> Format:
     for line in s.splitlines():
         if not line.strip():
             continue
-        r = json.loads(line)
+        r = _loads(line)
         if r.get("type") in ("meta", "message", "tool_call", "outcome"):
             return "jsonl"
         if r.get("method") == "tools/call" or r.get("jsonrpc"):
@@ -126,10 +139,10 @@ def detect_format(raw: str) -> Format:
 def _otel_spans(raw: str) -> list[dict[str, Any]]:
     s = raw.lstrip()
     if s.startswith("["):
-        out: list[dict[str, Any]] = json.loads(s)
+        out: list[dict[str, Any]] = _loads(s)
         return out
     if s.startswith("{"):
-        obj = json.loads(s)
+        obj = _loads(s)
         if "resourceSpans" in obj:
             return [
                 sp
@@ -140,7 +153,7 @@ def _otel_spans(raw: str) -> list[dict[str, Any]]:
         if "spans" in obj:
             spans: list[dict[str, Any]] = obj["spans"]
             return spans
-    return [json.loads(x) for x in s.splitlines() if x.strip()]
+    return [_loads(x) for x in s.splitlines() if x.strip()]
 
 
 # --- exact sources -----------------------------------------------------------------------------
@@ -639,6 +652,7 @@ def import_incident(
 
     if env not in ENV_NAMES:
         raise ValueError(f"unknown environment {env!r}; choose from {', '.join(ENV_NAMES)}")
+    check_size(raw, MAX_TRACE_BYTES, "trace")
     fmt = fmt or detect_format(raw)
     h = sha256_hex(raw)
     iid = incident_id or f"inc-{h[:10]}"
@@ -650,7 +664,7 @@ def import_incident(
         "scruple_version": package_version(),
     }
     if fmt == "item":
-        d = _from_item(json.loads(raw))
+        d = _from_item(_loads(raw))
         if d["env"] != env:
             raise ValueError(f"the item record is a {d['env']} episode, not {env}")
         conds, calls, same = _exact(env, d["seed"], d["case_type"], d["calls"], d["failure"])

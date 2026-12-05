@@ -202,6 +202,7 @@ def cmd_lens(args: argparse.Namespace) -> int:
                     tolerance=args.tolerance,
                     platform=args.platform,
                     webhook=args.webhook,
+                    webhook_allow_private=args.webhook_allow_private,
                     tenant_key=key,
                     out=emit_line,
                 )
@@ -216,6 +217,7 @@ def cmd_lens(args: argparse.Namespace) -> int:
                         tolerance=args.tolerance,
                         platform=args.platform,
                         webhook=args.webhook,
+                        webhook_allow_private=args.webhook_allow_private,
                         tenant_key=key,
                         out=emit_line,
                     )
@@ -274,6 +276,11 @@ def add_lens_parser(sub: Any) -> None:
     mo.add_argument("--tolerance", type=float, default=0.05, help="smallest shift that matters")
     mo.add_argument("--platform", action="store_true", help="also monitor all agents together")
     mo.add_argument("--webhook", default=None, help="POST alerts here (Slack-compatible JSON)")
+    mo.add_argument(
+        "--webhook-allow-private",
+        action="store_true",
+        help="allow a --webhook host that resolves to a private or link-local address",
+    )
     mo.add_argument("--tenant-key", default=None, help="redaction key (default: random per run)")
     mo.add_argument("--exit-on-alarm", action="store_true", help="exit 3 if any alarm fired")
     i = ss.add_parser("ingest", help="import an external trace (redacted on the way in)")

@@ -4059,6 +4059,8 @@
             "name": "version",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Version",
               "type": "integer"
             }
@@ -4107,6 +4109,8 @@
             "name": "version",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Version",
               "type": "integer"
             }
@@ -4166,6 +4170,8 @@
             "name": "version",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Version",
               "type": "integer"
             }
@@ -4218,6 +4224,8 @@
             "name": "version",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Version",
               "type": "integer"
             }

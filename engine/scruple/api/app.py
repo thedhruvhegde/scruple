@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from scruple.api.health import PROBE_PATHS, health_router
 from scruple.api.security_headers import SecurityHeadersMiddleware
-from scruple.api.strict import reject_unknown_inputs
+from scruple.api.strict import install_validation_handler, reject_unknown_inputs
 from scruple.auth import (
     CurrentPrincipal,
     Permission,
@@ -261,6 +261,7 @@ def create_app(
         hsts_max_age_seconds=settings.hsts_max_age_seconds,
     )
     install_observability(app, root, settings)
+    install_validation_handler(app)  # NaN in a body is a 422, not a 500
 
     def _err(status: int):  # type: ignore[no-untyped-def]
         async def handler(_r: Request, exc: Exception) -> JSONResponse:
@@ -435,7 +436,7 @@ def create_app(
         "/shadow/rules/{rule_id}/versions/{version}/imported/decisions", dependencies=[SHADOW]
     )
     def shadow_record_imported(
-        rule_id: str, version: int, body: ImportedDecisionBatch, actor: Actor, g: Gate
+        rule_id: str, version: VersionPath, body: ImportedDecisionBatch, actor: Actor, g: Gate
     ) -> ImportedBatchResult:
         if any(d.agent_id != actor for d in body.decisions):
             raise HTTPException(403, "the caller must be every decision's agent_id")
@@ -446,7 +447,7 @@ def create_app(
 
     @app.post("/shadow/rules/{rule_id}/versions/{version}/imported/outcomes", dependencies=[SHADOW])
     def shadow_observe_imported(
-        rule_id: str, version: int, body: ImportedOutcomeBatch, actor: Actor, g: Gate
+        rule_id: str, version: VersionPath, body: ImportedOutcomeBatch, actor: Actor, g: Gate
     ) -> ImportedObserveResult:
         try:
             return imported(g, rule_id, version).observe(body.outcomes, actor)
@@ -454,11 +455,15 @@ def create_app(
             raise HTTPException(409, str(exc)) from exc
 
     @app.get("/shadow/rules/{rule_id}/versions/{version}/imported", dependencies=[READ])
-    def shadow_summary_imported(rule_id: str, version: int, g: Gate) -> ImportedShadowSummary:
+    def shadow_summary_imported(
+        rule_id: str, version: VersionPath, g: Gate
+    ) -> ImportedShadowSummary:
         return imported(g, rule_id, version).summary()
 
     @app.get("/shadow/rules/{rule_id}/versions/{version}/imported/history", dependencies=[READ])
-    def shadow_history_imported(rule_id: str, version: int, g: Gate) -> list[ImportedShadowSummary]:
+    def shadow_history_imported(
+        rule_id: str, version: VersionPath, g: Gate
+    ) -> list[ImportedShadowSummary]:
         """Every stored summary, oldest first (aggregates; kept by retention)."""
         return [
             ImportedShadowSummary.model_validate_json(s.body_json)

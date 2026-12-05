@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -72,7 +73,10 @@ def cmd_incident(args: argparse.Namespace) -> int:
             from scruple.incident.importer import import_incident
 
             src = Path(args.trace)
-            key = os.environ.get(args.tenant_key_env, "scruple-incident")
+            # Redaction tokens are HMACs under this key: a fixed public default would let
+            # anyone confirm a guessed card number or e-mail against a token. Without the
+            # variable the key is random per import (tokens are stable within one file).
+            key = os.environ.get(args.tenant_key_env) or secrets.token_hex(32)
             inc = import_incident(
                 src.read_text(),
                 args.env,

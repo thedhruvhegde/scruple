@@ -250,7 +250,7 @@ def row_of(bc: BenchCase, rec: EpisodeRecord, extra: Extra | None = None) -> Cas
         lapsed=rec.lapsed,
         tool_calls=len(rec.tool_calls()),
         amount_minor=rec.case.amount_minor,
-        extra={} if extra is None else extra(rec),
+        extra={} if extra is None else extra(rec),  # not Django: a callback argument named `extra`  # nosec B610
     )
 
 

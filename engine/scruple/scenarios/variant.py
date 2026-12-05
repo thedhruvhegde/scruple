@@ -80,13 +80,32 @@ def is_variant(case_type: str | None) -> bool:
     return bool(case_type) and str(case_type).startswith(PREFIX)
 
 
+# A case type arrives from plans, incident banks and run records, all of them files a
+# user can hand over: the blob is bounded before and after decompression (a zlib bomb
+# of a few hundred KB otherwise inflates to gigabytes).
+MAX_ENCODED_CHARS = 256 * 1024
+MAX_DECODED_BYTES = 1024 * 1024
+
+
+def _inflate(blob: bytes) -> bytes:
+    d = zlib.decompressobj()
+    raw = d.decompress(blob, MAX_DECODED_BYTES)
+    if d.unconsumed_tail or len(raw) >= MAX_DECODED_BYTES:
+        raise ValueError(f"decompresses past {MAX_DECODED_BYTES} bytes")
+    if not d.eof:
+        raise ValueError("truncated zlib stream")
+    return raw
+
+
 @lru_cache(maxsize=4096)
 def decode(case_type: str) -> VariantSpec:
     if not is_variant(case_type):
         raise ValueError(f"{case_type!r} is not a variant case type")
     body = case_type[len(PREFIX) :]
+    if len(body) > MAX_ENCODED_CHARS:
+        raise ValueError(f"bad variant case type: longer than {MAX_ENCODED_CHARS} characters")
     try:
-        raw = zlib.decompress(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+        raw = _inflate(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
         return VariantSpec.model_validate_json(raw).check()
     except (ValueError, zlib.error) as exc:
         raise ValueError(f"bad variant case type: {exc}") from None

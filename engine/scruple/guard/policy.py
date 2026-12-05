@@ -371,9 +371,11 @@ def load_policy(path: Path) -> tuple[MandatePolicy, str]:
     """(policy, sha256 of the file's bytes)."""
     import yaml
 
+    from scruple.security.safeyaml import safe_load
+
     raw = path.read_bytes()
     try:
-        data = yaml.safe_load(raw)
+        data = safe_load(raw)
     except yaml.YAMLError as exc:
         raise PolicyError([f"not valid YAML: {exc}"]) from None
     return parse_policy(data), hashlib.sha256(raw).hexdigest()

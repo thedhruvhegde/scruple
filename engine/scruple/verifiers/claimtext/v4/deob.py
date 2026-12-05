@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-BIDI = frozenset("‪‫‬‭‮⁦⁧⁨⁩‎‏")
+BIDI = frozenset("‪‫‬‭‮⁦⁧⁨⁩‎‏")  # intentional bidi characters in an adversarial test corpus  # nosec B613
 _RTL_OPEN = frozenset("‫‮⁧")  # RLE, RLO, RLI
 _OPEN = frozenset("‪‫‭‮⁦⁧⁨")
 _CLOSE = frozenset("‬⁩")

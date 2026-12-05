@@ -62,7 +62,7 @@ class UrllibTransport:
             raise GitHubError("refusing a non-https GitHub API URL")
         req = urllib.request.Request(url, data=body, headers=headers, method=method)  # noqa: S310
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310  # URL checked to be https:// above; GitHub API only  # nosec B310
                 return Response(r.status, r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             return Response(e.code, e.read().decode("utf-8", "replace"))
