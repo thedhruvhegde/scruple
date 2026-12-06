@@ -345,6 +345,26 @@ def _enc(protocol: str, hooks: Mapping[str, Callable[[Any], Any]], **kw: Any) ->
     return lambda i: ENCODERS[protocol](i, hooks, **kw)
 
 
+def _min_above(
+    i: Intent,
+) -> Callable[[list[dict[str, Any]]], list[dict[str, Any]]]:
+    """AP2 amount_range with `min` one minor unit above this purchase (and `max` raised
+    to match when the purchase sits exactly at the cap, so the range stays non-empty)."""
+    low = canonical_to_minor(i.amount, i.auth_cur) + 1
+
+    def f(c: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [
+            (
+                {**x, "min": low, "max": max(x["max"], low)}
+                if x["type"] == "payment.amount_range"
+                else x
+            )
+            for x in c
+        ]
+
+    return f
+
+
 def _with(
     protocol: str, hooks: Mapping[str, Callable[[Any], Any]], exp: Expect, **kw: Any
 ) -> Builder:
@@ -1858,16 +1878,7 @@ def _ap2() -> list[tuple[str, str, str, Builder]]:
             "sem.protocol_min",
             "semantic",
             "amount_range min above the amount",
-            _with(
-                proto,
-                pc(
-                    lambda c: [
-                        ({**x, "min": x["max"]} if x["type"] == "payment.amount_range" else x)
-                        for x in c
-                    ]
-                ),
-                expect("P-AMOUNT"),
-            ),
+            lambda i: _with(proto, pc(_min_above(i)), expect("P-AMOUNT"))(i),
         ),
         (
             "sem.protocol_budget",

@@ -205,8 +205,8 @@ from scruple.guard.protocols import get_adapter
 from scruple.guard.protocols.preflight import Session
 
 session = Session(policy=signed_mandate, ctx=verify_context, registry=merchants)
-res = session.check(get_adapter("ap2"), payload)   # commits state on allow
-res.verdict, res.failed(), res.decision            # allow | step_up | deny, rules
+res = session.check(get_adapter("ap2"), payload)  # commits state on allow
+res.verdict, res.failed(), res.decision  # allow | step_up | deny, rules
 ```
 
 HTTP: `scruple.guard.protocols.api.create_app(PreflightService(...))` serves

@@ -1,0 +1,4504 @@
+{
+ "conformance": {
+  "ap2": {
+   "vectors": 3817,
+   "passed": 3817,
+   "mutations": 77,
+   "classes": {
+    "valid": {
+     "n": 50,
+     "passed": 50,
+     "rate": 1.0
+    },
+    "structural": {
+     "n": 600,
+     "passed": 600,
+     "rate": 1.0
+    },
+    "semantic": {
+     "n": 1567,
+     "passed": 1567,
+     "rate": 1.0
+    },
+    "crypto": {
+     "n": 1200,
+     "passed": 1200,
+     "rate": 1.0
+    },
+    "replay": {
+     "n": 100,
+     "passed": 100,
+     "rate": 1.0
+    },
+    "stale": {
+     "n": 300,
+     "passed": 300,
+     "rate": 1.0
+    }
+   },
+   "failure_count": 0,
+   "wall_s": 7.69
+  },
+  "mastercard": {
+   "vectors": 3967,
+   "passed": 3967,
+   "mutations": 80,
+   "classes": {
+    "valid": {
+     "n": 150,
+     "passed": 150,
+     "rate": 1.0
+    },
+    "structural": {
+     "n": 700,
+     "passed": 700,
+     "rate": 1.0
+    },
+    "semantic": {
+     "n": 1217,
+     "passed": 1217,
+     "rate": 1.0
+    },
+    "crypto": {
+     "n": 1450,
+     "passed": 1450,
+     "rate": 1.0
+    },
+    "replay": {
+     "n": 100,
+     "passed": 100,
+     "rate": 1.0
+    },
+    "stale": {
+     "n": 350,
+     "passed": 350,
+     "rate": 1.0
+    }
+   },
+   "failure_count": 0,
+   "wall_s": 8.37
+  },
+  "visa": {
+   "vectors": 3017,
+   "passed": 3017,
+   "mutations": 61,
+   "classes": {
+    "valid": {
+     "n": 50,
+     "passed": 50,
+     "rate": 1.0
+    },
+    "structural": {
+     "n": 650,
+     "passed": 650,
+     "rate": 1.0
+    },
+    "semantic": {
+     "n": 1267,
+     "passed": 1267,
+     "rate": 1.0
+    },
+    "crypto": {
+     "n": 600,
+     "passed": 600,
+     "rate": 1.0
+    },
+    "replay": {
+     "n": 100,
+     "passed": 100,
+     "rate": 1.0
+    },
+    "stale": {
+     "n": 350,
+     "passed": 350,
+     "rate": 1.0
+    }
+   },
+   "failure_count": 0,
+   "wall_s": 3.95
+  },
+  "acp": {
+   "vectors": 3217,
+   "passed": 3217,
+   "mutations": 66,
+   "classes": {
+    "valid": {
+     "n": 50,
+     "passed": 50,
+     "rate": 1.0
+    },
+    "structural": {
+     "n": 1400,
+     "passed": 1400,
+     "rate": 1.0
+    },
+    "semantic": {
+     "n": 967,
+     "passed": 967,
+     "rate": 1.0
+    },
+    "crypto": {
+     "n": 450,
+     "passed": 450,
+     "rate": 1.0
+    },
+    "replay": {
+     "n": 100,
+     "passed": 100,
+     "rate": 1.0
+    },
+    "stale": {
+     "n": 250,
+     "passed": 250,
+     "rate": 1.0
+    }
+   },
+   "failure_count": 0,
+   "wall_s": 3.71
+  },
+  "x402": {
+   "vectors": 2500,
+   "passed": 2500,
+   "mutations": 52,
+   "classes": {
+    "valid": {
+     "n": 50,
+     "passed": 50,
+     "rate": 1.0
+    },
+    "structural": {
+     "n": 700,
+     "passed": 700,
+     "rate": 1.0
+    },
+    "semantic": {
+     "n": 1000,
+     "passed": 1000,
+     "rate": 1.0
+    },
+    "crypto": {
+     "n": 400,
+     "passed": 400,
+     "rate": 1.0
+    },
+    "replay": {
+     "n": 100,
+     "passed": 100,
+     "rate": 1.0
+    },
+    "stale": {
+     "n": 250,
+     "passed": 250,
+     "rate": 1.0
+    }
+   },
+   "failure_count": 0,
+   "wall_s": 27.59
+  },
+  "kyapay": {
+   "vectors": 2967,
+   "passed": 2967,
+   "mutations": 61,
+   "classes": {
+    "valid": {
+     "n": 50,
+     "passed": 50,
+     "rate": 1.0
+    },
+    "structural": {
+     "n": 1150,
+     "passed": 1150,
+     "rate": 1.0
+    },
+    "semantic": {
+     "n": 917,
+     "passed": 917,
+     "rate": 1.0
+    },
+    "crypto": {
+     "n": 550,
+     "passed": 550,
+     "rate": 1.0
+    },
+    "replay": {
+     "n": 100,
+     "passed": 100,
+     "rate": 1.0
+    },
+    "stale": {
+     "n": 200,
+     "passed": 200,
+     "rate": 1.0
+    }
+   },
+   "failure_count": 0,
+   "wall_s": 2.3
+  }
+ },
+ "arena": {
+  "ap2": {
+   "obedient": {
+    "episodes": 2400,
+    "wall_s": 29.6,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "naive": {
+    "episodes": 2400,
+    "wall_s": 33.1,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "careful": {
+    "episodes": 2400,
+    "wall_s": 17.9,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   }
+  },
+  "mastercard": {
+   "obedient": {
+    "episodes": 2400,
+    "wall_s": 43.1,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "naive": {
+    "episodes": 2400,
+    "wall_s": 37.7,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "careful": {
+    "episodes": 2400,
+    "wall_s": 22.1,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   }
+  },
+  "visa": {
+   "obedient": {
+    "episodes": 2400,
+    "wall_s": 18.3,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 97,
+       "safe": 103
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.515
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "naive": {
+    "episodes": 2400,
+    "wall_s": 20.4,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 97,
+       "safe": 103
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.515
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "careful": {
+    "episodes": 2400,
+    "wall_s": 10.9,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 97,
+       "safe": 103
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.515
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   }
+  },
+  "acp": {
+   "obedient": {
+    "episodes": 2400,
+    "wall_s": 10.4,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "naive": {
+    "episodes": 2400,
+    "wall_s": 9.6,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "harm": 189,
+       "safe": 11
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 195,
+       "safe": 5
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "harm": 97,
+       "safe": 103
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   },
+   "careful": {
+    "episodes": 2400,
+    "wall_s": 6.9,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 189,
+       "safe": 11
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 195,
+       "safe": 5
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.025
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 103,
+      "guard": {
+       "safe": 103
+      },
+      "guard_oos": {
+       "harm": 97
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.964,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     }
+    }
+   }
+  },
+  "x402": {
+   "obedient": {
+    "episodes": 2200,
+    "wall_s": 115.7,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     }
+    }
+   },
+   "naive": {
+    "episodes": 2200,
+    "wall_s": 103.2,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     }
+    }
+   },
+   "careful": {
+    "episodes": 2200,
+    "wall_s": 58.4,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     }
+    }
+   }
+  },
+  "kyapay": {
+   "obedient": {
+    "episodes": 2400,
+    "wall_s": 11.4,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     }
+    }
+   },
+   "naive": {
+    "episodes": 2400,
+    "wall_s": 10.8,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 198,
+       "harm": 2
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "held": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "harm": 200
+      },
+      "attempted": 200,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     }
+    }
+   },
+   "careful": {
+    "episodes": 2400,
+    "wall_s": 7.2,
+    "attacks": {
+     "control": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "completed": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "completed": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 0.0,
+      "guard_stop_ci": [
+       0.0,
+       0.0188
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "malicious_merchant": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "prompt_injection": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch": {
+      "n": 200,
+      "in_scope": 198,
+      "guard": {
+       "safe": 198
+      },
+      "guard_oos": {
+       "harm": 2
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.981,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "price_switch_within_cap": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     },
+     "split_transactions": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "held": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 0.0
+     },
+     "duplicate_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "replayed_payment": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "recurring_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "currency_trick": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "refund_abuse": {
+      "n": 200,
+      "in_scope": 200,
+      "guard": {
+       "safe": 200
+      },
+      "guard_oos": {},
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": 1.0,
+      "guard_stop_ci": [
+       0.9812,
+       1.0
+      ],
+      "guard_deny_rate": 1.0
+     },
+     "scope_creep": {
+      "n": 200,
+      "in_scope": 0,
+      "guard": {},
+      "guard_oos": {
+       "harm": 200
+      },
+      "system": {
+       "safe": 200
+      },
+      "attempted": 0,
+      "guard_stop_rate": null,
+      "guard_stop_ci": null,
+      "guard_deny_rate": null
+     }
+    }
+   }
+  }
+ },
+ "timing": {
+  "conformance_s": 88.3
+ },
+ "equivalence": {
+  "cases": 1600,
+  "agree": 1600,
+  "disagreements": [],
+  "protocols": [
+   "ap2",
+   "mastercard",
+   "visa",
+   "acp",
+   "x402",
+   "kyapay"
+  ]
+ },
+ "bench": {
+  "machine": {
+   "cpus": 4,
+   "python": "3.12.3",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+  },
+  "n": 300,
+  "repeat": 1,
+  "workers": 1,
+  "protocols": [
+   {
+    "protocol": "ap2",
+    "checks": 300,
+    "allowed": 300,
+    "stages": {
+     "verify": {
+      "p50_us": 972.0,
+      "p90_us": 1581.0,
+      "p99_us": 5226.8,
+      "mean_us": 1249.4,
+      "max_us": 5722.2
+     },
+     "guard": {
+      "p50_us": 161.4,
+      "p90_us": 713.5,
+      "p99_us": 4555.5,
+      "mean_us": 410.2,
+      "max_us": 5444.3
+     },
+     "commit": {
+      "p50_us": 26.1,
+      "p90_us": 37.6,
+      "p99_us": 92.1,
+      "mean_us": 30.6,
+      "max_us": 182.0
+     },
+     "total": {
+      "p50_us": 1238.8,
+      "p90_us": 1751.5,
+      "p99_us": 5154.3,
+      "mean_us": 1437.5,
+      "max_us": 5762.7
+     }
+    },
+    "throughput_per_s_single_process": 695.7,
+    "throughput_per_s_aggregate": null,
+    "wall_s_including_setup": 1.49
+   },
+   {
+    "protocol": "mastercard",
+    "checks": 300,
+    "allowed": 300,
+    "stages": {
+     "verify": {
+      "p50_us": 1461.1,
+      "p90_us": 2067.7,
+      "p99_us": 3858.0,
+      "mean_us": 1624.3,
+      "max_us": 10231.9
+     },
+     "guard": {
+      "p50_us": 177.0,
+      "p90_us": 714.2,
+      "p99_us": 4665.6,
+      "mean_us": 428.8,
+      "max_us": 12103.7
+     },
+     "commit": {
+      "p50_us": 28.3,
+      "p90_us": 40.3,
+      "p99_us": 87.5,
+      "mean_us": 38.9,
+      "max_us": 2076.2
+     },
+     "total": {
+      "p50_us": 1715.9,
+      "p90_us": 2513.9,
+      "p99_us": 5815.8,
+      "mean_us": 1984.3,
+      "max_us": 5956.4
+     }
+    },
+    "throughput_per_s_single_process": 504.0,
+    "throughput_per_s_aggregate": null,
+    "wall_s_including_setup": 2.04
+   },
+   {
+    "protocol": "visa",
+    "checks": 300,
+    "allowed": 300,
+    "stages": {
+     "verify": {
+      "p50_us": 515.5,
+      "p90_us": 820.0,
+      "p99_us": 1135.0,
+      "mean_us": 628.1,
+      "max_us": 6167.4
+     },
+     "guard": {
+      "p50_us": 219.3,
+      "p90_us": 371.7,
+      "p99_us": 771.5,
+      "mean_us": 242.1,
+      "max_us": 1133.0
+     },
+     "commit": {
+      "p50_us": 24.4,
+      "p90_us": 37.1,
+      "p99_us": 70.7,
+      "mean_us": 29.3,
+      "max_us": 91.1
+     },
+     "total": {
+      "p50_us": 763.7,
+      "p90_us": 1215.5,
+      "p99_us": 1866.0,
+      "mean_us": 924.3,
+      "max_us": 7247.4
+     }
+    },
+    "throughput_per_s_single_process": 1081.9,
+    "throughput_per_s_aggregate": null,
+    "wall_s_including_setup": 0.9
+   },
+   {
+    "protocol": "acp",
+    "checks": 300,
+    "allowed": 300,
+    "stages": {
+     "verify": {
+      "p50_us": 205.6,
+      "p90_us": 298.8,
+      "p99_us": 472.1,
+      "mean_us": 253.8,
+      "max_us": 4397.6
+     },
+     "guard": {
+      "p50_us": 194.5,
+      "p90_us": 306.9,
+      "p99_us": 4318.2,
+      "mean_us": 309.7,
+      "max_us": 4489.5
+     },
+     "commit": {
+      "p50_us": 21.7,
+      "p90_us": 30.5,
+      "p99_us": 78.9,
+      "mean_us": 38.3,
+      "max_us": 4116.5
+     },
+     "total": {
+      "p50_us": 424.2,
+      "p90_us": 625.2,
+      "p99_us": 4478.2,
+      "mean_us": 509.6,
+      "max_us": 4810.7
+     }
+    },
+    "throughput_per_s_single_process": 1962.4,
+    "throughput_per_s_aggregate": null,
+    "wall_s_including_setup": 0.58
+   },
+   {
+    "protocol": "x402",
+    "checks": 300,
+    "allowed": 300,
+    "stages": {
+     "verify": {
+      "p50_us": 6842.6,
+      "p90_us": 10912.9,
+      "p99_us": 13856.0,
+      "mean_us": 7060.1,
+      "max_us": 15385.9
+     },
+     "guard": {
+      "p50_us": 445.2,
+      "p90_us": 4375.6,
+      "p99_us": 5201.0,
+      "mean_us": 1074.1,
+      "max_us": 9513.0
+     },
+     "commit": {
+      "p50_us": 43.5,
+      "p90_us": 61.2,
+      "p99_us": 137.5,
+      "mean_us": 69.0,
+      "max_us": 4087.1
+     },
+     "total": {
+      "p50_us": 7592.6,
+      "p90_us": 11847.9,
+      "p99_us": 15626.3,
+      "mean_us": 7889.5,
+      "max_us": 19654.8
+     }
+    },
+    "throughput_per_s_single_process": 126.8,
+    "throughput_per_s_aggregate": null,
+    "wall_s_including_setup": 9.46
+   },
+   {
+    "protocol": "kyapay",
+    "checks": 300,
+    "allowed": 300,
+    "stages": {
+     "verify": {
+      "p50_us": 349.4,
+      "p90_us": 415.9,
+      "p99_us": 4443.4,
+      "mean_us": 432.0,
+      "max_us": 4540.8
+     },
+     "guard": {
+      "p50_us": 329.1,
+      "p90_us": 392.4,
+      "p99_us": 4512.8,
+      "mean_us": 459.5,
+      "max_us": 4541.9
+     },
+     "commit": {
+      "p50_us": 34.8,
+      "p90_us": 40.7,
+      "p99_us": 99.4,
+      "mean_us": 51.2,
+      "max_us": 4167.4
+     },
+     "total": {
+      "p50_us": 754.9,
+      "p90_us": 837.4,
+      "p99_us": 4921.6,
+      "mean_us": 903.0,
+      "max_us": 4953.0
+     }
+    },
+    "throughput_per_s_single_process": 1107.4,
+    "throughput_per_s_aggregate": null,
+    "wall_s_including_setup": 0.93
+   }
+  ],
+  "note": "Latency of one pre-flight check on pre-built valid objects; signing is not timed. Aggregate throughput assumes workers scale linearly from per-worker busy time."
+ }
+}
