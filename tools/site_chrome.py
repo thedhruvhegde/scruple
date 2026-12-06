@@ -36,6 +36,10 @@ PAGES = {
     "404.html": ("/", ""),
 }
 
+# the large wordmark at the foot of every page, set in characters (tools/ascii_logo.js)
+ASCII = (ROOT / "assets/logos/ascii/scrumple.html").read_text().rstrip("\n")
+ASCII_SM = (ROOT / "assets/logos/ascii/scrumple-sm.html").read_text().rstrip("\n")
+
 REPORT = "company/#report"  # the free agent report: the contact form, with its topic preset
 TALK = "company/#contact"
 
@@ -125,7 +129,9 @@ def footer(path, R):
         '    </div>', '    <div class="sf-base">', '      <p>&copy; 2026 Scrumple</p>',
         f'      <ul><li><a href="{R}privacy/">Privacy</a></li><li><a href="{R}terms/">Terms</a></li><li><a href="{R}security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>',
         '      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>',
-        '    </div>', '  </div>', '</footer>'])
+        '    </div>', '  </div>',
+        f'  <a class="sf-word" href="{R or "./"}" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">{ASCII}</pre><pre class="sf-sm" aria-hidden="true">{ASCII_SM}</pre></a>',
+        '</footer>'])
 
 
 def stamp(text, name, block):

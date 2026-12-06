@@ -48,8 +48,9 @@ html { background: #070B14; scrollbar-color: #2A3756 #070B14; }
 /* without script the field is a printed dot grid; nav.js replaces it with the lit field */
 body { background-color: #070B14; background-image: radial-gradient(rgba(120, 140, 180, 0.1) 1px, transparent 1.2px); background-size: 24px 24px; }
 html.lit body { background-image: none; }
-/* the light field: one fixed canvas behind everything (drawn by nav.js) */
-.lightfield { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+/* the field: one fixed canvas behind everything (field.js, loaded by nav.js): the earth in
+   characters, turning as the page scrolls, and faint rows of ledger entries */
+.field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
 body > header, body > main, body > footer, body > .wrap, body > .page { position: relative; z-index: 1; }
 body > header.bar { position: sticky; z-index: 30; }
 
@@ -84,7 +85,7 @@ body > header.bar { position: sticky; z-index: 30; }
   --bar-ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; --bar-fill: "===================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================="; }
 .bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 32px; height: 48px; position: relative; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); flex: none; padding: 4px 6px 4px 0; }
-.brand svg { width: 24px; height: 24px; display: block; }
+.brand svg { width: 26px; height: 26px; display: block; }
 .brand span { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
 .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .nav { display: flex; align-items: center; flex: 1; min-width: 0; font-family: var(--f-body); font-size: 15px; font-weight: 500; }
@@ -185,6 +186,17 @@ main:focus { outline: none; }
 .sf-base a { color: var(--fg); text-decoration: none; }
 .sf-base .sf-note { margin-left: auto; }
 @media (max-width: 1000px) { .sf-top { grid-template-columns: minmax(0, 1fr); } }
+/* the name, large, at the foot of every page: the lockup set in characters (tools/ascii_logo.js).
+   The wide cut is 156 columns, the phone cut 76; each is sized so its columns fill the page. */
+.sf-word { display: block; max-width: 1240px; margin: 0 auto; padding: 8px 0 56px; text-decoration: none; color: #4A5B80; overflow: hidden; }
+.sf-word pre { margin: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: pre; transition: color .4s; }
+.sf-word b { font-weight: 500; color: #8E7A45; transition: color .4s; }
+.sf-lg { font-size: min(10.3px, calc((100vw - 48px) / 200 / 0.605)); }
+.sf-sm { display: none; font-size: calc((100vw - 32px) / 84 / 0.605); }
+.sf-word:hover, .sf-word:focus-visible { color: #7C8DB0; outline: none; }
+.sf-word:hover b, .sf-word:focus-visible b { color: var(--brass); }
+.sf-word:focus-visible pre { outline: 2px solid var(--accent); outline-offset: 6px; }
+@media (max-width: 700px) { .sf-lg { display: none; } .sf-sm { display: block; } .sf-word { padding-bottom: 40px; } }
 @media (max-width: 700px) { .sf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; } .sf-base .sf-note { margin-left: 0; } .sf-top { padding-block: 64px 40px; } }
 
 /* ---------- the reading floor ----------
@@ -215,7 +227,7 @@ html body .ledger li { margin-right: 0; }
   .btn, .nav a, .dd-btn { transition: none; }
 }
 @media print {
-  .lightfield { display: none !important; }
+  .field, .sf-word { display: none !important; }
 }
 .theme-paper body { background: none; }
 

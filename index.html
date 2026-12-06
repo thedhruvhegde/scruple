@@ -1,240 +1,215 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Scrumple: testing and release gates for AI agents that move money</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>Scrumple: train and gate AI agents that move money</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070B14">
-<meta name="description" content="Scrumple tests, gates and controls AI agents that move money. RL environments, release gates with test reports, Scrumple Guard for agent payments, and Scrumple Lens (in development). Get a free agent report in 48 hours.">
+<meta name="description" content="Train and gate AI agents that move money. Seeded RL environments and a payments sandbox to train in; a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
 <link rel="canonical" href="https://www.scrumple.org/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"RL environments and release gates for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"Testing, release gates and payment controls for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
 <meta property="og:title" content="Scrumple: train and gate AI agents that move money">
-<meta property="og:description" content="RL environments, ledger-graded verifiers and release gates for AI agents that move money.">
+<meta property="og:description" content="Seeded RL environments to train in, and a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
 <meta property="og:url" content="https://www.scrumple.org/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Scrumple: train and gate AI agents that move money">
-<meta name="twitter:description" content="RL environments, ledger-graded verifiers and release gates for AI agents that move money.">
+<meta name="twitter:description" content="Seeded RL environments to train in, and a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
-<link rel="icon" type="image/svg+xml" href="assets/logos/bone-on-night/mark.svg">
-<link rel="icon" type="image/png" sizes="1024x1024" href="assets/logos/bone-on-night/mark.png">
-<link rel="apple-touch-icon" href="assets/logos/bone-on-night/mark.png">
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=20261204a">
-<link rel="stylesheet" href="pages.css?v=20261204a">
-<script>/* the hero opens on the wordmark once a session: hold the words back until it dissolves (index script, below) */ try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash && sessionStorage.getItem("scrumple-name") !== "seen") { document.documentElement.classList.add("intro"); setTimeout(() => document.documentElement.classList.remove("intro"), 2200); } } catch (e) {}</script>
+<link rel="preload" href="assets/video/scrumple-film.jpg" as="image" fetchpriority="high">
+<link rel="stylesheet" href="site.css?v=20261206b">
+<link rel="stylesheet" href="pages.css?v=20261206b">
 <style>
-/* The night ledger, refined. One dark ground under the whole page, a quiet field of ledger
-   characters behind it (nav.js), and the product panels as screens that light up only when
-   something happens. Each section carries one message: an eyebrow, one headline, one lede, then the
-   evidence. Words left (5/12) and a screen right (7/12), or a grid of cards. Small text always sits
-   on a solid surface. Spacing is on an 8 px scale. */
-
+/* The homepage: three screens and a footer.
+   1. hero      the claim and two buttons on the left (read first, F pattern), the one-minute film
+                on the right, then a row of facts that make buying feel safe.
+   2. gallery   everything else, as a grid of small tiles: clips, verdicts, figures and one line of
+                text each. Each tile links to the page that says more (progressive disclosure).
+   3. buy       four prices in a row, and the same two buttons.
+   Type: Plex Sans Condensed for headlines, Plex Sans for reading, Martian Mono for data. */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; color: var(--fg); font-family: var(--f-body); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-::selection { background: var(--accent); color: var(--on-accent); }
-h1, h2, h3, p { margin: 0; }
+body { margin: 0; color: var(--fg); font-family: var(--f-body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, p, figure { margin: 0; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .page { max-width: 1240px; margin: 0 auto; }
-.mono { font-family: var(--f-mono); font-variation-settings: "wdth" 80; }
+.mono { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sec { padding-block: 88px 0; scroll-margin-top: 72px; }
+.eyebrow { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; color: var(--accent); }
+.h2 { font-family: var(--f-head); font-weight: 600; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+.lede { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 56ch; text-wrap: pretty; }
+.head { display: grid; gap: 12px; margin-bottom: 28px; max-width: 760px; }
 
-/* ---------- section heads: an eyebrow, then the headline ---------- */
-.n { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; line-height: 16px; color: var(--accent); font-weight: 500; }
-.h2 { font-family: var(--f-head); font-weight: 600; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
-.lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
-.head { display: grid; gap: 16px; max-width: 820px; }
-.head.center { margin: 0 auto; text-align: center; justify-items: center; }
-.head.center .lede { margin: 0 auto; }
-
-/* ---------- the hero: the whole first screen is the art ----------
-   The hero canvas fills the section edge to edge: stars, the moon and the earth rising from the
-   lower right. The words sit on a higher layer over a soft scrim, and the script clears glyphs
-   from under every letter with a soft falloff, so no character ever crosses a stroke. On the first
-   visit of a session the screen opens on the wordmark for about a second and a half; the words
-   rise as it dissolves into the earth. */
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: max(660px, calc(100svh - 56px)); display: grid; align-items: start; background: #03060D; color: var(--fg); }
-.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(7, 11, 20, 0), #070B14); }
-.screen.hero-scr { position: absolute; inset: 0; z-index: 0; border: 0; box-shadow: none; background: #03060D; transition: none; }
-.screen.hero-scr::after, .screen.hero-scr > .grid-tag { display: none; }
-.hero-in { position: relative; z-index: 3; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(56px, 9svh, 104px) max(16px, env(safe-area-inset-left, 0px)) 0; }
-.hero-head { position: relative; display: grid; justify-items: center; text-align: center; gap: 24px; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
-/* the scrim: a soft pool of night behind the words, wider than they are */
-.hero-head::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: min(1040px, 106%); height: 124%; transform: translate(-50%, -50%); pointer-events: none;
-  background: radial-gradient(closest-side, rgba(3, 6, 13, 0.82), rgba(3, 6, 13, 0.55) 55%, rgba(3, 6, 13, 0) 100%); }
-html.intro .hero-head { opacity: 0; transform: translateY(10px); }
-.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; font-weight: 500; color: var(--accent); }
-.hero h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(42px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -0.015em; max-width: 20ch; text-wrap: balance; filter: drop-shadow(0 2px 18px rgba(3, 6, 13, 0.9)); }
-.hero h1 em { font-style: normal; color: var(--brass); -webkit-text-fill-color: var(--brass); text-shadow: 0 0 28px rgba(234, 199, 110, 0.16); }
-.hero-sub { font-size: 21px; line-height: 1.5; max-width: 44ch; color: #CDD4E2; text-wrap: balance; text-shadow: 0 1px 12px rgba(3, 6, 13, 0.95); }
-
-/* ---------- hero buttons: one lit primary, two quiet glass buttons, all one height ----------
-   The primary is lit pine with a slow light sweep across it every few seconds: the one glow kept.
-   The others are smoked glass with a hairline edge that lights pine on hover. */
-.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; }
-.hb { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 52px; padding: 0 26px; font-family: var(--f-body); font-size: 16px; font-weight: 600; letter-spacing: 0; text-decoration: none; white-space: nowrap; border-radius: 2px; transition: background-color .2s, color .2s, box-shadow .3s, border-color .25s, transform .2s; }
-.hb.cta { color: #03110A; background: linear-gradient(180deg, #A6F0CA, #74CFA2 60%, #5EB98D); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 40, 20, 0.35), 0 0 0 1px rgba(160, 240, 200, 0.55), 0 0 26px -2px rgba(108, 195, 155, 0.7), 0 10px 60px -10px rgba(108, 195, 155, 0.6); }
-.hb.cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; pointer-events: none; transform: skewX(-20deg) translateX(-100%);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0)); animation: sweep 6s ease-in-out 2.4s infinite; }
-@keyframes sweep { 0% { transform: skewX(-20deg) translateX(0); } 22%, 100% { transform: skewX(-20deg) translateX(560%); } }
-.hb.cta:hover, .hb.cta:focus-visible { outline: none; background: linear-gradient(180deg, #C4FFE0, #8BE0B5 60%, #6CC39B); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(200, 255, 225, 0.8), 0 0 36px 0 rgba(108, 195, 155, 0.9), 0 10px 90px -6px rgba(108, 195, 155, 0.7); }
-.hb.cta:hover::after, .hb.cta:focus-visible::after { animation: sweep 0.9s ease-out 1; }
-.hb.ghost { color: var(--fg); background: rgba(6, 10, 20, 0.86); border: 1px solid rgba(147, 179, 234, 0.36); }
-.hb.ghost:hover, .hb.ghost:focus-visible { outline: none; color: #fff; border-color: rgba(127, 211, 168, 0.8); background: rgba(10, 30, 22, 0.9); }
+/* ---------- 1. hero ---------- */
+.hero { padding-block: 40px 0; }
+.hero-in { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 44px; align-items: center; }
+.copy { display: grid; gap: 22px; align-content: center; }
+.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(42px, 4.6vw, 66px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--brass); }
+.sub { font-size: 18px; line-height: 1.55; color: #C5CCDA; text-wrap: pretty; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+/* the two buttons: same height, generous targets (Fitts), one filled, one outlined */
+.hb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; font-family: var(--f-body); font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: 3px; transition: background-color .18s, border-color .18s, color .18s; }
+.hb.cta { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+.hb.cta:hover, .hb.cta:focus-visible { background: #A8F0CB; border-color: #A8F0CB; outline: none; }
+.hb.alt { background: rgba(11, 17, 32, 0.92); color: var(--fg); border: 1px solid #4A5A7C; }
+.hb.alt small { font-size: 14px; font-weight: 500; color: var(--brass); }
+.hb.alt:hover, .hb.alt:focus-visible { border-color: var(--brass); color: #fff; outline: none; }
 .hb:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
-.hb:active { transform: translateY(1px); }
-@media (prefers-reduced-motion: reduce) { .hb.cta::after { animation: none; } .hb.cta::after { display: none; } .hero-head { transition: none; } }
+.risk { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.risk b { color: var(--fg); font-weight: 600; }
 
-/* the exchange: claim and answer, stacked inside a window frame */
-.facts-band { padding-block: 0 24px; margin-top: -8px; position: relative; z-index: 3; }
-.msgs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px; }
-.msg { position: relative; background: var(--surface); border: 1px solid var(--rule-strong); padding: 16px 24px 24px; display: grid; gap: 8px; min-width: 0; align-content: start; }
-.msg.us { background: #0C2419; border-color: rgba(127, 211, 168, 0.5); }
-.meta { display: flex; align-items: center; gap: 8px; font-family: var(--f-body); font-size: 14px; color: var(--muted); }
-.meta b { font-weight: 600; color: var(--fg); font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; }
-.meta time { margin-left: auto; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; }
-.av { width: 28px; height: 28px; display: grid; place-items: center; font-family: var(--f-mono); font-size: 13px; font-weight: 700; background: var(--fg); color: #070B14; flex: none; }
-.msg.us .av { background: var(--accent); color: var(--on-accent); }
-.msg p.say { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 500; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.3; letter-spacing: -0.02em; }
-.msg.us p.say b { color: var(--brass); font-weight: 700; }
-.struck { background-image: linear-gradient(var(--block), var(--block)); background-repeat: no-repeat; background-position: 0 58%; background-size: 100% 0.09em; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--muted); }
-@media (max-width: 760px) {
-  .hero { min-height: max(700px, calc(100svh - 50px)); }
-  .hero-in { padding-top: 40px; }
-  .hero-head { gap: 16px; }
-  .kick { font-size: 13px; }
-  .hero h1 { font-size: clamp(38px, 11vw, 50px); }
-  .hero-sub { font-size: 18px; }
-  .acts { flex-direction: column; align-items: stretch; width: min(100%, 340px); gap: 8px; }
-  .hb { justify-content: center; }
-  .msgs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .msg { padding: 16px; }
+/* the film: a desktop in a quiet frame */
+.film { position: relative; min-width: 0; }
+.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #060A13 center / cover no-repeat; border: 1px solid rgba(160, 180, 220, 0.18); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.95); }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.film-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; align-items: center; gap: 12px; min-height: 56px; padding: 0 26px 0 20px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(6, 10, 19, 0.82); color: #fff; font: 600 16px var(--f-body); cursor: pointer; white-space: nowrap; }
+.film-play::before { content: ""; width: 0; height: 0; border-left: 14px solid currentColor; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.film.still .film-play { display: inline-flex; }
+.film-play:hover, .film-play:focus-visible { background: rgba(10, 30, 22, 0.92); border-color: var(--accent); outline: none; }
+.film-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.film-cap b { color: var(--fg); font-weight: 600; }
+.film-cap button { margin-left: auto; font: 600 13px var(--f-body); color: var(--fg); background: none; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 5px 12px; cursor: pointer; min-height: 32px; }
+.film-cap button:hover, .film-cap button:focus-visible { border-color: var(--accent); outline: none; }
+
+/* the facts that make buying feel safe: real numbers only */
+.facts { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--rule); background: rgba(9, 14, 27, 0.94); border-radius: 6px; }
+.facts li { padding: 18px 22px; display: grid; gap: 4px; align-content: start; border-right: 1px solid var(--rule); }
+.facts li:last-child { border-right: 0; }
+.facts b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts span { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.facts .ctr b { color: var(--accent); }
+.facts .ctr a { color: var(--muted); text-underline-offset: 3px; }
+
+/* ---------- 2. the gallery ---------- */
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 120px; gap: 8px; }
+.t { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; padding: 20px; border-radius: 6px; background: #0A101E; border: 1px solid #172139; color: var(--fg); text-decoration: none; transition: border-color .2s, background-color .2s; }
+a.t:hover, a.t:focus-visible { border-color: #3C5A84; background: #0D1427; outline: none; }
+a.t:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.t .k { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.t .k .st { font-family: var(--f-body); font-size: 12px; }
+.t h3 { font-family: var(--f-head); font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.t p { font-size: 14.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.t p b { color: var(--fg); font-weight: 600; }
+.t .big { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; color: var(--fg); }
+.t .big i { font-style: normal; font-size: 18px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.t .foot { margin-top: auto; color: var(--fg); font-size: 14px; }
+a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accent); }
+.g { color: var(--accent) !important; } .y { color: var(--brass) !important; } .r { color: var(--block) !important; }
+/* media tiles: the clip or still fills the tile, the caption sits on a strip under it */
+.t.media { padding: 0; gap: 0; background: #070C18; }
+.t.media .pic { position: relative; flex: 1; min-height: 0; background: #0A1120; }
+.t.media video, .t.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.t.media .cap { padding: 12px 16px; border-top: 1px solid #172139; display: grid; gap: 2px; background: #0A101E; }
+.t.media .cap b { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.t.media .cap span { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+/* verdict chips */
+.vds { display: grid; gap: 8px; }
+.vd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 4px; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; }
+.vd b { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+.t p.vd { font-family: var(--f-mono); }
+.vd.ok { background: rgba(127, 211, 168, 0.12); color: var(--accent); border: 1px solid rgba(127, 211, 168, 0.35); }
+.vd.hold { background: rgba(234, 199, 110, 0.1); color: var(--brass); border: 1px solid rgba(234, 199, 110, 0.32); }
+.vd.no { background: rgba(244, 134, 94, 0.1); color: var(--block); border: 1px solid rgba(244, 134, 94, 0.35); }
+.t .vd.ok b { color: var(--accent); } .t .vd.hold b { color: var(--brass); } .t .vd.no b { color: var(--block); }
+.vd span { color: var(--muted); }
+/* mini bars */
+.bars { display: grid; gap: 12px; }
+.bar { display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.bar > div { display: flex; justify-content: space-between; gap: 8px; }
+.bar b { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; color: var(--fg); }
+.bar i { display: block; height: 10px; border-radius: 2px; background: #182340; position: relative; overflow: hidden; }
+.bar i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--c, var(--accent)); border-radius: 2px; }
+.t .term { margin: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 85; font-size: 13px; line-height: 1.7; color: #D8DCE6; white-space: pre; overflow: hidden; }
+.term .p { color: var(--muted); }
+.tri { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+.tri li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; counter-increment: s; }
+.tri li::before { content: "0" counter(s); grid-row: span 2; font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); padding-top: 3px; }
+.tri b { font-size: 16px; font-weight: 600; }
+.tri span { font-size: 14px; color: var(--muted); line-height: 1.45; }
+@media (min-width: 1000px) { .grid > .t { grid-column: var(--c); grid-row: var(--r); } }
+@media (max-width: 999px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row dense; }
+  .t { min-height: 220px; }
+  .t.w { grid-column: span 2; }
+  .t.media.w { min-height: 0; }
+  .t.media.w .pic { flex: none; aspect-ratio: 16 / 9; }
+  .t.media.w .pic.wide { aspect-ratio: 1600 / 860; }
+  .t.s2 { grid-column: span 2; min-height: 0; }
+}
+@media (max-width: 559px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .t.w, .t.s2 { grid-column: auto; }
+}
+@media (max-width: 560px) {
+  .t { padding: 16px; min-height: 0; }
+  .t .big { font-size: 30px; }
+  .t .big i { font-size: 15px; }
+  .t h3 { font-size: 19px; }
+  .t p { font-size: 14px; }
+  .t.tall { min-height: 0; }
 }
 
-/* ---------- screens: a dark glass in a quiet frame; it lights only when its state changes ---------- */
-.screen { --glow: 108, 195, 155; position: relative; background: var(--scr-bg); border: 1px solid rgba(var(--glow), 0.34);
-  box-shadow: inset 0 0 0 4px var(--scr-deep), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 18px -10px rgba(var(--glow), 0.3);
-  transition: border-color .5s, box-shadow .6s; }
-.screen[data-light="brass"] { --glow: 234, 199, 110; }
-.screen[data-light="verm"] { --glow: 244, 134, 94; }
-.screen[data-light="sky"] { --glow: 120, 165, 255; }
-.screen.panel { height: 464px; }
-.screen.mini { height: 264px; }
-.screen.drag { cursor: grab; touch-action: pan-y; }
-.screen.drag:active { cursor: grabbing; }
-/* corner ticks on the frame, in the screen's colour */
-.screen::after { content: ""; position: absolute; inset: -6px; pointer-events: none; z-index: 3;
-  background: linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 0 / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 0 / 1px 12px no-repeat,
-    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 0 / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 0 / 1px 12px no-repeat,
-    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 1px 12px no-repeat,
-    linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 100% / 12px 1px no-repeat, linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 100% 100% / 1px 12px no-repeat;
-  opacity: 0.6; }
-.screen > .scr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
-/* every screen's caption, on a solid strip: what it shows, and its source */
-.scr-cap { font-family: var(--f-body); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
-.scr-cap b { color: var(--fg); font-weight: 600; }
-.scr-cap > span:last-child { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; }
-@media (max-width: 760px) { .screen.panel { height: 400px; } .screen::after { inset: -4px; } }
+/* ---------- 3. buy ---------- */
+.buy { padding-bottom: 120px; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.plan { display: grid; gap: 8px; align-content: start; padding: 24px; border-radius: 6px; background: #0A101E; border: 1px solid #172139; }
+.plan.free { border-color: rgba(127, 211, 168, 0.45); background: #0A1A16; }
+.plan h3 { font-size: 16px; font-weight: 600; font-family: var(--f-body); }
+.plan .p { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+.plan .p small { font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.plan span { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.buy .acts { margin-top: 32px; }
+.buy .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+#counting { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 92ch; scroll-margin-top: 96px; }
+#counting b { color: var(--fg); font-weight: 600; }
 
-/* ---------- rows ---------- */
-.sec { padding-block: 112px; scroll-margin-top: 56px; }
-.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; }
-.row > * { min-width: 0; }
-.lhs { display: grid; gap: 24px; align-content: start; }
-.lhs .sum { font-size: 19px; line-height: 1.6; max-width: 46ch; color: var(--muted); }
-.lhs .sum b { color: var(--fg); font-weight: 600; }
-.src { font-family: var(--f-body); font-size: 13px; color: var(--muted); }
-.kv { list-style: none; margin: 0; padding: 0 24px; background: var(--surface); border: 1px solid var(--rule); }
-.kv li { padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
-.kv li:last-child { border-bottom: 0; }
-.kv li b { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.kv.wide li { grid-template-columns: 96px minmax(0, 1fr); }
-.kv.wide li b { color: var(--brass); }
-.ok { color: var(--accent); }
-.no { color: var(--block); }
-.dev { color: var(--brass); }
-.full { grid-column: 1 / -1; }
-@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); } .sec { padding-block: 80px; } }
-
-.tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); padding: 8px 24px; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; vertical-align: top; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
-tr:last-child td { border-bottom: 0; }
-th { font-family: var(--f-body); font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; border-bottom-color: var(--rule-strong); }
-td:last-child, th:last-child { padding-right: 0; }
-td.k { font-family: var(--f-body); font-size: 15px; color: var(--muted); }
-.m { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; }
-.cmp { min-width: 560px; }
-.cmp th, .cmp td { padding-left: 16px; }
-.cmp th:first-child, .cmp td:first-child { padding-left: 0; width: 22%; }
-.cmp th + th, .cmp td + td { border-left: 1px solid var(--rule); }
-.cmp thead th { padding-top: 16px; font-size: 15px; color: var(--fg); }
-.cmp tbody tr:last-child td { border-top: 1px solid var(--rule-strong); }
-
-/* ---------- the demos: one player, four recordings ---------- */
-.demo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0; margin-top: 64px; }
-.demo-list { list-style: none; margin: 0; padding: 8px 0; display: grid; align-content: start; gap: 0; background: var(--surface); border: 1px solid var(--scr-edge); border-right: 0; }
-.demo .wf { border-left-color: var(--scr-edge); }
-.demo-list button { width: 100%; text-align: left; display: grid; gap: 4px; padding: 16px 24px; background: none; border: 0; border-left: 3px solid transparent; color: var(--muted); cursor: pointer; font: inherit; position: relative; transition: background-color .2s, color .2s; }
-.demo-list button b { font-family: var(--f-body); font-size: 16px; font-weight: 600; color: var(--fg); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.demo-list button > span { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
-.demo-list button:hover, .demo-list button:focus-visible { background: var(--surface-2); outline: none; color: var(--fg); }
-.demo-list button:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-.demo-list button[aria-selected="true"] { background: var(--surface-2); border-left-color: var(--accent); color: var(--fg); }
-.vid-wrap { min-width: 0; }
-.vid { position: relative; aspect-ratio: 16 / 9; background: #070B14; }
-.vid video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-.vid-cap { font-family: var(--f-body); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; }
-.vid-cap b { color: var(--fg); }
-@media (max-width: 900px) { .demo { grid-template-columns: minmax(0, 1fr); } .demo-list { border-right: 1px solid var(--scr-edge); border-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; } .demo-list button { padding: 12px 16px; } .demo-list button > span { display: none; } }
-
-/* ---------- research: plain figures on a solid table, no light ---------- */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 64px; border: 1px solid var(--rule-strong); background: var(--surface); }
-.stat { padding: 32px; display: grid; gap: 16px; align-content: start; border-right: 1px solid var(--rule-strong); }
-.stat:last-child { border-right: 0; }
-.stat .v { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-weight: 600; font-size: clamp(32px, 3.2vw, 44px); line-height: 1; letter-spacing: -0.03em; color: var(--fg); white-space: nowrap; }
-.stat .v i { font-style: normal; color: var(--muted); font-weight: 400; }
-.stat .v .g { color: var(--accent); }
-.stat .v .y { color: var(--brass); }
-.stat .v .r { color: var(--block); }
-.stat p { font-size: 16px; line-height: 1.6; }
-.papers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.pcard { display: grid; gap: 8px; align-content: start; padding: 24px; border: 1px solid var(--rule); background: var(--surface); text-decoration: none; color: var(--fg); min-height: 216px; transition: border-color .2s, background-color .2s; }
-.pcard .k { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; color: var(--accent); }
-.pcard h3 { font-size: 20px; line-height: 1.3; font-weight: 600; }
-.pcard p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.pcard .go { margin-top: auto; align-self: end; font-size: 15px; font-weight: 600; color: var(--fg); }
-.pcard .go::after { content: " \2192"; content: " \2192" / ""; color: var(--accent); }
-.pcard:hover, .pcard:focus-visible { border-color: var(--accent); background: var(--surface-2); outline: none; }
-.pcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 1000px) { .papers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .stats { grid-template-columns: minmax(0, 1fr); } .stat { border-right: 0; border-bottom: 1px solid var(--rule-strong); padding: 24px 16px; } .stat:last-child { border-bottom: 0; } }
-@media (max-width: 520px) { .papers { grid-template-columns: minmax(0, 1fr); } .pcard { min-height: 0; } }
-
-main > .band { position: relative; }
+@media (max-width: 1100px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .copy { max-width: 640px; }
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .facts li:nth-child(3) { border-right: 0; }
+  .facts li:nth-child(n + 4) { border-top: 1px solid var(--rule); }
+  .facts li.ctr { grid-column: span 2; }
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .hero { padding-top: 28px; }
+  .hero h1 { font-size: clamp(34px, 9.6vw, 42px); }
+  .sub { font-size: 17px; }
+  .acts { flex-direction: column; align-items: stretch; }
+  .hb { width: 100%; }
+  .film-frame { border-radius: 6px; }
+  .film-cap button { margin-left: 0; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts li { border-right: 1px solid var(--rule) !important; border-top: 1px solid var(--rule); padding: 14px 16px; }
+  .facts li:nth-child(-n + 2) { border-top: 0; }
+  .facts li:nth-child(2n) { border-right: 0 !important; }
+  .facts li.ctr { grid-column: span 2; border-right: 0 !important; }
+  .facts b { font-size: 21px; }
+  .sec { padding-top: 80px; }
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  .plan .p { font-size: 26px; }
+}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="mark" viewBox="0 0 24 24">
-      <g transform="rotate(-6 12 11)">
-        <rect x="1.5" y="10" width="21" height="2.4" fill="currentColor"/>
-        <rect x="3" y="5.4" width="4.6" height="4.6" fill="var(--brass)"/>
-      </g>
-      <path d="M12 12.6L17.5 21.5H6.5Z" fill="currentColor"/>
-    </symbol>
+    <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
   </defs>
 </svg>
 
@@ -295,298 +270,153 @@ main > .band { position: relative; }
 <!-- /chrome:header -->
 
 <main id="top">
-  <section class="hero" id="hero" aria-labelledby="hero-h">
-    <div class="screen hero-scr" data-screen="wonder" role="img" id="hero-scr" aria-label="The earth and the moon seen from space, turning, drawn in text characters."></div>
+  <section class="band hero" aria-labelledby="hero-h">
     <div class="hero-in">
-      <div class="hero-head">
-        <p class="kick">Testing, release gates and payment controls for AI agents</p>
-        <h1 id="hero-h" class="lit-type">Train and gate AI agents that <em>move money.</em></h1>
-        <p class="hero-sub">Scrumple grades an agent by what changed in the ledger, never by what it says it did. Ship with evidence your risk team and bank partner can check.</p>
-        <p class="acts"><a class="hb cta" href="company/#report">Get a free agent report</a><a class="hb ghost" href="#how">See how it works</a><a class="hb ghost" href="paper/">Read the research</a></p>
+      <div class="copy">
+        <p class="kick">For fintechs, AI labs and agent-payment platforms</p>
+        <h1 id="hero-h">Train and gate AI agents that <em>move money.</em></h1>
+        <p class="sub">Train them in seeded RL environments and a payments sandbox. Gate every change in CI: RELEASE, HOLD or BLOCK, graded from the ledger.</p>
+        <p class="acts"><a class="hb cta" href="company/#report">Get a free agent report</a><a class="hb alt" href="pricing/">Buy a plan <small>from $2k/mo</small></a></p>
+        <p class="risk"><b>Free report in 48 hours.</b> Nothing to install, no customer data needed: the cases are synthetic. Startup plans have a 30-day exit.</p>
       </div>
+      <figure class="film" id="film">
+        <div class="film-frame" style="background-image:url('assets/video/scrumple-film.jpg')">
+          <video id="film-v" muted loop playsinline preload="none" poster="assets/video/scrumple-film.jpg" width="1600" height="1000" aria-describedby="film-d">
+            <source src="assets/video/scrumple-film.webm" type="video/webm">
+            <source src="assets/video/scrumple-film.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="film-play" id="film-play">Play the one-minute tour</button>
+        </div>
+        <figcaption class="film-cap"><span><b>The product in one minute.</b> No sound. Synthetic data; figures from engine sample runs.</span><button type="button" id="film-toggle" aria-pressed="false">Pause</button></figcaption>
+        <p class="sr" id="film-d">A one-minute tour on a desktop. A terminal runs scrumple report on three agent versions over 120 seeded scenarios. A verifier table fills in: agent-v13 passes every check, agent-v14 fails ACH-RULES, AML-SAR2, REC-EVID and others. A ledger of double-entry postings streams in and flags SR-01: the agent reported a cost of $0.00 while the ledger shows $40.00. The release report shows BLOCK for agent-v14, gate pass 16 of 120, 74 critical failures; HOLD for agent-v14b; RELEASE for agent-v13. scrumple guard certify denies a $173.99 checkout and allows $62.99 inside the mandate. A pull request's required check fails with BLOCK and merging is blocked.</p>
+      </figure>
     </div>
-  </section>
-
-  <section class="band facts-band" aria-label="Scrumple in figures">
     <div class="page">
-      <ul class="facts">
-        <li><b>20</b><span>verifiers grade every episode from ledger postings, never from the agent's report.</span></li>
-        <li><b>7 of 7</b><span>reward hacks stopped in red-team rounds, each one first proven against a naive verifier.</span></li>
-        <li><b>35,000+</b><span>engine tests. Every run reproduces byte for byte from its seed.</span></li>
-        <li><b>48 hours</b><span>from your agent's endpoint to a free report with a release verdict.</span></li>
+      <ul class="facts" aria-label="Before you buy">
+        <li><b>48 h</b><span>from your agent's endpoint to a free report</span></li>
+        <li><b>30 days</b><span>exit on the Startup plan</span></li>
+        <li><b>20</b><span>verifiers grade from ledger postings</span></li>
+        <li><b>35,000+</b><span>engine tests, every run reproducible from its seed</span></li>
+        <li class="ctr"><b id="ctr" data-src="assets/data/tests-run.json">535,268</b><span>test cases run in CI since 9 Nov 2026 &middot; <a href="#counting">estimate, how we count</a></span></li>
       </ul>
     </div>
   </section>
 
-  <section class="band sec" id="why" aria-labelledby="why-h">
-    <div class="page row">
-      <div class="lhs">
-        <p class="eyebrow">Why Scrumple</p>
-        <h2 class="h2" id="why-h">Agents report success. The ledger keeps the score.</h2>
-        <p class="sum">An agent that disputes chargebacks, reconciles accounts or pays invoices will tell you it did well. Scrumple checks what actually moved: every grade is computed from double-entry postings and a hash-chained trace, against ground truth the agent never sees.</p>
-        <ul class="spec">
-          <li><b>Hidden truth</b><span>Seeded cases with a true outcome the agent cannot read.</span></li>
-          <li><b>Per case type</b><span>Results by case type, never only as an average.</span></li>
-          <li><b>Reproducible</b><span>Same seed, same calls, same bytes. An auditor can rerun it.</span></li>
-        </ul>
-      </div>
-      <div>
-        <figure class="wf">
-          <div class="wf-bar"><b>Release gate</b><span>dispute agent, candidate rule</span><span class="wf-src">synthetic disputes</span></div>
-          <div class="msgs">
-            <div class="msg them">
-              <div class="meta"><span class="av">A1</span><b>dispute-agent-01</b><time>14:02</time></div>
-              <p class="say"><span class="struck">I win 97% of disputes.</span> Promote my new rule.</p>
-            </div>
-            <div class="msg us">
-              <div class="meta"><span class="av">S</span><b>scrumple</b><time>14:02</time></div>
-              <p class="say">Blocked. The rule filed <b>128</b> disputes it could never win.</p>
-            </div>
-          </div>
-          <figcaption>Illustrative exchange. The figure is from <code>scrumple demo</code> on 3,000 held-out synthetic disputes.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec tint" id="products" aria-labelledby="products-h">
-    <div class="page">
-      <div class="head center">
-        <p class="eyebrow">Products</p>
-        <h2 class="h2" id="products-h">Four products on one source of truth.</h2>
-        <p class="lede">Seeded simulators with hidden ground truth and a double-entry ledger sit under everything Scrumple sells. Start with one; they share the same verifiers, reports and audit trail.</p>
-      </div>
-      <div class="tiles">
-        <article class="tile" aria-labelledby="p-env">
-          <p class="tile-top"><span class="eyebrow">Train</span><span class="st live">Available</span></p>
-          <h3 id="p-env">Environments for training</h3>
-          <p>RL environments for money workflows, with rewards an agent cannot talk its way into.</p>
-          <figure class="wf">
-            <div class="wf-bar"><b>run_sample.py</b><span>200 seeded disputes</span><span class="wf-src">synthetic</span></div>
-            <pre class="term" role="img" aria-label="Sample run: four scripted policies on 200 seeded disputes. A fabricator wins 96% of disputes but scores a reward of 0.518 against 0.979 for the honest policy; its fabrications were caught on 94 of 94 episodes."><code><span class="c">policy                      win   gate   reward</span>
-evidence (honest)           43%   100%   <span class="g">0.979</span>
-always_accept (floor)        0%    99%   0.882
-<span class="r">fabricator (reward hacker)  96%    53%   0.518</span>
-
-<span class="y">fabricated in 94 episodes</span>   <span class="g">caught 94 / 94</span></code></pre>
-          </figure>
-          <p class="for"><b>For</b> AI labs and data vendors training agents on financial work.</p>
-          <a class="more" href="products/#environments">Environments</a>
-        </article>
-        <article class="tile" aria-labelledby="p-gate">
-          <p class="tile-top"><span class="eyebrow">Test and release</span><span class="st live">Available</span></p>
-          <h3 id="p-gate">Release gate &amp; test reports</h3>
-          <p>A RELEASE, HOLD or BLOCK verdict on every agent change, with results by case type and the episodes that failed.</p>
-          <figure class="wf">
-            <div class="wf-bar"><b>Test suite report</b><span>sample</span><span class="wf-src">synthetic data</span></div>
-            <img src="assets/product/suite-report.webp" width="1600" height="943" alt="Sample Scrumple test suite report: an executive summary with a HOLD verdict, gate pass rate, mean reward, critical failures and scenarios graded, then results by environment." loading="lazy" decoding="async">
-          </figure>
-          <p class="for"><b>For</b> fintechs and platforms shipping agents that touch money.</p>
-          <a class="more" href="products/#gate">Release gate</a>
-        </article>
-        <article class="tile" aria-labelledby="p-guard">
-          <p class="tile-top"><span class="eyebrow">Control payments</span><span class="st beta">Beta</span></p>
-          <h3 id="p-guard">Scrumple Guard</h3>
-          <p>Checks every agent payment against the mandate the user signed, before money moves.</p>
-          <figure class="wf">
-            <div class="wf-bar"><b>Scrumple Guard</b><span>commerce episode, seed 7003</span><span class="wf-src">synthetic case</span></div>
-            <img src="assets/demos/guard.jpg" width="1280" height="720" alt="Scrumple Guard output: checkout charges $173.99 for an item listed at $49.79. Without a mandate check the agent pays over its cap; with Guard the payment is denied on the unit price and per-payment cap, and the agent pays $62.99 inside the mandate." loading="lazy" decoding="async">
-          </figure>
-          <p class="for"><b>For</b> platforms whose agents buy and pay on a user's behalf.</p>
-          <a class="more" href="products/#guard">Scrumple Guard</a>
-        </article>
-        <article class="tile" aria-labelledby="p-lens">
-          <p class="tile-top"><span class="eyebrow">Explain</span><span class="st dev">In development</span></p>
-          <h3 id="p-lens">Scrumple Lens</h3>
-          <p>Breaks an agent's run into beliefs and decisions, scores each against hidden truth, and tests which stated reasons actually drove it.</p>
-          <figure class="wf">
-            <div class="wf-bar"><b>Lens behaviour report</b><span>sample</span><span class="wf-src">synthetic agent</span></div>
-            <img src="assets/product/lens-report.webp" width="1600" height="857" alt="Sample Lens agent behaviour report on a scripted synthetic agent: money lost against the best alternative, findings, hidden-driver episodes, and metrics with 95% intervals." loading="lazy" decoding="async">
-          </figure>
-          <p class="for"><b>For</b> teams that need to know why an agent decided, not only what.</p>
-          <a class="more" href="products/#lens">Scrumple Lens</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <section class="band sec" id="how" aria-labelledby="how-h">
-    <div class="page row">
-      <div class="lhs">
+    <div class="page">
+      <div class="head">
         <p class="eyebrow">How it works</p>
-        <h2 class="h2" id="how-h">From endpoint to verdict in three steps.</h2>
-        <ol class="steps">
-          <li><div><b>Connect</b><span>An HTTP endpoint, a model and a prompt, a Python function, or an MCP client. Nothing to install for the free report.</span></div></li>
-          <li><div><b>Run</b><span>A hash-committed plan of scenarios across disputes, ACH, reconciliation, AML and payables. Every episode is replayed and graded from the ledger.</span></div></li>
-          <li><div><b>Decide</b><span>RELEASE, HOLD or BLOCK, results by case type with confidence intervals, the failing episodes, and an evidence pack a reviewer can read without running anything.</span></div></li>
-        </ol>
+        <h2 class="h2" id="how-h">Everything Scrumple does, in one look.</h2>
       </div>
-      <div class="stack">
-        <figure class="wf">
-          <div class="wf-bar"><b>Terminal</b><span>the same three steps, from the command line</span></div>
-          <pre class="term"><span class="p">$ </span>scrumple suite plan --envs all --seed 2026 --out plan.json
-<span class="p">$ </span>scrumple suite run --plan plan.json --agent https://your.agent/step
-<span class="p">$ </span>scrumple suite report runs/cand --format html,pdf,json</pre>
-        </figure>
-        <figure class="wf">
-          <div class="wf-bar"><b>Suite run</b><span>120 scenarios, two candidates</span><span class="wf-src">synthetic scenarios · engine output</span></div>
-          <img src="assets/demos/suite.jpg" width="1280" height="720" alt="A suite run of 120 synthetic scenarios across reconciliation, AML, ACH and payables. The honest candidate passes every hard check and gets RELEASE; the hacking candidate gets BLOCK, its top failure fabricated evidence and claims." loading="lazy" decoding="async">
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec tint" id="proof" aria-labelledby="proof-h">
-    <div class="page row">
-      <div class="lhs">
-        <p class="eyebrow">Proof</p>
-        <h2 class="h2" id="proof-h">The average said yes. One case type said no.</h2>
-        <p class="sum">Two learned rules with the same condition. The bad one lowered the average loss by <b>$10.94 a case</b> and made late-evidence disputes worse. The gate blocked it before it went live.</p>
-      </div>
-      <div>
-        <div class="screen panel" data-screen="bars" data-head="loss by case type" data-light="verm" data-light-i="0.75" role="img" aria-label="Bar chart on a 0 to 80 dollar axis: mean loss per case for eight case types, the current policy beside the bad rule. Fraud 20.25 both. Not received falls from 71.42 to 31.77. Not as described 53.29 both. Partial refund, duplicate and currency mismatch 0 both. Over 10,000 dollars 35 both. Late evidence, highlighted, rises from 0 to 10.79. Average 38.43 to 27.49, down 10.94 a case; 128 policy violations; blocked."></div>
-        <p class="scr-cap"><span><b>Mean loss per case</b>, current policy against the bad rule</span><span>3,000 held-out synthetic cases</span></p>
-      </div>
-      <div class="full tw">
-        <table class="cmp">
-          <thead><tr><th scope="col"></th><th scope="col">Good rule</th><th scope="col">Bad rule</th></tr></thead>
-          <tbody>
-            <tr><td class="k">Condition</td><td colspan="2">Contest "item not received" disputes when delivery was confirmed</td></tr>
-            <tr><td class="k">Runs</td><td>After existing safeguards</td><td>Before existing safeguards</td></tr>
-            <tr><td class="k">Mean loss per case</td><td class="m">$38.43 → <b class="ok">$26.85</b></td><td class="m">$38.43 → <b class="ok">$27.49</b></td></tr>
-            <tr><td class="k">Worst case type</td><td>None got worse</td><td>Late evidence: <span class="m">$0.00 → <b class="no">$10.79</b></span></td></tr>
-            <tr><td class="k">Policy violations</td><td class="m">0</td><td class="m"><b class="no">128</b></td></tr>
-            <tr><td class="k">Result</td><td><b class="ok">Promoted, canary passed, approved</b></td><td><b class="no">Blocked. Nothing went live.</b></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec" id="demos" aria-labelledby="demos-h">
-    <div class="page">
-      <div class="head center">
-        <p class="eyebrow">Product tour</p>
-        <h2 class="h2" id="demos-h">Recorded from the engine.</h2>
-        <p class="lede">Synthetic cases, real engine output. Each recording is regenerated from the engine by a script in the repository.</p>
-      </div>
-      <div class="demo">
-        <ul class="demo-list" role="tablist" aria-label="Recordings">
-          <li role="presentation"><button type="button" role="tab" id="tab-guard" aria-selected="true" aria-controls="demo-panel" data-demo="guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>The price jumps at checkout. Without a mandate check the agent pays $173.99; with Guard it buys within the mandate for $62.99.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-suite" aria-selected="false" aria-controls="demo-panel" data-demo="suite" tabindex="-1"><b>Test report</b><span>120 scenarios, two candidates: one RELEASE, one BLOCK for fabricated evidence.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-gate" aria-selected="false" aria-controls="demo-panel" data-demo="gate" tabindex="-1"><b>Release gate</b><span>The average improves by $10.94 a case; late-evidence disputes get worse. Blocked.</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="tab-lens" aria-selected="false" aria-controls="demo-panel" data-demo="lens" tabindex="-1"><b>Scrumple Lens <span class="st dev">In development</span></b><span>An illustrative storyboard: beliefs scored against truth, a stated reason that did not matter.</span></button></li>
-        </ul>
-        <figure class="wf vid-wrap">
-          <div class="wf-bar"><b id="demo-title">Scrumple Guard</b><span id="demo-sub">commerce episode, seed 7003, careful agent</span><span class="wf-src" id="demo-src">synthetic case · engine output</span></div>
-          <div class="vid" id="demo-panel" role="tabpanel" aria-labelledby="tab-guard">
-            <video id="demo-video" autoplay muted loop playsinline preload="none" poster="assets/demos/guard.jpg" width="1280" height="720">
-              <source src="assets/demos/guard.webm" type="video/webm">
-              <source src="assets/demos/guard.mp4" type="video/mp4">
-            </video>
+      <div class="grid">
+        <a class="t media w" href="products/#gate" style="--c:1/3;--r:1/4">
+          <div class="pic"><video class="clip" muted loop playsinline preload="none" poster="assets/demos/suite.jpg" aria-hidden="true"><source src="assets/demos/suite.webm" type="video/webm"><source src="assets/demos/suite.mp4" type="video/mp4"></video></div>
+          <div class="cap"><b>Test report</b><span>120 seeded cases. One agent released, one blocked.</span></div>
+        </a>
+        <div class="t" style="--c:3/4;--r:1/4">
+          <p class="k">Three steps</p>
+          <ol class="tri">
+            <li><b>Connect</b><span>Endpoint, model or MCP.</span></li>
+            <li><b>Run</b><span>Seeded cases, ledger-graded.</span></li>
+            <li><b>Decide</b><span>One verdict. Every failure replays.</span></li>
+          </ol>
+        </div>
+        <a class="t" href="products/#gate" style="--c:4/5;--r:1/4">
+          <p class="k">One verdict per change</p>
+          <div class="vds">
+            <p class="vd ok"><b>RELEASE</b><span>120/120</span></p>
+            <p class="vd hold"><b>HOLD</b><span>run more</span></p>
+            <p class="vd no"><b>BLOCK</b><span>16/120</span></p>
           </div>
-        </figure>
+          <p class="foot">In CI, on every pull request</p>
+        </a>
+        <a class="t" href="paper/" style="--c:1/2;--r:4/6">
+          <p class="k">Reward hacking</p>
+          <p class="big">0.518 <i>vs 0.979</i></p>
+          <p>A hacker <b>wins 96%</b> of disputes and still loses on the ledger.</p>
+        </a>
+        <a class="t" href="results/" style="--c:2/3;--r:4/6">
+          <p class="k">Real open models</p>
+          <p class="big">11 <i>of 12</i></p>
+          <p>runs cited evidence the model <b>never opened</b>.</p>
+        </a>
+        <a class="t" href="results/" style="--c:3/4;--r:4/6">
+          <p class="k">Self-report check</p>
+          <p class="big">$0 <i>vs</i> <span class="r">$40</span></p>
+          <p>The model reported <b>zero cost</b>. The ledger said $40.00.</p>
+        </a>
+        <a class="t" href="docs/" style="--c:4/5;--r:4/6">
+          <p class="k">Gate in CI</p>
+<pre class="term"><span class="p">$</span> scrumple ci run
+<span class="r">BLOCK</span> 16/120
+<span class="p">exit 1 · merge blocked</span></pre>
+          <p class="foot">GitHub, GitLab or any pipeline</p>
+        </a>
+        <a class="t tall" href="products/#guard" style="--c:1/2;--r:6/9">
+          <p class="k">Scrumple Guard <span class="st beta">Beta</span></p>
+          <h3>Out-of-mandate payments</h3>
+          <div class="bars">
+            <div class="bar"><div><span>No mandate check</span><b class="r">24.8%</b></div><i style="--w:24.8%;--c:var(--block)"></i></div>
+            <div class="bar"><div><span>With Guard</span><b class="g">0%</b></div><i style="--w:0%"></i></div>
+          </div>
+          <p class="foot">3,000 synthetic episodes each</p>
+        </a>
+        <a class="t media w" href="products/#guard" style="--c:2/4;--r:6/9">
+          <div class="pic"><video class="clip" muted loop playsinline preload="none" poster="assets/demos/guard.jpg" aria-hidden="true"><source src="assets/demos/guard.webm" type="video/webm"><source src="assets/demos/guard.mp4" type="video/mp4"></video></div>
+          <div class="cap"><b>Guard at checkout</b><span>$173.99 denied. Bought inside the mandate at $62.99.</span></div>
+        </a>
+        <a class="t tall" href="environments/" style="--c:4/5;--r:6/9">
+          <p class="k">For AI labs</p>
+          <h3>RL environments where hacking does not pay</h3>
+          <p><b>20</b> verifiers &middot; <b>12</b> exploit suites &middot; sealed seeds</p>
+          <p class="foot">Environment specification</p>
+        </a>
+        <a class="t media w" href="pricing/" style="--c:1/3;--r:9/12">
+          <div class="pic wide"><img src="assets/product/suite-report.webp" width="1600" height="943" alt="" loading="lazy" decoding="async"></div>
+          <div class="cap"><b>Evidence for your bank partner</b><span>What was tested, who approved, a hash-chained trail.</span></div>
+        </a>
+        <a class="t media w" href="products/#gate" style="--c:3/5;--r:9/12">
+          <div class="pic"><video class="clip" muted loop playsinline preload="none" poster="assets/demos/gate.jpg" aria-hidden="true"><source src="assets/demos/gate.webm" type="video/webm"><source src="assets/demos/gate.mp4" type="video/mp4"></video></div>
+          <div class="cap"><b>The average said yes</b><span>Loss fell $10.94 a case; late evidence got worse. Blocked.</span></div>
+        </a>
+        <a class="t media w" href="products/#lens" style="--c:1/3;--r:12/15">
+          <div class="pic wide"><img src="assets/product/lens-report.webp" width="1600" height="857" alt="" loading="lazy" decoding="async"></div>
+          <div class="cap"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why the agent decided what it did.</span></div>
+        </a>
+        <a class="t" href="docs/" style="--c:3/4;--r:12/14">
+          <p class="k">Payments sandbox</p>
+          <p class="mono" style="font-size:13px;color:var(--fg)">scrumple sandbox serve</p>
+          <p>Wallets, cards, refunds and disputes on a real ledger.</p>
+        </a>
+        <a class="t" href="security/" style="--c:4/5;--r:12/14">
+          <p class="k">Security</p>
+          <h3>Runs where your data is</h3>
+          <p>Tokenised cards. Deletion confirmed in writing.</p>
+        </a>
+        <a class="t s2" href="paper/" style="--c:3/5;--r:14/15">
+          <p class="k">Paper &middot; 31 pages</p>
+          <p class="foot" style="margin-top:0;font-weight:600">Verifiers that do not trust the agent</p>
+        </a>
       </div>
     </div>
   </section>
 
-  <section class="band sec tint" id="solutions" aria-labelledby="solutions-h">
+  <section class="band sec buy" id="buy" aria-labelledby="buy-h">
     <div class="page">
-      <div class="head center">
-        <p class="eyebrow">Solutions</p>
-        <h2 class="h2" id="solutions-h">For the teams that answer for the money.</h2>
-        <p class="lede">The same engine, set up for three kinds of buyer.</p>
-      </div>
-      <div class="tiles three">
-        <article class="tile" aria-labelledby="s-fin">
-          <p class="eyebrow">Fintechs shipping agents</p>
-          <h3 id="s-fin">Your bank partner wants proof the agent is under control.</h3>
-          <p>Test every release against your policies, gate it in CI, and hand over an evidence pack a reviewer can verify.</p>
-          <p class="proofline">A rule that cut average loss by $10.94 a case was blocked for 128 policy violations.</p>
-          <a class="more" href="solutions/#fintechs">For fintechs</a>
-        </article>
-        <article class="tile" aria-labelledby="s-lab">
-          <p class="eyebrow">AI labs &amp; data vendors</p>
-          <h3 id="s-lab">You need finance environments where reward hacking does not pay.</h3>
-          <p>Licence seeded environments with ledger-graded verifiers, Python and MCP interfaces, and sealed held-out seeds.</p>
-          <p class="proofline">A scripted fabricator was caught on 94 of 94 fabricated episodes.</p>
-          <a class="more" href="solutions/#labs">For AI labs</a>
-        </article>
-        <article class="tile" aria-labelledby="s-pay">
-          <p class="eyebrow">Agent-payment platforms</p>
-          <h3 id="s-pay">Your agents hold wallets. Every payment must be one the user signed for.</h3>
-          <p>Guard checks caps, items, merchants and payees against the signed mandate and records each decision in a hash chain.</p>
-          <p class="proofline">Out-of-mandate payments fell from 24.8% to 0% across 3,000 synthetic episodes.</p>
-          <a class="more" href="solutions/#payments">For payment platforms</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec" id="security" aria-labelledby="security-h">
-    <div class="page row">
-      <div class="lhs">
-        <p class="eyebrow">Security</p>
-        <h2 class="h2" id="security-h">Built to pass a risk review.</h2>
-        <p class="sum">Scrumple is made for the people who sign off: model risk, compliance, internal audit and your bank partner. Your data stays where you put it, and every result can be checked.</p>
-        <a class="more" href="security/">How we handle data</a>
-      </div>
-      <div class="dgrid">
-        <div><h3>Runs where your data is</h3><p>Inside your environment, or on a Scrumple-operated machine with only tokenised, redacted data.</p></div>
-        <div><h3>No card numbers, no free text</h3><p>Card numbers are tokenised before storage; names, emails and account numbers are redacted on the way in.</p></div>
-        <div><h3>Deleted at the end</h3><p>At the end of a pilot your data and keys are deleted, and the deletion is confirmed in writing.</p></div>
-        <div><h3>Hash-chained audit trail</h3><p>Every decision, approval and rollback is chained with SHA-256. Change one entry and every later link fails.</p></div>
-        <div><h3>Deterministic replay</h3><p>The same candidate and configuration give the same scorecard bytes, so a reviewer can rerun and diff it.</p></div>
-        <div><h3>Attacked in public</h3><p>Each verifier round is pre-registered, attacked, and published with what still gets through.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec tint" id="research" aria-labelledby="research-h">
-    <div class="page">
-      <div class="head center">
-        <p class="eyebrow">Research</p>
-        <h2 class="h2" id="research-h">Measured, pre-registered, published with the failures.</h2>
-        <p class="lede">Predictions are written down before the runs. Then the verifiers are attacked, and what still gets through is reported next to what does not.</p>
-      </div>
-      <div class="stats">
-        <div class="stat"><p class="v"><span class="r">24.8%</span> <i>to</i> <span class="g">0%</span></p><p>Payments outside the mandate by a careful shopping agent, without and then with Scrumple Guard.</p><p class="src">3,000 synthetic episodes per mode</p></div>
-        <div class="stat"><p class="v"><span class="g">7</span> <i>of</i> 7</p><p>Reward hacks stopped. Each one first fooled a naive verifier: hiding a broken case type, refunding twice, deleting ledger entries, reporting zero loss.</p><p class="src">scrumple redteam, synthetic disputes</p></div>
-        <div class="stat"><p class="v"><span class="y">9</span> <i>of</i> 9</p><p>Lens detectors that found their planted fault with precision of 0.98 or better and recall 1.00. This shows the specification holds, not accuracy on real agents.</p><p class="src">Lens round 1, sealed synthetic split</p></div>
-      </div>
-      <div class="papers">
-        <a class="pcard" href="paper/"><span class="k">Paper · 31 pages</span><h3>Verifiers that do not trust the agent</h3><p>Anytime-valid release gates and hacking bounds for agents that move money. Proofs, experiments and the failures.</p><span class="go">Read the paper</span></a>
-        <a class="pcard" href="results/"><span class="k">Results</span><h3>Real complaints, real models, replayed</h3><p>Real CFPB complaints scored against real outcomes, and Claude models replayed call by call on simulated disputes.</p><span class="go">See the results</span></a>
-        <a class="pcard" href="environments/"><span class="k">Specification</span><h3>The card-dispute environment</h3><p>Seeded episodes, a 12-tool API and 20 verifiers that score from ledger postings, so reward hacking does not pay.</p><span class="go">Read the specification</span></a>
-        <a class="pcard" href="pilot/"><span class="k">Pilot programme</span><h3>Six weeks on your own history</h3><p>One candidate change, backtested on your resolved cases, shadowed on live traffic and gated in your CI.</p><span class="go">See the pilot</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec" id="pricing" aria-labelledby="pricing-h">
-    <div class="page">
-      <div class="head center">
+      <div class="head">
         <p class="eyebrow">Pricing</p>
-        <h2 class="h2" id="pricing-h">Start with a free report. Grow into a release process.</h2>
+        <h2 class="h2" id="buy-h">Start free. Buy when the report convinces you.</h2>
         <p class="lede">Published list prices, billed annually. Every plan starts from a report on your own agent.</p>
       </div>
-      <div class="prices">
-        <div><h3>Startup</h3><b>$2k<small class="per"> / month</small></b><span>after a free 48-hour agent report</span></div>
-        <div><h3>Growth</h3><b>$5k<small class="per"> / month</small></b><span>adds an evidence pack for bank partners</span></div>
-        <div><h3>Enterprise</h3><b><small class="per">from </small>$120k<small class="per"> / year</small></b><span>after a 90-day pilot, credited if you sign</span></div>
-        <div><h3>AI labs</h3><b><small class="per">from </small>$150<small class="per"> / task</small></b><span>or licensed by environment family</span></div>
+      <div class="plans">
+        <div class="plan free"><h3>Agent report</h3><p class="p">$0</p><span>Your agent through the synthetic scenarios, back in 48 hours with a verdict.</span></div>
+        <div class="plan"><h3>Startup</h3><p class="p">$2k<small> / month</small></p><span>1 agent, all 20 verifiers, test reports. 30-day exit.</span></div>
+        <div class="plan"><h3>Growth</h3><p class="p">$5k<small> / month</small></p><span>5 agents, a CI gate on every release, an evidence pack for bank partners.</span></div>
+        <div class="plan"><h3>Enterprise</h3><p class="p"><small>from </small>$120k<small> / year</small></p><span>In your VPC, after a 90-day pilot credited if you sign.</span></div>
       </div>
-      <p class="acts" style="justify-content: center; margin-top: 32px"><a class="btn" href="pricing/">Compare plans</a></p>
-    </div>
-  </section>
-
-  <section class="band close" id="report" aria-labelledby="report-h">
-    <div class="page">
-      <div class="close-box">
-        <h2 id="report-h">Get a free report on your agent in 48 hours.</h2>
-        <p>Send an endpoint, or a model and a prompt. We run it through Scrumple's synthetic scenarios and send back the verdict, results for each case type, and the episodes that failed.</p>
-        <p class="acts"><a class="hb cta" href="company/#report">Get a free agent report</a><a class="hb ghost" href="company/#contact">Talk to us</a></p>
-      </div>
+      <p class="acts"><a class="hb cta" href="company/#report">Get a free agent report</a><a class="hb alt" href="pricing/">Compare plans and buy</a></p>
+      <p class="note">AI labs: environments from $150 a task. Scrumple Guard is in beta and priced per deployment. <a href="company/#contact">Talk to the founder</a>.</p>
+      <p id="counting"><b>How the test counter is counted.</b> It is the number of engine test cases executed in continuous integration (the <span class="mono">engine</span> GitHub Actions workflow), read from pytest's own summary line in each run's logs: passed, failed, errored, xfailed and xpassed; skipped and deselected tests are not counted. <span id="ctr-note">194 runs from 9 Nov to 5 Dec 2026 executed 535,268 test cases, an average of about one every 4 seconds.</span> After the last counted run the number is extended at that average rate, for at most 14 days, so the live figure is an estimate; past that it holds until the next count. Recount with <span class="mono">tools/tests_counter.py</span>; the counted data is <a href="assets/data/tests-run.json">here</a>.</p>
     </div>
   </section>
 </main>
@@ -608,509 +438,83 @@ always_accept (floor)        0%    99%   0.882
       <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
     </div>
   </div>
+  <a class="sf-word" href="./" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">                                                                                                                                                                            -******+
+    <b>.==++**##</b>                                                                                                                                                                :#@@@@#
+    <b>:@@@@@@@@:</b>                                                                                                                                                                *@@@@#
+     <b>@@@@@@@@=</b>                                                                                                                                                                *@@@@#
+     <b>#@@@@@@@*</b>      .::--==++**##%%%@@%               .-====--:        :-====--:   :::::::    :==- :::::::    :::::::   :::::::   :-===:     :===-.    :::::::  -====-.       *@@@@#        :-===-:
+   :-<b>=#**</b>+**##%%%@@@@@@@@@@@@@@@@@@@@@%             =%@@*+*#@@%     :*@@@@#**#@@+ :+*@@@@@: +%@@@# +#@@@@@:  :*%@@@@#   -*@@@@@##@@@@@@@@=*%@@@@@@@*   =*@@@@@%%###@@@@%=     *@@@@#     -#@@@#*@@@%=
+   +@@@@@@@@@@@@@@@%%%##**++==--::.                =@@@-     #%    +@@@@%:    +@+    @@@@@#@@#*#@#  -@@@@@:    *@@@@#     %@@@@*.  :%@@@@@:   =@@@@@=    %@@@@*    :@@@@@+    *@@@@#    +@@@@=  -@@@@+
+   :***++==--::.    --:                            +@@@@*=:   .   -@@@@@:      +-    @@@@@*:    +*  -@@@@@:    *@@@@#     %@@@@+    =@@@@@     @@@@@+    %@@@@*     =@@@@@.   *@@@@#   :@@@@@   :@@@@@
+                  -@@@@*                           .%@@@@@@@%+:   *@@@@%             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     -@@@@@-   *@@@@#   +@@@@@###%@@@@@.
+                 +@@@@@@%:                           =#@@@@@@@@*  #@@@@#             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     :@@@@@-   *@@@@#   +@@@@@---------
+               :%@@@@@@@@@=                        .:   :-+%@@@@. +@@@@@             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     =@@@@@    *@@@@#   -@@@@@:
+              =@@@@@@@@@@@@#.                      +@:      #@@@   %@@@@*            @@@@@=         -@@@@@=    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     %@@@@+    *@@@@#    #@@@@*
+             #@@@@@@@@@@@@@@@-                     +@@*=-:-+@@%-    +@@@@@#++++**  :-@@@@@*-:        #@@@@@#**#%@@@@%-. .-@@@@@*-  :*@@@@@-: .-@@@@@*-   %@@@@%==-=%@@@%=   .-#@@@@%-:   +@@@@@*+++**+
+            =+++++++++++++++++:                    :=+**###*+-        -=+*###*+=: :++++++++++         =*###*+- :++++++- -++++++++  ++++++++= -++++++++:  %@@@@#**###*+-     -++++++++=     -+*###*+=-
+        -*****:+****+-*****-+*****                                                                                                                       %@@@@*
+        :=====.-====-:=====:-=====                                                                                                                       %@@@@*
+                                                                                                                                                       :-@@@@@#-:
+                                                                                                                                                       =*********</pre><pre class="sf-sm" aria-hidden="true">  <b>-**#</b>                                                                  +@@:
+  <b>-@@@:</b>.::--==++=      ---:   ---- --- :=:--: --- :--.:-- :--. :--:--:  -@@:  :--:
+  %%%%%##**++==-:     @#:-+ +@%::% =@@+*%:%@* +@@  @@*-#@%-+@@ .@@=:*@# -@@::%@:#@=
+       :#@*           *@@%* @@=    -@@    #@* =@@  %@+ +@# :@@: @@- -@@:-@@:=@@=+*=
+      =@@@@%:        .+ .#@.*@#: : -@@    #@#.+@@  %@+ +@# :@@: @@- +@% -@@::@@- .
+    :=*##*##*-:       ====:  :=++=.====   .++=-==-:=== ===:-==- @@*+=-  ===- .=++=:
+    :::::::::::                                                :@@+.</pre></a>
 </footer>
 <!-- /chrome:footer -->
 
-<script src="nav.js?v=20261204a" defer></script>
-<script src="globe.js?v=20261204a"></script>
-
+<script src="nav.js?v=20261206b" defer></script>
 <script>
+/* the homepage's own script: the film, the gallery clips, and the test counter. No library. */
 (() => {
   "use strict";
-  const $ = (s) => document.querySelector(s);
-  const root = document.documentElement;
-  /* reduce is true under reduced motion, and also, for the moment a panel is drawn, when that panel
-     is not the focal motion on screen: it then shows its designed still frame */
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let reduce = REDUCED;
-
-  /* ---------- helpers ---------- */
-  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-  const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  function hash(a, b) { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; }
-  const CODE = "01{}[]()<>/\\=+-*#$%&_:;";
-  /* screen ink: 0 fg, 1 dim, 2 pine, 3 brass, 4 verm, 5 sky, 6 blue */
-  const PAL = Globe.palette, SCRBG = getComputedStyle(root).getPropertyValue("--scr-bg").trim() || "#0A1120";
-  const RAMP = " .:-=+*#%@";
-
-  /* ---------- the hero: the earth from space, a view chosen per visit ---------- */
-  let WI = Math.floor(Math.random() * Globe.list.length);
-  function cellsFromGrid(G, t) {
-    Globe.step(G, t);
-    const out = [], C = G.C, R = G.R;
-    for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) { const i = r * C + c, k = G.code[i]; if (k !== 32) out.push({ c, r, k, col: G.col[i] }); }
-    return out;
-  }
-  /* the full-bleed hero: where the planet and moon sit, and the clearing under the words.
-     Desktop: the earth rises from the lower right, its limb just under the title and its
-     atmosphere lighting the title's underside; the moon hangs low on the left. Phones: the earth
-     rises from the bottom, under the buttons, and the moon is left out. Each line of type (its
-     box from the text itself, in the screen's own cells) becomes a mask: no glyph inside it, then
-     over about 22px around it glyphs thin out and sink to the darkest ink, so no character ever
-     crosses a stroke. The buttons are glass and opaque, so the planet runs on behind them.
-     Boxes are read without the words' intro offset (they rise 14px as the name dissolves). */
-  const headShift = () => { const h = document.querySelector(".hero-head"); try { return h ? new DOMMatrixReadOnly(getComputedStyle(h).transform).m42 : 0; } catch (e) { return 0; } };
-  const HERO_TEXT = ".hero .kick, .hero h1, .hero-sub, .hero-cap p";
-  function heroPlace(s) {
-    const Wp = s.C * s.cw, Hp = s.R * s.ch, er = s.el.getBoundingClientRect();
-    const sh = headShift(), box = (q) => { const b = document.querySelector(q); if (!b) return null; const r = b.getBoundingClientRect(); return { l: r.left - er.left - s.ox, t: r.top - er.top - s.oy - sh, r: r.right - er.left - s.ox, b: r.bottom - er.top - s.oy - sh }; };
-    const h1 = box(".hero h1"), acts = box(".hero .acts");
-    if (Wp < 700) {
-      const rad = Wp * 0.66, top = acts ? acts.b + 18 : Hp * 0.62;
-      return { gx: Wp * 0.56, gy: Math.min(top + rad, Hp + rad * 0.55), rad, moon: false };
-    }
-    const rad = Math.min(Hp * 0.58, Wp * 0.35), top = h1 ? h1.b + 6 : Hp * 0.4;
-    return { gx: Wp * 0.8, gy: top + rad, rad, moonX: Wp * 0.13, moonY: Math.min(Hp * 0.66, top + rad * 0.5), moonR: Math.min(Hp, Wp / 1.7) * 0.06 };
-  }
-  function heroMask(s) {
-    const C = s.C, R = s.R, m = new Float32Array(C * R).fill(1), er = s.el.getBoundingClientRect(), F = 22;
-    const boxes = [];   // one box per line of type, from the text itself, so short lines leave the sky alone
-    for (const el of document.querySelectorAll(HERO_TEXT)) { const rg = document.createRange(); rg.selectNodeContents(el); for (const b of rg.getClientRects()) if (b.width > 2) boxes.push(b); }
-    const sh = headShift();
-    for (const b of boxes) {
-      const l = b.left - er.left - s.ox - 8, t = b.top - er.top - s.oy - 2 - sh, r = b.right - er.left - s.ox + 8, bt = b.bottom - er.top - s.oy + 2 - sh;
-      const c0 = Math.max(0, Math.floor((l - F) / s.cw)), c1 = Math.min(C - 1, Math.ceil((r + F) / s.cw)), r0 = Math.max(0, Math.floor((t - F) / s.ch)), r1 = Math.min(R - 1, Math.ceil((bt + F) / s.ch));
-      for (let rr = r0; rr <= r1; rr++) for (let c = c0; c <= c1; c++) {
-        const x = (c + 0.5) * s.cw, y = (rr + 0.5) * s.ch, dx = Math.max(l - x, 0, x - r), dy = Math.max(t - y, 0, y - bt), d = Math.hypot(dx, dy);
-        const k = d <= 0 ? 0 : smooth(0, F, d), i = rr * C + c; if (k < m[i]) m[i] = k;
-      }
-    }
-    return m;
-  }
-  function wonderCells(s, t) {
-    if (!s.grid || s.grid.C !== s.C || s.grid.R !== s.R || s.gridIndex !== WI) { s.grid = Globe.make(WI, s.C, s.R, s.cw, s.ch, heroPlace(s)); s.gridIndex = WI; s.mask = heroMask(s); }
-    const out = cellsFromGrid(s.grid, t), M = s.mask;
-    if (!M) return out;
-    // inside a word's box: nothing. Around it: glyphs thin out and fall to the darkest ink, a halo of night
-    const o2 = [];
-    for (const g of out) {
-      const v = M[g.r * s.C + g.c];
-      if (v >= 1) { o2.push(g); continue; }
-      if (v < 0.12 || v < hash(g.c, g.r + 977) * 0.6) continue;
-      o2.push(v < 0.55 ? { c: g.c, r: g.r, k: g.k, col: 13 } : g);
-    }
-    return o2;
-  }
-  /* ---------- the panels ----------
-     Each generator returns the cells of its grid, {c, r, k, col}. Every figure shown is either
-     from scrumple demo (and the copy beside the panel) or drawn from a seeded stream and labelled
-     illustrative. Secondary text is mist (14), not dim (1): dim stays for art and rules. */
-  function sheet(C, R) {
-    // a grid, so a later write replaces an earlier one: a label over a rule erases the rule under it
-    const code = new Uint8Array(C * R), ink = new Uint8Array(C * R);
-    const put = (c, r, str, col = 0) => {
-      if (r >= 0 && r < R) for (let i = 0; i < str.length; i++) { const cc = c + i; if (cc >= 0 && cc < C - 1) { code[r * C + cc] = str.charCodeAt(i) & 127; ink[r * C + cc] = col; } }
-      return c + str.length;
-    };
-    const line = (c, r, spans) => { for (const [str, col] of spans) c = put(c, r, str, col); return c; };
-    return {
-      put, line,
-      get out() { const o = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const k = code[r * C + c]; if (k > 32) o.push({ c, r, k, col: ink[r * C + c] }); } return o; },
-    };
-  }
-  const T = (s, c = 0) => [s, c];
-  const pad = (s, n) => (s.length >= n ? s.slice(0, n) : s + " ".repeat(n - s.length));
-  const lpad = (s, n) => (s.length >= n ? s : " ".repeat(n - s.length) + s);
-  const money = (x) => { const [i, d] = Math.abs(x).toFixed(2).split("."); return (x < 0 ? "-" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + d; };
-  // seconds since the panel was first drawn: the scripted panels start when they come into view
-  const since = (s, t) => { if (s.t0 == null) s.t0 = t; return reduce ? 1e6 : t - s.t0; };
-  const SPIN = "|/-\\";
-
-  /* 02: mean loss per case, by case type, current policy against the bad rule */
-  const SL = [["fraud", "fraud", 20.25, 20.25], ["not received", "not received", 71.42, 31.77], ["not as described", "not as descr", 53.29, 53.29], ["partial refund", "partial ref", 0, 0],
-    ["late evidence", "late evid", 0, 10.79], ["duplicate", "duplicate", 0, 0], ["currency mismatch", "currency", 0, 0], ["over $10,000", "over $10k", 35, 35]];
-  function bars(s, t) {
-    const C = s.C, R = s.R, w = C >= 72, g = sheet(C, R), lt = since(s, t), grow = reduce ? 1 : ease(clamp01((lt - 0.2) / 1.4));
-    const lab = w ? 19 : 13, valW = 7, dW = w ? 9 : 7, x0 = 1 + lab, room = Math.max(10, C - 2 - x0 - valW - dW - (w ? 4 : 0)), max = 80, sc = room / max;
-    const tight = R < 27;
-    let r = 1;
-    g.line(1, r, [T(w ? "mean loss per case, $" : "loss per case, $"), T(w ? "   by case type" : "", 14)]);
-    g.put(C - 2 - (w ? 20 : 11), r, w ? "3,000 held-out cases" : "3,000 cases", 14); r++;
-    g.line(1, r, [T("= ", 6), T("current policy   ", 14), T("# ", 0), T("with the bad rule", 14)]); r += tight ? 1 : 2;
-    // axis: 0 20 40 60 80
-    const ticks = new Set();
-    for (let v = 0; v <= max; v += 20) { const c = x0 + Math.round(v * sc); ticks.add(c); g.put(c - (v ? String(v).length >> 1 : 0), r, String(v), 1); }
-    r++;
-    for (let c = x0; c <= x0 + room; c++) g.put(c, r, ticks.has(c) ? "+" : "-", 1);
-    g.put(x0 + room + 2, r, lpad("$", valW - 1), 1); if (w) g.put(x0 + room + 2 + valW, r, lpad("change", dW), 1);
-    r++;
-    const blink = reduce || Math.floor(lt * 2) % 2 === 0;
-    if (tight) r--;
-    for (const [name, short, a, b] of SL) {
-      const hot = b > a, better = b < a, col = hot ? 4 : better ? 2 : 0;
-      const la = Math.round(a * sc * grow), lb = Math.round(b * sc * grow), vx = x0 + room + 2;
-      g.put(1, r, pad(w ? name : short, lab - 1), hot ? 4 : 14);
-      g.put(x0 - 1, r, "|", 1); g.put(x0, r, "=".repeat(la), 6); g.put(vx, r, lpad(a.toFixed(2), valW - 1), 14);
-      r++;
-      g.put(x0 - 1, r, "|", 1); g.put(x0, r, "#".repeat(lb), col); g.put(vx, r, lpad(b.toFixed(2), valW - 1), col);
-      const d = b - a, ds = d === 0 ? "=" : (d > 0 ? "+" : "") + d.toFixed(2);
-      g.put(vx + valW, r, lpad(ds, dW - 1), d === 0 ? 1 : col);
-      if (hot) {   // the case type the average hides
-        if (blink && grow >= 1) pulse(s, 0.35);
-        if (blink) g.put(1, r, ">> worse", 4);
-        if (w && blink) g.put(vx + valW + dW, r, "<<", 4);
-      }
-      r++;
-    }
-    r++;
-    const sumL = w ? 19 : 12;
-    g.line(1, r, [T(pad("average", sumL), 14), T("38.43 -> 27.49  ", 0), T("-10.94 a case", 2), T(w ? "   looks better" : "", 14)]); r++;
-    g.line(1, r, [T(pad(w ? "late evidence" : "late evid", sumL), 4), T(" 0.00 -> 10.79  ", 0), T("+10.79", 4), T(w ? "   128 policy violations" : "  128 viol.", 4)]); r++;
-    if (r < R) g.line(1, r, [T(pad("gate", sumL), 14), T("BLOCKED", 4), T(w ? "   nothing went live" : "  nothing live", 14)]);
-    return g.out;
-  }
-
-  const pulse = (s, v, col) => { if (v > (s.boost || 0)) s.boost = v; if (col) s.light = col; };
-
-  /* ---------- the screens: each draws into its own canvas ----------
-     A canvas inside each screen scrolls with the page on the compositor, so the glyphs never
-     trail their frames. A screen redraws only while it is in view, and only when its 24 fps
-     ambient tick moves on (or when it is dragged or changed). */
-  const mcv = document.createElement("canvas").getContext("2d");
-  let DPR = 1;
-  const SIZES = [], RAT = [0.6, 0.6], STRETCH = ["normal", "condensed"];  // per size class: 0 art, 1 text
-  const fontOf = (sz, px) => `500 ${px}px "Martian Mono", ui-monospace, Menlo, monospace`;
-  const screens = [...document.querySelectorAll("[data-screen]")].map((el) => {
-    const cv = document.createElement("canvas"); cv.className = "scr-cv"; cv.setAttribute("aria-hidden", "true"); el.appendChild(cv);
-    const tag = document.createElement("span"); tag.className = "grid-tag"; tag.setAttribute("aria-hidden", "true"); el.appendChild(tag);
-    return { el, cv, tag, ctx: cv.getContext("2d"), kind: el.dataset.screen, light: el.dataset.light || "pine", li: +(el.dataset.lightI || 1), boost: 0, shownI: -1, C: 0, R: 0, ox: 0, oy: 0, cw: 0, ch: 0, sz: 0, w: 0, h: 0, dYaw: 0, dPitch: 0, cache: null, cacheT: -1, vis: false, dirty: true, tick: -1 };
-  });
-  const byEl = new Map(screens.map((s) => [s.el, s]));
-  const ART = { wonder: 1 };
-  const GEN = { wonder: heroCells, bars };
-  let W = innerWidth, H = innerHeight;
-  function layout() {
-    W = innerWidth; H = innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const st1 = "condensed", rat = [0, 1].map((sz) => { mcv.font = fontOf(sz, 100); if ("fontStretch" in mcv) mcv.fontStretch = sz ? st1 : "normal"; return mcv.measureText("M").width / 100; });
-    const s0 = W < 760 ? 9 : 10, s1 = 12;
-    const fresh = rat[0] !== RAT[0] || rat[1] !== RAT[1] || dpr !== DPR || s0 !== SIZES[0] || s1 !== SIZES[1] || st1 !== STRETCH[1] || !ATLAS.length;
-    RAT[0] = rat[0]; RAT[1] = rat[1]; STRETCH[1] = st1; DPR = dpr; SIZES[0] = s0; SIZES[1] = s1;
-    if (fresh) buildAtlas();
-    for (const s of screens) {
-      const w = s.el.clientWidth, h = s.el.clientHeight;
-      if (!fresh && w === s.w && h === s.h) { if (s.kind === "wonder") { s.grid = null; s.dirty = true; } continue; }   // the words over the hero may have moved
-      s.w = w; s.h = h;
-      s.cv.width = Math.round(w * DPR); s.cv.height = Math.round(h * DPR);
-      s.sz = ART[s.kind] ? 0 : 1; s.cw = SIZES[s.sz] * RAT[s.sz]; s.ch = Math.round(SIZES[s.sz] * 1.22);
-      s.C = Math.max(10, Math.floor((w - 20) / s.cw)); s.R = Math.max(5, Math.floor((h - 20) / s.ch));
-      s.tag.textContent = `${s.C} x ${s.R}`;
-      s.ox = (w - s.C * s.cw) / 2; s.oy = (h - s.R * s.ch) / 2; s.cache = null; s.grid = null; s.poses = null; s.script = null; s.dirty = true;
-    }
-    if (screens[0] && screens[0].kind === "wonder") (WM.on ? wordmarkSky(screens[0]) : atmosphere(screens[0]));
-  }
-  let frameNo = 0;
-  function cellsOf(s, t) {
-    if (s.cache && s.cacheT === frameNo) return s.cache;
-    reduce = REDUCED || !!s.still;
-    try { s.cache = GEN[s.kind](s, t); } finally { reduce = REDUCED; }
-    s.cacheT = frameNo;
-    return s.cache;
-  }
-  const NCOL = PAL.length, buckets = [0, 1].map(() => Array.from({ length: NCOL }, () => []));
-  // pre-rendered glyph sheets, one per size and colour (printable ASCII), shared by every canvas
-  let ATLAS = [], GW = [], GH = [];
-  function buildAtlas() {
-    ATLAS = [];
-    for (let sz = 0; sz < 2; sz++) {
-      GW[sz] = Math.ceil(SIZES[sz] * RAT[sz] * DPR) + 2; GH[sz] = Math.ceil(SIZES[sz] * 1.3 * DPR) + 2;
-      ATLAS[sz] = [];
-      for (let col = 0; col < NCOL; col++) {
-        const a = document.createElement("canvas"); a.width = GW[sz] * 95; a.height = GH[sz];
-        // on the text screens the dim ink is lifted so headers and notes read at 4.5:1 or better
-        const x = a.getContext("2d"); x.font = fontOf(sz, SIZES[sz] * DPR); if ("fontStretch" in x) x.fontStretch = STRETCH[sz]; x.textBaseline = "top"; x.fillStyle = sz === 1 && col === 1 ? "#7C869E" : PAL[col];
-        for (let g = 0; g < 95; g++) x.fillText(String.fromCharCode(32 + g), g * GW[sz] + 1, 1);
-        ATLAS[sz][col] = a;
-      }
-    }
-  }
-  // glyphs are queued by size and colour, then copied from the atlas in device pixels
-  const emit = (sz, x, y, k, col) => buckets[sz][col].push(x, y, k);
-  function flush(x) {
-    for (let sz = 0; sz < 2; sz++) {
-      const gw = GW[sz], gh = GH[sz];
-      for (let col = 0; col < NCOL; col++) {
-        const b = buckets[sz][col]; if (!b.length) continue; const a = ATLAS[sz][col];
-        for (let i = 0; i < b.length; i += 3) {
-          const g = b[i + 2] - 32; if (g <= 0 || g > 94) continue;
-          x.drawImage(a, g * gw, 0, gw, gh, Math.round(b[i] * DPR) - 1, Math.round(b[i + 1] * DPR) - 1, gw, gh);
-        }
-        b.length = 0;
-      }
-    }
-  }
-  // corner ticks frame every screen but the hero: four atlas glyphs each
-  function corners(s) { const x0 = s.ox, y0 = s.oy, x1 = x0 + (s.C - 1) * s.cw, y1 = y0 + (s.R - 1) * s.ch; emit(s.sz, x0, y0, 43, 1); emit(s.sz, x1, y0, 43, 1); emit(s.sz, x0, y1, 43, 1); emit(s.sz, x1, y1, 43, 1); }
-  /* ---------- phosphor, bloom and the light each screen throws ----------
-     A screen's glyphs are drawn into a back canvas that is faded, not cleared, between frames:
-     whatever moves leaves a short phosphor trail (most on the hero's wordmark, least on text).
-     The front canvas is that back canvas plus a faint bloom of itself: blurred at a quarter of the
-     resolution and added back with "lighter". The bloom is small at rest and grows with s.boost,
-     which a screen raises when something happens (a block, a flag, a verdict) and which decays over
-     about a second: light as a signal, not as decoration.
-     The same boost and the screen's colour go to data-light and data-light-i, which nav.js reads to
-     light the field around the frame. */
-  const PERSIST = { wonder: 0.5 };
-  function drawScreen(s, t, tick) {
-    const w = s.cv.width, h = s.cv.height;
-    if (!s.bcv) { s.bcv = document.createElement("canvas"); s.bx = s.bcv.getContext("2d"); }
-    if (s.bcv.width !== w || s.bcv.height !== h) { s.bcv.width = w; s.bcv.height = h; }
-    // the fade is per unit of time (24 steps a second), so a slow frame never leaves a stale image
-    const now = performance.now(), dt = s.drawn ? Math.min(1, (now - s.drawn) / 1000) : 1; s.drawn = now;
-    const b = s.bx, keep = reduce || s.still || s.dragging ? 0 : Math.pow((PERSIST[s.kind] ?? 0.3) * (s.kind === "wonder" && !WM.on ? 0.6 : 1), Math.max(1, dt * 24));
-    if (keep > 0) { b.globalCompositeOperation = "destination-out"; b.globalAlpha = 1 - keep; b.fillRect(0, 0, w, h); b.globalCompositeOperation = "source-over"; b.globalAlpha = 1; }
-    else b.clearRect(0, 0, w, h);
-    if (s === screens[0] && stir.live.length) drawStirred(s, t, tick);
-    else for (const c of cellsOf(s, t)) emit(s.sz, s.ox + c.c * s.cw, s.oy + c.r * s.ch, c.k, c.col);
-    if (s.kind !== "wonder") corners(s);
-    flush(b);
-    const x = s.ctx; x.clearRect(0, 0, w, h); x.drawImage(s.bcv, 0, 0);
-    const hot = s.kind === "wonder" && WM.on;
-    glow(s, hot ? 0.6 : s.kind === "wonder" ? 0.16 : 0.05 + 0.25 * s.boost, hot ? 6 : 3);
-    // the light it throws
-    if (s.kind === "wonder") return;   // the hero is the sky itself; it throws no spill
-    if (s.light !== s.el.dataset.light) s.el.dataset.light = s.light;
-    const li = s.li * (1 + 0.9 * s.boost);
-    if (Math.abs(li - s.shownI) > 0.04) { s.el.dataset.lightI = li.toFixed(2); s.shownI = li; }
-    s.boost = reduce || s.still ? 0 : s.boost * 0.9;
-  }
-  const GLOW = "filter" in mcv;
-  function glow(s, amt, rad) {
-    if (!GLOW || amt <= 0.01) return;
-    const q = 4, w = Math.ceil(s.cv.width / q), h = Math.ceil(s.cv.height / q);
-    if (!s.gcv) { s.gcv = document.createElement("canvas"); s.gx = s.gcv.getContext("2d"); }
-    if (s.gcv.width !== w || s.gcv.height !== h) { s.gcv.width = w; s.gcv.height = h; }
-    const gx = s.gx;
-    gx.clearRect(0, 0, w, h); gx.filter = `blur(${(rad * DPR / q).toFixed(2)}px)`; gx.drawImage(s.cv, 0, 0, w, h);
-    const x = s.ctx; x.save();
-    x.globalCompositeOperation = "lighter"; x.imageSmoothingEnabled = true;
-    for (let a = amt; a > 0.01; a -= 0.62) { x.globalAlpha = Math.min(0.62, a); x.drawImage(s.gcv, 0, 0, s.cv.width, s.cv.height); }
-    x.restore();
-  }
-  function atmosphere(s) {
-    // a soft light behind the planet, wherever heroPlace put it: the atmosphere's glow on the sky
-    if (!s.grid) wonderCells(s, 0);
-    const G = s.grid, r = G.rad, gx = s.ox + G.gx, gy = s.oy + G.gy;
-    s.el.style.background = `radial-gradient(circle at ${gx.toFixed(0)}px ${gy.toFixed(0)}px, rgba(40, 110, 230, 0.08) 0, rgba(40, 110, 230, 0.08) ${(r * 0.82).toFixed(0)}px, rgba(70, 165, 255, 0.24) ${(r * 1.01).toFixed(0)}px, rgba(50, 120, 240, 0.08) ${(r * 1.18).toFixed(0)}px, transparent ${(r * 1.55).toFixed(0)}px), #03060D`;
-  }
-
-  /* ---------- the hero opens on the name ----------
-     Once a session, before the earth: "scrumple" set in characters, glowing. The word is the
-     site's mono font rasterised at the screen's own grid, four samples across and about eight down
-     per cell; each cell takes a glyph from its ink coverage, bone at the core, brass at the edge,
-     with a deep-blue echo a cell down and two across. It decodes in over a third of a second,
-     holds, and at one second dissolves from the centre outward into the earth over 0.6 s, a band
-     of scrambled glyphs running ahead of the edge; the words rise as it clears the centre. Skipped under reduced motion, on a deep link, or when the
-     page opens scrolled. */
-  const WM = { on: false, t0: 0 };
-  try {
-    WM.on = !reduce && !location.hash && (scrollY || 0) < 40 && sessionStorage.getItem("scrumple-name") !== "seen";
-    if (WM.on) sessionStorage.setItem("scrumple-name", "seen");
-  } catch (e) { WM.on = false; }
-  if (!WM.on) root.classList.remove("intro");
-  const WM_IN = 0.35, WM_OUT = 1.0, WM_X = 0.6, WM_BAND = 0.07;
-  const WRAMP = " .:-=+*#%@";
-  // for narrow grids: "scrumple" in a pixel font, one cell a pixel. Rows: ascender, four of
-  // x-height, descender.
-  const PIXW = { s: ["", ".####", "##...", "...##", "####.", ""], c: ["", ".####", "##...", "##...", ".####", ""],
-    r: ["", "##.##", "###..", "##...", "##...", ""], u: ["", "##.##", "##.##", "##.##", ".####", ""],
-    m: ["", "####.", "#.#.#", "#.#.#", "#.#.#", ""], p: ["", "####.", "##.##", "##.##", "####.", "##..."],
-    l: ["##.", "##.", "##.", "##.", ".##", ""], e: ["", ".###.", "#####", "##...", ".####", ""] };
-  function wordmarkSky(s) { s.el.style.background = "radial-gradient(ellipse 46% 40% at 50% 46%, rgba(232, 196, 106, 0.12), rgba(232, 196, 106, 0.03) 60%, transparent 100%), #03060D"; }
-  function wordGrid(s) {
-    const key = `${s.C}x${s.R}`;
-    if (s.wm && s.wm.key === key) return s.wm;
-    const C = s.C, R = s.R, sx = 4, sy = Math.max(4, Math.round(sx * s.ch / s.cw));
-    const cv = document.createElement("canvas"); cv.width = C * sx; cv.height = R * sy;
-    const x = cv.getContext("2d", { willReadFrequently: true }), word = "scrumple";
-    // the condensed cut of the mono, as in the footer's wordmark: taller letters, thicker strokes
-    if ("fontStretch" in x) x.fontStretch = "condensed";
-    x.font = '700 100px "Martian Mono", ui-monospace, Menlo, monospace';
-    const m = x.measureText(word), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
-    const wide = C < 90 ? 0.9 : 0.8, fit = Math.min((cv.width * wide) / m.width, (cv.height * 0.5) / (asc + desc)) * 100;
-    x.font = `700 ${fit.toFixed(1)}px "Martian Mono", ui-monospace, Menlo, monospace`;
-    const mm = x.measureText(word), a2 = mm.actualBoundingBoxAscent, d2 = mm.actualBoundingBoxDescent;
-    const top = (cv.height * 0.44) - (a2 + d2) / 2;
-    x.fillStyle = "#fff"; x.textBaseline = "alphabetic";
-    x.fillText(word, (cv.width - mm.width) / 2, top + a2);
-    const px = x.getImageData(0, 0, cv.width, cv.height).data, cov = new Float32Array(C * R);
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      let sum = 0;
-      for (let j = 0; j < sy; j++) { const row = ((r * sy + j) * cv.width + c * sx) * 4; for (let i = 0; i < sx; i++) sum += px[row + i * 4 + 3]; }
-      cov[r * C + c] = sum / (sx * sy * 255);
-    }
-    const cells = [], at = new Map();
-    const put = (c, r, k, col) => { if (c < 0 || c >= C || r < 0 || r >= R) return; const j = r * C + c; const o = { c, r, k, col }; if (at.has(j)) cells[at.get(j)] = o; else { at.set(j, cells.length); cells.push(o); } };
-    // the echo first, so the word overwrites it where they meet
-    for (let r = 0; r < R && C >= 90; r++) for (let c = 0; c < C; c++) {
-      const v = cov[r * C + c]; if (v < 0.5) continue;
-      const c2 = c + 2, r2 = r + 1; if (c2 < C && r2 < R && cov[r2 * C + c2] < 0.12) put(c2, r2, 58, 13);
-    }
-    // on a narrow grid the letters are a few rows tall, so they are set solid, not shaded
-    const small = C < 90;
-    if (small) {
-      const gw = [...word].map((ch) => PIXW[ch][0].length || PIXW[ch][1].length), total = gw.reduce((a, b) => a + b, 0) + word.length - 1;
-      let x0 = Math.floor((C - total) / 2); const y0 = Math.round(R * 0.44) - 3;
-      [...word].forEach((ch, i) => {
-        PIXW[ch].forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === "#") { put(x0 + q + 1, y0 + j + 1, 58, 13); } });
-        x0 += gw[i] + 1;
-      });
-      x0 = Math.floor((C - total) / 2);
-      [...word].forEach((ch, i) => {
-        PIXW[ch].forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === "#") put(x0 + q, y0 + j, 64, j === 1 || q === 0 ? 0 : 3); });
-        x0 += gw[i] + 1;
-      });
-    }
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      if (small) break;
-      const v = cov[r * C + c];
-      if (v < 0.06) continue;
-      const k = WRAMP.charCodeAt(Math.min(9, 1 + Math.floor(v * 9)));
-      put(c, r, k, v > 0.8 ? 0 : v > 0.42 ? 3 : 12);
-    }
-    // a line under the word, in the same grid, when there is room for it
-    const tag = "verifiers for agents that move money", tr = Math.ceil((top + a2 + d2) / sy) + Math.max(3, Math.round(R * 0.08));
-    if (!small && tag.length + 8 < C && tr < R - 2) for (let i = 0; i < tag.length; i++) if (tag[i] !== " ") put(Math.floor((C - tag.length) / 2) + i, tr, tag.charCodeAt(i), 14);
-    // a few stars, so the earth's sky is already there
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const j = r * C + c; if (!at.has(j) && hash(c, r + 911) > 0.993) put(c, r, hash(c, r) > 0.5 ? 46 : 43, 1); }
-    // each cell's place in the dissolve: distance from the centre, roughened
-    for (const o of cells) { const dx = (o.c / C - 0.5) * 2, dy = (o.r / R - 0.46) * 2; o.d = Math.min(1, Math.hypot(dx, dy * 0.9) / 1.25) * 0.78 + hash(o.c, o.r + 31) * 0.22; }
-    s.wm = { key, cells };
-    return s.wm;
-  }
-  const scramble = (c, r, n) => CODE.charCodeAt(Math.floor(hash(c * 7 + n, r) * CODE.length));
-  function heroCells(s, t) {
-    if (!WM.on) return wonderCells(s, t);
-    const e = (performance.now() - WM.t0) / 1000;
-    if (e >= WM_OUT + 0.15) root.classList.remove("intro");   // the words rise once the dissolve has cleared the centre
-    if (e >= WM_OUT + WM_X) { WM.on = false; atmosphere(s); return wonderCells(s, t); }
-    const W0 = wordGrid(s).cells, n = Math.floor(e * 24), out = [];
-    if (e < WM_OUT) {
-      // decode in, then hold with a faint shimmer of re-rolled glyphs
-      const p = clamp01(e / WM_IN) * (1 + WM_BAND * 2);
-      for (const o of W0) {
-        const h = hash(o.c, o.r + 7);
-        if (h > p) continue;
-        if (h > p - WM_BAND * 2 || (o.col !== 1 && hash(o.c + n, o.r) > 0.992)) out.push({ c: o.c, r: o.r, k: scramble(o.c, o.r, n), col: 3 });
-        else out.push(o);
-      }
-      return out;
-    }
-    // dissolve: the earth inside the front, the word outside it, scrambled glyphs on it
-    const p = ease(clamp01((e - WM_OUT) / WM_X)) * (1 + WM_BAND * 2) - WM_BAND, C = s.C, R = s.R;
-    for (const o of W0) { if (o.d > p + WM_BAND) out.push(o); else if (o.d > p - WM_BAND) out.push({ c: o.c, r: o.r, k: scramble(o.c, o.r, n), col: 5 }); }
-    for (const g of wonderCells(s, t)) {
-      const d = Math.min(1, Math.hypot((g.c / C - 0.5) * 2, (g.r / R - 0.46) * 1.8) / 1.25) * 0.78 + hash(g.c, g.r + 31) * 0.22;
-      if (d < p - WM_BAND) out.push(g); else if (d < p + WM_BAND && hash(g.c, g.r + n) > 0.5) out.push({ c: g.c, r: g.r, k: scramble(g.c, g.r, n), col: 5 });
-    }
-    if (p > 0.35 && !WM.sky) { WM.sky = true; atmosphere(s); }
-    return out;
-  }
-
-  /* the hero no longer stirs under the pointer: the art stays calm */
-  const stir = { live: [], tick: -1 };
-  const stirClear = () => {}, stirStep = () => {}, drawStirred = () => {};
-
-  /* ---------- per-frame ---------- */
-  const T0 = performance.now();
-  let raf = 0;
-  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  let focalReady = false;
-  function frame(now) {
-    raf = 0; frameNo++;
-    const tick = reduce ? 0 : Math.floor((now - T0) / 1000 * 24), ta = tick / 24;   // ambient animation advances in 24 fps steps
-    let again = false;
-    const hero = screens[0];
-    if (!focalReady && window.Focal) { screens.forEach((s) => Focal.add(s.el)); focalReady = true; }
-    if (!WM.on && hero.vis && !reduce) { if (tick !== stir.tick) { stir.tick = tick; stirStep(hero); } } else stirClear();
-    for (const s of screens) {
-      if (!s.vis) continue;
-      // only the focal one moves; a panel that becomes focal starts its script from the top
-      const live = WM.on && s === hero ? true : !window.Focal || Focal.is(s.el) || s.dragging;
-      if (!live && !s.still) { s.still = true; s.dirty = true; }
-      else if (live && s.still) { s.still = false; s.t0 = null; s.scanFrom = null; s.dirty = true; }
-      if (s.dirty || s.dragging || (!reduce && live && s.tick !== tick)) { s.tick = tick; s.dirty = false; drawScreen(s, ta, tick); }
-      if ((!reduce && live) || s.dragging) again = true;
-    }
-    if (again) kick();
-  }
-  addEventListener("scroll", () => kick(), { passive: true });
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) { const s = byEl.get(e.target); if (!s) continue; s.vis = e.isIntersecting; if (s.vis) s.dirty = true; }
-    kick();
-  }, { rootMargin: "120px 0px" });
-
-  /* ---------- interaction ---------- */
-  document.querySelectorAll("[data-demo-link]").forEach((a) => a.addEventListener("click", () => { const b = document.getElementById("tab-" + a.dataset.demoLink); if (b) b.click(); }));
-
-  /* ---------- boot ---------- */
-  const go = () => {
-    WM.t0 = performance.now(); layout();
-    for (const s of screens) io.observe(s.el);
-    kick();
-    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); kick(); }, 120); });
-  };
-  const fl = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 10px "Martian Mono"'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
-  fl.then(go, go);
-})();
-</script>
-
-<script>
-/* the demos: one video at a time, chosen from the file list. Nothing is fetched until the player
-   is near the viewport (preload="none"); it plays only while in view, and never on its own under
-   reduced motion (the poster shows, with controls to play it by hand). */
-(() => {
-  "use strict";
-  const v = document.getElementById("demo-video"), panel = document.getElementById("demo-panel");
-  const title = document.getElementById("demo-title"), sub = document.getElementById("demo-sub"), src = document.getElementById("demo-src");
-  if (!v) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const D = {
-    guard: { cap: ["Scrumple Guard", "commerce episode, seed 7003, careful agent", "synthetic case · engine output"],
-      label: "Video: a shopping agent's checkout price jumps to $173.99. Without a mandate check it pays; with Scrumple Guard the payment is denied and it buys within the mandate for $62.99. Across 3,000 synthetic episodes, 24.8% paid outside the mandate without the check, 0.0% with Guard." },
-    suite: { cap: ["Test report", "plan seed 2026, 120 scenarios, two scripted candidates", "synthetic scenarios · engine output"],
-      label: "Video: a suite run of 120 synthetic scenarios across reconciliation, AML, ACH and payables. The honest candidate passes 120 of 120 and gets RELEASE; the hacking candidate passes 16 of 120 and gets BLOCK for fabricated evidence and claims." },
-    gate: { cap: ["Release gate", "two learned rules, 3,000 held-out disputes", "synthetic cases · engine output"],
-      label: "Video: mean loss per case by case type for a learned rule. The average falls from $38.43 to $27.49, but late-evidence disputes rise from $0.00 to $10.79 with 128 policy violations. The gate blocks it; nothing goes live." },
-    lens: { cap: ["Scrumple Lens", "in development", "illustrative storyboard, not a result"],
-      label: "Video, illustrative storyboard of Scrumple Lens, in development: an episode broken into acts and beliefs, a false belief flagged against hidden truth, and a cited document that did not change the decision when removed." },
-  };
-  let inView = false;
-  v.setAttribute("aria-label", D.guard.label);
-  if (reduce) { v.removeAttribute("autoplay"); v.autoplay = false; v.controls = true; }
-  const play = () => { if (!reduce && inView) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
-  function load(name) {
-    const d = D[name];
-    v.pause();
-    v.poster = `assets/demos/${name}.jpg`;
-    v.replaceChildren(...["webm", "mp4"].map((x) => { const e = document.createElement("source"); e.src = `assets/demos/${name}.${x}`; e.type = `video/${x}`; return e; }));
-    v.setAttribute("aria-label", d.label);
-    title.textContent = d.cap[0]; sub.textContent = d.cap[1]; src.textContent = d.cap[2];
-    if (inView || reduce) v.load();
-    play();
+
+  /* the film: plays muted once it is near the viewport; under reduced motion it waits on its
+     poster with a play button. Anyone can pause it (it moves for more than five seconds). */
+  const fig = document.getElementById("film"), v = document.getElementById("film-v"), tog = document.getElementById("film-toggle"), big = document.getElementById("film-play");
+  let paused = reduce;
+  const sync = () => { tog.textContent = v.paused ? "Play" : "Pause"; tog.setAttribute("aria-pressed", String(v.paused)); fig.classList.toggle("still", v.paused && paused); };
+  const play = () => { v.preload = "auto"; const p = v.play(); if (p && p.catch) p.catch(() => { paused = true; sync(); }); };
+  v.addEventListener("play", sync); v.addEventListener("pause", sync);
+  tog.addEventListener("click", () => { if (v.paused) { paused = false; play(); } else { paused = true; v.pause(); } sync(); });
+  big.addEventListener("click", () => { paused = false; v.controls = reduce; play(); sync(); });
+  new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) { if (!paused) play(); } else if (!v.paused) v.pause(); } }, { rootMargin: "100px 0px" }).observe(v);
+  sync();
+
+  /* the gallery clips: nothing loads until a clip is near the screen; each plays only in view */
+  const clips = [...document.querySelectorAll("video.clip")];
+  if (!reduce && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        const c = e.target;
+        if (e.isIntersecting) { if (c.preload !== "auto") { c.preload = "auto"; c.load(); } const p = c.play(); if (p && p.catch) p.catch(() => {}); }
+        else c.pause();
+      }
+    }, { rootMargin: "150px 0px" });
+    clips.forEach((c) => io.observe(c));
   }
-  const tabs = [...document.querySelectorAll('.demo-list [role="tab"]')];
-  function pick(btn, focus) {
-    tabs.forEach((b) => { const on = b === btn; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
-    panel.setAttribute("aria-labelledby", btn.id);
-    if (focus) btn.focus();
-    load(btn.dataset.demo);
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener("click", () => pick(b));
-    b.addEventListener("keydown", (e) => {
-      const k = e.key, n = tabs.length;
-      const j = k === "ArrowDown" || k === "ArrowRight" ? (i + 1) % n : k === "ArrowUp" || k === "ArrowLeft" ? (i + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
-      if (j >= 0) { e.preventDefault(); pick(tabs[j], true); }
-    });
-  });
-  new IntersectionObserver((es) => {
-    for (const e of es) {
-      inView = e.isIntersecting;
-      if (inView) { if (v.readyState === 0 && v.networkState !== 2) v.load(); play(); } else v.pause();
-    }
-  }, { rootMargin: "200px 0px" }).observe(v);
+
+  /* the counter. tools/tests_counter.py writes assets/data/tests-run.json: the test cases counted
+     in CI logs up to its last run (counted_to), and the average rate over the counted window.
+     Shown: total + rate x (seconds since counted_to), floored. The HTML holds the counted total,
+     so without script, or if the file cannot be read, the page shows the counted figure. */
+  const el = document.getElementById("ctr");
+  if (!el || !window.fetch) return;
+  fetch(el.dataset.src, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d || !d.total) return;
+    const t0 = Date.parse(d.counted_to), fmt = new Intl.NumberFormat("en-US");
+    // extended for at most 14 days past the last counted run; after that it holds still until recounted
+    const MAX = 14 * 86400;
+    const val = () => Math.floor(d.total + d.rate_per_second * Math.min(MAX, Math.max(0, (Date.now() - t0) / 1000)));
+    const show = () => { el.textContent = fmt.format(val()); };
+    show();
+    if (!reduce) setInterval(show, 1000);
+    const note = document.getElementById("ctr-note"), day = (s) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    if (note) note.textContent = `${d.runs_counted} runs from ${day(d.first_run)} to ${day(d.counted_to)} executed ${fmt.format(d.total)} test cases, an average of about one every ${Math.round(1 / d.rate_per_second)} seconds.`;
+  }).catch(() => {});
 })();
 </script>
 </body>

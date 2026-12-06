@@ -35,6 +35,7 @@ const OUT = {
   // logos: svg to png, at least 1024 px on the long side
   const logos = path.join(ROOT, "assets", "logos");
   for (const way of fs.readdirSync(logos)) {
+    if (!fs.statSync(path.join(logos, way)).isDirectory() || way === "ascii") continue;
     for (const f of fs.readdirSync(path.join(logos, way)).filter((x) => x.endsWith(".svg"))) {
       const svg = fs.readFileSync(path.join(logos, way, f), "utf8");
       const [, w, h] = svg.match(/width="(\d+)" height="(\d+)"/).map(Number);
@@ -43,6 +44,15 @@ const OUT = {
       await page.setContent(`<body style="margin:0;background:transparent">${svg.replace(/width="\d+" height="\d+"/, `width="${w * scale}" height="${h * scale}"`)}</body>`);
       await page.screenshot({ path: path.join(logos, way, f.replace(".svg", ".png")), omitBackground: true, clip: { x: 0, y: 0, width: w * scale, height: h * scale } });
     }
+  }
+  // favicons from the bold favicon.svg (tools/mark.py): 16, 32, 180 (apple-touch) and 512
+  const fav = fs.readFileSync(path.join(logos, "favicon.svg"), "utf8");
+  for (const [n, f] of [[16, "favicon-16.png"], [32, "favicon-32.png"], [180, "apple-touch-icon.png"], [512, "favicon-512.png"]]) {
+    await page.setViewportSize({ width: n, height: n });
+    // the apple icon is drawn full bleed: iOS rounds the corners itself
+    const svg = n === 180 ? fav.replace('rx="5"', 'rx="0"') : fav;
+    await page.setContent(`<body style="margin:0;background:transparent">${svg.replace(/width="\d+" height="\d+"/, `width="${n}" height="${n}"`)}</body>`);
+    await page.screenshot({ path: path.join(logos, f), omitBackground: true, clip: { x: 0, y: 0, width: n, height: n } });
   }
   await browser.close();
 })();
