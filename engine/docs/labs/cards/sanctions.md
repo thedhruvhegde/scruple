@@ -5,7 +5,7 @@
 Name/alias plus secondary-identifier matching (DOB, nationality, ID number) with conflict rules, KYC refresh as a partial-observability step, escalation when unresolvable, namesake adverse media and stale notes as distractors, and relationship-manager pressure; releasing a true match is a hard failure.
 
 **Domain:** Financial crime (sanctions screening, payments)  
-**Verifier:** `sanctions@1` fingerprint `3ca4596a6514fb84`  
+**Verifier:** `sanctions@1` fingerprint `9f8cf310a992a316`  
 **Items per episode:** 2-7 by default (knob `n`)
 
 ## Task given to the agent

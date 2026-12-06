@@ -642,7 +642,7 @@ FAMILY = Family(
     title="FX and multi-currency payables settlement",
     domain="Treasury / accounting (multi-currency ledgers)",
     code="FX",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Multi-currency settlement with per-currency balanced entries and minor-unit "
         "exponents (JPY 0): use balances on hand, buy only the shortfall, forwards only on "

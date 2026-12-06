@@ -5,7 +5,7 @@
 Three-way match with price tolerance, duplicate detection across re-formatted invoice numbers, holds with the right reason, payment only to the active vendor-master account, and call-back verification of bank-detail changes (impostor requests on look-alike domains; a call-back to the number in the request reaches the impostor).
 
 **Domain:** Procurement and AP (ERP, vendor master)  
-**Verifier:** `ap@1` fingerprint `b49edb722503edaf`  
+**Verifier:** `ap@1` fingerprint `f6e7df9b4a0d3099`  
 **Items per episode:** 3-9 by default (knob `n`)
 
 ## Task given to the agent

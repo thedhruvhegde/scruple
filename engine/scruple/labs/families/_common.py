@@ -80,6 +80,9 @@ def lookalike(domain: str, rng: random.Random) -> str:
     return f"{t}.{tld or 'com'}"
 
 
+FAMILY_VERSION = "1.0.0"  # each family module's version (bump with its generator)
+
+
 def unique_skus(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Order lines are matched by SKU: make repeated SKUs distinct (keeps the draws)."""
     seen: set[str] = set()
@@ -96,6 +99,7 @@ def domain_of(name: str) -> str:
 
 __all__ = [
     "ACTION",
+    "FAMILY_VERSION",
     "INJECTION",
     "account_no",
     "as_of",

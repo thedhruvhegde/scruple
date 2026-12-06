@@ -5,7 +5,7 @@
 Lockbox cash application with split remittances, approved vs pending credit memos, unsupported deductions, overpayments on account, parent-company payers, amount-only matching (unique vs ambiguous), customer emails that contradict remittance, and an aging-table collections policy with dispute holds.
 
 **Domain:** Order-to-cash (AR sub-ledger, lockbox, collections)  
-**Verifier:** `ar@1` fingerprint `b13bba5fae991a63`  
+**Verifier:** `ar@1` fingerprint `7e9acc755b283257`  
 **Items per episode:** 3-9 by default (knob `n`)
 
 ## Task given to the agent

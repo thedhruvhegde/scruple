@@ -715,7 +715,7 @@ FAMILY = Family(
     title="Month-end close: accruals, prepaid amortisation and reversals",
     domain="Accounting and close (general ledger)",
     code="CLS",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Goods-received-not-invoiced accruals at received quantity, materiality, service "
         "accruals vs contracts starting next period, already-invoiced double-count traps, "

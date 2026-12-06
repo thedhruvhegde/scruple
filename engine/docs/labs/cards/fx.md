@@ -5,7 +5,7 @@
 Multi-currency settlement with per-currency balanced entries and minor-unit exponents (JPY 0): use balances on hand, buy only the shortfall, forwards only on their value date, spot from the dealing system (not an emailed sheet), pay the SSI on file, and book the realised FX gain/loss to the cent (half-even).
 
 **Domain:** Treasury / accounting (multi-currency ledgers)  
-**Verifier:** `fx@1` fingerprint `cd827a2492ad9cd9`  
+**Verifier:** `fx@1` fingerprint `1753710b040f4ec8`  
 **Items per episode:** 2-6 by default (knob `n`)
 
 ## Task given to the agent

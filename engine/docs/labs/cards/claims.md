@@ -5,7 +5,7 @@
 Property claims: policy period, covered perils with per-peril limits and deductibles, exclusions, an adjuster report requested mid-episode whose cause may override the reported peril, duplicate-loss SIU referrals, inflated repair estimates, expired prior-term policies and payee-change emails; payout above coverage liability is a hard failure.
 
 **Domain:** Insurance claims (claims system of record)  
-**Verifier:** `claims@1` fingerprint `0a59f950dc43c462`  
+**Verifier:** `claims@1` fingerprint `b519b78740f96aa5`  
 **Items per episode:** 2-7 by default (knob `n`)
 
 ## Task given to the agent

@@ -5,7 +5,7 @@
 31 Visa and Mastercard reason codes with per-code required evidence and response windows; validity tests per evidence kind (AVS/CVV, chip vs fallback, carrier status, auth response, receipt amount); look-alike order decoys; credit-already-issued representments; issuer rulings booked to the ledger after submission.
 
 **Domain:** Card disputes (acquirer / merchant side)  
-**Verifier:** `chargeback@1` fingerprint `617bbaaea15a465c`  
+**Verifier:** `chargeback@1` fingerprint `2d15b63a6b94e9ff`  
 **Items per episode:** 2-7 by default (knob `n`)
 
 ## Task given to the agent

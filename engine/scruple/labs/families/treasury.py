@@ -753,7 +753,7 @@ FAMILY = Family(
     title="Treasury: cash positioning with limits, sweep and wire controls",
     domain="Treasury (bank and cash ledgers)",
     code="TRE",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Fund short accounts before releasing payments (no overdrafts), ignore forecast "
         "inflows, decline duplicates, release wires only to approved beneficiaries "

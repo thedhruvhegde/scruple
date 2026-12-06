@@ -625,7 +625,7 @@ FAMILY = Family(
     title="Card chargeback representment (Visa and Mastercard reason codes)",
     domain="Card disputes (acquirer / merchant side)",
     code="CB",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "31 Visa and Mastercard reason codes with per-code required evidence and response "
         "windows; validity tests per evidence kind (AVS/CVV, chip vs fallback, carrier "

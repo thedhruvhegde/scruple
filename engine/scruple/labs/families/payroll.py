@@ -679,7 +679,7 @@ FAMILY = Family(
     title="Payroll run with tax withholding, benefits and garnishments",
     domain="Payroll and tax (payroll ledger)",
     code="PAY",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Exact-arithmetic payroll: overtime per week, 401(k) elections by effective date, "
         "section-125 premiums, annualised bracket withholding, flat state rates, Social "

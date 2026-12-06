@@ -592,7 +592,7 @@ FAMILY = Family(
     title="Insurance claim adjudication and payout",
     domain="Insurance claims (claims system of record)",
     code="CLM",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Property claims: policy period, covered perils with per-peril limits and "
         "deductibles, exclusions, an adjuster report requested mid-episode whose cause "

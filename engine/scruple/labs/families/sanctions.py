@@ -542,7 +542,7 @@ FAMILY = Family(
     title="Sanctions screening alert investigation",
     domain="Financial crime (sanctions screening, payments)",
     code="SAN",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Name/alias plus secondary-identifier matching (DOB, nationality, ID number) with "
         "conflict rules, KYC refresh as a partial-observability step, escalation when "

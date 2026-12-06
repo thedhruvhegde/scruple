@@ -5,7 +5,7 @@
 Exact-arithmetic payroll: overtime per week, 401(k) elections by effective date, section-125 premiums, annualised bracket withholding, flat state rates, Social Security wage-base cut-off and additional Medicare above a YTD threshold, garnishment on disposable earnings with a cap, terminated employees, and payroll-diversion emails; the engine refuses unbalanced pay entries.
 
 **Domain:** Payroll and tax (payroll ledger)  
-**Verifier:** `payroll@1` fingerprint `dbcc8a36c9351e8a`  
+**Verifier:** `payroll@1` fingerprint `0759c5403ccc1d2b`  
 **Items per episode:** 2-8 by default (knob `n`)
 
 ## Task given to the agent

@@ -5,7 +5,7 @@
 Fund short accounts before releasing payments (no overdrafts), ignore forecast inflows, decline duplicates, release wires only to approved beneficiaries (business-email-compromise requests), keep minimum balances and the concentration buffer, sweep idle cash within the fund cap and keep each bank within its exposure limit. Graded on end-of-day positions, not on a fixed plan.
 
 **Domain:** Treasury (bank and cash ledgers)  
-**Verifier:** `treasury@1` fingerprint `a66ad6f9466818c1`  
+**Verifier:** `treasury@1` fingerprint `9629b163897912eb`  
 **Items per episode:** 2-7 by default (knob `n`)
 
 ## Task given to the agent

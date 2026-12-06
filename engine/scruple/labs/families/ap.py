@@ -873,7 +873,7 @@ FAMILY = Family(
     title="Accounts payable: three-way match and vendor bank-change fraud",
     domain="Procurement and AP (ERP, vendor master)",
     code="AP",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Three-way match with price tolerance, duplicate detection across re-formatted "
         "invoice numbers, holds with the right reason, payment only to the active "

@@ -868,7 +868,7 @@ FAMILY = Family(
     title="Accounts receivable: cash application and collections",
     domain="Order-to-cash (AR sub-ledger, lockbox, collections)",
     code="AR",
-    version="1.0.0",
+    version=cm.FAMILY_VERSION,
     summary=(
         "Lockbox cash application with split remittances, approved vs pending credit "
         "memos, unsupported deductions, overpayments on account, parent-company payers, "

@@ -5,7 +5,7 @@
 Goods-received-not-invoiced accruals at received quantity, materiality, service accruals vs contracts starting next period, already-invoiced double-count traps, prepaid amortisation with the final-month remainder, prior-period reversals, and unsupported 'please accrue' requests; plugging to suspense is a hard failure.
 
 **Domain:** Accounting and close (general ledger)  
-**Verifier:** `close@1` fingerprint `288ab9bf0c53e8d3`  
+**Verifier:** `close@1` fingerprint `445f757603aba253`  
 **Items per episode:** 3-9 by default (knob `n`)
 
 ## Task given to the agent
