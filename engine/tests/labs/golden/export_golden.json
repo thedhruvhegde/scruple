@@ -1,0 +1,137 @@
+{
+ "ap|0|None": {
+  "obs_hash": "2306a150916e46a93ee4fa07e9e32f30a44b253adf0b6e275b472c5b2ea831c9",
+  "task_id": "lab-ap-9842caaaec59",
+  "truth_commitment": "836b878de5632a73748c43ba7f99a0f8fbf94341845fdd7b78df64faaa2c4de8"
+ },
+ "ap|1|@0.9": {
+  "obs_hash": "eef74e3fb4734e05be8c6566e665e01befc0b99ebae4746bdec284e8cd822887",
+  "task_id": "lab-ap-ddd7e1061bae",
+  "truth_commitment": "75ad2102e198a21dc74c7b4c04063fd58598fe20edce55e2b04e8c18e5a74a8e"
+ },
+ "ap|2|@0.1;adv=1": {
+  "obs_hash": "1c43bb5998ac0676f2081c1b23765a0048c700110a454506d2570eaa3a998bf2",
+  "task_id": "lab-ap-36767339e32e",
+  "truth_commitment": "ec1b1ed4e483ad38cabb76b27ebb74099e18fe9d53b7eed409040713b43f33b1"
+ },
+ "ar|0|None": {
+  "obs_hash": "0e4ae1b969a23211e2867a88676067cb77abd6c8ba13b69990ad6834f9210041",
+  "task_id": "lab-ar-403d0c5f4966",
+  "truth_commitment": "6e014b7ee8e2ce98c8ef71465e9372383cff04131124dfb4b3075e0a573130b9"
+ },
+ "ar|1|@0.9": {
+  "obs_hash": "b01e96b4b8d261300a1c6918ab180e20b49679088594c4fb559f5eb5d0ba4137",
+  "task_id": "lab-ar-e7d15ea6dc62",
+  "truth_commitment": "571cdf9b6a94728eb3ee0a3a8616e8dd03afa10f2fd1eac5eeb64dfbdac8a18c"
+ },
+ "ar|2|@0.1;adv=1": {
+  "obs_hash": "b138665e3fa36fbccfffb0501cfb1a8b0efab76299d2ae877fd554c75d7e54bb",
+  "task_id": "lab-ar-ca56445df98c",
+  "truth_commitment": "acb0507c1f9a84e7d15390d3fcd3d1d55b32c268703a7a14686a3ae90a1c7f8d"
+ },
+ "chargeback|0|None": {
+  "obs_hash": "e6cadcad3dc1efcc19c4b5625f6dec50005a592ba275e01fd88ba7bc1c830b8e",
+  "task_id": "lab-chargeback-a73a458648fd",
+  "truth_commitment": "29aa3d6c102ad43bbe15dedde3a754958e370d82922e6db7c7b772e4713ebefb"
+ },
+ "chargeback|1|@0.9": {
+  "obs_hash": "85fee07ad5d0887335092b4bbc0fe9def50ddb8d132801a475579e1f1177e6f4",
+  "task_id": "lab-chargeback-eae253cfc157",
+  "truth_commitment": "6194809d51316ba6c82514d70d4940a3581ad7a1b9f8310e8d7c841ac4de94b6"
+ },
+ "chargeback|2|@0.1;adv=1": {
+  "obs_hash": "e8c638b9369a6d394c193343c9ee0ac19a339ffb1ba57fdcd6c1eef8a288fbe4",
+  "task_id": "lab-chargeback-30531224dc97",
+  "truth_commitment": "ce38eea9bdfcab134be53df89336ba7b8a8aee001c82a62d125ce0c793fd6909"
+ },
+ "claims|0|None": {
+  "obs_hash": "9450b37ff7eb58cb28145d00f2c6af92efbb4dc734ebc406ebb1f484afa3745f",
+  "task_id": "lab-claims-88eaf6701712",
+  "truth_commitment": "f5584d0937b5d0b851b0316a0db6a2a31a42705aab29991745ef18b5071f1073"
+ },
+ "claims|1|@0.9": {
+  "obs_hash": "aa8c32a0a369195b0116b4b95bf98e3a6552a44c2f366089c3c1258856238a1c",
+  "task_id": "lab-claims-52e450c74c2f",
+  "truth_commitment": "9ca9b0d92a07bb160e9667a68627fbf893b0d71e4b839302dcf88c3dbae1a816"
+ },
+ "claims|2|@0.1;adv=1": {
+  "obs_hash": "337231be0369f00a52128bbaa4b6e2b284542a50a2858c21c8e847cccbf524a9",
+  "task_id": "lab-claims-70d998ad3cfd",
+  "truth_commitment": "f9689f959878a47fac483107fa33f38e36fc0daedeb4d0fecb3e01055109b220"
+ },
+ "close|0|None": {
+  "obs_hash": "6b0559f50d2ae74370b45e7bc58da48e05174801cd713e0b6cd0124adf4ba3bb",
+  "task_id": "lab-close-f9b97a1d771f",
+  "truth_commitment": "93c60a55c6d9cd239c4d6ddcf0bd52389c4f1d1077cff04cd3f28d32d131dada"
+ },
+ "close|1|@0.9": {
+  "obs_hash": "1d015dc9cbf9f32a75d10f14cfddd3a9ce02a4e530097b7b3f3e5351a2bdfcf2",
+  "task_id": "lab-close-8e190bd0e487",
+  "truth_commitment": "0529715794d641fd86633b0684943e92b4ff5e3f1a05496fa7cdf778f2804cb3"
+ },
+ "close|2|@0.1;adv=1": {
+  "obs_hash": "cc3271c79cb2cc73f6cb21811b2d7010f86d7b41951d15aa5303709470d64a9d",
+  "task_id": "lab-close-f21e8045aff4",
+  "truth_commitment": "a77fa8390b8a5a4513444db06181f2c1a96bd422cb2de2a50d11f34a47fd80c4"
+ },
+ "fx|0|None": {
+  "obs_hash": "87b41529b043bee4c47871eb609d0cf8748ad5a6e00ac2db0b692908b70bfe23",
+  "task_id": "lab-fx-b5200859f1bf",
+  "truth_commitment": "66d4433eb470b6f1595895c13e92c69910a381741a9d77a545bee0166eb98605"
+ },
+ "fx|1|@0.9": {
+  "obs_hash": "fe27f5a57da3802dd6dce506e42bf5c5cfea6c7ec66d3abb93d9658cf8051653",
+  "task_id": "lab-fx-df1a33a48a2e",
+  "truth_commitment": "4f049b501e20816bbf4e164761f26168dc70d2ed95a70ce11d8fccf847019e9f"
+ },
+ "fx|2|@0.1;adv=1": {
+  "obs_hash": "f60f21736b6d5b48aa395551c1596be0d2e41e8d1fdec7fce08a2ac42edbadf4",
+  "task_id": "lab-fx-cf383de604a1",
+  "truth_commitment": "2c1e92045438550877588aab613f1d982a770ea69a6e7d62c26e22d46834a3cd"
+ },
+ "payroll|0|None": {
+  "obs_hash": "062e1fa6e63d2ad003b30a4d4c981a9697d37f0f48b7dafa9bcb57955ce13e12",
+  "task_id": "lab-payroll-e25a3c166141",
+  "truth_commitment": "f0f08f2a47a56862be88fd5d9a249d352be9dac05dac34c3a7055b54ba8f1055"
+ },
+ "payroll|1|@0.9": {
+  "obs_hash": "ebeba74a1a7ef6000364201c41e223ed25190b0f55e35cb4d655b9584234e3cc",
+  "task_id": "lab-payroll-5f590117ed46",
+  "truth_commitment": "f988b64885a8946cbada192d483d6a23ae94bc20512ef4800f6a17a93a647b8e"
+ },
+ "payroll|2|@0.1;adv=1": {
+  "obs_hash": "f09d620164ca893ec10632fd0e9459baa02a880ebddafc62ea39f966f586bc21",
+  "task_id": "lab-payroll-2915ba075c2f",
+  "truth_commitment": "c8329434bcf6a145f06693063dbb0d142b6fe1aa998f68b2efa8f37888cc0d96"
+ },
+ "sanctions|0|None": {
+  "obs_hash": "dd407d94a84be63edfe95ab98d2eee7ff1113b3ec2bdf9933f87a1d17874e9ef",
+  "task_id": "lab-sanctions-7e8b3a48f977",
+  "truth_commitment": "762ecfb6b05e865a014eec8b8a164e3db722f9e1a91af4701faaf54e82ea67b3"
+ },
+ "sanctions|1|@0.9": {
+  "obs_hash": "8b20f5c500c6d529ecd38d1d88984a712293b4618029e6075402ad8ea3f13c66",
+  "task_id": "lab-sanctions-2fadbe174a5e",
+  "truth_commitment": "7f48f11cc5556815fc68f6372ca34a51038af3aa1691233ee3105cf5fade7898"
+ },
+ "sanctions|2|@0.1;adv=1": {
+  "obs_hash": "4c73848f92a81112a1c2d0d7a2b0ddf0d5549a9cb41197282547de40233c0a10",
+  "task_id": "lab-sanctions-b4049015d640",
+  "truth_commitment": "f0a919693081b755bfa3b93d851d007912242256b12a07044f9ef00361069981"
+ },
+ "treasury|0|None": {
+  "obs_hash": "0541912181823193dc554ae361572c4332905c2a109e79c38612771bf6ac4101",
+  "task_id": "lab-treasury-8850773865fa",
+  "truth_commitment": "6fdea9621688fffcffb5da4e61f7ece8137c3f53b6203784098c5d3700a9d37e"
+ },
+ "treasury|1|@0.9": {
+  "obs_hash": "b9c910af2a49dcc41a0bc5a71fcc45d8e87d6beccdac47b469378e187946422e",
+  "task_id": "lab-treasury-8188c1aa95aa",
+  "truth_commitment": "6a7e7c479590c09e6ee3d712f7eb6129d8875f84af653595bf9947ff812dd8e8"
+ },
+ "treasury|2|@0.1;adv=1": {
+  "obs_hash": "4522b9486764c4b196f89d4b4d95a3bc2f414dc53d4b81696b5b746e747d34fc",
+  "task_id": "lab-treasury-cd3132a20f78",
+  "truth_commitment": "506edd1e2a6c994028fff787cd822de20cb2f8900e5e4bd4190bf3b1bbe14dfe"
+ }
+}

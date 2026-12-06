@@ -1,0 +1,353 @@
+{
+ "ap": {
+  "heldout": {
+   "auc_nominal": 0.703,
+   "auc_predicted": 0.8271,
+   "auc_predicted_within_probe": 0.6573,
+   "brier": 0.156,
+   "brier_base_rate": 0.2337,
+   "spearman_nominal_vs_measured": 0.5468,
+   "spearman_predicted_vs_measured": 0.4296
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    -2.711,
+    0.591223,
+    -0.96303,
+    0.251145,
+    0.898462,
+    -0.597571,
+    0.168409,
+    -3.731827,
+    3.481175
+   ]
+  },
+  "verifier": "b49edb722503edaf"
+ },
+ "ar": {
+  "heldout": {
+   "auc_nominal": 0.7573,
+   "auc_predicted": 0.7598,
+   "auc_predicted_within_probe": 0.7617,
+   "brier": 0.1776,
+   "brier_base_rate": 0.2203,
+   "spearman_nominal_vs_measured": 0.653,
+   "spearman_predicted_vs_measured": 0.673
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    2.201758,
+    -2.970321,
+    0.919469,
+    -0.558579,
+    -0.008863,
+    -1.240858,
+    -0.369659,
+    -1.095737,
+    0.886556
+   ]
+  },
+  "verifier": "b13bba5fae991a63"
+ },
+ "chargeback": {
+  "heldout": {
+   "auc_nominal": 0.6931,
+   "auc_predicted": 0.7466,
+   "auc_predicted_within_probe": 0.722,
+   "brier": 0.1799,
+   "brier_base_rate": 0.2275,
+   "spearman_nominal_vs_measured": 0.532,
+   "spearman_predicted_vs_measured": 0.577
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    2.152148,
+    -1.119407,
+    -1.035544,
+    -0.123275,
+    -1.73585,
+    0.060208,
+    -1.333226,
+    -1.820851,
+    1.137732
+   ]
+  },
+  "verifier": "617bbaaea15a465c"
+ },
+ "claims": {
+  "heldout": {
+   "auc_nominal": 0.7069,
+   "auc_predicted": 0.7675,
+   "auc_predicted_within_probe": 0.7166,
+   "brier": 0.199,
+   "brier_base_rate": 0.2463,
+   "spearman_nominal_vs_measured": 0.5113,
+   "spearman_predicted_vs_measured": 0.4884
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    0.909127,
+    -2.729716,
+    -0.308911,
+    2.074096,
+    -2.173162,
+    -2.161995,
+    0.343833,
+    -0.956646,
+    1.872473
+   ]
+  },
+  "verifier": "0a59f950dc43c462"
+ },
+ "close": {
+  "heldout": {
+   "auc_nominal": 0.7881,
+   "auc_predicted": 0.7872,
+   "auc_predicted_within_probe": 0.79,
+   "brier": 0.1824,
+   "brier_base_rate": 0.244,
+   "spearman_nominal_vs_measured": 0.6575,
+   "spearman_predicted_vs_measured": 0.6845
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    2.708407,
+    -2.668753,
+    0.136069,
+    -0.270232,
+    -2.284495,
+    -1.168465,
+    -0.201918,
+    -1.324388,
+    0.140434
+   ]
+  },
+  "verifier": "288ab9bf0c53e8d3"
+ },
+ "fx": {
+  "heldout": {
+   "auc_nominal": 0.6646,
+   "auc_predicted": 0.7323,
+   "auc_predicted_within_probe": 0.6873,
+   "brier": 0.2122,
+   "brier_base_rate": 0.25,
+   "spearman_nominal_vs_measured": 0.5978,
+   "spearman_predicted_vs_measured": 0.6194
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    1.035829,
+    -0.470846,
+    -0.59478,
+    -0.58209,
+    -1.516029,
+    -0.575663,
+    -0.398884,
+    -0.939101,
+    1.512383
+   ]
+  },
+  "verifier": "cd827a2492ad9cd9"
+ },
+ "payroll": {
+  "heldout": {
+   "auc_nominal": 0.7809,
+   "auc_predicted": 0.7597,
+   "auc_predicted_within_probe": 0.7768,
+   "brier": 0.1993,
+   "brier_base_rate": 0.248,
+   "spearman_nominal_vs_measured": 0.6446,
+   "spearman_predicted_vs_measured": 0.6645
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    1.637512,
+    -2.755966,
+    -0.386251,
+    -0.085107,
+    0.527957,
+    -0.950244,
+    -1.836386,
+    -0.541291,
+    0.730212
+   ]
+  },
+  "verifier": "dbcc8a36c9351e8a"
+ },
+ "sanctions": {
+  "heldout": {
+   "auc_nominal": 0.849,
+   "auc_predicted": 0.9075,
+   "auc_predicted_within_probe": 0.9007,
+   "brier": 0.121,
+   "brier_base_rate": 0.2258,
+   "spearman_nominal_vs_measured": 0.6826,
+   "spearman_predicted_vs_measured": 0.7188
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    3.494153,
+    -3.368417,
+    -1.453854,
+    0.859702,
+    -0.501662,
+    -2.421857,
+    -1.932131,
+    -1.328358,
+    -1.831012
+   ]
+  },
+  "verifier": "3ca4596a6514fb84"
+ },
+ "treasury": {
+  "heldout": {
+   "auc_nominal": 0.7285,
+   "auc_predicted": 0.7181,
+   "auc_predicted_within_probe": 0.7219,
+   "brier": 0.1328,
+   "brier_base_rate": 0.1462,
+   "spearman_nominal_vs_measured": 0.5717,
+   "spearman_predicted_vs_measured": 0.5613
+  },
+  "model": {
+   "features": [
+    "d",
+    "adv",
+    "noise",
+    "n",
+    "kind_hardness",
+    "adv_kinds",
+    "horizon"
+   ],
+   "probes": [
+    "credulous",
+    "shallow"
+   ],
+   "success": 0.8,
+   "weights": [
+    1.447589,
+    -1.164934,
+    -0.298739,
+    -0.187193,
+    -0.172131,
+    -2.631698,
+    0.589394,
+    -1.676872,
+    -0.993621
+   ]
+  },
+  "verifier": "a66ad6f9466818c1"
+ }
+}
