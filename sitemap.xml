@@ -4,6 +4,27 @@
     <loc>https://www.scrumple.org/</loc>
   </url>
   <url>
+    <loc>https://www.scrumple.org/products/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/solutions/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/pricing/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/security/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/company/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/docs/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/changelog/</loc>
+  </url>
+  <url>
     <loc>https://www.scrumple.org/environments/</loc>
   </url>
   <url>
@@ -17,5 +38,11 @@
   </url>
   <url>
     <loc>https://www.scrumple.org/deck/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://www.scrumple.org/terms/</loc>
   </url>
 </urlset>

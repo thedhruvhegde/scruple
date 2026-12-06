@@ -1,5 +1,7 @@
 """writes every logo svg in assets/logos from the mark geometry and the outlined wordmark."""
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mark import mark as _mark  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WM = json.load(open(os.path.join(ROOT, "tools", "wordmark.json")))
@@ -14,10 +16,8 @@ WAYS = {
 }
 
 def mark(ink, weight):
-    # 24 x 24 grid: a beam tipped by one small weight, resting on a fulcrum
-    return (f'<g transform="rotate(-6 12 11)"><rect x="1.5" y="10" width="21" height="2.4" fill="{ink}"/>'
-            f'<rect x="3" y="5.4" width="4.6" height="4.6" fill="{weight}"/></g>'
-            f'<path d="M12 12.6L17.5 21.5H6.5Z" fill="{ink}"/>')
+    # 24 x 24 grid: the geometry lives in tools/mark.py
+    return _mark(ink, weight)
 
 def word(ink, x, y, h):
     # place the outlined wordmark so its x-height spans h units

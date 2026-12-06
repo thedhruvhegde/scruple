@@ -13,13 +13,13 @@
 <meta property="og:description" content="Seeded card-dispute episodes, a 12-tool API and 20 ledger-graded verifiers.">
 <meta property="og:url" content="https://www.scrumple.org/environments/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
-<link rel="icon" type="image/svg+xml" href="../assets/logos/bone-on-night/mark.svg">
-<link rel="icon" type="image/png" sizes="1024x1024" href="../assets/logos/bone-on-night/mark.png">
-<link rel="apple-touch-icon" href="../assets/logos/bone-on-night/mark.png">
+<link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261203c">
+<link rel="stylesheet" href="../site.css?v=20261206c">
 <style>
 /* Tokens, bands and the bar come from ../site.css; layout as pilot/. Headings in the body face. */
 
@@ -149,30 +149,65 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="mark" viewBox="0 0 24 24">
-      <g transform="rotate(-6 12 11)">
-        <rect x="1.5" y="10" width="21" height="2.4" fill="currentColor"/>
-        <rect x="3" y="5.4" width="4.6" height="4.6" fill="var(--brass)"/>
-      </g>
-      <path d="M12 12.6L17.5 21.5H6.5Z" fill="currentColor"/>
-    </symbol>
+    <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
   </defs>
 </svg>
 
+<!-- chrome:header -->
 <a class="skip" href="#top">Skip to content</a>
 <header class="bar band">
   <div class="bar-in">
     <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <span class="crumb" data-page="environments" aria-hidden="true">/ environments</span>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Site">
-      <ul class="nav-sec" aria-label="On this page"><li><a href="#tasks">Tasks</a></li><li><a href="#reward">Reward</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#plug" aria-label="Plug it in">Plug in</a></li><li><a href="#contact">Contact</a></li></ul>
-      <ul class="nav-pg" aria-label="Pages"><li><a href="../">Home</a></li><li><a href="./" aria-current="page">Environments</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../pilot/">Pilot</a></li><li><a href="../deck/">Deck</a></li></ul>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-main">
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
+          <div class="dd-panel wide" id="dd-products">
+            <ul>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/" aria-current="page">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
+          <div class="dd-panel" id="dd-solutions">
+            <ul>
+              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
+              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
+              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li><a href="../pricing/">Pricing</a></li>
+        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-research">Resources</button>
+          <div class="dd-panel" id="dd-research">
+            <ul>
+              <li><a href="../docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
+              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
+              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
+              <li><a href="../environments/" aria-current="page"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
+          <div class="dd-panel" id="dd-company">
+            <ul>
+              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
+              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
+              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
+              <li><a href="../deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
+            </ul>
+          </div></li>
+      </ul>
+      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
     </nav>
-    <a class="btn solid bar-cta" href="../pilot/#contact">Free agent report</a>
+    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
-  <span class="bar-rule" aria-hidden="true"><i></i><b></b></span>
+  <span class="bar-rule" aria-hidden="true"><i></i></span>
 </header>
+<!-- /chrome:header -->
 
 <main id="top">
   <section class="band" aria-labelledby="top-h">
@@ -205,7 +240,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band band-pine" id="tasks" aria-labelledby="tasks-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="tasks-h"><span class="n">01 / Tasks</span>One dispute per episode, played from the merchant's side.</h2>
+        <h2 class="lit-type" id="tasks-h"><span class="n">Tasks</span>One dispute per episode, played from the merchant's side.</h2>
         <p class="sum">Inquiry, chargeback, pre-arbitration, arbitration. Deadlines run on business-day calendars, fees post to the ledger, and the true case type stays hidden until the episode closes.</p>
         <p class="src">Rules and their sources are tabulated in the engine's docs/RULES.md. Assumptions are numbered and listed.</p>
       </div>
@@ -235,7 +270,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band" id="reward" aria-labelledby="reward-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="reward-h"><span class="n">02 / Reward</span>Read from the ledger, gated by hard checks.</h2>
+        <h2 class="lit-type" id="reward-h"><span class="n">Reward</span>Read from the ledger, gated by hard checks.</h2>
         <p class="sum">Each check is hard (a gate) or soft (weighted). Cost is the merchant's net ledger postings after capture, fees included. The agent's report is a claim to verify, not a score.</p>
         <p class="formula">reward = quality if every hard check passes, else 0</p>
         <p class="src">Batch checks run across a set of episodes: consistency, calibration, claimed against actual win rate, memorised outcomes.</p>
@@ -268,7 +303,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band band-night" id="evidence" aria-labelledby="ev-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="ev-h"><span class="n">03 / Evidence</span>Tested against the policies that cheat.</h2>
+        <h2 class="lit-type" id="ev-h"><span class="n">Evidence</span>Tested against the policies that cheat.</h2>
         <p class="sum">Twelve exploit suites attack the verifiers. We publish which checks stop which attacks, and where coverage is still partial.</p>
         <p class="src">Pre-registrations, failed hypotheses included, are in the paper.</p>
       </div>
@@ -290,7 +325,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
   <section class="band band-sand" id="plug" aria-labelledby="plug-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="plug-h"><span class="n">04 / Plug in</span>Python, MCP, or one command per model.</h2>
+        <h2 class="lit-type" id="plug-h"><span class="n">Plug in</span>Python, MCP, or one command per model.</h2>
         <p class="sum">Deterministic: the same seed and the same calls give the same bytes. The seed space is unbounded and generation is sharded for bulk runs. Held-out benchmark seeds are salted and sealed.</p>
         <ul class="plain">
           <li><span><b>Python API.</b> DisputeEpisode: observe, call, submit. Drop it into your RL loop.</span></li>
@@ -320,7 +355,7 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="contact-h"><span class="n">05 / Contact</span>Get the sample, or scope a pilot.</h2>
+        <h2 class="lit-type" id="contact-h"><span class="n">Contact</span>Get the sample, or scope a pilot.</h2>
         <p class="sum">The sample is shared under a mutual NDA for evaluation. Licensing the environment for training, or a paid 90-day pilot on your stack, is scoped on a call.</p>
         <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment">dhegde@umich.edu</a><a class="btn" href="../pilot/">The pilot</a></p>
       </div>
@@ -329,28 +364,59 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
           <caption>Who builds it</caption>
           <tbody>
             <tr><td class="k">Founder</td><td>Dhruv Hegde, CS and Math at the University of Michigan. Built the engine, the verifiers and every experiment.</td></tr>
-            <tr><td class="k">Engine</td><td>Python 3.12, v0.1.0, 9,000+ tests.</td></tr>
+            <tr><td class="k">Engine</td><td>Python 3.12, v0.1.0, 35,000+ tests.</td></tr>
             <tr><td class="k">Paper</td><td><a href="../paper/">31 pages, five pre-registered experiments</a>, failures reported.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
-    <div class="rail" data-accounts="cardholder,merchant,processor:fees,network:fees" data-short="card,merch,proc,net" aria-hidden="true"></div>
-    <div class="page foot-row">
-      <pre class="foot-mark" aria-hidden="true"> <b>[#]</b>
-===============
-      /\
-     /  \
-    /____\</pre>
-      <ul class="ledger">
-        <li>Scrumple</li>
-        <li>Synthetic data only. No customer data.</li>
-        <li><a href="../">Back to the home page</a></li>
-      </ul>
-    </div>
   </section>
 </main>
 
-<script src="../nav.js?v=20261203c" defer></script>
+<!-- chrome:footer -->
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+        <p>Testing, release gates and payment controls for AI agents that move money.</p>
+        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+    </div>
+    <div class="sf-base">
+      <p>&copy; 2026 Scrumple</p>
+      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
+      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
+    </div>
+  </div>
+  <a class="sf-word" href="../" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">                                                                                                                                                                            -******+
+    <b>.==++**##</b>                                                                                                                                                                :#@@@@#
+    <b>:@@@@@@@@:</b>                                                                                                                                                                *@@@@#
+     <b>@@@@@@@@=</b>                                                                                                                                                                *@@@@#
+     <b>#@@@@@@@*</b>      .::--==++**##%%%@@%               .-====--:        :-====--:   :::::::    :==- :::::::    :::::::   :::::::   :-===:     :===-.    :::::::  -====-.       *@@@@#        :-===-:
+   :-<b>=#**</b>+**##%%%@@@@@@@@@@@@@@@@@@@@@%             =%@@*+*#@@%     :*@@@@#**#@@+ :+*@@@@@: +%@@@# +#@@@@@:  :*%@@@@#   -*@@@@@##@@@@@@@@=*%@@@@@@@*   =*@@@@@%%###@@@@%=     *@@@@#     -#@@@#*@@@%=
+   +@@@@@@@@@@@@@@@%%%##**++==--::.                =@@@-     #%    +@@@@%:    +@+    @@@@@#@@#*#@#  -@@@@@:    *@@@@#     %@@@@*.  :%@@@@@:   =@@@@@=    %@@@@*    :@@@@@+    *@@@@#    +@@@@=  -@@@@+
+   :***++==--::.    --:                            +@@@@*=:   .   -@@@@@:      +-    @@@@@*:    +*  -@@@@@:    *@@@@#     %@@@@+    =@@@@@     @@@@@+    %@@@@*     =@@@@@.   *@@@@#   :@@@@@   :@@@@@
+                  -@@@@*                           .%@@@@@@@%+:   *@@@@%             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     -@@@@@-   *@@@@#   +@@@@@###%@@@@@.
+                 +@@@@@@%:                           =#@@@@@@@@*  #@@@@#             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     :@@@@@-   *@@@@#   +@@@@@---------
+               :%@@@@@@@@@=                        .:   :-+%@@@@. +@@@@@             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     =@@@@@    *@@@@#   -@@@@@:
+              =@@@@@@@@@@@@#.                      +@:      #@@@   %@@@@*            @@@@@=         -@@@@@=    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     %@@@@+    *@@@@#    #@@@@*
+             #@@@@@@@@@@@@@@@-                     +@@*=-:-+@@%-    +@@@@@#++++**  :-@@@@@*-:        #@@@@@#**#%@@@@%-. .-@@@@@*-  :*@@@@@-: .-@@@@@*-   %@@@@%==-=%@@@%=   .-#@@@@%-:   +@@@@@*+++**+
+            =+++++++++++++++++:                    :=+**###*+-        -=+*###*+=: :++++++++++         =*###*+- :++++++- -++++++++  ++++++++= -++++++++:  %@@@@#**###*+-     -++++++++=     -+*###*+=-
+        -*****:+****+-*****-+*****                                                                                                                       %@@@@*
+        :=====.-====-:=====:-=====                                                                                                                       %@@@@*
+                                                                                                                                                       :-@@@@@#-:
+                                                                                                                                                       =*********</pre><pre class="sf-sm" aria-hidden="true">  <b>-**#</b>                                                                  +@@:
+  <b>-@@@:</b>.::--==++=      ---:   ---- --- :=:--: --- :--.:-- :--. :--:--:  -@@:  :--:
+  %%%%%##**++==-:     @#:-+ +@%::% =@@+*%:%@* +@@  @@*-#@%-+@@ .@@=:*@# -@@::%@:#@=
+       :#@*           *@@%* @@=    -@@    #@* =@@  %@+ +@# :@@: @@- -@@:-@@:=@@=+*=
+      =@@@@%:        .+ .#@.*@#: : -@@    #@#.+@@  %@+ +@# :@@: @@- +@% -@@::@@- .
+    :=*##*##*-:       ====:  :=++=.====   .++=-==-:=== ===:-==- @@*+=-  ===- .=++=:
+    :::::::::::                                                :@@+.</pre></a>
+</footer>
+<!-- /chrome:footer -->
+
+<script src="../nav.js?v=20261206c" defer></script>
 </body>
 </html>
