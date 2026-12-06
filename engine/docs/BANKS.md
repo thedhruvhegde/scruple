@@ -26,9 +26,12 @@ can review, file and check on its own, without trusting Scrumple.
 | Oversight of many fintech programs | Program register: bank → programs → agents, filed packs, monitoring, periodic attestations | `scrumple bank program add\|add-agent\|file\|monitor\|status\|attest\|verify` |
 | Comparison with your own history without sharing it | Redacted, pseudonymised import; calibration on suppressed aggregates; retention attestation | `scrumple evidence build --history ...` |
 
-A complete synthetic example is in [`docs/samples/bank_evidence/`](samples/bank_evidence/)
-(60 scenarios, an agent with known failures against an honest baseline, a synthetic
-400-case history). Its verdict is **BLOCK**, with 2 critical and 5 high open issues: the
+A complete synthetic example is in [`docs/samples/bank_evidence/`](samples/bank_evidence/):
+`evidence_pack.json` and `evidence_pack.pdf` for 60 scenarios, an agent with known
+failures against an honest baseline and a synthetic 400-case history. (The repository
+does not commit CSV or zip files, so the sample omits `scenarios.csv` and the bundle zip;
+`scrumple evidence build` writes both. `python3 scruple/bank/verify.py
+docs/samples/bank_evidence/evidence_pack.json` verifies the pack: 557 checks.) Its verdict is **BLOCK**, with 2 critical and 5 high open issues: the
 sample shows what a pack looks like when it finds problems.
 
 ## The evidence pack
@@ -94,7 +97,7 @@ It checks:
   - the Federal Reserve holiday calendar;
 - that the PDF carries the pack's digest.
 
-The sample reports 574 checks.
+The sample's bundle reports 574 checks (557 on the pack JSON alone).
 
 The standalone check proves the pack is **internally consistent and unchanged since it was
 sealed**. It cannot prove the run happened as recorded. For that, keep the raw run

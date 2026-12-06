@@ -2,7 +2,8 @@
 
 What was built, what was measured, what the verification does and does not guarantee.
 Buyer-facing overview: [`docs/BANKS.md`](../BANKS.md). Control mappings:
-[`docs/controls/`](../controls/README.md). Sample: [`docs/samples/bank_evidence/`](../samples/bank_evidence/).
+[`docs/controls/`](../controls/README.md). Sample: [`docs/samples/bank_evidence/`](../samples/bank_evidence/)
+(pack JSON and PDF; the repository does not commit CSV or zip files).
 
 Nothing here is a compliance claim. Coverage figures count Scrumple *evidence* mapped to
 paraphrased control objectives; the institution judges the evidence and keeps every
@@ -70,7 +71,7 @@ agent, compared against an honest baseline.
   is stored (not compressed), which makes it about 4 times larger than deflate would. We
   accepted that cost because it lets every zip byte be checked (see below).
 - **CLI end to end.** For the 60-scenario sample with a 400-case history, `evidence build`
-  took 7.3 s, `evidence verify` 0.46 s (574 checks), and `evidence verify --run
+  took 7.3 s, `evidence verify` of the zip 0.46 s (574 checks), and `evidence verify --run
   --baseline` 4.4 s.
 
 ## Verification guarantees
