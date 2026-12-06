@@ -22,6 +22,9 @@ VERDICT_COLOURS: dict[str, tuple[int, int, int]] = {
     "HOLD": (154, 106, 0),
     "BLOCK": (179, 38, 30),
     "NOT CERTIFIED": (179, 38, 30),
+    "PASS": (31, 122, 77),
+    "CONDITIONAL": (154, 106, 0),
+    "FAIL": (179, 38, 30),
 }
 
 

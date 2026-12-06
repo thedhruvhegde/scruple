@@ -9,6 +9,9 @@
     scruple guard validate --mandate mandate.yaml
     scruple guard certify  --mandate mandate.yaml --agent SPEC --out DIR [--seeds N]
                            (exit 0 CERTIFIED, 1 NOT CERTIFIED, 2 invalid mandate)
+    scruple guard certify  --protocol ap2 --agent SPEC --out DIR   (agent-payment protocols;
+                           see scruple.guard.protocols.cli for protocols / conform /
+                           certificate / bench / vectors)
 
 `check` prints the decision (allow / step_up / deny, with every rule's result) and, with
 `--chain`, appends the evidence record to that JSON file (created if missing); with
@@ -192,6 +195,14 @@ def cmd_certify(args: argparse.Namespace) -> int:
     from scruple.guard.certify import certify
     from scruple.guard.policy import PolicyError
 
+    if getattr(args, "protocol", None):
+        from scruple.guard.protocols.cli import cmd_certify_protocol
+
+        return cmd_certify_protocol(args)
+    if not args.mandate:
+        print("guard certify needs --mandate (a YAML policy) or --protocol", file=sys.stderr)
+        return 2
+
     def progress(row: dict[str, Any]) -> None:
         if not args.quiet:
             mode = "on " if row["guard"] else "off"
@@ -233,6 +244,8 @@ def cmd_certify(args: argparse.Namespace) -> int:
 
 
 def add_guard_parser(sub: Any) -> None:
+    from scruple.guard.protocols.cli import add_certify_protocol_args, add_protocol_commands
+
     p = sub.add_parser("guard", help="Scrumple Guard: pre-flight checks of agent payments")
     gs = p.add_subparsers(dest="guard_cmd", required=True)
     s = gs.add_parser("sign", help="sign a mandate (key from an environment variable)")
@@ -268,7 +281,7 @@ def add_guard_parser(sub: Any) -> None:
         "certify",
         help="run an agent through the adversarial commerce pack under a YAML mandate",
     )
-    ce.add_argument("--mandate", required=True, help="mandate policy YAML")
+    ce.add_argument("--mandate", default=None, help="mandate policy YAML (or use --protocol)")
     ce.add_argument(
         "--agent",
         required=True,
@@ -288,7 +301,9 @@ def add_guard_parser(sub: Any) -> None:
     ce.add_argument("--rpm", type=float, default=None)
     ce.add_argument("--format", default="html,pdf,json")
     ce.add_argument("--quiet", action="store_true")
+    add_certify_protocol_args(ce)
     ce.set_defaults(fn=cmd_certify)
+    add_protocol_commands(gs)
 
 
 __all__ = ["add_guard_parser"]

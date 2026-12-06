@@ -1,6 +1,6 @@
-# Scruple Guard: pre-flight authorisation of agent payments (MVP)
+# Scrumple Guard: pre-flight authorisation of agent payments (MVP)
 
-Agents are being given wallets and cards. Scruple Guard sits between an agent and the
+Agents are being given wallets and cards. Scrumple Guard sits between an agent and the
 payment rail and answers one question per payment, deterministically: does this
 payment fall within what the user signed? It returns `allow`, `deny` or `step_up`
 (the user must approve this payment themselves), with the result of every rule, and

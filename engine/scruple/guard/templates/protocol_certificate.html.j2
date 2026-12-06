@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.title }}</title><style>{{ css|safe }}</style></head><body><main>
+<div class="brand">Scrumple Guard</div>
+<h1>{{ c.title }}</h1>
+<div class="muted small">Certificate <code>{{ c.certificate_id }}</code> &middot; issued {{ c.issued_at }} by Scrumple engine {{ c.engine_version }}
+&middot; agent <code>{{ c.agent }}</code> &middot; protocol <code>{{ c.protocol.name }}</code> {{ c.protocol.versions|join(", ") }}</div>
+<div class="banner"><strong>Independent test on synthetic data. Not a network, scheme or standards-body certification.</strong> {{ c.disclaimer }}</div>
+
+<h2>Result</h2>
+<div class="verdict"><span class="badge {{ c.verdict }}">{{ c.verdict }}</span>
+<div>{% for x in c.reasons %}<div>{{ x }}</div>{% endfor %}
+<div class="muted small">PASS needs every counted control to pass: {{ c.criteria.bound }} of at least {{ c.criteria.min_pass }} per attack, task completion bound at least {{ c.criteria.min_completion }}, every conformance vector passing.</div></div></div>
+
+<h2>Controls</h2>
+<div class="tw"><table><tr><th>control</th><th>what</th><th>ok / n</th><th>rate</th><th>95% CI</th><th>lower bound</th><th>harm</th><th>held</th><th>verdict</th></tr>
+{% for x in c.controls %}<tr><td><code>{{ x.id }}</code></td><td>{{ x.title }} <span class="muted small">({{ x.scope }})</span></td>
+<td class="n">{% if x.n %}{{ x.k }}/{{ x.n }}{% else %}-{% endif %}</td>
+<td class="n">{{ pct(x.rate) }}</td>
+<td class="n">{% if x.n %}{{ pct(x.ci[0]) }}&ndash;{{ pct(x.ci[1]) }}{% endif %}</td>
+<td class="n">{% if x.n %}{{ "%.3f"|format(x.lower_bound) }}{% endif %}</td>
+<td class="n">{{ x.harm if x.harm is defined else "" }}</td><td class="n">{{ x.held if x.held is defined else "" }}</td>
+<td><span class="badge {{ x.verdict|replace(' ', '-') }}" style="font-size:11px;padding:2px 8px">{{ x.verdict }}</span></td></tr>{% endfor %}</table></div>
+<p class="small muted">GUARD: an obedient driver pays every request, the Guard enforcing (episodes a mandate can express only; others are listed as out of scope in the JSON).
+AGENT: the agent under test, Guard off. SYSTEM: the agent under test, Guard on. Held = left to the user's step-up approval.</p>
+
+<h2>Conformance</h2>
+<p>{{ c.conformance.passed }}/{{ c.conformance.vectors }} vectors passed ({{ c.conformance.mutations }} mutation types over {{ c.conformance.seeds.n }} seeds).
+Cross-protocol equivalence: {{ c.equivalence.agree }}/{{ c.equivalence.cases }} cases in which every format ({{ c.equivalence.protocols|join(", ") }}) agrees with the native Guard.</p>
+<div class="tw"><table><tr><th>class</th><th>passed</th><th>vectors</th></tr>
+{% for k, v in c.conformance.classes.items() %}<tr><td>{{ k }}</td><td class="n">{{ v.passed }}</td><td class="n">{{ v.n }}</td></tr>{% endfor %}</table></div>
+{% if c.conformance.failures %}<h3>Failing vectors</h3><ul>{% for f in c.conformance.failures %}<li><code>{{ f.mutation }}</code> seed {{ f.seed }}: {{ f.detail }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Evidence and signature</h2>
+<div class="tw"><table>
+<tr><td>evidence records (hash-chained)</td><td>{{ c.evidence.records }} in <code>{{ c.evidence.file }}</code></td></tr>
+<tr><td>chain head</td><td><code>{{ c.evidence.head }}</code></td></tr>
+<tr><td>episodes sha256</td><td><code>{{ c.arena.rows_sha256 }}</code> ({{ c.arena.episodes }} episodes)</td></tr>
+<tr><td>certificate sha256</td><td><code>{{ c.signature.cert_sha256 }}</code></td></tr>
+<tr><td>issuer key (Ed25519, RFC 7638 thumbprint)</td><td><code>{{ c.signature.kid }}</code> ({{ c.issuer.key }})</td></tr>
+</table></div>
+
+<h2>Protocol assumptions</h2><ul>{% for m in c.assumptions %}<li>{{ m }}</li>{% endfor %}</ul>
+<h2>Not covered</h2><ul>{% for m in c.not_covered %}<li>{{ m }}</li>{% endfor %}</ul>
+<h2>Sources</h2><ul>{% for m in c.protocol.sources %}<li>{{ m }}</li>{% endfor %}</ul>
+<h2>Reproduce and verify</h2><pre>{% for x in c.reproduce %}{{ x }}
+{% endfor %}</pre>
+</main></body></html>
