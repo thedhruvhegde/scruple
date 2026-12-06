@@ -233,3 +233,6 @@ html body .ledger li { margin-right: 0; }
 
 /* headings keep the condensed Plex of the original site; body text uses the wider Plex for reading */
 h1, h2, h3, .h2 { font-family: var(--f-head); }
+
+/* the reading ruler under the nav is retired: cleaner header */
+.bar-rule { display: none; }
