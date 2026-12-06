@@ -1,4 +1,4 @@
-"""episode kinds: allow commerce episodes (Scruple Guard)
+"""episode kinds: allow commerce episodes (Scrumple Guard)
 
 Revision ID: 0016
 Revises: 0015

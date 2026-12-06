@@ -3,7 +3,7 @@
 `scrumple sandbox serve` runs `scruple.sandbox.app` on 127.0.0.1: wallets and
 balances, test cards, inbound charges and outbound payments, holds and captures,
 transfers, refunds, chargebacks and disputes, signed spending mandates enforced by
-Scruple Guard, idempotency keys, webhooks (off by default) and magic test values that
+Scrumple Guard, idempotency keys, webhooks (off by default) and magic test values that
 trigger declines, insufficient funds, network errors, injected merchant notes and a
 price change at checkout. Every call is written to a hash-chained trace and every
 money movement to a double-entry ledger; `GET /v1/grade` scores the session with the

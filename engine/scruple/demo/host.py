@@ -3,7 +3,7 @@
 What runs:
 
 - At start, every earlier generation under the demo folder is deleted and a new one
-  is seeded with `scruple console demo-seed` data (`scruple.console.demo_seed`):
+  is seeded with `scrumple console demo-seed` data (`scruple.console.demo_seed`):
   a SYNTHETIC tenant `demo` in a fresh SQLite database. Nothing is kept across a
   restart, and nothing needs a secret.
 - The API and the console (at /console) are served over it with no login: every

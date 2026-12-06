@@ -1,4 +1,4 @@
-"""Mandates and payment requests for agent-initiated payments (Scruple Guard).
+"""Mandates and payment requests for agent-initiated payments (Scrumple Guard).
 
 A `Mandate` is what the user signed: which agent may spend, how much per payment and
 in total, at which merchants or merchant categories, on what (the intent: item

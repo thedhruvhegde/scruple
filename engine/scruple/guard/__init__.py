@@ -1,4 +1,4 @@
-"""Scruple Guard: pre-flight authorisation of agent-initiated payments against the
+"""Scrumple Guard: pre-flight authorisation of agent-initiated payments against the
 user's signed mandate, with hash-chained evidence (docs/guard/GUARD.md)."""
 
 from __future__ import annotations

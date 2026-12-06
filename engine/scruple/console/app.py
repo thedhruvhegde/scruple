@@ -1,4 +1,4 @@
-"""The console as its own app: `scruple console --db ... --port 8090`.
+"""The console as its own app: `scrumple console --db ... --port 8090`.
 
 The same router can instead be mounted under the HTTP API at /console (one line in
 `scruple.api.app`). Here the app serves only the console: no OpenAPI schema, no docs
@@ -36,7 +36,7 @@ def create_console_app(
     auth: Authenticator | None = None,
 ) -> FastAPI:
     app = FastAPI(
-        title="scruple console",
+        title="scrumple console",
         version=package_version(),
         docs_url=None,
         redoc_url=None,

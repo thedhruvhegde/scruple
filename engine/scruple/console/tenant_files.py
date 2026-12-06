@@ -1,6 +1,6 @@
 """Per-tenant data folders: what the dashboard reads that lives in files, not the gate.
 
-`scruple console --data DIR` names a root; each tenant's files sit in `DIR/<tenant>/`
+`scrumple console --data DIR` names a root; each tenant's files sit in `DIR/<tenant>/`
 and a caller only ever reads its own tenant's folder (the tenant id comes from
 authentication and matches `TENANT_PATTERN`, so it cannot climb out of the root):
 

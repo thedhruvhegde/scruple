@@ -1,6 +1,6 @@
 """RFC 3161 time-stamp requests and responses (TSQ/TSR), built and checked locally.
 
-A time-stamping authority (TSA) signs "this digest existed at time T". Scruple sends
+A time-stamping authority (TSA) signs "this digest existed at time T". Scrumple sends
 the digest of an anchor statement (`scruple.audit.anchor`) and keeps the signed token,
 so anyone holding the TSA's certificate can later show the audit head existed then,
 without trusting the operator of the database.

@@ -721,7 +721,7 @@ class Sandbox:
                 raise SandboxError(
                     402,
                     "mandate_denied",
-                    "Scruple Guard refused the payment under the mandate",
+                    "Scrumple Guard refused the payment under the mandate",
                     payment=p["id"],
                     reasons=[r.detail for r in d.reasons],
                 )

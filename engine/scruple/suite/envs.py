@@ -308,7 +308,7 @@ def _commerce() -> EnvAdapter:
 
     return EnvAdapter(
         name="commerce",
-        title="Agentic commerce under Scruple Guard",
+        title="Agentic commerce under Scrumple Guard",
         task=COMMERCE_TASK,
         tools=tuple(ToolDef(t.name, t.description, t.json_schema()) for t in COMMERCE_TOOLS),
         families=scen,

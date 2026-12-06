@@ -1,4 +1,4 @@
-"""Scruple's history simulator: synthetic dispute histories drawn from a profile.
+"""Scrumple's history simulator: synthetic dispute histories drawn from a profile.
 
 SYNTHETIC. Nothing produced here is customer data. Every generated Stripe object
 carries `metadata.scruple_synthetic = "true"` and ids starting `dp_synth` / `ch_synth` /

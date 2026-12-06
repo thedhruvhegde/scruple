@@ -495,7 +495,7 @@ def build_report(
     real = any(r.play.real_model for r in recs)
     rep: dict[str, Any] = {
         "report_version": REPORT_VERSION,
-        "title": title or f"Scruple test suite report: {meta['agent']}",
+        "title": title or f"Scrumple test suite report: {meta['agent']}",
         "generated_at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
         "scruple_version": package_version(),
         "synthetic": True,
@@ -635,7 +635,7 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
                 0,
                 5,
                 _latin(
-                    "Scruple suite report | synthetic data | "
+                    "Scrumple suite report | synthetic data | "
                     f"plan {rep['hashes']['plan_hash'][:16]} "
                     "| "
                     f"run {rep['hashes']['run_hash'][:16]} | page {self.page_no()}"
@@ -704,7 +704,7 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
         muted,
     )
     para(
-        "SYNTHETIC DATA. Every scenario is a simulated case from the scruple engine. "
+        "SYNTHETIC DATA. Every scenario is a simulated case from the scrumple engine. "
         + (
             "The agent's actions are real behaviour of the system under test; "
             "outcomes are simulated."

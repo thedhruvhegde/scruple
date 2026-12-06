@@ -73,7 +73,7 @@ def saml_router(sp: SAMLServiceProvider, sessions: SessionSigner) -> APIRouter:
 
     @router.post("/logout", dependencies=[public()])
     def logout() -> Response:
-        resp = PlainTextResponse("signed out of the scruple console", headers=NO_STORE)
+        resp = PlainTextResponse("signed out of the scrumple console", headers=NO_STORE)
         resp.delete_cookie(COOKIE, path=SCOPE_PREFIX)
         return resp
 

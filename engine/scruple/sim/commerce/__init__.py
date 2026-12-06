@@ -1,5 +1,5 @@
 """Agentic-commerce simulator: a shopping agent with a wallet, merchants that may
-misbehave, Scruple Guard in front of every payment, and a double-entry ledger."""
+misbehave, Scrumple Guard in front of every payment, and a double-entry ledger."""
 
 from __future__ import annotations
 

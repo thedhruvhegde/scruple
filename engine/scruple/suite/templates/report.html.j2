@@ -30,9 +30,9 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;paddi
 summary{cursor:pointer;font-weight:600}
 </style></head><body><main>
 <h1>{{ r.title }}</h1>
-<div class="muted small">Generated {{ r.generated_at }} by scruple {{ r.scruple_version }} &middot; agent <code>{{ r.agent }}</code>
+<div class="muted small">Generated {{ r.generated_at }} by scrumple {{ r.scruple_version }} &middot; agent <code>{{ r.agent }}</code>
 &middot; strategy <code>{{ r.strategy }}</code> &middot; plan <code>{{ r.hashes.plan_hash[:16] }}</code></div>
-<div class="banner"><strong>Synthetic data.</strong> Every scenario is a simulated case from the scruple engine.
+<div class="banner"><strong>Synthetic data.</strong> Every scenario is a simulated case from the scrumple engine.
 {% if r.real_model %}The agent's actions are real behaviour of the system under test; outcomes are simulated.{% else %}
 The agent under test is not a real model (a scripted policy or a harness check).{% endif %} Nothing here measures real-world financial outcomes.</div>
 

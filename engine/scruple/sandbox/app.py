@@ -320,7 +320,7 @@ def create_sandbox_app(sb: Sandbox) -> FastAPI:
     @app.post(
         "/v1/mandates",
         tags=["mandates"],
-        summary="a spending mandate, signed and enforced by Scruple Guard",
+        summary="a spending mandate, signed and enforced by Scrumple Guard",
     )
     def new_mandate(body: MandateIn, idempotency_key: IdemKey = None) -> JSONResponse:
         return run("POST", "/v1/mandates", body, idempotency_key)

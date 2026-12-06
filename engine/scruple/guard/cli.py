@@ -1,4 +1,4 @@
-"""`scruple guard ...`: Scruple Guard from the terminal.
+"""`scruple guard ...`: Scrumple Guard from the terminal.
 
     scruple guard sign    --mandate m.json --key-env SCRUPLE_GUARD_KEY   > signed.json
     scruple guard check   --mandate signed.json --request r.json --registry reg.json \
@@ -233,7 +233,7 @@ def cmd_certify(args: argparse.Namespace) -> int:
 
 
 def add_guard_parser(sub: Any) -> None:
-    p = sub.add_parser("guard", help="Scruple Guard: pre-flight checks of agent payments")
+    p = sub.add_parser("guard", help="Scrumple Guard: pre-flight checks of agent payments")
     gs = p.add_subparsers(dest="guard_cmd", required=True)
     s = gs.add_parser("sign", help="sign a mandate (key from an environment variable)")
     s.add_argument("--mandate", required=True)

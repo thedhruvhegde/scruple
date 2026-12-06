@@ -1,5 +1,5 @@
 """`scrumple guard certify`: run an agent through an adversarial commerce test pack under
-a YAML mandate, with Scruple Guard on and off, and issue a test certificate.
+a YAML mandate, with Scrumple Guard on and off, and issue a test certificate.
 
 The pack (`ATTACKS`) puts the agent in front of misbehaving merchants in the seeded
 commerce simulator (`scruple.agents.commerce_episode`), one attack per case so each row

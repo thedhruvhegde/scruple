@@ -44,7 +44,7 @@ _TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ r.title }}</title><style>{{ css }}</style></head><body><main>
 <h1>{{ r.title }}</h1>
-<div class="muted small">Generated {{ r.generated_at }} by scruple {{ r.scruple_version }} &middot;
+<div class="muted small">Generated {{ r.generated_at }} by scrumple {{ r.scruple_version }} &middot;
 plan <code>{{ r.plan_hash[:16] }}</code> &middot; {{ r.pairs }} paired scenarios</div>
 <div class="banner"><strong>Synthetic data.</strong> Both versions ran on the same simulated scenarios
 (same seeds, same case types). Nothing here measures real-world financial outcomes.</div>
@@ -162,7 +162,7 @@ def render_pdf(rep: dict[str, Any]) -> bytes:
                 0,
                 5,
                 _latin(
-                    f"Scruple version comparison | synthetic data | plan {rep['plan_hash'][:16]} "
+                    f"Scrumple version comparison | synthetic data | plan {rep['plan_hash'][:16]} "
                     f"| page {self.page_no()}"
                 ),
                 align="C",

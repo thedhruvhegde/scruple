@@ -1,7 +1,7 @@
-"""`scruple console`: serve the web console on its own port, or seed a demo tenant.
+"""`scrumple console`: serve the web console on its own port, or seed a demo tenant.
 
-scruple console --db agent-gate.db --data console-data --tenant demo
-scruple console demo-seed --db agent-gate.db --data console-data   # SYNTHETIC
+scrumple console --db agent-gate.db --data console-data --tenant demo
+scrumple console demo-seed --db agent-gate.db --data console-data   # SYNTHETIC
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def cmd_demo_seed(args: argparse.Namespace) -> int:
     for note in rep.notes:
         print(f"note: {note}")
     print(
-        f"serve it: scruple console --db {db} --data {args.data} --tenant {tenant}\n"
+        f"serve it: scrumple console --db {db} --data {args.data} --tenant {tenant}\n"
         f"sign in with a key of that tenant: scruple keys create --tenant {tenant} ..."
     )
     return 0

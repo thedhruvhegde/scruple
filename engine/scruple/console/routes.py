@@ -1,7 +1,7 @@
 """The console router: server-rendered pages over `AgentGate`, plus downloads.
 
 Mount it under the HTTP API (`app.include_router(console_router(gates))`) or run it
-on its own (`scruple console`, see `scruple.console.app`). Every route declares the
+on its own (`scrumple console`, see `scruple.console.app`). Every route declares the
 permission it needs with `requires(...)` (scruple/console/permissions.py, the
 engine's RBAC); the static files are `public()`. Each request sees only its caller's
 tenant: `gate` is either one gate or a function from tenant id to that tenant's gate.

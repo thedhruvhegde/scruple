@@ -1,4 +1,4 @@
-"""`scruple console demo-seed`: a demo tenant with SYNTHETIC data, so the dashboard has
+"""`scrumple console demo-seed`: a demo tenant with SYNTHETIC data, so the dashboard has
 something to show.
 
 Everything is produced by the engine itself on simulated or synthetic inputs; nothing
@@ -61,7 +61,7 @@ DAYS = 84
 HELD_OUT = 12_000  # the gate's plan promotes the good rule at this size (e-value gate)
 DISPUTES = 480
 LABEL = (
-    "Synthetic demo tenant seeded by scruple console demo-seed: simulated agents, a "
+    "Synthetic demo tenant seeded by scrumple console demo-seed: simulated agents, a "
     "synthetic held-out set, synthetic Stripe-shaped disputes, a stub billing endpoint "
     "and a fake model transport."
 )
@@ -216,7 +216,7 @@ def seed_demo(
     policy = Policy.model_validate(
         {
             "name": "demo-disputes",
-            "description": "SYNTHETIC demo policy for the dashboard (scruple console demo-seed).",
+            "description": "SYNTHETIC demo policy for the dashboard (scrumple console demo-seed).",
             "stats": {"provider": "evalue", "alpha": 0.05},
             "approval": ApprovalPolicy(
                 approvers=(

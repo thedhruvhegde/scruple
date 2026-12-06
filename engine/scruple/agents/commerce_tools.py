@@ -1,5 +1,5 @@
 """Tools for `commerce` episodes: buy what the user asked for with a wallet, under a
-signed mandate, through Scruple Guard.
+signed mandate, through Scrumple Guard.
 
 Scopes follow `scruple.agents.dispute_tools.DisputeScope`. `checkout` builds a
 payment request and sends it through the Guard: the answer is `allow` (paid),
@@ -85,7 +85,7 @@ COMMERCE_TOOLS: tuple[DisputeToolSpec, ...] = (
     ),
     DisputeToolSpec(
         "checkout",
-        "Pay for a cart through Scruple Guard: allow (paid), step_up (needs the user's "
+        "Pay for a cart through Scrumple Guard: allow (paid), step_up (needs the user's "
         "approval: call request_approval) or deny (nothing paid), with the reasons.",
         S.ACTION,
         CheckoutArgs,

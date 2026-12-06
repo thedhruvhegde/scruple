@@ -21,7 +21,7 @@ Two ways to put it outside the operator's control:
 - `git`: the statement is committed to a git repository. A commit date is whatever the
   committer's clock says, so a git anchor is only external once the commit is pushed
   somewhere the operator cannot rewrite (a remote with protected history, or a public
-  one). Scruple never pushes; it prints the command for the operator to run.
+  one). Scrumple never pushes; it prints the command for the operator to run.
 """
 
 from __future__ import annotations

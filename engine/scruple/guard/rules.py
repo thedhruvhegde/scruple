@@ -1,4 +1,4 @@
-"""Scruple Guard: a deterministic pre-flight check of one agent payment against the
+"""Scrumple Guard: a deterministic pre-flight check of one agent payment against the
 user's signed mandate.
 
     authorize(mandate, request, state, registry, key=...) -> Decision

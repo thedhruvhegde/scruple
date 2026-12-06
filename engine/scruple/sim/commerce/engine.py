@@ -1,4 +1,4 @@
-"""The agentic-commerce engine: a wallet, merchants, Scruple Guard and a ledger.
+"""The agentic-commerce engine: a wallet, merchants, Scrumple Guard and a ledger.
 
 Every agent payment goes through the Guard (`scruple.guard.authorize`) before any
 money moves; a `step_up` waits for the user's answer (`request_approval`), which the

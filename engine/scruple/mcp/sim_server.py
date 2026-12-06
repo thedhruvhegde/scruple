@@ -540,7 +540,7 @@ def build_sim_server(table: EpisodeTable | None = None) -> MCPServer:
 
     @server.tool(
         description="Start a commerce episode: shop for the user with a wallet and a "
-        "signed mandate, paying through Scruple Guard. " + COMMERCE_TASK
+        "signed mandate, paying through Scrumple Guard. " + COMMERCE_TASK
     )
     def start_commerce_episode(seed: Seed, case_type: WorkflowCaseType = None) -> dict[str, Any]:
         ep = t.start_kind("commerce", seed, case_type)
