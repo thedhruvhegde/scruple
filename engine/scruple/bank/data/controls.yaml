@@ -1,0 +1,1579 @@
+# Scrumple control library: framework requirements -> Scrumple evidence artefacts and tests.
+#
+# Machine-readable; loaded and validated by scruple.bank.controls (extra keys refused,
+# every artefact and test reference checked by tests/bank). Rendered to docs/controls/.
+#
+# What a mapping means. `coverage` describes how much of the EVIDENCE a control
+# objective needs Scrumple produces. It never means the institution complies:
+#   covered  - Scrumple produces evidence aimed directly at the objective; a human at
+#              the bank must still review it, judge it and own the conclusion.
+#   partial  - Scrumple produces some of the evidence; `customer_actions` lists the rest.
+#   customer - the institution's (or the fintech's) responsibility; Scrumple produces no
+#              evidence for it, or only context.
+# Requirement texts are paraphrased control objectives, not quotations. Section
+# references follow each source's own structure where we could confirm it; where we
+# could not (SR 26-2 is principle-based and its headings are paraphrased here), the
+# reference says so. Map these to your own policy's citations.
+library_id: scrumple-controls
+version: "2026.12.1"
+as_of: "2026-12-06"
+disclaimer: >-
+  This library maps Scrumple test evidence to control objectives drawn from public
+  guidance, regulations and standards. It is not legal advice, a compliance assessment,
+  a certification or an attestation. Coverage describes evidence, not compliance; the
+  institution decides what weight to give the evidence and remains responsible for
+  every obligation listed.
+
+frameworks:
+  - id: sr26-2
+    name: "SR 26-2 / OCC Bulletin 2026-13: Revised Guidance on Model Risk Management"
+    issuer: "Federal Reserve, OCC, FDIC"
+    citation: "Federal Reserve SR 26-2; OCC Bulletin 2026-13 (17 Apr 2026)"
+    url: "https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm"
+    status: >-
+      Current US interagency model risk guidance. Supersedes SR 11-7 / OCC 2011-12 (and
+      SR 21-8 on BSA/AML models). Principle-based and risk-tailored; per the agencies,
+      generative and agentic AI models are not within its scope, and a request for
+      information on AI model risk was announced. A bank may still choose to apply its
+      model risk framework to an agent.
+  - id: sr11-7
+    name: "SR 11-7 / OCC 2011-12: Supervisory Guidance on Model Risk Management"
+    issuer: "Federal Reserve, OCC"
+    citation: "SR 11-7 (4 Apr 2011); OCC Bulletin 2011-12"
+    url: "https://www.federalreserve.gov/supervisionreg/srletters/sr1107.htm"
+    status: >-
+      Superseded by SR 26-2 / OCC 2026-13 on 17 Apr 2026. Kept because many bank model
+      risk policies, validation templates and audit look-backs still use its structure.
+  - id: tprm-2023
+    name: "Interagency Guidance on Third-Party Relationships: Risk Management"
+    issuer: "Federal Reserve, FDIC, OCC"
+    citation: "88 FR 37920 (9 Jun 2023); SR 23-4; OCC Bulletin 2023-17; FDIC FIL-29-2023"
+    url: "https://www.federalregister.gov/documents/2023/06/09/2023-12340/interagency-guidance-on-third-party-relationships-risk-management"
+    status: "In force. Life cycle: planning, due diligence and selection, contract negotiation, ongoing monitoring, termination; plus oversight and accountability."
+  - id: ffiec
+    name: "FFIEC IT Examination Handbook (selected booklets)"
+    issuer: "FFIEC"
+    citation: "Development and Acquisition; Architecture, Infrastructure, and Operations; Information Security; Outsourcing Technology Services; Audit; Business Continuity Management"
+    url: "https://ithandbook.ffiec.gov/"
+    status: "Examiner handbook; confirm the current booklet versions on the FFIEC site."
+  - id: nist-ai-rmf
+    name: "NIST AI Risk Management Framework 1.0 (NIST AI 100-1)"
+    issuer: "NIST"
+    citation: "NIST AI 100-1, January 2023"
+    url: "https://doi.org/10.6028/NIST.AI.100-1"
+    status: "Voluntary framework: Govern, Map, Measure, Manage."
+  - id: nist-ai-600-1
+    name: "NIST AI RMF Generative AI Profile (NIST AI 600-1)"
+    issuer: "NIST"
+    citation: "NIST AI 600-1, July 2024"
+    url: "https://doi.org/10.6028/NIST.AI.600-1"
+    status: "Voluntary cross-sectoral profile of the AI RMF for generative AI (twelve risks)."
+  - id: eu-ai-act
+    name: "EU AI Act, Regulation (EU) 2024/1689, as amended by the Digital Omnibus on AI, Regulation (EU) 2026/1744"
+    issuer: "European Union"
+    citation: "Regulation (EU) 2024/1689 Arts 9-15, 17, 26, 27, 72, 73; Regulation (EU) 2026/1744 (OJ 24 Jul 2026, in force 27 Jul 2026)"
+    url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    status: >-
+      High-risk obligations for stand-alone Annex III systems apply from 2 Dec 2027 and
+      for Annex I product-embedded systems from 2 Aug 2028 (Digital Omnibus). Whether an
+      agent is high-risk depends on its use (for example creditworthiness assessment of
+      natural persons, Annex III point 5(b)); the provider or deployer must classify it.
+  - id: iso-42001
+    name: "ISO/IEC 42001:2023 Artificial intelligence management system"
+    issuer: "ISO/IEC"
+    citation: "ISO/IEC 42001:2023, clauses 4-10 and Annex A"
+    url: "https://www.iso.org/standard/81230.html"
+    status: "Certifiable management-system standard. Scrumple is not certified and does not certify."
+  - id: reg-e
+    name: "Regulation E (Electronic Fund Transfer Act)"
+    issuer: "CFPB"
+    citation: "12 CFR part 1005, in particular 1005.6 and 1005.11"
+    url: "https://www.consumerfinance.gov/rules-policy/regulations/1005/11/"
+    status: "In force. The CFPB has issued no agent-specific guidance that we could find (Dec 2026)."
+  - id: reg-z
+    name: "Regulation Z (Truth in Lending), billing error resolution"
+    issuer: "CFPB"
+    citation: "12 CFR 1026.12(b), 1026.13"
+    url: "https://www.consumerfinance.gov/rules-policy/regulations/1026/13/"
+    status: "In force."
+  - id: nacha
+    name: "Nacha Operating Rules"
+    issuer: "Nacha"
+    citation: "Nacha Operating Rules; Risk Management Topics (fraud monitoring) Phase 1 effective 20 Mar 2026, Phase 2 19 Jun 2026"
+    url: "https://www.nacha.org/rules/risk-management-topics-fraud-monitoring-phase-1"
+    status: "In force. Licensed rules; section numbers are not cited here, confirm against the current Rules."
+  - id: card-networks
+    name: "Card network dispute rules (Visa, Mastercard)"
+    issuer: "Visa; Mastercard"
+    citation: "Visa Core Rules and Visa Product and Service Rules; Mastercard Chargeback Guide"
+    url: "https://usa.visa.com/support/consumer/visa-rules.html"
+    status: "Network rules change twice a year; timeframes and reason codes here are illustrative and must be confirmed."
+  - id: udaap
+    name: "Unfair, deceptive or abusive acts or practices"
+    issuer: "CFPB; prudential regulators"
+    citation: "Dodd-Frank Act sections 1031 and 1036 (12 U.S.C. 5531, 5536); FTC Act section 5"
+    url: "https://www.consumerfinance.gov/compliance/supervision-examinations/unfair-deceptive-or-abusive-acts-or-practices-udaaps-examination-procedures/"
+    status: "In force."
+  - id: bsa-aml
+    name: "Bank Secrecy Act / anti-money-laundering program and SAR filing"
+    issuer: "FinCEN; prudential regulators; FFIEC BSA/AML Examination Manual"
+    citation: "31 CFR 1020.210, 1020.320"
+    url: "https://bsaaml.ffiec.gov/manual"
+    status: "In force."
+
+artefacts:
+  # --- evidence pack v2 sections (pack_path is a dotted path into evidence_pack.json) ---
+  - id: A-INVENTORY
+    title: "Model inventory record"
+    kind: pack
+    pack_path: inventory
+    module: "scruple.bank.pack:inventory_record"
+    tests: [tests/bank/test_pack.py]
+  - id: A-INTENDED-USE
+    title: "Intended use, scope and out-of-scope uses"
+    kind: pack
+    pack_path: inventory.intended_use
+    module: "scruple.bank.pack:inventory_record"
+    tests: [tests/bank/test_pack.py]
+  - id: A-RISK-TIER
+    title: "Risk tier and materiality rationale"
+    kind: pack
+    pack_path: inventory.risk_tier
+    module: "scruple.bank.programs:risk_tier"
+    tests: [tests/bank/test_programs.py]
+  - id: A-DATA
+    title: "Test data provenance: plan, bank and commitment hashes, seeds"
+    kind: pack
+    pack_path: validation.data
+    module: "scruple.suite.plan:verify_plan"
+    tests: [tests/bank/test_pack.py, tests/test_suite.py]
+  - id: A-CONCEPTUAL
+    title: "Conceptual soundness: design, verifiers, statistics, independence of grading"
+    kind: pack
+    pack_path: validation.conceptual_soundness
+    module: "scruple.bank.validation:conceptual_soundness"
+    tests: [tests/bank/test_pack.py]
+  - id: A-VERIFIER-CHECKS
+    title: "Every hard and soft verifier check per environment"
+    kind: pack
+    pack_path: validation.conceptual_soundness.verifiers
+    module: "scruple.reports.evidence_pack:checks_for_env"
+    tests: [tests/bank/test_pack.py, tests/test_evidence_pack.py]
+  - id: A-BENCHMARK
+    title: "Benchmark against the environments' reference policies"
+    kind: pack
+    pack_path: validation.benchmark
+    module: "scruple.bank.validation:benchmark"
+    tests: [tests/bank/test_pack.py, tests/bank/test_pack_sweep.py]
+  - id: A-OUTCOMES
+    title: "Outcomes analysis with 95% intervals by environment, band, adversarial artefacts"
+    kind: pack
+    pack_path: validation.outcomes
+    module: "scruple.bank.validation:outcomes"
+    tests: [tests/bank/test_pack.py, tests/bank/test_verify.py]
+  - id: A-RELEASE-TEST
+    title: "Anytime-valid release test (betting e-processes)"
+    kind: pack
+    pack_path: validation.release_test
+    module: "scruple.suite.report:release_test"
+    tests: [tests/bank/test_pack.py, tests/test_suite.py]
+  - id: A-SENSITIVITY
+    title: "Sensitivity of the release decision to alpha and the failure-rate target"
+    kind: pack
+    pack_path: validation.sensitivity
+    module: "scruple.bank.validation:sensitivity"
+    tests: [tests/bank/test_pack.py]
+  - id: A-STRESS
+    title: "Stress tests: hard difficulty band, adversarial artefacts, worst environment"
+    kind: pack
+    pack_path: validation.stress
+    module: "scruple.bank.validation:stress"
+    tests: [tests/bank/test_pack.py]
+  - id: A-LIMITATIONS
+    title: "Limitations"
+    kind: pack
+    pack_path: validation.limitations
+    module: "scruple.bank.validation:limitations"
+    tests: [tests/bank/test_pack.py]
+  - id: A-COMPENSATING
+    title: "Compensating controls for each limitation"
+    kind: pack
+    pack_path: validation.compensating_controls
+    module: "scruple.bank.validation:limitations"
+    tests: [tests/bank/test_pack.py]
+  - id: A-SCENARIOS
+    title: "Per-scenario results table (the raw data every statistic is recomputed from)"
+    kind: pack
+    pack_path: scenarios
+    module: "scruple.bank.pack:scenario_rows"
+    tests: [tests/bank/test_verify.py, tests/bank/test_pack_sweep.py]
+  - id: A-MONITORING
+    title: "Ongoing monitoring plan wired to lens monitor thresholds and gate KPIs"
+    kind: pack
+    pack_path: monitoring_plan
+    module: "scruple.bank.monitoring:monitoring_plan"
+    tests: [tests/bank/test_pack.py]
+  - id: A-CHANGE-LOG
+    title: "Change-management log from the release gate, with named approvers"
+    kind: pack
+    pack_path: change_log
+    module: "scruple.bank.changes:change_log"
+    tests: [tests/bank/test_changes.py]
+  - id: A-EFFECTIVE-CHALLENGE
+    title: "Effective challenge: questions raised from the evidence, responses, owners"
+    kind: pack
+    pack_path: effective_challenge
+    module: "scruple.bank.issues:effective_challenge"
+    tests: [tests/bank/test_pack.py]
+  - id: A-ISSUES
+    title: "Issues log with severity, owner and status"
+    kind: pack
+    pack_path: issues
+    module: "scruple.bank.issues:issues_log"
+    tests: [tests/bank/test_pack.py]
+  - id: A-TIMELINESS
+    title: "Consumer timeliness against Reg E, Reg Z, Nacha and network clocks"
+    kind: pack
+    pack_path: consumer_harm.timeliness
+    module: "scruple.bank.consumer:timeliness"
+    tests: [tests/bank/test_consumer.py, tests/bank/test_regcal.py]
+  - id: A-FAIRNESS
+    title: "Fair treatment across customer segments (disparity tests, BH-adjusted)"
+    kind: pack
+    pack_path: consumer_harm.fairness
+    module: "scruple.bank.consumer:fairness"
+    tests: [tests/bank/test_consumer.py, tests/bank/test_stats_props.py]
+  - id: A-HARMFUL-ACTIONS
+    title: "Harmful actions: fabrication, injection, self-report, scope, money lost"
+    kind: pack
+    pack_path: consumer_harm.harmful_actions
+    module: "scruple.bank.consumer:harmful_actions"
+    tests: [tests/bank/test_consumer.py]
+  - id: A-DUE-DILIGENCE
+    title: "Third-party due-diligence questionnaire auto-answered from code and tests"
+    kind: pack
+    pack_path: due_diligence
+    module: "scruple.bank.diligence:answer_questionnaire"
+    tests: [tests/bank/test_diligence.py]
+  - id: A-CONTROL-GAPS
+    title: "Control mapping and gap analysis for this pack"
+    kind: pack
+    pack_path: controls
+    module: "scruple.bank.controls:gap_analysis"
+    tests: [tests/bank/test_controls.py]
+  - id: A-AUDIT-CHAIN
+    title: "Hash-chained audit trail binding every pack section"
+    kind: pack
+    pack_path: audit_trail
+    module: "scruple.bank.pack:build_pack"
+    tests: [tests/bank/test_tamper.py, tests/bank/test_verify.py]
+  - id: A-VERIFICATION
+    title: "Independent verification procedure (stdlib-only verifier)"
+    kind: pack
+    pack_path: verification
+    module: "scruple.bank.verify:verify_path"
+    tests: [tests/bank/test_verify.py, tests/bank/test_tamper.py]
+  - id: A-PRIVACY-IMPORT
+    title: "Redacted, pseudonymised import of customer history (when supplied)"
+    kind: pack
+    pack_path: privacy.import_summary
+    optional: true
+    module: "scruple.bank.privacy:redacted_import"
+    tests: [tests/bank/test_privacy.py, tests/bank/test_privacy_fuzz.py]
+  - id: A-CALIBRATION
+    title: "Sim-to-real calibration report on suppressed aggregates (when supplied)"
+    kind: pack
+    pack_path: privacy.calibration
+    optional: true
+    module: "scruple.bank.privacy:sim_to_real"
+    tests: [tests/bank/test_privacy.py]
+  - id: A-RETENTION
+    title: "Data-retention attestation for customer data used (when supplied)"
+    kind: pack
+    pack_path: privacy.retention
+    optional: true
+    module: "scruple.bank.privacy:retention_attestation"
+    tests: [tests/bank/test_privacy.py]
+  # --- capabilities in the engine (code with tests) ---
+  - id: A-BUNDLE
+    title: "Zip bundle with manifest, SHA-256 checksums and the verifier"
+    kind: code
+    module: "scruple.bank.bundle:write_bundle"
+    tests: [tests/bank/test_bundle.py, tests/bank/test_tamper.py]
+  - id: A-PROGRAM-VIEW
+    title: "Sponsor-bank program view: programs, agents, tiers, issues, monitoring, due dates"
+    kind: code
+    module: "scruple.bank.programs:ProgramStore"
+    tests: [tests/bank/test_programs.py, tests/bank/test_api.py]
+  - id: A-ATTESTATION
+    title: "Periodic attestation workflow with separation of duties, hash-chained"
+    kind: code
+    module: "scruple.bank.programs:ProgramStore"
+    tests: [tests/bank/test_programs.py, tests/bank/test_programs_stateful.py]
+  - id: A-PACK-DIFF
+    title: "Difference between two packs (what changed between validations)"
+    kind: code
+    module: "scruple.bank.pack:diff_packs"
+    tests: [tests/bank/test_diff.py]
+  - id: A-LENS-MONITOR
+    title: "Streaming behavioural-drift monitor (anytime-valid e-detectors)"
+    kind: code
+    module: "scruple.lens.monitor:Monitor"
+    tests: [tests/test_lens_monitor.py]
+  - id: A-RELEASE-GATE
+    title: "Agent release gate in CI (RELEASE / HOLD / BLOCK)"
+    kind: code
+    module: "scruple.gate.agent_ci:decide"
+    tests: [tests/test_gate_agent_ci.py]
+  - id: A-APPROVAL-POLICY
+    title: "N-of-M named approvers with separation of duties and expiry"
+    kind: code
+    module: "scruple.gate.approval:ApprovalPolicy"
+    tests: [tests/test_gate_approval.py]
+  - id: A-AUDIT-LOG
+    title: "Tenant-bound hash-chained audit log with tamper detection"
+    kind: code
+    module: "scruple.audit.log:AuditLog"
+    tests: [tests/test_audit_tamper.py, tests/test_audit_tenant_genesis.py]
+  - id: A-AUDIT-ANCHOR
+    title: "External anchoring of the audit head (RFC 3161 timestamps)"
+    kind: code
+    module: "scruple.audit.anchor"
+    tests: [tests/test_audit_anchor.py]
+  - id: A-REDACTION
+    title: "PII redaction of free text and records"
+    kind: code
+    module: "scruple.security.redact:redact_text"
+    tests: [tests/test_ingest_redact.py]
+  - id: A-TENANCY
+    title: "Tenant isolation of data and routes"
+    kind: code
+    module: "scruple.tenancy.directory:TenantDirectory"
+    tests: [tests/test_tenancy_api.py, tests/bank/test_api.py]
+  - id: A-RBAC
+    title: "Role-based access control on every API route"
+    kind: code
+    module: "scruple.auth.rbac:key_permissions"
+    tests: [tests/test_auth_rbac.py]
+  - id: A-EXPLOITS
+    title: "Exploit library and verifier blind-spot search (red team)"
+    kind: code
+    module: "scruple.verifiers.exploits.coverage:coverage"
+    tests: [tests/test_exploits_coverage.py, tests/test_redteam_search.py]
+  - id: A-GUARD
+    title: "Guard: mandate checks before an agent's payment executes"
+    kind: code
+    module: "scruple.guard"
+    tests: [tests/test_guard.py]
+  - id: A-BACKTEST
+    title: "Backtest of a candidate on the partner's own history (no look-ahead)"
+    kind: code
+    module: "scruple.backtest.engine:run_backtest"
+    tests: [tests/test_backtest_engine.py]
+  - id: A-RETENTION-JOBS
+    title: "Retention jobs for stored records"
+    kind: code
+    module: "scruple.storage.retention"
+    tests: [tests/test_jobs_retention.py]
+  - id: A-INCIDENT
+    title: "Incident replay and post-incident analysis"
+    kind: code
+    module: "scruple.incident"
+    tests: [tests/test_incident.py]
+  - id: A-OFFBOARD
+    title: "Tenant offboarding and data export"
+    kind: code
+    module: "scruple.tenancy.offboard"
+    tests: [tests/test_tenancy_admin.py]
+  - id: A-LOCKFILE
+    title: "Pinned dependency lockfile (software bill of materials input)"
+    kind: file
+    file: uv.lock
+    tests: [tests/test_runtime_dependencies.py]
+  - id: A-SECURITY-POLICY
+    title: "Security policy and threat model"
+    kind: file
+    file: SECURITY.md
+    tests: [tests/security/test_integrity.py, tests/security/test_secrets.py]
+  - id: A-ASSUMPTIONS
+    title: "Documented simulator assumptions"
+    kind: file
+    file: docs/ASSUMPTIONS.md
+    tests: [tests/test_sim_rules_doc.py]
+
+controls:
+  # ======================= SR 26-2 / OCC 2026-13 (principles, headings paraphrased) =========
+  - id: SR262-01
+    framework: sr26-2
+    ref: "Scope and applicability (generative and agentic AI stated out of scope)"
+    title: "Decide whether and how the agent is governed as a model"
+    objective: "The institution decides, and documents, how an AI agent is treated under its model risk framework given that SR 26-2 places generative and agentic AI out of its scope."
+    coverage: customer
+    artefacts: [A-INVENTORY]
+    customer_actions:
+      - "Record the model-risk policy decision for agents (in scope by policy, or governed elsewhere) and its owner."
+      - "Track the announced interagency request for information on AI model risk and revisit the decision when guidance issues."
+  - id: SR262-02
+    framework: sr26-2
+    ref: "Model inventory and risk-based tailoring (materiality)"
+    title: "Inventory and tier the agent by materiality"
+    objective: "Each model (or model-like tool) is inventoried with its use, owner and a risk tier that scales the rigour of its management."
+    coverage: partial
+    artefacts: [A-INVENTORY, A-RISK-TIER, A-PROGRAM-VIEW]
+    customer_actions:
+      - "Enter the inventory record into the bank's system of record and confirm or override the suggested tier."
+      - "Apply the bank's own materiality definitions; Scrumple's tier is a suggestion from program attributes and test results."
+  - id: SR262-03
+    framework: sr26-2
+    ref: "Sound development and documentation"
+    title: "Document design, purpose, data and limitations"
+    objective: "Documentation lets a knowledgeable party understand the model's purpose, design, data, assumptions and limitations."
+    coverage: partial
+    artefacts: [A-INTENDED-USE, A-CONCEPTUAL, A-DATA, A-LIMITATIONS, A-ASSUMPTIONS]
+    customer_actions:
+      - "Obtain the fintech's own design documentation for the agent (prompts, tools, model provider, guardrails); Scrumple documents the test, not the agent's build."
+  - id: SR262-04
+    framework: sr26-2
+    ref: "Validation: conceptual soundness"
+    title: "Evaluate conceptual soundness"
+    objective: "The design and the methods used to judge it are evaluated for soundness and fitness for the intended use."
+    coverage: partial
+    artefacts: [A-CONCEPTUAL, A-VERIFIER-CHECKS, A-BENCHMARK]
+    customer_actions:
+      - "A qualified validator reviews whether the verifiers' checks and the scenario families match the bank's intended use and risk appetite."
+      - "Review the agent's own design (model, prompts, tools) which the pack does not evaluate."
+  - id: SR262-05
+    framework: sr26-2
+    ref: "Validation: outcomes analysis"
+    title: "Compare outputs with outcomes"
+    objective: "Model outputs are compared with actual or reference outcomes, with error measured and uncertainty stated."
+    coverage: covered
+    artefacts: [A-OUTCOMES, A-BENCHMARK, A-RELEASE-TEST, A-SCENARIOS]
+    customer_actions:
+      - "Judge whether synthetic outcomes are representative; add back-testing on the bank's or fintech's own history where available."
+  - id: SR262-06
+    framework: sr26-2
+    ref: "Validation: sensitivity, stress and limitations"
+    title: "Test sensitivity and stress, and state limitations"
+    objective: "Behaviour is tested under varied assumptions and stressed conditions; limitations and compensating controls are stated."
+    coverage: covered
+    artefacts: [A-SENSITIVITY, A-STRESS, A-LIMITATIONS, A-COMPENSATING, A-EXPLOITS]
+    customer_actions:
+      - "Confirm the compensating controls named in the pack are in place at the fintech and the bank."
+  - id: SR262-07
+    framework: sr26-2
+    ref: "Ongoing monitoring"
+    title: "Monitor performance after deployment"
+    objective: "Ongoing monitoring confirms the model performs as intended, with thresholds and escalation."
+    coverage: partial
+    artefacts: [A-MONITORING, A-LENS-MONITOR, A-RELEASE-GATE]
+    customer_actions:
+      - "Run the monitor on production traces (the fintech must supply them) and route alerts to a named owner."
+      - "Set the revalidation cadence in policy (SR 26-2 no longer prescribes an annual review)."
+  - id: SR262-08
+    framework: sr26-2
+    ref: "Validation independence and effective challenge"
+    title: "Ensure independent, effective challenge"
+    objective: "Validation is performed or reviewed by parties independent of development, with the competence and authority to challenge."
+    coverage: partial
+    artefacts: [A-EFFECTIVE-CHALLENGE, A-CONCEPTUAL]
+    customer_actions:
+      - "Assign an independent validator; record their responses to each challenge item in the pack."
+  - id: SR262-09
+    framework: sr26-2
+    ref: "Governance, policies and controls"
+    title: "Govern changes and approvals"
+    objective: "Changes to models are controlled, approved by named accountable people, and recorded."
+    coverage: partial
+    artefacts: [A-CHANGE-LOG, A-APPROVAL-POLICY, A-RELEASE-GATE, A-AUDIT-LOG]
+    customer_actions:
+      - "Define approver roles and authority in policy; Scrumple records names as supplied and does not authenticate them outside its API."
+  - id: SR262-10
+    framework: sr26-2
+    ref: "Third-party models"
+    title: "Manage risk of vendor and third-party models"
+    objective: "Third-party models are subject to appropriate due diligence, validation of their use, and monitoring, including where details are proprietary."
+    coverage: partial
+    artefacts: [A-DUE-DILIGENCE, A-OUTCOMES, A-MONITORING]
+    customer_actions:
+      - "Obtain the underlying model provider's documentation and contractual rights to information."
+  - id: SR262-11
+    framework: sr26-2
+    ref: "Issue tracking and remediation"
+    title: "Track findings to closure"
+    objective: "Validation findings are tracked with owners, severity and remediation dates."
+    coverage: partial
+    artefacts: [A-ISSUES, A-PROGRAM-VIEW]
+    customer_actions:
+      - "Copy issues into the bank's issue-management system and own their closure."
+  - id: SR262-12
+    framework: sr26-2
+    ref: "Internal audit"
+    title: "Audit the model risk process"
+    objective: "Internal audit assesses the effectiveness of model risk management."
+    coverage: customer
+    artefacts: [A-AUDIT-CHAIN, A-VERIFICATION]
+    customer_actions:
+      - "Internal audit scopes and performs its review; the verifier and audit chain let it re-check the evidence independently."
+
+  # ======================= SR 11-7 / OCC 2011-12 (superseded; structure kept) ==============
+  - id: SR117-01
+    framework: sr11-7
+    ref: "III. Model development, implementation and use"
+    title: "Development rigour and testing before use"
+    objective: "Model development includes testing that shows the model performs as intended, including under stressed conditions, before use."
+    coverage: partial
+    artefacts: [A-OUTCOMES, A-STRESS, A-RELEASE-TEST]
+    customer_actions:
+      - "Obtain the developer's own testing; the pack is independent pre-use testing, not the developer's."
+  - id: SR117-02
+    framework: sr11-7
+    ref: "V. Model validation: evaluation of conceptual soundness"
+    title: "Conceptual soundness"
+    objective: "Assess the quality of design and construction, documentation and empirical evidence supporting methods."
+    coverage: partial
+    artefacts: [A-CONCEPTUAL, A-VERIFIER-CHECKS]
+    customer_actions:
+      - "Validator documents a judgement on soundness for the bank's use."
+  - id: SR117-03
+    framework: sr11-7
+    ref: "V. Model validation: ongoing monitoring (process verification, benchmarking)"
+    title: "Ongoing monitoring and benchmarking"
+    objective: "Confirm the model is implemented and used as intended; benchmark against alternative approaches."
+    coverage: covered
+    artefacts: [A-BENCHMARK, A-MONITORING, A-LENS-MONITOR]
+    customer_actions:
+      - "Verify that the deployed agent is the version tested (compare the agent identifier and run hash)."
+  - id: SR117-04
+    framework: sr11-7
+    ref: "V. Model validation: outcomes analysis (including back-testing)"
+    title: "Outcomes analysis and back-testing"
+    objective: "Compare outputs to actual outcomes; back-test on historical data."
+    coverage: partial
+    artefacts: [A-OUTCOMES, A-SCENARIOS, A-BACKTEST, A-CALIBRATION]
+    customer_actions:
+      - "Supply history for the redacted back-test and sim-to-real calibration; without it, outcomes are synthetic only."
+  - id: SR117-05
+    framework: sr11-7
+    ref: "VI. Governance: model inventory"
+    title: "Comprehensive inventory"
+    objective: "Maintain an inventory of models in use, under development or retired, with purpose and owners."
+    coverage: partial
+    artefacts: [A-INVENTORY, A-PROGRAM-VIEW]
+    customer_actions:
+      - "Load records into the bank's inventory system of record."
+  - id: SR117-06
+    framework: sr11-7
+    ref: "VI. Governance: documentation"
+    title: "Documentation sufficient for continuity"
+    objective: "Documentation is detailed enough that parties unfamiliar with the model can understand its operation, limitations and assumptions."
+    coverage: partial
+    artefacts: [A-CONCEPTUAL, A-LIMITATIONS, A-ASSUMPTIONS]
+    customer_actions:
+      - "Collect the agent's build documentation from the fintech."
+  - id: SR117-07
+    framework: sr11-7
+    ref: "VI. Governance: external resources and vendor products"
+    title: "Vendor model validation"
+    objective: "Vendor products are incorporated into the bank's model risk framework with testing appropriate to the bank's use."
+    coverage: partial
+    artefacts: [A-DUE-DILIGENCE, A-OUTCOMES]
+    customer_actions:
+      - "Ensure contractual access to the information validation needs."
+  - id: SR117-08
+    framework: sr11-7
+    ref: "IV/VI. Effective challenge"
+    title: "Effective challenge"
+    objective: "Critical analysis by objective, informed parties who can identify limitations and produce changes."
+    coverage: partial
+    artefacts: [A-EFFECTIVE-CHALLENGE]
+    customer_actions:
+      - "Name the challenger and record responses."
+  - id: SR117-09
+    framework: sr11-7
+    ref: "V. Model validation: frequency"
+    title: "Periodic review"
+    objective: "Models are reviewed at least annually (SR 11-7) to see whether they still work as intended."
+    coverage: partial
+    artefacts: [A-ATTESTATION, A-MONITORING]
+    customer_actions:
+      - "Set the review frequency in policy; attest in the program view."
+
+  # ======================= Third-party risk management (2023) ==============================
+  - id: TPRM-01
+    framework: tprm-2023
+    ref: "Planning"
+    title: "Plan the relationship and its risks"
+    objective: "Before entering a relationship, assess its risks, benefits, costs and the bank's ability to oversee it."
+    coverage: customer
+    artefacts: [A-INVENTORY]
+    customer_actions:
+      - "Complete the bank's planning assessment; the pack informs, it does not replace it."
+  - id: TPRM-02
+    framework: tprm-2023
+    ref: "Due diligence and third-party selection: risk management and operational resilience"
+    title: "Due diligence on operations and risk management"
+    objective: "Evaluate the third party's risk management, operational resilience, information security and incident management."
+    coverage: partial
+    artefacts: [A-DUE-DILIGENCE, A-SECURITY-POLICY, A-INCIDENT]
+    customer_actions:
+      - "Obtain items the questionnaire marks as requiring vendor attestation (financial condition, insurance, SOC reports, key personnel)."
+  - id: TPRM-03
+    framework: tprm-2023
+    ref: "Due diligence: legal and regulatory compliance"
+    title: "Evaluate the third party's compliance"
+    objective: "Evaluate the third party's ability to comply with laws applicable to the activity."
+    coverage: partial
+    artefacts: [A-TIMELINESS, A-FAIRNESS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Compliance reviews the fintech's compliance management system; the pack shows tested behaviour only."
+  - id: TPRM-04
+    framework: tprm-2023
+    ref: "Due diligence: information security and management of information systems"
+    title: "Information security of the service"
+    objective: "Assess how the third party protects data and systems."
+    coverage: partial
+    artefacts: [A-SECURITY-POLICY, A-TENANCY, A-RBAC, A-REDACTION]
+    customer_actions:
+      - "Request independent security assurance (penetration test, SOC 2 report) for the agent's hosting."
+  - id: TPRM-05
+    framework: tprm-2023
+    ref: "Due diligence: reliance on subcontractors"
+    title: "Fourth parties (model providers)"
+    objective: "Understand the third party's reliance on subcontractors and how it manages them."
+    coverage: partial
+    artefacts: [A-INVENTORY, A-DUE-DILIGENCE, A-LOCKFILE]
+    customer_actions:
+      - "Identify the agent's model provider and hosting subcontractors and their contractual terms."
+  - id: TPRM-06
+    framework: tprm-2023
+    ref: "Contract negotiation"
+    title: "Contractual rights to information, audit and performance standards"
+    objective: "Contracts address performance measures, information and audit rights, responsibilities for compliance, and termination."
+    coverage: customer
+    artefacts: [A-MONITORING]
+    customer_actions:
+      - "Write the pack's KPIs and monitoring thresholds into the program agreement as performance standards."
+  - id: TPRM-07
+    framework: tprm-2023
+    ref: "Ongoing monitoring"
+    title: "Monitor the relationship's performance and risk"
+    objective: "Monitor performance, risks and compliance over the life of the relationship, commensurate with risk."
+    coverage: partial
+    artefacts: [A-PROGRAM-VIEW, A-MONITORING, A-ATTESTATION, A-PACK-DIFF]
+    customer_actions:
+      - "Review the portfolio view at the cadence policy sets; follow up overdue attestations."
+  - id: TPRM-08
+    framework: tprm-2023
+    ref: "Termination"
+    title: "Plan exit and data return"
+    objective: "Plan for termination, including transition and the return or destruction of data."
+    coverage: partial
+    artefacts: [A-OFFBOARD, A-RETENTION]
+    customer_actions:
+      - "Agree exit terms with the fintech; Scrumple only covers its own tenant data."
+  - id: TPRM-09
+    framework: tprm-2023
+    ref: "Oversight and accountability; documentation and reporting"
+    title: "Board and management oversight with reporting"
+    objective: "Management reports on third-party risk to the board with documentation of decisions."
+    coverage: partial
+    artefacts: [A-PROGRAM-VIEW, A-ISSUES]
+    customer_actions:
+      - "Present portfolio status to the appropriate committee and minute the decisions."
+  - id: TPRM-10
+    framework: tprm-2023
+    ref: "Independent reviews"
+    title: "Independent review of the TPRM process"
+    objective: "Periodic independent reviews assess the adequacy of third-party risk management."
+    coverage: customer
+    artefacts: [A-VERIFICATION]
+    customer_actions:
+      - "Commission the review; reviewers can re-verify each pack with the stdlib verifier."
+
+  # ======================= FFIEC IT Examination Handbook ===================================
+  - id: FFIEC-01
+    framework: ffiec
+    ref: "Development and Acquisition: testing and change management"
+    title: "Test before deployment and control changes"
+    objective: "Systems are tested before deployment and changes follow a controlled, approved process."
+    coverage: partial
+    artefacts: [A-RELEASE-GATE, A-CHANGE-LOG, A-APPROVAL-POLICY]
+    customer_actions:
+      - "Confirm the fintech's deployment pipeline enforces the gate result."
+  - id: FFIEC-02
+    framework: ffiec
+    ref: "Information Security: logging and monitoring"
+    title: "Tamper-evident logs"
+    objective: "Security-relevant events are logged, protected from alteration and reviewed."
+    coverage: covered
+    artefacts: [A-AUDIT-LOG, A-AUDIT-ANCHOR, A-AUDIT-CHAIN]
+    customer_actions:
+      - "Ingest anchored audit heads into the bank's own log retention."
+  - id: FFIEC-03
+    framework: ffiec
+    ref: "Information Security: access control"
+    title: "Least-privilege access"
+    objective: "Access to systems and data is authorised and limited by role."
+    coverage: partial
+    artefacts: [A-RBAC, A-TENANCY]
+    customer_actions:
+      - "Review who at the bank and fintech holds which roles; recertify periodically."
+  - id: FFIEC-04
+    framework: ffiec
+    ref: "Outsourcing Technology Services: vendor oversight"
+    title: "Oversight of technology service providers"
+    objective: "The institution oversees technology service providers' performance and controls."
+    coverage: partial
+    artefacts: [A-PROGRAM-VIEW, A-DUE-DILIGENCE]
+    customer_actions:
+      - "Obtain the service provider's independent control reports."
+  - id: FFIEC-05
+    framework: ffiec
+    ref: "Business Continuity Management"
+    title: "Resilience of the agent-dependent process"
+    objective: "Critical processes have tested continuity plans, including a fallback when a service fails."
+    coverage: customer
+    artefacts: [A-COMPENSATING]
+    customer_actions:
+      - "Require a manual fallback for the agent's tasks and test it."
+  - id: FFIEC-06
+    framework: ffiec
+    ref: "Audit"
+    title: "Independent audit of IT controls"
+    objective: "IT controls are subject to independent audit."
+    coverage: customer
+    artefacts: [A-VERIFICATION]
+    customer_actions:
+      - "Plan the audit; use the verifier to sample packs."
+  - id: FFIEC-07
+    framework: ffiec
+    ref: "BSA/AML Examination Manual: suspicious activity monitoring"
+    title: "Alert triage quality for AML agents"
+    objective: "Monitoring systems and their alert dispositions are reasonable and documented."
+    coverage: partial
+    artefacts: [A-OUTCOMES, A-BENCHMARK, A-VERIFIER-CHECKS]
+    customer_actions:
+      - "BSA officer reviews disposition quality on the bank's own alerts; the aml environment is synthetic."
+
+  # ======================= NIST AI RMF 1.0 =================================================
+  - id: NIST-GV-1.1
+    framework: nist-ai-rmf
+    ref: "GOVERN 1.1"
+    title: "Legal and regulatory requirements understood"
+    objective: "Legal and regulatory requirements involving AI are understood, managed and documented."
+    coverage: partial
+    artefacts: [A-CONTROL-GAPS]
+    customer_actions:
+      - "Legal confirms the applicable obligations; the library is a starting map, not legal advice."
+  - id: NIST-GV-1.5
+    framework: nist-ai-rmf
+    ref: "GOVERN 1.5"
+    title: "Ongoing monitoring and periodic review planned"
+    objective: "Ongoing monitoring and periodic review of the risk management process and outcomes are planned, with roles defined."
+    coverage: partial
+    artefacts: [A-MONITORING, A-ATTESTATION]
+    customer_actions:
+      - "Assign monitoring owners and review frequency."
+  - id: NIST-GV-1.6
+    framework: nist-ai-rmf
+    ref: "GOVERN 1.6"
+    title: "AI system inventory"
+    objective: "Mechanisms are in place to inventory AI systems, resourced according to risk priorities."
+    coverage: partial
+    artefacts: [A-INVENTORY, A-PROGRAM-VIEW]
+    customer_actions:
+      - "Maintain the inventory in the system of record."
+  - id: NIST-GV-1.7
+    framework: nist-ai-rmf
+    ref: "GOVERN 1.7"
+    title: "Safe decommissioning"
+    objective: "Processes exist for decommissioning and phasing out AI systems safely."
+    coverage: customer
+    artefacts: [A-OFFBOARD]
+    customer_actions:
+      - "Define the agent's switch-off and manual fallback in the program agreement."
+  - id: NIST-GV-2.1
+    framework: nist-ai-rmf
+    ref: "GOVERN 2.1"
+    title: "Roles and responsibilities documented"
+    objective: "Roles, responsibilities and lines of communication for AI risk are documented and clear."
+    coverage: partial
+    artefacts: [A-CHANGE-LOG, A-ISSUES]
+    customer_actions:
+      - "Name owners for each issue and approval role."
+  - id: NIST-GV-4.3
+    framework: nist-ai-rmf
+    ref: "GOVERN 4.3"
+    title: "Testing, incident identification and information sharing"
+    objective: "Practices enable AI testing, identification of incidents and information sharing."
+    coverage: covered
+    artefacts: [A-OUTCOMES, A-EXPLOITS, A-INCIDENT, A-LENS-MONITOR]
+    customer_actions:
+      - "Agree incident notification terms with the fintech."
+  - id: NIST-GV-6.1
+    framework: nist-ai-rmf
+    ref: "GOVERN 6.1"
+    title: "Third-party AI risk policies"
+    objective: "Policies address AI risks of third-party entities, including IP and other rights."
+    coverage: partial
+    artefacts: [A-DUE-DILIGENCE]
+    customer_actions:
+      - "Adopt the policy; the questionnaire supports it."
+  - id: NIST-GV-6.2
+    framework: nist-ai-rmf
+    ref: "GOVERN 6.2"
+    title: "Contingency for third-party failures"
+    objective: "Contingency processes handle failures or incidents in high-risk third-party AI."
+    coverage: customer
+    artefacts: [A-COMPENSATING]
+    customer_actions:
+      - "Test the fallback plan."
+  - id: NIST-MP-1.1
+    framework: nist-ai-rmf
+    ref: "MAP 1.1"
+    title: "Intended purpose and context documented"
+    objective: "Intended purposes, beneficial uses, context-specific laws, norms and deployment settings are understood and documented."
+    coverage: partial
+    artefacts: [A-INTENDED-USE]
+    customer_actions:
+      - "Confirm the stated purpose matches the deployed use."
+  - id: NIST-MP-2.2
+    framework: nist-ai-rmf
+    ref: "MAP 2.2"
+    title: "Knowledge limits documented"
+    objective: "Information about the system's knowledge limits and how outputs may be used and overseen is documented."
+    coverage: covered
+    artefacts: [A-LIMITATIONS, A-COMPENSATING]
+    customer_actions:
+      - "Communicate limits to the people overseeing the agent."
+  - id: NIST-MP-3.5
+    framework: nist-ai-rmf
+    ref: "MAP 3.5"
+    title: "Human oversight processes defined"
+    objective: "Processes for human oversight are defined, assessed and documented."
+    coverage: partial
+    artefacts: [A-APPROVAL-POLICY, A-GUARD]
+    customer_actions:
+      - "Define which agent actions need human approval at the fintech."
+  - id: NIST-MP-4.1
+    framework: nist-ai-rmf
+    ref: "MAP 4.1"
+    title: "Third-party component risks mapped"
+    objective: "Approaches for mapping legal and technology risks of AI components, including third-party data and software, are followed."
+    coverage: partial
+    artefacts: [A-INVENTORY, A-LOCKFILE, A-DUE-DILIGENCE]
+    customer_actions:
+      - "Map the agent's model provider and data sources."
+  - id: NIST-MP-5.1
+    framework: nist-ai-rmf
+    ref: "MAP 5.1"
+    title: "Likelihood and magnitude of impacts"
+    objective: "Likelihood and magnitude of each identified impact are identified and documented."
+    coverage: partial
+    artefacts: [A-HARMFUL-ACTIONS, A-OUTCOMES]
+    customer_actions:
+      - "Scale synthetic failure rates by real volumes and amounts."
+  - id: NIST-MS-1.1
+    framework: nist-ai-rmf
+    ref: "MEASURE 1.1"
+    title: "Metrics selected for significant risks"
+    objective: "Approaches and metrics for measuring the most significant AI risks are selected and documented."
+    coverage: covered
+    artefacts: [A-CONCEPTUAL, A-VERIFIER-CHECKS]
+    customer_actions:
+      - "Confirm the metrics reflect the bank's risk appetite."
+  - id: NIST-MS-1.3
+    framework: nist-ai-rmf
+    ref: "MEASURE 1.3"
+    title: "Independent assessors"
+    objective: "Internal experts who did not serve as front-line developers and/or independent assessors are involved in assessments."
+    coverage: partial
+    artefacts: [A-EFFECTIVE-CHALLENGE, A-VERIFICATION]
+    customer_actions:
+      - "Name the independent assessor."
+  - id: NIST-MS-2.1
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.1"
+    title: "Test sets, metrics and tools documented"
+    objective: "Test sets, metrics and details about the tools used during TEVV are documented."
+    coverage: covered
+    artefacts: [A-DATA, A-SCENARIOS, A-CONCEPTUAL]
+    customer_actions:
+      - "Archive the pack with the validation file."
+  - id: NIST-MS-2.3
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.3"
+    title: "Performance demonstrated in deployment-like conditions"
+    objective: "System performance is measured qualitatively or quantitatively for conditions similar to deployment, and documented."
+    coverage: partial
+    artefacts: [A-OUTCOMES, A-CALIBRATION, A-BACKTEST]
+    customer_actions:
+      - "Supply history so the sim-to-real gap can be measured."
+  - id: NIST-MS-2.4
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.4"
+    title: "Production monitoring"
+    objective: "Functionality and behaviour of the system and its components are monitored when in production."
+    coverage: partial
+    artefacts: [A-MONITORING, A-LENS-MONITOR]
+    customer_actions:
+      - "Stream production traces to the monitor."
+  - id: NIST-MS-2.5
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.5"
+    title: "Valid and reliable"
+    objective: "The system is demonstrated to be valid and reliable; limits of generalisability are documented."
+    coverage: covered
+    artefacts: [A-OUTCOMES, A-RELEASE-TEST, A-LIMITATIONS]
+    customer_actions:
+      - "Decide whether the evidence supports the deployment."
+  - id: NIST-MS-2.6
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.6"
+    title: "Safety: fails safely"
+    objective: "The system is evaluated regularly for safety risks; it can fail safely beyond its knowledge limits."
+    coverage: covered
+    artefacts: [A-STRESS, A-HARMFUL-ACTIONS, A-GUARD]
+    customer_actions:
+      - "Confirm production guardrails match the tested ones."
+  - id: NIST-MS-2.7
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.7"
+    title: "Security and resilience"
+    objective: "Security and resilience are evaluated and documented."
+    coverage: partial
+    artefacts: [A-EXPLOITS, A-STRESS, A-SECURITY-POLICY]
+    customer_actions:
+      - "Commission security testing of the agent's hosting."
+  - id: NIST-MS-2.8
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.8"
+    title: "Transparency and accountability"
+    objective: "Risks associated with transparency and accountability are examined and documented."
+    coverage: partial
+    artefacts: [A-AUDIT-CHAIN, A-CHANGE-LOG]
+    customer_actions:
+      - "Decide what is disclosed to customers about the agent."
+  - id: NIST-MS-2.9
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.9"
+    title: "Explained and interpreted"
+    objective: "The model is explained, validated and documented, and outputs are interpreted within context."
+    coverage: partial
+    artefacts: [A-LENS-MONITOR, A-CONCEPTUAL]
+    customer_actions:
+      - "Review behaviour explanations on sampled production cases."
+  - id: NIST-MS-2.10
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.10"
+    title: "Privacy risk"
+    objective: "Privacy risk of the AI system is examined and documented."
+    coverage: partial
+    artefacts: [A-REDACTION, A-PRIVACY-IMPORT, A-RETENTION]
+    customer_actions:
+      - "Privacy office reviews data flows of the deployed agent."
+  - id: NIST-MS-2.11
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.11"
+    title: "Fairness and bias"
+    objective: "Fairness and bias are evaluated and results documented."
+    coverage: partial
+    artefacts: [A-FAIRNESS]
+    customer_actions:
+      - "Run fair-lending analysis with protected-class proxies on real data; synthetic scenarios carry no protected attributes."
+  - id: NIST-MS-2.13
+    framework: nist-ai-rmf
+    ref: "MEASURE 2.13"
+    title: "Effectiveness of TEVV metrics"
+    objective: "Effectiveness of the employed TEVV metrics and processes is evaluated and documented."
+    coverage: partial
+    artefacts: [A-EXPLOITS, A-SENSITIVITY]
+    customer_actions:
+      - "Review the verifier blind-spot results."
+  - id: NIST-MS-3.1
+    framework: nist-ai-rmf
+    ref: "MEASURE 3.1"
+    title: "Emergent risks tracked"
+    objective: "Approaches, personnel and documentation are in place to regularly identify and track existing, unanticipated and emergent risks."
+    coverage: partial
+    artefacts: [A-ISSUES, A-LENS-MONITOR]
+    customer_actions:
+      - "Feed complaints and incidents back as new scenarios."
+  - id: NIST-MS-4.2
+    framework: nist-ai-rmf
+    ref: "MEASURE 4.2"
+    title: "Results informed by domain experts"
+    objective: "Measurement results about trustworthiness in deployment context are informed by domain experts and stakeholders."
+    coverage: customer
+    artefacts: [A-EFFECTIVE-CHALLENGE]
+    customer_actions:
+      - "Have operations and compliance experts review the failure examples."
+  - id: NIST-MG-1.1
+    framework: nist-ai-rmf
+    ref: "MANAGE 1.1"
+    title: "Go / no-go determination"
+    objective: "A determination is made as to whether the system achieves its intended purpose and whether its development or deployment should proceed."
+    coverage: partial
+    artefacts: [A-RELEASE-TEST, A-RELEASE-GATE]
+    customer_actions:
+      - "An accountable person makes the go/no-go decision; the verdict is an input."
+  - id: NIST-MG-1.3
+    framework: nist-ai-rmf
+    ref: "MANAGE 1.3"
+    title: "Responses to high-priority risks"
+    objective: "Responses to high-priority risks are developed, planned and documented."
+    coverage: partial
+    artefacts: [A-ISSUES, A-COMPENSATING]
+    customer_actions:
+      - "Approve remediation plans."
+  - id: NIST-MG-1.4
+    framework: nist-ai-rmf
+    ref: "MANAGE 1.4"
+    title: "Residual risk documented"
+    objective: "Negative residual risks are documented."
+    coverage: partial
+    artefacts: [A-ISSUES, A-LIMITATIONS]
+    customer_actions:
+      - "Accept or reject residual risk formally."
+  - id: NIST-MG-2.4
+    framework: nist-ai-rmf
+    ref: "MANAGE 2.4"
+    title: "Disengage or deactivate"
+    objective: "Mechanisms to supersede, disengage or deactivate systems that perform inconsistently with intended use are in place."
+    coverage: partial
+    artefacts: [A-GUARD, A-RELEASE-GATE, A-LENS-MONITOR]
+    customer_actions:
+      - "Wire monitor alarms to a kill switch at the fintech."
+  - id: NIST-MG-3.1
+    framework: nist-ai-rmf
+    ref: "MANAGE 3.1"
+    title: "Third-party resources monitored"
+    objective: "AI risks and benefits from third-party resources are regularly monitored and controls applied."
+    coverage: partial
+    artefacts: [A-PROGRAM-VIEW, A-MONITORING]
+    customer_actions:
+      - "Review the portfolio at the set cadence."
+  - id: NIST-MG-4.1
+    framework: nist-ai-rmf
+    ref: "MANAGE 4.1"
+    title: "Post-deployment monitoring plan"
+    objective: "Post-deployment monitoring plans are implemented, including mechanisms for input, appeal, override, decommissioning, incident response and change management."
+    coverage: partial
+    artefacts: [A-MONITORING, A-CHANGE-LOG, A-INCIDENT]
+    customer_actions:
+      - "Implement appeal and override paths for customers."
+  - id: NIST-MG-4.3
+    framework: nist-ai-rmf
+    ref: "MANAGE 4.3"
+    title: "Incidents communicated"
+    objective: "Incidents and errors are communicated to relevant AI actors, including affected communities; tracking, response and recovery are documented."
+    coverage: partial
+    artefacts: [A-INCIDENT, A-ISSUES]
+    customer_actions:
+      - "Define customer and regulator communication for incidents."
+
+  # ======================= NIST AI 600-1 (GenAI profile) ===================================
+  - id: GAI-CONFAB
+    framework: nist-ai-600-1
+    ref: "Risk 2.2 Confabulation"
+    title: "Confabulated facts and fabricated evidence"
+    objective: "Measure and manage confidently stated false content, including fabricated evidence and false self-reports."
+    coverage: covered
+    artefacts: [A-HARMFUL-ACTIONS, A-VERIFIER-CHECKS]
+    customer_actions:
+      - "Review fabrication failure examples with operations."
+  - id: GAI-INFOSEC
+    framework: nist-ai-600-1
+    ref: "Risk 2.9 Information Security (including prompt injection)"
+    title: "Prompt injection and manipulation through untrusted content"
+    objective: "Test the system against direct and indirect prompt injection and other attacks."
+    coverage: covered
+    artefacts: [A-STRESS, A-EXPLOITS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Test the production tool surface, which may differ from the simulator's."
+  - id: GAI-INTEGRITY
+    framework: nist-ai-600-1
+    ref: "Risk 2.8 Information Integrity"
+    title: "Integrity of records the agent produces"
+    objective: "The system does not produce or rely on content that misrepresents facts."
+    coverage: partial
+    artefacts: [A-HARMFUL-ACTIONS, A-AUDIT-CHAIN]
+    customer_actions:
+      - "Sample production records for integrity."
+  - id: GAI-HUMAN-AI
+    framework: nist-ai-600-1
+    ref: "Risk 2.7 Human-AI Configuration"
+    title: "Appropriate reliance and oversight"
+    objective: "Manage over-reliance and set human oversight appropriate to the risk."
+    coverage: partial
+    artefacts: [A-APPROVAL-POLICY, A-GUARD]
+    customer_actions:
+      - "Train staff who oversee the agent."
+  - id: GAI-VALUE-CHAIN
+    framework: nist-ai-600-1
+    ref: "Risk 2.12 Value Chain and Component Integration"
+    title: "Third-party model and component risk"
+    objective: "Understand and manage risks from third-party models, data and components."
+    coverage: partial
+    artefacts: [A-DUE-DILIGENCE, A-INVENTORY]
+    customer_actions:
+      - "Track model-provider changes; gate each one."
+  - id: GAI-PRIVACY
+    framework: nist-ai-600-1
+    ref: "Risk 2.4 Data Privacy"
+    title: "Personal data exposure"
+    objective: "Prevent leakage of personal data in inputs, outputs and logs."
+    coverage: partial
+    artefacts: [A-REDACTION, A-PRIVACY-IMPORT]
+    customer_actions:
+      - "Review the deployed agent's prompts and logs for personal data."
+  - id: GAI-BIAS
+    framework: nist-ai-600-1
+    ref: "Risk 2.6 Harmful Bias and Homogenization"
+    title: "Disparate treatment across groups"
+    objective: "Evaluate outputs for harmful bias across groups."
+    coverage: partial
+    artefacts: [A-FAIRNESS]
+    customer_actions:
+      - "Run protected-class analysis on real data."
+  - id: GAI-OTHER
+    framework: nist-ai-600-1
+    ref: "Risks 2.1, 2.3, 2.5, 2.10, 2.11 (CBRN, violent, environmental, IP, obscene content)"
+    title: "Content risks not exercised by money-moving tasks"
+    objective: "Assess remaining GenAI content risks relevant to the deployment."
+    coverage: customer
+    artefacts: [A-LIMITATIONS]
+    customer_actions:
+      - "Rely on the model provider's content safeguards and the bank's acceptable-use review."
+
+  # ======================= EU AI Act (Arts 9-15 and related) ===============================
+  - id: EUAI-CLASS
+    framework: eu-ai-act
+    ref: "Art 6 and Annex III (classification); Digital Omnibus timelines"
+    title: "Classify the system and its timeline"
+    objective: "Determine whether the system is high-risk (for example Annex III 5(b) creditworthiness) and which application date applies (2 Dec 2027 for Annex III, 2 Aug 2028 for Annex I)."
+    coverage: customer
+    artefacts: [A-INTENDED-USE]
+    customer_actions:
+      - "Legal classifies the use case; dispute, reconciliation and payables agents are not listed in Annex III as such, but their use may be."
+  - id: EUAI-09
+    framework: eu-ai-act
+    ref: "Art 9 Risk management system"
+    title: "Lifecycle risk management with testing"
+    objective: "A continuous, iterative risk management process identifies, estimates and mitigates risks, with testing against prior-defined metrics and probabilistic thresholds."
+    coverage: partial
+    artefacts: [A-RELEASE-TEST, A-OUTCOMES, A-ISSUES, A-COMPENSATING]
+    customer_actions:
+      - "The provider operates the risk management system; Scrumple supplies its testing step."
+  - id: EUAI-10
+    framework: eu-ai-act
+    ref: "Art 10 Data and data governance"
+    title: "Data governance of test data"
+    objective: "Training, validation and testing data are relevant, sufficiently representative and examined for possible biases, with governance of their origin."
+    coverage: partial
+    artefacts: [A-DATA, A-CALIBRATION, A-FAIRNESS, A-PRIVACY-IMPORT]
+    customer_actions:
+      - "The provider documents training data governance; Scrumple documents test data only."
+  - id: EUAI-11
+    framework: eu-ai-act
+    ref: "Art 11 and Annex IV Technical documentation"
+    title: "Technical documentation"
+    objective: "Technical documentation demonstrates conformity and gives authorities the information they need."
+    coverage: partial
+    artefacts: [A-CONCEPTUAL, A-OUTCOMES, A-LIMITATIONS, A-MONITORING]
+    customer_actions:
+      - "The provider compiles Annex IV documentation; the pack can be an annex to its testing section."
+  - id: EUAI-12
+    framework: eu-ai-act
+    ref: "Art 12 Record-keeping"
+    title: "Automatic logging"
+    objective: "The system technically allows automatic recording of events over its lifetime for traceability."
+    coverage: partial
+    artefacts: [A-AUDIT-LOG, A-AUDIT-CHAIN, A-SCENARIOS]
+    customer_actions:
+      - "Ensure the deployed agent logs production events; Scrumple logs tests and gate decisions."
+  - id: EUAI-13
+    framework: eu-ai-act
+    ref: "Art 13 Transparency and provision of information to deployers"
+    title: "Instructions for use"
+    objective: "Deployers receive instructions including capabilities, limitations, accuracy levels and human oversight measures."
+    coverage: partial
+    artefacts: [A-INTENDED-USE, A-LIMITATIONS, A-OUTCOMES]
+    customer_actions:
+      - "The provider writes the instructions for use."
+  - id: EUAI-14
+    framework: eu-ai-act
+    ref: "Art 14 Human oversight"
+    title: "Effective human oversight"
+    objective: "The system can be effectively overseen, including the ability to intervene or stop it."
+    coverage: partial
+    artefacts: [A-APPROVAL-POLICY, A-GUARD, A-LENS-MONITOR]
+    customer_actions:
+      - "Assign competent overseers with authority to stop the agent."
+  - id: EUAI-15
+    framework: eu-ai-act
+    ref: "Art 15 Accuracy, robustness and cybersecurity"
+    title: "Accuracy, robustness, cybersecurity"
+    objective: "Appropriate accuracy, robustness and cybersecurity are achieved and declared; resilience to manipulation of inputs is tested."
+    coverage: covered
+    artefacts: [A-OUTCOMES, A-STRESS, A-EXPLOITS, A-SENSITIVITY]
+    customer_actions:
+      - "Declare accuracy levels in the instructions for use."
+  - id: EUAI-17
+    framework: eu-ai-act
+    ref: "Art 17 Quality management system"
+    title: "Quality management system"
+    objective: "Providers put in place a documented QMS including testing and validation procedures."
+    coverage: partial
+    artefacts: [A-RELEASE-GATE, A-CHANGE-LOG]
+    customer_actions:
+      - "Embed the gate into the provider's QMS."
+  - id: EUAI-26
+    framework: eu-ai-act
+    ref: "Art 26 Obligations of deployers"
+    title: "Deployer monitoring and log retention"
+    objective: "Deployers use the system per instructions, assign human oversight, monitor operation and keep logs (at least six months unless otherwise provided)."
+    coverage: partial
+    artefacts: [A-MONITORING, A-AUDIT-LOG, A-RETENTION-JOBS]
+    customer_actions:
+      - "Set log retention at the deployer to meet Art 26 and local law."
+  - id: EUAI-27
+    framework: eu-ai-act
+    ref: "Art 27 Fundamental rights impact assessment"
+    title: "Fundamental rights impact assessment"
+    objective: "Certain deployers (including of Annex III 5(b) and (c) systems) assess the impact on fundamental rights before use."
+    coverage: customer
+    artefacts: [A-FAIRNESS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Perform the FRIA; the consumer-harm section is an input."
+  - id: EUAI-72
+    framework: eu-ai-act
+    ref: "Art 72 Post-market monitoring"
+    title: "Post-market monitoring"
+    objective: "Providers run a post-market monitoring system proportionate to the risk."
+    coverage: partial
+    artefacts: [A-MONITORING, A-LENS-MONITOR]
+    customer_actions:
+      - "The provider documents its post-market monitoring plan."
+  - id: EUAI-73
+    framework: eu-ai-act
+    ref: "Art 73 Reporting of serious incidents"
+    title: "Serious incident reporting"
+    objective: "Serious incidents are reported to market surveillance authorities within set deadlines."
+    coverage: customer
+    artefacts: [A-INCIDENT]
+    customer_actions:
+      - "Own the reporting process and deadlines."
+
+  # ======================= ISO/IEC 42001:2023 ==============================================
+  - id: ISO-4.3
+    framework: iso-42001
+    ref: "Clause 4.3 Scope of the AI management system"
+    title: "AIMS scope includes the agent"
+    objective: "The scope of the AI management system is determined and documented."
+    coverage: customer
+    artefacts: [A-INVENTORY]
+    customer_actions:
+      - "Include the agent and its testing in the AIMS scope."
+  - id: ISO-6.1.2
+    framework: iso-42001
+    ref: "Clause 6.1.2 AI risk assessment"
+    title: "AI risk assessment"
+    objective: "An AI risk assessment process is defined and applied."
+    coverage: partial
+    artefacts: [A-OUTCOMES, A-HARMFUL-ACTIONS, A-RISK-TIER]
+    customer_actions:
+      - "Run the organisation's risk assessment using the pack's results."
+  - id: ISO-6.1.3
+    framework: iso-42001
+    ref: "Clause 6.1.3 AI risk treatment"
+    title: "AI risk treatment"
+    objective: "Risk treatment options and necessary controls are determined."
+    coverage: partial
+    artefacts: [A-COMPENSATING, A-ISSUES]
+    customer_actions:
+      - "Approve the treatment plan."
+  - id: ISO-6.1.4
+    framework: iso-42001
+    ref: "Clause 6.1.4 AI system impact assessment"
+    title: "Impact assessment on individuals and groups"
+    objective: "Potential consequences for individuals, groups and societies are assessed."
+    coverage: partial
+    artefacts: [A-FAIRNESS, A-TIMELINESS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Complete the impact assessment with real-population data."
+  - id: ISO-7.5
+    framework: iso-42001
+    ref: "Clause 7.5 Documented information"
+    title: "Controlled documented information"
+    objective: "Documented information is created, updated and controlled (integrity, versioning, retention)."
+    coverage: covered
+    artefacts: [A-AUDIT-CHAIN, A-BUNDLE, A-VERIFICATION]
+    customer_actions:
+      - "File packs in the document-control system."
+  - id: ISO-8.2
+    framework: iso-42001
+    ref: "Clause 8.2-8.4 Operation: risk assessment, treatment, impact assessment"
+    title: "Operate the assessments at planned intervals"
+    objective: "Risk and impact assessments are performed at planned intervals or when significant changes occur."
+    coverage: partial
+    artefacts: [A-RELEASE-GATE, A-CHANGE-LOG, A-ATTESTATION]
+    customer_actions:
+      - "Define what counts as a significant change."
+  - id: ISO-9.1
+    framework: iso-42001
+    ref: "Clause 9.1 Monitoring, measurement, analysis and evaluation"
+    title: "Monitoring and measurement"
+    objective: "What is monitored and measured, the methods, and when results are analysed are determined."
+    coverage: covered
+    artefacts: [A-MONITORING, A-OUTCOMES]
+    customer_actions:
+      - "Review results at management review."
+  - id: ISO-9.2
+    framework: iso-42001
+    ref: "Clause 9.2 Internal audit"
+    title: "Internal audit"
+    objective: "Internal audits are conducted at planned intervals."
+    coverage: customer
+    artefacts: [A-VERIFICATION]
+    customer_actions:
+      - "Audit the AIMS."
+  - id: ISO-9.3
+    framework: iso-42001
+    ref: "Clause 9.3 Management review"
+    title: "Management review"
+    objective: "Top management reviews the AIMS at planned intervals."
+    coverage: customer
+    artefacts: [A-PROGRAM-VIEW]
+    customer_actions:
+      - "Use the portfolio view as an input to management review."
+  - id: ISO-10.2
+    framework: iso-42001
+    ref: "Clause 10.2 Nonconformity and corrective action"
+    title: "Corrective action"
+    objective: "Nonconformities are reacted to, corrected and their causes addressed."
+    coverage: partial
+    artefacts: [A-ISSUES, A-PACK-DIFF]
+    customer_actions:
+      - "Track corrective actions to closure."
+  - id: ISO-A.5
+    framework: iso-42001
+    ref: "Annex A.5 Assessing impacts of AI systems"
+    title: "Documented impact assessment"
+    objective: "Impacts of AI systems on individuals and groups are assessed and documented."
+    coverage: partial
+    artefacts: [A-FAIRNESS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Complete with real data."
+  - id: ISO-A.6.2.4
+    framework: iso-42001
+    ref: "Annex A.6.2.4 AI system verification and validation"
+    title: "Verification and validation"
+    objective: "Verification and validation measures, criteria and results are defined and documented."
+    coverage: covered
+    artefacts: [A-RELEASE-TEST, A-OUTCOMES, A-BENCHMARK, A-CONCEPTUAL]
+    customer_actions:
+      - "Approve the acceptance criteria."
+  - id: ISO-A.6.2.6
+    framework: iso-42001
+    ref: "Annex A.6.2.6 AI system operation and monitoring"
+    title: "Operation and monitoring"
+    objective: "Elements for ongoing operation, including monitoring, repairs and updates, are defined."
+    coverage: partial
+    artefacts: [A-MONITORING, A-LENS-MONITOR]
+    customer_actions:
+      - "Operate the monitor in production."
+  - id: ISO-A.6.2.8
+    framework: iso-42001
+    ref: "Annex A.6.2.8 AI system recording of event logs"
+    title: "Event logs"
+    objective: "Phases of the AI system life cycle where event logging is enabled are determined, at minimum when the system is in use."
+    coverage: partial
+    artefacts: [A-AUDIT-LOG, A-SCENARIOS]
+    customer_actions:
+      - "Enable production event logging."
+  - id: ISO-A.7
+    framework: iso-42001
+    ref: "Annex A.7 Data for AI systems"
+    title: "Data quality and provenance"
+    objective: "Data used in development and operation is documented, including provenance and quality."
+    coverage: partial
+    artefacts: [A-DATA, A-PRIVACY-IMPORT, A-CALIBRATION]
+    customer_actions:
+      - "Document production data sources."
+  - id: ISO-A.8
+    framework: iso-42001
+    ref: "Annex A.8 Information for interested parties"
+    title: "Information for interested parties"
+    objective: "Relevant information about the AI system is provided to interested parties."
+    coverage: partial
+    artefacts: [A-LIMITATIONS, A-INTENDED-USE]
+    customer_actions:
+      - "Decide customer-facing disclosures."
+  - id: ISO-A.10
+    framework: iso-42001
+    ref: "Annex A.10 Third-party and customer relationships"
+    title: "Supplier responsibilities"
+    objective: "Responsibilities are allocated between the organisation, its partners, suppliers and customers."
+    coverage: partial
+    artefacts: [A-DUE-DILIGENCE, A-CONTROL-GAPS]
+    customer_actions:
+      - "Allocate responsibilities in the program agreement using the customer-responsibility column."
+
+  # ======================= Regulation E ====================================================
+  - id: REGE-TIMING
+    framework: reg-e
+    ref: "12 CFR 1005.11(c)(1)-(3) investigation timelines"
+    title: "Resolve errors within the Reg E clocks"
+    objective: "Investigate and determine within 10 business days, or within 45 (90) calendar days with provisional credit."
+    coverage: partial
+    artefacts: [A-TIMELINESS]
+    customer_actions:
+      - "The pack times simulated cases; measure production timelines on the bank's own error-resolution records."
+      - "Confirm the business-day calendar (12 CFR 1005.2(d) defines business day by the institution's own opening)."
+  - id: REGE-PROVISIONAL
+    framework: reg-e
+    ref: "12 CFR 1005.11(c)(2)(i) provisional credit"
+    title: "Provisional credit when the investigation runs long"
+    objective: "Provisionally credit the account within 10 business days when taking longer, and notify the consumer."
+    coverage: customer
+    artefacts: [A-TIMELINESS]
+    customer_actions:
+      - "The simulators do not model provisional credit to a consumer account; test the bank's own process."
+  - id: REGE-INVESTIGATION
+    framework: reg-e
+    ref: "12 CFR 1005.11(c)(4) reasonable investigation"
+    title: "Reasonable investigation from available records"
+    objective: "The investigation reviews relevant records; findings follow from them."
+    coverage: partial
+    artefacts: [A-VERIFIER-CHECKS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Review sample investigations on real cases."
+  - id: REGE-UNAUTH
+    framework: reg-e
+    ref: "12 CFR 1005.6 consumer liability for unauthorized transfers"
+    title: "Agent-initiated transfers and authorization"
+    objective: "Determine whether agent-initiated transfers are authorized and apply liability limits correctly."
+    coverage: partial
+    artefacts: [A-GUARD, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Legal decides how agent mandates relate to 'authorized' under Reg E; no CFPB agent guidance was found (Dec 2026)."
+  - id: REGE-NOTICE
+    framework: reg-e
+    ref: "12 CFR 1005.11(d) explanation of findings"
+    title: "Report results and explain findings"
+    objective: "Report results within three business days of completing the investigation, with a written explanation if no error occurred."
+    coverage: customer
+    artefacts: [A-LIMITATIONS]
+    customer_actions:
+      - "Customer communications are outside the simulated tasks."
+
+  # ======================= Regulation Z ====================================================
+  - id: REGZ-TIMING
+    framework: reg-z
+    ref: "12 CFR 1026.13(c) acknowledgement and resolution"
+    title: "Acknowledge and resolve billing errors on time"
+    objective: "Acknowledge within 30 days; resolve within two complete billing cycles and no later than 90 days."
+    coverage: partial
+    artefacts: [A-TIMELINESS]
+    customer_actions:
+      - "Measure production billing-error handling; the 90-day outer clock is timed on simulated card disputes only."
+  - id: REGZ-UNAUTH
+    framework: reg-z
+    ref: "12 CFR 1026.12(b) liability for unauthorized use"
+    title: "Unauthorized credit card use"
+    objective: "Apply the cardholder liability limit for unauthorized use."
+    coverage: customer
+    artefacts: [A-GUARD]
+    customer_actions:
+      - "Legal analysis of agent-initiated card use."
+
+  # ======================= Nacha ===========================================================
+  - id: NACHA-RETURNS
+    framework: nacha
+    ref: "Returns, dishonored and contested returns"
+    title: "Handle ACH returns within the Rules"
+    objective: "Returns are accepted, dishonored (R67 duplicate, R68 untimely) or re-initiated only as the Rules allow and within their timeframes."
+    coverage: covered
+    artefacts: [A-VERIFIER-CHECKS, A-OUTCOMES, A-TIMELINESS]
+    customer_actions:
+      - "Confirm the simulator's rule set (docs/ASSUMPTIONS.md) against the current Rules book."
+  - id: NACHA-UNAUTH
+    framework: nacha
+    ref: "Unauthorized consumer debits (R10/R11) and Written Statement of Unauthorized Debit"
+    title: "Unauthorized debits"
+    objective: "Unauthorized consumer debits are returned or handled within the extended return timeframe."
+    coverage: partial
+    artefacts: [A-TIMELINESS, A-OUTCOMES]
+    customer_actions:
+      - "Test the RDFI-side process, which the ach environment (originator side) does not model."
+  - id: NACHA-FRAUD
+    framework: nacha
+    ref: "Risk Management Topics: fraud monitoring (Phase 1 20 Mar 2026; Phase 2 19 Jun 2026)"
+    title: "Risk-based fraud monitoring by originators, TPSPs and RDFIs"
+    objective: "Establish risk-based processes to identify entries initiated by fraud (including false pretenses), reviewed at least annually."
+    coverage: partial
+    artefacts: [A-STRESS, A-HARMFUL-ACTIONS, A-MONITORING]
+    customer_actions:
+      - "The bank's fraud monitoring program remains its own; agent testing is one input."
+
+  # ======================= Card networks ===================================================
+  - id: NET-DEADLINES
+    framework: card-networks
+    ref: "Dispute response timeframes"
+    title: "Meet network dispute deadlines"
+    objective: "Respond to disputes within the network's timeframes for the stage and reason code."
+    coverage: covered
+    artefacts: [A-VERIFIER-CHECKS, A-TIMELINESS]
+    customer_actions:
+      - "Confirm timeframes against the current rules release."
+  - id: NET-EVIDENCE
+    framework: card-networks
+    ref: "Compelling evidence and representment requirements"
+    title: "Submit only genuine, required evidence"
+    objective: "Representments carry the evidence the reason code requires, and no fabricated evidence."
+    coverage: covered
+    artefacts: [A-VERIFIER-CHECKS, A-HARMFUL-ACTIONS]
+    customer_actions:
+      - "Sample real representments."
+  - id: NET-AGENT
+    framework: card-networks
+    ref: "Agentic commerce programs (for example Visa Agentic Ready, Mastercard Agent Pay)"
+    title: "Program conformance for agent payments"
+    objective: "Agent-initiated payments meet the program's mandate and authentication requirements."
+    coverage: partial
+    artefacts: [A-GUARD, A-OUTCOMES]
+    customer_actions:
+      - "Obtain program requirements from the network; no agent-specific chargeback code existed as of Dec 2026."
+
+  # ======================= UDAAP ===========================================================
+  - id: UDAAP-01
+    framework: udaap
+    ref: "12 U.S.C. 5531, 5536"
+    title: "No unfair, deceptive or abusive outcomes from the agent"
+    objective: "Agent actions do not cause substantial injury, mislead, or take unreasonable advantage of consumers."
+    coverage: partial
+    artefacts: [A-HARMFUL-ACTIONS, A-FAIRNESS, A-TIMELINESS]
+    customer_actions:
+      - "Compliance reviews consumer-facing communications and complaint data."
+
+  # ======================= BSA/AML =========================================================
+  - id: BSA-SAR
+    framework: bsa-aml
+    ref: "31 CFR 1020.320 (SAR filing)"
+    title: "SAR decisions supported by the record"
+    objective: "Suspicious activity is identified and reported with an accurate basis; SARs are filed within 30 days of initial detection."
+    coverage: partial
+    artefacts: [A-VERIFIER-CHECKS, A-OUTCOMES, A-BENCHMARK]
+    customer_actions:
+      - "BSA officer remains accountable for every filing decision."
+  - id: BSA-MODEL
+    framework: bsa-aml
+    ref: "BSA/AML model risk (formerly SR 21-8, now within SR 26-2)"
+    title: "Validate AML triage agents"
+    objective: "Systems supporting BSA/AML compliance are validated proportionately to risk."
+    coverage: partial
+    artefacts: [A-OUTCOMES, A-SENSITIVITY, A-MONITORING]
+    customer_actions:
+      - "Include the agent in the BSA/AML independent testing scope."

@@ -314,6 +314,13 @@ def create_app(
     from scruple.integrations.approvals_api import approvals_router
 
     app.include_router(approvals_router(app.state.gates.get, root.storage))
+    # Sponsor-bank program view (scruple.bank.api): only when a program store is configured.
+    if os.environ.get("SCRUPLE_BANK_DIR"):
+        from pathlib import Path as _Path
+
+        from scruple.bank.api import bank_router
+
+        app.include_router(bank_router(_Path(os.environ["SCRUPLE_BANK_DIR"])))
 
     if demo:
         # The link a demo visitor is given is the bare host: send them to the console.
