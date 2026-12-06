@@ -27,8 +27,8 @@
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/scrumple-film.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=20261206c">
-<link rel="stylesheet" href="pages.css?v=20261206c">
+<link rel="stylesheet" href="site.css?v=20261207b">
+<link rel="stylesheet" href="pages.css?v=20261207b">
 <style>
 /* The homepage: three screens and a footer.
    1. hero      the claim and two buttons on the left (read first, F pattern), the one-minute film
@@ -53,14 +53,14 @@ a { color: inherit; }
 .head { display: grid; gap: 12px; margin-bottom: 28px; max-width: 760px; }
 
 /* ---------- 1. hero ---------- */
-.hero { padding-block: 40px 0; }
+.hero { padding-block: 64px 56px; background: #070B14; }
 .hero-in { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 44px; align-items: center; }
-.copy { display: grid; gap: 22px; align-content: center; }
-.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; color: var(--accent); }
+.copy { display: grid; gap: 26px; align-content: center; }
+.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; font-weight: 400; letter-spacing: 0.01em; color: #7F8BA3; }
 .hero h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(42px, 4.6vw, 66px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
 .hero h1 em { font-style: normal; color: var(--brass); }
 .sub { font-size: 18px; line-height: 1.55; color: #C5CCDA; text-wrap: pretty; }
-.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
 /* the two buttons: same height, generous targets (Fitts), one filled, one outlined */
 .hb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; font-family: var(--f-body); font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: 3px; transition: background-color .18s, border-color .18s, color .18s; }
 .hb.cta { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
@@ -69,8 +69,8 @@ a { color: inherit; }
 .hb.alt small { font-size: 14px; font-weight: 500; color: var(--brass); }
 .hb.alt:hover, .hb.alt:focus-visible { border-color: var(--brass); color: #fff; outline: none; }
 .hb:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
-.risk { font-size: 14px; color: var(--muted); line-height: 1.5; }
-.risk b { color: var(--fg); font-weight: 600; }
+.risk { font-size: 13.5px; color: #7F8BA3; line-height: 1.55; max-width: 440px; }
+.risk b { color: #B1BACC; font-weight: 500; }
 
 /* the film: a desktop in a quiet frame */
 .film { position: relative; min-width: 0; }
@@ -80,19 +80,19 @@ a { color: inherit; }
 .film-play::before { content: ""; width: 0; height: 0; border-left: 14px solid currentColor; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
 .film.still .film-play { display: inline-flex; }
 .film-play:hover, .film-play:focus-visible { background: rgba(10, 30, 22, 0.92); border-color: var(--accent); outline: none; }
-.film-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.film-cap b { color: var(--fg); font-weight: 600; }
+.film-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: #7F8BA3; }
+.film-cap b { color: #B1BACC; font-weight: 500; }
 .film-cap button { margin-left: auto; font: 600 13px var(--f-body); color: var(--fg); background: none; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 5px 12px; cursor: pointer; min-height: 32px; }
 .film-cap button:hover, .film-cap button:focus-visible { border-color: var(--accent); outline: none; }
 
 /* the facts that make buying feel safe: real numbers only */
-.facts { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--rule); background: rgba(9, 14, 27, 0.94); border-radius: 6px; }
-.facts li { padding: 18px 22px; display: grid; gap: 4px; align-content: start; border-right: 1px solid var(--rule); }
+.facts { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
+.facts li { padding: 22px 24px; display: grid; gap: 6px; align-content: start; border-right: 1px solid var(--rule); }
 .facts li:last-child { border-right: 0; }
 .facts b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.facts span { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.facts span { font-size: 14px; line-height: 1.45; color: #8C97AE; }
 .facts .ctr b { color: var(--accent); }
-.facts .ctr a { color: var(--muted); text-underline-offset: 3px; }
+.facts .ctr a { color: #8C97AE; text-underline-offset: 3px; }
 
 /* ---------- 2. the gallery ---------- */
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 120px; gap: 8px; }
@@ -187,7 +187,7 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
   .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .hero { padding-top: 28px; }
+  .hero { padding-top: 36px; padding-bottom: 40px; }
   .hero h1 { font-size: clamp(34px, 9.6vw, 42px); }
   .sub { font-size: 17px; }
   .acts { flex-direction: column; align-items: stretch; }
@@ -270,7 +270,7 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
 <!-- /chrome:header -->
 
 <main id="top">
-  <section class="band hero" aria-labelledby="hero-h">
+  <section class="band hero" aria-labelledby="hero-h" data-field-clear>
     <div class="hero-in">
       <div class="copy">
         <p class="kick">For fintechs, AI labs and agent-payment platforms</p>
@@ -465,7 +465,7 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
 </footer>
 <!-- /chrome:footer -->
 
-<script src="nav.js?v=20261206c" defer></script>
+<script src="nav.js?v=20261207b" defer></script>
 <script>
 /* the homepage's own script: the film, the gallery clips, and the test counter. No library. */
 (() => {
