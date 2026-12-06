@@ -8,7 +8,9 @@
  *               drifts slowly on its own. Moon, stars, meteors and satellite are left out.
  *   payments    ledger entries leave the limb on the lit side and arc out into horizontal lines
  *               that run across the page, fading as they go. Near the pointer they lift and slow.
- * Lines of text get a soft hole in the field, so no glyph sits under a word.
+ * Lines of text get a soft hole in the field, so no glyph sits under a word. A page can mark a
+ * clear zone with data-field-clear (the home hero): nothing is drawn above that element's bottom
+ * edge, and the field fades in over the 320px below it, so the planet arrives as you scroll.
  * Under reduced motion everything holds still. The globe redraws at most ~15 times a second,
  * (~5 while it only drifts), the streams ~30, and nothing runs while the tab is hidden.
  */
@@ -201,10 +203,24 @@
     const SPAN = 36;   // seconds of globe spin over the whole page: three quarters of a turn
     const target = () => { const max = Math.max(1, doc.scrollHeight - innerHeight); return (scrollY / max) * SPAN; };
     let cur = target(), drift = 0, prev = 0, lastEarth = 0, lastScroll = -1;
+    const clearEl = document.querySelector("[data-field-clear]"), FADE = 320;
+    let maskY = NaN, blank = false;
     function frame(now) {
       const dt = Math.min(0.1, (now - prev) / 1000 || 0); prev = now;
       if (!reduce) { drift += dt * 0.35; cur += (target() - cur) * Math.min(1, dt * 5); }
       const t = 2 + cur + drift, sy = scrollY;
+      // a clear zone: nothing is drawn above the bottom of [data-field-clear]; below it the field fades in
+      const Y = clearEl ? clearEl.getBoundingClientRect().bottom : -1e4;
+      if (Y !== maskY) {
+        maskY = Y;
+        const m = Y <= -FADE ? "none" : `linear-gradient(to bottom, transparent ${Math.round(Y)}px, #000 ${Math.round(Y + FADE)}px)`;
+        cv.style.webkitMaskImage = m; cv.style.maskImage = m;
+      }
+      if (Y >= H) {   // the clear zone fills the screen: draw nothing, let the streams wait
+        if (!blank) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); blank = true; }
+        return;
+      }
+      blank = false;
       let moved = false;
       if (sy !== lastScroll) { readBoxes(0, 0, W, H); buildMask(); lastScroll = sy; moved = true; }   // text moved: new holes
       // the planet redraws ~15 times a second while it is being scrolled, ~5 while it only drifts
