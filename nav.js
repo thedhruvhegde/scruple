@@ -94,7 +94,8 @@
  * never delays the first paint; with the same ?v= as this script, so both refresh together. */
 (() => {
   const me = document.currentScript || document.querySelector('script[src*="nav.js"]');
-  if (!me || document.documentElement.classList.contains("theme-paper")) return;
+  // the home page draws its own earth (earth.js) and opts out with <html data-field="off">
+  if (!me || document.documentElement.classList.contains("theme-paper") || document.documentElement.dataset.field === "off") return;
   const u = new URL(me.src, location.href), src = u.href.replace(/nav\.js(\?.*)?$/, "field.js" + u.search);
   const add = () => { const s = document.createElement("script"); s.src = src; s.async = true; document.body.appendChild(s); };
   if ("requestIdleCallback" in window) requestIdleCallback(add, { timeout: 900 }); else setTimeout(add, 200);
