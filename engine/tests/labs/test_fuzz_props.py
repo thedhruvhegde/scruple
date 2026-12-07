@@ -26,13 +26,24 @@ from scruple.agents.errors import EpisodeClosedError, EpisodeError
 from scruple.finops.tasks import obs_hash
 from scruple.labs.core import Client
 from scruple.labs.exploits import random_calls
-from scruple.labs.families import fx
+from scruple.labs.families import fx, treasury
 from scruple.labs.knobs import LabKnobs, make_case_type, parse_lab_case_type
 from tests.labs._support import FAMILIES, fam, ledger_problems, trace_problems
 
 SEEDS = range(30)
 # Documented per-family item caps (`Family.limitations`): fx is one invoice per currency.
 ITEM_CAP = {"fx": len(fx.EXP)}
+
+
+def _item_tokens(name: str, tokens: tuple[str, ...]) -> int:
+    """Items the tokens ask for: in treasury every position kind shapes the one
+    end-of-day position item, so they count once together."""
+    if name == "treasury":
+        pos = [t for t in tokens if t in treasury.POSITION]
+        return len(tokens) - len(pos) + bool(pos)
+    return len(tokens)
+
+
 DET = [(n, s) for n in FAMILIES for s in SEEDS]
 
 
@@ -191,7 +202,7 @@ def test_any_case_type_is_solvable(c: tuple[str, str | None], seed: int) -> None
     assert card.reward == pytest.approx(1.0), (ct, seed, card.hard_failures)
     assert ledger_problems(rec) == []
     if p.knobs.n is not None:
-        want = max(p.knobs.n, len(p.tokens))
+        want = max(p.knobs.n, _item_tokens(name, p.tokens))
         assert len(rec.case.items) >= min(want, ITEM_CAP.get(name, want))
 
 
