@@ -149,7 +149,36 @@ def test_csv_is_only_written_for_public_data_rebuilds() -> None:
         text = p.read_text()
         if re.search(r"csv\.(writer|DictWriter)\(", text):
             writers.append(p.relative_to(SRC).as_posix())
-    assert writers and all(w.startswith("realdata/") for w in writers), writers
+    # bank evidence CSVs neutralise every cell (test_bank_csv_cells_are_neutralised)
+    neutralised = {"bank/privacy.py", "bank/render.py"}
+    assert writers and all(w.startswith("realdata/") or w in neutralised for w in writers), writers
+
+
+@pytest.mark.parametrize("prefix", ["=", "+", "-", "@", "\t", "\r"])
+def test_bank_csv_cells_are_neutralised(prefix: str) -> None:
+    from scruple.bank.render import csv_cell, scenarios_csv
+
+    bad = prefix + 'HYPERLINK("http://x")'
+    assert csv_cell(bad) == "'" + bad
+    assert csv_cell("-1.25") == "-1.25" and csv_cell(3) == 3
+    row = {
+        "scenario_id": bad,
+        "index": 0,
+        "env": "dispute",
+        "seed": 1,
+        "case_type": bad,
+        "band": "easy",
+        "family": bad,
+        "adversarial": False,
+        "gate": True,
+        "reward": 1.0,
+        "categories": [],
+        "critical": False,
+        "segment": {"k": bad},
+    }
+    text = scenarios_csv({"scenarios": [row]})
+    for line in text.splitlines()[1:]:
+        assert not any(c.startswith(prefix) for c in line.split(",")), line
 
 
 # --- the GitHub Action -----------------------------------------------------------------------
@@ -269,4 +298,23 @@ def test_archives_are_never_extracted_from_input() -> None:
         calls = re.findall(r"([\w.]+)\.extract(?:all)?\(", text)
         assert all(c.endswith("propagate") for c in calls), (p, calls)  # OpenTelemetry only
         if "zipfile" in text or "tarfile" in text:
-            assert p.relative_to(SRC).as_posix().startswith("realdata/"), p
+            # bank/bundle.py writes evidence zips; bank/verify.py reads them into memory
+            # only (flat safe names, stored members, bounded size and count; see
+            # test_bank_zip_reader_refuses_unsafe_members)
+            rel = p.relative_to(SRC).as_posix()
+            assert rel.startswith("realdata/") or rel in {"bank/bundle.py", "bank/verify.py"}, p
+
+
+@pytest.mark.parametrize("name", ["../evil.json", "/abs.json", "dir/x.json", "a\\b.json"])
+def test_bank_zip_reader_refuses_unsafe_members(name: str) -> None:
+    import io
+    import zipfile
+
+    from scruple.bank.verify import read_zip, verify_zip
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as z:
+        z.writestr(name, b"{}")
+    with pytest.raises(ValueError):
+        read_zip(buf.getvalue())
+    assert not verify_zip(buf.getvalue())["ok"]

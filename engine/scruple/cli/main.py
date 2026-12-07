@@ -417,6 +417,7 @@ def build_parser() -> argparse.ArgumentParser:
     __import__("scruple.sandbox.cli", fromlist=["x"]).add_sandbox_parser(sub)
     __import__("scruple.adversary.cli", fromlist=["x"]).add_adversary_parser(sub)
     __import__("scruple.labs.cli", fromlist=["x"]).add_envs_parser(sub)  # lab env families
+    __import__("scruple.bank.cli", fromlist=["x"]).add_bank_parsers(sub)  # controls, evidence, bank
     return p
 
 

@@ -1,0 +1,203 @@
+# Third-party due-diligence questionnaire, answered from Scrumple's code, tests and the
+# evidence pack. Domains follow the due-diligence factors of the 2023 interagency
+# third-party guidance. `basis`:
+#   code   - answered from engine code (the module must import) and its tests;
+#   pack   - answered from this evidence pack (the section must hold evidence);
+#   vendor - needs an attestation or document from the vendor (Scrumple or the fintech);
+#   bank   - the bank's own assessment.
+# An answer from code or the pack states what the software does; it is not an
+# attestation by any person.
+version: "2026.12.1"
+questions:
+  - id: DD-01
+    domain: "Strategies and goals"
+    question: "What does the service do for the program?"
+    basis: pack
+    evidence: [inventory.intended_use]
+    answer: "Pre-deployment and periodic testing of the AI agent on synthetic cases, with grading by replay and hash-chained evidence; it does not operate the agent."
+  - id: DD-02
+    domain: "Legal and regulatory compliance"
+    question: "Does the vendor claim the service makes the bank or the fintech compliant?"
+    basis: code
+    evidence: ["scruple.bank.pack:DISCLAIMER"]
+    answer: "No. Every pack states it is not a regulatory approval, validation opinion, certification or attestation of compliance."
+  - id: DD-03
+    domain: "Legal and regulatory compliance"
+    question: "Which obligations is the evidence mapped to?"
+    basis: pack
+    evidence: [controls]
+    answer: "SR 26-2/OCC 2026-13, SR 11-7/OCC 2011-12, the 2023 interagency third-party guidance, FFIEC IT Handbook booklets, NIST AI RMF 1.0 and AI 600-1, the EU AI Act as amended by the Digital Omnibus, ISO/IEC 42001, Reg E, Reg Z, Nacha, card network rules, UDAAP and BSA/AML; coverage is reported per control as covered, partial or customer responsibility."
+  - id: DD-04
+    domain: "Financial condition"
+    question: "Audited financial statements of the vendor."
+    basis: vendor
+    evidence: []
+    answer: "Not answerable from code. Request from the vendor."
+  - id: DD-05
+    domain: "Business experience"
+    question: "References from other financial institutions."
+    basis: vendor
+    evidence: []
+    answer: "Not answerable from code. Request from the vendor."
+  - id: DD-06
+    domain: "Qualifications and backgrounds of key personnel"
+    question: "Who validates the verifiers and statistics, and with what qualifications?"
+    basis: vendor
+    evidence: []
+    answer: "Not answerable from code. Request from the vendor."
+  - id: DD-07
+    domain: "Risk management"
+    question: "How is a candidate agent kept from release when the evidence is insufficient?"
+    basis: code
+    evidence: ["scruple.gate.agent_ci:decide", "scruple.suite.report:release_test"]
+    answer: "The CI release gate exits non-zero on BLOCK and, by default, on HOLD (fail closed); the release test uses anytime-valid e-processes so more scenarios can be added without inflating error."
+  - id: DD-08
+    domain: "Risk management"
+    question: "How are grading results protected from the agent's own claims?"
+    basis: code
+    evidence: ["scruple.suite.runner:grade_calls"]
+    answer: "Grading replays the agent's tool calls through a fresh episode and scores the ledger and trace; the agent's report is checked against them, never trusted."
+  - id: DD-09
+    domain: "Risk management"
+    question: "Are the verifiers themselves tested against gaming?"
+    basis: code
+    evidence: ["scruple.verifiers.exploits.coverage:coverage", "scruple.redteam.search:search"]
+    answer: "Yes: an exploit library and a black-box blind-spot search run against every verifier; results are in the repository's research notes."
+  - id: DD-10
+    domain: "Information security"
+    question: "Is evidence tamper-evident?"
+    basis: pack
+    evidence: [audit_trail, verification]
+    answer: "Yes. Every pack section is digested into a hash chain; the pack, its PDF and every file in the bundle are covered by SHA-256 checksums that a stdlib-only verifier rechecks."
+  - id: DD-11
+    domain: "Information security"
+    question: "Is customer data isolated between tenants?"
+    basis: code
+    evidence: ["scruple.tenancy.directory:TenantDirectory", "scruple.bank.programs:ProgramStore"]
+    answer: "Each API credential belongs to one tenant; every route reads and writes only the caller's tenant; audit chains are bound to their tenant's genesis."
+  - id: DD-12
+    domain: "Information security"
+    question: "Is access role-based?"
+    basis: code
+    evidence: ["scruple.auth.rbac:key_permissions"]
+    answer: "Yes. Every route declares the permission it needs (read, propose, shadow, approve, admin)."
+  - id: DD-13
+    domain: "Information security"
+    question: "Independent security assessment (penetration test, SOC 2 Type II)."
+    basis: vendor
+    evidence: []
+    answer: "Not answerable from code. Request the current report from the vendor."
+  - id: DD-14
+    domain: "Management of information systems"
+    question: "How are personal data in imported history handled?"
+    basis: code
+    evidence: ["scruple.bank.privacy:redacted_import", "scruple.security.redact:redact_text"]
+    answer: "Free text is redacted (card numbers, emails, phone numbers, names), identifiers are pseudonymised with a keyed hash, and only suppressed aggregates (k >= 10) leave the import."
+  - id: DD-15
+    domain: "Management of information systems"
+    question: "How long is customer data retained?"
+    basis: code
+    evidence: ["scruple.bank.privacy:retention_attestation", "scruple.storage.retention"]
+    answer: "Raw rows used for calibration are processed in memory and not written; the pack records a retention attestation with the input's hash, what was kept and the deletion deadline."
+  - id: DD-16
+    domain: "Operational resilience"
+    question: "What happens to the program if the vendor's service is unavailable?"
+    basis: bank
+    evidence: []
+    answer: "Scrumple tests and monitors; it is not in the payment path except where Guard is deployed. The bank should require a manual fallback for the agent itself."
+  - id: DD-17
+    domain: "Operational resilience"
+    question: "Can the evidence be verified without the vendor?"
+    basis: code
+    evidence: ["scruple.bank.verify:verify_path"]
+    answer: "Yes. The bundle carries a stdlib-only Python verifier; it recomputes digests, the hash chain and the pack's statistics from the raw scenario rows without network access or Scrumple installed."
+  - id: DD-18
+    domain: "Incident reporting and management"
+    question: "How are agent incidents analysed?"
+    basis: code
+    evidence: ["scruple.incident"]
+    answer: "Incident replay rebuilds the episode and its trace for post-incident analysis."
+  - id: DD-19
+    domain: "Incident reporting and management"
+    question: "Contractual incident notification timeframes."
+    basis: vendor
+    evidence: []
+    answer: "Set in the contract; not answerable from code."
+  - id: DD-20
+    domain: "Physical security"
+    question: "Hosting and physical security of the service."
+    basis: vendor
+    evidence: []
+    answer: "Depends on deployment (self-hosted or vendor-hosted); request hosting details."
+  - id: DD-21
+    domain: "Reliance on subcontractors"
+    question: "Which third-party software does the engine depend on?"
+    basis: code
+    evidence: ["scruple.version:package_version"]
+    answer: "Dependencies are pinned in the repository's uv.lock; the runtime list is in the package metadata."
+  - id: DD-22
+    domain: "Reliance on subcontractors"
+    question: "Which model provider does the tested agent use?"
+    basis: pack
+    evidence: [inventory.model_provider]
+    answer: "As recorded in the inventory record (supplied by the fintech)."
+  - id: DD-23
+    domain: "Insurance coverage"
+    question: "Vendor insurance (errors and omissions, cyber)."
+    basis: vendor
+    evidence: []
+    answer: "Not answerable from code."
+  - id: DD-24
+    domain: "Contractual arrangements with other parties"
+    question: "Does the vendor use bank or customer data to train models?"
+    basis: vendor
+    evidence: []
+    answer: "Scrumple's engine trains no model on customer data; contractual commitment required."
+  - id: DD-25
+    domain: "Model risk (third-party model)"
+    question: "Is the agent's performance measured with uncertainty?"
+    basis: pack
+    evidence: [validation.outcomes]
+    answer: "Yes: Wilson intervals for pass rates and bootstrap intervals for rewards, by environment, difficulty and adversarial artefacts."
+  - id: DD-26
+    domain: "Model risk (third-party model)"
+    question: "Is the agent benchmarked against simpler alternatives?"
+    basis: pack
+    evidence: [validation.benchmark]
+    answer: "Yes: against each environment's scripted reference policies on the same scenarios."
+  - id: DD-27
+    domain: "Model risk (third-party model)"
+    question: "Is ongoing monitoring defined with thresholds?"
+    basis: pack
+    evidence: [monitoring_plan]
+    answer: "Yes: drift alarms with stated false-alarm guarantees, KPI triggers from the validated intervals, and revalidation triggers."
+  - id: DD-28
+    domain: "Consumer protection"
+    question: "Is consumer harm assessed?"
+    basis: pack
+    evidence: [consumer_harm.timeliness, consumer_harm.fairness, consumer_harm.harmful_actions]
+    answer: "Timeliness against Reg E, Reg Z, Nacha and network clocks (simulated), disparity across customer segments, and harmful actions with money impact."
+  - id: DD-29
+    domain: "Consumer protection"
+    question: "Fair-lending analysis with protected-class data."
+    basis: bank
+    evidence: []
+    answer: "Not performed: scenarios carry no protected-class attributes. The bank's own analysis is required."
+  - id: DD-30
+    domain: "Change management"
+    question: "Are changes to the agent approved by named people?"
+    basis: pack
+    evidence: [change_log]
+    answer: "The change log lists every change with its gate verdict and named approvers, and flags releases without approval, over a BLOCK, or approved by the requester."
+  - id: DD-31
+    domain: "Termination"
+    question: "Can the bank's data be exported and deleted at exit?"
+    basis: code
+    evidence: ["scruple.tenancy.offboard"]
+    answer: "Tenant offboarding exports and removes a tenant's data."
+  - id: DD-32
+    domain: "Data governance"
+    question: "Is the test data's provenance committed before the agent runs?"
+    basis: pack
+    evidence: [validation.data]
+    answer: "Yes: the scenario plan, its bank hash and salted truth commitments are fixed before any run; the pack records and re-checks them."
