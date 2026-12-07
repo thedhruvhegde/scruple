@@ -27,6 +27,8 @@ jobs:
           # assets/ carries the downloadable sample reports in assets/samples
           cp -r assets "$RUNNER_TEMP/site/"
           test -f "$RUNNER_TEMP/site/assets/samples/suite_report_sample.pdf"
+          # the home page earth's textures (NASA Blue Marble / Black Marble, public domain), read by earth.js
+          for f in earth-day.webp earth-lights.webp earth-bump.webp earth-water.png; do test -f "$RUNNER_TEMP/site/assets/img/earth/$f"; done
           for d in results paper pilot environments deck products solutions pricing security company privacy terms docs changelog; do if [ -d "$d" ]; then cp -r "$d" "$RUNNER_TEMP/site/"; fi; done
           find "$RUNNER_TEMP/site" -name '*.py' -delete
           rm -rf "$RUNNER_TEMP/site/assets/readme"
