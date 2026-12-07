@@ -37,7 +37,14 @@
     // globe.js shades with a 33-step ramp of symbols; the background re-maps it onto a calmer ten
     const GR = " `.,-':;_~^\"!+=<>*?/\\|()[]{}#%&$@", CALM = " .,:;-=+*#%", REMAP = new Uint8Array(128).fill(0);
     for (let g = 0; g < GR.length; g++) REMAP[GR.charCodeAt(g)] = CALM.charCodeAt(Math.min(CALM.length - 1, Math.round((g / (GR.length - 1)) * (CALM.length - 1) + 0.3)));
-    const PAL = Globe.palette, STREAM = ["#5D6C8C", "#B89B55", "#E6E3D6"];   // entry, amount, lifted
+    // the globe's colours, toned into the site palette: most of the saturation out, warmed toward
+    // bone and moss, so the field reads as part of the night ground and never competes with type
+    const tone = (hex) => {
+      const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = 0.3 * r + 0.55 * g + 0.15 * b;
+      const m = (c, k) => Math.round(Math.min(255, (l + (c - l) * 0.38) * k));
+      return `rgb(${m(r, 1.02)},${m(g, 1.0)},${m(b, 0.88)})`;
+    };
+    const PAL = Globe.palette.map(tone), STREAM = ["#636052", "#CDA15A", "#ECE6D6"];   // entry (dust), amount (ochre), lifted (bone)
     const FONT = (px) => `400 ${px}px "Martian Mono", ui-monospace, Menlo, monospace`;
     let DPR = 1, W = 0, H = 0, FS = 11, CW = 7, CH = 14, GW = 0, GH = 0;
     let atlas = [], satlas = [];
@@ -115,7 +122,7 @@
     };
 
     /* ---------- the earth, drawn into its own layer ---------- */
-    const ALPHA = (home ? 0.38 : 0.28) * (innerWidth < 760 ? 0.72 : 1);
+    const ALPHA = (home ? 0.38 : 0.2) * (innerWidth < 760 ? 0.72 : 1);
     let lastT = NaN;
     function drawEarth(t) {
       const { G, C, R, ox, oy, rad, Wp, Hp } = E;
@@ -123,7 +130,7 @@
       lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, layer.width, layer.height);
       // a faint halo of air behind the characters, not a glow over them
       const cx = Wp / 2 * DPR, cy = Hp / 2 * DPR, gr = lx.createRadialGradient(cx, cy, rad * 0.9 * DPR, cx, cy, rad * 1.32 * DPR);
-      gr.addColorStop(0, "rgba(61,184,255,0.05)"); gr.addColorStop(1, "rgba(61,184,255,0)");
+      gr.addColorStop(0, "rgba(141,178,198,0.04)"); gr.addColorStop(1, "rgba(141,178,198,0)");
       lx.fillStyle = gr; lx.fillRect(0, 0, layer.width, layer.height);
       const code = G.code, col = G.col, kind = G.kind;
       for (let r = 0; r < R; r++) {

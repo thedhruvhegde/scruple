@@ -85,7 +85,7 @@ void main(){
       float lit = .25 + .75 * smoothstep(-.35, .85, dot(d / r, normalize(uL.xy + vec2(1e-4))));
       float a = f * f * lit;
       if (a * (.55 + .9 * rnd) > .12) {
-        vec3 col = mix(vec3(.22, .45, 1.), vec3(.45, 1., .86), f * f * f) * (.3 + .9 * a);
+        vec3 col = mix(vec3(.24, .46, .92), vec3(.45, .95, .7), f * f * f) * (.3 + .9 * a);
         o = G(ramp(HALO0, HALON, f * f + .25 * (rnd - .5)), col, false); return;
       }
     }
@@ -131,17 +131,17 @@ void main(){
   float cloud = smoothstep(CLOUDT, CLOUDT + .2, cn + .12 * band) * (1. - .7 * smoothstep(74., 88., latd));
   // surface colour: richer than the photograph so it survives being drawn in thin strokes
   float lum = dot(day, vec3(.299, .587, .114));
-  vec3 land = mix(vec3(lum), day, 1.6) * vec3(1.02, 1.05, .97) * 1.2;
+  vec3 land = mix(vec3(lum), day, 1.45) * vec3(1.03, 1.04, .95) * 1.18;
   float ice = smoothstep(.55, .78, lum) * (1. - wat);
   land = mix(land, vec3(.84, .93, 1.05) * (.6 + .5 * lum), ice);
   float shelf = smoothstep(.09, .28, lum);
-  vec3 ocean = mix(vec3(.02, .09, .3) + day * vec3(.35, .7, 1.5), vec3(.07, .52, .64) * (.7 + lum), shelf * .8);
+  vec3 ocean = mix(vec3(.02, .09, .28) + day * vec3(.36, .7, 1.38), vec3(.08, .5, .6) * (.7 + lum), shelf * .8);
   vec3 surf = mix(land, ocean, wat);
   vec3 col = surf * (.08 + 1.05 * dif) * dayF;
   float hv = max(dot(n, uH), 0.);
   // the sun's glint on open water: a soft sheen, broken into glitter by the swell
   float swell = vn(vec3(lon * 260., lat * 260., uTime * .9));
-  float sp = pow(hv, 160.) * (.08 + 2.2 * pow(swell, 5.)) * wat * dayF * (1. - cloud);
+  float sp = pow(hv, 160.) * (.06 + 1.6 * pow(swell, 5.)) * wat * dayF * (1. - cloud);
   col += sp * vec3(1., .86, .62);
   // the terminator: a warm band, then the night
   float tb = exp(-pow((lam + .02) / .08, 2.));
@@ -152,15 +152,21 @@ void main(){
   vec3 cityC = mix(vec3(1., .52, .14), vec3(1., .93, .7), smoothstep(.45, 1., lgt));
   col += cityC * city * 2.;
   vec3 cc = vec3(1., 1., 1.03) * (.1 + 1.05 * max(lam, 0.)) * dayF + vec3(.035, .045, .08) * (1. - dayF);
-  col = mix(col, cc, cloud * .62);
+  col = mix(col, cc * vec3(.98, .97, .93), cloud * .55);
   // aurora on the night side
   float au = night * exp(-pow((latd - 68.) / 4., 2.)) * smoothstep(.45, .85, vn(vec3(lon * 9., uTime * .35, lat * 4.)));
   col += au * mix(vec3(.15, 1., .55), vec3(.9, .3, .95), smoothstep(66., 72., latd)) * .8;
-  // atmosphere: Rayleigh blue at the limb, going teal and mint at the very edge
+  // atmosphere: Rayleigh blue at the limb, going teal and money green at the very edge
   float limb = pow(1. - nz, 2.3);
-  vec3 rim = mix(vec3(.24, .5, 1.), vec3(.42, 1., .84), pow(1. - nz, 7.));
+  vec3 rim = mix(vec3(.25, .5, .94), vec3(.45, .95, .7), pow(1. - nz, 7.));
   col = mix(col, rim, clamp(limb * (.2 + 1.05 * smoothstep(-.25, .5, lam)) * .95, 0., .82));
   col = 1. - exp(-col * 1.2 * uGain);
+  // the site palette: a touch less photographic. Pull saturation and contrast in a little, warm
+  // it toward bone and moss, and quantise the colour lightly so each cell reads as a printed ink
+  float pl = dot(col, vec3(.299, .587, .114));
+  col = mix(vec3(pl), col, .86);
+  col = mix(col, vec3(.5) + (col - vec3(.5)) * .93, .9) * vec3(1.02, 1., .95);
+  col = mix(col, floor(col * 9. + .5) / 9., .3);
   float b = dot(col, vec3(.3, .55, .15));
   // brightness is carried by how much ink a glyph has; its colour is carried near full value,
   // so thin strokes still read as sand, forest, sea and ice (on the day side)
@@ -197,7 +203,7 @@ void main(){
   float inside = 1. - smoothstep(1. - 1. / uR, 1. + 1. / uR, r);
   float e = max(r - 1., 0.) / uAtmo;
   float lit = .3 + .7 * smoothstep(-.45, .9, dot(d / max(r, 1e-3), normalize(uL.xy + vec2(1e-4))));
-  vec3 glow = mix(vec3(.3, .9, .85), vec3(.14, .3, .9), clamp(e * .6, 0., 1.)) * exp(-e * 2.4) * .3 * lit * (1. - inside);
+  vec3 glow = mix(vec3(.35, .86, .64), vec3(.15, .3, .82), clamp(e * .6, 0., 1.)) * exp(-e * 2.4) * .3 * lit * (1. - inside);
   vec3 rgb = c.rgb * (ga + (globe ? uWash : 0.)) + glow + vec3(.008, .016, .04) * inside;
   float a = max(inside, max(rgb.r, max(rgb.g, rgb.b)));
   o = vec4(rgb * uDim, min(1., a));
@@ -211,13 +217,13 @@ void main(){
     tyo: [35.7, 139.7], hkg: [22.3, 114.2], syd: [-33.9, 151.2], sea: [47.6, -122.3], zur: [47.4, 8.5], ams: [52.4, 4.9], sha: [31.2, 121.5],
     sel: [37.6, 127], lim: [-12, -77], scl: [-33.4, -70.6], ist: [41, 29], ryd: [24.7, 46.7], del: [28.6, 77.2], jkt: [-6.2, 106.8], mel: [-37.8, 145],
   };
-  // [from, to, currency]; streams are coloured by currency: $ mint, € cyan, £ gold, ¥ magenta
+  // [from, to, currency]; streams are coloured by currency: $ money green, € cyan, £ gold, ¥ magenta
   const PAIRS = [["nyc","lon","£"],["sfo","fra","€"],["sao","mad","€"],["mex","nyc","$"],["lag","lon","£"],["tor","par","€"],["bog","mia","$"],["nai","dxb","$"],
     ["jnb","fra","€"],["mia","sao","$"],["chi","dub","€"],["lon","dxb","$"],["cai","par","€"],["bue","lag","$"],["nyc","sao","$"],["sfo","nyc","$"],
     ["dxb","bom","$"],["mad","lag","€"],["fra","sin","$"],["sin","tyo","¥"],["hkg","syd","$"],["sea","tyo","¥"],["bom","sin","$"],["sfo","hkg","$"],
     ["zur","nyc","$"],["ams","sha","¥"],["sel","sfo","$"],["lim","mia","$"],["scl","mad","€"],["ist","fra","€"],["ryd","lon","£"],["del","dxb","$"],
     ["jkt","sin","$"],["mel","hkg","$"],["lon","tor","$"],["chi","mex","$"],["sha","sel","¥"],["par","nai","€"]];
-  const CUR = { "$": [95, 227, 179], "€": [92, 210, 255], "£": [245, 198, 107], "¥": [240, 139, 216] };
+  const CUR = { "$": [93, 203, 131], "€": [92, 210, 255], "£": [245, 198, 107], "¥": [240, 139, 216] };
   const BLOCKED = new Set([3, 10, 17, 25, 31]);
   const geo = (la, lo) => { const a = la * D2R, b = lo * D2R; return [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)]; };
   const fr = (x) => x - Math.floor(x);
@@ -354,7 +360,7 @@ void main(){
       gl.uniform1i(v.uCells, 0); gl.uniform1i(v.uAtlas, 1);
       gl.uniform2i(v.uOrig, ox, oy); gl.uniform2i(v.uCellI, cwd, chd);
       gl.uniform2f(v.uCenter, g.cx * dpr, g.cy * dpr); gl.uniform3f(v.uL, L[0], L[1], L[2]);
-      gl.uniform1f(v.uR, g.R * dpr); gl.uniform1f(v.uWash, o.wash ?? 0.13); gl.uniform1f(v.uAtmo, (o.glow ?? 0.12) * 1); gl.uniform1f(v.uHgt, glc.height); gl.uniform1f(v.uDim, o.dim ?? 1);
+      gl.uniform1f(v.uR, g.R * dpr); gl.uniform1f(v.uWash, o.wash ?? 0.1); gl.uniform1f(v.uAtmo, (o.glow ?? 0.12) * 1); gl.uniform1f(v.uHgt, glc.height); gl.uniform1f(v.uDim, o.dim ?? 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
@@ -425,7 +431,7 @@ void main(){
             ctx.fillText(a.cur, x, y - 11);
           }
         }
-        // the ends; on arrival a ring, or for a blocked payment a small red BLOCK
+        // the ends; on arrival a ring, or for a blocked payment a small clay BLOCK
         for (const [E, end] of [[a.A, 0], [a.B, 1]]) {
           project(E[0], E[1], E[2], P, 0);
           if (P[2] <= 0.04) continue;
@@ -434,9 +440,9 @@ void main(){
           ctx.beginPath(); ctx.arc(x, y, 1.7, 0, Math.PI * 2); ctx.fill();
           if (end && block && ph > 0.95 && ph < 1.38) {
             const k2 = clamp((1.38 - ph) / 0.3, 0, 1) * fade;
-            ctx.strokeStyle = `rgba(255,92,97,${(0.8 * k2).toFixed(3)})`; ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(221,111,76,${(0.8 * k2).toFixed(3)})`; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.arc(x, y, 4 + 3 * (1 - k2), 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = `rgba(255,120,124,${(0.95 * k2).toFixed(3)})`;
+            ctx.fillStyle = `rgba(236,144,115,${(0.95 * k2).toFixed(3)})`;
             ctx.fillText("BLOCK", x, y - 13);
           } else if (arrive > 0) {
             ctx.strokeStyle = `rgba(${r},${gg},${b},${(0.6 * arrive * fade).toFixed(3)})`; ctx.lineWidth = 1;
