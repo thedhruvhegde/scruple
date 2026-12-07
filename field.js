@@ -8,7 +8,8 @@
  *               drifts slowly on its own. Moon, stars, meteors and satellite are left out.
  *   payments    ledger entries leave the limb on the lit side and arc out into horizontal lines
  *               that run across the page, fading as they go. Near the pointer they lift and slow.
- * Lines of text get a soft hole in the field, so no glyph sits under a word. A page can mark a
+ * Lines of text, and framed blocks (code, figures, tables, cards) as a whole, get a soft hole in the
+ * field, so no glyph sits under a word; on inner pages the field is drawn at about half strength. A page can mark a
  * clear zone with data-field-clear (the home hero): nothing is drawn above that element's bottom
  * edge, and the field fades in over the 320px below it, so the planet arrives as you scroll.
  * Under reduced motion everything holds still. The globe redraws at most ~15 times a second,
@@ -81,16 +82,24 @@
       const G = Globe.make(0, C, R, CW, CH, { gx: Wp / 2, gy: Hp / 2, rad, halo: (0.085 * rad) / U, moon: false, sat: false, meteors: false });
       layer.width = Math.ceil(Wp * DPR); layer.height = Math.ceil(Hp * DPR);
       E = { G, C, R, ox, oy, gx, gy, rad, Wp, Hp };
-      texts = [...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main dt, main dd, main figcaption, main .hb, main td, main th")]
+      texts = [...document.querySelectorAll("main h1, main h2, main h3, main h4, main p, main li, main dt, main dd, main figcaption, main summary, main caption, main .hb, main td, main th, main a, main code")]
         .filter((el) => el.childNodes.length && !el.closest(".t, .plans, .facts, pre"));
+      // framed blocks (code, figures, cards, tables, forms) get one hole for their whole box
+      blocks = [...document.querySelectorAll("main pre, main figure, main table, main form, main .wf, main .screen, main .plan, main .spec, main .steps, main .dgrid, main .faq, main .samples, main .close-box, main .pindex, main .tw, main .notice, main .proofbox, main .person, main .log")]
+        .filter((el) => !el.parentElement.closest("pre, figure, table, form, .wf, .screen, .plan, .spec, .steps, .dgrid, .faq, .samples, .close-box, .pindex, .tw, .notice, .proofbox, .person, .log"));
       makeStreams();
       lastT = NaN;
     }
 
     /* ---------- soft holes around lines of text, in viewport pixels ---------- */
-    let texts = [], boxes = [];
+    let texts = [], blocks = [], boxes = [];
     function readBoxes(x0, y0, x1, y1) {
       boxes = [];
+      for (const el of blocks) {
+        const b = el.getBoundingClientRect();
+        if (b.bottom < y0 || b.top > y1 || b.right < x0 || b.left > x1 || !b.width) continue;
+        boxes.push([b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]);
+      }
       for (const el of texts) {
         const b = el.getBoundingClientRect();
         if (b.bottom < y0 || b.top > y1 || b.right < x0 || b.left > x1 || !b.width) continue;
@@ -99,7 +108,7 @@
       }
     }
     // the holes become a mask on a viewport grid of character cells, rebuilt when the page scrolls
-    const F = 18;
+    const F = 30;   // the feather around each hole, wide enough that no glyph crowds a word
     let MC = 0, MR = 0, mask = null;
     function buildMask() {
       MC = Math.ceil(W / CW) + 1; MR = Math.ceil(H / CH) + 1;
@@ -122,7 +131,8 @@
     };
 
     /* ---------- the earth, drawn into its own layer ---------- */
-    const ALPHA = (home ? 0.38 : 0.2) * (innerWidth < 760 ? 0.72 : 1);
+    // calm on the inner pages: the field is atmosphere there, never something to read
+    const ALPHA = (home ? 0.38 : 0.1) * (innerWidth < 760 ? 0.72 : 1);
     let lastT = NaN;
     function drawEarth(t) {
       const { G, C, R, ox, oy, rad, Wp, Hp } = E;
@@ -188,7 +198,7 @@
           const j = Math.floor(d / 2), x = s.pts[j * 2], y = s.pts[j * 2 + 1];
           if (x < -CW || x > W || y < -CH || y > H) continue;
           const born = Math.min(1, d / (E.rad * 0.25)), age = 1 - d / (s.n * 2);
-          let a = 0.2 * born * Math.sqrt(Math.max(0, age)), ci = s.cols[s.chars.length - 1 - i];
+          let a = (home ? 0.2 : 0.1) * born * Math.sqrt(Math.max(0, age)), ci = s.cols[s.chars.length - 1 - i];
           if (P.on) { const q = Math.hypot(P.x - x, P.y - y); if (q < 110) { const f = 1 - q / 110; a += 0.32 * f * f; if (f > 0.55) ci = 2; } }
           a *= clear(x, y);
           if (a < 0.01) continue;

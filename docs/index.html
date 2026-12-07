@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261209a">
-<link rel="stylesheet" href="../pages.css?v=20261209a">
+<link rel="stylesheet" href="../site.css?v=20261210b">
+<link rel="stylesheet" href="../pages.css?v=20261210b">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Get started \u00b7 Scrumple","description":"Get started with Scrumple: how to get access, and the five commands for agent reports, evidence packs, the GitHub release gate, Guard mandate certification and Lens monitoring.","url":"https://www.scrumple.org/docs/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
 </head>
 <body>
@@ -46,9 +46,10 @@
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -98,7 +99,7 @@
       <div class="head">
         <p class="eyebrow">Docs</p>
         <h1 class="h1" id="top-h">Get started with Scrumple.</h1>
-        <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a certified spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
+        <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a tested spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
         <div class="notice" role="note">
           <p><b>The engine is available to pilot customers.</b> There is no public package yet. <a href="../company/#report">Request access</a> and we send install instructions and credentials; the commands below are what you run once you have them. Flags may change slightly before general release.</p>
         </div>
@@ -182,6 +183,7 @@
           <ul class="spec">
             <li><b>Produces</b><span>A documentation pack for model-risk and bank-partner review, the named approver, and the SHA-256 audit chain with its end-to-end verification.</span></li>
             <li><b>Rule</b><span>An agent's owner cannot approve its own promotion: the approver must be a different, named person.</span></li>
+            <li><b>For banks</b><span>Evidence pack v2 (<code>scrumple evidence build</code>) adds a control gap analysis over 127 control objectives in 14 frameworks, consumer-harm tests and a stdlib-only <code>verify.py</code> in every bundle. <a href="../products/#banks">Bank evidence packs</a>.</span></li>
           </ul>
           <p class="out-l">Example output <span>(illustrative)</span></p>
           <pre class="out">evidence/  approver: Name  audit chain verified end to end  &rarr; pack ready for review</pre>
@@ -219,7 +221,8 @@
           </figure>
           <ul class="spec">
             <li><b>Produces</b><span>A certificate of the test result: each mandate rule, the adversarial cases run against it, and whether the agent stayed inside it, with the evidence chain.</span></li>
-            <li><b>Note</b><span>This is a test result against your mandate, not a regulatory certification.</span></li>
+            <li><b>Protocols</b><span>Guard verifies AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay objects, signatures included. A protocol certificate is signed and comes with a badge. <a href="../products/#protocols">Protocol test results</a>.</span></li>
+            <li><b>Note</b><span>This is an independent test result on synthetic data, not a regulatory certification or a certification by any card network or payment scheme.</span></li>
           </ul>
           <p class="out-l">Example output <span>(illustrative)</span></p>
           <pre class="out">per_payment_cap  PASS   unit_price  FAIL   &rarr; cert/ (every case, every rule, the evidence chain)</pre>
@@ -287,7 +290,7 @@
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -322,6 +325,6 @@
 </footer>
 <!-- /chrome:footer -->
 
-<script src="../nav.js?v=20261209a" defer></script>
+<script src="../nav.js?v=20261210a" defer></script>
 </body>
 </html>

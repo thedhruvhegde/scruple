@@ -33,7 +33,7 @@
    --hold           #E3AE4A    amber: HOLD                           9.7:1
    --block          #E07650    clay: BLOCK, danger fills             6.4:1
    --block-text     #EE9272    clay, lit: BLOCK as text              8.4:1
-   Faces: --f-sans "Space Grotesk" (every word) and --f-mono "Martian Mono" (data and code).
+   Faces: --f-head "EB Garamond" (headlines), --f-sans "Space Grotesk" (every other word) and --f-mono "Martian Mono" (data and code).
    The older names further down (--fg, --muted, --panel, --v-*, --c-* ...) are aliases kept so
    page styles and scripts written against them follow the palette. */
 :root {
@@ -52,7 +52,7 @@
   --on-accent: var(--accent-ink); --brass: var(--ochre); --sky: var(--ocean-text);
   --surface: var(--bg-1); --surface-2: var(--bg-2);
   --scr-bg: #080A08; --scr-edge: var(--line-3); --scr-deep: #050605;
-  --f-body: var(--f-sans); --f-head: var(--f-sans);
+  --f-body: var(--f-sans); --f-head: "EB Garamond", Garamond, "Iowan Old Style", Georgia, serif;
   /* screen ink, used inside framed screens and by the scripts that draw them */
   --c-fg: var(--text-1); --c-dim: var(--text-4); --c-mute: var(--text-3); --c-pine: var(--accent); --c-brass: var(--ochre); --c-verm: var(--block-text); --c-sky: var(--ocean-text); --c-blue: var(--ocean);
   --glow: var(--accent-rgb); --glow-a: 0.22;
@@ -67,6 +67,8 @@
    Mono carries data and code. */
 @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("assets/fonts/space-grotesk-v22-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("assets/fonts/eb-garamond-v33-latin-var.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 800; font-display: swap; src: url("assets/fonts/eb-garamond-v33-latin-italic-var.woff2") format("woff2"); }
 @font-face { font-family: "Martian Mono"; font-style: normal; font-weight: 300 700; font-stretch: 75% 112.5%; font-display: swap; src: url("assets/fonts/martianmono-v6-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
@@ -286,9 +288,11 @@ html body .ledger li { margin-right: 0; }
 
 /* one face for every word on every page: headings and body are Space Grotesk, data and code
    stay in Martian Mono. Headings share one ink and one tracking scale. */
-h1, h2, h3, .h2 { font-family: var(--f-head); color: var(--text-1); }
-html:not(.home) h1, html:not(.home) .h1 { letter-spacing: -0.035em; }
-html:not(.home) h2, html:not(.home) .h2 { letter-spacing: -0.03em; }
-html:not(.home) h3, html:not(.home) .h3 { letter-spacing: -0.02em; }
+h1, h2, h3, .h2 { font-family: var(--f-head); color: var(--text-1); font-weight: 500; }
+/* EB Garamond headlines: book weight, light negative tracking (a serif needs less than a grotesk). */
+html body h1, html body h2, html body h3, html body .h1, html body .h2, html body .h3 { font-weight: 500; }
+html:not(.home) h1, html:not(.home) .h1 { letter-spacing: -0.02em; }
+html:not(.home) h2, html:not(.home) .h2 { letter-spacing: -0.015em; }
+html:not(.home) h3, html:not(.home) .h3 { letter-spacing: -0.01em; }
 .theme-paper h1, .theme-paper h2, .theme-paper h3 { color: var(--fg); }
 ::selection { background: var(--accent); color: var(--accent-ink); }

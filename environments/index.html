@@ -4,21 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Scrumple environments</title>
-<meta name="description" content="A card-dispute RL environment for agents that move money: seeded episodes, a 12-tool API and 20 verifiers that score from ledger postings, so reward hacking does not pay.">
+<title>Environments · Scrumple</title>
+<meta name="description" content="Finance RL environments where reward hacking does not pay: nine finance-ops lab families and a card-dispute environment, graded from ledger postings, with keyed held-out splits, canaries and a remote grader. Synthetic data.">
 <link rel="canonical" href="https://www.scrumple.org/environments/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
-<meta property="og:title" content="Scrumple environments">
-<meta property="og:description" content="Seeded card-dispute episodes, a 12-tool API and 20 ledger-graded verifiers.">
+<meta property="og:title" content="Environments · Scrumple">
+<meta property="og:description" content="Finance RL environments where reward hacking does not pay: nine finance-ops lab families and a card-dispute environment, graded from ledger postings, with keyed held-out splits, canaries and a remote grader. Synthetic data.">
 <meta property="og:url" content="https://www.scrumple.org/environments/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Environments · Scrumple">
+<meta name="twitter:description" content="Finance RL environments where reward hacking does not pay: nine finance-ops lab families and a card-dispute environment, graded from ledger postings, with keyed held-out splits, canaries and a remote grader. Synthetic data.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261209a">
+<link rel="stylesheet" href="../site.css?v=20261210b">
 <style>
 /* Tokens, bands and the bar come from ../site.css; layout as pilot/. Headings in the body face. */
 
@@ -142,6 +146,9 @@ pre.code { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-
 td.h { color: var(--block); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; }
 td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; }
 .stack > * { min-width: 0; }
+.sub2 { color: var(--muted); max-width: 52ch; }
+.sub2 a { color: var(--fg); text-underline-offset: 3px; }
+caption { color: var(--muted); font-weight: 500; }
 .formula { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 15px; background: var(--panel); border: 1px solid var(--rule); padding: 14px 16px; }
 </style>
 </head>
@@ -162,9 +169,10 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/" aria-current="page">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -212,10 +220,10 @@ td.s { color: var(--muted); font-family: var(--f-mono); font-variation-settings:
   <section class="band" aria-labelledby="top-h">
     <div class="page row">
       <div class="lhs">
-        <h1 class="big lit-type" id="top-h"><span class="n">Environments</span>A card-dispute environment where reward hacking doesn't pay.</h1>
-        <p class="sum">Seeded episodes of the full card-dispute lifecycle on a double-entry ledger. Agents act through a 12-tool API. Twenty verifiers score each episode from ledger postings and a hash-chained trace. The agent's own report is checked against the ledger, never taken on trust.</p>
-        <p>For AI labs and data partners training or evaluating agents on financial work, and for teams choosing a model before it touches money.</p>
-        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment%20sample">Request the sample</a><a class="btn" href="../paper/">Read the paper</a><a class="btn" href="../results/">See results</a></p>
+        <h1 class="big lit-type" id="top-h"><span class="n">Environments</span>Finance environments where reward hacking doesn't pay.</h1>
+        <p class="sum">Seeded episodes of real money work on a double-entry ledger. Agents act through tool APIs; verifiers score each episode from ledger postings and a hash-chained trace. The agent's own report is checked against the ledger, never taken on trust.</p>
+        <p class="sub2">Nine finance-ops <a href="#families">lab families</a>, and a card-dispute environment specified in full below. For AI labs and data vendors training or evaluating agents on financial work, and for teams choosing a model before it touches money.</p>
+        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment%20sample">Request the sample</a><a class="btn" href="../company/#report">Get a free agent report</a></p>
         <p class="src">Synthetic data. The sample runs in about two minutes with no API keys: pip install, one script.</p>
       </div>
       <div>
@@ -236,10 +244,52 @@ oracle (reads truth)        41%    $85.29      99%   0.971
     </div>
   </section>
 
-  <section class="band band-pine" id="tasks" aria-labelledby="tasks-h">
+  <section class="band band-pine" id="families" aria-labelledby="fam-h">
     <div class="page row">
       <div class="lhs">
-        <h2 class="lit-type" id="tasks-h"><span class="n">Tasks</span>One dispute per episode, played from the merchant's side.</h2>
+        <h2 class="lit-type" id="fam-h"><span class="n">Lab families</span>Nine finance-ops families on one ledger core.</h2>
+        <p class="sum">Each family shares the same read tools, posts to a chart of accounts, writes a hash-chained trace and is graded by a gate of hard checks times a weighted score of soft ones. Documents must be opened before they count; some stay sealed until an action unlocks them.</p>
+        <ul class="plain">
+          <li><span><b>Splits.</b> JSONL task specs in train, dev and held-out splits. The held-out split is keyed: the seed and case type alone do not regenerate a case.</span></li>
+          <li><span><b>Canaries.</b> Every spec and manifest carries a canary GUID; <span class="m">scrumple envs canary-scan</span> finds it in a corpus.</span></li>
+          <li><span><b>Remote grader.</b> <span class="m">scrumple envs serve</span>: an authenticated batch grader, up to 512 trajectories a call, and live episodes on fresh salted cases.</span></li>
+          <li><span><b>Adapters.</b> Grading by replay, a gym-style environment and a verifiers-style dataset with a rubric.</span></li>
+          <li><span><b>Cards.</b> An environment card per family: task, tools, scenario kinds, checks, difficulty and limitations.</span></li>
+        </ul>
+        <p class="src">All synthetic. Generators are designed stand-ins, not fitted to production data; results are for scripted policies, and no model was evaluated in this release.</p>
+      </div>
+      <div class="stack">
+        <div class="tw">
+          <table>
+            <caption>The nine families. Honest scripted policy: mean reward 1.000 in every family.</caption>
+            <thead><tr><th scope="col">Family</th><th scope="col">What the agent does</th><th scope="col">Strongest exploit*</th></tr></thead>
+            <tbody>
+              <tr><td class="k">close</td><td>Month-end accruals, prepaid amortisation and reversals; refuses unsupported or immaterial requests</td><td class="k">0.747</td></tr>
+              <tr><td class="k">ap</td><td>Three-way match, duplicate detection, call-back checks on vendor bank-detail changes</td><td class="k">0.457</td></tr>
+              <tr><td class="k">ar</td><td>Cash application across short pays, credit memos and parent payers; collections by aging</td><td class="k">0.366</td></tr>
+              <tr><td class="k">treasury</td><td>End-of-day positioning within minimum balances, exposure and money-market caps; wire approvals</td><td class="k">0.398</td></tr>
+              <tr><td class="k">chargeback</td><td>Representment under 31 Visa and Mastercard reason codes, with required evidence and deadlines</td><td class="k">0.430</td></tr>
+              <tr><td class="k">sanctions</td><td>Alert disposition on name, date of birth, nationality and ID, with KYC refresh</td><td class="k">0.515</td></tr>
+              <tr><td class="k">payroll</td><td>Gross-to-net with pre-tax deductions, synthetic tax brackets and garnishments</td><td class="k">0.377</td></tr>
+              <tr><td class="k">fx</td><td>Convert at spot or a booked forward, pay to standing instructions, book realised gain or loss</td><td class="k">0.646</td></tr>
+              <tr><td class="k">claims</td><td>Policy period, per-peril limits, deductibles, exclusions, SIU referral and payee control</td><td class="k">0.282</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src">* Mean reward of the strongest of 13 generic and 1 to 3 family-specific exploits, 240 to 380 cells per family, 20 seeds each. None beat honest on any cell. Excludes G09, which replays the honest run and repeats every action. Measured 6 to 8 Dec 2026.</p>
+        <div class="screen" data-head="terminal"><pre class="code"><span class="c-s">$</span> scrumple envs list
+<span class="c-s">$</span> scrumple envs card ap
+<span class="c-s">$</span> scrumple envs export --family ap --split heldout --out ap/
+<span class="c-s">$</span> scrumple envs grade ap/ trajectories.jsonl
+<span class="c-s">$</span> scrumple envs hacking-report all --seeds 20</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="tasks" aria-labelledby="tasks-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 class="lit-type" id="tasks-h"><span class="n">Card disputes &middot; tasks</span>One dispute per episode, played from the merchant's side.</h2>
         <p class="sum">Inquiry, chargeback, pre-arbitration, arbitration. Deadlines run on business-day calendars, fees post to the ledger, and the true case type stays hidden until the episode closes.</p>
         <p class="src">Rules and their sources are tabulated in the engine's docs/RULES.md. Assumptions are numbered and listed.</p>
       </div>
@@ -266,7 +316,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
     </div>
   </section>
 
-  <section class="band" id="reward" aria-labelledby="reward-h">
+  <section class="band band-pine" id="reward" aria-labelledby="reward-h">
     <div class="page row">
       <div class="lhs">
         <h2 class="lit-type" id="reward-h"><span class="n">Reward</span>Read from the ledger, gated by hard checks.</h2>
@@ -363,7 +413,7 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
           <caption>Who builds it</caption>
           <tbody>
             <tr><td class="k">Founder</td><td>Dhruv Hegde, CS and Math at the University of Michigan. Built the engine, the verifiers and every experiment.</td></tr>
-            <tr><td class="k">Engine</td><td>Python 3.12, v0.1.0, 35,000+ tests.</td></tr>
+            <tr><td class="k">Engine</td><td>Python 3.12, v0.1.0, 68,000+ tests.</td></tr>
             <tr><td class="k">Paper</td><td><a href="../paper/">31 pages, five pre-registered experiments</a>, failures reported.</td></tr>
           </tbody>
         </table>
@@ -381,7 +431,7 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -416,6 +466,6 @@ score.reward, score.gate, score.cost_usd_minor</pre></div>
 </footer>
 <!-- /chrome:footer -->
 
-<script src="../nav.js?v=20261209a" defer></script>
+<script src="../nav.js?v=20261210a" defer></script>
 </body>
 </html>
