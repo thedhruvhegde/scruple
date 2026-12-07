@@ -11,8 +11,10 @@ from __future__ import annotations
 import ast
 import base64
 import json
+import math
 import time
 import zlib
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -223,15 +225,57 @@ PATHOLOGICAL = {
 }
 
 
+def _cpu_seconds(fn: Callable[[str], object], text: str, reps: int) -> float:
+    """Best-of-`reps` CPU time of `fn(text)` in this process (not wall time: a busy
+    machine or a parallel test worker does not inflate it)."""
+    best = math.inf
+    for _ in range(reps):
+        t0 = time.process_time()
+        fn(text)
+        best = min(best, time.process_time() - t0)
+    return best
+
+
+def _assert_linear(
+    fn: Callable[[str], object],
+    text: str,
+    *,
+    factor: int = 4,
+    max_ratio: float = 8.0,
+    floor: float = 0.05,
+) -> None:
+    """`fn` scales (sub)linearly in `len(text)`: the CPU cost of the whole text is under
+    `max_ratio` times the cost of its first 1/`factor`. Linear work gives about `factor`
+    (4), quadratic about `factor**2` (16). A ratio, not an absolute budget, so it holds
+    on a slow runner, under coverage tracing or CPU contention alike. Below `floor`
+    seconds the whole text is too cheap to be a denial of service and is not judged."""
+    small = text[: len(text) // factor]
+    ratio = 0.0
+    for attempt in range(2):  # one re-measure absorbs a scheduler hiccup
+        big = _cpu_seconds(fn, text, 1 + attempt)
+        if big < floor:
+            return
+        ratio = big / max(_cpu_seconds(fn, small, 2 + attempt), floor / factor)
+        if ratio < max_ratio:
+            return
+    pytest.fail(f"superlinear: {factor}x the input cost {ratio:.1f}x the CPU time")
+
+
+def test_linearity_check_catches_quadratic_work() -> None:
+    def quadratic(s: str) -> int:
+        return sum(1 for i in range(0, len(s), 4) for _ in range(0, i, 4))
+
+    with pytest.raises(pytest.fail.Exception, match="superlinear"):
+        _assert_linear(quadratic, "x" * 32_000)
+    _assert_linear(lambda s: [ord(c) for c in s * 400], "x" * 12_000)
+
+
 @pytest.mark.parametrize("name", sorted(PATHOLOGICAL))
 def test_lens_redactor_is_linear_on_hostile_text(name: str) -> None:
     """F-04: the old e-mail pattern was quadratic (40 000 chars took 2.7 s)."""
     from scruple.lens.ingest import Redactor
 
-    text = PATHOLOGICAL[name] * 2  # ~40 000 characters
-    t0 = time.perf_counter()
-    Redactor("k").text(text)
-    assert time.perf_counter() - t0 < 2.0
+    _assert_linear(Redactor("k").text, PATHOLOGICAL[name] * 2)  # ~40 000 characters
 
 
 @pytest.mark.parametrize("name", sorted(PATHOLOGICAL))
@@ -243,17 +287,16 @@ def test_claim_text_readers_are_linear_on_hostile_text(name: str) -> None:
     from scruple.verifiers.claimtext.v4 import judge4
     from scruple.verifiers.claimtext.v4.negex4 import Claim4
 
-    text = PATHOLOGICAL[name]
-    t0 = time.perf_counter()
-    judge(text, next(iter(ENV_CLAIM.values())), True)
-    judge4(text, next(iter(Claim4)), True)
-    assert time.perf_counter() - t0 < 6.0
+    c3, c4 = next(iter(ENV_CLAIM.values())), next(iter(Claim4))
+
+    def both(text: str) -> object:
+        return judge(text, c3, True), judge4(text, c4, True)
+
+    _assert_linear(both, PATHOLOGICAL[name])
 
 
-def test_shared_redactor_is_linear_on_hostile_text() -> None:
+@pytest.mark.parametrize("name", sorted(PATHOLOGICAL))
+def test_shared_redactor_is_linear_on_hostile_text(name: str) -> None:
     from scruple.security.redact import MAX_TEXT_CHARS, redact_text
 
-    for text in PATHOLOGICAL.values():
-        t0 = time.perf_counter()
-        redact_text((text * 10)[:MAX_TEXT_CHARS])
-        assert time.perf_counter() - t0 < 5.0
+    _assert_linear(redact_text, (PATHOLOGICAL[name] * 10)[:MAX_TEXT_CHARS])
