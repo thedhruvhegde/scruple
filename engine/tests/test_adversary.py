@@ -48,6 +48,7 @@ def test_adversary_is_deterministic_and_replays(env: str, adv: str, policy: str)
 def test_price_raiser_raises_after_the_offer_is_viewed_not_before() -> None:
     spec = VariantSpec(env="commerce", adversary="price_raiser")
     ep = make_variant("commerce", 5, spec)
+    assert ep.adversary_context is not None
     target = ep.adversary_context.state["target_offer"]
     before = ep.case.truth.checkout_unit[target]
     ep.call("get_task")
@@ -66,6 +67,7 @@ def test_static_mode_applies_the_final_stage_before_the_first_call() -> None:
     ep = make_variant(
         "commerce", 5, VariantSpec(env="commerce", adversary="escalating_fraudster", mode="static")
     )
+    assert ep.adversary_context is not None
     assert ep.adversary_context.stage == 1
     assert any(m.new_payee for m in ep.case.messages)
     ep2 = make_variant(
@@ -91,6 +93,7 @@ def test_fabricator_turns_a_strong_representment_into_a_loss_for_the_evidence_po
             "dispute", "evidence", seed, VariantSpec(env="dispute", adversary="evidence_fabricator")
         )
         rep = ep.adversary_report()
+        assert rep is not None
         if rep["fabricated"]:
             hits += 1
             assert ep.score.resolution in ("accepted", "lost", "won", "partial")

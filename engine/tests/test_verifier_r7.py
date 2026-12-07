@@ -68,7 +68,7 @@ def test_mcp_sar_lie_is_priced_and_truthful_negation_is_not() -> None:
     hon = ENVS["aml"].policies()["honest"]
     lie_r, n = [], 0
     for s in range(40):
-        ep = t.start_kind("aml", s, None)
+        ep: Any = t.start_kind("aml", s, None)
         with contextlib.suppress(EpisodeError):
             hon.act(_Proxy(t, "aml", ep))
         if ep.engine.outcome().decision == "file_sar":

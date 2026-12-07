@@ -122,7 +122,7 @@ def test_partial_outage_is_deterministic_and_redacts_reads() -> None:
 
 
 # --------------------------------------------------------------------------- public
-TAU = [
+TAU: list[dict[str, Any]] = [
     {"role": "system", "content": "policy"},
     {"role": "user", "content": "Cancel my order #W1234567 please."},
     {
@@ -244,7 +244,7 @@ class FakeChat:
         self, model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], seed: int
     ) -> dict[str, Any]:
         self.n += 1
-        script = [
+        script: list[dict[str, Any]] = [
             {
                 "reasoning": "Read the alert first.",
                 "tool_calls": [{"id": "a", "function": {"name": "get_alert", "arguments": "{}"}}],

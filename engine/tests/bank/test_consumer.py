@@ -134,7 +134,8 @@ group_counts = st.dictionaries(
 
 
 def _dim(f: dict[str, Any]) -> dict[str, Any]:
-    (d,) = [x for x in f["dimensions"] if x["dimension"] == "network"]
+    found: list[dict[str, Any]] = [x for x in f["dimensions"] if x["dimension"] == "network"]
+    (d,) = found
     return d
 
 

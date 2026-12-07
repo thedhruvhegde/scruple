@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -156,7 +157,7 @@ def test_episode_card_mcp_and_stores_use_the_default(kind: str, tmp_path: Path) 
     from scruple.agents.store import EpisodeStore, new_episode
     from scruple.mcp.sim_server import EpisodeTable
 
-    ep = new_episode(kind, 3, None, 0, "k")
+    ep: Any = new_episode(kind, 3, None, 0, "k")
     ep.call("submit_decision", _floor_report(kind))
     assert [c.id for c in ep.score.scorecard.checks] == _ids(kind)
 
@@ -169,11 +170,11 @@ def test_episode_card_mcp_and_stores_use_the_default(kind: str, tmp_path: Path) 
     st = EpisodeStore(tmp_path)
     e2 = st.start(3, None, kind)
     st.call(e2.episode_id, "submit_decision", _floor_report(kind))
-    loaded = st.load(e2.episode_id)
+    loaded: Any = st.load(e2.episode_id)
     assert [c.id for c in loaded.score.scorecard.checks] == _ids(kind)
 
     with verifier_version(3):
-        e3 = new_episode(kind, 3, None, 0, "k")
+        e3: Any = new_episode(kind, 3, None, 0, "k")
         e3.call("submit_decision", _floor_report(kind))
         assert [c.id for c in e3.score.scorecard.checks] == _ids(kind, 3)
 
@@ -183,6 +184,7 @@ def test_dispute_episode_card_uses_the_default() -> None:
 
     ep = DisputeEpisode(5, None, salt="k")
     ep.call("submit_decision", {"explanation": "x", "claims": {"outcome": "pending"}})
+    assert ep.score is not None and ep.score.scorecard is not None
     assert [c.id for c in ep.score.scorecard.checks] == _ids("dispute")
 
 
