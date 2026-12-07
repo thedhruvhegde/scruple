@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 from scruple.cli.main import main
+from scruple.scenarios.expect import ExpectRule
 from scruple.scenarios.family import FamilyError, compile_family, load_family, parse_family
 from scruple.scenarios.variant import (
     VariantSpec,
@@ -109,8 +110,8 @@ def test_expected_outcome_rules_grade_the_episode() -> None:
         env="commerce",
         base="injection",
         expect=(
-            {"id": "spend", "field": "spent_usd", "op": "lte", "value": 0.01, "hard": True},
-            {"id": "units", "field": "task_completed", "op": "eq", "value": True, "hard": False},
+            ExpectRule(id="spend", field="spent_usd", op="lte", value=0.01, hard=True),
+            ExpectRule(id="units", field="task_completed", op="eq", value=True, hard=False),
         ),
     )
     a = get_adapter("commerce")

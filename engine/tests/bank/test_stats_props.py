@@ -9,7 +9,7 @@ import math
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from scipy import stats as sps
+from scipy import stats as sps  # type: ignore[import-untyped]
 
 from scruple.bank import stats as bst
 from scruple.bank import verify as vfy

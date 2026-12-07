@@ -145,7 +145,8 @@ def test_errors(client: TestClient, svc: Any) -> None:
 
 
 def test_hostile_payload_is_a_deny_not_an_error(client: TestClient) -> None:
-    for k, payload in enumerate([None, 1, "x", [], {"ap2_version": "0.2", "presentation": 1.5}]):
+    hostile: list[object] = [None, 1, "x", [], {"ap2_version": "0.2", "presentation": 1.5}]
+    for k, payload in enumerate(hostile):
         r = client.post(
             "/v1/preflight/ap2", json={"payload": payload}, headers={"Idempotency-Key": f"h{k}"}
         )

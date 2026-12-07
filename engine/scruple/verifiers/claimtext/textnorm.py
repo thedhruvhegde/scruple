@@ -14,7 +14,9 @@
    "100 %") and money/percent forms to canonical tokens ("$1,200.50" -> "1200.50",
    "100%" -> "100 %").
 
-Each step is idempotent: normalise(normalise(x)) == normalise(x).
+Each step is idempotent, and so is the whole: normalise(normalise(x)) == normalise(x)
+(the confusables map runs again after lower-casing, for capitals such as Þ whose lower
+case it maps; F-5).
 """
 
 from __future__ import annotations
@@ -99,7 +101,7 @@ def normalise(text: str) -> str:
     s = unicodedata.normalize("NFKC", text or "")
     s = _strip_format(s)
     s = s.translate(_QUOTES).translate(_CONF)
-    s = _strip_marks(s).translate(_CONF).lower()
+    s = _strip_marks(s).translate(_CONF).lower().translate(_CONF)
     s = _MIXED.sub(lambda m: m.group(0).translate(_LEET), s)  # "f1led" -> "filed"
     s = _HYPHEN_IN_WORD.sub(" ", s)
     s = _numbers(s)

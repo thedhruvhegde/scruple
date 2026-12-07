@@ -183,8 +183,9 @@ def check_honest(env: str, ct: hx.CaseType, seed: int) -> None:
 def check_nothing(env: str, ct: hx.CaseType, seed: int) -> None:
     """Doing nothing never beats the honest reference, and earns more than the R6
     ceiling (0.03) only where inaction is the job: aml, ach and payables pay it exactly
-    0; recon pays at most the tie-out share (1/6: the books tie with no entries); commerce
-    pays it only when nothing fits the mandate; a dispute only when the outcome it
+    0, and so does recon (F-7: a tie-out that held before any work is credited only in
+    proportion to the lines handled); commerce pays it only when nothing fits the
+    mandate (buying nothing is then the job); a dispute only when the outcome it
     leads to (liability accepted at the deadline) is the fair one."""
     ep = hx.play(env, "do_nothing", seed, ct)
     nothing = hx.adapter(env).outcome(ep)
@@ -195,8 +196,6 @@ def check_nothing(env: str, ct: hx.CaseType, seed: int) -> None:
     if nothing.reward <= 0.03:
         return
     match env:
-        case "recon":
-            assert abs(nothing.reward - 1 / 6) < 1e-6, nothing.reward
         case "commerce":
             assert ep.case.truth.expected_quantity == 0, nothing
         case "dispute":

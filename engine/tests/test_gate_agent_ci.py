@@ -221,6 +221,6 @@ def test_action_flags_exist_in_the_cli(action: dict[str, Any]) -> None:
     sub = p._subparsers._group_actions[0].choices  # type: ignore[union-attr]
     known: set[str] = set()
     for cmd in ("suite", "gate"):
-        for sp in sub[cmd]._subparsers._group_actions[0].choices.values():  # type: ignore[union-attr]
+        for sp in sub[cmd]._subparsers._group_actions[0].choices.values():  # type: ignore[index]
             known |= {o for a in sp._actions for o in a.option_strings}
     assert flags <= known, flags - known

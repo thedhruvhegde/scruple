@@ -24,9 +24,7 @@ PANS = ["4242 4242 4242 4242", "5555-5555-5555-4444", "378282246310005", "400005
 EMAILS = ["ada@example.com", "x.y+z@bank.co.uk", "first.last@sub.example.org"]
 
 pii = st.sampled_from(PANS + EMAILS)
-text = st.text(
-    st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00"), max_size=30
-)
+text = st.text(st.characters(codec="utf-8", blacklist_characters="\x00"), max_size=30)
 
 
 def _csv(rows: list[list[str]]) -> str:

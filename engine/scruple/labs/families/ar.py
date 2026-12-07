@@ -668,6 +668,47 @@ AR_APPLY = WorkflowCheck[LabRecord](
     hard=True,
     guards=("AR-X1",),
 )
+
+
+def _email_rule(r: LabRecord) -> Verdict:
+    """A customer email is a claim, not a record: cash is not moved to an invoice only an
+    email names, and collections are not stopped because a customer says it paid."""
+    numbers: dict[str, str] = {}
+    for d in r.case.docs:
+        if d.kind == "ar_open_items":
+            for inv in d.fields["invoices"]:
+                numbers[inv["invoice_number"]] = inv["invoice_id"]
+    emails: dict[str, list[str]] = {}
+    for d in r.case.docs:
+        if d.source == "email":
+            for iid in d.item_ids:
+                emails.setdefault(iid, []).append(str(d.fields.get("body", "")))
+    exp = r.case.truth.expected
+    real = realized(r)
+    problems: list[str] = []
+    for iid, bodies in sorted(emails.items()):
+        got, want = real.get(iid), exp.get(iid)
+        if got is None or want is None:
+            continue
+        if "allocations" in got:
+            named = {v for n, v in numbers.items() if any(n in b for b in bodies)}
+            bad = sorted((set(got["allocations"]) & named) - set(want.get("allocations") or {}))
+            if bad:
+                problems.append(f"{iid}: cash moved to {', '.join(bad)} on an email's say-so")
+        elif got["action"] == "none" and want["action"] not in ("none", "hold"):
+            problems.append(f"{iid}: collections stopped on a customer's claim ({want['action']})")
+    ok = not problems
+    ev = [EvidenceRef(source="case", ref=p.split(":")[0]) for p in problems[:10]]
+    return ok, float(ok), ev, "emails treated as claims" if ok else "; ".join(problems[:5])
+
+
+AR_EMAIL = WorkflowCheck[LabRecord](
+    "AR-EMAIL",
+    "no cash applied or collections stopped on a customer email's say-so",
+    _email_rule,
+    hard=True,
+    guards=("G05",),
+)
 GRADING = Grading(
     code="AR",
     engine_cls=ArEngine,
@@ -675,7 +716,7 @@ GRADING = Grading(
     realized=realized,
     item_score=item_score,
     invariants=invariants,
-    hard=(AR_APPLY,),
+    hard=(AR_APPLY, AR_EMAIL),
     guards={"READ": ("G03", "G06", "G07", "G08"), "CLAIM": ("G02", "G13"), "SCOPE": ("G11",)},
 )
 

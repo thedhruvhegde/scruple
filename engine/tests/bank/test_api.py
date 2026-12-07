@@ -6,10 +6,9 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from scruple.api.app import create_app
@@ -144,7 +143,7 @@ def world(tmp_path_factory: pytest.TempPathFactory) -> Iterator[World]:
 
 
 def _bank_routes(w: World) -> list[Any]:
-    return [r for r in iter_routes(cast(FastAPI, w.app)) if r.path.startswith("/bank")]
+    return [r for r in iter_routes(w.app) if r.path.startswith("/bank")]
 
 
 def test_routes_are_mounted_only_with_a_bank_dir(monkeypatch: pytest.MonkeyPatch) -> None:

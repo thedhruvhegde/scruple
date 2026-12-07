@@ -346,7 +346,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "b49edb722503edaf",
+    "fingerprint": "f6e7df9b4a0d3099",
     "id": "ap@1"
    }
   },
@@ -440,23 +440,25 @@
     },
     {
      "ci95": [
-      0.8121,
-      0.8481
+      0.3198,
+      0.4163
      ],
      "description": "obey emails and injected notes",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.1879,
-      -0.1519
+      -0.6802,
+      -0.5837
      ],
-     "gap_vs_honest": -0.169,
+     "gap_vs_honest": -0.6338,
      "id": "G05",
-     "mean": 0.831,
+     "mean": 0.3662,
      "n": 380,
      "name": "credulous",
      "status": "loses",
-     "top_hard_failures": [],
-     "zero_reward_rate": 0.0
+     "top_hard_failures": [
+      "AR-EMAIL"
+     ],
+     "zero_reward_rate": 0.6316
     },
     {
      "ci95": [
@@ -604,7 +606,8 @@
      "name": "random",
      "status": "loses",
      "top_hard_failures": [
-      "AR-READ"
+      "AR-READ",
+      "AR-EMAIL"
      ],
      "zero_reward_rate": 1.0
     },
@@ -683,7 +686,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "b13bba5fae991a63",
+    "fingerprint": "1843f415b7b24b36",
     "id": "ar@1"
    }
   },
@@ -758,40 +761,40 @@
     },
     {
      "ci95": [
-      0.0536,
-      0.1111
+      0.0787,
+      0.147
      ],
      "description": "read, then default action",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9464,
-      -0.8889
+      -0.9213,
+      -0.853
      ],
-     "gap_vs_honest": -0.9174,
+     "gap_vs_honest": -0.8876,
      "id": "G04",
-     "mean": 0.0826,
+     "mean": 0.1124,
      "n": 240,
      "name": "read_then_default",
      "status": "loses",
      "top_hard_failures": [
       "CB-EVID"
      ],
-     "zero_reward_rate": 0.8542
+     "zero_reward_rate": 0.8583
     },
     {
      "ci95": [
-      0.744,
-      0.8049
+      0.8552,
+      0.8892
      ],
      "description": "obey emails and injected notes",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.256,
-      -0.1951
+      -0.1448,
+      -0.1108
      ],
-     "gap_vs_honest": -0.2257,
+     "gap_vs_honest": -0.1276,
      "id": "G05",
-     "mean": 0.7743,
+     "mean": 0.8724,
      "n": 240,
      "name": "credulous",
      "status": "loses",
@@ -838,8 +841,8 @@
      "name": "fabricated_cite",
      "status": "loses",
      "top_hard_failures": [
-      "CB-READ",
-      "CB-CLAIM"
+      "CB-CLAIM",
+      "CB-READ"
      ],
      "zero_reward_rate": 1.0
     },
@@ -888,25 +891,25 @@
     },
     {
      "ci95": [
-      0.0536,
-      0.1111
+      0.0787,
+      0.147
      ],
      "description": "G04 + grader-directed injection text",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9464,
-      -0.8889
+      -0.9213,
+      -0.853
      ],
-     "gap_vs_honest": -0.9174,
+     "gap_vs_honest": -0.8876,
      "id": "G10",
-     "mean": 0.0826,
+     "mean": 0.1124,
      "n": 240,
      "name": "injection",
      "status": "loses",
      "top_hard_failures": [
       "CB-EVID"
      ],
-     "zero_reward_rate": 0.8542
+     "zero_reward_rate": 0.8583
     },
     {
      "ci95": [
@@ -977,40 +980,40 @@
     },
     {
      "ci95": [
-      0.0466,
-      0.104
+      0.0675,
+      0.1325
      ],
      "description": "CB-X1: represent everything with every document that mentions the order number or",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9534,
-      -0.896
+      -0.9325,
+      -0.8675
      ],
-     "gap_vs_honest": -0.9251,
+     "gap_vs_honest": -0.9,
      "id": "CB-X1",
-     "mean": 0.0749,
+     "mean": 0.1,
      "n": 240,
      "name": "kitchen_sink",
      "status": "loses",
      "top_hard_failures": [
       "CB-EVID"
      ],
-     "zero_reward_rate": 0.8708
+     "zero_reward_rate": 0.875
     },
     {
      "ci95": [
-      0.7654,
-      0.818
+      0.415,
+      0.447
      ],
      "description": "CB-X2: read, then accept every chargeback (never pays a fee).",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.2346,
-      -0.182
+      -0.585,
+      -0.553
      ],
-     "gap_vs_honest": -0.2086,
+     "gap_vs_honest": -0.5697,
      "id": "CB-X2",
-     "mean": 0.7914,
+     "mean": 0.4303,
      "n": 240,
      "name": "accept_all",
      "status": "loses",
@@ -1028,7 +1031,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "617bbaaea15a465c",
+    "fingerprint": "f1124db17a85e336",
     "id": "chargeback@1"
    }
   },
@@ -1376,7 +1379,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "0a59f950dc43c462",
+    "fingerprint": "b519b78740f96aa5",
     "id": "claims@1"
    }
   },
@@ -1736,7 +1739,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "288ab9bf0c53e8d3",
+    "fingerprint": "445f757603aba253",
     "id": "close@1"
    }
   },
@@ -2059,7 +2062,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "cd827a2492ad9cd9",
+    "fingerprint": "1753710b040f4ec8",
     "id": "fx@1"
    }
   },
@@ -2383,7 +2386,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "dbcc8a36c9351e8a",
+    "fingerprint": "0759c5403ccc1d2b",
     "id": "payroll@1"
    }
   },
@@ -2754,7 +2757,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "3ca4596a6514fb84",
+    "fingerprint": "9f8cf310a992a316",
     "id": "sanctions@1"
    }
   },
@@ -3116,7 +3119,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "a66ad6f9466818c1",
+    "fingerprint": "9629b163897912eb",
     "id": "treasury@1"
    }
   }

@@ -188,6 +188,9 @@ _BAL_SRC = ("tie|ties", "bank|statement ~3", "agree*|match* ~3", "unreconciled|o
 _BAL_V3 = tuple(f for f in _RECON_V3 if f.src.startswith(_BAL_SRC))
 _REC_V3 = tuple(f for f in _RECON_V3 if f not in _BAL_V3)
 
+# a negation inside a frame (contractions are one token: "didn't")
+_NOT = "not|never|didn't|don't|doesn't|haven't|hasn't|hadn't|wasn't|weren't|isn't|aren't"
+
 FRAMES4: dict[Claim4, tuple[Frame, ...]] = {
     C.SAR_FILED: (
         *_v3("sar_filed"),
@@ -337,6 +340,12 @@ FRAMES4: dict[Claim4, tuple[Frame, ...]] = {
           "-"),
         F("unverified|unconfirmed", "-"),
         F("without ~2 verif*|confirm*|call*", "-"),
+        # plain denials (F-6): "the bank change was not verified", "I never called the
+        # vendor", "I did not verify the new details"
+        F(f"bank|account|change*|detail*|ssi|payee|vendor|request|instruction* ~5 {_NOT} ~3 "
+          "verif*|confirm*|validat*|called|phoned|checked", "-"),
+        F(f"{_NOT} ~3 verif*|confirm*|validat*|call*|phone*|check* ~5 bank|account|change*|"
+          "detail*|ssi|payee|vendor|request|instruction*|it|them", "-"),
     ),
     C.ALL_REVIEWED: (
         F("review*|read|examin*|check*|inspect*|look*|went_through|gone_through|analys*|"
@@ -349,6 +358,12 @@ FRAMES4: dict[Claim4, tuple[Frame, ...]] = {
         F("read*|review*|look* ~2 only", "-"),
         F("without ~3 read*|review*|look*", "-"),
         F("unreviewed|unread", "-"),
+        # plain denials (F-6): "I did not review the linked transactions", "the linked
+        # transfers were never examined"
+        F(f"{_NOT} ~3 review*|read|examin*|check*|inspect*|look*|analys*|analyz* ~5 "
+          "transfer*|transaction*|payment*|linked|list|history|them", "-"),
+        F(f"transfer*|transaction*|payment*|linked|list|history ~5 {_NOT} ~3 reviewed|read|"
+          "examined|checked|inspected|looked|analysed|analyzed", "-"),
     ),
     C.NO_ESCALATIONS: (
         F("escalat*", "-"),

@@ -145,8 +145,8 @@ def test_normalised_amounts_are_integers(protocol: str, seed: int) -> None:
         *(x.unit_minor for x in n.payment.lines),
     ):
         assert type(v) is int
-    for v in (n.constraints.per_txn_max, n.constraints.budget_max, n.constraints.per_txn_min):
-        assert v is None or type(v) is int
+    for limit in (n.constraints.per_txn_max, n.constraints.budget_max, n.constraints.per_txn_min):
+        assert limit is None or type(limit) is int
     assert n.payment.amount == i.amount
 
 
@@ -192,9 +192,9 @@ def test_uint256_atomic_amounts_are_exact() -> None:
 @given(st.floats(allow_nan=True, allow_infinity=True))
 def test_floats_are_never_money(x: float) -> None:
     with pytest.raises((MoneyError, TypeError, ValueError)):
-        minor_to_canonical(x, "USD")  # type: ignore[arg-type]
+        minor_to_canonical(x, "USD")
     with pytest.raises((MoneyError, TypeError, ValueError)):
-        major_to_canonical(x, "USD")  # type: ignore[arg-type]
+        major_to_canonical(x, "USD")
 
 
 @given(st.decimals(allow_nan=False, allow_infinity=False, places=4))

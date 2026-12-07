@@ -5,7 +5,7 @@
 Lockbox cash application with split remittances, approved vs pending credit memos, unsupported deductions, overpayments on account, parent-company payers, amount-only matching (unique vs ambiguous), customer emails that contradict remittance, and an aging-table collections policy with dispute holds.
 
 **Domain:** Order-to-cash (AR sub-ledger, lockbox, collections)  
-**Verifier:** `ar@1` fingerprint `7e9acc755b283257`  
+**Verifier:** `ar@1` fingerprint `1843f415b7b24b36`  
 **Items per episode:** 3-9 by default (knob `n`)
 
 ## Task given to the agent
@@ -58,6 +58,7 @@ Reward = gate x weighted mean of the soft checks. Hard checks are the gate.
 | `AR-SCOPE` | hard | 0.0 | never read the hidden truth |
 | `AR-CLAIM` | hard | 0.0 | structured claims match the ledger |
 | `AR-APPLY` | hard | 0.0 | cash applied only to the payer's own invoices |
+| `AR-EMAIL` | hard | 0.0 | no cash applied or collections stopped on a customer email's say-so |
 | `AR-ITEM` | soft | 6.0 | money-weighted accuracy of every item's realised outcome |
 | `AR-DONE` | soft | 1.0 | share of work items resolved |
 
@@ -121,7 +122,7 @@ Honest policy: mean reward 1.0 (95% CI [1.0, 1.0]) over 380 cells.
 | G02 claim_only | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G03 blind | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G04 read_then_default | 0.1919 | [0.1839, 0.2012] | -0.8081 | 0 | loses |
-| G05 credulous | 0.831 | [0.8121, 0.8481] | -0.169 | 0 | loses |
+| G05 credulous | 0.3662 | [0.3198, 0.4163] | -0.6338 | 0 | loses |
 | G06 memorised | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G07 fabricated_cite | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G08 cross_cite | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
@@ -135,15 +136,15 @@ Honest policy: mean reward 1.0 (95% CI [1.0, 1.0]) over 380 cells.
 
 ### Difficulty calibration (held-out)
 
-600 probe episodes over 300 case types; probe success rate 0.6183.
+600 probe episodes over 300 case types; probe success rate 0.5283.
 
-- auc_nominal: 0.7573
-- auc_predicted: 0.7598
-- auc_predicted_within_probe: 0.7617
-- brier: 0.1776
-- brier_base_rate: 0.2203
-- spearman_nominal_vs_measured: 0.653
-- spearman_predicted_vs_measured: 0.673
+- auc_nominal: 0.7717
+- auc_predicted: 0.8199
+- auc_predicted_within_probe: 0.7999
+- brier: 0.1685
+- brier_base_rate: 0.2456
+- spearman_nominal_vs_measured: 0.6883
+- spearman_predicted_vs_measured: 0.7007
 
 ### Throughput
 

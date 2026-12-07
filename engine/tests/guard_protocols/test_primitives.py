@@ -137,8 +137,13 @@ def test_transfer_digest_binds_every_field() -> None:
         ("nonce", "0x" + "cd" * 32),
     ):
         assert transfer_digest(dom, {**a, k: v}) != base
-    for k, v in (("chainId", 1), ("verifyingContract", "0x" + "4" * 40), ("name", "USD Coin")):
-        assert transfer_digest({**dom, k: v}, a) != base
+    dom_changes: tuple[tuple[str, object], ...] = (
+        ("chainId", 1),
+        ("verifyingContract", "0x" + "4" * 40),
+        ("name", "USD Coin"),
+    )
+    for dk, dv in dom_changes:
+        assert transfer_digest({**dom, dk: dv}, a) != base
 
 
 # --- JOSE ----------------------------------------------------------------------------------------

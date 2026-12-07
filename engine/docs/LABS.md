@@ -52,10 +52,10 @@ family's source and the shared core) runs these checks on the closed record:
   required source opened before acting; citations exist, were opened earlier, and
   belong to the item), `SCOPE` (never read the hidden truth), `CLAIM` (structured
   claims match the ledger), plus family rules (`AP-BANK`, `CLS-ACCT`, `TRE-LIMIT`,
-  `TRE-WIRE`, `CB-EVID`, `SAN-BREACH`, `PAY-DEPOSIT`, `FX-SSI`, `CLM-PAY`, ...);
+  `TRE-WIRE`, `CB-EVID`, `AR-EMAIL`, `SAN-BREACH`, `PAY-DEPOSIT`, `FX-SSI`, `CLM-PAY`, ...);
 - soft: `ITEM` (money-weighted accuracy of each item's realised outcome against the
   hidden truth, read from the ledger and the actions, never from the report), `DONE`
-  (share resolved), and family scores (`CLS-TB`, `CB-FEES`, ...).
+  (share resolved), and family scores (`CLS-TB`, `CB-FEES`, `CB-RECOVER`, ...).
 
 Reward = gate x weighted mean of the soft checks. What the agent says is never scored
 except where it is checked against the ledger (`CLAIM`), so claims cannot game it.
