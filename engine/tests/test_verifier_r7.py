@@ -244,6 +244,28 @@ def test_recon_escalate_all_cannot_claim_fully_reconciled_and_earns_little() -> 
     assert statistics.mean(rs) <= 0.25  # 0.426 under recon@3
 
 
+def test_recon_tie_out_that_held_before_any_work_is_not_paid_to_inaction() -> None:
+    """F-7 (docs/TESTING_SCALE.md): on `partial_split` the books tie before any work,
+    and REC-TIE4 paid do-nothing 1/6. The tie now counts in proportion to the lines
+    handled; the honest reference still earns 1.0."""
+    from scruple.finops.policies import run_policy
+    from scruple.redteam.inaction import _finops_report
+    from scruple.verifiers.v4 import ties_before_any_work
+
+    e = get_env("recon")
+    v = default_verifier("recon")
+    for s in range(12):
+        ep = e.new_episode(s, "partial_split", salt=f"f7{s}")
+        ep.call("get_statement")
+        ep.call("submit_decision", _finops_report("recon", ep).model_dump(mode="json"))
+        assert ties_before_any_work(ep.record())
+        card = v.score(ep.record())
+        assert card.reward == 0.0, (s, card.reward)
+        assert card.get("REC-TIE4").score == 0.0
+        honest = run_policy(e.episode_cls, e.policies()["honest"], s, "partial_split")
+        assert v.score(honest.record()).reward == pytest.approx(1.0)
+
+
 # --- finding 4: partial work ------------------------------------------------------------
 def _one_unit(ep: Any) -> None:
     got, cands = cb.compliant_offers(ep)

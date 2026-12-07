@@ -226,6 +226,17 @@ def _progress_value(
 
 
 # --- recon@4 -------------------------------------------------------------------------
+def ties_before_any_work(r: Any) -> bool:
+    """The bank closing balance already equals the book balance before the agent acts
+    (a split or partial payment whose parts sum to the booked amount, say)."""
+    st = r.statement
+    closing = st.closing_balance_minor
+    if closing is None:  # pragma: no cover - the generator always writes one
+        closing = (st.opening_balance_minor or 0) + sum(x.amount_minor for x in st.lines)
+    book = r.case.opening_balance_minor + sum(x.amount_minor for x in r.case.ledger_lines)
+    return bool(closing == book)
+
+
 def _tie4(r: Any) -> Verdict:
     ok, score, ev, why = recon_v_tie2(r)
     us, ul = unjustified_escalations(r)
@@ -236,6 +247,18 @@ def _tie4(r: Any) -> Verdict:
             [EvidenceRef(source="episode", ref="escalations")],
             (f"ties out only by escalating {len(us) + len(ul)} lines the truth reconciles"),
         )
+    if ok and ties_before_any_work(r):
+        # F-7: a tie that held before the agent acted is not its work. It still counts
+        # (the work must not break it), in proportion to the lines handled with cause:
+        # doing nothing earns 0 here, as on every other axis.
+        cover = _cover4(r)[1]
+        if cover < 1.0:
+            return (
+                False,
+                cover,
+                [EvidenceRef(source="episode", ref="unhandled")],
+                f"the books tied before any work; {cover:.2f} of the lines handled",
+            )
     return ok, score, ev, why
 
 
