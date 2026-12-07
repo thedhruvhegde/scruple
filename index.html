@@ -6,27 +6,27 @@
 <title>Scrumple: train and gate AI agents that move money</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0B">
-<meta name="description" content="Train and gate AI agents that move money. Seeded RL environments and a payments sandbox to train in; a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
+<meta name="description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
 <link rel="canonical" href="https://www.scrumple.org/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"Testing, release gates and payment controls for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
 <meta property="og:title" content="Scrumple: train and gate AI agents that move money">
-<meta property="og:description" content="Seeded RL environments to train in, and a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
+<meta property="og:description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
 <meta property="og:url" content="https://www.scrumple.org/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Scrumple: train and gate AI agents that move money">
-<meta name="twitter:description" content="Seeded RL environments to train in, and a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger.">
+<meta name="twitter:description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=20261209a">
+<link rel="stylesheet" href="site.css?v=20261210b">
 <style>
 /* The home page, "Verdict": the night ground, money green as the one accent, Space Grotesk for
    words and Martian Mono for data, all from the palette in site.css. Verdict colours (block red, hold amber) appear only where a verdict is shown.
@@ -47,7 +47,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 html.home body { margin: 0; background: var(--bg); background-image: none; color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 html.home header.bar, html.home .sf { padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
-html.home h1, html.home h2, html.home h3, html.home .h2 { font-family: var(--sans); }
+html.home h1, html.home h2, html.home h3, html.home .h2 { font-family: var(--f-head); }
 main ul, main ol { list-style: none; }
 main a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
@@ -90,11 +90,11 @@ main a { color: inherit; text-decoration: none; }
 .hero-copy { text-align: center; display: grid; justify-items: center; }
 .kick { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 30px; background: rgba(236, 230, 214, 0.015); }
 .kick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14); }
-.hero h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; max-width: 13.5em; text-wrap: balance; }
+.hero h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.02em; font-weight: 500; max-width: 13.5em; text-wrap: balance; }
 .hero h1 span { display: block; }
 /* "move money.": the claim, in money green with a highlighter stroke behind the lower part of the words. */
 .hero h1 .mm { font-style: normal; color: var(--accent); padding: 0 .08em; margin: 0 -.04em;
-  background: linear-gradient(180deg, transparent 58%, rgba(var(--accent-rgb), .22) 58%, rgba(var(--accent-rgb), .22) 92%, transparent 92%);
+  background: linear-gradient(180deg, transparent 54%, rgba(var(--accent-rgb), .22) 54%, rgba(var(--accent-rgb), .22) 86%, transparent 86%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .hero .sub { margin-top: 28px; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
 .hero .sub b { color: var(--fg-2); font-weight: 500; }
@@ -136,7 +136,7 @@ main a { color: inherit; text-decoration: none; }
 /* ---------- sections ---------- */
 .sec { padding: 128px 0; border-top: 1px solid var(--line); }
 .sec-head { max-width: 900px; margin-bottom: 64px; }
-.h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.015em; font-weight: 500; text-wrap: balance; }
 .h2 .q { color: var(--muted); }
 .sec-head p { margin-top: 20px; font-size: 18px; color: var(--muted); max-width: 640px; text-wrap: pretty; }
 
@@ -182,7 +182,7 @@ main a { color: inherit; text-decoration: none; }
 .step { padding-top: 28px; border-top: 1px solid var(--line-2); position: relative; }
 .step::before { content: ""; position: absolute; top: -1px; left: 0; width: 40px; height: 1px; background: var(--mint); }
 .step .k { font-size: 12.5px; color: var(--muted); }
-.step h3 { margin-top: 18px; font-size: 26px; letter-spacing: -0.03em; font-weight: 600; }
+.step h3 { margin-top: 18px; font-size: 28px; letter-spacing: -0.01em; font-weight: 500; }
 .step p { margin-top: 10px; color: var(--muted); font-size: 16px; max-width: 32ch; }
 .step code { display: block; margin-top: 22px; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; color: var(--fg-2); overflow-wrap: anywhere; }
 .step code .d { color: var(--dim); }
@@ -194,7 +194,7 @@ main a { color: inherit; text-decoration: none; }
 .prod::before { content: ""; position: absolute; left: 0; top: -1px; width: 0; height: 1px; background: var(--mint); transition: width .35s; }
 .prod:hover::before, .prod:focus-visible::before { width: 100%; }
 .prod:focus-visible { outline-offset: 4px; border-radius: 4px; }
-.prod h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.prod h3 { font-size: 25px; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .prod p { color: var(--muted); font-size: 16px; max-width: 56ch; }
 .prod p code { white-space: nowrap; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 13px; color: var(--fg-2); }
 .prod .tags { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
@@ -270,7 +270,7 @@ html.home .sf-word { padding-bottom: 150px; }
   .hero-copy::before { top: -40px; width: 150%; height: calc(100% + 90px); }
   .film figcaption span + span { display: none; }
   .kick { font-size: 12.5px; margin-bottom: 24px; }
-  .hero h1 { font-size: clamp(38px, 10.6vw, 46px); letter-spacing: -0.04em; line-height: 1.02; }
+  .hero h1 { font-size: clamp(40px, 11vw, 48px); letter-spacing: -0.02em; line-height: 1.02; }
   .hero h1 span { display: inline; }
   .hero .sub { font-size: 17px; margin-top: 22px; }
   .hero .ctas { width: 100%; flex-direction: column; margin-top: 32px; }
@@ -333,9 +333,10 @@ html.home .sf-word { padding-bottom: 150px; }
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -499,7 +500,7 @@ html.home .sf-word { padding-bottom: 150px; }
     <div class="wrap">
       <div class="sec-head">
         <h2 class="h2" id="how-h">One verdict per change. <span class="q">Three steps to get there.</span></h2>
-        <p>Twenty verifiers read ledger postings, not transcripts, so an agent cannot talk its way to a pass. The engine behind them has 35,000+ tests, and every run is reproducible from its seed.</p>
+        <p>Twenty verifiers read ledger postings, not transcripts, so an agent cannot talk its way to a pass. The engine behind them has 68,000+ tests, and every run is reproducible from its seed.</p>
       </div>
       <div class="steps">
         <div class="step"><span class="k mono">01</span><h3>Connect</h3><p>An HTTP endpoint, a Python function, a model or an MCP server. Nothing touches real money.</p><code><span class="d">--agent</span> https://your.agent/step</code></div>
@@ -515,11 +516,11 @@ html.home .sf-word { padding-bottom: 150px; }
         <h2 class="h2" id="prod-h">Everything an agent needs before it touches money. <span class="q">And after.</span></h2>
       </div>
       <div class="prods">
-        <a class="prod" href="products/#environments"><h3>Environments</h3><p>Seeded RL environments for money workflows, graded from the ledger, where reward hacking does not pay.</p><span class="tags mono"><span>20 verifiers</span><span>12 exploit suites</span><span>sealed seeds</span></span></a>
+        <a class="prod" href="products/#environments"><h3>Environments</h3><p>Nine finance-ops lab families and a six-environment suite, graded from the ledger, where reward hacking does not pay.</p><span class="tags mono"><span>9 lab families</span><span>held-out splits</span><span>canaries</span></span></a>
         <a class="prod" href="products/#gate"><h3>Release gate</h3><p>A RELEASE, HOLD or BLOCK verdict on every agent change, in GitHub, GitLab or any pipeline. Every failure replays.</p><span class="tags mono"><span>CI</span><span>test reports</span></span></a>
-        <a class="prod" href="products/#guard"><h3>Scrumple Guard <span class="tag-st beta">Beta</span></h3><p>Every agent payment checked against the mandate the user signed: allow, deny or step-up, before the money leaves.</p><span class="tags mono"><span>AP2</span><span>ACP</span><span>Visa</span><span>Mastercard</span></span></a>
+        <a class="prod" href="products/#banks"><h3>Bank evidence packs</h3><p>127 control objectives across 14 frameworks, and a verifier your bank partner runs offline. Evidence, not a compliance claim.</p><span class="tags mono"><span>SR 26-2</span><span>NIST AI RMF</span><span>verify.py</span></span></a>
+        <a class="prod" href="products/#guard"><h3>Scrumple Guard <span class="tag-st beta">Beta</span></h3><p>Every agent payment checked against the mandate the user signed: allow, deny or step-up, before the money leaves.</p><span class="tags mono"><span>6 payment protocols</span><span>signed certificates</span></span></a>
         <a class="prod" href="products/#lens"><h3>Scrumple Lens <span class="tag-st">In development</span></h3><p>Why an agent decided what it did.</p><span class="tags mono"><span>traces</span></span></a>
-        <a class="prod" href="pricing/"><h3>Evidence for your bank partner</h3><p>What was tested, who approved, and a hash-chained trail, from the same runs that gate your releases.</p><span class="tags mono"><span>PDF</span><span>audit trail</span></span></a>
         <a class="prod" href="docs/"><h3>Payments sandbox</h3><p>Wallets, cards, refunds and disputes on a real ledger. <code>scrumple sandbox serve</code></p><span class="tags mono"><span>sandbox</span><span>ledger</span></span></a>
       </div>
       <div class="paper">
@@ -601,7 +602,7 @@ html.home .sf-word { padding-bottom: 150px; }
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="company/#report">Get a free agent report</a><a class="btn" href="company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="products/#environments">Environments</a></li><li><a href="products/#gate">Release gate</a></li><li><a href="products/#guard">Scrumple Guard</a></li><li><a href="products/#lens">Scrumple Lens</a></li><li><a href="pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="solutions/#payments">Agent-payment platforms</a></li><li><a href="pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="docs/">Get started</a></li><li><a href="changelog/">What&rsquo;s new</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="environments/">Environment specification</a></li><li><a href="security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="company/">About</a></li><li><a href="company/#contact">Contact</a></li><li><a href="deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="products/#environments">Environments</a></li><li><a href="products/#gate">Release gate</a></li><li><a href="products/#banks">Bank evidence packs</a></li><li><a href="products/#guard">Scrumple Guard</a></li><li><a href="products/#lens">Scrumple Lens</a></li><li><a href="pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="solutions/#payments">Agent-payment platforms</a></li><li><a href="pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="docs/">Get started</a></li><li><a href="changelog/">What&rsquo;s new</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="environments/">Environment specification</a></li><li><a href="security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="company/">About</a></li><li><a href="company/#contact">Contact</a></li><li><a href="deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -636,7 +637,7 @@ html.home .sf-word { padding-bottom: 150px; }
 </footer>
 <!-- /chrome:footer -->
 
-<script src="nav.js?v=20261209a" defer></script>
+<script src="nav.js?v=20261210a" defer></script>
 <script src="earth.js?v=20261209a" defer></script>
 <script>
 /* the home page's own script: the earths, the film and the test counter. No library. */

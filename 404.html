@@ -6,10 +6,12 @@
 <meta name="color-scheme" content="dark">
 <title>Not found · Scrumple</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="This page does not exist. Scrumple: testing, release gates and payment controls for AI agents that move money.">
+<meta name="theme-color" content="#0B0D0B">
 <link rel="icon" type="image/svg+xml" href="/assets/logos/favicon.svg">
 <link rel="preload" href="/assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=20261209a">
+<link rel="stylesheet" href="/site.css?v=20261210b">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -19,9 +21,11 @@ body { background: var(--bg) var(--tex) center top / 96px 96px; color: var(--fg)
 .bar { margin: 0 -16px; }
 main { max-width: 1240px; margin: 0 auto; padding: 96px 0; display: grid; gap: 20px; }
 .code { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); margin: 0; }
-h1 { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-weight: 600; font-size: clamp(32px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
-p { margin: 0; max-width: 46ch; color: var(--muted); }
-.links { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; }
+h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height: 1.04; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 52ch; color: var(--muted); font-size: 18px; }
+.code { color: var(--accent); }
+main { padding: 112px 0 96px; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; max-width: none; margin-top: 12px; }
 .links .btn { margin-top: 0; }
 /* a receipt for the request, with the missing line, and the mark tipped over */
 .scene { display: flex; flex-wrap: wrap; align-items: end; gap: 32px 56px; margin-top: 40px; }
@@ -47,9 +51,10 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="/products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="/products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="/products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="/products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="/products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="/products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="/products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="/products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="/environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -95,12 +100,12 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
 <main id="top">
   <p class="code">404 · not found</p>
   <h1 class="lit-type">Nothing at this address.</h1>
-  <p>The page you asked for does not exist. Start from the home page, or go straight to products, pricing or contact.</p>
-  <p class="links"><a class="btn solid" href="/">Home</a><a class="btn" href="/products/">Products</a><a class="btn" href="/pricing/">Pricing</a><a class="btn" href="/company/#contact">Contact</a></p>
+  <p>The page you asked for does not exist, or has moved. Start from the home page, or go straight to what you came for.</p>
+  <p class="links"><a class="btn solid" href="/">Back to the home page</a><a class="btn" href="/company/#report">Get a free agent report</a><a class="btn" href="/products/">Products</a><a class="btn" href="/pricing/">Pricing</a></p>
   <div class="scene" aria-hidden="true">
     <pre class="receipt"> ________________________________
 |                                |
-|        SCRUMPLE / LEDGER        |
+|       SCRUMPLE / LEDGER        |
 |        request receipt         |
 |  ----------------------------  |
 |  01  /                  found  |
@@ -131,7 +136,7 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="/company/#report">Get a free agent report</a><a class="btn" href="/company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="/products/#environments">Environments</a></li><li><a href="/products/#gate">Release gate</a></li><li><a href="/products/#guard">Scrumple Guard</a></li><li><a href="/products/#lens">Scrumple Lens</a></li><li><a href="/pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="/solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="/solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="/solutions/#payments">Agent-payment platforms</a></li><li><a href="/pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="/docs/">Get started</a></li><li><a href="/changelog/">What&rsquo;s new</a></li><li><a href="/results/">Results</a></li><li><a href="/paper/">Paper</a></li><li><a href="/environments/">Environment specification</a></li><li><a href="/security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="/company/">About</a></li><li><a href="/company/#contact">Contact</a></li><li><a href="/deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="/products/#environments">Environments</a></li><li><a href="/products/#gate">Release gate</a></li><li><a href="/products/#banks">Bank evidence packs</a></li><li><a href="/products/#guard">Scrumple Guard</a></li><li><a href="/products/#lens">Scrumple Lens</a></li><li><a href="/pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="/solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="/solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="/solutions/#payments">Agent-payment platforms</a></li><li><a href="/pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="/docs/">Get started</a></li><li><a href="/changelog/">What&rsquo;s new</a></li><li><a href="/results/">Results</a></li><li><a href="/paper/">Paper</a></li><li><a href="/environments/">Environment specification</a></li><li><a href="/security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="/company/">About</a></li><li><a href="/company/#contact">Contact</a></li><li><a href="/deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -165,7 +170,7 @@ p { margin: 0; max-width: 46ch; color: var(--muted); }
     :::::::::::                                                :@@+.</pre></a>
 </footer>
 <!-- /chrome:footer -->
-<script src="/nav.js?v=20261209a" defer></script>
+<script src="/nav.js?v=20261210a" defer></script>
 <script>
 (() => {
   "use strict";

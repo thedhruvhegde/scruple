@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Scrumple deck</title>
+<title>Investor deck · Scrumple</title>
 <meta name="description" content="The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
 <link rel="canonical" href="https://www.scrumple.org/deck/">
 <meta property="og:type" content="website">
@@ -13,12 +13,16 @@
 <meta property="og:description" content="RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
 <meta property="og:url" content="https://www.scrumple.org/deck/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Investor deck · Scrumple">
+<meta name="twitter:description" content="RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261209a">
+<link rel="stylesheet" href="../site.css?v=20261210b">
 <style>
 /* Tokens, bands and the bar come from ../site.css; layout as environments/. */
 *, *::before, *::after { box-sizing: border-box; }
@@ -93,9 +97,10 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -150,7 +155,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
       </div>
       <ul class="facts">
         <li><b>Raising</b><span>$750k pre-seed on a post-money SAFE, $12.5M cap.</span></li>
-        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 35,000+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
+        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 68,000+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
         <li><b>Proof</b><span>A scripted reward hacker caught on 94 of 94 fabricated episodes over 200 seeds.</span></li>
         <li><b>Founder</b><span>Dhruv Hegde, CS and Math, University of Michigan.</span></li>
       </ul>
@@ -194,7 +199,7 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -229,6 +234,6 @@ main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""
 </footer>
 <!-- /chrome:footer -->
 
-<script src="../nav.js?v=20261209a" defer></script>
+<script src="../nav.js?v=20261210a" defer></script>
 </body>
 </html>
