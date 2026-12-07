@@ -79,13 +79,13 @@
  },
  "chargeback": {
   "heldout": {
-   "auc_nominal": 0.7032,
-   "auc_predicted": 0.7895,
-   "auc_predicted_within_probe": 0.7363,
-   "brier": 0.134,
-   "brier_base_rate": 0.1728,
-   "spearman_nominal_vs_measured": 0.511,
-   "spearman_predicted_vs_measured": 0.5061
+   "auc_nominal": 0.7379,
+   "auc_predicted": 0.7403,
+   "auc_predicted_within_probe": 0.7399,
+   "brier": 0.2076,
+   "brier_base_rate": 0.2497,
+   "spearman_nominal_vs_measured": 0.5764,
+   "spearman_predicted_vs_measured": 0.5782
   },
   "model": {
    "features": [
@@ -103,18 +103,18 @@
    ],
    "success": 0.8,
    "weights": [
-    2.85505,
-    -1.236533,
-    -1.599176,
-    0.463274,
-    -1.59291,
-    0.399996,
-    -0.457433,
-    -1.648663,
-    1.360088
+    2.203233,
+    -1.781976,
+    -1.318226,
+    -0.681813,
+    -1.749483,
+    -0.09674,
+    -0.852844,
+    -0.726124,
+    1.440587
    ]
   },
-  "verifier": "f1124db17a85e336"
+  "verifier": "18968d6f2f29ee63"
  },
  "claims": {
   "heldout": {

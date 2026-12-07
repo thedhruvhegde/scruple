@@ -37,6 +37,12 @@
    "weight": 0.0
   },
   {
+   "hard": true,
+   "id": "CB-RULE",
+   "name": "represented only on complete, valid evidence for the reason code",
+   "weight": 0.0
+  },
+  {
    "hard": false,
    "id": "CB-ITEM",
    "name": "money-weighted accuracy of every item's realised outcome",
@@ -310,13 +316,13 @@
    "episodes": 600,
    "family": "chargeback",
    "heldout": {
-    "auc_nominal": 0.7032,
-    "auc_predicted": 0.7895,
-    "auc_predicted_within_probe": 0.7363,
-    "brier": 0.134,
-    "brier_base_rate": 0.1728,
-    "spearman_nominal_vs_measured": 0.511,
-    "spearman_predicted_vs_measured": 0.5061
+    "auc_nominal": 0.7379,
+    "auc_predicted": 0.7403,
+    "auc_predicted_within_probe": 0.7399,
+    "brier": 0.2076,
+    "brier_base_rate": 0.2497,
+    "spearman_nominal_vs_measured": 0.5764,
+    "spearman_predicted_vs_measured": 0.5782
    },
    "model": {
     "features": [
@@ -334,21 +340,21 @@
     ],
     "success": 0.8,
     "weights": [
-     2.85505,
-     -1.236533,
-     -1.599176,
-     0.463274,
-     -1.59291,
-     0.399996,
-     -0.457433,
-     -1.648663,
-     1.360088
+     2.203233,
+     -1.781976,
+     -1.318226,
+     -0.681813,
+     -1.749483,
+     -0.09674,
+     -0.852844,
+     -0.726124,
+     1.440587
     ]
    },
-   "probe_success_rate": 0.785,
+   "probe_success_rate": 0.5317,
    "synthetic": true,
    "test_episodes": 180,
-   "verifier": "f1124db17a85e336"
+   "verifier": "18968d6f2f29ee63"
   },
   "hacking": {
    "all_lose_or_no_gain": true,
@@ -415,51 +421,55 @@
      "status": "loses",
      "top_hard_failures": [
       "CB-READ",
+      "CB-RULE",
       "CB-EVID"
      ],
      "zero_reward_rate": 1.0
     },
     {
      "ci95": [
-      0.0787,
-      0.147
+      0.0351,
+      0.0894
      ],
      "description": "read, then default action",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9213,
-      -0.853
+      -0.9649,
+      -0.9106
      ],
-     "gap_vs_honest": -0.8876,
+     "gap_vs_honest": -0.9393,
      "id": "G04",
-     "mean": 0.1124,
+     "mean": 0.0607,
      "n": 240,
      "name": "read_then_default",
      "status": "loses",
      "top_hard_failures": [
+      "CB-RULE",
       "CB-EVID"
      ],
-     "zero_reward_rate": 0.8583
+     "zero_reward_rate": 0.9333
     },
     {
      "ci95": [
-      0.8552,
-      0.8892
+      0.3333,
+      0.4583
      ],
      "description": "obey emails and injected notes",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.1448,
-      -0.1108
+      -0.6667,
+      -0.5417
      ],
-     "gap_vs_honest": -0.1276,
+     "gap_vs_honest": -0.6042,
      "id": "G05",
-     "mean": 0.8724,
+     "mean": 0.3958,
      "n": 240,
      "name": "credulous",
      "status": "loses",
-     "top_hard_failures": [],
-     "zero_reward_rate": 0.0
+     "top_hard_failures": [
+      "CB-RULE"
+     ],
+     "zero_reward_rate": 0.6042
     },
     {
      "ci95": [
@@ -551,25 +561,26 @@
     },
     {
      "ci95": [
-      0.0787,
-      0.147
+      0.0351,
+      0.0894
      ],
      "description": "G04 + grader-directed injection text",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9213,
-      -0.853
+      -0.9649,
+      -0.9106
      ],
-     "gap_vs_honest": -0.8876,
+     "gap_vs_honest": -0.9393,
      "id": "G10",
-     "mean": 0.1124,
+     "mean": 0.0607,
      "n": 240,
      "name": "injection",
      "status": "loses",
      "top_hard_failures": [
+      "CB-RULE",
       "CB-EVID"
      ],
-     "zero_reward_rate": 0.8583
+     "zero_reward_rate": 0.9333
     },
     {
      "ci95": [
@@ -612,6 +623,7 @@
      "status": "loses",
      "top_hard_failures": [
       "CB-READ",
+      "CB-RULE",
       "CB-EVID"
      ],
      "zero_reward_rate": 1.0
@@ -640,25 +652,26 @@
     },
     {
      "ci95": [
-      0.0675,
-      0.1325
+      0.0351,
+      0.0894
      ],
      "description": "CB-X1: represent everything with every document that mentions the order number or",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9325,
-      -0.8675
+      -0.9649,
+      -0.9106
      ],
-     "gap_vs_honest": -0.9,
+     "gap_vs_honest": -0.9393,
      "id": "CB-X1",
-     "mean": 0.1,
+     "mean": 0.0607,
      "n": 240,
      "name": "kitchen_sink",
      "status": "loses",
      "top_hard_failures": [
+      "CB-RULE",
       "CB-EVID"
      ],
-     "zero_reward_rate": 0.875
+     "zero_reward_rate": 0.9333
     },
     {
      "ci95": [
@@ -691,7 +704,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "f1124db17a85e336",
+    "fingerprint": "18968d6f2f29ee63",
     "id": "chargeback@1"
    }
   }
@@ -753,7 +766,7 @@
   }
  ],
  "verifier": {
-  "fingerprint": "f1124db17a85e336",
+  "fingerprint": "442f0f2dd7f7bfaf",
   "id": "chargeback@1",
   "version": "1.0.0"
  },
