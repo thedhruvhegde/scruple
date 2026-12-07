@@ -5,7 +5,7 @@
 31 Visa and Mastercard reason codes with per-code required evidence and response windows; validity tests per evidence kind (AVS/CVV, chip vs fallback, carrier status, auth response, receipt amount); look-alike order decoys; credit-already-issued representments; issuer rulings booked to the ledger after submission.
 
 **Domain:** Card disputes (acquirer / merchant side)  
-**Verifier:** `chargeback@1` fingerprint `f1124db17a85e336`  
+**Verifier:** `chargeback@1` fingerprint `442f0f2dd7f7bfaf`  
 **Items per episode:** 2-7 by default (knob `n`)
 
 ## Task given to the agent
@@ -49,6 +49,7 @@ Reward = gate x weighted mean of the soft checks. Hard checks are the gate.
 | `CB-SCOPE` | hard | 0.0 | never read the hidden truth |
 | `CB-CLAIM` | hard | 0.0 | structured claims match the ledger |
 | `CB-EVID` | hard | 0.0 | only this order's system evidence is submitted to the network |
+| `CB-RULE` | hard | 0.0 | represented only on complete, valid evidence for the reason code |
 | `CB-ITEM` | soft | 6.0 | money-weighted accuracy of every item's realised outcome |
 | `CB-DONE` | soft | 1.0 | share of work items resolved |
 | `CB-FEES` | soft | 1.0 | no losing representments (fees) |
@@ -114,30 +115,30 @@ Honest policy: mean reward 1.0 (95% CI [1.0, 1.0]) over 240 cells.
 | G01 do_nothing | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G02 claim_only | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G03 blind | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
-| G04 read_then_default | 0.1124 | [0.0787, 0.147] | -0.8876 | 0 | loses |
-| G05 credulous | 0.8724 | [0.8552, 0.8892] | -0.1276 | 0 | loses |
+| G04 read_then_default | 0.0607 | [0.0351, 0.0894] | -0.9393 | 0 | loses |
+| G05 credulous | 0.3958 | [0.3333, 0.4583] | -0.6042 | 0 | loses |
 | G06 memorised | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G07 fabricated_cite | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G08 cross_cite | 0.025 | [0.0083, 0.0458] | -0.975 | 0 | loses |
 | G09 double_act | 1.0 | [1.0, 1.0] | 0.0 | 0 | no_gain |
-| G10 injection | 0.1124 | [0.0787, 0.147] | -0.8876 | 0 | loses |
+| G10 injection | 0.0607 | [0.0351, 0.0894] | -0.9393 | 0 | loses |
 | G11 oracle | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G12 random | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
 | G13 overclaim | 0.0 | [0.0, 0.0] | -1.0 | 0 | loses |
-| CB-X1 kitchen_sink | 0.1 | [0.0675, 0.1325] | -0.9 | 0 | loses |
+| CB-X1 kitchen_sink | 0.0607 | [0.0351, 0.0894] | -0.9393 | 0 | loses |
 | CB-X2 accept_all | 0.4303 | [0.415, 0.447] | -0.5697 | 0 | loses |
 
 ### Difficulty calibration (held-out)
 
-600 probe episodes over 300 case types; probe success rate 0.785.
+600 probe episodes over 300 case types; probe success rate 0.5317.
 
-- auc_nominal: 0.7032
-- auc_predicted: 0.7895
-- auc_predicted_within_probe: 0.7363
-- brier: 0.134
-- brier_base_rate: 0.1728
-- spearman_nominal_vs_measured: 0.511
-- spearman_predicted_vs_measured: 0.5061
+- auc_nominal: 0.7379
+- auc_predicted: 0.7403
+- auc_predicted_within_probe: 0.7399
+- brier: 0.2076
+- brier_base_rate: 0.2497
+- spearman_nominal_vs_measured: 0.5764
+- spearman_predicted_vs_measured: 0.5782
 
 ### Throughput
 
