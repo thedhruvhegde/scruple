@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Scrumple: train and gate AI agents that move money</title>
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#07080A">
+<meta name="theme-color" content="#0B0D0B">
 <meta name="description" content="Train and gate AI agents that move money. Seeded RL environments and a payments sandbox to train in; a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
 <link rel="canonical" href="https://www.scrumple.org/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"Testing, release gates and payment controls for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
@@ -24,32 +24,32 @@
 <link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/inter-v20-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=20261208a">
+<link rel="stylesheet" href="site.css?v=20261209a">
 <style>
-/* The home page, "Verdict": one near-black ground, one mint accent, Inter for words and Martian
-   Mono for data. Verdict colours (block red, hold amber) appear only where a verdict is shown.
+/* The home page, "Verdict": the night ground, money green as the one accent, Space Grotesk for
+   words and Martian Mono for data, all from the palette in site.css. Verdict colours (block red, hold amber) appear only where a verdict is shown.
    1. hero      a centred two-line claim and two buttons over the opening visual: a true-colour
                 earth in characters rising behind them, turning slowly and as you scroll
    2. film      the product in one minute
    3. numbers   three unboxed figures, one of them the live test counter
    4. chapters  Train, Gate, Guard: one huge number, one sentence, one small artifact each
    5. how, products, pricing, the last ask, and how the counter is counted
-   The shared header and footer come from site.css (the same verdict chrome on every page). */
-html.home { --chrome-w: 1120px; --gut: 40px; background: var(--v-bg); scrollbar-color: #2A2D33 var(--v-bg);
-  --bg: #07080A; --fg: #EDEEF0; --fg-2: #B4B8BF; --muted: #8B9099; --dim: #5A5F68; --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.14);
-  --mint: #5FE3B3; --mint-ink: #04140E; --block: #FF5C61; --block-ink: #FF8A8E; --hold: #F0C14B; --sans: var(--f-sans); --mono: var(--f-mono); }
+   The shared header and footer come from site.css (the same chrome on every page). */
+html.home { --chrome-w: 1120px; --gut: 40px; background: var(--bg-0); scrollbar-color: var(--line-3) var(--bg-0);
+  --bg: var(--bg-0); --fg: var(--text-1); --fg-2: var(--text-2); --muted: var(--text-3); --dim: var(--text-4);
+  --mint: var(--accent); --mint-ink: var(--accent-ink); --block-ink: var(--block-text); --sans: var(--f-sans); --mono: var(--f-mono);
+  --shade: 11, 13, 11; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-html.home body { margin: 0; background: var(--bg); background-image: none; color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; overflow-x: hidden; }
+html.home body { margin: 0; background: var(--bg); background-image: none; color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 html.home header.bar, html.home .sf { padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
 html.home h1, html.home h2, html.home h3, html.home .h2 { font-family: var(--sans); }
 main ul, main ol { list-style: none; }
 main a { color: inherit; text-decoration: none; }
-::selection { background: var(--mint); color: var(--mint-ink); }
 :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .wrap { width: 100%; max-width: calc(var(--chrome-w) + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut); }
 .mono { font-family: var(--mono); font-variation-settings: "wdth" 87.5; }
@@ -59,9 +59,9 @@ main a { color: inherit; text-decoration: none; }
 /* buttons */
 .vb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: 10px; font: 500 15.5px/1 var(--sans); letter-spacing: -0.005em; white-space: nowrap; transition: background-color .15s, box-shadow .15s, color .15s; }
 .vb-primary { background: var(--mint); color: var(--mint-ink); }
-.vb-primary:hover { background: #84EDC8; }
-.vb-ghost { color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(255, 255, 255, 0.02); }
-.vb-ghost:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+.vb-primary:hover { background: var(--accent-hi); }
+.vb-ghost { color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(236, 230, 214, 0.02); }
+.vb-ghost:hover { box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.3); background: rgba(236, 230, 214, 0.04); }
 .vb:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 .vb svg { width: 14px; height: 14px; flex: none; opacity: .75; }
 .vb-sm { height: 40px; padding: 0 18px; font-size: 14.5px; border-radius: 9px; }
@@ -82,16 +82,31 @@ main a { color: inherit; text-decoration: none; }
 /* the copy keeps its contrast: a dark vignette under it, and a soft shadow on the small text */
 .hero-copy { position: relative; }
 .hero-copy::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 18%; width: min(1380px, 150%); height: calc(82% + 130px); transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(closest-side, rgba(7, 8, 10, 0.95), rgba(7, 8, 10, 0.9) 48%, rgba(7, 8, 10, 0.55) 75%, rgba(7, 8, 10, 0) 100%); }
-.hero .sub, .hero .fine, .hero .kick { text-shadow: 0 1px 2px rgba(7, 8, 10, 0.9), 0 0 18px rgba(7, 8, 10, 0.9); }
-.hero .kick { background: rgba(7, 8, 10, 0.6); }
-.hero .vb-ghost { background: rgba(7, 8, 10, 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.hero .vb-ghost:hover { background: rgba(20, 22, 26, 0.75); }
+  background: radial-gradient(closest-side, rgba(var(--shade), 0.95), rgba(var(--shade), 0.9) 48%, rgba(var(--shade), 0.55) 75%, rgba(var(--shade), 0) 100%); }
+.hero .sub, .hero .fine, .hero .kick { text-shadow: 0 1px 2px rgba(var(--shade), 0.9), 0 0 18px rgba(var(--shade), 0.9); }
+.hero .kick { background: rgba(var(--shade), 0.6); }
+.hero .vb-ghost { background: rgba(var(--shade), 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hero .vb-ghost:hover { background: rgba(24, 28, 23, 0.75); }
 .hero-copy { text-align: center; display: grid; justify-items: center; }
-.kick { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 30px; background: rgba(255, 255, 255, 0.015); }
-.kick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(95, 227, 179, 0.14); }
+.kick { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 30px; background: rgba(236, 230, 214, 0.015); }
+.kick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14); }
 .hero h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; max-width: 13.5em; text-wrap: balance; }
 .hero h1 span { display: block; }
+/* "move money.": the claim, in money green, the letterforms filled with small characters ($ ¢ 0 1
+   + = #) over a deeper green, and softly glowing. The real words stay in the heading (selectable,
+   read aloud, indexed); only their paint changes. Without script the fill is a plain green ramp;
+   the script adds the character tile (--mm-tile) and a slow shimmer, held still under reduced motion. */
+.hero h1 .mm { position: relative; font-style: normal; font-weight: 700; letter-spacing: -0.035em; color: var(--accent); padding: 0 .03em .06em; margin: 0 -.03em;
+  background-image: linear-gradient(180deg, #8EE3AA 0%, #5DCB83 55%, #3E9F63 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 .5px rgba(var(--accent-rgb), .7)) drop-shadow(0 0 16px rgba(var(--accent-rgb), .4)) drop-shadow(0 0 44px rgba(var(--accent-rgb), .22)); }
+.hero h1 .mm.ascii {
+  background-image: linear-gradient(105deg, rgba(214, 255, 226, 0) 42%, rgba(214, 255, 226, .5) 50%, rgba(214, 255, 226, 0) 58%), var(--mm-tile), linear-gradient(180deg, #4AB872 0%, #36985A 60%, #2A7C47 100%);
+  background-size: 260% 100%, var(--mm-w) var(--mm-h), 100% 100%; background-repeat: no-repeat, repeat, no-repeat; background-position: 160% 0, 0 0, 0 0;
+  animation: mm-shimmer 8s cubic-bezier(.45, 0, .55, 1) infinite, mm-drift 24s linear infinite; }
+@keyframes mm-shimmer { 0%, 30% { background-position-x: 160%, 0, 0; } 100% { background-position-x: -60%, 0, 0; } }
+@keyframes mm-drift { to { background-position-y: 0, calc(var(--mm-h) * -1), 0; } }
+@media (prefers-reduced-motion: reduce) { .hero h1 .mm.ascii { animation: none; background-position: 160% 0, 0 0, 0 0; } }
+.hero h1 .mm::selection { -webkit-text-fill-color: var(--accent-ink); }
 .hero .sub { margin-top: 28px; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
 .hero .sub b { color: var(--fg-2); font-weight: 500; }
 .hero .ctas { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
@@ -103,15 +118,15 @@ main a { color: inherit; text-decoration: none; }
 .film-sec { position: relative; padding: 112px 0 120px; border-top: 1px solid var(--line); }
 .film-head { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
 .film-head p { color: var(--muted); font-size: 16px; max-width: 380px; }
-.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: #0C0E11 url("assets/video/scrumple-film.jpg") center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--line-2), 0 50px 120px -50px rgba(0, 0, 0, 0.95); }
+.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--bg-1) url("assets/video/scrumple-film.jpg") center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--line-2), 0 50px 120px -50px rgba(0, 0, 0, 0.95); }
 .film-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-2); pointer-events: none; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.film-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px 0 20px; border-radius: 999px; border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); background: rgba(7, 8, 10, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--fg); font: 500 16px var(--sans); cursor: pointer; white-space: nowrap; }
+.film-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px 0 20px; border-radius: 999px; border: 0; box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.25); background: rgba(var(--shade), 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--fg); font: 500 16px var(--sans); cursor: pointer; white-space: nowrap; }
 .film-big[hidden] { display: none; }
 .film-big::before { content: ""; width: 0; height: 0; border-left: 13px solid var(--mint); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
 .film-big:hover { box-shadow: inset 0 0 0 1px var(--mint); }
-.film-tog { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; border: 0; background: rgba(7, 8, 10, 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); color: var(--fg); font: 500 13px var(--sans); cursor: pointer; }
-.film-tog:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.film-tog { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; border: 0; background: rgba(var(--shade), 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.18); color: var(--fg); font: 500 13px var(--sans); cursor: pointer; }
+.film-tog:hover { box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.4); }
 .film-tog i { display: block; width: 10px; height: 11px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
 .film-tog[aria-pressed="true"] i { width: 0; height: 0; border-right: 0; border-left: 10px solid var(--mint); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .film figcaption { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-top: 16px; font-size: 13.5px; color: var(--muted); }
@@ -124,7 +139,7 @@ main a { color: inherit; text-decoration: none; }
 .stat .big small { font-size: .5em; letter-spacing: -0.02em; color: var(--muted); margin-left: 4px; }
 .stat p { margin-top: 18px; color: var(--muted); font-size: 15.5px; max-width: 30ch; }
 .stat .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--mint); }
-.stat .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(95, 227, 179, 0.15); animation: blink 2s ease-in-out infinite; }
+.stat .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.15); animation: blink 2s ease-in-out infinite; }
 .stat .live a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
 .stat .live a:hover { color: var(--fg); }
 @keyframes blink { 50% { opacity: .35; } }
@@ -147,12 +162,12 @@ main a { color: inherit; text-decoration: none; }
 .ch .say { margin-top: 36px; font-size: 24px; line-height: 1.35; letter-spacing: -0.015em; max-width: 600px; color: var(--fg); text-wrap: pretty; }
 .ch .say span { color: var(--muted); }
 .ch .lead .lk { margin-top: 24px; }
-.art { grid-column: 8 / -1; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; line-height: 1.5; color: var(--fg-2); padding: 22px 22px 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.018); box-shadow: inset 0 0 0 1px var(--line); }
+.art { grid-column: 8 / -1; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; line-height: 1.5; color: var(--fg-2); padding: 22px 22px 20px; border-radius: 14px; background: rgba(236, 230, 214, 0.018); box-shadow: inset 0 0 0 1px var(--line); }
 .art .cap { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11.5px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 .art .cap .syn { color: var(--mint); }
 .art .row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 48px; gap: 14px; align-items: center; padding: 7px 0; }
 .art .row > span:last-child { text-align: right; color: var(--fg); }
-.art .t { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.art .t { height: 6px; border-radius: 3px; background: rgba(236, 230, 214, 0.06); overflow: hidden; }
 .art .t i { display: block; height: 100%; border-radius: 3px; background: var(--fg-2); }
 .art .t i.m { background: var(--mint); }
 .art .t i.r { background: var(--block); }
@@ -164,13 +179,13 @@ main a { color: inherit; text-decoration: none; }
 .art .note { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); color: var(--muted); font-size: 11.5px; line-height: 1.6; }
 .art .note em { font-style: normal; color: var(--fg); }
 .art .pair { display: grid; gap: 6px; margin-top: 12px; }
-.art .pair div { display: flex; justify-content: space-between; padding: 7px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
-.art .pair div.l { box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.35); color: var(--fg); }
+.art .pair div { display: flex; justify-content: space-between; padding: 7px 12px; border-radius: 8px; background: rgba(236, 230, 214, 0.03); }
+.art .pair div.l { box-shadow: inset 0 0 0 1px rgba(224, 118, 80, 0.35); color: var(--fg); }
 .art .pair div.l b { color: var(--block-ink); font-weight: 500; }
 .v { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .05em; padding: 5px 8px; border-radius: 999px; }
-.v.r { color: var(--mint); background: rgba(95, 227, 179, 0.1); box-shadow: inset 0 0 0 1px rgba(95, 227, 179, 0.3); }
-.v.h { color: var(--hold); background: rgba(240, 193, 75, 0.1); box-shadow: inset 0 0 0 1px rgba(240, 193, 75, 0.3); }
-.v.b { color: var(--block-ink); background: rgba(255, 92, 97, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.4); }
+.v.r { color: var(--mint); background: rgba(var(--accent-rgb), 0.1); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3); }
+.v.h { color: var(--hold); background: rgba(227, 174, 74, 0.1); box-shadow: inset 0 0 0 1px rgba(227, 174, 74, 0.3); }
+.v.b { color: var(--block-ink); background: rgba(224, 118, 80, 0.12); box-shadow: inset 0 0 0 1px rgba(224, 118, 80, 0.4); }
 .chapters + .note { margin-top: 28px; font-size: 13.5px; color: var(--muted); }
 
 /* ---------- 5. how it works ---------- */
@@ -196,7 +211,7 @@ main a { color: inherit; text-decoration: none; }
 .prod .tags { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
 .prod .tags span + span::before { content: "\00B7"; margin: 0 8px; color: var(--dim); }
 .tag-st { font: 500 11.5px/1 var(--sans); color: var(--fg-2); padding: 5px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); letter-spacing: 0; }
-.tag-st.beta { color: #8FC3FF; box-shadow: inset 0 0 0 1px rgba(143, 195, 255, 0.35); }
+.tag-st.beta { color: var(--ocean-text); box-shadow: inset 0 0 0 1px rgba(141, 178, 198, 0.4); }
 .paper { display: grid; grid-template-columns: 340px minmax(0, 1fr) auto; gap: 48px; align-items: center; padding-top: 40px; }
 .paper .t { font-size: 13px; color: var(--muted); }
 .paper h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; font-style: italic; }
@@ -381,7 +396,7 @@ html.home .sf-word { padding-bottom: 150px; }
     <div class="wrap">
       <div class="hero-copy">
         <p class="kick">For fintechs, AI labs and agent-payment platforms</p>
-        <h1 id="hero-h"><span>Train and gate AI agents</span> <span>that move money.</span></h1>
+        <h1 id="hero-h"><span>Train and gate AI agents</span> <span>that <em class="mm">move money.</em></span></h1>
         <p class="sub">Train them in seeded RL environments and a payments sandbox. Gate every change in CI: <b>RELEASE, HOLD or BLOCK</b>, graded from the ledger.</p>
         <div class="ctas">
           <a class="vb vb-primary" href="company/#report">Get a free agent report <svg aria-hidden="true"><use href="#ar"/></svg></a>
@@ -632,13 +647,40 @@ html.home .sf-word { padding-bottom: 150px; }
 </footer>
 <!-- /chrome:footer -->
 
-<script src="nav.js?v=20261208a" defer></script>
-<script src="earth.js?v=20261208b" defer></script>
+<script src="nav.js?v=20261209a" defer></script>
+<script src="earth.js?v=20261209a" defer></script>
 <script>
 /* the home page's own script: the earths, the film and the test counter. No library. */
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* "move money.": a tile of small mono characters in greens, painted into the two words (CSS
+     clips it to the letterforms). Cells are sized in em, so the grain follows the headline size;
+     the tile is drawn at 3x so it stays crisp on dense screens. */
+  const mm = document.querySelector(".hero h1 .mm");
+  if (mm) (async () => {
+    try { if (document.fonts) await document.fonts.load('600 24px "Martian Mono"'); } catch (e) { /* the fallback mono will do */ }
+    const COLS = 24, ROWS = 12, CW = 0.6, FS = 0.094;        // cell width in glyph ems; glyph size in headline ems
+    const GL = "$$$$¢0011+==#%$·:", INK = ["#D8FBE3", "#B4F0C6", "#8EE3AA", "#6DD593", "#5DCB83", "#123A22", "#0E2C1A"];
+    const px = 30, cw = Math.round(px * CW), ch = Math.round(px * 1.18), cv = document.createElement("canvas");
+    cv.width = COLS * cw; cv.height = ROWS * ch;
+    const x = cv.getContext("2d");
+    if (!x) return;
+    x.font = `600 ${px}px "Martian Mono", ui-monospace, Menlo, monospace`; x.textAlign = "center"; x.textBaseline = "middle";
+    let h = 7;
+    const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const g = GL[Math.floor(rnd() * GL.length)], k = rnd();
+      x.fillStyle = INK[k < 0.12 ? 0 : k < 0.3 ? 1 : k < 0.52 ? 2 : k < 0.7 ? 3 : k < 0.82 ? 4 : k < 0.92 ? 5 : 6];
+      x.fillText(g, c * cw + cw / 2, r * ch + ch / 2 + 1);
+    }
+    const em = FS * ch / px;
+    mm.style.setProperty("--mm-tile", `url(${cv.toDataURL("image/png")})`);
+    mm.style.setProperty("--mm-w", `${(COLS * em * cw / ch).toFixed(4)}em`);
+    mm.style.setProperty("--mm-h", `${(ROWS * em).toFixed(4)}em`);
+    mm.classList.add("ascii");
+  })();
 
   /* the earth in the hero: a large planet whose top rises behind the copy and the buttons;
      on a phone it rises just under the facts line. The element covers the whole hero. */
