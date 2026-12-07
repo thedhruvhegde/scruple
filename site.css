@@ -1,59 +1,89 @@
 /* site.css: shared by every page (home, products, solutions, pricing, security, company, privacy,
-   terms, environments, results, paper, pilot, deck, 404).
-   The night ledger, refined. Every page is a dark instrument: ink ground, bone type, and the old
-   palette used as light, but only where light means something (pine for pass, brass for money,
-   vermilion for a block). The tokens live here and only here; nav.js draws the quiet field behind
-   the page (the lantern and the spill around screens) and drives the top bar. Page styles follow
-   in each page's own <style>; the reading floor at the end of this file keeps every page legible.
-   Spacing follows an 8 px scale (8 16 24 32 48 64 96 128). */
+   terms, environments, results, paper, pilot, deck, docs, changelog, 404).
+   One ground, one palette, two faces, everywhere. The palette is taken from the planet on the
+   home page, seen at night: deep ocean ink for the ground, bone and parchment for type, sand and
+   ochre for warmth, money green as the one accent, clay for a block and amber for a hold. The
+   tokens live here and only here; pages use them and never a colour of their own. Spacing
+   follows an 8 px scale (8 16 24 32 48 64 96 128).
+
+   THE PALETTE ("earth at night")
+   token            hex        role
+   --bg-0           #0B0D0B    night soil: the page ground
+   --bg-1           #121511    panel, card, table, small-text surface
+   --bg-2           #181C17    raised panel, hover fill, table head
+   --bg-3           #20251F    inset, pressed, screen bezel
+   --line           bone 9%    hairline rule (rgba over any ground)
+   --line-2         bone 16%   stronger rule, outlined control
+   --line-3         #3A3F35    solid strong rule (frames, inputs)
+   --text-1         #ECE6D6    bone: headings and body ink          15.7:1 on --bg-0
+   --text-2         #BFB7A3    parchment: running text, ledes        9.8:1
+   --text-3         #958E7C    sand grey: captions, meta             6.0:1
+   --text-4         #636052    dust: decoration only (bullets, dots), never words
+   --sand           #D8C08F    sand: warm highlight, numbers
+   --ochre          #CDA15A    ochre: money amounts, "in development"
+   --ocean          #3E6A86    deep ocean: info fills, charts
+   --ocean-text     #8DB2C6    shallow water: info text ("beta")     8.7:1
+   --moss           #2E5B3E    moss: deep green fills
+   --forest         #142519    forest: tinted green grounds
+   --accent         #5DCB83    money green: the one accent, RELEASE  9.6:1
+   --accent-hi      #86DDA2    money green, lit (hover)
+   --accent-ink     #06140B    ink on money green                    9.3:1
+   --accent-glow    green 45%  the glow around money green
+   --release        = --accent
+   --hold           #E3AE4A    amber: HOLD                           9.7:1
+   --block          #E07650    clay: BLOCK, danger fills             6.4:1
+   --block-text     #EE9272    clay, lit: BLOCK as text              8.4:1
+   Faces: --f-sans "Space Grotesk" (every word) and --f-mono "Martian Mono" (data and code).
+   The older names further down (--fg, --muted, --panel, --v-*, --c-* ...) are aliases kept so
+   page styles and scripts written against them follow the palette. */
 :root {
-  /* the ground, its inset panel tone, type, rules */
-  --bg: #070B14; --band-bg: transparent; --panel: #0C1322; --panel-2: #101A2E; --fg: #ECE9DD; --muted: #B1BACC; --rule: #1A2540; --rule-strong: #34435F;
-  --accent: #7FD3A8; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; --sky: #93B3EA;
-  /* solid surfaces for small text: captions, stats, tables, chips */
-  --surface: #0B1120; --surface-2: #0F172A;
-  /* screens: the glass, its lit edge, and a darker bezel just inside it */
-  --scr-bg: #050913; --scr-edge: #233251; --scr-deep: #02050C;
+  --bg-0: #0B0D0B; --bg-1: #121511; --bg-2: #181C17; --bg-3: #20251F;
+  --line: rgba(236, 230, 214, 0.09); --line-2: rgba(236, 230, 214, 0.16); --line-3: #3A3F35;
+  --text-1: #ECE6D6; --text-2: #BFB7A3; --text-3: #958E7C; --text-4: #636052;
+  --sand: #D8C08F; --ochre: #CDA15A; --ocean: #3E6A86; --ocean-text: #8DB2C6; --moss: #2E5B3E; --forest: #142519;
+  --accent: #5DCB83; --accent-hi: #86DDA2; --accent-ink: #06140B; --accent-glow: rgba(93, 203, 131, 0.45); --accent-rgb: 93, 203, 131;
+  --tint-1: rgba(236, 230, 214, 0.025); --tint-2: rgba(236, 230, 214, 0.05); --tint-3: rgba(236, 230, 214, 0.3); --glass: rgba(11, 13, 11, 0.78); --sheet: #0F120E;
+  --release: var(--accent); --hold: #E3AE4A; --block: #E07650; --block-text: #EE9272; --block-ink: #1A0703;
+  --f-sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --f-body: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", system-ui, sans-serif;
-  /* screen ink; --c-mute is the muted tone for secondary text on screens */
-  --c-fg: #E6E3D6; --c-dim: #55617D; --c-mute: #A1ABC0; --c-pine: #6CC39B; --c-brass: #E8C46A; --c-verm: #F27B55; --c-sky: #93B3EA; --c-blue: #4F6FB4;
-  /* light: what a surface glows with. Panels set --glow from their state (pass, money, block) */
-  --glow: 108, 195, 155; --glow-a: 0.22;
+
+  /* aliases: the page grammar (pages.css and the page styles) */
+  --bg: var(--bg-0); --band-bg: transparent; --panel: var(--bg-1); --panel-2: var(--bg-2); --fg: var(--text-1); --muted: var(--text-2); --rule: rgba(236, 230, 214, 0.1); --rule-strong: var(--line-3);
+  --on-accent: var(--accent-ink); --brass: var(--ochre); --sky: var(--ocean-text);
+  --surface: var(--bg-1); --surface-2: var(--bg-2);
+  --scr-bg: #080A08; --scr-edge: var(--line-3); --scr-deep: #050605;
+  --f-body: var(--f-sans); --f-head: var(--f-sans);
+  /* screen ink, used inside framed screens and by the scripts that draw them */
+  --c-fg: var(--text-1); --c-dim: var(--text-4); --c-mute: var(--text-3); --c-pine: var(--accent); --c-brass: var(--ochre); --c-verm: var(--block-text); --c-sky: var(--ocean-text); --c-blue: var(--ocean);
+  --glow: var(--accent-rgb); --glow-a: 0.22;
   --tex: none;
-  /* the verdict chrome (header and footer on every page, and the whole home page): near-black,
-     one mint accent, Inter for words */
-  --v-bg: #07080A; --v-fg: #EDEEF0; --v-fg2: #B4B8BF; --v-muted: #8B9099; --v-dim: #555A63;
-  --v-line: rgba(255, 255, 255, 0.08); --v-line2: rgba(255, 255, 255, 0.14); --v-mint: #5FE3B3; --v-mint-ink: #04140E;
-  --f-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* the chrome (header, footer, the home page) */
+  --v-bg: var(--bg-0); --v-fg: var(--text-1); --v-fg2: var(--text-2); --v-muted: var(--text-3); --v-dim: var(--text-4);
+  --v-line: var(--line); --v-line2: var(--line-2); --v-mint: var(--accent); --v-mint-ink: var(--accent-ink);
   color-scheme: dark;
 }
-/* the body face and the mono, self-hosted: pinned files from Google Fonts (OFL), latin subset,
-   one variable file each, so only the axes in use are shipped */
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/ibm-plex-sans-condensed-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/inter-v20-latin-var.woff2") format("woff2");
+/* the two faces, self-hosted: pinned files from Google Fonts (OFL), latin subset, one variable
+   file each. Space Grotesk (Florian Karsten, derived from Space Mono) carries every word; Martian
+   Mono carries data and code. */
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("assets/fonts/space-grotesk-v22-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Martian Mono"; font-style: normal; font-weight: 300 700; font-stretch: 75% 112.5%; font-display: swap; src: url("assets/fonts/martianmono-v6-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-.band-pine  { --bg: #06130E; --band-bg: linear-gradient(180deg, rgba(10, 40, 27, 0.0), rgba(10, 40, 27, 0.42) 18%, rgba(10, 40, 27, 0.42) 82%, rgba(10, 40, 27, 0)); --panel: #0A1D15; --panel-2: #0E271C; --surface: #08170F; --surface-2: #0B2017; --fg: #EEF0E6; --muted: #B3CCBF; --rule: #173A2A; --rule-strong: #2F6650; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EBCB82; --block: #F49B78; }
-.band-night { --bg: #09101F; --band-bg: linear-gradient(180deg, rgba(20, 34, 66, 0.0), rgba(20, 34, 66, 0.45) 18%, rgba(20, 34, 66, 0.45) 82%, rgba(20, 34, 66, 0)); --panel: #0F1830; --panel-2: #14203B; --surface: #0C1427; --surface-2: #111B33; --fg: #ECE9DD; --muted: #B3BCD0; --rule: #1E2A47; --rule-strong: #41527A; --accent: #84D4AD; --on-accent: #04100A; --brass: #EAC76E; --block: #F4865E; }
-.band-sand  { --bg: #0E0C07; --band-bg: linear-gradient(180deg, rgba(58, 44, 14, 0.0), rgba(58, 44, 14, 0.32) 18%, rgba(58, 44, 14, 0.32) 82%, rgba(58, 44, 14, 0)); --panel: #17130A; --panel-2: #1E180D; --surface: #13100A; --surface-2: #1A150C; --fg: #F0EBDD; --muted: #CBC1A8; --rule: #2E2716; --rule-strong: #5F5233; --accent: #8BD6B0; --on-accent: #04100A; --brass: #EECB78; --block: #F49B78; }
-/* the printed leave-behind keeps paper: bone ground, ink type */
-.theme-paper { --bg: #EDEAE1; --band-bg: #EDEAE1; --panel: #E3DFD4; --surface: #E3DFD4; --fg: #111412; --muted: #474D48; --rule: #D2CEC2; --rule-strong: #959890; --accent: #1A4636; --on-accent: #EDEAE1; --brass: #74561A; --block: #A1351B; color-scheme: light; }
-.theme-paper .band-pine { --bg: #0F2D1E; --band-bg: #0F2D1E; --panel: #153826; --surface: #153826; --fg: #EFECE3; --muted: #B7CBBE; --rule: #224A39; --rule-strong: #4F7A67; --accent: #8BD6B0; --on-accent: #0F2D1E; --brass: #E8CA82; --block: #F49B78; }
-.theme-paper .band-night { --bg: #0C1424; --band-bg: #0C1424; --panel: #131E35; --surface: #131E35; }
+/* bands keep the one ground; each may carry a faint tint of the earth behind its content */
+.band-pine  { --band-bg: linear-gradient(180deg, rgba(20, 37, 25, 0), rgba(20, 37, 25, 0.55) 18%, rgba(20, 37, 25, 0.55) 82%, rgba(20, 37, 25, 0)); }
+.band-night { --band-bg: linear-gradient(180deg, rgba(22, 36, 46, 0), rgba(22, 36, 46, 0.45) 18%, rgba(22, 36, 46, 0.45) 82%, rgba(22, 36, 46, 0)); }
+.band-sand  { --band-bg: linear-gradient(180deg, rgba(48, 38, 20, 0), rgba(48, 38, 20, 0.4) 18%, rgba(48, 38, 20, 0.4) 82%, rgba(48, 38, 20, 0)); }
+/* the printed leave-behind keeps paper: bone ground, ink type, the same hues darkened for paper */
+.theme-paper { --bg: #ECE6D6; --band-bg: #ECE6D6; --panel: #E2DBC8; --surface: #E2DBC8; --fg: #12140F; --muted: #4A4A3F; --rule: #D3CCB8; --rule-strong: #9A9684; --accent: #2A6340; --on-accent: #ECE6D6; --brass: #7A5A1E; --block: #A3401F; color-scheme: light; }
+.theme-paper .band-pine { --bg: #142519; --band-bg: #142519; --panel: #1B3222; --surface: #1B3222; --fg: #ECE6D6; --muted: #BFC4B0; --rule: #27402E; --rule-strong: #4E6B55; --accent: #86DDA2; --on-accent: #142519; --brass: #D8C08F; --block: #EE9272; }
+.theme-paper .band-night { --bg: #0B0D0B; --band-bg: #0B0D0B; --panel: #121511; --surface: #121511; }
 
 :root { --eq: "================================================================================================================================================================================================================================================================================================================================================================================================================"; --dots: "................................................................................................................................................................................................................................................................................................................................................................................................................"; --dash: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; --ruler: "+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----+----.----"; }
 
-html { background: #070B14; scrollbar-color: #2A3756 #070B14; }
+html { background: var(--bg-0); scrollbar-color: var(--line-3) var(--bg-0); }
 /* without script the field is a printed dot grid; nav.js replaces it with the lit field */
-body { background-color: #070B14; background-image: radial-gradient(rgba(120, 140, 180, 0.1) 1px, transparent 1.2px); background-size: 24px 24px; }
+body { background-color: var(--bg-0); background-image: radial-gradient(rgba(236, 230, 214, 0.06) 1px, transparent 1.2px); background-size: 24px 24px; }
 html.lit body { background-image: none; }
 /* the field: one fixed canvas behind everything (field.js, loaded by nav.js): the earth in
    characters, turning as the page scrolls, and faint rows of ledger entries */
@@ -69,27 +99,28 @@ body > header.bar { position: sticky; z-index: 30; }
 .lit-type { color: var(--fg); }
 
 /* ---------- buttons ----------
-   Plain, sentence-case buttons. .solid is pine; the plain one is outlined and fills faintly on
-   hover. One hover and focus language for every button on every page. aria-pressed turns vermilion. */
-.btn { position: relative; display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-body); font-size: 15px; font-weight: 600; line-height: 20px; padding: 11px 18px; border: 1px solid var(--rule-strong); color: var(--fg); background: var(--surface); text-decoration: none; cursor: pointer; border-radius: 2px; width: fit-content; white-space: nowrap; transition: background-color .18s, color .18s, border-color .18s; }
-.btn:hover, .btn:focus-visible { background: var(--surface-2); border-color: var(--accent); color: #fff; outline: none; }
+   Plain, sentence-case buttons, the same as the home page's. .solid is money green; the plain
+   one is outlined in a hairline and fills faintly on hover. One hover and focus language for
+   every button on every page. aria-pressed turns clay. */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--f-body); font-size: 15px; font-weight: 500; line-height: 20px; padding: 13px 22px; border: 1px solid var(--line-2); color: var(--fg); background: var(--tint-1); text-decoration: none; cursor: pointer; border-radius: 10px; width: fit-content; white-space: nowrap; letter-spacing: -0.005em; transition: background-color .18s, color .18s, border-color .18s; }
+.btn:hover, .btn:focus-visible { background: var(--tint-2); border-color: var(--tint-3); color: var(--text-1); outline: none; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.btn[aria-pressed="true"] { background: var(--block); border-color: var(--block); color: #120502; }
+.btn[aria-pressed="true"] { background: var(--block); border-color: var(--block); color: var(--block-ink); }
 .btn.solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn.solid:hover, .btn.solid:focus-visible { background: #A8F0CB; border-color: #A8F0CB; color: var(--on-accent); }
+.btn.solid:hover, .btn.solid:focus-visible { background: var(--accent-hi); border-color: var(--accent-hi); color: var(--on-accent); }
 .btn[disabled] { color: var(--muted); cursor: default; }
-.btn[disabled]:hover { background: var(--surface); color: var(--muted); border-color: var(--rule-strong); }
-.theme-paper .btn { background: transparent; }
+.btn[disabled]:hover { background: var(--tint-1); color: var(--muted); border-color: var(--line-2); }
+.theme-paper .btn { background: transparent; border-color: var(--rule-strong); }
 .theme-paper .btn:hover { background: var(--fg); color: var(--bg); }
 
 /* ---------- bar ----------
    Shared by every page; the markup is stamped from tools/site_chrome.py between the
    chrome:header markers. Brand, the main menu (Products, Solutions, Pricing, Resources,
    Company; four open a small panel), and the two standing actions: Talk to us, and the
-   free agent report. The look is the home page's "verdict" chrome: near-black smoked glass,
-   Inter for words, one mint accent, hairlines instead of boxes. Its tokens are --v-* (in :root)
-   so the page bodies keep their own palette. */
-header.bar { position: sticky; top: 0; z-index: 30; height: 64px; padding-top: 0; background: rgba(7, 8, 10, 0.78); -webkit-backdrop-filter: saturate(140%) blur(14px); backdrop-filter: saturate(140%) blur(14px); border-bottom: 1px solid var(--v-line); font-family: var(--f-sans); color: var(--v-fg); }
+   free agent report. The same chrome as the home page: smoked night glass, Space Grotesk for
+   words, money green as the one accent, hairlines instead of boxes. Its --v-* names are
+   aliases of the palette in :root. */
+header.bar { position: sticky; top: 0; z-index: 30; height: 64px; padding-top: 0; background: var(--glass); -webkit-backdrop-filter: saturate(140%) blur(14px); backdrop-filter: saturate(140%) blur(14px); border-bottom: 1px solid var(--v-line); font-family: var(--f-sans); color: var(--v-fg); }
 .bar-in { max-width: var(--chrome-w, 1240px); margin: 0 auto; display: flex; align-items: center; gap: 40px; height: 64px; position: relative; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--v-fg); flex: none; padding: 4px 6px 4px 0; border-radius: 6px; }
 .brand svg { width: 26px; height: 26px; display: block; --brass: var(--v-mint); }
@@ -101,18 +132,18 @@ header.bar { position: sticky; top: 0; z-index: 30; height: 64px; padding-top: 0
 .nav-main > li > a, .dd-btn { display: flex; align-items: center; gap: 7px; text-decoration: none; color: var(--v-fg2); padding: 8px 12px; white-space: nowrap; border-radius: 8px; background: none; border: 0; font: inherit; cursor: pointer; transition: color .15s, background-color .15s; }
 .dd-btn::after { content: ""; width: 5px; height: 5px; border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: 0.55; transition: transform .15s; }
 .dd-btn[aria-expanded="true"]::after { transform: translateY(1px) rotate(-135deg); }
-.nav-main > li > a:hover, .nav-main > li > a:focus-visible, .dd-btn:hover, .dd-btn:focus-visible, .dd-btn[aria-expanded="true"] { color: var(--v-fg); background: rgba(255, 255, 255, 0.05); outline: none; }
+.nav-main > li > a:hover, .nav-main > li > a:focus-visible, .dd-btn:hover, .dd-btn:focus-visible, .dd-btn[aria-expanded="true"] { color: var(--v-fg); background: var(--tint-2); outline: none; }
 .nav-main > li > a:focus-visible, .dd-btn:focus-visible { outline: 2px solid var(--v-mint); outline-offset: 0; }
 .nav-main > li > a[aria-current="page"], .dd-btn.on { color: var(--v-fg); box-shadow: inset 0 -1.5px 0 var(--v-mint); border-radius: 8px 8px 0 0; }
 /* the panel under a menu: a solid near-black sheet, one link a row, each with a line of what it is */
-.dd-panel { display: none; position: absolute; top: calc(100% + 14px); left: -8px; z-index: 40; width: 380px; padding: 8px; background: #0C0E11; border: 1px solid var(--v-line2); border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9); }
+.dd-panel { display: none; position: absolute; top: calc(100% + 14px); left: -8px; z-index: 40; width: 380px; padding: 8px; background: var(--sheet); border: 1px solid var(--v-line2); border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9); }
 .dd-panel.wide { width: 460px; }
 .dd-btn[aria-expanded="true"] + .dd-panel { display: block; }
 .dd-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .dd-panel a { display: grid; gap: 2px; padding: 11px 14px; text-decoration: none; color: var(--v-fg); border-radius: 9px; }
 .dd-panel a b { font-weight: 500; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
 .dd-panel a span { font-size: 13.5px; line-height: 1.45; color: var(--v-muted); font-weight: 400; }
-.dd-panel a:hover, .dd-panel a:focus-visible { background: rgba(255, 255, 255, 0.05); outline: none; }
+.dd-panel a:hover, .dd-panel a:focus-visible { background: var(--tint-2); outline: none; }
 .dd-panel a:focus-visible { box-shadow: inset 0 0 0 2px var(--v-mint); }
 .dd-panel a[aria-current="page"] b { color: var(--v-mint); }
 .dd-panel .dd-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--v-line); }
@@ -125,17 +156,17 @@ header.bar { position: sticky; top: 0; z-index: 30; height: 64px; padding-top: 0
 .nav-acts { display: none; }
 /* the bar's two actions: Talk to us as a quiet link, the report as the one mint button */
 header.bar .btn { font-family: var(--f-sans); font-size: 14px; font-weight: 500; line-height: 1; height: 36px; padding: 0 16px; border-radius: 9px; border: 0; background: transparent; color: var(--v-fg2); box-shadow: none; justify-content: center; letter-spacing: -0.005em; }
-header.bar .btn:hover, header.bar .btn:focus-visible { color: var(--v-fg); background: rgba(255, 255, 255, 0.05); }
+header.bar .btn:hover, header.bar .btn:focus-visible { color: var(--v-fg); background: var(--tint-2); }
 header.bar .btn.solid { background: var(--v-mint); color: var(--v-mint-ink); }
-header.bar .btn.solid:hover, header.bar .btn.solid:focus-visible { background: #84EDC8; color: var(--v-mint-ink); }
+header.bar .btn.solid:hover, header.bar .btn.solid:focus-visible { background: var(--accent-hi); color: var(--v-mint-ink); }
 header.bar .btn:focus-visible { outline: 2px solid var(--v-fg); outline-offset: 3px; }
 /* the bottom edge used to be a character ruler filled with reading progress; it is retired */
 .bar-rule { display: none; }
 .skip { position: fixed; left: 16px; top: 8px; z-index: 50; transform: translateY(-300%); font-family: var(--f-sans); font-size: 15px; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: var(--v-mint); color: var(--v-mint-ink); text-decoration: none; }
 .skip:focus { transform: none; outline: none; }
 main:focus { outline: none; }
-.menu { display: none; flex: none; font-family: var(--f-sans); font-size: 14px; font-weight: 500; background: rgba(255, 255, 255, 0.02); border: 0; box-shadow: inset 0 0 0 1px var(--v-line2); border-radius: 9px; color: var(--v-fg); height: 36px; padding: 0 14px; cursor: pointer; }
-.menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); outline: none; }
+.menu { display: none; flex: none; font-family: var(--f-sans); font-size: 14px; font-weight: 500; background: var(--tint-1); border: 0; box-shadow: inset 0 0 0 1px var(--v-line2); border-radius: 9px; color: var(--v-fg); height: 36px; padding: 0 14px; cursor: pointer; }
+.menu:hover, .menu:focus-visible, .menu[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--tint-3); outline: none; }
 .menu:focus-visible { outline: 2px solid var(--v-mint); outline-offset: 3px; }
 @media (max-width: 1239px) { .bar-talk { display: none !important; } .bar-in { gap: 20px; } .nav-main > li > a, .dd-btn { padding: 8px 10px; } }
 /* under 1100px the menus fold into one Menu button: a near-black sheet under the bar with every
@@ -146,7 +177,7 @@ main:focus { outline: none; }
   .menu { display: block; order: 3; }
   .bar-acts { order: 2; }
   .nav { display: none; position: absolute; top: calc(100% + 8px); right: 0; width: min(400px, 100%); max-height: calc(100svh - 76px); overflow-y: auto; flex-direction: column; align-items: stretch;
-    background: #0C0E11; border: 1px solid var(--v-line2); border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9); padding: 8px 8px 16px; font-size: 15.5px; }
+    background: var(--sheet); border: 1px solid var(--v-line2); border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9); padding: 8px 8px 16px; font-size: 15.5px; }
   .bar.open .nav { display: flex; }
   .nav-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .nav-main > li { border-bottom: 1px solid var(--v-line); padding: 4px 0; }
@@ -170,29 +201,29 @@ main:focus { outline: none; }
 /* ---------- window: one frame for every product shot ----------
    A screenshot or recording of real engine output, in a quiet frame with a title strip: what it
    is on the left, its provenance (always "synthetic" where it is) on the right. */
-.wf { margin: 0; background: #050913; border: 1px solid var(--scr-edge); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 32px 64px -32px rgba(0, 0, 0, 0.9); min-width: 0; }
-.wf-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 16px; border-bottom: 1px solid var(--scr-edge); background: #0A1122; font-family: var(--f-body); font-size: 13px; line-height: 18px; color: var(--muted); }
-.wf-bar::before { content: ""; flex: none; width: 34px; height: 8px; background: radial-gradient(circle at 4px 4px, #34435F 3.5px, transparent 4px) 0 0 / 13px 8px repeat-x; }
+.wf { margin: 0; background: var(--scr-bg); border: 1px solid var(--scr-edge); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 32px 64px -32px rgba(0, 0, 0, 0.9); min-width: 0; }
+.wf-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 16px; border-bottom: 1px solid var(--scr-edge); background: var(--bg-1); font-family: var(--f-body); font-size: 13px; line-height: 18px; color: var(--muted); }
+.wf-bar::before { content: ""; flex: none; width: 34px; height: 8px; background: radial-gradient(circle at 4px 4px, var(--line-3) 3.5px, transparent 4px) 0 0 / 13px 8px repeat-x; }
 .wf-bar b { color: var(--fg); font-weight: 600; }
 .wf-bar .wf-src { margin-left: auto; white-space: nowrap; }
 .wf img, .wf video { display: block; width: 100%; height: auto; }
 .wf .wf-body { position: relative; }
-.wf figcaption, .wf-cap { font-family: var(--f-body); font-size: 13px; line-height: 1.6; color: var(--muted); padding: 10px 16px; border-top: 1px solid var(--scr-edge); background: #0A1122; }
+.wf figcaption, .wf-cap { font-family: var(--f-body); font-size: 13px; line-height: 1.6; color: var(--muted); padding: 10px 16px; border-top: 1px solid var(--scr-edge); background: var(--bg-1); }
 @media (max-width: 600px) { .wf-bar .wf-src { display: none; } }
 
 /* ---------- the site footer: a company footer in columns ----------
-   The verdict chrome again: near-black, hairlines, Inter; the name set large in characters
-   at the foot, lit from bone to mint. */
-.sf { position: relative; overflow: hidden; border-top: 1px solid var(--v-line); background: #07080A; color: var(--v-fg); font-family: var(--f-sans); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+   The same chrome again: the night ground, hairlines, Space Grotesk; the name set large in
+   characters at the foot, lit from bone to money green. */
+.sf { position: relative; overflow: hidden; border-top: 1px solid var(--v-line); background: var(--bg-0); color: var(--v-fg); font-family: var(--f-sans); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .sf-in { position: relative; z-index: 1; max-width: var(--chrome-w, 1240px); margin: 0 auto; }
 .sf-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 4fr); gap: 48px 40px; padding-block: 80px 64px; }
 .sf-brand { display: grid; gap: 14px; align-content: start; }
 .sf-brand p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--v-muted); max-width: 30ch; }
 .sf-brand .sf-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.sf .btn { font-family: var(--f-sans); font-size: 13.5px; font-weight: 500; line-height: 1; height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.02); box-shadow: inset 0 0 0 1px var(--v-line2); color: var(--v-fg); }
-.sf .btn:hover, .sf .btn:focus-visible { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); color: var(--v-fg); }
+.sf .btn { font-family: var(--f-sans); font-size: 13.5px; font-weight: 500; line-height: 1; height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--tint-1); box-shadow: inset 0 0 0 1px var(--v-line2); color: var(--v-fg); }
+.sf .btn:hover, .sf .btn:focus-visible { background: var(--tint-2); box-shadow: inset 0 0 0 1px var(--tint-3); color: var(--v-fg); }
 .sf .btn.solid { background: var(--v-mint); color: var(--v-mint-ink); box-shadow: none; }
-.sf .btn.solid:hover, .sf .btn.solid:focus-visible { background: #84EDC8; color: var(--v-mint-ink); }
+.sf .btn.solid:hover, .sf .btn.solid:focus-visible { background: var(--accent-hi); color: var(--v-mint-ink); }
 .sf .btn:focus-visible { outline: 2px solid var(--v-fg); outline-offset: 3px; }
 .sf-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
 .sf-cols p { margin: 0 0 16px; font-size: 13px; font-weight: 500; color: var(--v-fg); }
@@ -208,10 +239,10 @@ main:focus { outline: none; }
 @media (max-width: 1000px) { .sf-top { grid-template-columns: minmax(0, 1fr); } }
 /* the name, large, at the foot of every page: the lockup set in characters (tools/ascii_logo.js).
    The wide cut is 156 columns, the phone cut 76; each is sized so its columns fill the page.
-   It is lit from bone at the top to mint at the foot. */
+   It is lit from bone at the top to money green at the foot. */
 .sf-word { position: relative; z-index: 1; display: block; max-width: var(--chrome-w, 1240px); margin: 0 auto; padding: 28px 0 48px; text-decoration: none; overflow: hidden; }
-.sf-word pre { margin: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: pre; user-select: none; color: #C9CCD1;
-  background: linear-gradient(180deg, rgba(237, 238, 240, 0.92) 0%, rgba(237, 238, 240, 0.5) 55%, rgba(95, 227, 179, 0.5) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; transition: opacity .3s; }
+.sf-word pre { margin: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: pre; user-select: none; color: var(--text-2);
+  background: linear-gradient(180deg, rgba(236, 230, 214, 0.92) 0%, rgba(236, 230, 214, 0.5) 55%, rgba(93, 203, 131, 0.55) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; transition: opacity .3s; }
 .sf-word b { font-weight: 500; }
 .sf-lg { font-size: calc(min(var(--chrome-w, 1240px), 100vw - 48px) / 200 / 0.605); }
 .sf-sm { display: none; font-size: calc((100vw - 32px) / 84 / 0.605); }
@@ -253,5 +284,11 @@ html body .ledger li { margin-right: 0; }
 }
 .theme-paper body { background: none; }
 
-/* headings keep the condensed Plex of the original site; body text uses the wider Plex for reading */
-h1, h2, h3, .h2 { font-family: var(--f-head); }
+/* one face for every word on every page: headings and body are Space Grotesk, data and code
+   stay in Martian Mono. Headings share one ink and one tracking scale. */
+h1, h2, h3, .h2 { font-family: var(--f-head); color: var(--text-1); }
+html:not(.home) h1, html:not(.home) .h1 { letter-spacing: -0.035em; }
+html:not(.home) h2, html:not(.home) .h2 { letter-spacing: -0.03em; }
+html:not(.home) h3, html:not(.home) .h3 { letter-spacing: -0.02em; }
+.theme-paper h1, .theme-paper h2, .theme-paper h3 { color: var(--fg); }
+::selection { background: var(--accent); color: var(--accent-ink); }
