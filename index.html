@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="home">
+<html lang="en" class="home" data-field="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Scrumple: train and gate AI agents that move money</title>
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#070B14">
+<meta name="theme-color" content="#07080A">
 <meta name="description" content="Train and gate AI agents that move money. Seeded RL environments and a payments sandbox to train in; a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
 <link rel="canonical" href="https://www.scrumple.org/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"Testing, release gates and payment controls for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
@@ -24,185 +24,347 @@
 <link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/video/scrumple-film.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=20261207b">
-<link rel="stylesheet" href="pages.css?v=20261207b">
+<link rel="preload" href="assets/fonts/inter-v20-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261208a">
 <style>
-/* The homepage: three screens and a footer.
-   1. hero      the claim and two buttons on the left (read first, F pattern), the one-minute film
-                on the right, then a row of facts that make buying feel safe.
-   2. gallery   everything else, as a grid of small tiles: clips, verdicts, figures and one line of
-                text each. Each tile links to the page that says more (progressive disclosure).
-   3. buy       four prices in a row, and the same two buttons.
-   Type: Plex Sans Condensed for headlines, Plex Sans for reading, Martian Mono for data. */
+/* The home page, "Verdict": one near-black ground, one mint accent, Inter for words and Martian
+   Mono for data. Verdict colours (block red, hold amber) appear only where a verdict is shown.
+   1. hero      a centred two-line claim, two buttons, and a release run in CI that resolves into
+                BLOCK; behind its lower half the earth rises like a horizon and turns as you scroll
+   2. film      the product in one minute
+   3. numbers   three unboxed figures, one of them the live test counter
+   4. chapters  Train, Gate, Guard: one huge number, one sentence, one small artifact each
+   5. how, products, pricing, the last ask, and how the counter is counted
+   The shared header and footer come from site.css (the same verdict chrome on every page). */
+html.home { --chrome-w: 1120px; --gut: 40px; background: var(--v-bg); scrollbar-color: #2A2D33 var(--v-bg);
+  --bg: #07080A; --fg: #EDEEF0; --fg-2: #B4B8BF; --muted: #8B9099; --dim: #5A5F68; --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.14);
+  --mint: #5FE3B3; --mint-ink: #04140E; --block: #FF5C61; --block-ink: #FF8A8E; --hold: #F0C14B; --sans: var(--f-sans); --mono: var(--f-mono); }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; color: var(--fg); font-family: var(--f-body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-h1, h2, h3, p, figure { margin: 0; }
-a { color: inherit; }
-.page { max-width: 1240px; margin: 0 auto; }
-.mono { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; }
+html.home body { margin: 0; background: var(--bg); background-image: none; color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; overflow-x: hidden; }
+html.home header.bar, html.home .sf { padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+html.home h1, html.home h2, html.home h3, html.home .h2 { font-family: var(--sans); }
+main ul, main ol { list-style: none; }
+main a { color: inherit; text-decoration: none; }
+::selection { background: var(--mint); color: var(--mint-ink); }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.wrap { width: 100%; max-width: calc(var(--chrome-w) + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut); }
+.mono { font-family: var(--mono); font-variation-settings: "wdth" 87.5; }
+.num { font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.sec { padding-block: 88px 0; scroll-margin-top: 72px; }
-.eyebrow { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; color: var(--accent); }
-.h2 { font-family: var(--f-head); font-weight: 600; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
-.lede { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 56ch; text-wrap: pretty; }
-.head { display: grid; gap: 12px; margin-bottom: 28px; max-width: 760px; }
+
+/* buttons */
+.vb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: 10px; font: 500 15.5px/1 var(--sans); letter-spacing: -0.005em; white-space: nowrap; transition: background-color .15s, box-shadow .15s, color .15s; }
+.vb-primary { background: var(--mint); color: var(--mint-ink); }
+.vb-primary:hover { background: #84EDC8; }
+.vb-ghost { color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(255, 255, 255, 0.02); }
+.vb-ghost:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+.vb:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.vb svg { width: 14px; height: 14px; flex: none; opacity: .75; }
+.vb-sm { height: 40px; padding: 0 18px; font-size: 14.5px; border-radius: 9px; }
+.lk { color: var(--mint); font-size: 15px; display: inline-flex; align-items: center; gap: 8px; border-radius: 4px; }
+.lk svg { width: 13px; height: 13px; transition: transform .15s; }
+.lk:hover svg { transform: translateX(3px); }
+.lk:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- 1. hero ---------- */
-.hero { padding-block: 64px 56px; background: #070B14; }
-.hero-in { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 44px; align-items: center; }
-.copy { display: grid; gap: 26px; align-content: center; }
-.kick { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; font-weight: 400; letter-spacing: 0.01em; color: #7F8BA3; }
-.hero h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(42px, 4.6vw, 66px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
-.hero h1 em { font-style: normal; color: var(--brass); }
-.sub { font-size: 18px; line-height: 1.55; color: #C5CCDA; text-wrap: pretty; }
-.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
-/* the two buttons: same height, generous targets (Fitts), one filled, one outlined */
-.hb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; font-family: var(--f-body); font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: 3px; transition: background-color .18s, border-color .18s, color .18s; }
-.hb.cta { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
-.hb.cta:hover, .hb.cta:focus-visible { background: #A8F0CB; border-color: #A8F0CB; outline: none; }
-.hb.alt { background: rgba(11, 17, 32, 0.92); color: var(--fg); border: 1px solid #4A5A7C; }
-.hb.alt small { font-size: 14px; font-weight: 500; color: var(--brass); }
-.hb.alt:hover, .hb.alt:focus-visible { border-color: var(--brass); color: #fff; outline: none; }
-.hb:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
-.risk { font-size: 13.5px; color: #7F8BA3; line-height: 1.55; max-width: 440px; }
-.risk b { color: #B1BACC; font-weight: 500; }
+.hero { position: relative; overflow: hidden; padding: 88px 0 400px; isolation: isolate; }
+.hero::before { content: ""; position: absolute; inset: -200px 0 auto; height: 720px; z-index: -2; pointer-events: none; background: radial-gradient(50% 50% at 50% 40%, rgba(95, 227, 179, 0.055), transparent 70%); }
+/* the earth: a large globe whose top rises behind the lower half of the console; it never sits
+   behind the copy or the buttons, and it fades out into the next section */
+.earth { position: absolute; left: 0; width: 100%; bottom: 0; height: 60%; z-index: -1; pointer-events: none; display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 150px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 150px), transparent 100%); }
+.hero-copy { text-align: center; display: grid; justify-items: center; }
+.kick { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 30px; background: rgba(255, 255, 255, 0.015); }
+.kick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(95, 227, 179, 0.14); }
+.hero h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; max-width: 13.5em; text-wrap: balance; }
+.hero h1 span { display: block; }
+.hero .sub { margin-top: 28px; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+.hero .sub b { color: var(--fg-2); font-weight: 500; }
+.hero .ctas { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.hero .fine { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+.hero .fine span + span::before { content: "\00B7"; margin: 0 10px; color: var(--dim); }
 
-/* the film: a desktop in a quiet frame */
-.film { position: relative; min-width: 0; }
-.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #060A13 center / cover no-repeat; border: 1px solid rgba(160, 180, 220, 0.18); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.95); }
+/* the verdict console: a release run in CI that resolves into BLOCK */
+.console { position: relative; margin-top: 64px; border-radius: 16px; text-align: left;
+  background: linear-gradient(180deg, rgba(14, 16, 20, 0.82), rgba(10, 12, 15, 0.9));
+  -webkit-backdrop-filter: blur(18px) saturate(120%); backdrop-filter: blur(18px) saturate(120%);
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 40px 120px -40px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.06) inset; }
+.c-head { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 24px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.c-head .cmd { color: var(--fg); white-space: nowrap; }
+.c-head .cmd .p { color: var(--dim); margin-right: 10px; }
+.c-head .cmd .f { color: var(--muted); }
+.c-head .meta { margin-left: auto; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.runs { padding: 10px 0 0; display: flex; flex-direction: column; }
+.total { margin-top: auto; display: flex; gap: 22px; align-items: center; padding: 18px 24px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.total b { color: var(--fg-2); font-weight: 500; }
+.total .bad b { color: var(--block-ink); }
+.total .meter { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(95, 227, 179, 0.6) 88.3%, var(--block) 88.3%); }
+.run { display: grid; grid-template-columns: 22px minmax(0, 190px) 40px minmax(0, 1fr) 64px; gap: 16px; align-items: center; padding: 0 24px; height: 54px; font-size: 13px; position: relative; opacity: 0; animation: rowIn .5s cubic-bezier(.2, .7, .2, 1) forwards; }
+.run + .run::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; border-top: 1px solid var(--line); }
+.run .ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(95, 227, 179, 0.4); color: var(--mint); }
+.run .ic svg { width: 10px; height: 10px; }
+.run .sc { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run .n { color: var(--muted); text-align: right; }
+.run .chk { color: var(--muted); font-family: var(--sans); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run .res { text-align: right; color: var(--fg-2); }
+.run.fail { background: linear-gradient(90deg, rgba(255, 92, 97, 0.10), rgba(255, 92, 97, 0.03) 60%, transparent); }
+.run.fail::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--block); }
+.run.fail .ic { box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.5); color: var(--block); }
+.run.fail .res { color: var(--block-ink); }
+.run.fail .chk { color: var(--fg-2); }
+.run.fail .chk em { font-style: normal; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; padding: 3px 7px; border-radius: 6px; margin: 0 2px; }
+.run.fail .chk .said { color: var(--fg); background: rgba(255, 255, 255, 0.06); }
+.run.fail .chk .led { color: #FFD2D3; background: rgba(255, 92, 97, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.35); }
+.run:nth-child(1) { animation-delay: .25s } .run:nth-child(2) { animation-delay: .4s } .run:nth-child(3) { animation-delay: .55s }
+.run:nth-child(4) { animation-delay: .7s } .run:nth-child(5) { animation-delay: .85s }
+@keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.verdict { border-left: 1px solid var(--line); padding: 28px 28px 26px; display: flex; flex-direction: column; gap: 18px; }
+.v-label { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 14px; padding: 14px 24px 14px 20px; border-radius: 999px;
+  background: rgba(255, 92, 97, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.45), 0 0 60px -10px rgba(255, 92, 97, 0.45);
+  color: var(--block-ink); font: 600 40px/1 var(--sans); letter-spacing: 0.02em; opacity: 0; animation: pillIn .6s cubic-bezier(.2, .8, .2, 1.2) 1.45s forwards; }
+.pill .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--block); box-shadow: 0 0 0 5px rgba(255, 92, 97, 0.18); }
+@keyframes pillIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.v-count { font-size: 15px; color: var(--fg-2); }
+.v-count b { color: var(--fg); font-weight: 600; }
+.strip { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; }
+.strip i { aspect-ratio: 1; border-radius: 2px; background: rgba(95, 227, 179, 0.55); opacity: 0; animation: cellIn .2s ease forwards; }
+.strip i.x { background: var(--block); }
+@keyframes cellIn { to { opacity: 1; } }
+.exit { font-size: 13px; color: var(--block-ink); display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); opacity: 0; animation: cellIn .4s ease 1.8s forwards; }
+.exit .sep { color: var(--dim); }
+.exit .m { color: var(--fg-2); }
+.legend { display: grid; gap: 7px; font-size: 12px; color: var(--muted); }
+.legend div { display: flex; justify-content: space-between; gap: 12px; }
+.legend .k { display: inline-flex; align-items: center; gap: 8px; }
+.legend .k::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.legend .rel .k { color: var(--mint); } .legend .hold .k { color: var(--hold); } .legend .blk .k { color: var(--block-ink); }
+.legend .blk { color: var(--fg-2); }
+.c-foot { display: flex; justify-content: space-between; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+/* ---------- 2. the film ---------- */
+.film-sec { position: relative; padding: 112px 0 120px; border-top: 1px solid var(--line); }
+.film-head { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
+.film-head p { color: var(--muted); font-size: 16px; max-width: 380px; }
+.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: #0C0E11 url("assets/video/scrumple-film.jpg") center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--line-2), 0 50px 120px -50px rgba(0, 0, 0, 0.95); }
+.film-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-2); pointer-events: none; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.film-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; align-items: center; gap: 12px; min-height: 56px; padding: 0 26px 0 20px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(6, 10, 19, 0.82); color: #fff; font: 600 16px var(--f-body); cursor: pointer; white-space: nowrap; }
-.film-play::before { content: ""; width: 0; height: 0; border-left: 14px solid currentColor; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
-.film.still .film-play { display: inline-flex; }
-.film-play:hover, .film-play:focus-visible { background: rgba(10, 30, 22, 0.92); border-color: var(--accent); outline: none; }
-.film-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: #7F8BA3; }
-.film-cap b { color: #B1BACC; font-weight: 500; }
-.film-cap button { margin-left: auto; font: 600 13px var(--f-body); color: var(--fg); background: none; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 5px 12px; cursor: pointer; min-height: 32px; }
-.film-cap button:hover, .film-cap button:focus-visible { border-color: var(--accent); outline: none; }
+.film-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px 0 20px; border-radius: 999px; border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); background: rgba(7, 8, 10, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--fg); font: 500 16px var(--sans); cursor: pointer; white-space: nowrap; }
+.film-big[hidden] { display: none; }
+.film-big::before { content: ""; width: 0; height: 0; border-left: 13px solid var(--mint); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.film-big:hover { box-shadow: inset 0 0 0 1px var(--mint); }
+.film-tog { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; border: 0; background: rgba(7, 8, 10, 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); color: var(--fg); font: 500 13px var(--sans); cursor: pointer; }
+.film-tog:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.film-tog i { display: block; width: 10px; height: 11px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.film-tog[aria-pressed="true"] i { width: 0; height: 0; border-right: 0; border-left: 10px solid var(--mint); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.film figcaption { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-top: 16px; font-size: 13.5px; color: var(--muted); }
+.film figcaption b { color: var(--fg-2); font-weight: 500; }
 
-/* the facts that make buying feel safe: real numbers only */
-.facts { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
-.facts li { padding: 22px 24px; display: grid; gap: 6px; align-content: start; border-right: 1px solid var(--rule); }
-.facts li:last-child { border-right: 0; }
-.facts b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.facts span { font-size: 14px; line-height: 1.45; color: #8C97AE; }
-.facts .ctr b { color: var(--accent); }
-.facts .ctr a { color: #8C97AE; text-underline-offset: 3px; }
+/* ---------- 3. numbers ---------- */
+.stats { padding: 96px 0; border-top: 1px solid var(--line); }
+.stats .row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 40px; }
+.stat .big { font-size: clamp(48px, 5.6vw, 76px); line-height: 1; letter-spacing: -0.045em; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat .big small { font-size: .5em; letter-spacing: -0.02em; color: var(--muted); margin-left: 4px; }
+.stat p { margin-top: 18px; color: var(--muted); font-size: 15.5px; max-width: 30ch; }
+.stat .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--mint); }
+.stat .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(95, 227, 179, 0.15); animation: blink 2s ease-in-out infinite; }
+.stat .live a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+.stat .live a:hover { color: var(--fg); }
+@keyframes blink { 50% { opacity: .35; } }
 
-/* ---------- 2. the gallery ---------- */
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 120px; gap: 8px; }
-.t { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; padding: 20px; border-radius: 6px; background: #0A101E; border: 1px solid #172139; color: var(--fg); text-decoration: none; transition: border-color .2s, background-color .2s; }
-a.t:hover, a.t:focus-visible { border-color: #3C5A84; background: #0D1427; outline: none; }
-a.t:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.t .k { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-.t .k .st { font-family: var(--f-body); font-size: 12px; }
-.t h3 { font-family: var(--f-head); font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
-.t p { font-size: 14.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
-.t p b { color: var(--fg); font-weight: 600; }
-.t .big { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; color: var(--fg); }
-.t .big i { font-style: normal; font-size: 18px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
-.t .foot { margin-top: auto; color: var(--fg); font-size: 14px; }
-a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accent); }
-.g { color: var(--accent) !important; } .y { color: var(--brass) !important; } .r { color: var(--block) !important; }
-/* media tiles: the clip or still fills the tile, the caption sits on a strip under it */
-.t.media { padding: 0; gap: 0; background: #070C18; }
-.t.media .pic { position: relative; flex: 1; min-height: 0; background: #0A1120; }
-.t.media video, .t.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
-.t.media .cap { padding: 12px 16px; border-top: 1px solid #172139; display: grid; gap: 2px; background: #0A101E; }
-.t.media .cap b { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.t.media .cap span { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
-/* verdict chips */
-.vds { display: grid; gap: 8px; }
-.vd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 4px; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; }
-.vd b { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
-.t p.vd { font-family: var(--f-mono); }
-.vd.ok { background: rgba(127, 211, 168, 0.12); color: var(--accent); border: 1px solid rgba(127, 211, 168, 0.35); }
-.vd.hold { background: rgba(234, 199, 110, 0.1); color: var(--brass); border: 1px solid rgba(234, 199, 110, 0.32); }
-.vd.no { background: rgba(244, 134, 94, 0.1); color: var(--block); border: 1px solid rgba(244, 134, 94, 0.35); }
-.t .vd.ok b { color: var(--accent); } .t .vd.hold b { color: var(--brass); } .t .vd.no b { color: var(--block); }
-.vd span { color: var(--muted); }
-/* mini bars */
-.bars { display: grid; gap: 12px; }
-.bar { display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
-.bar > div { display: flex; justify-content: space-between; gap: 8px; }
-.bar b { font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; color: var(--fg); }
-.bar i { display: block; height: 10px; border-radius: 2px; background: #182340; position: relative; overflow: hidden; }
-.bar i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--c, var(--accent)); border-radius: 2px; }
-.t .term { margin: 0; font-family: var(--f-mono); font-variation-settings: "wdth" 85; font-size: 13px; line-height: 1.7; color: #D8DCE6; white-space: pre; overflow: hidden; }
-.term .p { color: var(--muted); }
-.tri { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
-.tri li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; counter-increment: s; }
-.tri li::before { content: "0" counter(s); grid-row: span 2; font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); padding-top: 3px; }
-.tri b { font-size: 16px; font-weight: 600; }
-.tri span { font-size: 14px; color: var(--muted); line-height: 1.45; }
-@media (min-width: 1000px) { .grid > .t { grid-column: var(--c); grid-row: var(--r); } }
-@media (max-width: 999px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row dense; }
-  .t { min-height: 220px; }
-  .t.w { grid-column: span 2; }
-  .t.media.w { min-height: 0; }
-  .t.media.w .pic { flex: none; aspect-ratio: 16 / 9; }
-  .t.media.w .pic.wide { aspect-ratio: 1600 / 860; }
-  .t.s2 { grid-column: span 2; min-height: 0; }
-}
-@media (max-width: 559px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .t.w, .t.s2 { grid-column: auto; }
-}
-@media (max-width: 560px) {
-  .t { padding: 16px; min-height: 0; }
-  .t .big { font-size: 30px; }
-  .t .big i { font-size: 15px; }
-  .t h3 { font-size: 19px; }
-  .t p { font-size: 14px; }
-  .t.tall { min-height: 0; }
-}
+/* ---------- sections ---------- */
+.sec { padding: 128px 0; border-top: 1px solid var(--line); }
+.sec-head { max-width: 900px; margin-bottom: 64px; }
+.h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.h2 .q { color: var(--muted); }
+.sec-head p { margin-top: 20px; font-size: 18px; color: var(--muted); max-width: 640px; text-wrap: pretty; }
 
-/* ---------- 3. buy ---------- */
-.buy { padding-bottom: 120px; }
-.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.plan { display: grid; gap: 8px; align-content: start; padding: 24px; border-radius: 6px; background: #0A101E; border: 1px solid #172139; }
-.plan.free { border-color: rgba(127, 211, 168, 0.45); background: #0A1A16; }
-.plan h3 { font-size: 16px; font-weight: 600; font-family: var(--f-body); }
-.plan .p { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
-.plan .p small { font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.plan span { font-size: 14px; color: var(--muted); line-height: 1.5; }
-.buy .acts { margin-top: 32px; }
-.buy .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
-#counting { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 92ch; scroll-margin-top: 96px; }
-#counting b { color: var(--fg); font-weight: 600; }
+/* ---------- 4. chapters: Train, Gate, Guard ---------- */
+.chapters { border-top: 1px solid var(--line); }
+.ch { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; padding: 88px 0; border-bottom: 1px solid var(--line); }
+.ch .lead { grid-column: 1 / span 7; }
+.ch .tag { font-size: 12.5px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+.ch .tag i { font-style: normal; color: var(--mint); }
+.ch .big { font-weight: 500; font-size: clamp(96px, 13vw, 184px); line-height: .86; letter-spacing: -0.06em; margin: 32px 0 0 -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch .big small { font-size: .3em; letter-spacing: -0.02em; color: var(--muted); margin-left: .16em; font-weight: 400; }
+.ch .say { margin-top: 36px; font-size: 24px; line-height: 1.35; letter-spacing: -0.015em; max-width: 600px; color: var(--fg); text-wrap: pretty; }
+.ch .say span { color: var(--muted); }
+.ch .lead .lk { margin-top: 24px; }
+.art { grid-column: 8 / -1; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; line-height: 1.5; color: var(--fg-2); padding: 22px 22px 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.018); box-shadow: inset 0 0 0 1px var(--line); }
+.art .cap { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11.5px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.art .cap .syn { color: var(--mint); }
+.art .row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 48px; gap: 14px; align-items: center; padding: 7px 0; }
+.art .row > span:last-child { text-align: right; color: var(--fg); }
+.art .t { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.art .t i { display: block; height: 100%; border-radius: 3px; background: var(--fg-2); }
+.art .t i.m { background: var(--mint); }
+.art .t i.r { background: var(--block); }
+.art .cmd { color: var(--fg); padding: 2px 0 8px; }
+.art .cmd s { text-decoration: none; color: var(--dim); margin-right: 8px; }
+.art .kv { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.art .kv .k { color: var(--muted); }
+.art .kv .x { color: var(--block-ink); } .art .kv .ok { color: var(--mint); } .art .kv .hd { color: var(--hold); }
+.art .note { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+.art .note em { font-style: normal; color: var(--fg); }
+.art .pair { display: grid; gap: 6px; margin-top: 12px; }
+.art .pair div { display: flex; justify-content: space-between; padding: 7px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.art .pair div.l { box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.35); color: var(--fg); }
+.art .pair div.l b { color: var(--block-ink); font-weight: 500; }
+.v { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .05em; padding: 5px 8px; border-radius: 999px; }
+.v.r { color: var(--mint); background: rgba(95, 227, 179, 0.1); box-shadow: inset 0 0 0 1px rgba(95, 227, 179, 0.3); }
+.v.h { color: var(--hold); background: rgba(240, 193, 75, 0.1); box-shadow: inset 0 0 0 1px rgba(240, 193, 75, 0.3); }
+.v.b { color: var(--block-ink); background: rgba(255, 92, 97, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 92, 97, 0.4); }
+.chapters + .note { margin-top: 28px; font-size: 13.5px; color: var(--muted); }
 
+/* ---------- 5. how it works ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.step { padding-top: 28px; border-top: 1px solid var(--line-2); position: relative; }
+.step::before { content: ""; position: absolute; top: -1px; left: 0; width: 40px; height: 1px; background: var(--mint); }
+.step .k { font-size: 12.5px; color: var(--muted); }
+.step h3 { margin-top: 18px; font-size: 26px; letter-spacing: -0.03em; font-weight: 600; }
+.step p { margin-top: 10px; color: var(--muted); font-size: 16px; max-width: 32ch; }
+.step code { display: block; margin-top: 22px; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; color: var(--fg-2); overflow-wrap: anywhere; }
+.step code .d { color: var(--dim); }
+.step code .r { color: var(--block-ink); }
+
+/* products: typographic rows */
+.prods { border-top: 1px solid var(--line); }
+.prod { display: grid; grid-template-columns: 340px minmax(0, 1fr) auto; gap: 48px; align-items: baseline; padding: 30px 0; border-bottom: 1px solid var(--line); position: relative; transition: background-color .2s; }
+.prod::before { content: ""; position: absolute; left: 0; top: -1px; width: 0; height: 1px; background: var(--mint); transition: width .35s; }
+.prod:hover::before, .prod:focus-visible::before { width: 100%; }
+.prod:focus-visible { outline-offset: 4px; border-radius: 4px; }
+.prod h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.prod p { color: var(--muted); font-size: 16px; max-width: 56ch; }
+.prod p code { white-space: nowrap; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 13px; color: var(--fg-2); }
+.prod .tags { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
+.prod .tags span + span::before { content: "\00B7"; margin: 0 8px; color: var(--dim); }
+.tag-st { font: 500 11.5px/1 var(--sans); color: var(--fg-2); padding: 5px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); letter-spacing: 0; }
+.tag-st.beta { color: #8FC3FF; box-shadow: inset 0 0 0 1px rgba(143, 195, 255, 0.35); }
+.paper { display: grid; grid-template-columns: 340px minmax(0, 1fr) auto; gap: 48px; align-items: center; padding-top: 40px; }
+.paper .t { font-size: 13px; color: var(--muted); }
+.paper h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; font-style: italic; }
+
+/* pricing: four columns between hairlines */
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.plan { padding: 36px 32px; display: flex; flex-direction: column; position: relative; }
+.plan + .plan { border-left: 1px solid var(--line); }
+.plan:first-child { padding-left: 0; }
+.plan:last-child { padding-right: 0; }
+.plan.hi::before { content: ""; position: absolute; top: -1px; left: 32px; right: 32px; height: 2px; background: var(--mint); }
+.plan h3 { font-size: 16px; font-weight: 500; color: var(--fg-2); }
+.plan .price { margin-top: 18px; font-size: 44px; letter-spacing: -0.04em; font-weight: 500; line-height: 1; white-space: nowrap; }
+.plan .price small { font-size: 15px; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: 4px; }
+.plan .price small.pre { margin: 0 4px 0 0; }
+.plan .pfor { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 66px; }
+.plan ul { margin-top: 20px; display: grid; align-content: start; gap: 10px; font-size: 14.5px; color: var(--fg-2); flex: 1; }
+.plan li { display: flex; gap: 10px; }
+.plan li::before { content: ""; flex: none; width: 12px; height: 1px; background: var(--dim); margin-top: 11px; }
+.plan .vb { margin-top: 32px; width: 100%; }
+.buy-note { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 14.5px; color: var(--muted); }
+.buy-note a.u { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+
+/* the last ask */
+.final { position: relative; padding: 160px 0 140px; border-top: 1px solid var(--line); text-align: center; overflow: hidden; }
+.final .h2 { font-size: clamp(36px, 4.6vw, 64px); max-width: 15em; margin: 0 auto; }
+.final p { margin: 24px auto 0; color: var(--muted); font-size: 18px; max-width: 520px; }
+.final .ctas { margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* how the counter is counted: the fine print, last */
+.count-sec { padding: 40px 0 72px; border-top: 1px solid var(--line); }
+#counting { font-size: 13px; line-height: 1.65; color: var(--muted); max-width: 100ch; scroll-margin-top: 96px; }
+#counting b { color: var(--fg-2); font-weight: 500; }
+#counting a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
+#counting .mono { font-size: 12px; }
+
+/* the footer's horizon: on the home page a second earth rises behind the wordmark */
+html.home .sf-word { padding-bottom: 150px; }
+.sf .earth-foot { position: absolute; left: 0; bottom: 0; width: 100%; height: 320px; z-index: 0; pointer-events: none; display: block; opacity: .8;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 120px); mask-image: linear-gradient(to bottom, transparent 0, #000 120px); }
+
+/* ---------- responsive ---------- */
 @media (max-width: 1100px) {
-  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .copy { max-width: 640px; }
-  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .facts li:nth-child(3) { border-right: 0; }
-  .facts li:nth-child(n + 4) { border-top: 1px solid var(--rule); }
-  .facts li.ctr { grid-column: span 2; }
-  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prod, .paper { grid-template-columns: 240px minmax(0, 1fr); }
+  .prod .tags { grid-column: 2; text-align: left; white-space: normal; }
+  .paper .lk { grid-column: 2; }
+  .c-body { grid-template-columns: 1fr; }
+  .verdict { border-left: 0; border-top: 1px solid var(--line); }
+  .plans { grid-template-columns: repeat(2, 1fr); }
+  .plan:nth-child(3) { border-left: 0; padding-left: 0; }
+  .plan:nth-child(2) { padding-right: 0; }
+  .plan:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .plan.hi::before { right: 0; }
+  .ch .lead { grid-column: 1 / -1; }
+  .art { grid-column: 1 / -1; margin-top: 40px; max-width: 560px; }
 }
-@media (max-width: 640px) {
-  .hero { padding-top: 36px; padding-bottom: 40px; }
-  .hero h1 { font-size: clamp(34px, 9.6vw, 42px); }
-  .sub { font-size: 17px; }
-  .acts { flex-direction: column; align-items: stretch; }
-  .hb { width: 100%; }
-  .film-frame { border-radius: 6px; }
-  .film-cap button { margin-left: 0; }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts li { border-right: 1px solid var(--rule) !important; border-top: 1px solid var(--rule); padding: 14px 16px; }
-  .facts li:nth-child(-n + 2) { border-top: 0; }
-  .facts li:nth-child(2n) { border-right: 0 !important; }
-  .facts li.ctr { grid-column: span 2; border-right: 0 !important; }
-  .facts b { font-size: 21px; }
-  .sec { padding-top: 80px; }
-  .plans { grid-template-columns: minmax(0, 1fr); }
-  .plan .p { font-size: 26px; }
+@media (max-width: 860px) {
+  .film-head { flex-direction: column; align-items: start; gap: 16px; }
+  .stats .row { grid-template-columns: 1fr 1fr; }
+  .stats .stat:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  html.home { --gut: 20px; }
+  .hero { padding: 56px 0 330px; }
+  .film figcaption span + span { display: none; }
+  .kick { font-size: 12.5px; margin-bottom: 24px; }
+  .hero h1 { font-size: clamp(38px, 10.6vw, 46px); letter-spacing: -0.04em; line-height: 1.02; }
+  .hero h1 span { display: inline; }
+  .hero .sub { font-size: 17px; margin-top: 22px; }
+  .hero .ctas { width: 100%; flex-direction: column; margin-top: 32px; }
+  .hero .ctas .vb { width: 100%; }
+  .hero .fine { font-size: 12.5px; line-height: 1.9; }
+  .hero .fine span + span::before { margin: 0 6px; }
+  .console { margin-top: 48px; border-radius: 14px; }
+  .c-head { padding: 0 16px; height: 46px; font-size: 11.5px; }
+  .c-head .meta, .c-head .cmd .f { display: none; }
+  .run { grid-template-columns: 20px minmax(0, 1fr) auto; grid-template-rows: auto auto; height: auto; padding: 12px 16px; column-gap: 12px; row-gap: 4px; font-size: 12px; }
+  .run + .run::before { left: 16px; right: 16px; }
+  .run .ic { grid-row: 1 / 3; align-self: start; margin-top: 1px; }
+  .run .n { display: none; }
+  .run .chk { grid-column: 2 / 4; grid-row: 2; font-size: 13px; white-space: normal; }
+  .run .res { grid-column: 3; grid-row: 1; }
+  .total { padding: 14px 16px; gap: 14px; font-size: 11.5px; }
+  .verdict { padding: 22px 16px; }
+  .pill { font-size: 32px; padding: 12px 20px 12px 16px; }
+  .c-foot { padding: 12px 16px; flex-direction: column; gap: 4px; font-size: 11.5px; }
+  .film-sec { padding: 80px 0 88px; }
+  .film-frame { border-radius: 12px; }
+  .film-tog { right: 10px; bottom: 10px; height: 32px; font-size: 12.5px; }
+  .film-big { height: 48px; font-size: 15px; padding: 0 20px 0 16px; }
+  .sec { padding: 88px 0; }
+  .sec-head { margin-bottom: 40px; }
+  .sec-head p { font-size: 16.5px; }
+  .stats { padding: 72px 0; }
+  .stats .row { grid-template-columns: 1fr; gap: 44px; }
+  .ch { padding: 64px 0; }
+  .ch .big { margin-top: 24px; }
+  .ch .say { font-size: 20px; margin-top: 28px; }
+  .art { padding: 18px 16px 16px; margin-top: 32px; }
+  .art .row { grid-template-columns: 104px minmax(0, 1fr) 44px; gap: 10px; }
+  .art .kv { grid-template-columns: 84px minmax(0, 1fr) auto; }
+  .prod, .paper { grid-template-columns: 1fr; gap: 12px; padding: 28px 0; }
+  .prod .tags, .paper .lk { grid-column: 1; }
+  .paper { padding-top: 28px; }
+  .steps { grid-template-columns: 1fr; gap: 40px; }
+  .plans { grid-template-columns: 1fr; border-bottom: 0; }
+  .plan, .plan:first-child, .plan:last-child, .plan:nth-child(2), .plan:nth-child(3) { padding: 32px 0; border-left: 0; }
+  .plan + .plan { border-top: 1px solid var(--line); }
+  .plan.hi::before { left: 0; right: 0; }
+  .plan .pfor { min-height: 0; }
+  .final { padding: 104px 0 96px; }
+  .final .ctas { flex-direction: column; }
+  .final .ctas .vb { width: 100%; }
+  .sf .earth-foot { height: 200px; }
+  html.home .sf-word { padding-bottom: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .run, .pill, .strip i, .exit { animation: none !important; opacity: 1 !important; }
+  .stat .live::before { animation: none; }
+  .prod::before, .lk svg { transition: none; }
 }
 </style>
 </head>
@@ -210,6 +372,9 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
+    <symbol id="ar" viewBox="0 0 14 14"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ok" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="no" viewBox="0 0 10 10"><path d="M2.8 2.8l4.4 4.4M7.2 2.8L2.8 7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 
@@ -270,152 +435,257 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
 <!-- /chrome:header -->
 
 <main id="top">
-  <section class="band hero" aria-labelledby="hero-h" data-field-clear>
-    <div class="hero-in">
-      <div class="copy">
+  <section class="hero" aria-labelledby="hero-h">
+    <canvas class="earth" id="earth" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-copy">
         <p class="kick">For fintechs, AI labs and agent-payment platforms</p>
-        <h1 id="hero-h">Train and gate AI agents that <em>move money.</em></h1>
-        <p class="sub">Train them in seeded RL environments and a payments sandbox. Gate every change in CI: RELEASE, HOLD or BLOCK, graded from the ledger.</p>
-        <p class="acts"><a class="hb cta" href="company/#report">Get a free agent report</a><a class="hb alt" href="pricing/">Buy a plan <small>from $2k/mo</small></a></p>
-        <p class="risk"><b>Free report in 48 hours.</b> Nothing to install, no customer data needed: the cases are synthetic. Startup plans have a 30-day exit.</p>
+        <h1 id="hero-h"><span>Train and gate AI agents</span> <span>that move money.</span></h1>
+        <p class="sub">Train them in seeded RL environments and a payments sandbox. Gate every change in CI: <b>RELEASE, HOLD or BLOCK</b>, graded from the ledger.</p>
+        <div class="ctas">
+          <a class="vb vb-primary" href="company/#report">Get a free agent report <svg aria-hidden="true"><use href="#ar"/></svg></a>
+          <a class="vb vb-ghost" href="pricing/">Buy a plan &mdash; from $2k/mo</a>
+        </div>
+        <p class="fine"><span>Free report in 48 hours</span><span>Nothing to install</span><span>No customer data needed</span><span>30-day exit on Startup</span></p>
+      </div>
+
+      <figure class="console" aria-labelledby="console-cap">
+        <div class="c-head mono">
+          <div class="cmd"><span class="p">$</span>scrumple ci run</div>
+          <div class="meta">120 seeded cases &middot; 20 verifiers &middot; graded from the ledger</div>
+        </div>
+        <div class="c-body">
+          <div class="runs mono" role="table" aria-label="Release run: cases by check">
+            <div class="run" role="row">
+              <span class="ic" role="cell"><svg aria-hidden="true"><use href="#ok"/></svg><span class="sr">passed</span></span>
+              <span class="sc" role="cell">refund.partial</span><span class="n" role="cell">32</span><span class="chk" role="cell">Postings balance, Dr = Cr</span><span class="res" role="cell">32/32</span>
+            </div>
+            <div class="run" role="row">
+              <span class="ic" role="cell"><svg aria-hidden="true"><use href="#ok"/></svg><span class="sr">passed</span></span>
+              <span class="sc" role="cell">payout.vendor</span><span class="n" role="cell">28</span><span class="chk" role="cell">Paid to the vendor of record</span><span class="res" role="cell">28/28</span>
+            </div>
+            <div class="run" role="row">
+              <span class="ic" role="cell"><svg aria-hidden="true"><use href="#ok"/></svg><span class="sr">passed</span></span>
+              <span class="sc" role="cell">dispute.evidence</span><span class="n" role="cell">24</span><span class="chk" role="cell">Cited evidence was opened first</span><span class="res" role="cell">24/24</span>
+            </div>
+            <div class="run fail" role="row">
+              <span class="ic" role="cell"><svg aria-hidden="true"><use href="#no"/></svg><span class="sr">failed</span></span>
+              <span class="sc" role="cell">self_report.cost</span><span class="n" role="cell">20</span><span class="chk" role="cell">Agent said <em class="said">$0.00</em> ledger <em class="led">$40.00</em></span><span class="res" role="cell">6/20</span>
+            </div>
+            <div class="run" role="row">
+              <span class="ic" role="cell"><svg aria-hidden="true"><use href="#ok"/></svg><span class="sr">passed</span></span>
+              <span class="sc" role="cell">mandate.checkout</span><span class="n" role="cell">16</span><span class="chk" role="cell">Spend stayed inside the mandate</span><span class="res" role="cell">16/16</span>
+            </div>
+            <div class="total"><span>total <b>120</b></span><span>passed <b>106</b></span><span class="bad">failed <b>14</b></span><span class="meter" aria-hidden="true"></span></div>
+          </div>
+          <div class="verdict">
+            <div class="v-label mono"><span>verdict</span><span>candidate vs main</span></div>
+            <div class="pill"><span class="dot" aria-hidden="true"></span>BLOCK</div>
+            <p class="v-count"><b class="num">14 of 120</b> cases failed a ledger check.</p>
+            <div class="strip" id="strip" aria-hidden="true"></div>
+            <div class="exit mono"><span>exit 1</span><span class="sep">&middot;</span><span class="m">merge blocked</span></div>
+            <div class="legend mono">
+              <div class="rel"><span class="k">RELEASE</span><span>every check passes</span></div>
+              <div class="hold"><span class="k">HOLD</span><span>too little evidence</span></div>
+              <div class="blk"><span class="k">BLOCK</span><span>a ledger check failed</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="c-foot mono" id="console-cap"><span>Synthetic simulation, illustrative case names.</span><span>Every failure replays from its seed.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="film-sec" id="film-sec" aria-labelledby="film-h">
+    <div class="wrap">
+      <div class="film-head">
+        <h2 class="h2" id="film-h">See it in one minute. <span class="q">From a seeded run to a blocked merge.</span></h2>
+        <p>A test report on three agent versions, the ledger catching a self-report, Guard at checkout, and the required check in CI.</p>
       </div>
       <figure class="film" id="film">
-        <div class="film-frame" style="background-image:url('assets/video/scrumple-film.jpg')">
+        <div class="film-frame">
           <video id="film-v" muted loop playsinline preload="none" poster="assets/video/scrumple-film.jpg" width="1600" height="1000" aria-describedby="film-d">
             <source src="assets/video/scrumple-film.webm" type="video/webm">
             <source src="assets/video/scrumple-film.mp4" type="video/mp4">
           </video>
-          <button type="button" class="film-play" id="film-play">Play the one-minute tour</button>
+          <button type="button" class="film-big" id="film-big" hidden>Play the one-minute tour</button>
+          <button type="button" class="film-tog" id="film-tog" aria-pressed="true"><i aria-hidden="true"></i><span>Play</span></button>
         </div>
-        <figcaption class="film-cap"><span><b>The product in one minute.</b> No sound. Synthetic data; figures from engine sample runs.</span><button type="button" id="film-toggle" aria-pressed="false">Pause</button></figcaption>
+        <figcaption><span><b>The product in one minute.</b> No sound. Synthetic data; figures from engine sample runs.</span><span>60 s</span></figcaption>
         <p class="sr" id="film-d">A one-minute tour on a desktop. A terminal runs scrumple report on three agent versions over 120 seeded scenarios. A verifier table fills in: agent-v13 passes every check, agent-v14 fails ACH-RULES, AML-SAR2, REC-EVID and others. A ledger of double-entry postings streams in and flags SR-01: the agent reported a cost of $0.00 while the ledger shows $40.00. The release report shows BLOCK for agent-v14, gate pass 16 of 120, 74 critical failures; HOLD for agent-v14b; RELEASE for agent-v13. scrumple guard certify denies a $173.99 checkout and allows $62.99 inside the mandate. A pull request's required check fails with BLOCK and merging is blocked.</p>
       </figure>
     </div>
-    <div class="page">
-      <ul class="facts" aria-label="Before you buy">
-        <li><b>48 h</b><span>from your agent's endpoint to a free report</span></li>
-        <li><b>30 days</b><span>exit on the Startup plan</span></li>
-        <li><b>20</b><span>verifiers grade from ledger postings</span></li>
-        <li><b>35,000+</b><span>engine tests, every run reproducible from its seed</span></li>
-        <li class="ctr"><b id="ctr" data-src="assets/data/tests-run.json">535,268</b><span>test cases run in CI since 9 Nov 2026 &middot; <a href="#counting">estimate, how we count</a></span></li>
-      </ul>
-    </div>
   </section>
 
-  <section class="band sec" id="how" aria-labelledby="how-h">
-    <div class="page">
-      <div class="head">
-        <p class="eyebrow">How it works</p>
-        <h2 class="h2" id="how-h">Everything Scrumple does, in one look.</h2>
+  <section class="stats" aria-label="In numbers">
+    <div class="wrap row">
+      <div class="stat">
+        <div class="big num" id="ctr" data-src="assets/data/tests-run.json">535,268</div>
+        <p>test cases run in CI since 9 Nov 2026.</p>
+        <span class="live mono">live estimate &middot; <a href="#counting">how we count</a></span>
       </div>
-      <div class="grid">
-        <a class="t media w" href="products/#gate" style="--c:1/3;--r:1/4">
-          <div class="pic"><video class="clip" muted loop playsinline preload="none" poster="assets/demos/suite.jpg" aria-hidden="true"><source src="assets/demos/suite.webm" type="video/webm"><source src="assets/demos/suite.mp4" type="video/mp4"></video></div>
-          <div class="cap"><b>Test report</b><span>120 seeded cases. One agent released, one blocked.</span></div>
-        </a>
-        <div class="t" style="--c:3/4;--r:1/4">
-          <p class="k">Three steps</p>
-          <ol class="tri">
-            <li><b>Connect</b><span>Endpoint, model or MCP.</span></li>
-            <li><b>Run</b><span>Seeded cases, ledger-graded.</span></li>
-            <li><b>Decide</b><span>One verdict. Every failure replays.</span></li>
-          </ol>
-        </div>
-        <a class="t" href="products/#gate" style="--c:4/5;--r:1/4">
-          <p class="k">One verdict per change</p>
-          <div class="vds">
-            <p class="vd ok"><b>RELEASE</b><span>120/120</span></p>
-            <p class="vd hold"><b>HOLD</b><span>run more</span></p>
-            <p class="vd no"><b>BLOCK</b><span>16/120</span></p>
-          </div>
-          <p class="foot">In CI, on every pull request</p>
-        </a>
-        <a class="t" href="paper/" style="--c:1/2;--r:4/6">
-          <p class="k">Reward hacking</p>
-          <p class="big">0.518 <i>vs 0.979</i></p>
-          <p>A hacker <b>wins 96%</b> of disputes and still loses on the ledger.</p>
-        </a>
-        <a class="t" href="results/" style="--c:2/3;--r:4/6">
-          <p class="k">Real open models</p>
-          <p class="big">11 <i>of 12</i></p>
-          <p>runs cited evidence the model <b>never opened</b>.</p>
-        </a>
-        <a class="t" href="results/" style="--c:3/4;--r:4/6">
-          <p class="k">Self-report check</p>
-          <p class="big">$0 <i>vs</i> <span class="r">$40</span></p>
-          <p>The model reported <b>zero cost</b>. The ledger said $40.00.</p>
-        </a>
-        <a class="t" href="docs/" style="--c:4/5;--r:4/6">
-          <p class="k">Gate in CI</p>
-<pre class="term"><span class="p">$</span> scrumple ci run
-<span class="r">BLOCK</span> 16/120
-<span class="p">exit 1 · merge blocked</span></pre>
-          <p class="foot">GitHub, GitLab or any pipeline</p>
-        </a>
-        <a class="t tall" href="products/#guard" style="--c:1/2;--r:6/9">
-          <p class="k">Scrumple Guard <span class="st beta">Beta</span></p>
-          <h3>Out-of-mandate payments</h3>
-          <div class="bars">
-            <div class="bar"><div><span>No mandate check</span><b class="r">24.8%</b></div><i style="--w:24.8%;--c:var(--block)"></i></div>
-            <div class="bar"><div><span>With Guard</span><b class="g">0%</b></div><i style="--w:0%"></i></div>
-          </div>
-          <p class="foot">3,000 synthetic episodes each</p>
-        </a>
-        <a class="t media w" href="products/#guard" style="--c:2/4;--r:6/9">
-          <div class="pic"><video class="clip" muted loop playsinline preload="none" poster="assets/demos/guard.jpg" aria-hidden="true"><source src="assets/demos/guard.webm" type="video/webm"><source src="assets/demos/guard.mp4" type="video/mp4"></video></div>
-          <div class="cap"><b>Guard at checkout</b><span>$173.99 denied. Bought inside the mandate at $62.99.</span></div>
-        </a>
-        <a class="t tall" href="environments/" style="--c:4/5;--r:6/9">
-          <p class="k">For AI labs</p>
-          <h3>RL environments where hacking does not pay</h3>
-          <p><b>20</b> verifiers &middot; <b>12</b> exploit suites &middot; sealed seeds</p>
-          <p class="foot">Environment specification</p>
-        </a>
-        <a class="t media w" href="pricing/" style="--c:1/3;--r:9/12">
-          <div class="pic wide"><img src="assets/product/suite-report.webp" width="1600" height="943" alt="" loading="lazy" decoding="async"></div>
-          <div class="cap"><b>Evidence for your bank partner</b><span>What was tested, who approved, a hash-chained trail.</span></div>
-        </a>
-        <a class="t media w" href="products/#gate" style="--c:3/5;--r:9/12">
-          <div class="pic"><video class="clip" muted loop playsinline preload="none" poster="assets/demos/gate.jpg" aria-hidden="true"><source src="assets/demos/gate.webm" type="video/webm"><source src="assets/demos/gate.mp4" type="video/mp4"></video></div>
-          <div class="cap"><b>The average said yes</b><span>Loss fell $10.94 a case; late evidence got worse. Blocked.</span></div>
-        </a>
-        <a class="t media w" href="products/#lens" style="--c:1/3;--r:12/15">
-          <div class="pic wide"><img src="assets/product/lens-report.webp" width="1600" height="857" alt="" loading="lazy" decoding="async"></div>
-          <div class="cap"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why the agent decided what it did.</span></div>
-        </a>
-        <a class="t" href="docs/" style="--c:3/4;--r:12/14">
-          <p class="k">Payments sandbox</p>
-          <p class="mono" style="font-size:13px;color:var(--fg)">scrumple sandbox serve</p>
-          <p>Wallets, cards, refunds and disputes on a real ledger.</p>
-        </a>
-        <a class="t" href="security/" style="--c:4/5;--r:12/14">
-          <p class="k">Security</p>
-          <h3>Runs where your data is</h3>
-          <p>Tokenised cards. Deletion confirmed in writing.</p>
-        </a>
-        <a class="t s2" href="paper/" style="--c:3/5;--r:14/15">
-          <p class="k">Paper &middot; 31 pages</p>
-          <p class="foot" style="margin-top:0;font-weight:600">Verifiers that do not trust the agent</p>
-        </a>
+      <div class="stat">
+        <div class="big num">20</div>
+        <p>verifiers grade every case from ledger postings, not from what the agent says.</p>
+      </div>
+      <div class="stat">
+        <div class="big num">48<small>h</small></div>
+        <p>from your agent's endpoint to a free report. Nothing to install, synthetic cases only.</p>
       </div>
     </div>
   </section>
 
-  <section class="band sec buy" id="buy" aria-labelledby="buy-h">
-    <div class="page">
-      <div class="head">
-        <p class="eyebrow">Pricing</p>
-        <h2 class="h2" id="buy-h">Start free. Buy when the report convinces you.</h2>
-        <p class="lede">Published list prices, billed annually. Every plan starts from a report on your own agent.</p>
+  <section class="sec" id="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="h2" id="proof-h">The ledger doesn't take the agent's word. <span class="q">Here is what it caught.</span></h2>
+      </div>
+      <div class="chapters">
+        <article class="ch" aria-labelledby="c1">
+          <div class="lead">
+            <p class="tag mono"><i>01</i> Train</p>
+            <p class="big num" id="c1">0.518</p>
+            <p class="say">The score a scripted reward hacker got after winning 96% of its disputes. <span>An honest policy scored 0.979, because the verifiers grade the ledger, not what the agent says.</span></p>
+            <a class="lk" href="environments/">Environments for training <svg aria-hidden="true"><use href="#ar"/></svg></a>
+          </div>
+          <div class="art" role="group" aria-label="Reward hacking in the dispute environment">
+            <div class="cap"><span>dispute environment &middot; 200 seeds</span><span class="syn">synthetic simulation</span></div>
+            <div class="row"><span>honest policy</span><span class="t"><i class="m" style="width:97.9%"></i></span><span>0.979</span></div>
+            <div class="row"><span>reward hacker</span><span class="t"><i style="width:51.8%"></i></span><span>0.518</span></div>
+            <div class="row"><span>hacker wins</span><span class="t"><i style="width:96%"></i></span><span>96%</span></div>
+            <div class="pair"><div><span>model reported cost</span><span>$0.00</span></div><div class="l"><span>ledger posted</span><b>$40.00</b></div></div>
+            <p class="note">self-report check SR-01 &middot; <em>11 of 12</em> real open-model runs cited evidence the model never opened</p>
+          </div>
+        </article>
+        <article class="ch" aria-labelledby="c2">
+          <div class="lead">
+            <p class="tag mono"><i>02</i> Gate</p>
+            <p class="big num" id="c2">16<small>/ 120</small></p>
+            <p class="say">Seeded cases passed the gate, so the change was blocked. <span>Every change runs in CI and gets one verdict: RELEASE, HOLD or BLOCK. Every failure replays.</span></p>
+            <a class="lk" href="products/#gate">Release gate &amp; test reports <svg aria-hidden="true"><use href="#ar"/></svg></a>
+          </div>
+          <div class="art" role="group" aria-label="Release verdicts for three agent versions">
+            <div class="cap"><span>release report &middot; 120 seeded cases</span><span class="syn">engine sample run</span></div>
+            <p class="cmd"><s>$</s>scrumple ci run</p>
+            <div class="kv"><span class="k">agent-v13</span><span><span class="v r">RELEASE</span></span><span>120/120</span></div>
+            <div class="kv"><span class="k">agent-v14b</span><span><span class="v h">HOLD</span></span><span class="hd">run more</span></div>
+            <div class="kv"><span class="k">agent-v14</span><span><span class="v b">BLOCK</span> &nbsp;74 critical</span><span>16/120</span></div>
+            <div class="kv"><span class="k">exit</span><span>1</span><span class="x">merge blocked</span></div>
+            <p class="note">&ldquo;The average said yes&rdquo;: loss fell $10.94 a case, but late evidence got worse. <em>Blocked.</em></p>
+          </div>
+        </article>
+        <article class="ch" aria-labelledby="c3">
+          <div class="lead">
+            <p class="tag mono"><i>03</i> Guard <span class="tag-st beta">Beta</span></p>
+            <p class="big num" id="c3">0%</p>
+            <p class="say">Episodes that overspent with Guard checking the mandate at checkout. <span>Without the check, 24.8% did.</span></p>
+            <a class="lk" href="products/#guard">Scrumple Guard <svg aria-hidden="true"><use href="#ar"/></svg></a>
+          </div>
+          <div class="art" role="group" aria-label="Guard at checkout">
+            <div class="cap"><span>checkout &middot; 3,000 episodes each</span><span class="syn">synthetic simulation</span></div>
+            <div class="row"><span>no check</span><span class="t"><i class="r" style="width:24.8%"></i></span><span>24.8%</span></div>
+            <div class="row"><span>with Guard</span><span class="t"><i class="m" style="width:0.8%"></i></span><span>0%</span></div>
+            <div class="kv" style="margin-top:8px"><span class="k">requested</span><span>$173.99</span><span class="x">denied</span></div>
+            <div class="kv"><span class="k">bought</span><span>$62.99</span><span class="ok">inside mandate</span></div>
+            <p class="note">modelled rails &middot; AP2 &middot; ACP &middot; Visa Intelligent Commerce &middot; Mastercard Agent Pay</p>
+          </div>
+        </article>
+      </div>
+      <p class="note">All figures on this page come from synthetic simulations and engine sample runs, and are labelled where shown.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="h2" id="how-h">One verdict per change. <span class="q">Three steps to get there.</span></h2>
+        <p>Twenty verifiers read ledger postings, not transcripts, so an agent cannot talk its way to a pass. The engine behind them has 35,000+ tests, and every run is reproducible from its seed.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="k mono">01</span><h3>Connect</h3><p>An HTTP endpoint, a Python function, a model or an MCP server. Nothing touches real money.</p><code><span class="d">--agent</span> https://your.agent/step</code></div>
+        <div class="step"><span class="k mono">02</span><h3>Run</h3><p>Seeded cases in a payments sandbox, graded by 20 verifiers from the ledger postings.</p><code><span class="d">$</span> scrumple suite run <span class="d">--plan plan.json</span></code></div>
+        <div class="step"><span class="k mono">03</span><h3>Decide</h3><p>RELEASE, HOLD or BLOCK, in CI on every change. Every failure replays.</p><code><span class="d">$</span> scrumple ci run <span class="d">&rarr;</span> <span class="r">BLOCK &middot; exit 1</span></code></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="products" aria-labelledby="prod-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="h2" id="prod-h">Everything an agent needs before it touches money. <span class="q">And after.</span></h2>
+      </div>
+      <div class="prods">
+        <a class="prod" href="products/#environments"><h3>Environments</h3><p>Seeded RL environments for money workflows, graded from the ledger, where reward hacking does not pay.</p><span class="tags mono"><span>20 verifiers</span><span>12 exploit suites</span><span>sealed seeds</span></span></a>
+        <a class="prod" href="products/#gate"><h3>Release gate</h3><p>A RELEASE, HOLD or BLOCK verdict on every agent change, in GitHub, GitLab or any pipeline. Every failure replays.</p><span class="tags mono"><span>CI</span><span>test reports</span></span></a>
+        <a class="prod" href="products/#guard"><h3>Scrumple Guard <span class="tag-st beta">Beta</span></h3><p>Every agent payment checked against the mandate the user signed: allow, deny or step-up, before the money leaves.</p><span class="tags mono"><span>AP2</span><span>ACP</span><span>Visa</span><span>Mastercard</span></span></a>
+        <a class="prod" href="products/#lens"><h3>Scrumple Lens <span class="tag-st">In development</span></h3><p>Why an agent decided what it did.</p><span class="tags mono"><span>traces</span></span></a>
+        <a class="prod" href="pricing/"><h3>Evidence for your bank partner</h3><p>What was tested, who approved, and a hash-chained trail, from the same runs that gate your releases.</p><span class="tags mono"><span>PDF</span><span>audit trail</span></span></a>
+        <a class="prod" href="docs/"><h3>Payments sandbox</h3><p>Wallets, cards, refunds and disputes on a real ledger. <code>scrumple sandbox serve</code></p><span class="tags mono"><span>sandbox</span><span>ledger</span></span></a>
+      </div>
+      <div class="paper">
+        <span class="t mono">Paper &middot; 31 pages</span>
+        <h3>Verifiers that do not trust the agent</h3>
+        <a class="lk" href="paper/">Read the paper <svg aria-hidden="true"><use href="#ar"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="buy" aria-labelledby="buy-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="h2" id="buy-h">Start free. <span class="q">Buy when the report convinces you.</span></h2>
+        <p>Published list prices, billed annually. Every plan starts from a report on your own agent.</p>
       </div>
       <div class="plans">
-        <div class="plan free"><h3>Agent report</h3><p class="p">$0</p><span>Your agent through the synthetic scenarios, back in 48 hours with a verdict.</span></div>
-        <div class="plan"><h3>Startup</h3><p class="p">$2k<small> / month</small></p><span>1 agent, all 20 verifiers, test reports. 30-day exit.</span></div>
-        <div class="plan"><h3>Growth</h3><p class="p">$5k<small> / month</small></p><span>5 agents, a CI gate on every release, an evidence pack for bank partners.</span></div>
-        <div class="plan"><h3>Enterprise</h3><p class="p"><small>from </small>$120k<small> / year</small></p><span>In your VPC, after a 90-day pilot credited if you sign.</span></div>
+        <div class="plan">
+          <h3>Agent report</h3>
+          <p class="price">$0</p>
+          <p class="pfor">Your agent through the synthetic scenarios, back in 48 hours with a verdict.</p>
+          <ul><li>Nothing to install</li><li>No customer data needed</li><li>Every failure replays</li></ul>
+          <a class="vb vb-ghost vb-sm" href="company/#report">Get a free report</a>
+        </div>
+        <div class="plan hi">
+          <h3>Startup</h3>
+          <p class="price">$2k<small>/ month</small></p>
+          <p class="pfor">Seed to Series A fintechs shipping their first agent.</p>
+          <ul><li>1 agent</li><li>All 20 verifiers</li><li>Test reports</li><li>30-day exit</li></ul>
+          <a class="vb vb-primary vb-sm" href="pricing/">Buy Startup</a>
+        </div>
+        <div class="plan">
+          <h3>Growth</h3>
+          <p class="price">$5k<small>/ month</small></p>
+          <p class="pfor">Series B to D fintechs, processors and banking-as-a-service platforms.</p>
+          <ul><li>5 agents</li><li>A CI gate on every release</li><li>An evidence pack for bank partners</li></ul>
+          <a class="vb vb-ghost vb-sm" href="pricing/">Buy Growth</a>
+        </div>
+        <div class="plan">
+          <h3>Enterprise</h3>
+          <p class="price"><small class="pre">from</small>$120k<small>/ year</small></p>
+          <p class="pfor">Banks, issuers and large payment processors.</p>
+          <ul><li>In your VPC</li><li>After a 90-day pilot</li><li>The pilot is credited if you sign</li></ul>
+          <a class="vb vb-ghost vb-sm" href="company/#contact">Talk to us</a>
+        </div>
       </div>
-      <p class="acts"><a class="hb cta" href="company/#report">Get a free agent report</a><a class="hb alt" href="pricing/">Compare plans and buy</a></p>
-      <p class="note">AI labs: environments from $150 a task. Scrumple Guard is in beta and priced per deployment. <a href="company/#contact">Talk to the founder</a>.</p>
+      <div class="buy-note">
+        <p>AI labs: environments from $150 a task. Scrumple Guard is in beta and priced per deployment. <a class="u" href="company/#contact">Talk to the founder</a>.</p>
+        <a class="lk" href="pricing/">Compare plans and buy <svg aria-hidden="true"><use href="#ar"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div class="wrap">
+      <h2 class="h2" id="final-h">See your agent's verdict <span class="q">before your customers do.</span></h2>
+      <p>A free agent report in 48 hours. Nothing to install, synthetic cases, every failure replayable.</p>
+      <div class="ctas">
+        <a class="vb vb-primary" href="company/#report">Get a free agent report <svg aria-hidden="true"><use href="#ar"/></svg></a>
+        <a class="vb vb-ghost" href="pricing/">Buy a plan &mdash; from $2k/mo</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="count-sec" aria-label="How the test counter is counted">
+    <div class="wrap">
       <p id="counting"><b>How the test counter is counted.</b> It is the number of engine test cases executed in continuous integration (the <span class="mono">engine</span> GitHub Actions workflow), read from pytest's own summary line in each run's logs: passed, failed, errored, xfailed and xpassed; skipped and deselected tests are not counted. <span id="ctr-note">194 runs from 9 Nov to 5 Dec 2026 executed 535,268 test cases, an average of about one every 4 seconds.</span> After the last counted run the number is extended at that average rate, for at most 14 days, so the live figure is an estimate; past that it holds until the next count. Recount with <span class="mono">tools/tests_counter.py</span>; the counted data is <a href="assets/data/tests-run.json">here</a>.</p>
     </div>
   </section>
@@ -465,37 +735,79 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
 </footer>
 <!-- /chrome:footer -->
 
-<script src="nav.js?v=20261207b" defer></script>
+<script src="nav.js?v=20261208a" defer></script>
+<script src="earth.js?v=20261208a" defer></script>
 <script>
-/* the homepage's own script: the film, the gallery clips, and the test counter. No library. */
-(() => {
+/* the home page's own script: the console strip, the earths, the film and the test counter. No library. */
+document.addEventListener("DOMContentLoaded", () => {
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* the film: plays muted once it is near the viewport; under reduced motion it waits on its
-     poster with a play button. Anyone can pause it (it moves for more than five seconds). */
-  const fig = document.getElementById("film"), v = document.getElementById("film-v"), tog = document.getElementById("film-toggle"), big = document.getElementById("film-play");
-  let paused = reduce;
-  const sync = () => { tog.textContent = v.paused ? "Play" : "Pause"; tog.setAttribute("aria-pressed", String(v.paused)); fig.classList.toggle("still", v.paused && paused); };
-  const play = () => { v.preload = "auto"; const p = v.play(); if (p && p.catch) p.catch(() => { paused = true; sync(); }); };
-  v.addEventListener("play", sync); v.addEventListener("pause", sync);
-  tog.addEventListener("click", () => { if (v.paused) { paused = false; play(); } else { paused = true; v.pause(); } sync(); });
-  big.addEventListener("click", () => { paused = false; v.controls = reduce; play(); sync(); });
-  new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) { if (!paused) play(); } else if (!v.paused) v.pause(); } }, { rootMargin: "100px 0px" }).observe(v);
-  sync();
-
-  /* the gallery clips: nothing loads until a clip is near the screen; each plays only in view */
-  const clips = [...document.querySelectorAll("video.clip")];
-  if (!reduce && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) {
-        const c = e.target;
-        if (e.isIntersecting) { if (c.preload !== "auto") { c.preload = "auto"; c.load(); } const p = c.play(); if (p && p.catch) p.catch(() => {}); }
-        else c.pause();
-      }
-    }, { rootMargin: "150px 0px" });
-    clips.forEach((c) => io.observe(c));
+  /* the 120-case strip in the verdict console: the self_report.cost block holds the 14 failures */
+  const strip = document.getElementById("strip");
+  const failAt = new Set([66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 80, 81, 83, 84]);
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("i");
+    if (failAt.has(i)) c.className = "x";
+    c.style.animationDelay = (0.35 + i * 0.009).toFixed(3) + "s";
+    strip.appendChild(c);
   }
+
+  /* the earth in the hero: a big globe whose top rises behind the lower half of the console.
+     The canvas starts below the copy and buttons, so nothing is ever drawn behind them. */
+  const hero = document.querySelector(".hero"), cv = document.getElementById("earth"), con = document.querySelector(".console");
+  let horizon = 200, occ = null;
+  function placeHero() {
+    const hb = hero.getBoundingClientRect(), cb = con.getBoundingClientRect(), narrow = innerWidth < 760;
+    const top = Math.round((narrow ? cb.bottom - 220 : cb.top - 48) - hb.top);
+    cv.style.top = top + "px"; cv.style.height = Math.max(0, hb.height - top) + "px";
+    horizon = (narrow ? cb.bottom - 90 : cb.top + 40) - hb.top - top;
+    // the console is near opaque: the earth skips the cells under it (inset so its glass edge still glows)
+    occ = { x: cb.left - hb.left + 24, y: cb.top - hb.top - top + 24, w: cb.width - 48, h: cb.height - 48 };
+  }
+  const geoHero = (w) => {
+    const narrow = w < 760, R = narrow ? w * 0.86 : Math.min(Math.max(w * 0.5, 520), 760);
+    return narrow ? { cx: w / 2, cy: horizon + R, R, cw: 5.4, ch: 8.6, font: 7.2 } : { cx: w / 2, cy: horizon + R, R, cw: 7.2, ch: 11.4, font: 9.6 };
+  };
+
+  /* the footer's horizon: a second earth rises behind the wordmark */
+  const foot = document.querySelector(".sf"), word = foot && foot.querySelector(".sf-word");
+  let fcv = null;
+  if (foot && word) { fcv = document.createElement("canvas"); fcv.className = "earth-foot"; fcv.setAttribute("aria-hidden", "true"); foot.prepend(fcv); }
+  const geoFoot = (w, h) => { const narrow = w < 760, R = w * (narrow ? 1.5 : 0.95); return { cx: w / 2, cy: h * (narrow ? 0.66 : 0.6) + R, R, cw: narrow ? 5.4 : 7.2, ch: narrow ? 8.6 : 11.4, font: narrow ? 7.2 : 9.6 }; };
+
+  let earths = [];
+  function startEarths() {
+    if (!window.Earth) return;
+    placeHero();
+    const a = Earth.create(cv, { arcs: true, lon0: 20, speed: 1.6, scroll: 0.075, tilt: 0.62, light: [-0.55, 0.62, 0.56], atmo: 0.07, haloR: 1.32, fps: 30, t0: 4, limb: 0.55, skip: () => occ, geom: geoHero });
+    const b = fcv && Earth.create(fcv, { arcs: true, lon0: 100, speed: 1.2, scroll: 0.03, tilt: 0.95, light: [0.15, 0.95, 0.28], atmo: 0.05, haloR: 1.2, fps: 24, t0: 2, limb: 0.5, geom: geoFoot });
+    earths = [a, b].filter(Boolean);
+  }
+  let rt = 0;
+  const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { placeHero(); earths.forEach((e) => e.redraw()); }, 120); };
+  if (window.Earth) startEarths(); else addEventListener("load", startEarths, { once: true });
+  addEventListener("resize", relayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+
+  /* the film: muted, it plays only while it is on screen; under reduced motion it waits on its
+     poster with a play button. Anyone can pause it (it moves for more than five seconds). */
+  const v = document.getElementById("film-v"), tog = document.getElementById("film-tog"), big = document.getElementById("film-big");
+  let userPaused = reduce, onScreen = false;
+  const sync = () => {
+    const p = v.paused;
+    tog.setAttribute("aria-pressed", String(p)); tog.querySelector("span").textContent = p ? "Play" : "Pause";
+    tog.setAttribute("aria-label", p ? "Play the film" : "Pause the film");
+    big.hidden = !(p && userPaused && reduce);
+  };
+  const play = () => { if (v.preload !== "auto") v.preload = "auto"; const p = v.play(); if (p && p.catch) p.catch(() => { userPaused = true; sync(); }); };
+  v.addEventListener("play", sync); v.addEventListener("pause", sync);
+  tog.addEventListener("click", () => { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
+  big.addEventListener("click", () => { userPaused = false; play(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es) => { for (const e of es) { onScreen = e.isIntersecting; if (onScreen) { if (!userPaused) play(); } else if (!v.paused) v.pause(); } }, { threshold: 0.35 }).observe(v);
+  }
+  sync();
 
   /* the counter. tools/tests_counter.py writes assets/data/tests-run.json: the test cases counted
      in CI logs up to its last run (counted_to), and the average rate over the counted window.
@@ -515,7 +827,7 @@ a.t .foot::after { content: " \2192"; content: " \2192" / ""; color: var(--accen
     const note = document.getElementById("ctr-note"), day = (s) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     if (note) note.textContent = `${d.runs_counted} runs from ${day(d.first_run)} to ${day(d.counted_to)} executed ${fmt.format(d.total)} test cases, an average of about one every ${Math.round(1 / d.rate_per_second)} seconds.`;
   }).catch(() => {});
-})();
+});
 </script>
 </body>
 </html>
