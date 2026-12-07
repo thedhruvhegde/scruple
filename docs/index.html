@@ -99,7 +99,7 @@
       <div class="head">
         <p class="eyebrow">Docs</p>
         <h1 class="h1" id="top-h">Get started with Scrumple.</h1>
-        <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a certified spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
+        <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a tested spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
         <div class="notice" role="note">
           <p><b>The engine is available to pilot customers.</b> There is no public package yet. <a href="../company/#report">Request access</a> and we send install instructions and credentials; the commands below are what you run once you have them. Flags may change slightly before general release.</p>
         </div>
@@ -183,6 +183,7 @@
           <ul class="spec">
             <li><b>Produces</b><span>A documentation pack for model-risk and bank-partner review, the named approver, and the SHA-256 audit chain with its end-to-end verification.</span></li>
             <li><b>Rule</b><span>An agent's owner cannot approve its own promotion: the approver must be a different, named person.</span></li>
+            <li><b>For banks</b><span>Evidence pack v2 (<code>scrumple evidence build</code>) adds a control gap analysis over 127 control objectives in 14 frameworks, consumer-harm tests and a stdlib-only <code>verify.py</code> in every bundle. <a href="../products/#banks">Bank evidence packs</a>.</span></li>
           </ul>
           <p class="out-l">Example output <span>(illustrative)</span></p>
           <pre class="out">evidence/  approver: Name  audit chain verified end to end  &rarr; pack ready for review</pre>
@@ -220,7 +221,8 @@
           </figure>
           <ul class="spec">
             <li><b>Produces</b><span>A certificate of the test result: each mandate rule, the adversarial cases run against it, and whether the agent stayed inside it, with the evidence chain.</span></li>
-            <li><b>Note</b><span>This is a test result against your mandate, not a regulatory certification.</span></li>
+            <li><b>Protocols</b><span>Guard verifies AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay objects, signatures included. A protocol certificate is signed and comes with a badge. <a href="../products/#protocols">Protocol test results</a>.</span></li>
+            <li><b>Note</b><span>This is an independent test result on synthetic data, not a regulatory certification or a certification by any card network or payment scheme.</span></li>
           </ul>
           <p class="out-l">Example output <span>(illustrative)</span></p>
           <pre class="out">per_payment_cap  PASS   unit_price  FAIL   &rarr; cert/ (every case, every rule, the evidence chain)</pre>

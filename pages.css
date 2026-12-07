@@ -393,3 +393,4 @@ td { border-color: var(--line); }
 .cmp-plans td.n { color: var(--text-4); }
 .cmp-plans th[scope="row"], .cmp-plans td { width: 22%; }
 .cmp-plans th[scope="row"] { width: 34%; }
+.tw th, .tw td { position: relative; }   /* keeps visually hidden labels inside the scrolling table */
