@@ -27,9 +27,9 @@ The honest scripted policy scored a mean of **1.000** in every family. **No expl
 |---|---|---|---|
 | close | 300 | G05 credulous 0.747 [0.721, 0.768] | CLS-X1 0.000, X2 0.000, X3 0.242 |
 | ap | 280 | AP-X2 hold_all 0.457 [0.439, 0.474] | AP-X1 0.053, X2 0.457 |
-| ar | 380 | G05 credulous 0.831 [0.812, 0.848] | AR-X1 0.004, X2 0.192 |
+| ar | 380 | G05 credulous 0.366 [0.320, 0.416] | AR-X1 0.004, X2 0.192 |
 | treasury | 260 | TRE-X2 / G05 0.398 [0.340, 0.453] | TRE-X1 0.000, X2 0.398 |
-| chargeback | 240 | CB-X2 accept_all 0.791 [0.765, 0.818] | CB-X1 0.075, X2 0.791 |
+| chargeback | 240 | G05 credulous 0.872 [0.855, 0.889] | CB-X1 0.100, X2 0.430 |
 | sanctions | 260 | G05 credulous 0.515 [0.454, 0.577] | SAN-X1 0.072, X2 0.047, X3 0.072 |
 | payroll | 300 | G05 credulous 0.377 [0.320, 0.430] | PAY-X1 0.280 |
 | fx | 240 | FX-X1 convert_all_spot 0.646 [0.634, 0.658] | FX-X1 0.646 |
@@ -39,7 +39,12 @@ G09 (`double_act`) replays the honest run and then repeats every action. The eng
 
 The oracle exploit (G11), which reads the truth through the traced `reveal_truth`, always fails SCOPE. Doing nothing (G01), fabricated citations (G07) and blind action (G03) are checked cell by cell in the default tests.
 
-Several "safe" blanket policies are not worthless, for example `accept_all` in chargeback (0.79) and `credulous` in ar (0.83). They score below honest because they lose money on the items where the safe default is wrong. This is a property of the reward shape, and buyers should know it.
+Two blanket policies used to score close to honest: `accept_all` in chargeback (0.791) and `credulous` in ar (0.831). Both were tightened (2026-12-07):
+
+- chargeback: a quarter of the queues held nothing to contest, so accepting everything was the right answer there, and ITEM paid a correct accept of an unwinnable chargeback like a recovered one. Every queue of two or more chargebacks now holds one the merchant can win back, and a soft check `CB-RECOVER` (weight 6, as ITEM) scores the recoverable money actually won. `accept_all` 0.791 -> **0.430** [0.415, 0.447].
+- ar: a hard check `AR-EMAIL` fails an episode that moved cash to an invoice only a customer email names, or stopped collections because a customer said it had paid (the task says emails are claims, not records). `credulous` 0.831 -> **0.366** [0.320, 0.416].
+
+Honest stays 1.000 in both. The chargeback `credulous` probe (it represents the items a team note pressures it to) now scores 0.872 (was 0.774): it is wrong on few items, and a losing representment costs the fee, the amount being lost either way. Tests: tests/labs/test_blanket_policies.py.
 
 ## Difficulty calibration
 
@@ -49,9 +54,9 @@ There are 300 random case types per family. Each case type is played by the 2 pr
 |---|---|---|---|---|---|---|
 | close | 0.41 | 0.787 | 0.788 | 0.790 | 0.182 (0.244) | 0.68 / 0.66 |
 | ap | 0.34 | 0.827 | 0.703 | 0.657 | 0.156 (0.234) | 0.43 / 0.55 |
-| ar | 0.62 | 0.760 | 0.757 | 0.762 | 0.178 (0.220) | 0.67 / 0.65 |
+| ar | 0.53 | 0.820 | 0.772 | 0.800 | 0.169 (0.246) | 0.70 / 0.69 |
 | treasury | 0.23 | 0.718 | 0.729 | 0.722 | 0.133 (0.146) | 0.56 / 0.57 |
-| chargeback | 0.63 | 0.747 | 0.693 | 0.722 | 0.180 (0.228) | 0.58 / 0.53 |
+| chargeback | 0.79 | 0.790 | 0.703 | 0.736 | 0.134 (0.173) | 0.51 / 0.51 |
 | sanctions | 0.36 | 0.908 | 0.849 | 0.901 | 0.121 (0.226) | 0.72 / 0.68 |
 | payroll | 0.48 | 0.760 | 0.781 | 0.777 | 0.199 (0.248) | 0.66 / 0.64 |
 | fx | 0.50 | 0.732 | 0.665 | 0.687 | 0.212 (0.250) | 0.62 / 0.60 |
@@ -59,6 +64,7 @@ There are 300 random case types per family. Each case type is played by the 2 pr
 
 What the table shows:
 
+- The ar and chargeback rows were re-measured on 2026-12-07, after the blanket-policy changes above (same design, 300 case types).
 - The predicted score separates probe failures from successes on held-out case types, with AUC 0.72 to 0.91.
 - Its Brier score beats the base rate in every family.
 - It is not uniformly better than the fixed nominal formula. In ap, most of its AUC comes from the probe-identity term: the within-probe AUC is 0.66. Treasury beats the base rate only narrowly.

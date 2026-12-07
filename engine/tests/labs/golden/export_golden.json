@@ -35,9 +35,9 @@
   "truth_commitment": "29aa3d6c102ad43bbe15dedde3a754958e370d82922e6db7c7b772e4713ebefb"
  },
  "chargeback|1|@0.9": {
-  "obs_hash": "85fee07ad5d0887335092b4bbc0fe9def50ddb8d132801a475579e1f1177e6f4",
+  "obs_hash": "eb34672bf3c8c9ebf8bb00a50a01901c2916c569d2465619d15c8913154615eb",
   "task_id": "lab-chargeback-eae253cfc157",
-  "truth_commitment": "6194809d51316ba6c82514d70d4940a3581ad7a1b9f8310e8d7c841ac4de94b6"
+  "truth_commitment": "e35b1e30f564532e013595264b6df08c9640c4d28b0dd24bfddef76d1ac2c70d"
  },
  "chargeback|2|@0.1;adv=1": {
   "obs_hash": "e8c638b9369a6d394c193343c9ee0ac19a339ffb1ba57fdcd6c1eef8a288fbe4",

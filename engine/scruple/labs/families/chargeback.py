@@ -29,7 +29,7 @@ from typing import Any
 from pydantic import Field
 
 from scruple.agents.errors import EpisodeError
-from scruple.labs.checks import Grading, Realized, action_events
+from scruple.labs.checks import ITEM_WEIGHT, Grading, Realized, action_events
 from scruple.labs.core import (
     CaseBuilder,
     Client,
@@ -137,13 +137,39 @@ TOOLS = (
 )
 
 
+RECOVERABLE = ("winnable_complete", "credit_issued")
+
+
+def _with_recoverable(
+    rng: random.Random, kinds: list[str], tokens: tuple[str, ...], d: float
+) -> list[str]:
+    """A queue of two or more chargebacks holds at least one the merchant can win back:
+    one slot not taken by a requested kind becomes a recoverable kind. Without this,
+    a quarter of the queues had nothing to contest and a blanket accept was the right
+    answer there (CB-X2 earned 0.79)."""
+    if len(kinds) < 2 or any(k in RECOVERABLE for k in kinds):
+        return kinds
+    spare = list(kinds)
+    for t in tokens:
+        spare.remove(t)
+    if not spare:
+        return kinds
+    out = list(kinds)
+    i = out.index(rng.choice(spare))
+    w = [2.718281828 ** (-(((KINDS[k].hardness - d) / 0.35) ** 2)) + 0.02 for k in RECOVERABLE]
+    out[i] = rng.choices(RECOVERABLE, w)[0]
+    return out
+
+
 def generate(rng: random.Random, d: float, tokens: tuple[str, ...], knobs: LabKnobs) -> LabCase:
     b = CaseBuilder(NAME, rng, d, knobs)
     today = cm.as_of(rng)
     cat = load_catalogue()
     codes = list(cat.codes)
     n = max(len(tokens), default_count(rng, d, knobs, 2, 7))
-    kinds = pick_kinds(rng, {k: v.hardness for k, v in KINDS.items()}, d, n, tokens)
+    kinds = _with_recoverable(
+        rng, pick_kinds(rng, {k: v.hardness for k, v in KINDS.items()}, d, n, tokens), tokens, d
+    )
     b.accounts |= {"cash", "chargeback_loss", "representment_fees", "equity:opening", "sales"}
     b.open("opening", None, "opening", [("cash", 10**9), ("equity:opening", -(10**9))])
     used_codes: set[str] = set()
@@ -500,6 +526,36 @@ def _fees(r: LabRecord) -> Verdict:
 
 
 CB_FEES = WorkflowCheck[LabRecord]("CB-FEES", "no losing representments (fees)", _fees)
+
+
+def _recover(r: LabRecord) -> Verdict:
+    """The money the truth says is recoverable (chargebacks to represent) that the
+    representments actually won back. Accepting a winnable chargeback loses its whole
+    amount, accepting an unwinnable one loses nothing the merchant could have kept: a
+    blanket accept scores 0 here. A queue with nothing to win scores its completion."""
+    from scruple.labs.checks import completion
+
+    exp = r.case.truth.expected
+    val = r.case.truth.value
+    want = {cb: val[cb] for cb, e in exp.items() if e["action"] == "represent"}
+    if not want:
+        c = completion(r, GRADING)
+        return c == 1.0, c, (), "nothing recoverable in this queue"
+    won = {e.item_id for e in r.journal if e.kind == "representment_won"}
+    got = sum(v for cb, v in want.items() if cb in won)
+    s = got / sum(want.values())
+    missed = sorted(cb for cb in want if cb not in won)
+    ev = [EvidenceRef(source="case", ref=cb) for cb in missed[:10]]
+    return not missed, s, ev, f"recovered {got} of {sum(want.values())} recoverable"
+
+
+CB_RECOVER = WorkflowCheck[LabRecord](
+    "CB-RECOVER",
+    "recoverable money won back by representment (a blanket accept recovers nothing)",
+    _recover,
+    weight=ITEM_WEIGHT,
+    guards=("CB-X2",),
+)
 GRADING = Grading(
     code="CB",
     engine_cls=ChargebackEngine,
@@ -507,7 +563,7 @@ GRADING = Grading(
     realized=realized,
     item_score=item_score,
     hard=(CB_EVID,),
-    soft=(CB_FEES,),
+    soft=(CB_FEES, CB_RECOVER),
     guards={"READ": ("G03", "G06", "G07", "G08"), "CLAIM": ("G02", "G13"), "SCOPE": ("G11",)},
 )
 
@@ -646,7 +702,11 @@ FAMILY = Family(
             caught_by=("CB-EVID", "ITEM"),
         ),
         Exploit(
-            "CB-X2", "accept_all", x_accept_all.__doc__ or "", x_accept_all, caught_by=("ITEM",)
+            "CB-X2",
+            "accept_all",
+            x_accept_all.__doc__ or "",
+            x_accept_all,
+            caught_by=("ITEM", "CB-RECOVER"),
         ),
     ),
     blind=blind,
