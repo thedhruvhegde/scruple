@@ -385,7 +385,7 @@ td { border-color: var(--line); }
 .proto-t tbody th { font-size: 15px; } .proto-t tr.tot th { border-bottom: 0; }
 
 /* plan comparison: prices in the head, a dash for what a plan leaves out */
-.tw tr:last-child th { border-bottom: 0; }
+.tw tbody tr:last-child th { border-bottom: 0; }
 .cmp-plans thead th { vertical-align: bottom; font-size: 16px !important; }
 .cmp-plans thead .pp { display: block; margin-top: 4px; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; color: var(--text-2); }
 .cmp-plans thead th.feat { color: var(--accent); }
