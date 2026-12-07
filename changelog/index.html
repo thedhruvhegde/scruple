@@ -6,19 +6,19 @@
 <title>What's new · Scrumple</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0B">
-<meta name="description" content="What's new at Scrumple: dated entries for the engine, verifiers, Lens, Guard and the release gate, newest first.">
+<meta name="description" content="What's new at Scrumple: dated entries for the engine, the lab environment families, Guard protocol tests, bank evidence packs, Lens and the release gate, newest first.">
 <link rel="canonical" href="https://www.scrumple.org/changelog/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
 <meta property="og:title" content="What's new · Scrumple">
-<meta property="og:description" content="What's new at Scrumple: dated entries for the engine, verifiers, Lens, Guard and the release gate, newest first.">
+<meta property="og:description" content="What's new at Scrumple: dated entries for the engine, the lab environment families, Guard protocol tests, bank evidence packs, Lens and the release gate, newest first.">
 <meta property="og:url" content="https://www.scrumple.org/changelog/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What's new · Scrumple">
-<meta name="twitter:description" content="What's new at Scrumple: dated entries for the engine, verifiers, Lens, Guard and the release gate, newest first.">
+<meta name="twitter:description" content="What's new at Scrumple: dated entries for the engine, the lab environment families, Guard protocol tests, bank evidence packs, Lens and the release gate, newest first.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
@@ -26,8 +26,8 @@
 <link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=20261209a">
-<link rel="stylesheet" href="../pages.css?v=20261209a">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"What's new \u00b7 Scrumple","description":"What's new at Scrumple: dated entries for the engine, verifiers, Lens, Guard and the release gate, newest first.","url":"https://www.scrumple.org/changelog/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
+<link rel="stylesheet" href="../pages.css?v=20261210a">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"What's new \u00b7 Scrumple","description":"What's new at Scrumple: dated entries for the engine, the lab environment families, Guard protocol tests, bank evidence packs, Lens and the release gate, newest first.","url":"https://www.scrumple.org/changelog/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -46,9 +46,10 @@
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="../products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -107,6 +108,24 @@
   <section class="band sec tight tint" aria-label="Changelog">
     <div class="page">
       <ol class="log" reversed>
+        <li>
+          <time datetime="2026-12-08">8 Dec 2026</time>
+          <ul>
+            <li><span class="tag rel">Released</span><span><b>Bank evidence packs v2</b>: a versioned control library of 127 control objectives across 14 frameworks (SR 26-2, interagency TPRM, NIST AI RMF, ISO/IEC 42001, the EU AI Act, Reg E, Reg Z, Nacha and more), each marked covered, partial or customer responsibility. Coverage is a share of evidence, not compliance. See <a href="../products/#banks">Products</a>.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Standalone pack verifier</b>: every bundle carries <code>verify.py</code>, standard library only, which recomputes every statistic from the scenario rows and detects any single-bit change to the bundle. See <a href="../security/#banks">Security</a>.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Program register for sponsor banks</b>: <code>scrumple bank program</code> tracks programs, agents, filed packs, monitoring and attestations in a hash-chained, tenant-bound log.</span></li>
+            <li><span class="tag">Engine</span><span><b>68,000+ tests</b>, up from 35,000+: the lab families, the Guard protocol adapters and the bank packs each brought more than 10,000 of their own.</span></li>
+            <li><span class="tag">Site</span><span>New sections for the lab families, Guard protocol tests and bank evidence packs, a pricing FAQ, and calmer page backgrounds.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-12-07">7 Dec 2026</time>
+          <ul>
+            <li><span class="tag rel">Released</span><span><b>Nine lab environment families</b>: month-end close, accounts payable, accounts receivable, treasury, chargebacks, sanctions screening, payroll, FX settlement and insurance claims, on one ledger core. JSONL task specs with train, dev and keyed held-out splits, canaries, grading by replay, a remote grader and an environment card per family. See <a href="../environments/#families">Environments</a>.</span></li>
+            <li><span class="tag">Environments</span><span><b>Reward-hacking report</b>: in every family the honest scripted policy scored 1.000, and none of the 13 generic and 1 to 3 family-specific exploits beat it on any cell. Synthetic cases and scripted policies; no model was evaluated.</span></li>
+            <li><span class="tag">Guard</span><span><b>Protocol adapters and tests</b> for AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay: 19,485 of 19,485 conformance vectors passed, 1,600 of 1,600 purchases got the same verdict in every format, and 42,600 adversarial episodes ran, with signed certificates and a badge. Independent testing on synthetic data, not a network certification. See <a href="../products/#protocols">Products</a>.</span></li>
+          </ul>
+        </li>
         <li>
           <time datetime="2026-12-05">5 Dec 2026</time>
           <ul>
@@ -177,6 +196,15 @@
       <p class="src" style="margin-top: 24px">Details and intervals for every result are in the engine&rsquo;s result write-ups; the public summaries are on <a href="../results/">Results</a> and in the <a href="../paper/">paper</a>.</p>
     </div>
   </section>
+  <section class="band close" aria-labelledby="close-h">
+    <div class="page">
+      <div class="close-box">
+        <h2 id="close-h">Try the latest engine on your own agent.</h2>
+        <p>A free agent report in 48 hours, on synthetic scenarios. Every failure comes with a command to replay it.</p>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Get a free agent report</a><a class="btn lg" href="../docs/">Get started</a></p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- chrome:footer -->
@@ -188,7 +216,7 @@
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -223,6 +251,6 @@
 </footer>
 <!-- /chrome:footer -->
 
-<script src="../nav.js?v=20261209a" defer></script>
+<script src="../nav.js?v=20261210a" defer></script>
 </body>
 </html>

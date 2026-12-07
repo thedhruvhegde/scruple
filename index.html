@@ -6,20 +6,20 @@
 <title>Scrumple: train and gate AI agents that move money</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0B">
-<meta name="description" content="Train and gate AI agents that move money. Seeded RL environments and a payments sandbox to train in; a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
+<meta name="description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
 <link rel="canonical" href="https://www.scrumple.org/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"Testing, release gates and payment controls for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
 <meta property="og:title" content="Scrumple: train and gate AI agents that move money">
-<meta property="og:description" content="Seeded RL environments to train in, and a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger. Free agent report in 48 hours.">
+<meta property="og:description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
 <meta property="og:url" content="https://www.scrumple.org/">
 <meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Scrumple: train and gate AI agents that move money">
-<meta name="twitter:description" content="Seeded RL environments to train in, and a RELEASE, HOLD or BLOCK verdict in CI on every change, graded from the ledger.">
+<meta name="twitter:description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
 <meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
 <link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
@@ -333,9 +333,10 @@ html.home .sf-word { padding-bottom: 150px; }
         <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
           <div class="dd-panel wide" id="dd-products">
             <ul>
-              <li><a href="products/#environments"><b>Environments for training</b><span>Seeded RL environments, graded from the ledger</span></a></li>
+              <li><a href="products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
               <li><a href="products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Every agent payment checked against the signed mandate</span></a></li>
+              <li><a href="products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
               <li><a href="products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
             </ul>
             <ul class="dd-foot"><li><a href="products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
@@ -499,7 +500,7 @@ html.home .sf-word { padding-bottom: 150px; }
     <div class="wrap">
       <div class="sec-head">
         <h2 class="h2" id="how-h">One verdict per change. <span class="q">Three steps to get there.</span></h2>
-        <p>Twenty verifiers read ledger postings, not transcripts, so an agent cannot talk its way to a pass. The engine behind them has 35,000+ tests, and every run is reproducible from its seed.</p>
+        <p>Twenty verifiers read ledger postings, not transcripts, so an agent cannot talk its way to a pass. The engine behind them has 68,000+ tests, and every run is reproducible from its seed.</p>
       </div>
       <div class="steps">
         <div class="step"><span class="k mono">01</span><h3>Connect</h3><p>An HTTP endpoint, a Python function, a model or an MCP server. Nothing touches real money.</p><code><span class="d">--agent</span> https://your.agent/step</code></div>
@@ -515,11 +516,11 @@ html.home .sf-word { padding-bottom: 150px; }
         <h2 class="h2" id="prod-h">Everything an agent needs before it touches money. <span class="q">And after.</span></h2>
       </div>
       <div class="prods">
-        <a class="prod" href="products/#environments"><h3>Environments</h3><p>Seeded RL environments for money workflows, graded from the ledger, where reward hacking does not pay.</p><span class="tags mono"><span>20 verifiers</span><span>12 exploit suites</span><span>sealed seeds</span></span></a>
+        <a class="prod" href="products/#environments"><h3>Environments</h3><p>Nine finance-ops lab families and a six-environment suite, graded from the ledger, where reward hacking does not pay.</p><span class="tags mono"><span>9 lab families</span><span>held-out splits</span><span>canaries</span></span></a>
         <a class="prod" href="products/#gate"><h3>Release gate</h3><p>A RELEASE, HOLD or BLOCK verdict on every agent change, in GitHub, GitLab or any pipeline. Every failure replays.</p><span class="tags mono"><span>CI</span><span>test reports</span></span></a>
-        <a class="prod" href="products/#guard"><h3>Scrumple Guard <span class="tag-st beta">Beta</span></h3><p>Every agent payment checked against the mandate the user signed: allow, deny or step-up, before the money leaves.</p><span class="tags mono"><span>AP2</span><span>ACP</span><span>Visa</span><span>Mastercard</span></span></a>
+        <a class="prod" href="products/#guard"><h3>Scrumple Guard <span class="tag-st beta">Beta</span></h3><p>Every agent payment checked against the mandate the user signed: allow, deny or step-up, before the money leaves.</p><span class="tags mono"><span>6 payment protocols</span><span>signed certificates</span></span></a>
         <a class="prod" href="products/#lens"><h3>Scrumple Lens <span class="tag-st">In development</span></h3><p>Why an agent decided what it did.</p><span class="tags mono"><span>traces</span></span></a>
-        <a class="prod" href="pricing/"><h3>Evidence for your bank partner</h3><p>What was tested, who approved, and a hash-chained trail, from the same runs that gate your releases.</p><span class="tags mono"><span>PDF</span><span>audit trail</span></span></a>
+        <a class="prod" href="products/#banks"><h3>Bank evidence packs</h3><p>127 control objectives across 14 frameworks, and a verifier your bank partner runs offline. Evidence, not a compliance claim.</p><span class="tags mono"><span>SR 26-2</span><span>NIST AI RMF</span><span>verify.py</span></span></a>
         <a class="prod" href="docs/"><h3>Payments sandbox</h3><p>Wallets, cards, refunds and disputes on a real ledger. <code>scrumple sandbox serve</code></p><span class="tags mono"><span>sandbox</span><span>ledger</span></span></a>
       </div>
       <div class="paper">
@@ -601,7 +602,7 @@ html.home .sf-word { padding-bottom: 150px; }
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="company/#report">Get a free agent report</a><a class="btn" href="company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="products/#environments">Environments</a></li><li><a href="products/#gate">Release gate</a></li><li><a href="products/#guard">Scrumple Guard</a></li><li><a href="products/#lens">Scrumple Lens</a></li><li><a href="pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="solutions/#payments">Agent-payment platforms</a></li><li><a href="pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="docs/">Get started</a></li><li><a href="changelog/">What&rsquo;s new</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="environments/">Environment specification</a></li><li><a href="security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="company/">About</a></li><li><a href="company/#contact">Contact</a></li><li><a href="deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="products/#environments">Environments</a></li><li><a href="products/#gate">Release gate</a></li><li><a href="products/#banks">Bank evidence packs</a></li><li><a href="products/#guard">Scrumple Guard</a></li><li><a href="products/#lens">Scrumple Lens</a></li><li><a href="pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="solutions/#payments">Agent-payment platforms</a></li><li><a href="pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="docs/">Get started</a></li><li><a href="changelog/">What&rsquo;s new</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="environments/">Environment specification</a></li><li><a href="security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="company/">About</a></li><li><a href="company/#contact">Contact</a></li><li><a href="deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>
@@ -636,7 +637,7 @@ html.home .sf-word { padding-bottom: 150px; }
 </footer>
 <!-- /chrome:footer -->
 
-<script src="nav.js?v=20261209a" defer></script>
+<script src="nav.js?v=20261210a" defer></script>
 <script src="earth.js?v=20261209a" defer></script>
 <script>
 /* the home page's own script: the earths, the film and the test counter. No library. */

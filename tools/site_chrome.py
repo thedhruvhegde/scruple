@@ -45,9 +45,10 @@ TALK = "company/#contact"
 
 MENUS = [
     ("products", "Products", "dd-products", True, [
-        ("products/#environments", "Environments for training", "Seeded RL environments, graded from the ledger", ""),
+        ("products/#environments", "Environments for training", "Nine finance-ops lab families, graded from the ledger", ""),
         ("products/#gate", "Release gate &amp; test reports", "A release verdict on every agent change", ""),
-        ("products/#guard", "Scrumple Guard", "Every agent payment checked against the signed mandate", '<span class="st beta">Beta</span>'),
+        ("products/#banks", "Bank evidence packs", "Evidence a bank can verify offline", ""),
+        ("products/#guard", "Scrumple Guard", "Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay", '<span class="st beta">Beta</span>'),
         ("products/#lens", "Scrumple Lens", "Why an agent decided what it did", '<span class="st dev">In development</span>'),
     ], [("products/", "All products"), ("environments/", "Environment specification")]),
     ("solutions", "Solutions", "dd-solutions", False, [
@@ -71,7 +72,7 @@ MENUS = [
 ]
 
 FOOT = [
-    ("Products", [("products/#environments", "Environments"), ("products/#gate", "Release gate"), ("products/#guard", "Scrumple Guard"), ("products/#lens", "Scrumple Lens"), ("pricing/", "Pricing")]),
+    ("Products", [("products/#environments", "Environments"), ("products/#gate", "Release gate"), ("products/#banks", "Bank evidence packs"), ("products/#guard", "Scrumple Guard"), ("products/#lens", "Scrumple Lens"), ("pricing/", "Pricing")]),
     ("Solutions", [("solutions/#fintechs", "Fintechs shipping agents"), ("solutions/#labs", "AI labs &amp; data vendors"), ("solutions/#payments", "Agent-payment platforms"), ("pilot/", "Pilot programme")]),
     ("Resources", [("docs/", "Get started"), ("changelog/", "What&rsquo;s new"), ("results/", "Results"), ("paper/", "Paper"), ("environments/", "Environment specification"), ("security/", "Security")]),
     ("Company", [("company/", "About"), ("company/#contact", "Contact"), ("deck/", "Investors"), ("https://github.com/thedhruvhegde/scruple", "GitHub")]),

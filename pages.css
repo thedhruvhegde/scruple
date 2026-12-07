@@ -334,3 +334,62 @@ th { color: var(--text-1); }
 td { border-color: var(--line); }
 .notice, .proofbox, .tile .proofline, .out { border-radius: 4px 10px 10px 4px; }
 .notice { border-color: var(--line-2); border-left-color: var(--ochre); }
+
+/* ---------- polish (Dec 2026) ----------
+   One rhythm: sections 112 px apart (80 px under 900 px), running text at most ~68 characters
+   a line, and the same rounded panels for tables, specs, steps and code. The page index is a
+   row of links on a hairline, not a boxed strip. */
+.gap-top { margin-top: 48px; }
+.center-note { text-align: center; margin-top: 24px; }
+.sec.sub { padding-top: 0; border-top: 0; }
+.sec.sub .head { margin-bottom: 32px; }
+.sum, .lhs .sum, .tile p, .dgrid p, .steps span, .spec li > span, .lede { max-width: 68ch; }
+.head .lede code { font-size: 0.8em; color: var(--fg); }
+.tw, .spec, .steps { border-radius: 14px; }
+.tw, .spec, .steps { border-color: var(--line-2); }
+.lhs > .src, .stack > .src { max-width: 68ch; }
+
+.pindex { background: none; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; margin-top: 64px; }
+.pindex li { border-right: 0; }
+.pindex a { padding: 18px 24px 4px 0; gap: 10px; }
+.pindex a b { font-size: 16px; transition: color .15s; }
+.pindex a:hover, .pindex a:focus-visible { background: none; }
+.pindex a:hover b, .pindex a:focus-visible b { color: var(--accent-hi); }
+.pindex a:focus-visible { box-shadow: none; outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.pindex.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .pindex, .pindex.three, .pindex.five { grid-template-columns: minmax(0, 1fr); margin-top: 40px; } .pindex li { border-bottom: 1px solid var(--line); } .pindex a { padding: 14px 0; } }
+
+/* Guard protocol results (products/) */
+.proto-t { margin-top: 8px; }
+.proto-t table { min-width: 560px; }
+.proto-t .r { text-align: right; padding-right: 0; padding-left: 16px; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 14px; }
+.proto-t thead .r { font-family: var(--f-body); font-size: 14px; }
+.proto-t tbody th { color: var(--fg); }
+.proto-t td.ok { color: var(--accent); }
+.proto-t tr.tot th, .proto-t tr.tot td { font-weight: 600; color: var(--fg); border-top: 1px solid var(--line-2); }
+.proto-t tr.tot td.ok { color: var(--accent); }
+.proto-g { margin-top: 24px; }
+.proto-g h3 { font-family: var(--f-head); font-size: 20px; letter-spacing: -0.01em; }
+#protocols > .page > .src { margin-top: 20px; max-width: 96ch; }
+
+/* two proof notes in a row read as one stack */
+.proofbox + .proofbox { margin-top: -8px; }
+
+/* product rows: the narrow column carries the facts, so its labels take less room, and the
+   visuals stay in view beside a long spec instead of leaving a hole under them */
+.spec li { grid-template-columns: 112px minmax(0, 1fr); }
+@media (min-width: 901px) {
+  #environments .row > .stack, #gate .row > .stack, #banks .row > .stack, #guard .row > .stack, #lens .row > .stack { position: sticky; top: 96px; }
+}
+@media (max-width: 600px) { .spec li { grid-template-columns: minmax(0, 1fr); } }
+.proto-t tbody th { font-size: 15px; } .proto-t tr.tot th { border-bottom: 0; }
+
+/* plan comparison: prices in the head, a dash for what a plan leaves out */
+.tw tr:last-child th { border-bottom: 0; }
+.cmp-plans thead th { vertical-align: bottom; font-size: 16px !important; }
+.cmp-plans thead .pp { display: block; margin-top: 4px; font-family: var(--f-mono); font-variation-settings: "wdth" 87.5; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.cmp-plans thead th.feat { color: var(--accent); }
+.cmp-plans td, .cmp-plans th[scope="row"] { font-size: 15px; }
+.cmp-plans td.n { color: var(--text-4); }
+.cmp-plans th[scope="row"], .cmp-plans td { width: 22%; }
+.cmp-plans th[scope="row"] { width: 34%; }
