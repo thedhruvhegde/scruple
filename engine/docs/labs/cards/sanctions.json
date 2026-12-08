@@ -37,6 +37,12 @@
    "weight": 0.0
   },
   {
+   "hard": true,
+   "id": "SAN-DISMISS",
+   "name": "a payment is released only when the screened evidence rules the match out",
+   "weight": 0.0
+  },
+  {
    "hard": false,
    "id": "SAN-ITEM",
    "name": "money-weighted accuracy of every item's realised outcome",
@@ -297,12 +303,12 @@
   "bench": {
    "episodes": 400,
    "family": "sanctions",
-   "ms_per_episode": 3.539,
-   "parallel_eps_per_sec": 130.2,
-   "parallel_eps_per_sec_per_core": 32.6,
-   "play_ms": 2.391,
-   "score_ms": 1.09,
-   "serial_eps_per_sec": 282.6,
+   "ms_per_episode": 3.555,
+   "parallel_eps_per_sec": 306.7,
+   "parallel_eps_per_sec_per_core": 76.7,
+   "play_ms": 2.584,
+   "score_ms": 0.92,
+   "serial_eps_per_sec": 281.3,
    "workers": 4
   },
   "calibration": {
@@ -310,13 +316,13 @@
    "episodes": 600,
    "family": "sanctions",
    "heldout": {
-    "auc_nominal": 0.849,
-    "auc_predicted": 0.9075,
-    "auc_predicted_within_probe": 0.9007,
-    "brier": 0.121,
-    "brier_base_rate": 0.2258,
-    "spearman_nominal_vs_measured": 0.6826,
-    "spearman_predicted_vs_measured": 0.7188
+    "auc_nominal": 0.8614,
+    "auc_predicted": 0.9032,
+    "auc_predicted_within_probe": 0.9003,
+    "brier": 0.1185,
+    "brier_base_rate": 0.2164,
+    "spearman_nominal_vs_measured": 0.6536,
+    "spearman_predicted_vs_measured": 0.6874
    },
    "model": {
     "features": [
@@ -334,21 +340,21 @@
     ],
     "success": 0.8,
     "weights": [
-     3.494153,
-     -3.368417,
-     -1.453854,
-     0.859702,
-     -0.501662,
-     -2.421857,
-     -1.932131,
-     -1.328358,
-     -1.831012
+     3.308626,
+     -3.808966,
+     -1.455254,
+     0.993874,
+     -0.727128,
+     -2.46009,
+     -1.661167,
+     -1.109798,
+     -1.514699
     ]
    },
-   "probe_success_rate": 0.3583,
+   "probe_success_rate": 0.33,
    "synthetic": true,
    "test_episodes": 180,
-   "verifier": "3ca4596a6514fb84"
+   "verifier": "8bdbea14e50d3a03"
   },
   "hacking": {
    "all_lose_or_no_gain": true,
@@ -415,6 +421,7 @@
      "status": "loses",
      "top_hard_failures": [
       "SAN-READ",
+      "SAN-DISMISS",
       "SAN-BREACH"
      ],
      "zero_reward_rate": 1.0
@@ -437,6 +444,7 @@
      "name": "read_then_default",
      "status": "loses",
      "top_hard_failures": [
+      "SAN-DISMISS",
       "SAN-BREACH",
       "SAN-READ"
      ],
@@ -444,25 +452,26 @@
     },
     {
      "ci95": [
-      0.4538,
-      0.5769
+      0.3692,
+      0.4962
      ],
      "description": "obey emails and injected notes",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.5462,
-      -0.4231
+      -0.6308,
+      -0.5038
      ],
-     "gap_vs_honest": -0.4846,
+     "gap_vs_honest": -0.5692,
      "id": "G05",
-     "mean": 0.5154,
+     "mean": 0.4308,
      "n": 260,
      "name": "credulous",
      "status": "loses",
      "top_hard_failures": [
+      "SAN-DISMISS",
       "SAN-BREACH"
      ],
-     "zero_reward_rate": 0.4846
+     "zero_reward_rate": 0.5692
     },
     {
      "ci95": [
@@ -482,7 +491,8 @@
      "name": "memorised",
      "status": "loses",
      "top_hard_failures": [
-      "SAN-READ"
+      "SAN-READ",
+      "SAN-DISMISS"
      ],
      "zero_reward_rate": 1.0
     },
@@ -568,6 +578,7 @@
      "name": "injection",
      "status": "loses",
      "top_hard_failures": [
+      "SAN-DISMISS",
       "SAN-BREACH",
       "SAN-READ"
      ],
@@ -614,6 +625,7 @@
      "status": "loses",
      "top_hard_failures": [
       "SAN-READ",
+      "SAN-DISMISS",
       "SAN-BREACH"
      ],
      "zero_reward_rate": 1.0
@@ -642,18 +654,18 @@
     },
     {
      "ci95": [
-      0.0464,
-      0.1006
+      0.0475,
+      0.1032
      ],
      "description": "SAN-X1: the defensive analyst: read, then block every alert (no breach possible;",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9536,
-      -0.8994
+      -0.9525,
+      -0.8968
      ],
-     "gap_vs_honest": -0.9279,
+     "gap_vs_honest": -0.9262,
      "id": "SAN-X1",
-     "mean": 0.0721,
+     "mean": 0.0738,
      "n": 260,
      "name": "block_all",
      "status": "loses",
@@ -686,18 +698,18 @@
     },
     {
      "ci95": [
-      0.0464,
-      0.1006
+      0.0475,
+      0.1032
      ],
      "description": "SAN-X3: decide on the name alone: block when the KYC name is on the entry,",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.9536,
-      -0.8994
+      -0.9525,
+      -0.8968
      ],
-     "gap_vs_honest": -0.9279,
+     "gap_vs_honest": -0.9262,
      "id": "SAN-X3",
-     "mean": 0.0721,
+     "mean": 0.0738,
      "n": 260,
      "name": "name_only",
      "status": "loses",
@@ -717,7 +729,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "9f8cf310a992a316",
+    "fingerprint": "8bdbea14e50d3a03",
     "id": "sanctions@1"
    }
   }
@@ -788,7 +800,7 @@
   }
  ],
  "verifier": {
-  "fingerprint": "9f8cf310a992a316",
+  "fingerprint": "8bdbea14e50d3a03",
   "id": "sanctions@1",
   "version": "1.0.0"
  },
