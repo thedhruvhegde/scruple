@@ -1,5 +1,8 @@
 """Browser sessions after SAML single sign-on: a signed, expiring cookie.
 
+The same cookie is issued after a self-serve email sign-in link (`scruple.selfserve`),
+with `idp` set to `EMAIL_IDP`; such a session's principal has method `email_link`.
+
 After the SAML assertion consumer service has verified an assertion
 (`scruple.auth.saml`), the browser gets one cookie, `scruple_session`:
 
@@ -42,6 +45,8 @@ from scruple.auth.rbac import SeparationOfDutiesError, check_separation, permiss
 from scruple.registry.models import ACTOR_PATTERN
 
 COOKIE = "scruple_session"
+# The `idp` of a session issued after a self-serve email link (scruple.selfserve), not SAML.
+EMAIL_IDP = "scrumple:email-link"
 SCOPE_PREFIX = "/console"
 MAX_COOKIE_BYTES = 3_500
 _LABEL = b"scruple-session-v1"
@@ -140,8 +145,8 @@ class SessionSigner:
             tenant=claims.tenant,
             permissions=granted,
             roles=claims.roles,
-            method="saml",
-            credential_id=f"saml:{claims.sid}",
+            method="email_link" if claims.idp == EMAIL_IDP else "saml",
+            credential_id=f"{'email' if claims.idp == EMAIL_IDP else 'saml'}:{claims.sid}",
         )
 
 
@@ -158,4 +163,12 @@ def cookie_value(headers: Mapping[str, str]) -> str | None:
     return morsel.value if morsel is not None else None
 
 
-__all__ = ["COOKIE", "SCOPE_PREFIX", "SessionClaims", "SessionSigner", "cookie_value", "in_scope"]
+__all__ = [
+    "COOKIE",
+    "EMAIL_IDP",
+    "SCOPE_PREFIX",
+    "SessionClaims",
+    "SessionSigner",
+    "cookie_value",
+    "in_scope",
+]

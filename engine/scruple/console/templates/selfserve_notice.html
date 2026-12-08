@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title | lower }}{% endblock %}
+{% block head %}
+<p class="crumbs"><span>scrumple</span><span>/</span><span>{{ title | lower }}</span></p>
+<h1>{{ title }}</h1>
+<p class="lede">{{ detail }}</p>
+{% endblock %}
+{% block body %}
+<div class="sec"><p class="note">Nothing was changed. <a href="{{ P }}/signin">Sign in</a>{% if principal %} or go to <a href="{{ P }}/account">your account</a>{% endif %}.</p></div>
+{% endblock %}

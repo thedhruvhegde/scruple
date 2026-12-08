@@ -1,0 +1,28 @@
+{# Shared parts of the account pages (scruple.selfserve.console). #}
+{% macro tabs(account, accounts, tab) -%}
+{%- set q = "?account=" ~ account.account_id -%}
+<nav class="tabs" aria-label="Account">
+  {% for key, href, label in [("overview", "", "Overview"), ("keys", "/keys", "API keys"), ("billing", "/billing", "Billing"), ("quickstart", "/quickstart", "Quickstart")] %}<a href="{{ P }}/account{{ href }}{{ q }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% if accounts | length > 1 %}
+<form class="picker" method="get" action="{{ path }}">
+  <label>Account<select name="account">{% for x in accounts %}<option value="{{ x.account_id }}"{% if x.account_id == account.account_id %} selected{% endif %}>{{ x.account_id }}{% if x.name %} ({{ x.name }}){% endif %}</option>{% endfor %}</select></label>
+  <button class="btn small" type="submit">Show</button>
+</form>
+{% endif %}
+{%- endmacro %}
+
+{% macro head(account, title, lede) -%}
+<p class="crumbs"><a href="{{ P }}/">console</a><span>/</span><a href="{{ P }}/account?account={{ account.account_id }}">account</a><span>/</span><span>{{ title | lower }}</span></p>
+<h1>{{ title }}</h1>
+<p class="lede">{{ lede }}</p>
+<p class="meta"><span>account <b>{{ account.account_id }}</b></span>{% if account.name %}<span>organisation <b>{{ account.name }}</b></span>{% endif %}<span>plan <b>{{ account.plan.value | title }}</b></span><span>tenant <b>{{ account.tenant }}</b></span></p>
+{%- endmacro %}
+
+{% macro account_field(account) -%}
+<input type="hidden" name="account" value="{{ account.account_id }}">
+{%- endmacro %}
+
+{% macro signout() -%}
+<form class="inline" method="post" action="{{ P }}/signout"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn small" type="submit">Sign out</button></form>
+{%- endmacro %}

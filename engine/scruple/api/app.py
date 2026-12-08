@@ -333,6 +333,13 @@ def create_app(
     from scruple.rating.api import ratings_router
 
     app.include_router(ratings_router(app.state.gates.get, accounts))  # /v1/ratings
+
+    from scruple.selfserve import install_self_serve
+
+    # /v1/signup, /v1/signin and the /console/account pages (docs/SELF_SERVE.md).
+    app.state.signup = install_self_serve(
+        app, accounts, billing_link, billing, auth=auth, backend=limits.backend
+    )
     from scruple.tenancy.api import tenancy_router
 
     app.include_router(tenancy_router())  # GET /tenant (admin), the caller's own

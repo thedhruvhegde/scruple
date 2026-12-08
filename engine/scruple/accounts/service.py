@@ -217,6 +217,15 @@ class AccountService:
         rows = self._conn.query("SELECT * FROM accounts WHERE account_id=?", (account_id,))
         return _account(rows[0]) if rows else None
 
+    def list_accounts(self, tenant: str = DEFAULT_TENANT) -> list[Account]:
+        """The accounts `tenant` manages, oldest first."""
+        if not self._exists():
+            return []
+        rows = self._conn.query(
+            "SELECT * FROM accounts WHERE tenant_id=? ORDER BY created_at, account_id", (tenant,)
+        )
+        return [_account(r) for r in rows]
+
     def _owned(self, account_id: str, tenant: str) -> Account:
         acct = self.get_account(account_id)
         if acct is None or acct.tenant != tenant:

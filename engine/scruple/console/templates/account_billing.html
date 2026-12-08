@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_account.html" as a with context %}
+{% block title %}billing{% endblock %}
+{% block head %}
+{{ a.head(account, "Billing", "Upgrade through Stripe Checkout; change plan, payment method or cancel in the Stripe customer portal. List prices as on the pricing page; contract terms govern.") }}
+{% endblock %}
+{% block body %}
+{{ a.tabs(account, accounts, tab) }}
+{% if message %}<div class="sec"><p class="flash" role="status"><b>DONE</b>{{ message }}</p></div>{% endif %}
+{% if problem %}<div class="sec"><p class="flash bad" role="alert"><b>REFUSED</b>{{ problem }}</p></div>{% endif %}
+<div class="sec" id="current">
+  <h2><span class="n">NOW</span>{{ account.plan.value | title }}</h2>
+  <dl class="kv">
+    <dt>plan</dt><dd>{{ account.plan.value | title }}</dd>
+    <dt>subscription</dt><dd>{{ billing.subscription_status or "none" }}</dd>
+    <dt>design partner</dt><dd>{% if billing.design_partner %}yes: the {{ partner_coupon.name }} coupon is applied at checkout{% else %}no{% endif %}</dd>
+  </dl>
+</div>
+{% if not configured %}
+<div class="sec"><p class="note">Billing is not configured on this server yet, so upgrades are not available here.</p></div>
+{% else %}
+<div class="sec" id="upgrade">
+  <h2><span class="n">UPGRADE</span>Plans sold through checkout</h2>
+  <div class="grid2">
+    {% for p in plans %}
+    <form class="act" method="post" action="{{ P }}/account/billing/upgrade">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">{{ a.account_field(account) }}<input type="hidden" name="plan" value="{{ p.name.value }}">
+      <h3>{{ p.title }}: {{ p.price }}</h3>
+      <p class="note">Up to {{ p.ci_max_cases_per_run | num }} CI cases per run and {{ p.included("ci_cases") | num }} a month{% if p.ci_evidence_pack %}; evidence packs, custom profiles and partner history{% endif %}.</p>
+      {% if account.plan == p.name %}<p class="note"><b>Your current plan.</b></p>{% else %}<button class="btn primary" type="submit">Upgrade to {{ p.title }}</button>{% endif %}
+    </form>
+    {% endfor %}
+  </div>
+</div>
+<div class="sec" id="manage">
+  <form class="act" method="post" action="{{ P }}/account/billing/portal">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">{{ a.account_field(account) }}
+    <h3>Manage billing</h3>
+    <p class="note">Invoices, payment method, plan changes and cancellation, in Stripe's customer portal.</p>
+    <button class="btn" type="submit">Manage billing</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

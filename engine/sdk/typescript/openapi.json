@@ -3113,6 +3113,106 @@
         "title": "ShadowSummary",
         "type": "object"
       },
+      "SigninIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "SigninIn",
+        "type": "object"
+      },
+      "SignupAccepted": {
+        "properties": {
+          "detail": {
+            "default": "If the address can receive mail, a link is on its way. It works once and expires; nothing is created until it is used.",
+            "title": "Detail",
+            "type": "string"
+          },
+          "status": {
+            "default": "pending",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "SignupAccepted",
+        "type": "object"
+      },
+      "SignupActivated": {
+        "description": "The verified signup's account and first key. `secret` is the whole key, returned\nthis once and never again.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "console_url": {
+            "title": "Console Url",
+            "type": "string"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "tenant",
+          "plan",
+          "key_id",
+          "secret",
+          "console_url"
+        ],
+        "title": "SignupActivated",
+        "type": "object"
+      },
+      "SignupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_terms_version": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Accepted Terms Version",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "org_name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Org Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "org_name",
+          "accepted_terms_version"
+        ],
+        "title": "SignupIn",
+        "type": "object"
+      },
       "SliceStat": {
         "properties": {
           "baseline_mean_regret": {
@@ -3304,6 +3404,21 @@
           "explicit"
         ],
         "title": "TenantRecord",
+        "type": "object"
+      },
+      "TokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "pattern": "^[A-Za-z0-9_-]{20,128}$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "TokenIn",
         "type": "object"
       },
       "TypeEvidence": {
@@ -5996,6 +6111,167 @@
         "summary": "Verify",
         "tags": [
           "ratings"
+        ]
+      }
+    },
+    "/v1/signin": {
+      "post": {
+        "description": "Email a console sign-in link to an address that has an account. The same\nanswer for any address.",
+        "operationId": "signin_v1_signin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SigninIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Signin",
+        "tags": [
+          "signup"
+        ]
+      }
+    },
+    "/v1/signup": {
+      "post": {
+        "description": "Ask for a free account: a verification link is emailed to `email`. The same\nanswer whether or not the address already has an account.",
+        "operationId": "signup_v1_signup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Signup",
+        "tags": [
+          "signup"
+        ]
+      }
+    },
+    "/v1/signup/verify": {
+      "get": {
+        "description": "The emailed link's landing: redirects to the console page that confirms it.\nDoes not use the token.",
+        "operationId": "verify_page_v1_signup_verify_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{20,128}$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Page",
+        "tags": [
+          "signup"
+        ]
+      },
+      "post": {
+        "description": "Use a verification token: creates the account on the free plan and returns\nits first key in `secret`, once.",
+        "operationId": "verify_v1_signup_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupActivated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify",
+        "tags": [
+          "signup"
         ]
       }
     },

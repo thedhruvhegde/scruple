@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ "confirm" if kind == "signup" else "sign in" }}{% endblock %}
+{% block head %}
+<p class="crumbs"><span>scrumple</span><span>/</span><span>{{ "confirm your address" if kind == "signup" else "sign in" }}</span></p>
+<h1>{% if kind == "signup" %}Confirm your account{% else %}Sign in to the console{% endif %}</h1>
+<p class="lede">{% if kind == "signup" %}One click creates your account on the free plan and shows your first API key, once.{% else %}One click signs this browser in.{% endif %} The link works once.</p>
+{% endblock %}
+{% block body %}
+<div class="sec">
+  <form class="act" method="post" action="{{ P }}/{{ kind }}/confirm">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button class="btn primary" type="submit">{% if kind == "signup" %}Confirm and get my API key{% else %}Sign in{% endif %}</button>
+  </form>
+</div>
+{% endblock %}
