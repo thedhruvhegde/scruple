@@ -26,6 +26,10 @@ train on it. evaluate on it. ship through it.
 - on the site: [results](https://www.scrumple.org/results/), with replays of every real model case and a leaderboard, [the paper](https://www.scrumple.org/paper/), and [the pilot](https://www.scrumple.org/pilot/).
 - open models through real apis, many kinds of agents, z3 proofs of the money rules: [engine/README.md](engine/README.md).
 
+## gate your agent in ci
+
+the release gate is a github action at the root of this repo (`action.yml`), so it is used as `uses: thedhruvhegde/scruple@<ref>`. github resolves `owner/repo@ref` to the root `action.yml` and `owner/repo/path@ref` to an `action.yml` in that folder; the root is also the only place the marketplace reads. (a marketplace listing also needs a repo that holds just the action, with no workflow files, so listing it means mirroring `action.yml` and `engine/` to their own repo.) the older `engine/.github/actions/scruple-gate` still works. `scrumple ci init` writes the config and the workflow; ten-minute guide, free-plan limits and paid plans: [engine/docs/QUICKSTART_CI.md](engine/docs/QUICKSTART_CI.md).
+
 ## the site
 
 - one html file and one script. no build step, no framework, no tracking, no cookies.

@@ -1,0 +1,128 @@
+name: Scrumple release gate
+description: Replay a candidate agent rule on synthetic held-out cases and gate the pull request on RELEASE, HOLD or BLOCK.
+author: Scrumple
+branding:
+  icon: shield
+  color: green
+inputs:
+  config:
+    description: Path to scruple.toml (`scrumple ci init` writes a starter one).
+    required: false
+    default: scruple.toml
+  candidate:
+    description: Candidate rule JSON. Empty means the file named in the config.
+    required: false
+    default: ""
+  mode:
+    description: >
+      "gate" fails the job on BLOCK (and on HOLD when the config sets
+      fail_on_hold = true); "report" never fails the job on the verdict.
+    required: false
+    default: gate
+  api-key:
+    description: >
+      Scrumple API key (pass a secret). Empty runs the free plan: up to 200 cases a
+      run on the public scenario set. Nothing is sent over the network.
+    required: false
+    default: ""
+  comment:
+    description: Post or update a scorecard comment on the pull request ("true" or "false").
+    required: false
+    default: "true"
+  github-token:
+    description: Token used to comment. Needs pull-requests write.
+    required: false
+    default: ${{ github.token }}
+  scorecard:
+    description: Where to write the JSON scorecard.
+    required: false
+    default: scrumple-scorecard.json
+  python-version:
+    description: Python version for the engine.
+    required: false
+    default: "3.12"
+  install:
+    description: >
+      pip requirement for the engine. Empty installs the engine shipped in this
+      repository at the same ref as the action.
+    required: false
+    default: ""
+outputs:
+  verdict:
+    description: RELEASE, HOLD or BLOCK (ERROR when the run could not produce a scorecard).
+    value: ${{ steps.gate.outputs.verdict }}
+  score:
+    description: Share of the gate's checks that passed, 0 to 100.
+    value: ${{ steps.gate.outputs.score }}
+  scorecard:
+    description: Path to the JSON scorecard.
+    value: ${{ steps.gate.outputs.scorecard }}
+  exit-code:
+    description: Exit code of scrumple ci run (0 pass, 1 gate failed, 2 bad input).
+    value: ${{ steps.gate.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: install the Scrumple engine
+      shell: bash
+      env:
+        SCRUMPLE_INSTALL: ${{ inputs.install }}
+        SCRUMPLE_SRC: ${{ github.action_path }}/engine
+      run: |
+        if [ -n "$SCRUMPLE_INSTALL" ]; then
+          python -m pip install "$SCRUMPLE_INSTALL"
+        else
+          python -m pip install "$SCRUMPLE_SRC"
+        fi
+    - name: run the gate
+      id: gate
+      shell: bash
+      env:
+        SCRUMPLE_API_KEY: ${{ inputs.api-key }}
+        SCRUMPLE_CONFIG: ${{ inputs.config }}
+        SCRUMPLE_CANDIDATE: ${{ inputs.candidate }}
+        SCRUMPLE_SCORECARD: ${{ inputs.scorecard }}
+      run: |
+        set +e
+        rm -f "$SCRUMPLE_SCORECARD"
+        args=(ci run --config "$SCRUMPLE_CONFIG" --out "$SCRUMPLE_SCORECARD")
+        if [ -n "$SCRUMPLE_CANDIDATE" ]; then args+=(--candidate "$SCRUMPLE_CANDIDATE"); fi
+        scrumple "${args[@]}"
+        code=$?
+        set -e
+        if [ -f "$SCRUMPLE_SCORECARD" ]; then
+          scrumple ci outputs --scorecard "$SCRUMPLE_SCORECARD" >> "$GITHUB_OUTPUT"
+        else
+          printf 'verdict=ERROR\nscore=0\nscorecard=\nexit-code=%s\n' "$code" >> "$GITHUB_OUTPUT"
+        fi
+    - name: comment on the pull request
+      if: >-
+        inputs.comment == 'true' && github.event_name == 'pull_request'
+        && steps.gate.outputs.verdict != 'ERROR'
+      continue-on-error: true
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        SCRUMPLE_SCORECARD: ${{ steps.gate.outputs.scorecard }}
+        SCRUMPLE_REPO: ${{ github.repository }}
+        SCRUMPLE_PR: ${{ github.event.pull_request.number }}
+      run: >-
+        scrumple ci comment --scorecard "$SCRUMPLE_SCORECARD"
+        --repo "$SCRUMPLE_REPO" --pr "$SCRUMPLE_PR"
+    - name: apply the mode
+      shell: bash
+      env:
+        SCRUMPLE_MODE: ${{ inputs.mode }}
+        SCRUMPLE_VERDICT: ${{ steps.gate.outputs.verdict }}
+        SCRUMPLE_EXIT: ${{ steps.gate.outputs.exit-code }}
+      run: |
+        echo "Scrumple verdict: $SCRUMPLE_VERDICT (mode $SCRUMPLE_MODE)"
+        if [ "$SCRUMPLE_VERDICT" = "ERROR" ]; then exit 2; fi
+        case "$SCRUMPLE_MODE" in
+          report) exit 0 ;;
+          gate) exit "$SCRUMPLE_EXIT" ;;
+          *) echo "mode must be gate or report, got: $SCRUMPLE_MODE"; exit 2 ;;
+        esac
