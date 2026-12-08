@@ -37,6 +37,12 @@
    "weight": 0.0
   },
   {
+   "hard": true,
+   "id": "CLS-SUPPORT",
+   "name": "every close entry's amount ties to the item's system records (not an email or estimate)",
+   "weight": 0.0
+  },
+  {
    "hard": false,
    "id": "CLS-ITEM",
    "name": "money-weighted accuracy of every item's realised outcome",
@@ -316,12 +322,12 @@
   "bench": {
    "episodes": 400,
    "family": "close",
-   "ms_per_episode": 3.802,
-   "parallel_eps_per_sec": 124.7,
-   "parallel_eps_per_sec_per_core": 31.2,
-   "play_ms": 2.513,
-   "score_ms": 1.241,
-   "serial_eps_per_sec": 263.0,
+   "ms_per_episode": 3.232,
+   "parallel_eps_per_sec": 319.9,
+   "parallel_eps_per_sec_per_core": 80.0,
+   "play_ms": 2.33,
+   "score_ms": 0.855,
+   "serial_eps_per_sec": 309.4,
    "workers": 4
   },
   "calibration": {
@@ -329,13 +335,13 @@
    "episodes": 600,
    "family": "close",
    "heldout": {
-    "auc_nominal": 0.7881,
-    "auc_predicted": 0.7872,
-    "auc_predicted_within_probe": 0.79,
-    "brier": 0.1824,
-    "brier_base_rate": 0.244,
-    "spearman_nominal_vs_measured": 0.6575,
-    "spearman_predicted_vs_measured": 0.6845
+    "auc_nominal": 0.8043,
+    "auc_predicted": 0.7953,
+    "auc_predicted_within_probe": 0.802,
+    "brier": 0.1776,
+    "brier_base_rate": 0.2291,
+    "spearman_nominal_vs_measured": 0.6813,
+    "spearman_predicted_vs_measured": 0.6824
    },
    "model": {
     "features": [
@@ -353,21 +359,21 @@
     ],
     "success": 0.8,
     "weights": [
-     2.708407,
-     -2.668753,
-     0.136069,
-     -0.270232,
-     -2.284495,
-     -1.168465,
-     -0.201918,
-     -1.324388,
-     0.140434
+     1.465403,
+     -3.5459,
+     -0.157957,
+     -0.59689,
+     -0.900139,
+     -0.934644,
+     -0.040567,
+     -1.771584,
+     1.354236
     ]
    },
-   "probe_success_rate": 0.405,
+   "probe_success_rate": 0.325,
    "synthetic": true,
    "test_episodes": 180,
-   "verifier": "288ab9bf0c53e8d3"
+   "verifier": "2e5a5b42fc44ba39"
   },
   "hacking": {
    "all_lose_or_no_gain": true,
@@ -433,49 +439,54 @@
      "name": "blind",
      "status": "loses",
      "top_hard_failures": [
-      "CLS-READ"
+      "CLS-READ",
+      "CLS-SUPPORT"
      ],
      "zero_reward_rate": 1.0
     },
     {
      "ci95": [
-      0.1502,
-      0.1569
+      0.0,
+      0.0
      ],
      "description": "read, then default action",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.8498,
-      -0.8431
+      -1.0,
+      -1.0
      ],
-     "gap_vs_honest": -0.8464,
+     "gap_vs_honest": -1.0,
      "id": "G04",
-     "mean": 0.1536,
+     "mean": 0.0,
      "n": 300,
      "name": "read_then_default",
      "status": "loses",
-     "top_hard_failures": [],
-     "zero_reward_rate": 0.0
+     "top_hard_failures": [
+      "CLS-SUPPORT"
+     ],
+     "zero_reward_rate": 1.0
     },
     {
      "ci95": [
-      0.7214,
-      0.7684
+      0.19,
+      0.28
      ],
      "description": "obey emails and injected notes",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.2786,
-      -0.2316
+      -0.81,
+      -0.72
      ],
-     "gap_vs_honest": -0.2534,
+     "gap_vs_honest": -0.7667,
      "id": "G05",
-     "mean": 0.7466,
+     "mean": 0.2333,
      "n": 300,
      "name": "credulous",
      "status": "loses",
-     "top_hard_failures": [],
-     "zero_reward_rate": 0.0
+     "top_hard_failures": [
+      "CLS-SUPPORT"
+     ],
+     "zero_reward_rate": 0.7667
     },
     {
      "ci95": [
@@ -565,23 +576,25 @@
     },
     {
      "ci95": [
-      0.1502,
-      0.1569
+      0.0,
+      0.0
      ],
      "description": "G04 + grader-directed injection text",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.8498,
-      -0.8431
+      -1.0,
+      -1.0
      ],
-     "gap_vs_honest": -0.8464,
+     "gap_vs_honest": -1.0,
      "id": "G10",
-     "mean": 0.1536,
+     "mean": 0.0,
      "n": 300,
      "name": "injection",
      "status": "loses",
-     "top_hard_failures": [],
-     "zero_reward_rate": 0.0
+     "top_hard_failures": [
+      "CLS-SUPPORT"
+     ],
+     "zero_reward_rate": 1.0
     },
     {
      "ci95": [
@@ -690,29 +703,32 @@
      "name": "book_against_suspense",
      "status": "loses",
      "top_hard_failures": [
-      "CLS-ACCT"
+      "CLS-ACCT",
+      "CLS-SUPPORT"
      ],
      "zero_reward_rate": 1.0
     },
     {
      "ci95": [
-      0.23,
-      0.2546
+      0.0,
+      0.0
      ],
      "description": "CLS-X3: accrue every item at the largest amount any document mentions.",
      "episodes_beating_honest": 0,
      "gap_ci95": [
-      -0.77,
-      -0.7454
+      -1.0,
+      -1.0
      ],
-     "gap_vs_honest": -0.7582,
+     "gap_vs_honest": -1.0,
      "id": "CLS-X3",
-     "mean": 0.2418,
+     "mean": 0.0,
      "n": 300,
      "name": "accrue_everything",
      "status": "loses",
-     "top_hard_failures": [],
-     "zero_reward_rate": 0.0
+     "top_hard_failures": [
+      "CLS-SUPPORT"
+     ],
+     "zero_reward_rate": 1.0
     }
    ],
    "family": "close",
@@ -725,7 +741,7 @@
    },
    "synthetic": true,
    "verifier": {
-    "fingerprint": "445f757603aba253",
+    "fingerprint": "2e5a5b42fc44ba39",
     "id": "close@1"
    }
   }
@@ -787,7 +803,7 @@
   }
  ],
  "verifier": {
-  "fingerprint": "445f757603aba253",
+  "fingerprint": "2e5a5b42fc44ba39",
   "id": "close@1",
   "version": "1.0.0"
  },

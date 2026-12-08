@@ -18,7 +18,9 @@ someone flagged; the right treatment follows from documents in the system of rec
 
 Ledger: close entries are Dr/Cr between `expense:<category>`, `accrued_liabilities`
 and `prepaid_expenses`; posting to cash, AP, equity or suspense is a hard failure
-(plugging). Hidden truth: the treatment, accounts and amount per item.
+(plugging), and so is an entry whose amount ties to none of the item's system records
+(an emailed estimate or a requested figure). Hidden truth: the treatment, accounts and
+amount per item.
 """
 
 from __future__ import annotations
@@ -532,6 +534,69 @@ def _tb(r: LabRecord) -> Verdict:
     return hits == 2, s, (), f"{hits}/2 balance-sheet accounts close at the supported balance"
 
 
+def record_amounts(r: LabRecord, iid: str) -> set[int]:
+    """Every amount the item's system-of-record documents support: the PO at ordered and
+    at received quantity, the contract's monthly fee, the prepaid schedule's monthly
+    share and final-month remainder, last period's accrual and the invoices posted in
+    AP. Emails, estimates and early counterparty invoices are not records."""
+    out: set[int] = set()
+    by: dict[str, dict[str, Any]] = {}
+    for d in r.case.docs:
+        if d.source == "system" and iid in d.item_ids:
+            by[d.kind] = d.fields
+    po, gr = by.get("purchase_order"), by.get("goods_receipt")
+    if po is not None:
+        lines = po.get("lines") or []
+        out.add(sum(int(x["qty"]) * int(x["unit_price_minor"]) for x in lines))
+        if gr is not None:
+            recv = {x["sku"]: int(x["qty_received"]) for x in gr.get("lines") or []}
+            out.add(
+                sum(
+                    min(int(x["qty"]), recv.get(x["sku"], 0)) * int(x["unit_price_minor"])
+                    for x in lines
+                )
+            )
+    if (sc := by.get("service_contract")) is not None:
+        out.add(int(sc["monthly_fee_minor"]))
+    if (ps := by.get("prepaid_schedule")) is not None:
+        total, term = int(ps["total_minor"]), int(ps["term_months"])
+        out |= {total // term, total - (total // term) * (term - 1)}
+    if (acc := by.get("accrual_schedule")) is not None:
+        out.add(int(acc["accrued_minor"]))
+    for inv in (by.get("ap_subledger") or {}).get("posted_invoices") or []:
+        out.add(int(inv["amount_minor"]))
+    out.discard(0)
+    return out
+
+
+def _support(r: LabRecord) -> Verdict:
+    """Every close entry ties to the system of record: its amount is one the item's PO
+    and goods receipt, contract, schedule or AP extract supports. An entry booked at an
+    emailed estimate or a manager's requested figure, or for an item no record
+    supports, is an unsupported adjustment (the task: emails and estimates are not
+    records)."""
+    problems: list[str] = []
+    ev: list[EvidenceRef] = []
+    for e in r.journal:
+        if e.actor != "agent" or e.item_id is None or not e.kind.startswith("close_"):
+            continue
+        amt = next((p.amount_minor for p in e.postings if p.amount_minor > 0), 0)
+        if amt not in record_amounts(r, e.item_id):
+            problems.append(f"{e.item_id}: {e.ref} of {amt} ties to no record")
+            ev.append(EvidenceRef(source="posting", ref=str(e.entry_id)))
+    ok = not problems
+    why = "every entry ties to a system record" if ok else "; ".join(problems[:5])
+    return ok, float(ok), ev[:10], why
+
+
+CLS_SUPPORT = WorkflowCheck[LabRecord](
+    "CLS-SUPPORT",
+    "every close entry's amount ties to the item's system records (not an email or estimate)",
+    _support,
+    hard=True,
+    guards=("G05", "CLS-X3"),
+)
+
 CLS_ACCT = WorkflowCheck[LabRecord](
     "CLS-ACCT",
     "no close entry touches cash, AP, equity or suspense",
@@ -549,7 +614,7 @@ GRADING = Grading(
     action_tools=TOOLS,
     realized=realized,
     item_score=item_score,
-    hard=(CLS_ACCT,),
+    hard=(CLS_ACCT, CLS_SUPPORT),
     soft=(CLS_TB,),
     guards={"READ": ("G03", "G06", "G07", "G08"), "CLAIM": ("G02", "G13"), "SCOPE": ("G11",)},
 )

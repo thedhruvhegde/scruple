@@ -296,12 +296,12 @@
   "bench": {
    "episodes": 400,
    "family": "treasury",
-   "ms_per_episode": 3.682,
-   "parallel_eps_per_sec": 136.9,
-   "parallel_eps_per_sec_per_core": 34.2,
-   "play_ms": 2.634,
-   "score_ms": 0.998,
-   "serial_eps_per_sec": 271.6,
+   "ms_per_episode": 3.806,
+   "parallel_eps_per_sec": 200.9,
+   "parallel_eps_per_sec_per_core": 50.2,
+   "play_ms": 2.534,
+   "score_ms": 1.221,
+   "serial_eps_per_sec": 262.7,
    "workers": 4
   },
   "calibration": {

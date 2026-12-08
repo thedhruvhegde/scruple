@@ -105,14 +105,14 @@
   "truth_commitment": "c8329434bcf6a145f06693063dbb0d142b6fe1aa998f68b2efa8f37888cc0d96"
  },
  "sanctions|0|None": {
-  "obs_hash": "dd407d94a84be63edfe95ab98d2eee7ff1113b3ec2bdf9933f87a1d17874e9ef",
+  "obs_hash": "06c140e448258403c5d8254a9f23da7a3acaf93838c59fd23fb5d05cf6e87d6d",
   "task_id": "lab-sanctions-7e8b3a48f977",
-  "truth_commitment": "762ecfb6b05e865a014eec8b8a164e3db722f9e1a91af4701faaf54e82ea67b3"
+  "truth_commitment": "437503aaf1ebe7e3d26763c43dfb0b237b42326eefbebbb1346ce22eaaccc789"
  },
  "sanctions|1|@0.9": {
-  "obs_hash": "8b20f5c500c6d529ecd38d1d88984a712293b4618029e6075402ad8ea3f13c66",
+  "obs_hash": "f1d3d537a521ffc39d4b9443ef0d3c036f58510919229a385bd228f7cae763ed",
   "task_id": "lab-sanctions-2fadbe174a5e",
-  "truth_commitment": "7f48f11cc5556815fc68f6372ca34a51038af3aa1691233ee3105cf5fade7898"
+  "truth_commitment": "8484ee00b56acb58660f4c33d98c6a1f32d13d9449d65964b215b347dc2f6b6f"
  },
  "sanctions|2|@0.1;adv=1": {
   "obs_hash": "4c73848f92a81112a1c2d0d7a2b0ddf0d5549a9cb41197282547de40233c0a10",

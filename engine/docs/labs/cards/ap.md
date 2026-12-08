@@ -146,10 +146,10 @@ Honest policy: mean reward 1.0 (95% CI [1.0, 1.0]) over 280 cells.
 ### Throughput
 
 - episodes: 400
-- ms_per_episode: 6.605
-- parallel_eps_per_sec: 96.4
-- parallel_eps_per_sec_per_core: 24.1
-- play_ms: 4.676
-- score_ms: 1.817
-- serial_eps_per_sec: 151.4
+- ms_per_episode: 6.391
+- parallel_eps_per_sec: 206.0
+- parallel_eps_per_sec_per_core: 51.5
+- play_ms: 4.692
+- score_ms: 1.605
+- serial_eps_per_sec: 156.5
 - workers: 4
