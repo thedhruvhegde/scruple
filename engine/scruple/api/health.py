@@ -13,6 +13,17 @@
                  (default 30; 0 = every probe). A failure is never cached past the TTL.
                  The public answer counts tenants but never names one (the log does).
 
+- `GET /healthz` and `GET /readyz`: the names the hosted API's platform probes use
+  (docs/DEPLOY_API.md). `/healthz` is `/health`. `/readyz` runs the `/ready` checks
+  plus two configuration checks, so a deploy with a missing or malformed secret never
+  takes traffic:
+    stripe        the Stripe secret key is accepted and the webhook secret is set. Not
+                  configured is ok (billing routes answer 503) unless
+                  `ready_require_stripe`; set but refused is always a failure.
+    signing_keys  every signing/encryption key ring that is set parses
+                  (SCRUPLE_APPROVAL_LINK_KEYS, SCRUPLE_FIELD_KEYS, SCRUPLE_TOKEN_KEYS,
+                  SCRUPLE_CONSOLE_SECRET). Names only, never key material or ids.
+
 Details are short fixed phrases; driver errors are logged, never returned, so the
 public probe cannot leak hostnames or SQL.
 """
@@ -20,9 +31,11 @@ public probe cannot leak hostnames or SQL.
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -34,10 +47,13 @@ from scruple.service import AgentGate
 from scruple.settings import Settings
 from scruple.storage.base import DEFAULT_TENANT
 
+if TYPE_CHECKING:
+    from scruple.billing.api import BillingService
+
 log = logging.getLogger("scruple.api.health")
 
 # Public, and exempt from rate limits (`AuthMiddleware(unlimited=...)`).
-PROBE_PATHS = ("/health", "/ready")
+PROBE_PATHS = ("/health", "/ready", "/healthz", "/readyz")
 
 
 class Check(BaseModel):
@@ -138,15 +154,120 @@ class AuditChainCheck:
         return Check(ok=True, detail=f"{n} entries verified{across}")
 
 
+def check_stripe(billing: BillingService | None, required: bool) -> Check:
+    """Whether self-serve billing can run: key accepted, webhook secret set."""
+    from scruple.billing.api import BillingNotConfiguredError
+
+    if billing is None:
+        return Check(ok=not required, detail="not configured")
+    if billing.config_error:
+        return Check(ok=False, detail="webhook secret malformed")
+    try:
+        billing.stripe()
+    except BillingNotConfiguredError as exc:
+        if "refused" in str(exc):
+            log.error("readiness: Stripe key refused", extra={"problem": str(exc)})
+            return Check(ok=False, detail="secret key refused")
+        return Check(ok=not required, detail="not configured (billing routes answer 503)")
+    if billing.webhooks is None:
+        return Check(ok=not required, detail="secret key set, webhook secret not set")
+    return Check(ok=True, detail="configured")
+
+
+def check_signing_keys(env: Mapping[str, str] | None = None) -> Check:
+    """Every key ring that is set parses. Detail: the loaded rings' short names."""
+    from scruple.console.security import SECRET_ENV
+    from scruple.ingest.keys import (
+        FIELD_KEYS_ENV,
+        TOKEN_KEYS_ENV,
+        cipher_from_env,
+        parse_key_ring,
+        tokenizer_from_env,
+    )
+    from scruple.integrations.runtime import LINK_KEYS_ENV
+    from scruple.integrations.signing import LinkSigner
+
+    e = os.environ if env is None else env
+
+    def links(m: Mapping[str, str]) -> object:
+        return LinkSigner(*parse_key_ring(m[LINK_KEYS_ENV], LINK_KEYS_ENV))
+
+    def console(m: Mapping[str, str]) -> object:
+        if len(m[SECRET_ENV]) < 32:
+            raise ValueError("shorter than 32 characters")
+        return True
+
+    rings: tuple[tuple[str, str, Callable[[Mapping[str, str]], object]], ...] = (
+        ("approval_links", LINK_KEYS_ENV, links),
+        ("field_keys", FIELD_KEYS_ENV, cipher_from_env),
+        ("token_keys", TOKEN_KEYS_ENV, tokenizer_from_env),
+        ("console_secret", SECRET_ENV, console),
+    )
+    loaded, bad = [], []
+    for name, var, load in rings:
+        if not e.get(var, "").strip():
+            continue
+        try:
+            load(e)
+        except Exception as exc:
+            log.error(
+                "readiness: key ring malformed",
+                extra={"variable": var, "error": type(exc).__name__},
+            )
+            bad.append(name)
+        else:
+            loaded.append(name)
+    if bad:
+        return Check(ok=False, detail="malformed: " + ", ".join(bad))
+    return Check(ok=True, detail="loaded: " + (", ".join(loaded) or "none set"))
+
+
 def health_router(
-    gate: AgentGate, settings: Settings, clock: Callable[[], float] = time.monotonic
+    gate: AgentGate,
+    settings: Settings,
+    clock: Callable[[], float] = time.monotonic,
+    *,
+    billing: BillingService | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> APIRouter:
     router = APIRouter(tags=["health"])
     audit_chain = AuditChainCheck(gate, settings.ready_audit_ttl_seconds, clock)
+    # Configuration does not change while the process runs: checked once.
+    signing_keys = check_signing_keys(env)
+    if not signing_keys.ok:
+        log.error("readiness: %s", signing_keys.detail)
 
     @router.get("/health", dependencies=[public()])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @router.get("/healthz", dependencies=[public()])
+    def healthz() -> dict[str, str]:
+        return {"status": "ok"}
+
+    def _checks() -> dict[str, Check]:
+        checks = {"database": check_database(gate)}
+        if checks["database"].ok:
+            checks["migrations"] = check_migrations(gate)
+            checks["audit_chain"] = audit_chain()
+        return checks
+
+    def _answer(checks: dict[str, Check]) -> JSONResponse:
+        ok = all(c.ok for c in checks.values())
+        body = Readiness(status="ready" if ok else "not_ready", checks=checks)
+        return JSONResponse(body.model_dump(), status_code=200 if ok else 503)
+
+    @router.get(
+        "/readyz",
+        response_model=Readiness,
+        responses={503: {"model": Readiness}},
+        dependencies=[public()],
+    )
+    def readyz() -> JSONResponse:
+        checks = _checks()
+        checks["stripe"] = check_stripe(billing, settings.ready_require_stripe)
+        checks["signing_keys"] = signing_keys
+        return _answer(checks)
 
     @router.get(
         "/ready",
@@ -155,12 +276,6 @@ def health_router(
         dependencies=[public()],
     )
     def ready() -> JSONResponse:
-        checks = {"database": check_database(gate)}
-        if checks["database"].ok:
-            checks["migrations"] = check_migrations(gate)
-            checks["audit_chain"] = audit_chain()
-        ok = all(c.ok for c in checks.values())
-        body = Readiness(status="ready" if ok else "not_ready", checks=checks)
-        return JSONResponse(body.model_dump(), status_code=200 if ok else 503)
+        return _answer(_checks())
 
     return router

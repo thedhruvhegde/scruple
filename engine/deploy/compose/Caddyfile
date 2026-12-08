@@ -1,0 +1,24 @@
+# TLS in front of the hosted API (docker-compose.prod.yml, profile `tls`).
+# Caddy gets and renews a Let's Encrypt certificate for {$API_DOMAIN} and appends the
+# client address to X-Forwarded-For: set SCRUPLE_FORWARDED_TRUSTED_HOPS=1 on the API.
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 1MB
+	}
+	# Metrics are for a scraper on the private network, not the internet.
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+	reverse_proxy api:8000 {
+		header_down -Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}

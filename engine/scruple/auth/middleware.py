@@ -19,6 +19,9 @@ rate limits.
 The hosted demo's visitor (`scruple.demo`, method "demo") is one principal shared by
 everyone, so its requests are counted per client address in the anonymous bucket.
 
+`Limits.paths` (the account-key routes) adds a per-address bucket per route, and a
+401 from one of them counts as a refused credential for the address.
+
 `unlimited` names exact paths that are never rate limited: the liveness and
 readiness probes (`/health`, `/ready`), which an orchestrator calls from one address
 on a fixed schedule and must never see 429 (it would restart a healthy pod or take it
@@ -97,7 +100,9 @@ class AuthMiddleware:
         failures_key = f"auth-failures:{address}"
         own = scope.get("path") in self.self_authenticating
         presents = not own and ("authorization" in headers or "x-api-key" in headers)
-        if lim is not None and presents:
+        path = scope.get("path")
+        own_limit = lim.paths.get(path) if lim is not None and isinstance(path, str) else None
+        if lim is not None and (presents or own_limit is not None):
             peek = lim.backend.peek(failures_key, lim.auth_failures)
             if not peek.allowed:
                 await _too_many(send, peek, "failed authentication")
@@ -129,6 +134,13 @@ class AuthMiddleware:
                 if not taken.allowed:
                     await _too_many(send, taken, "request")
                     return
+                if own_limit is not None:
+                    taken = lim.backend.take(f"route:{path}:{address}", own_limit)
+                    if not taken.allowed:
+                        await _too_many(send, taken, "request")
+                        return
+            if own_limit is not None:
+                send = _count_refusals(send, lim, failures_key)
             max_body = (who.key.max_body_bytes if who and who.key else None) or lim.max_body_bytes
             declared = headers.get("content-length")
             if declared is not None:
@@ -155,6 +167,17 @@ class AuthMiddleware:
         else:
             limit = lim.default
         return who.principal.limit_key, limit
+
+
+def _count_refusals(send: Send, lim: Limits, failures_key: str) -> Send:
+    """A route checking its own credential answered 401: count it as a refused one."""
+
+    async def wrapped(message: Message) -> None:
+        if message["type"] == "http.response.start" and message.get("status") == 401:
+            lim.backend.take(failures_key, lim.auth_failures)
+        await send(message)
+
+    return wrapped
 
 
 def _capped(receive: Receive, max_body: int) -> Receive:

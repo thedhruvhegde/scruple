@@ -165,6 +165,39 @@ class Settings(BaseModel):
     stripe_allow_live: bool = Field(
         default=False, description="accept a live Stripe key and live-mode webhook events"
     )
+    # Hosted API (docs/DEPLOY_API.md): browsers, proxies, account-key routes, readiness.
+    cors_origins: str = Field(
+        default="",
+        pattern=r"^(https?://[A-Za-z0-9.-]+(:\d{1,5})?(,https?://[A-Za-z0-9.-]+(:\d{1,5})?)*)?$",
+        description="comma separated browser origins allowed to call the API (exact "
+        "scheme://host[:port], never *); empty = no CORS headers at all",
+    )
+    client_ip_header: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9-]{1,64}$",
+        description="a header the proxy in front sets to the client address and a client "
+        "cannot (Fly-Client-IP, True-Client-IP, CF-Connecting-IP); rate limits count per it",
+    )
+    forwarded_trusted_hops: int = Field(
+        default=0,
+        ge=0,
+        le=5,
+        description="proxies in front that append to X-Forwarded-For: the client is the "
+        "address that many entries from the right (0 = ignore X-Forwarded-For)",
+    )
+    rate_limit_account_per_minute: int = Field(
+        default=60,
+        ge=1,
+        le=1_000_000,
+        description="per client address, on /v1/keys/verify and /v1/usage (on top of the "
+        "anonymous bucket)",
+    )
+    rate_limit_account_burst: int = Field(default=20, ge=1, le=1_000_000)
+    ready_require_stripe: bool = Field(
+        default=False,
+        description="/readyz fails while Stripe (secret key and webhook secret) is not "
+        "configured; on in production",
+    )
 
     def database_dsn(self) -> str:
         """`database_url` with `database_password` merged in (postgres URLs only)."""

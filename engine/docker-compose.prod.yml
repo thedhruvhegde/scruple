@@ -1,0 +1,97 @@
+# The hosted Scrumple API (api.scrumple.org) on any machine with Docker: the API image
+# plus PostgreSQL 16. The recommended host is Render (deploy/render/render.yaml); this
+# file is the same setup for a VPS, a second region, or a local production rehearsal.
+# Runbook and every variable: docs/DEPLOY_API.md.
+#
+#   cp .env.prod.example .env.prod    # fill in; never commit it
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod exec api \
+#       scruple keys create --subject founder --role risk_admin --scope admin
+#   python3 scripts/smoke_api.py http://127.0.0.1:8000 --admin-key <that key>
+#
+# With a domain pointed at the machine, `--profile tls` adds Caddy in front (Let's
+# Encrypt certificates, ports 80 and 443); then also set SCRUPLE_FORWARDED_TRUSTED_HOPS=1
+# and SCRUPLE_TLS_TERMINATED=true in .env.prod (Caddy is the one proxy hop).
+#
+# Secrets come only from the environment (.env.prod or your shell). The API's
+# root filesystem is read only; it writes only to /tmp (tmpfs).
+name: scrumple-api
+
+x-password: &password ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD (see .env.prod.example)}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scruple
+      POSTGRES_DB: scruple
+      POSTGRES_PASSWORD: *password
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "scruple", "-d", "scruple"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Not published: only the api service reaches it, on the compose network.
+
+  api:
+    image: ${SCRUPLE_IMAGE:-scrumple-api:local}
+    build:
+      context: .
+      args:
+        BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+    restart: unless-stopped
+    environment:
+      SCRUPLE_DATABASE_URL: postgresql://scruple@postgres:5432/scruple
+      SCRUPLE_DATABASE_PASSWORD: *password
+      SCRUPLE_LOG_LEVEL: ${SCRUPLE_LOG_LEVEL:-INFO}
+      SCRUPLE_WEB_WORKERS: ${SCRUPLE_WEB_WORKERS:-2}
+      SCRUPLE_WEB_GRACEFUL_TIMEOUT: ${SCRUPLE_WEB_GRACEFUL_TIMEOUT:-30}
+      # Shared by every worker and replica through Postgres.
+      SCRUPLE_RATE_LIMIT_BACKEND: database
+      SCRUPLE_MAX_BODY_BYTES: ${SCRUPLE_MAX_BODY_BYTES:-1048576}
+      SCRUPLE_CORS_ORIGINS: ${SCRUPLE_CORS_ORIGINS:-https://www.scrumple.org,https://api.scrumple.org}
+      SCRUPLE_FORWARDED_TRUSTED_HOPS: ${SCRUPLE_FORWARDED_TRUSTED_HOPS:-0}
+      SCRUPLE_TLS_TERMINATED: ${SCRUPLE_TLS_TERMINATED:-false}
+      SCRUPLE_READY_REQUIRE_STRIPE: ${SCRUPLE_READY_REQUIRE_STRIPE:-false}
+      SCRUPLE_STRIPE_SECRET_KEY: ${SCRUPLE_STRIPE_SECRET_KEY:-}
+      SCRUPLE_STRIPE_WEBHOOK_SECRET: ${SCRUPLE_STRIPE_WEBHOOK_SECRET:-}
+      SCRUPLE_STRIPE_ALLOW_LIVE: ${SCRUPLE_STRIPE_ALLOW_LIVE:-false}
+      SCRUPLE_METRICS_TOKEN: ${SCRUPLE_METRICS_TOKEN:-}
+      SCRUPLE_CONSOLE_SECRET: ${SCRUPLE_CONSOLE_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+
+  caddy:
+    profiles: ["tls"]
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.scrumple.org}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/compose/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  caddy-data:

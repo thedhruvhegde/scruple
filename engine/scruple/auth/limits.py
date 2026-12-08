@@ -12,12 +12,19 @@
   body passes the limit.
 - Buckets live in memory per process unless `SCRUPLE_RATE_LIMIT_BACKEND=database`,
   which shares them through the gate database (`scruple.auth.ratelimit_db`).
+- Routes that check a credential of their own in the body or a header the gate does
+  not read (the account-key routes `POST /v1/keys/verify` and `/v1/usage`, listed in
+  `paths`) have a second, per-address bucket of their own, on top of the caller's
+  usual one. An account key they refuse (401) is counted in the refused-credentials
+  bucket for that address, like a refused API key, so account keys cannot be guessed
+  any faster than gate keys.
 - Development-only `X-Actor` principals are not rate limited (the synthetic demo
   and test suites drive them hard); their bodies are still size limited.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -30,6 +37,9 @@ if TYPE_CHECKING:
 DEFAULT = Limit(per_minute=600, burst=100)
 ANONYMOUS = Limit(per_minute=120, burst=30)
 AUTH_FAILURES = Limit(per_minute=30, burst=10)
+ACCOUNT_KEY = Limit(per_minute=60, burst=20)
+# Routes authenticated by an account key (scruple.accounts.api), not by the gate.
+ACCOUNT_KEY_PATHS = ("/v1/keys/verify", "/v1/usage")
 
 
 @dataclass(frozen=True)
@@ -39,6 +49,7 @@ class Limits:
     auth_failures: Limit = AUTH_FAILURES
     max_body_bytes: int = 2 * 1024 * 1024
     backend: RateLimitBackend = field(default_factory=InMemoryBuckets)
+    paths: Mapping[str, Limit] = field(default_factory=dict)
 
     @classmethod
     def from_settings(
@@ -64,4 +75,8 @@ class Limits:
             ),
             max_body_bytes=s.max_body_bytes,
             backend=backend or InMemoryBuckets(),
+            paths=dict.fromkeys(
+                ACCOUNT_KEY_PATHS,
+                Limit(s.rate_limit_account_per_minute, s.rate_limit_account_burst),
+            ),
         )

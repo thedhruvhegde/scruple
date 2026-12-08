@@ -7,6 +7,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 
 ### Added
 
+- deployable api.scrumple.org: render blueprint and docker-compose.prod.yml, /healthz and /readyz (stripe and key-ring checks), migrations under an advisory lock, stripe usage flushed on shutdown, cors and trusted proxy settings, account-key route limits, log redaction, manual api-deploy workflow and scripts/smoke_api.py (build-deploy)
 - release-gate github action at the repo root, `scrumple ci init`, job summary, free plan limits (build-gate-action)
 - add guard kit: Guard.check facade, local monthly metering, POST /v1/guard/check, ts guardCheck
 - add guard refund rules, step-ups on POST /v1/guard/check, signed webhook alerts (on_decision), offline hosted-model red-team runs and the action self-test workflow (build-guard-followups)

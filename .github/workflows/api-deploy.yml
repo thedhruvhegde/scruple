@@ -1,0 +1,168 @@
+# Deploy the hosted Scrumple API (api.scrumple.org). Manual only: never on push.
+# Runbook: engine/docs/DEPLOY_API.md.
+#
+#   Actions -> api-deploy -> Run workflow (pick the branch, normally main)
+#
+# Jobs:
+#   check   the deploy-facing tests (edge, health, smoke script, this file).
+#   image   builds engine/Dockerfile and pushes ghcr.io/<owner>/scruple-engine with tags
+#           api-<commit> and api-latest (GITHUB_TOKEN, packages: write).
+#   deploy  if the RENDER_DEPLOY_HOOK_URL secret is set, asks Render to run that exact
+#           image digest, waits until /version reports this commit, then runs
+#           engine/scripts/smoke_api.py against the live API (secret
+#           SCRUMPLE_SMOKE_ADMIN_KEY, an admin-scoped gate key). Without the hook secret
+#           it stops with an error saying what to set; the pushed image is kept.
+#           With the `deploy` input off it stops after the image, successfully.
+#
+# Secrets (repository or `production` environment): RENDER_DEPLOY_HOOK_URL,
+# SCRUMPLE_SMOKE_ADMIN_KEY. Add required reviewers to the `production` environment to
+# make every deploy wait for a human.
+#
+# Actions are pinned to commit SHAs; only actions/checkout is used. Docker and Python
+# come with the runner.
+name: api-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy after pushing the image (off: build and push only)"
+        type: boolean
+        default: true
+      api_url:
+        description: "Base URL to wait for and smoke test"
+        type: string
+        default: "https://api.scrumple.org"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-deploy
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/${{ github.repository_owner }}/scruple-engine
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: pipx install uv==0.11.32
+      - run: uv sync --locked
+      - name: Deploy-facing tests
+        run: >
+          uv run pytest -p no:cacheprovider -o addopts="" -q
+          tests/test_deploy_api.py tests/test_api_deploy_workflow.py
+          tests/test_deploy.py tests/test_deploy_health.py
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io with GITHUB_TOKEN
+    outputs:
+      ref: ${{ steps.push.outputs.ref }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login "$REGISTRY" -u "$ACTOR" --password-stdin
+      - name: Build
+        working-directory: engine
+        run: |
+          docker build \
+            --build-arg "BUILD_COMMIT=${GITHUB_SHA}" \
+            --build-arg "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${IMAGE}:api-${GITHUB_SHA}" -t "${IMAGE}:api-latest" .
+      - name: Container answers /healthz before it is pushed
+        run: |
+          docker run -d --name api-check --read-only --tmpfs /tmp -p 127.0.0.1:8000:8000 \
+            -e SCRUPLE_DATABASE_URL=/tmp/check.db "${IMAGE}:api-${GITHUB_SHA}"
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then echo; break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/readyz
+          docker rm -f api-check
+      - name: Push
+        id: push
+        run: |
+          docker push "${IMAGE}:api-${GITHUB_SHA}"
+          docker push "${IMAGE}:api-latest"
+          ref=$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:api-${GITHUB_SHA}")
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Pushed ${ref}" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: image
+    if: ${{ inputs.deploy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ inputs.api_url }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Deploy hook configured?
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          REF: ${{ needs.image.outputs.ref }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error title=No deploy target::RENDER_DEPLOY_HOOK_URL is not set, so nothing was deployed. The image ${REF} is pushed. Add the secret (Render -> scrumple-api -> Settings -> Deploy Hook; see engine/docs/DEPLOY_API.md) and run this workflow again, or run it with 'deploy' off to only build."
+            exit 1
+          fi
+      - name: Ask Render to run this image
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          REF: ${{ needs.image.outputs.ref }}
+        run: |
+          img=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$REF")
+          sep='?'; case "$HOOK" in *\?*) sep='&' ;; esac
+          curl -fsS -X POST -o /dev/null -w "deploy hook answered %{http_code}\n" "${HOOK}${sep}imgURL=${img}"
+      - name: Wait for the new version
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: |
+          for i in $(seq 1 90); do
+            commit=$(curl -fsS --max-time 5 "${API_URL%/}/version" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' 2>/dev/null || true)
+            if [ "$commit" = "$GITHUB_SHA" ]; then echo "live: $commit"; exit 0; fi
+            echo "waiting ($i): live commit '${commit:-none}'"
+            sleep 10
+          done
+          echo "::error::${API_URL} did not report commit ${GITHUB_SHA} within 15 minutes; check the Render deploy log (the previous version keeps serving if the new one fails /readyz)"
+          exit 1
+      - name: Smoke test
+        env:
+          API_URL: ${{ inputs.api_url }}
+          SCRUMPLE_ADMIN_KEY: ${{ secrets.SCRUMPLE_SMOKE_ADMIN_KEY }}
+        run: |
+          if [ -z "$SCRUMPLE_ADMIN_KEY" ]; then
+            echo "::error::SCRUMPLE_SMOKE_ADMIN_KEY is not set: the new version is live but was not smoke tested. Create an admin-scoped key (engine/docs/DEPLOY_API.md, step 6) and add it as a secret."
+            exit 1
+          fi
+          python3 engine/scripts/smoke_api.py "$API_URL" \
+            --expect-commit "$GITHUB_SHA" \
+            --cors-origin https://www.scrumple.org \
+            --account-prefix "smoke-ci" \
+            --wait 60

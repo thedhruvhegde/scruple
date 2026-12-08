@@ -7,6 +7,13 @@ request (contextvars follow FastAPI's threadpool, so sync endpoints see it too).
 
 Fields: ts (UTC, ISO 8601), level, logger, msg, request_id, any `extra={...}`
 keys, and exc (formatted traceback) when logging an exception.
+
+Redaction (`redact`): both formatters scrub every finished line, message, extras and
+traceback alike, of credentials that could reach a log by accident (an exception
+message quoting a header, a URL with a password): Stripe secret and restricted keys
+(`sk_`/`rk_`), Stripe webhook secrets (`whsec_`), the secret half of Scrumple account
+keys and gate API keys (the public key id is kept, so a line still says which key),
+bearer tokens, and the password in a `scheme://user:password@host` URL.
 """
 
 from __future__ import annotations
@@ -33,6 +40,32 @@ _STANDARD = set(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {
     "asctime",
     "taskName",
 }
+
+
+REDACTED = "[REDACTED]"
+_REDACTIONS: tuple[tuple[re.Pattern[str], str], ...] = (
+    # Stripe secret / restricted keys and webhook signing secrets.
+    (re.compile(r"\b((?:sk|rk)_(?:test|live)_)[A-Za-z0-9]{8,}"), r"\1" + REDACTED),
+    (re.compile(r"\b(whsec_)[A-Za-z0-9+/=]{8,}"), r"\1" + REDACTED),
+    # Account keys scr_<plan>_<16 hex>_<secret> and gate keys scr_<16 hex>_<secret>:
+    # the id stays (it is public), the secret goes.
+    (
+        re.compile(
+            r"\b(scr_(?:(?:free|startup|growth|enterprise)_)?[0-9a-f]{16}_)[A-Za-z0-9_-]{43}"
+        ),
+        r"\1" + REDACTED,
+    ),
+    (re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1" + REDACTED),
+    # scheme://user:password@host
+    (re.compile(r"(://[^:/@\s\"']+:)[^@\s\"'/]+@"), r"\1" + REDACTED + "@"),
+)
+
+
+def redact(text: str) -> str:
+    """`text` with every credential `_REDACTIONS` knows replaced by [REDACTED]."""
+    for pattern, repl in _REDACTIONS:
+        text = pattern.sub(repl, text)
+    return text
 
 
 def current_request_id() -> str | None:
@@ -68,7 +101,7 @@ class JsonFormatter(logging.Formatter):
                 out[k] = v
         if record.exc_info:
             out["exc"] = self.formatException(record.exc_info)
-        return json.dumps(out, default=str, ensure_ascii=False)
+        return redact(json.dumps(out, default=str, ensure_ascii=False))
 
 
 class TextFormatter(logging.Formatter):
@@ -78,7 +111,7 @@ class TextFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         line = super().format(record)
         rid = current_request_id()
-        return f"{line} request_id={rid}" if rid else line
+        return redact(f"{line} request_id={rid}" if rid else line)
 
 
 class _ScrupleHandler(logging.StreamHandler[TextIO]):
@@ -153,6 +186,8 @@ class RequestIDMiddleware:
                         "method": scope.get("method"),
                         "path": scope.get("path"),
                         "status": status,
+                        # After TrustedProxyMiddleware: the client, not the proxy.
+                        "client": (scope.get("client") or ("", 0))[0] or None,
                         "duration_ms": round((time.perf_counter() - started) * 1000, 2),
                     },
                 )
