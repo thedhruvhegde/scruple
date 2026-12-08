@@ -74,6 +74,8 @@ ALLOWED: dict[str, str] = {
     "gate/shadow_imported.py": "ACTION_CHECKS is a set of gate action names",
     "accounts/plans.py": "GUARD_CHECKS is a usage meter name (Guard kit checks), not a card",
     "billing/catalog.py": "GUARD_CHECKS is the usage meter billed through Stripe, not a card",
+    "accounts/statement.py": "GUARD_CHECKS is a usage meter priced on the statement, not a card",
+    "selfserve/console.py": "GUARD_CHECKS is a usage meter label on the account page, not a card",
     # benches that score with the default (score_record without checks)
     "bench/runner.py": "score_record(rec): the default verifier",
     "zoo/rollout.py": "score_record(...): the default verifier",

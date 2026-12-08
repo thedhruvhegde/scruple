@@ -270,8 +270,8 @@ def accounts_router(
             raise HTTPException(404, "unknown account") from None
         except SealError as exc:
             raise HTTPException(503, str(exc)) from None
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from None
+        except ValueError as exc:  # the URL's shape; 422 is kept for schema validation
+            raise HTTPException(400, str(exc)) from None
 
     return router
 

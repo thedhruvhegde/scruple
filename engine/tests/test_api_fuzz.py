@@ -103,6 +103,7 @@ CROSS_FIELD_OR_RAW = {
     "/v1/signup",
     "/v1/signup/verify",
     "/v1/signin",
+    "/v1/accounts/{account_id}/alerts",  # an https URL with a host; the schema says string
 }
 # No Stripe key here (it would call Stripe): checkout and portal answer their
 # documented 503 "not configured" (tests/test_billing_api.py covers them configured).

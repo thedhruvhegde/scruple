@@ -185,7 +185,7 @@ def _admin_routes(server: Server) -> None:
     bad = c.post(
         "/v1/accounts/acme/alerts", json={"webhook_url": "http://x.example"}, headers=admin
     )
-    assert bad.status_code == 422
+    assert bad.status_code == 400  # a bad URL shape; 422 is schema validation
     assert c.get("/v1/accounts/nope/alerts", headers=admin).status_code == 404
     assert c.get("/v1/accounts/acme/alerts", headers=server.reader).status_code == 403
     assert c.get("/v1/accounts/acme/alerts").status_code == 401

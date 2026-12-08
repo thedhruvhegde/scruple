@@ -33,7 +33,6 @@ from scruple.auth.ratelimit import Limit
 from scruple.auth.rbac import Role, key_permissions
 from scruple.billing.stripe import StripeBillingClient
 from scruple.billing.sync import sync_catalog
-from scruple.billing.usage_sink import StripeUsageSink
 from scruple.clock import SteppingClock
 from scruple.gate.config import GateConfig
 from scruple.logging import JsonFormatter, TextFormatter, configure_logging, redact
@@ -415,10 +414,14 @@ def test_shutdown_sends_usage_still_buffered_for_stripe() -> None:
         limits=Limits(default=MANY, anonymous=MANY, auth_failures=MANY),
         stripe_transport=fake.transport(),
     )
+    from scruple.billing.outbox import MeteringWorker, OutboxSender
+
     sink = app.state.accounts.sink
-    assert isinstance(sink, StripeUsageSink)
+    assert isinstance(sink, MeteringWorker)  # durable outbox + background sender
     assert sink.close in app.state.shutdown_hooks
-    sink._customer_for = lambda account: "cus_Shutdown1" if account == "acme" else None
+    senders = [getattr(j, "__self__", None) for j in sink.jobs]
+    sender = next(s for s in senders if isinstance(s, OutboxSender))
+    sender._customer_for = lambda account: "cus_Shutdown1" if account == "acme" else None
     with TestClient(app) as c:
         r = c.post("/v1/keys", json={"account": "acme"}, headers=admin)
         secret = r.json()["secret"]
@@ -430,14 +433,12 @@ def test_shutdown_sends_usage_still_buffered_for_stripe() -> None:
         }
         r = c.post("/v1/usage", json={"events": [event]}, headers={"X-Scrumple-Key": secret})
         assert r.json() == {"accepted": 1, "duplicates": 0}
-        assert fake.meter_events == {}  # buffered: the background flush is a minute away
-        assert sink.pending == 1
-    # Leaving the client runs the app's lifespan shutdown, as SIGTERM does under gunicorn.
+    # Leaving the client runs the app's lifespan shutdown, as SIGTERM does under gunicorn:
+    # the worker makes a last pass, so nothing written to the outbox is left unsent.
     sent = list(fake.meter_events.values())
     assert [(e["event_name"], int(e["payload"]["value"])) for e in sent] == [
         ("scrumple_guard_checks", 7)
     ]
-    assert sink.pending == 0
     g.storage.close()
 
 

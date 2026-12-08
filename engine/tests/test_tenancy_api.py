@@ -84,6 +84,7 @@ CREATES = {
     "/integrations/webhooks",
     "/integrations/dispatch",
     "/v1/keys",  # an account key in the caller's own tenant
+    "/v1/ratings",  # a rating of the caller's own agent, stored in its own tenant
 }
 CFG = GateConfig(n_cases=1_000, bootstrap_resamples=100, canary_n_cases=1_000)
 
@@ -145,6 +146,7 @@ def _fill(
         "decision_id": decision_id,
         "job_id": job_id,
         "name": "x",
+        "rating_id": "rtg-" + "0" * 24,  # cross-tenant reads: tests/rating/test_api.py
         "episode_id": "ep-000000000000",
         "filter_id": "flt-000000000000",
         "endpoint_id": "whe_0000000000000000",
