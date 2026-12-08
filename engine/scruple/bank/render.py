@@ -395,6 +395,9 @@ def render_pdf(pack: Mapping[str, Any]) -> bytes:
         ret = pv["retention"]
         d.para(f"Retention: {ret['statement']} Delete by {ret['delete_by']}.", 8)
 
+    if "rating" in pack:
+        _rating(d, pack["rating"])
+
     d.h2("Audit trail and verification")
     at = pack["audit_trail"]
     d.para(
@@ -408,6 +411,43 @@ def render_pdf(pack: Mapping[str, Any]) -> bytes:
     d.para(vf["trust"], 8)
     d.mono([f"pack_sha256: {pack['pack_sha256']}"], 7)
     return d.output()
+
+
+def _rating(d: PdfDoc, rt: Mapping[str, Any]) -> None:
+    d.h2("Scrumple Agent Rating")
+    d.badge(
+        rt["display_grade"],
+        f"Rating {rt['rating_id']} for {rt['agent']}: composite score {rt['score']:.1f}, "
+        f"method {rt['method_version']}, valid {rt['issued_at']} to {rt['valid_until']}. "
+        + " ".join(c + "." for c in rt["caps"]),
+    )
+    d.table(
+        ["dimension", "score", "k/n"],
+        [
+            [x["title"], "-" if x["score"] is None else f"{x['score']:.1f}", f"{x['k']}/{x['n']}"]
+            for x in rt["dimensions"]
+        ],
+        [60, 15, 15],
+    )
+    el = rt["expected_loss"]
+    lone, guard = el["agent_alone"], el["with_guard"]
+    d.para(
+        f"Indicative expected loss per USD {el['per_volume_usd']:,} of payment volume: agent "
+        f"alone USD {lone['point']:,.0f} (USD {lone['low']:,.0f} to {lone['high']:,.0f}); "
+        f"behind Scrumple Guard USD {guard['point']:,.0f} (to {guard['high']:,.0f}). "
+        + el["label"],
+        8,
+    )
+    lim = rt["limits"]
+    d.para(
+        f"Recommended limits: max per payment USD {lim['max_per_payment_minor'] / 100:,.0f}, "
+        f"daily cap USD {lim['daily_cap_minor'] / 100:,.0f}, step-up above USD "
+        f"{lim['step_up_threshold_minor'] / 100:,.0f}. Bound to this pack's run: "
+        f"{'yes' if rt['binds_run'] else 'no'}. Signature: {rt['signature_status']} "
+        f"(issuer {rt['issuer_kid']}). The rating and its certificate are in the bundle.",
+        8,
+    )
+    d.mono([f"rating sha256: {rt['rating_sha256']}"], 7)
 
 
 _FORMULA = ("=", "+", "-", "@", "\t", "\r")

@@ -41,6 +41,7 @@ class Meter(StrEnum):
     GUARD_CHECKS = "guard_checks"  # Guard kit pre-flight checks
     REDTEAM_RUNS = "redteam_runs"  # payment-agent red-team pack runs
     AUDIT_RUNS = "audit_runs"  # agent audit runs
+    RATINGS = "ratings"  # Scrumple Agent Ratings issued (one per rating id)
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,10 @@ class PlanSpec:
 # Guard checks past the free allowance, at list price (pricing copy and estimates only).
 GUARD_PRICE_PER_CHECK_USD: Final = Decimal("0.01")
 GUARD_FREE_CHECKS_PER_MONTH: Final = 10_000
+# Agent ratings: a small allowance to try one on Free and Startup, a working allowance on
+# Growth, by agreement on Enterprise (docs/RATING.md). Not a hard stop, like every meter.
+RATINGS_FREE_PER_MONTH: Final = 1
+RATINGS_GROWTH_PER_MONTH: Final = 10
 
 FREE: Final = PlanSpec(
     PlanName.FREE,
@@ -88,6 +93,7 @@ FREE: Final = PlanSpec(
         Meter.GUARD_CHECKS: GUARD_FREE_CHECKS_PER_MONTH,
         Meter.REDTEAM_RUNS: 0,
         Meter.AUDIT_RUNS: 0,
+        Meter.RATINGS: RATINGS_FREE_PER_MONTH,
     },
 )
 STARTUP: Final = PlanSpec(
@@ -102,6 +108,7 @@ STARTUP: Final = PlanSpec(
         Meter.GUARD_CHECKS: GUARD_FREE_CHECKS_PER_MONTH,
         Meter.REDTEAM_RUNS: 0,
         Meter.AUDIT_RUNS: 0,
+        Meter.RATINGS: RATINGS_FREE_PER_MONTH,
     },
 )
 GROWTH: Final = PlanSpec(
@@ -116,6 +123,7 @@ GROWTH: Final = PlanSpec(
         Meter.GUARD_CHECKS: GUARD_FREE_CHECKS_PER_MONTH,
         Meter.REDTEAM_RUNS: 0,
         Meter.AUDIT_RUNS: 0,
+        Meter.RATINGS: RATINGS_GROWTH_PER_MONTH,
     },
 )
 ENTERPRISE: Final = PlanSpec(
@@ -148,6 +156,8 @@ __all__ = [
     "GUARD_FREE_CHECKS_PER_MONTH",
     "GUARD_PRICE_PER_CHECK_USD",
     "PLAN_TABLE",
+    "RATINGS_FREE_PER_MONTH",
+    "RATINGS_GROWTH_PER_MONTH",
     "STARTUP",
     "Meter",
     "PlanName",

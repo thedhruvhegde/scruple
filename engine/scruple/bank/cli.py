@@ -294,6 +294,26 @@ def regrade(pack: dict[str, Any], run: Path, baseline: Path | None = None) -> di
     }
 
 
+def _rating(path: str | None) -> tuple[dict[str, Any] | None, dict[str, bytes] | None]:
+    """A signed rating (rating.json or its directory) and the files the bundle carries."""
+    if not path:
+        return None, None
+    from scruple.bank.pack import RATING_FILE, RATING_PDF
+
+    p = Path(path)
+    if p.is_dir():
+        p = p / RATING_FILE
+    raw = p.read_bytes()
+    doc = json.loads(raw)
+    if not isinstance(doc, dict):
+        raise ValueError(f"{p.name}: not a rating")
+    extra = {RATING_FILE: raw}
+    cert = p.parent / RATING_PDF
+    if cert.exists():
+        extra[RATING_PDF] = cert.read_bytes()
+    return doc, extra
+
+
 def cmd_evidence(args: argparse.Namespace) -> int:
     match args.evidence_cmd:
         case "build":
@@ -312,6 +332,7 @@ def cmd_evidence(args: argparse.Namespace) -> int:
                 changes += from_gate_db(args.gate_db)
             stamp = parse_as_of(args.as_of, None) if args.as_of else None
             privacy = _history(args, stamp or datetime.now(UTC).date().isoformat())
+            rating, extra = _rating(args.rating)
             pack = build_pack(
                 Path(args.run),
                 baseline=Path(args.baseline) if args.baseline else None,
@@ -326,6 +347,7 @@ def cmd_evidence(args: argparse.Namespace) -> int:
                     Path(args.responses) if args.responses else None, "responses"
                 ),
                 privacy=privacy,
+                rating=rating,
                 frameworks=_frameworks(args),
                 alpha=args.alpha,
                 max_fail=args.max_fail,
@@ -333,7 +355,9 @@ def cmd_evidence(args: argparse.Namespace) -> int:
             )
             if privacy is not None and privacy["retention"]["delete_by"] < pack["as_of"]:
                 raise ValueError("the history's retention period ends before the pack date")
-            paths = write_bundle(pack, Path(args.out), args.format or ("json", "pdf", "csv", "zip"))
+            paths = write_bundle(
+                pack, Path(args.out), args.format or ("json", "pdf", "csv", "zip"), extra
+            )
             _print(counts(pack) | {"files": [str(p) for p in paths]})
             return 0
         case "verify":
@@ -582,6 +606,9 @@ def add_bank_parsers(sub: Any) -> None:
         help="non-inferiority tolerance vs the baseline (default 0.02)",
     )
     b.add_argument("--history", default=None, help="customer history export (CSV or JSONL)")
+    b.add_argument(
+        "--rating", default=None, help="a signed Scrumple Agent Rating (rating.json or its dir)"
+    )
     b.add_argument("--history-config", default=None, help="history import config (YAML)")
     b.add_argument("--attested-by", default=None, help="who attests the retention statement")
     b.add_argument(

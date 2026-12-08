@@ -1994,7 +1994,8 @@
           "ci_cases",
           "guard_checks",
           "redteam_runs",
-          "audit_runs"
+          "audit_runs",
+          "ratings"
         ],
         "title": "Meter",
         "type": "string"
@@ -2044,6 +2045,56 @@
           "over"
         ],
         "title": "MeterUsage",
+        "type": "object"
+      },
+      "MeteringOut": {
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "meter": {
+            "title": "Meter",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          },
+          "within": {
+            "title": "Within",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "account",
+          "meter",
+          "month",
+          "used",
+          "included",
+          "within",
+          "duplicate"
+        ],
+        "title": "MeteringOut",
         "type": "object"
       },
       "Metric": {
@@ -2591,6 +2642,136 @@
           }
         },
         "title": "Quota",
+        "type": "object"
+      },
+      "RatingOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "string"
+          },
+          "metering": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeteringOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rating": {
+            "additionalProperties": true,
+            "title": "Rating",
+            "type": "object"
+          },
+          "rating_id": {
+            "title": "Rating Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rating_id",
+          "grade",
+          "created",
+          "rating"
+        ],
+        "title": "RatingOut",
+        "type": "object"
+      },
+      "RatingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "account to meter `ratings` on",
+            "title": "Account"
+          },
+          "agent": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Agent",
+            "type": "string"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "issue date (default: today, UTC)",
+            "title": "As Of"
+          },
+          "exposure": {
+            "default": 0.01,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Exposure",
+            "type": "number"
+          },
+          "guard": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Guard evidence-chain records or Guard kit decisions",
+            "title": "Guard"
+          },
+          "redteam": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "redteam_payments.json",
+            "title": "Redteam"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "release-gate report JSON (suite report, gate ci output)",
+            "title": "Release"
+          }
+        },
+        "required": [
+          "agent"
+        ],
+        "title": "RatingRequest",
         "type": "object"
       },
       "Readiness": {
@@ -3765,7 +3946,8 @@
           "ci_cases",
           "guard_checks",
           "redteam_runs",
-          "audit_runs"
+          "audit_runs",
+          "ratings"
         ],
         "title": "Meter",
         "type": "string"
@@ -5682,6 +5864,138 @@
         "summary": "Revoke Key",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/v1/ratings": {
+      "post": {
+        "description": "Compose, sign and record a rating from uploaded artefacts.",
+        "operationId": "create_v1_ratings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/v1/ratings/{rating_id}": {
+      "get": {
+        "operationId": "get_v1_ratings__rating_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rating_id",
+            "required": true,
+            "schema": {
+              "pattern": "^rtg-[0-9a-f]{24}$",
+              "title": "Rating Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get V1 Ratings  Rating Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get",
+        "tags": [
+          "ratings"
+        ]
+      }
+    },
+    "/v1/ratings/{rating_id}/verify": {
+      "get": {
+        "operationId": "verify_v1_ratings__rating_id__verify_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rating_id",
+            "required": true,
+            "schema": {
+              "pattern": "^rtg-[0-9a-f]{24}$",
+              "title": "Rating Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verify V1 Ratings  Rating Id  Verify Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify",
+        "tags": [
+          "ratings"
         ]
       }
     },

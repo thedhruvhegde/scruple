@@ -7,6 +7,8 @@ Bundle contents (flat, no directories):
 - `scenarios.csv`: the scenario rows as a table;
 - `controls.json`: the gap analysis section on its own;
 - `verify.py`: the standalone stdlib-only verifier (`scruple/bank/verify.py`);
+- `rating.json`, `rating_certificate.pdf`: with a `rating` section, the signed Scrumple
+  Agent Rating and its certificate (passed as `extra`);
 - `MANIFEST.json`: every other file's SHA-256 and size, the pack digest, the audit head;
 - `SHA256SUMS`: `sha256sum -c` compatible checksums of every file except itself.
 
@@ -37,8 +39,10 @@ def pack_json(pack: Mapping[str, Any]) -> bytes:
     return (json.dumps(pack, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def bundle_files(pack: Mapping[str, Any]) -> dict[str, bytes]:
-    files: dict[str, bytes] = {
+def bundle_files(
+    pack: Mapping[str, Any], extra: Mapping[str, bytes] | None = None
+) -> dict[str, bytes]:
+    files: dict[str, bytes] = dict(extra or {}) | {
         "evidence_pack.json": pack_json(pack),
         "evidence_pack.pdf": render_pdf(pack),
         "scenarios.csv": scenarios_csv(pack).encode("utf-8"),
@@ -81,14 +85,17 @@ def zip_bytes(files: Mapping[str, bytes], as_of: str) -> bytes:
 
 
 def write_bundle(
-    pack: Mapping[str, Any], out: Path, formats: Sequence[str] = FORMATS
+    pack: Mapping[str, Any],
+    out: Path,
+    formats: Sequence[str] = FORMATS,
+    extra: Mapping[str, bytes] | None = None,
 ) -> list[Path]:
     """Write the requested formats into `out`; `zip` writes evidence_bundle.zip."""
     bad = [f for f in formats if f not in FORMATS]
     if bad:
         raise ValueError(f"unknown format(s) {bad}; choose from {', '.join(FORMATS)}")
     out.mkdir(parents=True, exist_ok=True)
-    files = bundle_files(pack)
+    files = bundle_files(pack, extra)
     paths = []
     single = {"json": "evidence_pack.json", "pdf": "evidence_pack.pdf", "csv": "scenarios.csv"}
     for f in formats:

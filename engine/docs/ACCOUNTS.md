@@ -22,12 +22,12 @@ One table, `scruple/accounts/plans.py`, defines every plan. `scruple/ci/plans.py
 `scruple/guard/kit/plans.py` read their numbers from it; their public names and values
 are unchanged.
 
-| Plan | List price | CI cases per run | Custom scenarios, partner history, evidence pack | `ci_cases`/month | `guard_checks`/month | `redteam_runs`, `audit_runs`/month |
-| --- | --- | ---: | --- | ---: | ---: | ---: |
-| free | $0 | 200 | no | 10,000 | 10,000 | 0 |
-| startup | $2k/mo | 5,000 | no | 250,000 | 10,000 | 0 |
-| growth | $6k/mo | 100,000 | yes | 2,000,000 | 10,000 | 0 |
-| enterprise | from $120k/yr | 1,000,000 | yes | unlimited | unlimited | unlimited |
+| Plan | List price | CI cases per run | Custom scenarios, partner history, evidence pack | `ci_cases`/month | `guard_checks`/month | `redteam_runs`, `audit_runs`/month | `ratings`/month |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| free | $0 | 200 | no | 10,000 | 10,000 | 0 | 1 |
+| startup | $2k/mo | 5,000 | no | 250,000 | 10,000 | 0 | 1 |
+| growth | $6k/mo | 100,000 | yes | 2,000,000 | 10,000 | 0 | 10 |
+| enterprise | from $120k/yr | 1,000,000 | yes | unlimited | unlimited | unlimited | unlimited |
 
 The monthly allowances are defaults set in code, not contract terms; a customer
 agreement governs. Prices are list prices from the pricing page, for copy and
@@ -66,7 +66,8 @@ managing tenant's audit chain (`accounts.*` events).
 ## Metering
 
 A usage event is `UsageEvent(account_id, meter, quantity, occurred_at,
-idempotency_key)`. Meters: `ci_cases`, `guard_checks`, `redteam_runs`, `audit_runs`.
+idempotency_key)`. Meters: `ci_cases`, `guard_checks`, `redteam_runs`, `audit_runs`, `ratings`
+(one per agent rating, `scrumple rating run|from` and `POST /v1/ratings`; docs/RATING.md).
 
 - **Idempotent.** `(account_id, idempotency_key)` is unique; a resend is counted as a
   duplicate and changes nothing, so clients can retry freely.

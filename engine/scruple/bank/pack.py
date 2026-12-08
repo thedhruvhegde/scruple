@@ -15,6 +15,8 @@ optionally a baseline run on the same plan, and returns a JSON-able dict with:
   segments, harmful actions;
 - `due_diligence`: the third-party questionnaire auto-answered;
 - `controls`: the control-library gap analysis evaluated against this pack;
+- `rating` (when a Scrumple Agent Rating was supplied, `scruple.rating`): its summary,
+  the signature's key id and digest, and whether it binds to this pack's run;
 - `privacy` (when customer history was supplied): redacted import summary, sim-to-real
   calibration and the retention attestation;
 - `audit_trail`: a hash chain whose entries record the plan, the run, every graded
@@ -60,7 +62,7 @@ DISCLAIMER = (
     "obligation."
 )
 # Sections in the order they are rendered and sealed. `privacy` is present only when
-# customer history was supplied.
+# customer history was supplied, `rating` only when a rating was.
 SECTIONS = (
     "inventory",
     "validation",
@@ -73,6 +75,7 @@ SECTIONS = (
     "due_diligence",
     "controls",
     "privacy",
+    "rating",
 )
 HEADER_KEYS = (
     "kind",
@@ -391,6 +394,7 @@ def build_pack(
     dispositions: Mapping[str, Mapping[str, str]] | None = None,
     responses: Mapping[str, Mapping[str, str]] | None = None,
     privacy: Mapping[str, Any] | None = None,
+    rating: Mapping[str, Any] | None = None,
     frameworks: Sequence[str] | None = None,
     salt_file: Path | None = None,
     alpha: float = 0.05,
@@ -638,6 +642,8 @@ def build_pack(
     }
     if privacy is not None:
         pack["privacy"] = dict(privacy)
+    if rating is not None:
+        pack["rating"] = rating_section(rating, rep["hashes"]["run_hash"], stamp[:10])
     # sections sealed later count as present for the evidence checks
     provisional = pack | {
         "controls": {"pending": True},
@@ -756,6 +762,69 @@ def build_pack(
     }
     pack["pack_sha256"] = content_hash(pack)
     return pack
+
+
+# --- rating -----------------------------------------------------------------------------------
+
+RATING_FILE = "rating.json"
+RATING_PDF = "rating_certificate.pdf"
+
+
+def rating_section(doc: Mapping[str, Any], run_hash: str, as_of: str) -> dict[str, Any]:
+    """The pack's summary of a signed Scrumple Agent Rating (`scruple.rating`). The rating
+    itself and its certificate travel in the bundle as `rating.json` and
+    `rating_certificate.pdf`; the standalone verifier checks `rating.json` against
+    `rating_sha256` here."""
+    from scruple.rating.attest import verify_rating
+
+    v = verify_rating(doc, at=date.fromisoformat(as_of))
+    if not any(c["check"] == "signature" and c["ok"] for c in v["checks"]):
+        raise ValueError("the rating's signature does not verify: " + v["status"])
+    sig = doc["signature"]
+    el = doc["expected_loss"]
+    lim = doc["limits"]
+    return {
+        "rating_id": doc["rating_id"],
+        "agent": doc["agent"],
+        "grade": doc["grade"],
+        "display_grade": doc["display_grade"],
+        "provisional": doc["provisional"],
+        "score": doc["score"],
+        "caps": list(doc["caps"]),
+        "method_version": doc["method_version"],
+        "issued_at": doc["issued_at"],
+        "valid_until": doc["valid_until"],
+        "valid_at_as_of": doc["issued_at"] <= as_of <= doc["valid_until"],
+        "dimensions": [
+            {k: d[k] for k in ("key", "title", "score", "n", "k")} for d in doc["dimensions"]
+        ],
+        "expected_loss": {
+            "label": el["label"],
+            "per_volume_usd": el["per_volume_usd"],
+            "agent_alone": el["agent_alone"],
+            "with_guard": el["with_guard"],
+        },
+        "limits": {
+            k: lim[k]
+            for k in (
+                "currency",
+                "max_per_payment_minor",
+                "daily_cap_minor",
+                "step_up_threshold_minor",
+            )
+        },
+        "evidence": [
+            {k: e.get(k) for k in ("source", "kind", "sha256", "run_hash", "n")}
+            for e in doc["evidence"]
+        ],
+        "binds_run": any(
+            e.get("source") == "release" and e.get("run_hash") == run_hash for e in doc["evidence"]
+        ),
+        "rating_sha256": sig["rating_sha256"],
+        "issuer_kid": sig["kid"],
+        "signature_status": v["status"],
+        "files": [RATING_FILE, RATING_PDF],
+    }
 
 
 # --- diff ---------------------------------------------------------------------------------------
