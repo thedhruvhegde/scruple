@@ -6,6 +6,19 @@ so the client and server cannot drift apart.
 
 from __future__ import annotations
 
+from scruple.accounts.api import ACCOUNT_KEY_HEADER
+from scruple.accounts.models import (
+    AccountKey,
+    IngestResult,
+    KeyCreated,
+    KeyCreateIn,
+    UsageBatch,
+    UsageIn,
+    UsageReport,
+    VerifyIn,
+    VerifyOut,
+)
+from scruple.accounts.plans import Meter, PlanName
 from scruple.api.app import MAX_PAGE, TOTAL_COUNT, DecisionOut, RegisterIn, RollbackIn
 from scruple.domain import RuleSpec
 from scruple.gate.models import Decision, Outcome, Stage
@@ -15,16 +28,23 @@ from scruple.service import IntegrityReport
 from scruple.version import BuildInfo
 
 __all__ = [
+    "ACCOUNT_KEY_HEADER",
     "MAX_PAGE",
     "TOTAL_COUNT",
+    "AccountKey",
     "BatchResult",
     "BuildInfo",
     "Decision",
     "DecisionOut",
+    "IngestResult",
     "IntegrityReport",
+    "KeyCreateIn",
+    "KeyCreated",
     "LiveDecision",
     "LiveDecisionBatch",
+    "Meter",
     "Outcome",
+    "PlanName",
     "Provenance",
     "RegisterIn",
     "RollbackIn",
@@ -33,4 +53,9 @@ __all__ = [
     "RuleVersion",
     "ShadowSummary",
     "Stage",
+    "UsageBatch",
+    "UsageIn",
+    "UsageReport",
+    "VerifyIn",
+    "VerifyOut",
 ]

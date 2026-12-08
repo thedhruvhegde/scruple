@@ -1,5 +1,6 @@
 """Guard kit plans: how many pre-flight checks a month are free, and the list price of a
-check after that. Every limit the kit enforces or reports lives in this module.
+check after that. Every limit the kit enforces or reports is read from here, and the
+numbers themselves come from the one plan table (`scruple.accounts.plans`).
 
 The price is for pricing copy and local usage estimates only. Nothing in the kit
 charges, calls a billing service or blocks a payment because of a plan: past the free
@@ -12,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Final
+
+from scruple.accounts import plans as table
 
 DEFAULT_PLAN: Final = "developer"
 
@@ -44,8 +47,8 @@ class Plan:
 
 DEVELOPER: Final = Plan(
     name=DEFAULT_PLAN,
-    free_checks_per_month=10_000,
-    price_per_check_usd=Decimal("0.01"),
+    free_checks_per_month=table.GUARD_FREE_CHECKS_PER_MONTH,
+    price_per_check_usd=table.GUARD_PRICE_PER_CHECK_USD,
 )
 
 PLANS: Final[dict[str, Plan]] = {DEVELOPER.name: DEVELOPER}

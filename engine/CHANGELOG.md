@@ -12,6 +12,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 - add guard refund rules, step-ups on POST /v1/guard/check, signed webhook alerts (on_decision), offline hosted-model red-team runs and the action self-test workflow (build-guard-followups)
 - add payment-agent red-team pack (scrumple redteam payments) and agent audit findings deck (scrumple audit --agent)
 - add self-serve billing: price catalogue, `scrumple billing catalog sync`, Stripe Checkout and portal, signed billing webhooks, Stripe usage sink, fixed-fee offer invoices (build-billing)
+- add accounts: hashed api keys, one plan table, idempotent monthly metering, /v1/keys and /v1/usage, key verification with cache and safe fallback for ci and guard (build-accounts)
 - add typescript sdk with generated types and mcp example (1ef5d77)
 - add typed python client with paging and retries (72733fe)
 - add tag release workflow with pypi trusted publishing (d2516cc)

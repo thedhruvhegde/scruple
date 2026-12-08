@@ -34,6 +34,9 @@ settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "dev"))
 # out of a real GitHub job summary. Set at import so module-scoped fixtures and
 # subprocess environments see it too; tests/test_ci_plans.py covers the free plan.
 os.environ["SCRUMPLE_API_KEY"] = "scr_growth_" + "0" * 16
+# No test talks to the Scrumple API: keys are read from their shape (the offline stub)
+# and no usage is reported. tests/accounts/ drive the API in process instead.
+os.environ["SCRUMPLE_OFFLINE_KEYS"] = "1"
 os.environ.pop("GITHUB_STEP_SUMMARY", None)
 
 

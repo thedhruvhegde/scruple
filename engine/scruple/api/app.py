@@ -297,6 +297,11 @@ def create_app(
 
     # /v1/billing/{checkout,portal} (admin) and /webhook (signed); 503 until configured.
     app.include_router(billing_router(BillingService.from_settings(settings)))
+    from scruple.accounts.api import accounts_router
+    from scruple.accounts.service import AccountService
+
+    # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage.
+    app.include_router(accounts_router(AccountService(root.storage, root.clock)))
     from scruple.tenancy.api import tenancy_router
 
     app.include_router(tenancy_router())  # GET /tenant (admin), the caller's own

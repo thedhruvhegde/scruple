@@ -27,7 +27,7 @@ no jitter, so behaviour is reproducible; pass `sleep` to control waiting in test
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Any, Self, TypeVar
@@ -38,21 +38,32 @@ from pydantic import BaseModel, TypeAdapter
 
 from scruple.client.errors import APIError, TransportError, error_for
 from scruple.client.models import (
+    ACCOUNT_KEY_HEADER,
     MAX_PAGE,
     TOTAL_COUNT,
+    AccountKey,
     BatchResult,
     BuildInfo,
     Decision,
     DecisionOut,
+    IngestResult,
     IntegrityReport,
+    KeyCreated,
+    KeyCreateIn,
     LiveDecision,
     LiveDecisionBatch,
+    PlanName,
     Provenance,
     RegisterIn,
     RollbackIn,
     RuleSpec,
     RuleVersion,
     ShadowSummary,
+    UsageBatch,
+    UsageIn,
+    UsageReport,
+    VerifyIn,
+    VerifyOut,
 )
 from scruple.logging import REQUEST_ID_HEADER
 
@@ -340,7 +351,63 @@ class Client:
     def verify_integrity(self, expected_head: str | None = None) -> IntegrityReport:
         return self._get("/audit/verify", IntegrityReport, expected_head=expected_head)
 
+    # --- accounts (account keys and metered usage) -------------------------------------
 
+    def verify_account_key(self, key: str) -> VerifyOut:
+        """`POST /v1/keys/verify`: the key's plan, limits and this month's usage.
+        An invalid key raises `UnauthorizedError`."""
+        resp = self.request(
+            "POST", "/v1/keys/verify", json=VerifyIn(key=key).model_dump(mode="json")
+        )
+        return VerifyOut.model_validate(resp.json())
+
+    def report_usage(self, key: str, events: Sequence[UsageIn]) -> IngestResult:
+        """`POST /v1/usage` for the account of `key` (idempotent per event key)."""
+        body = UsageBatch(events=tuple(events))
+        resp = self.request(
+            "POST",
+            "/v1/usage",
+            json=body.model_dump(mode="json"),
+            headers={ACCOUNT_KEY_HEADER: key},
+        )
+        return IngestResult.model_validate(resp.json())
+
+    def account_usage(self, key: str, month: str | None = None) -> UsageReport:
+        """`GET /v1/usage`: usage of the account of `key` in `month` (YYYY-MM, UTC)."""
+        resp = self.request(
+            "GET", "/v1/usage", params={"month": month}, headers={ACCOUNT_KEY_HEADER: key}
+        )
+        return UsageReport.model_validate(resp.json())
+
+    def create_account_key(
+        self,
+        account: str,
+        *,
+        plan: PlanName | str | None = None,
+        name: str = "",
+        description: str = "",
+    ) -> KeyCreated:
+        """`POST /v1/keys` (admin). The result's `secret` is shown this once."""
+        body = KeyCreateIn(
+            account=account,
+            plan=PlanName(plan) if plan is not None else None,
+            name=name,
+            description=description,
+        )
+        resp = self.request("POST", "/v1/keys", json=body.model_dump(mode="json"))
+        return KeyCreated.model_validate(resp.json())
+
+    def account_keys(self, account: str | None = None) -> list[AccountKey]:
+        """`GET /v1/keys` (admin): the caller's tenant's account keys."""
+        return self._list("/v1/keys", _ACCOUNT_KEYS, account=account)
+
+    def revoke_account_key(self, key_id: str) -> AccountKey:
+        """`DELETE /v1/keys/{key_id}` (admin)."""
+        resp = self.request("DELETE", f"/v1/keys/{_seg(key_id)}")
+        return AccountKey.model_validate(resp.json())
+
+
+_ACCOUNT_KEYS: TypeAdapter[list[AccountKey]] = TypeAdapter(list[AccountKey])
 _RULES: TypeAdapter[list[RuleVersion]] = TypeAdapter(list[RuleVersion])
 _DECISIONS: TypeAdapter[list[DecisionOut]] = TypeAdapter(list[DecisionOut])
 
