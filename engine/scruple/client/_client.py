@@ -41,11 +41,13 @@ from scruple.client.models import (
     ACCOUNT_KEY_HEADER,
     MAX_PAGE,
     TOTAL_COUNT,
+    AccountBilling,
     AccountKey,
     BatchResult,
     BuildInfo,
     Decision,
     DecisionOut,
+    DesignPartnerIn,
     IngestResult,
     IntegrityReport,
     KeyCreated,
@@ -405,6 +407,17 @@ class Client:
         """`DELETE /v1/keys/{key_id}` (admin)."""
         resp = self.request("DELETE", f"/v1/keys/{_seg(key_id)}")
         return AccountKey.model_validate(resp.json())
+
+    def account_billing(self, account: str) -> AccountBilling:
+        """`GET /v1/accounts/{account}/billing` (admin): plan, Stripe link, partner flag."""
+        resp = self.request("GET", f"/v1/accounts/{_seg(account)}/billing")
+        return AccountBilling.model_validate(resp.json())
+
+    def set_design_partner(self, account: str, on: bool = True) -> AccountBilling:
+        """`POST /v1/accounts/{account}/billing` (admin): allow the design-partner coupon."""
+        body = DesignPartnerIn(design_partner=on).model_dump(mode="json")
+        resp = self.request("POST", f"/v1/accounts/{_seg(account)}/billing", json=body)
+        return AccountBilling.model_validate(resp.json())
 
 
 _ACCOUNT_KEYS: TypeAdapter[list[AccountKey]] = TypeAdapter(list[AccountKey])

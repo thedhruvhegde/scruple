@@ -425,6 +425,44 @@ def reporter_from_env(
     return UsageReporter(k, env=e, client_factory=client_factory, background=background)
 
 
+def report_once(
+    meter: Meter | str,
+    quantity: int,
+    idempotency_key: str,
+    env: Mapping[str, str] | None = None,
+    *,
+    client_factory: ClientFactory | None = None,
+) -> bool:
+    """Report one usage event for `$SCRUMPLE_API_KEY`'s account: one bounded attempt.
+
+    The path the CI gate (`ci_cases`), the red-team pack (`redteam_runs`) and the agent
+    audit (`audit_runs`) share. Fire-and-forget: never raises; False when nothing was
+    sent (no account key, offline mode, nothing to report, or the API could not be
+    reached; the reporter logs one warning)."""
+    try:
+        meter = Meter(meter)
+        if quantity <= 0:
+            return False
+        e = os.environ if env is None else env
+        reporter = reporter_from_env({**os.environ, **e}, client_factory=client_factory)
+        if reporter is None:
+            return False
+        key = re.sub(r"[^A-Za-z0-9._:@-]", "-", idempotency_key)[:200]
+        reporter.add(meter, quantity, idempotency_key=key)
+        return reporter.flush()
+    except Exception:  # metering never changes a run's outcome
+        LOG.debug("usage not reported", exc_info=True)
+        return False
+
+
+def run_idempotency_key(kind: str) -> str:
+    """A key for one run of `kind` (`redteam`, `audit`): unique per invocation, with the
+    GitHub Actions run id when there is one, for reading the usage log."""
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    tag = f"gh-{run_id}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}-" if run_id else ""
+    return f"{kind}:{tag}{uuid.uuid4().hex}"
+
+
 __all__ = [
     "API_KEY_ENV",
     "API_URL_ENV",
@@ -441,5 +479,7 @@ __all__ = [
     "default_cache_path",
     "offline_mode",
     "offline_plan",
+    "report_once",
     "reporter_from_env",
+    "run_idempotency_key",
 ]

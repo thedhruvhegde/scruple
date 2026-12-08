@@ -1,8 +1,16 @@
 """`StripeUsageSink`: the accounts module's `UsageSink`, reporting to Stripe metered billing.
 
-    sink = StripeUsageSink(client, customer_for=accounts.stripe_customer_id)
-    sink.record(UsageEvent("acme", "guard_checks", 1, now, "chk-123"))   # never raises
+    sink = StripeUsageSink(client, customer_for=link.customer_id)
+    AccountService(storage, sink=sink)        # every newly recorded batch -> publish()
+    sink.record(UsageEvent(account_id="acme", meter="guard_checks", quantity=1,
+                           occurred_at=now, idempotency_key="chk-123"))   # never raises
     sink.flush()                                                          # also on close()
+
+`publish(account, events)` is the accounts module's `UsageSink` method: the account
+service calls it after each ingest commits, on the request thread, so it only buffers
+and never sends; a background thread (started on the first publish) sends what is due
+every `flush_every_s` seconds, and as soon as a batch is full. `record` is the same
+for one event, and flushes in the caller's thread when a batch is due.
 
 How usage reaches Stripe:
 
@@ -32,18 +40,19 @@ makes a replayed bucket with the same events harmless.
 
 from __future__ import annotations
 
+import atexit
 import hashlib
 import logging
 import random
 import threading
 import time
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
+from scruple.accounts.models import Account, UsageEvent
 from scruple.billing.catalog import METER_BY_USAGE, UsageMeter
-from scruple.billing.ports import UsageEvent
 from scruple.billing.stripe import BillingError, StripeBillingAPIError, StripeBillingClient
 
 log = logging.getLogger(__name__)
@@ -102,6 +111,7 @@ class StripeUsageSink:
         monotonic: Callable[[], float] = time.monotonic,
         remember: int = 200_000,
         rng: random.Random | None = None,
+        flush_every_s: float = 60.0,
     ) -> None:
         self._client = client
         self._customer_for = customer_for
@@ -122,8 +132,25 @@ class StripeUsageSink:
         self._lock = threading.Lock()
         self._send_lock = threading.Lock()
         self.stats = UsageSinkStats()
+        self._flush_every = flush_every_s
+        self._wake = threading.Event()
+        self._stopped = False
+        self._thread: threading.Thread | None = None
 
     # --- UsageSink ---------------------------------------------------------------
+
+    def publish(self, account: Account, events: Sequence[UsageEvent]) -> None:
+        """The accounts module's `UsageSink`: buffer a newly recorded batch. Never sends
+        on the caller's thread and never raises."""
+        try:
+            due = False
+            for event in events:
+                due = self._add(event) or due
+            self._start()
+            if due:
+                self._wake.set()
+        except Exception:  # never into ingestion
+            log.exception("billing usage sink: could not buffer usage for %s", account.account_id)
 
     def record(self, event: UsageEvent) -> None:
         try:
@@ -131,6 +158,25 @@ class StripeUsageSink:
                 self.flush()
         except Exception:  # never into the caller
             log.exception("billing usage sink: could not record a usage event")
+
+    def _start(self) -> None:
+        if self._thread is not None or self._stopped:
+            return
+        with self._lock:
+            if self._thread is not None:
+                return
+            self._thread = threading.Thread(
+                target=self._run, name="scrumple-stripe-usage", daemon=True
+            )
+            self._thread.start()
+        atexit.register(self.close)
+
+    def _run(self) -> None:
+        while not self._stopped:
+            self._wake.wait(self._flush_every)
+            self._wake.clear()
+            if not self._stopped:
+                self.flush()
 
     def _add(self, event: UsageEvent) -> bool:
         """Buffer one event; True when it is time to flush."""
@@ -250,6 +296,12 @@ class StripeUsageSink:
             return len(self._retry) + len(self._open)
 
     def close(self) -> None:
+        """Stop the background thread (if any) and send what is buffered."""
+        self._stopped = True
+        self._wake.set()
+        t = self._thread
+        if t is not None and t is not threading.current_thread():
+            t.join(timeout=5.0)
         self.flush()
 
 

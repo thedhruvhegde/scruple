@@ -14,7 +14,7 @@ import contextlib
 import os
 import threading
 from collections.abc import Callable
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, Response
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
@@ -64,6 +64,9 @@ from scruple.service import AgentGate, ApprovalError, IntegrityReport
 from scruple.settings import Settings, SettingsError
 from scruple.storage.imported_shadow import DurableImportedShadow, imported_shadows
 from scruple.version import BuildInfo, build_info, package_version
+
+if TYPE_CHECKING:
+    import httpx
 
 
 class RegisterIn(BaseModel):
@@ -195,6 +198,7 @@ def create_app(
     limits: Limits | None = None,
     console_sources: ConsoleSources | None = None,
     demo: bool = False,
+    stripe_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
     """The API over `gate`. `auth` defaults to one built from settings (API keys in
     the gate's database; `X-Actor` trust only if `auth_dev_actor_header` is on).
@@ -210,7 +214,10 @@ def create_app(
     `demo=True` is the hosted read-only demo (`scruple.demo.host` builds it): every
     route but a `read` one answers 403 and the console prints the demo banner. With
     the `demo` setting on, only that builder may make the app, so a server started
-    some other way (gunicorn) refuses to start instead of serving a writable demo."""
+    some other way (gunicorn) refuses to start instead of serving a writable demo.
+
+    `stripe_transport` replaces the HTTP transport of the Stripe billing client (tests
+    pass an in-memory Stripe); by default it is the network."""
     if settings is None:
         from scruple.settings import load_settings
 
@@ -293,15 +300,20 @@ def create_app(
     from scruple.usage.api import usage_router
 
     app.include_router(usage_router())  # GET /usage, /usage/events (admin)
-    from scruple.billing.api import BillingService, billing_router
-
-    # /v1/billing/{checkout,portal} (admin) and /webhook (signed); 503 until configured.
-    app.include_router(billing_router(BillingService.from_settings(settings)))
     from scruple.accounts.api import accounts_router
+    from scruple.accounts.billing_link import wire_billing
     from scruple.accounts.service import AccountService
+    from scruple.billing.api import billing_router
 
-    # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage.
-    app.include_router(accounts_router(AccountService(root.storage, root.clock)))
+    accounts = AccountService(root.storage, root.clock)
+    # Stripe plan changes -> account plans; usage -> Stripe meters when a key is set.
+    billing, billing_link = wire_billing(settings, accounts, transport=stripe_transport)
+    app.state.accounts, app.state.billing = accounts, billing
+    # /v1/billing/{checkout,portal} (admin) and /webhook (signed); 503 until configured.
+    app.include_router(billing_router(billing))
+    # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage,
+    # and /v1/accounts/{id}/billing (admin: the billing link, the design-partner flag).
+    app.include_router(accounts_router(accounts, billing_link))
     from scruple.tenancy.api import tenancy_router
 
     app.include_router(tenancy_router())  # GET /tenant (admin), the caller's own

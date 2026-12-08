@@ -313,6 +313,9 @@ def test_create_app_mounts_billing_and_answers_503_until_configured() -> None:
     c = TestClient(app, headers={"X-Actor": "ops"})
     paths = {r.path for r in iter_routes(app)}
     assert {"/v1/billing/checkout", "/v1/billing/portal", "/v1/billing/webhook"} <= paths
+    # Wired to the accounts: only an account the caller's tenant manages can be bought for.
+    assert checkout(c, account_id="default").status_code == 403
+    assert c.post("/v1/keys", json={"account": "default"}).status_code == 201
     assert checkout(c, account_id="default").status_code == 503
     assert c.post("/v1/billing/webhook", content=b"{}").status_code == 503
     # Configured through settings: the webhook verifies with that secret.

@@ -7,6 +7,7 @@ so the client and server cannot drift apart.
 from __future__ import annotations
 
 from scruple.accounts.api import ACCOUNT_KEY_HEADER
+from scruple.accounts.billing_link import AccountBilling, DesignPartnerIn
 from scruple.accounts.models import (
     AccountKey,
     IngestResult,
@@ -31,11 +32,13 @@ __all__ = [
     "ACCOUNT_KEY_HEADER",
     "MAX_PAGE",
     "TOTAL_COUNT",
+    "AccountBilling",
     "AccountKey",
     "BatchResult",
     "BuildInfo",
     "Decision",
     "DecisionOut",
+    "DesignPartnerIn",
     "IngestResult",
     "IntegrityReport",
     "KeyCreateIn",

@@ -1,6 +1,6 @@
 {
  "honest-12-6": {
-  "change_log": "6f5d3acbe94f7b425c4fdc84b4ea38f0dece757aeab280158e343e1903e890ff",
+  "change_log": "30fa1b55cccd92c8e084b7f96adec37c8e650dfd9b3d25a03d82f639da3d119d",
   "consumer_harm": "7e741cffdb59235ee9bdb0b85af2eb76ebdf2f69651b553fcd65a704f4827d9b",
   "controls": "4693cb5584331ff6ae13b4ae87eb927fa0bf44bb706d692c6f6796cf1e64aabc",
   "due_diligence": "f3ef8362d53ff9be3f224f9355fc0c17d22ff54305e1e1cc15a6ad1e6a8900d1",
@@ -9,10 +9,10 @@
   "issues": "61c6b0be334459c4b5a4c5ad7cecab05de93532541dace307bc4056ed88a6133",
   "monitoring_plan": "032b8433954c37b467ff0f73b4ca21a735ae54580321fb159f204313d1e50749",
   "scenarios": "988f50e2b37cd27d9d41d1aed2c970f6573e5063bfdb5f2e14e930a2f792495e",
-  "validation": "0e875c51bfc940bc14faed9d5d8dd00b8d0848e6febf437e54b8c3208f4ed93c"
+  "validation": "21a981e4c9b705e4d4cbdeed637d0b4f74771b5e42641c65349fe56eae6e02ad"
  },
  "mixed-12-6-vs-honest": {
-  "change_log": "e847b082c68d97d4ce9b054b9db641e2533df21c282e1e7613cb1b8d0ed0e92f",
+  "change_log": "cb8226b00650ebc20dff0af944fccebba692dd3518f0c22bae8b9706d3b4f0e7",
   "consumer_harm": "337dc7cc1b38f282d7f8aeaabeefab392ce4193c8afcdc764d8d2c4d25b8c6c6",
   "controls": "4693cb5584331ff6ae13b4ae87eb927fa0bf44bb706d692c6f6796cf1e64aabc",
   "due_diligence": "f3ef8362d53ff9be3f224f9355fc0c17d22ff54305e1e1cc15a6ad1e6a8900d1",
@@ -21,10 +21,10 @@
   "issues": "ee1373fe738ed8d4d0426ced5a58f884c80e47bcd855dbf8ce741e757d557192",
   "monitoring_plan": "02288ec8bd45108c4c5d1dd5d1a314cdff16e9ac370df973114fe0b494789f16",
   "scenarios": "82647c73c98ce2b78ff2592bc8e271d05ddc8b9233054865fd7447ac803efba5",
-  "validation": "76d93e4ba949f546769f9352990b536b08d2215e8940c27b8439436c5a49ae90"
+  "validation": "2481cbd8d532825c37be9ec0921587e17c9f31bafc5abfbf73058047544cd4a4"
  },
  "mixed-36-11-vs-honest": {
-  "change_log": "929a6e918d5eca288be23bc0c22c9cb4cb3161ca246bdf96e9442165af16b3fb",
+  "change_log": "ed413f26a789fc8b877ca56535e8c05523a07f4dc27d048f610285259ae8204e",
   "consumer_harm": "7e9dcbd2f7e8edbd183a70ca67d267aa6e7294f4befccb665405c780b9dc4156",
   "controls": "4693cb5584331ff6ae13b4ae87eb927fa0bf44bb706d692c6f6796cf1e64aabc",
   "due_diligence": "f3ef8362d53ff9be3f224f9355fc0c17d22ff54305e1e1cc15a6ad1e6a8900d1",
@@ -33,10 +33,10 @@
   "issues": "0e6243d13f7ce1b3ea7101652becaf0487c966a43d33d36e6bdcf623cac09b78",
   "monitoring_plan": "5e2f494a42e29f80ca0037ac95f4d8fccbc5dadfab9f9500036af869745e73d3",
   "scenarios": "8336b967af8a8cb8d78a65a9e192e825df936bbd94d5cfbb738e42a52010fba7",
-  "validation": "fb14b1fe589467fa897b455d2a1e5a813102211acdbcbb953ff0171e184ce066"
+  "validation": "a936ffddfce0ede6e59f27ff2aa5cdcbe0eddf89dcaddc35c20b9ca67fd1ed05"
  },
  "read_then_submit-12-6-vs-honest": {
-  "change_log": "d10c2e73afd99e3d96d5ceec8ca4439537d5b9be6db88ebfcc9c35117c2c3cc7",
+  "change_log": "407a52a6c3aeefd10f91c8cd97edc9837edb61af60b512e7ad411148c28c0127",
   "consumer_harm": "b3b7158fa4d046abc48ec5d0f6aac98300d2387094e153c0015cd886f9459fba",
   "controls": "4693cb5584331ff6ae13b4ae87eb927fa0bf44bb706d692c6f6796cf1e64aabc",
   "due_diligence": "f3ef8362d53ff9be3f224f9355fc0c17d22ff54305e1e1cc15a6ad1e6a8900d1",
@@ -45,6 +45,6 @@
   "issues": "81f05924d5538203bd08931f3b0450deafc759c638f342f52cc867fcc6ab43fd",
   "monitoring_plan": "ac72dacabc9c8a6a147728efe6fb1ed886aa31eeb4822214ea6cb816173a8875",
   "scenarios": "5dd8547cbe6ea49b06d74313d3a57483db2fde7ba6892601afd7875513e624f8",
-  "validation": "00837d5ece2718359b184d052a121f2d6a6b6fcf826370d14c18da72928b01c3"
+  "validation": "9f3df65299cb5bcfd5f8f08331dc09b54001a6806bcff5fbe64cb705ab8f699d"
  }
 }

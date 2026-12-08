@@ -6,7 +6,9 @@
   the gate database, with a `UsageSink` seam for billing;
 - `api`: the `/v1/keys` and `/v1/usage` routes;
 - `remote`: the client side: key verification with a 24-hour signed cache and a safe
-  fallback, and fire-and-forget usage reporting.
+  fallback, and fire-and-forget usage reporting;
+- `billing_link`: the Stripe billing wiring: webhook plan changes, stored customer ids,
+  the design-partner flag, processed webhook events.
 
 Only `plans` is imported here: it is cheap and has no engine dependencies.
 """

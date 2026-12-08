@@ -1,23 +1,25 @@
-"""The seams between billing and the accounts module (built on another branch).
+"""The seams between billing and the accounts module (`scruple.accounts`).
 
 Billing does not own accounts, API keys or plans. It talks to them through the small
-Protocols here, each with a default that works without the accounts module:
+Protocols here, each with a default that works without the accounts module, so the
+billing routes and tests run on their own:
 
-- `UsageEvent` / `UsageSink`: the accounts module's usage shape (`record(event)`).
-  `StripeUsageSink` (`scruple.billing.usage_sink`) implements it. WIRE: once the
-  accounts branch lands, delete the local `UsageEvent` and `UsageSink` here and import
-  the accounts module's own; the field names and meters are the same.
+- `UsageEvent` / `UsageSink`: the accounts module's own (`scruple.accounts.models`,
+  `scruple.accounts.service`), re-exported here: one definition. The account service
+  publishes each newly recorded batch (`publish(account, events)`);
+  `StripeUsageSink` (`scruple.billing.usage_sink`) is one such sink.
 - `PlanSink`: billing reports a plan or payment-status change from a Stripe webhook
   (`apply(change)`); the accounts module updates the account. Default: `NoopPlanSink`.
-  WIRE: pass the accounts module's implementation to `BillingService(plan_sink=...)`.
-- `BillingAccounts`: who may manage an account's billing, its Stripe customer id if
-  the accounts module stores one, and whether it may use a coupon. Default:
-  `TenantBillingAccounts` (an account id is the caller's tenant; no stored customer;
-  no coupons). WIRE: pass the accounts module's implementation the same way.
+  Wired: `scruple.accounts.billing_link.BillingLink`.
+- `BillingAccounts`: who may manage an account's billing, its Stripe customer id, and
+  whether it may use a coupon. Default: `TenantBillingAccounts` (an account id is the
+  caller's tenant; no stored customer; no coupons). Wired: `BillingLink` (the account's
+  managing tenant, its stored customer id, its `design_partner` flag).
 - `ProcessedEvents`: webhook event ids already handled. Default: in memory, bounded
   (`MemoryProcessedEvents`); a restart forgets them, so a redelivery after a restart
   is applied again, which is harmless because a `PlanChange` is a state, not a delta,
-  and carries the event time for ordering. WIRE: a table in the accounts database.
+  and carries the event time for ordering. Wired: `SQLProcessedEvents`, a table in
+  the gate database (`scruple.accounts.billing_link`).
 """
 
 from __future__ import annotations
@@ -29,26 +31,11 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Literal, Protocol, runtime_checkable
 
-from scruple.billing.catalog import UsageMeter
+from scruple.accounts.models import UsageEvent
+from scruple.accounts.service import UsageSink
 from scruple.ci.plans import Plan
 
 ACCOUNT_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
-
-
-@dataclass(frozen=True)
-class UsageEvent:
-    """One metered use, as the accounts module records it (same shape and names)."""
-
-    account_id: str
-    meter: UsageMeter | str
-    quantity: int
-    occurred_at: datetime
-    idempotency_key: str
-
-
-@runtime_checkable
-class UsageSink(Protocol):
-    def record(self, event: UsageEvent) -> None: ...
 
 
 SubscriptionStatus = Literal[

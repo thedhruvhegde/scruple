@@ -12,7 +12,9 @@ metering. The release gate (`scrumple ci run`) and the Guard developer kit
 | `scruple/accounts/api.py` | `/v1/keys` and `/v1/usage`, mounted on the gate API |
 | `scruple/accounts/remote.py` | Client side: verification with a cache and a safe fallback; usage reporting |
 | `scruple/accounts/cli.py` | `scrumple keys ... --api` and `scrumple usage` |
+| `scruple/accounts/billing_link.py` | Stripe billing wiring: plan changes, customer ids, design partners, processed webhook events |
 | `scruple/storage/accounts.py` | Tables (SQLite on first use; PostgreSQL migration 0018) |
+| `scruple/storage/account_billing.py` | Billing link tables (SQLite on first use; PostgreSQL migration 0019) |
 
 ## Plans
 
@@ -24,12 +26,14 @@ are unchanged.
 | --- | --- | ---: | --- | ---: | ---: | ---: |
 | free | $0 | 200 | no | 10,000 | 10,000 | 0 |
 | startup | $2k/mo | 5,000 | no | 250,000 | 10,000 | 0 |
-| growth | $5k/mo | 100,000 | yes | 2,000,000 | 10,000 | 0 |
+| growth | $6k/mo | 100,000 | yes | 2,000,000 | 10,000 | 0 |
 | enterprise | from $120k/yr | 1,000,000 | yes | unlimited | unlimited | unlimited |
 
 The monthly allowances are defaults set in code, not contract terms; a customer
 agreement governs. Prices are list prices from the pricing page, for copy and
-estimates; nothing here invoices. Guard checks past the allowance are listed at $0.01
+estimates; Startup ($2,000 a month) and Growth ($6,000 a month) are on an annual
+commitment, and are the same figures as the Stripe catalogue
+(`scruple.billing.catalog`; a test keeps them equal). Nothing here invoices. Guard checks past the allowance are listed at $0.01
 each (`GUARD_PRICE_PER_CHECK_USD`).
 
 An allowance is never a hard stop. Usage past it is recorded and reported as `over`
@@ -73,8 +77,9 @@ idempotency_key)`. Meters: `ci_cases`, `guard_checks`, `redteam_runs`, `audit_ru
   included, remaining and whether the quantity fits. It is informational.
 - **`UsageSink`.** `AccountService(..., sink=...)` takes any object with
   `publish(account, events)`. It receives each newly recorded batch after commit; the
-  default `NullUsageSink` does nothing. A sink that raises is logged and ignored. A
-  billing module subscribes here; this module does not price or invoice anything.
+  default `NullUsageSink` does nothing. A sink that raises is logged and ignored.
+  When Stripe is configured the app subscribes `StripeUsageSink` here (see Billing
+  below); this module does not price or invoice anything.
 
 ## HTTP API
 
@@ -88,13 +93,15 @@ Mounted on the gate API (`scrumple serve`).
 | `POST /v1/keys/verify` | the account key, in the body `{"key"}` | Plan, plan limits, this month's usage and what remains |
 | `POST /v1/usage` | the account key, `X-Scrumple-Key` header | `{"events": [...]}`, up to 1,000; answers `{"accepted", "duplicates"}` |
 | `GET /v1/usage?month=YYYY-MM` | `X-Scrumple-Key` | Usage per meter with allowance, remaining and over |
+| `GET /v1/accounts/{account_id}/billing` | `admin` | Plan, Stripe customer and subscription status as the billing webhook set them, and the `design_partner` flag |
+| `POST /v1/accounts/{account_id}/billing` | `admin` | `{"design_partner": true\|false}`: allow (or stop) the design-partner coupon at checkout |
 
 An admin sees and revokes only accounts managed from its own tenant. A bad, unknown or
 revoked account key answers 401 `invalid account key`, whatever the reason.
 
 The typed Python client has `verify_account_key`, `report_usage`, `account_usage`,
-`create_account_key`, `account_keys` and `revoke_account_key`; the TypeScript types are
-regenerated from the OpenAPI snapshot.
+`create_account_key`, `account_keys`, `revoke_account_key`, `account_billing` and
+`set_design_partner`; the TypeScript types are regenerated from the OpenAPI snapshot.
 
 ## Client side and failure behaviour
 
@@ -130,6 +137,10 @@ Never blocking:
   the right shape counts as a key; one the API rejects stops counting. Events that
   could not be sent stay queued (up to 10,000) and are retried; their idempotency keys
   make a resend harmless.
+- `scrumple redteam payments` and `scrumple audit --agent` report one `redteam_runs`
+  or `audit_runs` event per completed run, through the same one-attempt path as the
+  CI gate (`remote.report_once`), keyed by a fresh id per run (with the GitHub run
+  id when there is one). A failure is logged and never fails the run.
 
 Offline: with `SCRUMPLE_OFFLINE_KEYS=1` the plan is read from the key's shape (the
 account key's `<plan>`, or the old stub's `scr_startup_...`/`scr_growth_...`) and no
@@ -143,6 +154,7 @@ export SCRUMPLE_ADMIN_KEY=scr_...           # a gate API key with admin
 scrumple keys create --api --account acme --plan growth   # prints the key once
 scrumple keys list --api [--account acme] [--json]
 scrumple keys revoke --api scr_growth_0123456789abcdef
+scrumple keys partner --api acme [--off]   # the design-partner coupon flag
 
 export SCRUMPLE_API_KEY=scr_growth_...      # an account key
 scrumple usage [--month 2026-12] [--json]   # this month's usage and allowances
@@ -161,10 +173,43 @@ service role insert and update only the mutable columns (`accounts.plan`,
 `accounts.updated_at`, `account_keys.last_used_at`, `account_keys.revoked_at`). The
 schema is plain SQL like the rest of the engine (no ORM models).
 
+## Billing (Stripe)
+
+`scruple.accounts.billing_link` connects these accounts to the Stripe billing module
+(docs/BILLING.md). `scruple.api.app` wires it with `wire_billing(settings, accounts)`:
+
+- **Plan changes.** `BillingLink` is billing's `PlanSink`. A verified webhook's
+  plan becomes the account's plan through `AccountService.set_plan`, so the change
+  is in the managing tenant's audit chain (actor `stripe-webhook`, with the Stripe
+  event id and type); every applied event is also audited as
+  `accounts.billing_event`. Stripe does not deliver in order, so the event time of
+  the last plan change and of the last status change are kept per account, and an
+  older event never undoes a newer one (a late `subscription.updated` cannot bring
+  back a cancelled Growth plan). Status-only events (`invoice.paid`,
+  `invoice.payment_failed`) update the subscription status and keep the plan. An
+  event for an unknown account is logged and acknowledged.
+- **Customers and coupons.** `BillingLink` is also billing's `BillingAccounts`: an
+  admin may buy for and manage only accounts its own tenant manages; the Stripe
+  customer id is stored from the first webhook that names it and reused by checkout,
+  the portal and usage reporting; only an account with `design_partner` set (admin:
+  `POST /v1/accounts/{id}/billing` or `scrumple keys partner --api`, audited as
+  `accounts.design_partner_set`) may apply the design-partner coupon.
+- **Processed events.** `SQLProcessedEvents` keeps webhook event ids in the
+  database, so a redelivery after a restart is still a duplicate.
+- **Usage.** With `SCRUPLE_STRIPE_SECRET_KEY` set, `StripeUsageSink` is the
+  account service's sink: `guard_checks` and `ci_cases` ingested through
+  `POST /v1/usage` go to Stripe's meters for the account's stored customer (free
+  accounts have none and send nothing; `redteam_runs` and `audit_runs` are fixed
+  fee and not metered). The sink only buffers on the request thread; a background
+  thread sends hourly buckets every minute and at exit. Nothing it does can fail an
+  ingest.
+
+Tables: `account_billing` (one row per account billing has touched; updated in
+place, never deleted) and `billing_webhook_events` (append-only), on SQLite on first
+use and on PostgreSQL in migration `0019_account_billing`; `app_role_grants` gives
+the service role insert and update on the first and insert only on the second.
+
 ## Not done here
 
-- No payment provider: a billing module subscribes through `UsageSink`.
-- `redteam_runs` and `audit_runs` are metered when a client reports them; the red-team
-  pack and the agent audit do not report yet.
 - The hosted endpoint at api.scrumple.org must be deployed for online verification to
   succeed; until then clients fall back as described above.

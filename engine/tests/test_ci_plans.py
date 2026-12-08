@@ -35,11 +35,20 @@ def test_plans_are_ordered_and_complete() -> None:
     assert FREE.max_cases_per_run < STARTUP.max_cases_per_run < GROWTH.max_cases_per_run
     assert not (FREE.custom_profiles or FREE.partner_history or FREE.evidence_pack)
     assert GROWTH.custom_profiles and GROWTH.partner_history and GROWTH.evidence_pack
-    assert (STARTUP.price, GROWTH.price) == ("$2k/mo", "$5k/mo")
+    assert (STARTUP.price, GROWTH.price) == ("$2k/mo", "$6k/mo")
+
+
+def test_list_prices_match_the_billing_catalogue() -> None:
+    from scruple.billing.catalog import PLAN_SPECS
+
+    for limits in (STARTUP, GROWTH):
+        usd = PLAN_SPECS[limits.plan].monthly_usd
+        assert limits.price == f"${usd // 1_000}k/mo"  # Growth: $6,000 a month
+    assert "annual commitment" in UPGRADE_LINE
 
 
 def test_upgrade_line_names_both_plans_and_pricing() -> None:
-    assert "Startup ($2k/mo)" in UPGRADE_LINE and "Growth ($5k/mo)" in UPGRADE_LINE
+    assert "Startup ($2k/mo)" in UPGRADE_LINE and "Growth ($6k/mo)" in UPGRADE_LINE
     assert "https://www.scrumple.org/pricing/" in UPGRADE_LINE
     assert "\n" not in UPGRADE_LINE
 

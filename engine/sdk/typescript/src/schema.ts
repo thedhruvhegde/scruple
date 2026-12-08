@@ -497,6 +497,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account_id}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account Billing
+         * @description The account's plan, Stripe customer and subscription as the billing webhook
+         *     last set them, and whether it is a design partner.
+         */
+        get: operations["account_billing_v1_accounts__account_id__billing_get"];
+        put?: never;
+        /**
+         * Set Account Billing
+         * @description Mark the account a design partner (allowed the design-partner coupon at
+         *     checkout), or stop. Audited in the caller's tenant.
+         */
+        post: operations["set_account_billing_v1_accounts__account_id__billing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing/checkout": {
         parameters: {
             query?: never;
@@ -694,6 +720,34 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * AccountBilling
+         * @description An account's billing link, as `GET /v1/accounts/{account_id}/billing` shows it.
+         */
+        AccountBilling: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Design Partner
+             * @default false
+             */
+            design_partner?: boolean;
+            plan: components["schemas"]["PlanName"];
+            /** Plan Event At */
+            plan_event_at?: string | null;
+            /** Plan Event Id */
+            plan_event_id?: string | null;
+            /** Status Event At */
+            status_event_at?: string | null;
+            /** Stripe Customer Id */
+            stripe_customer_id?: string | null;
+            /** Subscription Id */
+            subscription_id?: string | null;
+            /** Subscription Status */
+            subscription_status?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /**
          * AccountKey
@@ -954,6 +1008,14 @@ export interface components {
             summary: string;
             /** Version */
             version: number;
+        };
+        /**
+         * DesignPartnerIn
+         * @description `POST /v1/accounts/{account_id}/billing`.
+         */
+        DesignPartnerIn: {
+            /** Design Partner */
+            design_partner: boolean;
         };
         /** DisputeCase */
         DisputeCase: {
@@ -2944,6 +3006,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    account_billing_v1_accounts__account_id__billing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountBilling"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_account_billing_v1_accounts__account_id__billing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesignPartnerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountBilling"];
                 };
             };
             /** @description Validation Error */
