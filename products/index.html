@@ -26,7 +26,7 @@
 <link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=20261210b">
-<link rel="stylesheet" href="../pages.css?v=20261211a">
+<link rel="stylesheet" href="../pages.css?v=20261212a">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Products \u00b7 Scrumple","description":"Scrumple's products: RL environments with nine finance-ops lab families, a release gate with test reports, bank evidence packs with an offline verifier, Scrumple Guard for agent payments (beta) and Scrumple Lens (in development).","url":"https://www.scrumple.org/products/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
 </head>
 <body>
@@ -69,7 +69,6 @@
             <ul>
               <li><a href="../docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
               <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
-              <li><a href="../leaderboard/"><b>Leaderboard</b><span>Finance agents through the release gate</span></a></li>
               <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
               <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
             </ul>
@@ -164,6 +163,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
           <li><b>For</b><span>Fintechs and platforms shipping agents that touch money, and the model-risk and compliance teams who approve them.</span></li>
           <li><b>You get</b><span>A test report in HTML, PDF and JSON. Results by case type with 95% intervals. A failure taxonomy with a replay command for each failure. An evidence pack with the audit-chain proof. Replay, canary, a named approver and rollback for every promotion.</span></li>
           <li><b>Integrates</b><span>The CLI (<code>scrumple suite plan | run | report</code>). Agents as an HTTP endpoint, a Python function or <code>provider:model</code>. A GitHub Action or GitLab template that posts a scorecard and fails the check (<code>scrumple ci run</code>).</span></li>
+          <li><b>Pricing</b><span>Free and self-serve up to 200 synthetic cases per run (<code>scrumple ci init</code> and the GitHub Action). <a href="../pricing/">Startup</a>, $2k a month, up to 5,000 cases per run; Growth, $6k a month, up to 100,000.</span></li>
           <li><b>Guarantee</b><span>The scorecard has no timestamps: the same candidate and configuration give the same bytes, so a reviewer can rerun the check and diff it.</span></li>
         </ul>
         <p class="acts"><a class="more" href="#samples">See a sample report</a><a class="more" href="../docs/">Get started</a></p>
@@ -195,6 +195,7 @@ oracle (reads truth)        41%    $85.29      99%   0.971
           <li><b>Controls</b><span>127 control objectives across 14 frameworks, from SR 26-2 and NIST AI RMF to Reg E and Nacha, each marked covered, partial or customer responsibility.</span></li>
           <li><b>Programs</b><span>A register for sponsor banks: programs, agents, filed packs, monitoring and attestations, in a hash-chained log.</span></li>
           <li><b>Integrates</b><span><code>scrumple controls gaps</code>, <code>scrumple evidence build | verify | diff</code>, <code>scrumple bank program</code>, and <code>verify.py</code> on the bundle, offline.</span></li>
+          <li><b>Pricing</b><span>Included in <a href="../pricing/">Growth</a> and Enterprise. Bank and network programs from $100k a year, per approved agent program.</span></li>
           <li><b>Not a claim</b><span>Coverage is a share of evidence, not compliance, certification or legal advice. The bank weighs the evidence and keeps every obligation. Synthetic cases.</span></li>
         </ul>
         <p class="acts"><a class="more" href="../security/#banks">How a pack is verified</a></p>
@@ -237,6 +238,7 @@ Card networks                   3   0.83
           <li><b>Checks</b><span>Signature, validity window, currency, cart against the signed intent, unit price, per-payment and cumulative caps, merchant and category, payee on file, recurrence, duplicates and step-up thresholds.</span></li>
           <li><b>Protocols</b><span>AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay: parsed, signature-checked, then held to one mandate.</span></li>
           <li><b>Integrates</b><span>Python (<code>authorize</code>, <code>finalize</code>), the CLI (<code>scrumple guard check</code>: exit 0 allow, 3 step-up, 4 deny; <code>scrumple guard certify</code> for a signed certificate), and commerce tools on the MCP server.</span></li>
+          <li><b>Pricing</b><span>Developer kit free up to 10,000 checks a month, then $0.01 a check, $0.005 above 1M a month; included in <a href="../pricing/">Growth</a> up to 1M checks a month.</span></li>
           <li><b>Status</b><span>Beta. Independent testing on synthetic merchants, keys and payments against our reading of each public specification. Not a certification by any network, scheme or standards body.</span></li>
         </ul>
         <p class="acts"><a class="more" href="#protocols">Protocol test results</a></p>
@@ -373,7 +375,7 @@ Card networks                   3   0.83
         <p>Testing, release gates and payment controls for AI agents that move money.</p>
         <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
       </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../leaderboard/">Leaderboard</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
     </div>
     <div class="sf-base">
       <p>&copy; 2026 Scrumple</p>

@@ -61,7 +61,6 @@ MENUS = [
     ("research", "Resources", "dd-research", False, [
         ("docs/", "Get started", "Access, the five commands, CI and integrations", ""),
         ("results/", "Results", "Real complaints and real models, replayed", ""),
-        ("leaderboard/", "Leaderboard", "Finance agents through the release gate", ""),
         ("paper/", "Paper", "Verifiers that do not trust the agent, 31 pages", ""),
         ("environments/", "Environment specification", "Tasks, tools, checks and evidence", ""),
     ], [("changelog/", "What&rsquo;s new")]),
@@ -76,7 +75,7 @@ MENUS = [
 FOOT = [
     ("Products", [("products/#environments", "Environments"), ("products/#gate", "Release gate"), ("products/#banks", "Bank evidence packs"), ("products/#guard", "Scrumple Guard"), ("products/#lens", "Scrumple Lens"), ("pricing/", "Pricing")]),
     ("Solutions", [("solutions/#fintechs", "Fintechs shipping agents"), ("solutions/#labs", "AI labs &amp; data vendors"), ("solutions/#payments", "Agent-payment platforms"), ("pilot/", "Pilot programme")]),
-    ("Resources", [("docs/", "Get started"), ("changelog/", "What&rsquo;s new"), ("results/", "Results"), ("leaderboard/", "Leaderboard"), ("paper/", "Paper"), ("environments/", "Environment specification"), ("security/", "Security")]),
+    ("Resources", [("docs/", "Get started"), ("changelog/", "What&rsquo;s new"), ("results/", "Results"), ("paper/", "Paper"), ("environments/", "Environment specification"), ("security/", "Security")]),
     ("Company", [("company/", "About"), ("company/#contact", "Contact"), ("deck/", "Investors"), ("https://github.com/thedhruvhegde/scruple", "GitHub")]),
 ]
 
