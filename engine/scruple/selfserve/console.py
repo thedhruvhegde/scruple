@@ -584,6 +584,7 @@ METER_LABELS: dict[Meter, str] = {
     Meter.GUARD_CHECKS: "Guard checks",
     Meter.REDTEAM_RUNS: "Red-team runs",
     Meter.AUDIT_RUNS: "Agent audits",
+    Meter.RATINGS: "Agent ratings",
 }
 
 

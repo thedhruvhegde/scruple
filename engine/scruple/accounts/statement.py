@@ -74,6 +74,8 @@ def statement(service: AccountService, account_id: str, month: str | None = None
                 pricing = "by agreement"
         elif u.meter is Meter.CI_CASES:
             pricing = "by agreement" if enterprise else "metered; no overage list price yet"
+        elif u.meter is Meter.RATINGS:
+            pricing = "included in plan; more by agreement"
         else:
             pricing = "fixed-fee engagement, invoiced separately"
         lines.append(

@@ -36,7 +36,15 @@ from tests.ci_support import PROV
 
 P = Permission
 FAST = ScryptParams(n=1024)
-PUBLIC = {"/health", "/ready", "/version", "/console/static/{name:path}"}
+PUBLIC = {
+    "/health",
+    "/ready",
+    "/healthz",  # load-balancer liveness and readiness (docs/DEPLOY_API.md)
+    "/readyz",
+    "/version",
+    "/console/static/{name:path}",
+    "/v1/keys/jwks",  # public verification keys for signed key answers
+}
 # Self-serve signup and email sign-in (scruple.selfserve): public, with their own abuse
 # controls (rate limits, single-use tokens, CSRF on the console forms).
 SELF_SERVE = {
@@ -62,6 +70,7 @@ SIGNED = {
     # the account key itself (scruple.accounts.api): verify and metered usage
     "/v1/keys/verify",
     "/v1/usage",
+    "/v1/usage/statement",
 }
 
 
@@ -107,6 +116,7 @@ def _concrete(path: str) -> str:
         "decision_id": "dec-00001",
         "episode_id": "ep-000000000000",
         "job_id": "job-00000001",
+        "rating_id": "rtg-" + "0" * 24,
     }
     return re.sub(r"\{(\w+)\}", lambda m: values.get(m.group(1), "x"), path)
 
