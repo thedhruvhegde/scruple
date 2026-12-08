@@ -1,0 +1,27 @@
+{
+  "owner": "your-team",
+  "provenance": {
+    "agent_id": "your-agent",
+    "claimed_metrics": {},
+    "episode_ids": [],
+    "notes": "starter example; replace"
+  },
+  "rule_id": "example-inr-contest",
+  "spec": {
+    "action": "contest",
+    "conditions": [
+      {
+        "field": "reason_code",
+        "op": "eq",
+        "value": "not_received"
+      },
+      {
+        "field": "delivery_confirmed",
+        "op": "eq",
+        "value": true
+      }
+    ],
+    "description": "Contest 'item not received' disputes when the carrier confirmed delivery.",
+    "priority": 50
+  }
+}
