@@ -19,6 +19,7 @@
   (P ~ "/diff/rules", "Rule diff", "diff-rules"),
   (P ~ "/approvals", "Approvals", "approvals"),
   (P ~ "/backtests", "Backtests", "backtests"),
+  (P ~ "/account", "Account", "account"),
 ] %}
 {% set current = section | default("") %}
 <header class="bar band">
@@ -30,9 +31,9 @@
       </svg>
       <span>scrumple</span><small>console</small>
     </a>
-    <nav class="nav" aria-label="Console">
+    {% if principal %}<nav class="nav" aria-label="Console">
       {% for href, label, key in nav %}<a href="{{ href }}"{% if key == current %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-    </nav>
+    </nav>{% endif %}
   </div>
 </header>
 <main>
@@ -50,7 +51,7 @@
 <footer class="band band-sand">
   <div class="page foot">
     <span>All data synthetic unless a page names a real dataset.</span>
-    <span>acting as {{ principal.name }}</span>
+    {% if principal %}<span>acting as {{ principal.name }}</span>{% endif %}
   </div>
 </footer>
 </body>

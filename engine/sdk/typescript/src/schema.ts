@@ -646,6 +646,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/signin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signin
+         * @description Email a console sign-in link to an address that has an account. The same
+         *     answer for any address.
+         */
+        post: operations["signin_v1_signin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signup
+         * @description Ask for a free account: a verification link is emailed to `email`. The same
+         *     answer whether or not the address already has an account.
+         */
+        post: operations["signup_v1_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/signup/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verify Page
+         * @description The emailed link's landing: redirects to the console page that confirms it.
+         *     Does not use the token.
+         */
+        get: operations["verify_page_v1_signup_verify_get"];
+        put?: never;
+        /**
+         * Verify
+         * @description Use a verification token: creates the account on the free plan and returns
+         *     its first key in `secret`, once.
+         */
+        post: operations["verify_v1_signup_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/usage": {
         parameters: {
             query?: never;
@@ -1778,6 +1846,51 @@ export interface components {
             /** Rule Ref */
             rule_ref: string;
         };
+        /** SigninIn */
+        SigninIn: {
+            /** Email */
+            email: string;
+        };
+        /** SignupAccepted */
+        SignupAccepted: {
+            /**
+             * Detail
+             * @default If the address can receive mail, a link is on its way. It works once and expires; nothing is created until it is used.
+             */
+            detail?: string;
+            /**
+             * Status
+             * @default pending
+             */
+            status?: string;
+        };
+        /**
+         * SignupActivated
+         * @description The verified signup's account and first key. `secret` is the whole key, returned
+         *     this once and never again.
+         */
+        SignupActivated: {
+            /** Account Id */
+            account_id: string;
+            /** Console Url */
+            console_url: string;
+            /** Key Id */
+            key_id: string;
+            plan: components["schemas"]["PlanName"];
+            /** Secret */
+            secret: string;
+            /** Tenant */
+            tenant: string;
+        };
+        /** SignupIn */
+        SignupIn: {
+            /** Accepted Terms Version */
+            accepted_terms_version: string;
+            /** Email */
+            email: string;
+            /** Org Name */
+            org_name: string;
+        };
         /** SliceStat */
         SliceStat: {
             /** Baseline Mean Regret */
@@ -1851,6 +1964,11 @@ export interface components {
             status: "active" | "offboarded";
             /** Tenant */
             tenant: string;
+        };
+        /** TokenIn */
+        TokenIn: {
+            /** Token */
+            token: string;
         };
         /**
          * TypeEvidence
@@ -3286,6 +3404,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountKey"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signin_v1_signin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SigninIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signup_v1_signup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_page_v1_signup_verify_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_v1_signup_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupActivated"];
                 };
             };
             /** @description Validation Error */

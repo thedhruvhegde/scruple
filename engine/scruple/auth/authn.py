@@ -99,7 +99,7 @@ class Authenticator:
             return who
         if not self.tenant_refused(who.principal.tenant):
             return who
-        if who.principal.method == "saml":
+        if who.principal.method in ("saml", "email_link"):
             return None  # a session cookie that does not check out is ignored
         # The same answer as any other refused credential of that kind.
         raise AuthError("invalid API key" if who.key is not None else "invalid bearer token")

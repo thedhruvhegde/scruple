@@ -109,11 +109,19 @@ def build_authenticator(
 
     saml = saml_setup(settings)
     directory = directory_for(storage, clock)
+    sessions = saml[1] if saml is not None else None
+    if sessions is None:
+        # Self-serve signup on: console sessions after an email sign-in link.
+        from scruple.auth.session import SessionSigner
+        from scruple.selfserve.config import console_session_secret
+
+        email_secret = console_session_secret()
+        sessions = SessionSigner(email_secret) if email_secret is not None else None
     return Authenticator(
         key_service(settings, storage, clock),
         oidc_verifier(settings),
         dev_actor_header=settings.auth_dev_actor_header,
-        sessions=saml[1] if saml is not None else None,
+        sessions=sessions,
         tenant_refused=directory.is_offboarded if directory is not None else None,
     )
 

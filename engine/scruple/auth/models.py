@@ -40,8 +40,17 @@ ALL_PERMISSIONS: frozenset[Permission] = frozenset(Permission)
 # "slack" and "approval_link": an approver acting from Slack (scruple.integrations.slack),
 # mapped by the tenant's settings to a subject with the approve permission.
 # "demo": the anonymous visitor of the hosted read-only demo (scruple.demo), read only.
+# "email_link": a console session from a self-serve email sign-in link (scruple.selfserve).
 AuthMethod = Literal[
-    "api_key", "oidc", "local", "dev_header", "saml", "slack", "approval_link", "demo"
+    "api_key",
+    "oidc",
+    "local",
+    "dev_header",
+    "saml",
+    "slack",
+    "approval_link",
+    "demo",
+    "email_link",
 ]
 
 

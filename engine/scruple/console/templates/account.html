@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_account.html" as a with context %}
+{% block title %}account{% endblock %}
+{% block head %}
+{{ a.head(account, "Account", "Your plan, its limits and this month's metered usage (UTC calendar month). Allowances never block a run or a payment: usage past them is recorded and metered.") }}
+{% endblock %}
+{% block body %}
+{{ a.tabs(account, accounts, tab) }}
+{% if message %}<div class="sec"><p class="flash" role="status"><b>DONE</b>{{ message }}</p></div>{% endif %}
+<div class="sec" id="plan">
+  <h2><span class="n">PLAN</span>{{ spec.title }} ({{ spec.price }})</h2>
+  <dl class="kv">
+    <dt>CI cases per run</dt><dd>{{ spec.ci_max_cases_per_run | num }}</dd>
+    <dt>custom gate profiles</dt><dd>{{ "yes" if spec.ci_custom_profiles else "no" }}</dd>
+    <dt>partner history</dt><dd>{{ "yes" if spec.ci_partner_history else "no" }}</dd>
+    <dt>evidence packs</dt><dd>{{ "yes" if spec.ci_evidence_pack else "no" }}</dd>
+  </dl>
+  {% if account.plan.value in ("free", "startup") %}<p class="note">Need more? <a href="{{ P }}/account/billing?account={{ account.account_id }}">Upgrade on the billing page</a>.</p>{% endif %}
+</div>
+<div class="sec" id="usage">
+  <h2><span class="n">USAGE</span>{{ usage.month }}</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Meter</th><th class="r">Used</th><th class="r">Included</th><th>Of the allowance</th></tr></thead>
+    <tbody>{% for u in usage.meters %}
+      <tr id="meter-{{ u.meter.value }}"><td data-label="Meter">{{ meters[u.meter] }}</td><td data-label="Used" class="m r">{{ u.used | num }}</td><td data-label="Included" class="m r">{% if u.included is none %}unlimited{% else %}{{ u.included | num }}{% endif %}</td>
+      <td data-label="Of the allowance">{% if u.included is none %}<span class="dim">by agreement</span>{% elif u.included == 0 %}<span class="dim">not included{% if u.used %}; {{ u.over | num }} metered{% endif %}</span>{% else %}<progress class="use{% if u.over %} over{% endif %}" value="{{ [u.used, u.included] | min }}" max="{{ u.included }}">{{ (100 * u.used / u.included) | round(0) | int }}%</progress> <span class="m dim">{{ (100 * u.used / u.included) | round(1) }}%{% if u.over %}, {{ u.over | num }} over{% endif %}</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="sec"><div class="actions">{{ a.signout() }}</div></div>
+{% endblock %}

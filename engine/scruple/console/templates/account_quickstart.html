@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_account.html" as a with context %}
+{% block title %}quickstart{% endblock %}
+{% block head %}
+{{ a.head(account, "Quickstart", "Three ways to use your key. Replace the placeholder with a key from the API keys page; keys start with " ~ key_placeholder ~ ".") }}
+{% endblock %}
+{% block body %}
+{{ a.tabs(account, accounts, tab) }}
+<div class="sec" id="cli">
+  <h2><span class="n">01 / CLI</span>Add the release gate to a repository</h2>
+  <div class="screen"><pre class="copy">{{ install }}
+export SCRUMPLE_API_KEY={{ key_placeholder }}
+scrumple ci init</pre></div>
+  <p class="note"><code>scrumple ci init</code> writes <code>scruple.toml</code>, a starter candidate rule and the workflow below. Every number the gate reports comes from synthetic held-out cases.</p>
+</div>
+<div class="sec" id="action">
+  <h2><span class="n">02 / ACTION</span>The GitHub Action</h2>
+  <div class="screen"><pre class="copy">gh secret set SCRUMPLE_API_KEY --body "{{ key_placeholder }}"</pre></div>
+  <div class="screen"><pre class="copy"># .github/workflows/scrumple-gate.yml
+{{ workflow }}</pre></div>
+</div>
+<div class="sec" id="guard">
+  <h2><span class="n">03 / GUARD</span>A pre-flight check before each agent payment</h2>
+  <div class="screen"><pre class="copy">export SCRUMPLE_API_KEY={{ key_placeholder }}
+export SCRUMPLE_API_URL={{ api_url }}</pre></div>
+  <div class="screen"><pre class="copy">{{ guard }}</pre></div>
+  <p class="note">The kit checks offline; with a key it reports checks as <code>guard_checks</code> usage in the background and never blocks a payment on billing.</p>
+</div>
+{% endblock %}

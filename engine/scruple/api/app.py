@@ -314,6 +314,12 @@ def create_app(
     # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage,
     # and /v1/accounts/{id}/billing (admin: the billing link, the design-partner flag).
     app.include_router(accounts_router(accounts, billing_link))
+    from scruple.selfserve import install_self_serve
+
+    # /v1/signup, /v1/signin and the /console/account pages (docs/SELF_SERVE.md).
+    app.state.signup = install_self_serve(
+        app, accounts, billing_link, billing, auth=auth, backend=limits.backend
+    )
     from scruple.tenancy.api import tenancy_router
 
     app.include_router(tenancy_router())  # GET /tenant (admin), the caller's own

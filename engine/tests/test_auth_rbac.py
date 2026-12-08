@@ -37,6 +37,19 @@ from tests.ci_support import PROV
 P = Permission
 FAST = ScryptParams(n=1024)
 PUBLIC = {"/health", "/ready", "/version", "/console/static/{name:path}"}
+# Self-serve signup and email sign-in (scruple.selfserve): public, with their own abuse
+# controls (rate limits, single-use tokens, CSRF on the console forms).
+SELF_SERVE = {
+    "/v1/signup",
+    "/v1/signup/verify",
+    "/v1/signin",
+    "/console/signup/verify",
+    "/console/signup/confirm",
+    "/console/signin",
+    "/console/signin/verify",
+    "/console/signin/confirm",
+    "/console/signout",
+}
 # Routes that check a credential of their own: webhook signatures, the metrics token.
 SIGNED = {
     "/ingest/stripe/webhook",
@@ -113,18 +126,18 @@ def test_every_route_declares_a_protection() -> None:
         kinds = {p.kind for p in protection_of(r)}
         assert kinds, f"{r.path} declares no permission"
         assert len(kinds) == 1, f"{r.path} declares conflicting protections {kinds}"
-        if r.path in PUBLIC:
+        if r.path in PUBLIC | SELF_SERVE:
             assert kinds == {"public"}, r.path
         elif r.path in SIGNED:
             assert kinds == {"signed"}, r.path
         else:
             assert kinds == {"permission"}, f"{r.path} is unprotected"
-    assert {r.path for r in ROUTES if protection_of(r)[0].kind == "public"} == PUBLIC
+    assert {r.path for r in ROUTES if protection_of(r)[0].kind == "public"} == PUBLIC | SELF_SERVE
 
 
 @pytest.mark.parametrize(
     "route",
-    [r for r in ROUTES if r.path not in PUBLIC | SIGNED],
+    [r for r in ROUTES if r.path not in PUBLIC | SIGNED | SELF_SERVE],
     ids=lambda r: f"{_method(r)} {r.path}",
 )
 def test_each_protected_route_refuses_without_its_permission(
@@ -317,7 +330,7 @@ def test_auditor_reads_everything_and_changes_nothing(
     head = g.audit.head()
     for r in ROUTES:
         method = _method(r).lower()
-        if r.path in PUBLIC | SIGNED:
+        if r.path in PUBLIC | SIGNED | SELF_SERVE:
             continue
         resp = getattr(c, method)(_concrete(r.path), headers=auditor)
         if _needed(r) is P.READ:

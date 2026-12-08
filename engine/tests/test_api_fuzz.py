@@ -59,6 +59,9 @@ def _app() -> Any:
         SECRETS_ENV: "whsec_fuzzing-secret-0123456789",
         ADYEN_ENV: "00" * 32,
         BILLING_WEBHOOK_ENV: "whsec_fuzzing-billing-0123456789",
+        # Self-serve signup on, with the log mailer (nothing is sent anywhere).
+        "SCRUPLE_SIGNUP": "on",
+        "SCRUPLE_SIGNUP_BASE_URL": "https://fuzz.test",
     }
     old = {k: os.environ.get(k) for k in fuzz_env}
     os.environ.update(fuzz_env)  # read once, at creation
@@ -95,6 +98,10 @@ CROSS_FIELD_OR_RAW = {
     f"{IMPORTED}/decisions",
     f"{IMPORTED}/outcomes",
     "/jobs",  # params are validated by the model of the job's kind
+    # an address's shape, a disposable domain, the current terms version, a real token
+    "/v1/signup",
+    "/v1/signup/verify",
+    "/v1/signin",
 }
 # No Stripe key here (it would call Stripe): checkout and portal answer their
 # documented 503 "not configured" (tests/test_billing_api.py covers them configured).

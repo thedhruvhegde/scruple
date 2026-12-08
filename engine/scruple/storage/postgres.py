@@ -39,6 +39,7 @@ from scruple.storage import (
     policies,
     ratelimit,
     retention,
+    signups,
     tenants,
     usage,
 )
@@ -233,6 +234,7 @@ SCHEMA = (
     + tenants.POSTGRES_DDL
     + accounts.POSTGRES_DDL
     + account_billing.POSTGRES_DDL
+    + signups.POSTGRES_DDL
 )
 
 
@@ -384,4 +386,7 @@ GRANT UPDATE (plan, updated_at) ON {schema}.accounts TO {role};
 GRANT UPDATE (revoked_at, last_used_at) ON {schema}.account_keys TO {role};
 GRANT SELECT, INSERT, UPDATE ON {schema}.account_billing TO {role};
 GRANT SELECT, INSERT ON {schema}.billing_webhook_events TO {role};
+GRANT SELECT, INSERT ON {schema}.signups, {schema}.signup_tokens TO {role};
+GRANT UPDATE (verified_at) ON {schema}.signups TO {role};
+GRANT UPDATE (used_at) ON {schema}.signup_tokens TO {role};
 """

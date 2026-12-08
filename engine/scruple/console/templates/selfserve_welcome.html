@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}welcome{% endblock %}
+{% block head %}
+<p class="crumbs"><span>scrumple</span><span>/</span><span>welcome</span></p>
+<h1>Your account is ready</h1>
+<p class="lede">Account <b>{{ account.account_id }}</b> on the free plan. Here is your first API key.</p>
+{% endblock %}
+{% block body %}
+<div class="sec" id="new-key">
+  <h2><span class="n">API KEY</span>{{ key.key_id }}</h2>
+  <p class="flash" role="status"><b>COPY IT NOW</b>This is the only time the key is shown; only a hash is stored. Lost it? Create another on the API keys page and revoke this one.</p>
+  <div class="screen"><pre class="secret">{{ secret }}</pre></div>
+</div>
+<div class="sec">
+  {% if signed_in %}
+  <div class="actions"><a class="btn primary" href="{{ P }}/account/quickstart">Quickstart</a><a class="btn" href="{{ P }}/account">Account and usage</a></div>
+  {% else %}
+  <p class="note">Console sign-in is not configured on this server, so this browser is not signed in. The key works now.</p>
+  {% endif %}
+</div>
+{% endblock %}

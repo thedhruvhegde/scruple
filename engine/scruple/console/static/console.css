@@ -231,3 +231,19 @@ form.inline { display: inline; }
   table.stack td { border: 0; padding: 3px 0; white-space: normal; text-align: left; overflow-wrap: anywhere; min-width: 0; }
   table.stack td[data-label]::before { content: attr(data-label); display: block; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 }
+
+/* ---------- account pages (scruple.selfserve.console) ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--rule); padding-top: 24px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 12.5px; }
+.tabs a { text-decoration: none; color: var(--muted); padding: 8px 12px; border: 1px solid transparent; border-bottom: 0; }
+.tabs a[aria-current="page"] { color: var(--fg); font-weight: 600; border-color: var(--rule); background: var(--panel); }
+form.inline { display: inline; }
+input[type="email"] { font-family: var(--f-body); font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 0; padding: 8px 10px; width: 100%; max-width: 100%; }
+progress.use { -webkit-appearance: none; appearance: none; width: 160px; max-width: 100%; height: 10px; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--panel); color: var(--accent); vertical-align: middle; }
+progress.use::-webkit-progress-bar { background: var(--panel); border-radius: 0; }
+progress.use::-webkit-progress-value { background: var(--accent); border-radius: 0; }
+progress.use::-moz-progress-bar { background: var(--accent); border-radius: 0; }
+progress.use.over { color: var(--block); }
+progress.use.over::-webkit-progress-value { background: var(--block); }
+progress.use.over::-moz-progress-bar { background: var(--block); }
+.screen pre.copy, .screen pre.secret { margin: 0; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.screen pre.secret { color: var(--c-brass); font-size: 13px; }
