@@ -81,6 +81,7 @@ def cmd_redteam_payments(args: argparse.Namespace) -> int:
     )
     out = Path(args.out)
     paths = write_results(res, out, [f.strip() for f in args.format.split(",") if f.strip()])
+    _report_run()
     main = [p for p in paths if p.parent == out]
     o = res["overall"]
     print(
@@ -99,6 +100,15 @@ def cmd_redteam_payments(args: argparse.Namespace) -> int:
         )
     )
     return 0
+
+
+def _report_run() -> bool:
+    """Meter this run (`redteam_runs`) for `$SCRUMPLE_API_KEY`'s account, if one is set.
+    Fire-and-forget, like the CI gate's `ci_cases`: never changes the run's outcome."""
+    from scruple.accounts.plans import Meter
+    from scruple.accounts.remote import report_once, run_idempotency_key
+
+    return report_once(Meter.REDTEAM_RUNS, 1, run_idempotency_key("redteam"))
 
 
 __all__ = ["add_payments_args", "cmd_redteam_payments"]

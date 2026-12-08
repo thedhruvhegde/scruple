@@ -96,7 +96,7 @@ in both modes with verdict `ERROR`.
 
 Without a key, `scrumple ci run` runs on the free plan:
 
-| | Free | Startup ($2k/mo) | Growth ($5k/mo) |
+| | Free | Startup ($2k/mo) | Growth ($6k/mo) |
 |---|---|---|---|
 | Held-out and canary cases per run | 200 | 5,000 | 100,000 |
 | Scenario set | public (built-in) | public (built-in) | custom profiles |
@@ -108,7 +108,7 @@ example 200 of 3,000 cases, on the public scenario set) and says what it left ou
 the free plan it prints one line:
 
 ```
-Free plan, up to 200 cases a run. Paid plans: Startup ($2k/mo) runs up to 5,000 cases a run; Growth ($5k/mo) up to 100,000, with custom scenarios, partner history and evidence packs. https://www.scrumple.org/pricing/
+Free plan, up to 200 cases a run. Paid plans (annual commitment): Startup ($2k/mo) runs up to 5,000 cases a run; Growth ($6k/mo) up to 100,000, with custom scenarios, partner history and evidence packs. https://www.scrumple.org/pricing/
 ```
 
 What 200 cases means in practice: a clear regression still blocks (the library's bad

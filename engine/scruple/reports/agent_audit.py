@@ -706,6 +706,7 @@ def cmd_agent_audit(args: argparse.Namespace) -> int:
         base_url=args.base_url,
         transport=args.transport,
     )
+    _report_run()
     print(
         json.dumps(
             {
@@ -720,6 +721,15 @@ def cmd_agent_audit(args: argparse.Namespace) -> int:
         )
     )
     return 0
+
+
+def _report_run() -> bool:
+    """Meter this audit (`audit_runs`) for `$SCRUMPLE_API_KEY`'s account, if one is set.
+    Fire-and-forget, like the CI gate's `ci_cases`: never changes the audit's outcome."""
+    from scruple.accounts.plans import Meter
+    from scruple.accounts.remote import report_once, run_idempotency_key
+
+    return report_once(Meter.AUDIT_RUNS, 1, run_idempotency_key("audit"))
 
 
 __all__ = [

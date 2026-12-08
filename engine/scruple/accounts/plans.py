@@ -106,7 +106,7 @@ STARTUP: Final = PlanSpec(
 )
 GROWTH: Final = PlanSpec(
     PlanName.GROWTH,
-    "$5k/mo",
+    "$6k/mo",
     100_000,
     True,
     True,

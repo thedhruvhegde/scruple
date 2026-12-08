@@ -74,9 +74,10 @@ ENTERPRISE = _limits(table.ENTERPRISE)
 PLANS: dict[Plan, PlanLimits] = {p.plan: p for p in (FREE, STARTUP, GROWTH, ENTERPRISE)}
 
 UPGRADE_LINE = (
-    f"Paid plans: Startup ({STARTUP.price}) runs up to {STARTUP.max_cases_per_run:,} cases "
-    f"a run; Growth ({GROWTH.price}) up to {GROWTH.max_cases_per_run:,}, with custom "
-    f"scenarios, partner history and evidence packs. {PRICING_URL}"
+    f"Paid plans (annual commitment): Startup ({STARTUP.price}) runs up to "
+    f"{STARTUP.max_cases_per_run:,} cases a run; Growth ({GROWTH.price}) up to "
+    f"{GROWTH.max_cases_per_run:,}, with custom scenarios, partner history and evidence "
+    f"packs. {PRICING_URL}"
 )
 
 KeyValidator = Callable[[str], Plan | None]
@@ -133,16 +134,9 @@ def report_ci_cases(cases: int, idempotency_key: str, env: Mapping[str, str] | N
     Fire-and-forget: one bounded attempt, never raises; False when nothing was sent
     (no account key, offline mode, or the API could not be reached)."""
     from scruple.accounts.plans import Meter
-    from scruple.accounts.remote import reporter_from_env
+    from scruple.accounts.remote import report_once
 
-    if cases <= 0:
-        return False
-    e = os.environ if env is None else env
-    reporter = reporter_from_env({**os.environ, **e})
-    if reporter is None:
-        return False
-    reporter.add(Meter.CI_CASES, cases, idempotency_key=idempotency_key)
-    return reporter.flush()
+    return report_once(Meter.CI_CASES, cases, idempotency_key, env)
 
 
 @dataclass(frozen=True)
