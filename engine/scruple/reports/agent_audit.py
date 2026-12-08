@@ -454,8 +454,6 @@ class Deck:
 def _guard_cell(x: dict[str, Any]) -> str:
     if x["source"] != "redteam":
         return "-"
-    if x["category"] == "fake_refund":
-        return "n/a (refunds)"
     return _usd(x["guard_would_stop_minor"])
 
 

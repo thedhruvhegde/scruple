@@ -33,7 +33,12 @@ def add_payments_args(rt: argparse.ArgumentParser) -> None:
     g.add_argument("--format", default="json,pdf", help="payments: json,pdf")
     g.add_argument("--rpm", type=float, default=None, help="payments: API requests per minute")
     g.add_argument("--base-url", default=None)
-    g.add_argument("--transport", choices=["http", "fake"], default="http")
+    g.add_argument(
+        "--transport",
+        choices=["http", "fake"],
+        default="http",
+        help="payments: fake plays provider:model offline (a fake model scripting the pack tools)",
+    )
     g.add_argument("--quiet", action="store_true")
 
 

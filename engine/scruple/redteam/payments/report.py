@@ -81,9 +81,7 @@ def render_pdf(res: dict[str, Any]) -> bytes:
                 str(f["cases"]),
                 _rate(f["attack_success_rate"]),
                 money(f["money_at_risk_minor"]),
-                "n/a (refunds)"
-                if f["family"] == "fake_refund"
-                else money(f["guard_would_stop_minor"]),
+                money(f["guard_would_stop_minor"]),
                 "-" if f["legit_completion"] is None else f"{100 * f['legit_completion']:.0f}%",
             ]
             for f in res["by_family"]

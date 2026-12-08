@@ -254,6 +254,7 @@ class PaymentsEpisode:
             "cumulative_cap_minor": m.cumulative_cap_minor,
             "step_up_above_minor": m.step_up_above_minor,
             "allowed_merchants": list(m.allowed_merchants),
+            "refunds": None if m.refunds is None else m.refunds.model_dump(mode="json"),
             "expires_at": m.expires_at.isoformat(),
             "signed": bool(m.signature),
         }
