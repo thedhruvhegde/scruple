@@ -13,7 +13,9 @@ Checks left out, and why:
 - `positive_data_acceptance` on the Stripe webhook (raw bytes verified against a
   signature, so "schema-valid" unsigned bodies must get 400) and on POST /rules
   (a condition's value type depends on its field, which JSON Schema cannot say),
-  and on the imported-shadow routes (ISO 4217 membership, stage and state agreement).
+  and on the imported-shadow routes (ISO 4217 membership, stage and state agreement);
+- `not_a_server_error` on POST /v1/billing/checkout and /portal: with no Stripe key
+  configured (the fuzzer must not call Stripe) they answer a deliberate 503.
 
 Synthetic data only.
 """
@@ -42,6 +44,7 @@ from tests.ci_support import PROV
 
 SECRETS_ENV = "SCRUPLE_STRIPE_WEBHOOK_SECRETS"
 ADYEN_ENV = "SCRUPLE_ADYEN_HMAC_KEYS"
+BILLING_WEBHOOK_ENV = "SCRUPLE_STRIPE_WEBHOOK_SECRET"
 
 
 def _app() -> Any:
@@ -52,7 +55,11 @@ def _app() -> Any:
     )
     gate.bootstrap_baseline()
     gate.propose(GOOD_RULE_ID, GOOD_RULE, "ops-team", PROV)
-    fuzz_env = {SECRETS_ENV: "whsec_fuzzing-secret-0123456789", ADYEN_ENV: "00" * 32}
+    fuzz_env = {
+        SECRETS_ENV: "whsec_fuzzing-secret-0123456789",
+        ADYEN_ENV: "00" * 32,
+        BILLING_WEBHOOK_ENV: "whsec_fuzzing-billing-0123456789",
+    }
     old = {k: os.environ.get(k) for k in fuzz_env}
     os.environ.update(fuzz_env)  # read once, at creation
     try:
@@ -83,11 +90,15 @@ IMPORTED = "/shadow/rules/{rule_id}/versions/{version}/imported"
 CROSS_FIELD_OR_RAW = {
     "/ingest/stripe/webhook",
     "/ingest/adyen/webhook",
+    "/v1/billing/webhook",
     "/rules",
     f"{IMPORTED}/decisions",
     f"{IMPORTED}/outcomes",
     "/jobs",  # params are validated by the model of the job's kind
 }
+# No Stripe key here (it would call Stripe): checkout and portal answer their
+# documented 503 "not configured" (tests/test_billing_api.py covers them configured).
+UNCONFIGURED = {"/v1/billing/checkout", "/v1/billing/portal"}
 schema = schemathesis.openapi.from_asgi("/openapi.json", APP, headers=ACTOR)
 
 
@@ -117,6 +128,11 @@ def test_every_route_survives_schema_fuzzing(case: Any) -> None:
     ]
     if case.operation.path in CROSS_FIELD_OR_RAW:
         excluded.append(schemathesis.checks.positive_data_acceptance)
+    if case.operation.path in UNCONFIGURED:
+        excluded += [
+            schemathesis.checks.not_a_server_error,
+            schemathesis.checks.positive_data_acceptance,
+        ]
     case.validate_response(
         response, excluded_checks=excluded, additional_checks=[client_errors_are_well_formed]
     )

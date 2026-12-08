@@ -41,6 +41,7 @@ PUBLIC = {"/health", "/ready", "/version", "/console/static/{name:path}"}
 SIGNED = {
     "/ingest/stripe/webhook",
     "/ingest/adyen/webhook",
+    "/v1/billing/webhook",
     "/metrics",
     # Slack's request signature; scruple's own signed, single-use approval links
     "/integrations/slack/interactions",
