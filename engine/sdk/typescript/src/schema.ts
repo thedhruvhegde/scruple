@@ -497,6 +497,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checkout
+         * @description Start a self-serve upgrade: a Checkout session for the plan's subscription
+         *     plus the metered Guard price. Send the user to `url`.
+         */
+        post: operations["checkout_v1_billing_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Portal
+         * @description A Stripe customer-portal session (change plan, payment method, invoices).
+         */
+        post: operations["portal_v1_billing_portal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Webhook
+         * @description Stripe billing events (signed). 200 for every verified event, handled or not.
+         */
+        post: operations["webhook_v1_billing_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/version": {
         parameters: {
             query?: never;
@@ -635,6 +696,33 @@ export interface components {
             name: string;
             /** Passed */
             passed: boolean;
+        };
+        /** CheckoutIn */
+        CheckoutIn: {
+            /** Account Id */
+            account_id: string;
+            /** Cancel Url */
+            cancel_url: string;
+            /** Coupon */
+            coupon?: string | null;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "startup" | "growth";
+            /** Success Url */
+            success_url: string;
+        };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Customer Id */
+            customer_id: string;
+            /** Livemode */
+            livemode: boolean;
+            /** Session Id */
+            session_id: string;
+            /** Url */
+            url: string;
         };
         /** Condition */
         Condition: {
@@ -1239,6 +1327,20 @@ export interface components {
             /** Three Ds Version */
             three_ds_version?: string | null;
         };
+        /** PortalIn */
+        PortalIn: {
+            /** Account Id */
+            account_id: string;
+            /** Return Url */
+            return_url: string;
+        };
+        /** PortalOut */
+        PortalOut: {
+            /** Customer Id */
+            customer_id: string;
+            /** Url */
+            url: string;
+        };
         /**
          * Provenance
          * @description Where a learned rule came from. Recorded, never trusted for scoring.
@@ -1612,6 +1714,30 @@ export interface components {
              * @default false
              */
             stored?: boolean;
+        };
+        /** WebhookOut */
+        WebhookOut: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Duplicate */
+            duplicate: boolean;
+            /** Event Id */
+            event_id: string;
+            /** Event Type */
+            event_type: string;
+            /** Handled */
+            handled: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Plan */
+            plan?: string | null;
+            /** Received */
+            received: boolean;
+            /** Status */
+            status?: string | null;
         };
         /** WhoAmI */
         WhoAmI: {
@@ -2540,6 +2666,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkout_v1_billing_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    portal_v1_billing_portal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    webhook_v1_billing_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookOut"];
                 };
             };
         };
