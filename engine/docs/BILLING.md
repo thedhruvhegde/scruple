@@ -12,9 +12,10 @@ unless you opt in.
 | catalogue sync | `scruple/billing/sync.py` | `scrumple billing catalog sync [--dry-run]` |
 | Checkout and portal | `scruple/billing/checkout.py` | `POST /v1/billing/checkout`, `POST /v1/billing/portal` |
 | webhooks | `scruple/billing/webhooks.py` | `POST /v1/billing/webhook` |
-| usage reporting | `scruple/billing/usage_sink.py` | `StripeUsageSink.record(event)` |
+| usage reporting | `scruple/billing/usage_sink.py` | `StripeUsageSink.publish(account, events)` |
 | fixed-fee offers | `scruple/billing/offers.py` | `scrumple billing offer invoice ...` |
-| seams to the accounts module | `scruple/billing/ports.py` | `PlanSink`, `BillingAccounts`, `UsageSink` |
+| seams to the accounts module | `scruple/billing/ports.py` | `PlanSink`, `BillingAccounts`, `ProcessedEvents` |
+| the accounts side | `scruple/accounts/billing_link.py` | `BillingLink`, `SQLProcessedEvents`, `wire_billing` |
 
 The older `scrumple billing plan|push` (daily gate-usage totals from the usage ledger,
 configured by a `billing.toml`) is unchanged; see `scruple/billing/push.py`.
@@ -136,14 +137,15 @@ The session is in subscription mode with the plan's price (quantity 1) and the m
 Guard price (no quantity). It carries the account in `client_reference_id`, in the
 session's metadata and in the subscription's metadata (`account_id`, `plan`), so every
 later webhook finds the account. The Stripe customer is the account's existing one
-(from the accounts module, else a Stripe customer search on
+(stored on the account from its first webhook, else a Stripe customer search on
 `metadata['scrumple_account_id']`) or a new one, so an account keeps one customer.
 
-- The caller needs the `admin` permission and may act only for an account
-  `BillingAccounts.can_manage` allows; by default an account id is the caller's tenant.
+- The caller needs the `admin` permission and may act only for an account its own
+  tenant manages (an account created with `POST /v1/keys`; docs/ACCOUNTS.md).
 - `success_url`, `cancel_url` and `return_url` must be https (http only for localhost).
-- `coupon` is applied only for accounts `BillingAccounts.coupon_allowed` approves (by
-  default none). Without a coupon the Checkout page shows a promotion-code box, so a
+- `coupon` is applied only for an account with the `design_partner` flag (set by an
+  admin: `POST /v1/accounts/{account_id}/billing {"design_partner": true}` or
+  `scrumple keys partner --api ACCOUNT`). Without a coupon the Checkout page shows a promotion-code box, so a
   design partner can instead redeem a promotion code made for the coupon in the Stripe
   dashboard.
 - Errors: 400 bad URL or unknown coupon, 403 not this caller's account or coupon, 422
@@ -181,9 +183,9 @@ A subscription that is `canceled`, `unpaid` or `incomplete_expired` puts the acc
 the free plan; `past_due` keeps the plan (Stripe's dunning runs first).
 
 Each handled event becomes a `PlanChange` (account, plan, status, customer,
-subscription, event id and time) given to the `PlanSink`. The sink should ignore a
-change older than the last it applied for that account: Stripe does not deliver in
-order. Answers: 200 for every verified event (`handled: false` with a note for types or
+subscription, event id and time) given to the `PlanSink`, which sets the account's
+plan (audited) and ignores a change older than the last it applied for that account:
+Stripe does not deliver in order. Answers: 200 for every verified event (`handled: false` with a note for types or
 objects billing does not act on, so Stripe stops retrying them), `duplicate: true` for
 an event id already processed, 400 bad signature, 413 body over 512 KiB, 422 not an
 event or a live-mode event on a test-mode server, 503 not configured or the sink failed
@@ -191,8 +193,12 @@ event or a live-mode event on a test-mode server, 503 not configured or the sink
 
 ## Usage reporting
 
-`StripeUsageSink` implements the accounts module's `UsageSink` (`record(event)` with
-`UsageEvent(account_id, meter, quantity, occurred_at, idempotency_key)`). It sums
+`StripeUsageSink` implements the accounts module's `UsageSink`
+(`publish(account, events)`, with the accounts module's `UsageEvent(account_id, meter,
+quantity, occurred_at, idempotency_key)`); with a Stripe key configured the app makes it
+the account service's sink, so every batch newly ingested through `POST /v1/usage`
+reaches it. `publish` only buffers (it runs on the request thread); a background
+thread sends every `flush_every_s` (60 s) and as soon as a batch is full. It sums
 events per (Stripe customer, meter, UTC hour) and sends each sum as one Stripe billing
 meter event (`POST /v1/billing/meter_events`, payload `stripe_customer_id` and `value`)
 when `flush()` runs, when `batch_size` events are buffered, or when the oldest is
@@ -204,8 +210,9 @@ It never raises into the caller. Duplicate keys, accounts without a Stripe custo
 events older than 34 days are dropped and counted in `stats`. Network errors, 429 and
 5xx are retried with exponential backoff and jitter; a bucket that still fails is kept
 with its identifier and retried at the next flush; a 4xx drops the bucket and logs it.
-Buffered usage is in memory: feed the sink from the accounts module's usage table so a
-crash loses nothing (a replayed bucket has the same identifier).
+Buffered usage is in memory, flushed at exit: a crash loses at most the unsent buckets.
+Every event is in the accounts module's usage table first, so it can be fed to the
+sink again (a replayed bucket has the same identifier).
 
 ## Fixed-fee offers
 
@@ -224,19 +231,18 @@ amount and reference).
 
 ## Wiring to the accounts module
 
-`scruple/billing/ports.py` holds the seams; each has a default that works alone:
+`scruple/billing/ports.py` holds the seams; each has a default that works alone (the
+billing tests use them). `scruple/api/app.py` wires the accounts module's implementations
+with `scruple.accounts.billing_link.wire_billing(settings, accounts)`:
 
-- `PlanSink` (default `NoopPlanSink`): the accounts module updates the account's plan.
-- `BillingAccounts` (default `TenantBillingAccounts`): who may manage which account,
-  the stored Stripe customer id, and which accounts may use the design-partner coupon.
-- `ProcessedEvents` (default in memory, bounded): webhook ids already handled. After a
-  restart a redelivered event is applied again, which is harmless because a
-  `PlanChange` is a state with its event time, not a delta; a table makes it exact.
-- `UsageEvent` / `UsageSink`: local copies of the accounts module's shapes. Replace them
-  with imports once that module lands.
+| seam | default (alone) | wired |
+|---|---|---|
+| `PlanSink` | `NoopPlanSink` | `BillingLink`: sets the account's plan, audited, ordered by event time |
+| `BillingAccounts` | `TenantBillingAccounts` | `BillingLink`: the account's managing tenant, its stored customer id, its `design_partner` flag |
+| `ProcessedEvents` | in memory, bounded | `SQLProcessedEvents`: the `billing_webhook_events` table |
+| `UsageEvent` / `UsageSink` | the accounts module's own (re-exported) | `StripeUsageSink` as `AccountService.sink` when `SCRUPLE_STRIPE_SECRET_KEY` is set |
 
-Pass them in `scruple/api/app.py` where the router is mounted:
-`billing_router(BillingService.from_settings(settings, plan_sink=..., accounts=...))`.
+docs/ACCOUNTS.md ("Billing") describes the accounts side and its tables (migration 0019).
 
 ## Testing
 
@@ -247,7 +253,8 @@ against the documented parameter names of its operation.
 
 ```sh
 uv run pytest tests/test_billing_catalog.py tests/test_billing_api.py \
-    tests/test_billing_usage_sink.py tests/test_billing_stripe.py
+    tests/test_billing_usage_sink.py tests/test_billing_stripe.py \
+    tests/accounts/test_billing_link.py   # end to end: key -> checkout -> webhooks -> meters
 ```
 
 To try the flow by hand in test mode: sync the catalogue, start the server with the two

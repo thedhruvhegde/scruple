@@ -50,6 +50,109 @@
         "title": "Account",
         "type": "object"
       },
+      "AccountBilling": {
+        "description": "An account's billing link, as `GET /v1/accounts/{account_id}/billing` shows it.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "design_partner": {
+            "default": false,
+            "title": "Design Partner",
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "plan_event_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Event At"
+          },
+          "plan_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Event Id"
+          },
+          "status_event_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Event At"
+          },
+          "stripe_customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stripe Customer Id"
+          },
+          "subscription_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Id"
+          },
+          "subscription_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Status"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "account_id",
+          "plan"
+        ],
+        "title": "AccountBilling",
+        "type": "object"
+      },
       "AccountKey": {
         "additionalProperties": false,
         "description": "An issued key, as listed: never the secret or its hash.",
@@ -729,6 +832,21 @@
           "report_url"
         ],
         "title": "DecisionOut",
+        "type": "object"
+      },
+      "DesignPartnerIn": {
+        "additionalProperties": false,
+        "description": "`POST /v1/accounts/{account_id}/billing`.",
+        "properties": {
+          "design_partner": {
+            "title": "Design Partner",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "design_partner"
+        ],
+        "title": "DesignPartnerIn",
         "type": "object"
       },
       "DisputeCase": {
@@ -5126,6 +5244,102 @@
         "summary": "Events",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/v1/accounts/{account_id}/billing": {
+      "get": {
+        "description": "The account's plan, Stripe customer and subscription as the billing webhook\nlast set them, and whether it is a design partner.",
+        "operationId": "account_billing_v1_accounts__account_id__billing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountBilling"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Account Billing",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "description": "Mark the account a design partner (allowed the design-partner coupon at\ncheckout), or stop. Audited in the caller's tenant.",
+        "operationId": "set_account_billing_v1_accounts__account_id__billing_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignPartnerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountBilling"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Account Billing",
+        "tags": [
+          "accounts"
         ]
       }
     },

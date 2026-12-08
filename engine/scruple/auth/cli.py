@@ -148,3 +148,9 @@ def add_keys_parser(sub: Any, default_db: str) -> None:
     common(r)
     r.set_defaults(fn=cmd_revoke)
     r.add_argument("key_id")
+
+    dp = ks.add_parser("partner", help="with --api: allow an account the design-partner coupon")
+    common(dp)
+    dp.set_defaults(fn=accounts_cli.cmd_keys_partner)
+    dp.add_argument("account_id")
+    dp.add_argument("--off", action="store_true", help="stop allowing the coupon")

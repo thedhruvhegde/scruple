@@ -139,6 +139,7 @@ def _fill(
 ) -> str:
     values = {
         "key_id": key_id,
+        "account_id": "acct-a",  # the account managed from A (issued in the test)
         "rule_id": rule_id,
         "version": "1",
         "decision_id": decision_id,
@@ -180,6 +181,8 @@ def _bodies(agent: str) -> dict[str, dict[str, Any]]:
             "cancel_url": "https://b.example.com/no",
         },
         "/v1/billing/portal": {"account_id": A, "return_url": "https://b.example.com/"},
+        # B marking A's account a design partner
+        "/v1/accounts/{account_id}/billing": {"design_partner": True},
     }
 
 

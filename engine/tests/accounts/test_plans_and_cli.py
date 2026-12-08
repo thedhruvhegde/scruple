@@ -79,6 +79,24 @@ def test_keys_cli_against_the_api(
     assert main(["keys", "create", "--db", ":memory:"]) == 2
 
 
+def test_keys_partner_cli_sets_the_design_partner_flag(
+    server: Server, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _patch_clients(monkeypatch, server)
+    monkeypatch.setenv("SCRUMPLE_ADMIN_KEY", server.admin["X-API-Key"])
+    assert main(["keys", "partner", "acme"]) == 2  # needs --api
+    assert "--api" in capsys.readouterr().err
+    assert main(["keys", "partner", "acme", "--api"]) == 2  # no such account yet
+    server.issue("acme", "startup")
+    capsys.readouterr()
+    assert main(["keys", "partner", "acme", "--api"]) == 0
+    assert "acme (startup plan) is a design partner" in capsys.readouterr().out
+    assert main(["keys", "partner", "acme", "--api", "--off", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["design_partner"] is False
+    monkeypatch.setenv("SCRUMPLE_ADMIN_KEY", server.reader["X-API-Key"])
+    assert main(["keys", "partner", "acme", "--api"]) == 2  # not an admin
+
+
 def test_usage_cli(
     server: Server, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

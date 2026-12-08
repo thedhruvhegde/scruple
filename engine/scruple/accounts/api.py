@@ -6,8 +6,10 @@
     POST   /v1/keys/verify    {"key": ...} -> plan, limits and this month's usage
     POST   /v1/usage          batch usage ingest for the presented key's account
     GET    /v1/usage          ?month=YYYY-MM: the presented key's account's usage
+    GET    /v1/accounts/{account_id}/billing  the account's billing link (admin)
+    POST   /v1/accounts/{account_id}/billing  {"design_partner": bool} (admin)
 
-Key management needs the gate API's `admin` permission and sees only the caller's
+Key and billing-link management needs the gate API's `admin` permission and sees only the caller's
 tenant's accounts. The other three are authenticated by the account key itself, not
 by the gate's credentials: `verify` reads it from the body, the usage routes from the
 `X-Scrumple-Key` header (`X-API-Key` and `Authorization` are the gate's own). A bad,
@@ -18,9 +20,11 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Path, Query
 
+from scruple.accounts.billing_link import AccountBilling, BillingLink, DesignPartnerIn
 from scruple.accounts.models import (
+    ACCOUNT_ID_PATTERN,
     MONTH_PATTERN,
     AccountKey,
     IngestResult,
@@ -43,6 +47,7 @@ from scruple.accounts.service import (
 from scruple.auth import Permission, Principal, require, signed
 
 Admin = Annotated[Principal, require(Permission.ADMIN)]
+AccountId = Annotated[str, Path(pattern=ACCOUNT_ID_PATTERN)]
 ACCOUNT_KEY_HEADER = "X-Scrumple-Key"
 SCHEME = "account-key"
 
@@ -51,8 +56,11 @@ def _unauthorized() -> HTTPException:
     return HTTPException(401, "invalid account key", headers={"WWW-Authenticate": SCHEME})
 
 
-def accounts_router(service: AccountService) -> APIRouter:
+def accounts_router(service: AccountService, link: BillingLink | None = None) -> APIRouter:
+    """The routes over `service`; `link` (default: one over `service`) backs the billing
+    link routes, and is the one the billing webhook writes through."""
     router = APIRouter(prefix="/v1", tags=["accounts"])
+    billing = link or BillingLink(service)
 
     def account_of(key: str | None) -> str:
         if not key:
@@ -135,6 +143,28 @@ def accounts_router(service: AccountService) -> APIRouter:
         """Usage per meter for `month` (default: the current UTC month), with the plan's
         allowance and what remains of it."""
         return service.usage(account_of(x_scrumple_key), month)
+
+    @router.get("/accounts/{account_id}/billing")
+    def account_billing(account_id: AccountId, principal: Admin) -> AccountBilling:
+        """The account's plan, Stripe customer and subscription as the billing webhook
+        last set them, and whether it is a design partner."""
+        try:
+            return billing.get(account_id, principal.tenant)
+        except UnknownAccountError:
+            raise HTTPException(404, "unknown account") from None
+
+    @router.post("/accounts/{account_id}/billing")
+    def set_account_billing(
+        account_id: AccountId, body: DesignPartnerIn, principal: Admin
+    ) -> AccountBilling:
+        """Mark the account a design partner (allowed the design-partner coupon at
+        checkout), or stop. Audited in the caller's tenant."""
+        try:
+            return billing.set_design_partner(
+                account_id, body.design_partner, principal.subject, principal.tenant
+            )
+        except UnknownAccountError:
+            raise HTTPException(404, "unknown account") from None
 
     return router
 

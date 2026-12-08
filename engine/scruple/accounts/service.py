@@ -33,9 +33,9 @@ import secrets
 import threading
 import time
 from collections import OrderedDict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from pydantic import SecretStr
 
@@ -94,6 +94,7 @@ class InvalidAccountKeyError(Exception):
         super().__init__("invalid account key")
 
 
+@runtime_checkable
 class UsageSink(Protocol):
     """Receives each newly recorded batch of usage, after commit (billing subscribes
     here). Must not block for long; exceptions are logged and ignored."""
@@ -181,6 +182,15 @@ class AccountService:
     def now(self) -> datetime:
         return self._clock.now()
 
+    @property
+    def storage(self) -> Storage:
+        """The gate storage the accounts live in (the billing link shares it)."""
+        return self._storage
+
+    @property
+    def clock(self) -> Clock:
+        return self._clock
+
     def _decoy(self) -> str:
         """Hash of a random secret: what an unknown key id is checked against."""
         with self._lock:
@@ -247,8 +257,16 @@ class AccountService:
         return acct
 
     def set_plan(
-        self, account_id: str, plan: PlanName, actor: str, tenant: str = DEFAULT_TENANT
+        self,
+        account_id: str,
+        plan: PlanName,
+        actor: str,
+        tenant: str = DEFAULT_TENANT,
+        *,
+        detail: Mapping[str, object] | None = None,
     ) -> Account:
+        """Change the account's plan (audited). `detail` is added to the audit entry
+        (the billing link records the Stripe event that caused the change)."""
         acct = self._owned(account_id, tenant)
         if acct.plan is plan:
             return acct
@@ -262,7 +280,12 @@ class AccountService:
                 tenant,
                 EVENT_PLAN_SET,
                 actor,
-                {"account_id": account_id, "from": acct.plan.value, "to": plan.value},
+                {
+                    **(detail or {}),
+                    "account_id": account_id,
+                    "from": acct.plan.value,
+                    "to": plan.value,
+                },
             )
         out = self.get_account(account_id)
         assert out is not None

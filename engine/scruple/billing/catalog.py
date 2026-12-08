@@ -37,9 +37,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
-from enum import StrEnum
 from typing import Final, Literal
 
+from scruple.accounts.plans import Meter
 from scruple.ci.plans import Plan
 from scruple.guard.kit.plans import DEVELOPER
 
@@ -47,13 +47,8 @@ CURRENCY: Final = "usd"
 CENTS: Final = Decimal(100)
 
 
-class UsageMeter(StrEnum):
-    """The usage meters of the accounts module's `UsageSink` (`UsageEvent.meter`)."""
-
-    CI_CASES = "ci_cases"
-    GUARD_CHECKS = "guard_checks"
-    REDTEAM_RUNS = "redteam_runs"
-    AUDIT_RUNS = "audit_runs"
+# The accounts module's meters (`UsageEvent.meter`): one definition.
+UsageMeter = Meter
 
 
 @dataclass(frozen=True)

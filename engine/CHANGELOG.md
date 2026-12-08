@@ -13,6 +13,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 - add payment-agent red-team pack (scrumple redteam payments) and agent audit findings deck (scrumple audit --agent)
 - add self-serve billing: price catalogue, `scrumple billing catalog sync`, Stripe Checkout and portal, signed billing webhooks, Stripe usage sink, fixed-fee offer invoices (build-billing)
 - add accounts: hashed api keys, one plan table, idempotent monthly metering, /v1/keys and /v1/usage, key verification with cache and safe fallback for ci and guard (build-accounts)
+- wire billing to accounts: stripe webhooks set account plans (audited, ordered by event time), stored stripe customer ids, design-partner flag for the coupon, persistent processed events (migration 0019), stripe meters fed from /v1/usage, red-team and audit runs metered; growth listed at $6k/mo on an annual commitment (build-wire-billing)
 - add typescript sdk with generated types and mcp example (1ef5d77)
 - add typed python client with paging and retries (72733fe)
 - add tag release workflow with pypi trusted publishing (d2516cc)

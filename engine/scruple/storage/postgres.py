@@ -28,6 +28,7 @@ from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 
 from scruple.storage import (
+    account_billing,
     accounts,
     billing,
     console_filters,
@@ -231,6 +232,7 @@ SCHEMA = (
     + integrations.POSTGRES_DDL
     + tenants.POSTGRES_DDL
     + accounts.POSTGRES_DDL
+    + account_billing.POSTGRES_DDL
 )
 
 
@@ -380,4 +382,6 @@ GRANT SELECT, INSERT ON {schema}.accounts, {schema}.account_keys,
     {schema}.account_usage_events TO {role};
 GRANT UPDATE (plan, updated_at) ON {schema}.accounts TO {role};
 GRANT UPDATE (revoked_at, last_used_at) ON {schema}.account_keys TO {role};
+GRANT SELECT, INSERT, UPDATE ON {schema}.account_billing TO {role};
+GRANT SELECT, INSERT ON {schema}.billing_webhook_events TO {role};
 """

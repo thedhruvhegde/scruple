@@ -3,6 +3,7 @@
     scrumple keys create --api --account acme --plan growth   # admin; prints the key once
     scrumple keys list --api [--account acme]                 # admin; never the secrets
     scrumple keys revoke --api scr_growth_0123456789abcdef    # admin
+    scrumple keys partner --api acme [--off]                  # admin; design-partner coupon
     scrumple usage [--month 2026-12]                          # the configured key's usage
 
 `--api-url` is the API's base URL (default `$SCRUMPLE_API_URL`, else
@@ -103,6 +104,25 @@ def cmd_keys_revoke(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_keys_partner(args: argparse.Namespace) -> int:
+    """`scrumple keys partner --api ACCOUNT [--off]`: the design-partner flag (admin)."""
+    from scruple.client import ScrupleError
+
+    if not args.api:
+        return _fail(ValueError("keys partner manages accounts on the Scrumple API: add --api"))
+    try:
+        with _admin(args) as c:
+            b = c.set_design_partner(args.account_id, not args.off)
+    except ScrupleError as exc:
+        return _fail(exc)
+    if args.json:
+        print(json.dumps(b.model_dump(mode="json"), sort_keys=True))
+        return 0
+    state = "is a design partner" if b.design_partner else "is not a design partner"
+    print(f"account {b.account_id} ({b.plan.value} plan) {state}")
+    return 0
+
+
 def cmd_usage(args: argparse.Namespace) -> int:
     """`scrumple usage`: this month's usage for `$SCRUMPLE_API_KEY`'s account."""
     from scruple.accounts.remote import API_KEY_ENV
@@ -155,6 +175,7 @@ __all__ = [
     "add_usage_flags",
     "cmd_keys_create",
     "cmd_keys_list",
+    "cmd_keys_partner",
     "cmd_keys_revoke",
     "cmd_usage",
 ]

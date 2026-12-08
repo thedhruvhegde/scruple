@@ -8,6 +8,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from scruple.accounts.models import Account
+from scruple.accounts.models import UsageEvent as AccountsUsageEvent
+from scruple.accounts.plans import PlanName
+from scruple.accounts.service import UsageSink as AccountsUsageSink
 from scruple.billing.ports import UsageEvent, UsageSink
 from scruple.billing.stripe import StripeBillingClient
 from scruple.billing.usage_sink import StripeUsageSink
@@ -42,7 +46,15 @@ def make(fake: FakeStripe, **kw: object) -> tuple[StripeUsageSink, list[float], 
 def ev(
     key: str, n: int = 1, account: str = "acme", meter: str = "guard_checks", at: datetime = NOW
 ) -> UsageEvent:
-    return UsageEvent(account, meter, n, at, key)
+    # Unvalidated, so the sink's own defences against a malformed event are tested too
+    # (an unknown meter, a naive time); valid events are what the account service sends.
+    return UsageEvent.model_construct(
+        account_id=account,
+        meter=meter,  # type: ignore[arg-type]
+        quantity=n,
+        occurred_at=at,
+        idempotency_key=key,
+    )
 
 
 def sent(fake: FakeStripe) -> list[tuple[str, str, int, int]]:
@@ -60,6 +72,31 @@ def sent(fake: FakeStripe) -> list[tuple[str, str, int, int]]:
 def test_it_is_a_usage_sink() -> None:
     sink, _, _ = make(FakeStripe())
     assert isinstance(sink, UsageSink)
+    assert UsageSink is AccountsUsageSink and UsageEvent is AccountsUsageEvent  # one definition
+
+
+def test_publish_buffers_on_the_callers_thread_and_the_background_thread_sends() -> None:
+    fake = FakeStripe()
+    sink, _, _ = make(fake, flush_every_s=3600.0, batch_size=2)
+    acct = Account(
+        account_id="acme",
+        tenant="default",
+        plan=PlanName.GROWTH,
+        created_at=NOW,
+        created_by="ops",
+        updated_at=NOW,
+    )
+    sink.publish(acct, [ev("p1", 3)])
+    assert fake.meter_events == {} and sink.pending == 1  # buffered, not sent inline
+    sink.publish(acct, [ev("p2", 4), ev("p1", 3)])  # a full batch wakes the sender
+    for _ in range(500):
+        if fake.meter_events:
+            break
+        threading.Event().wait(0.01)
+    assert sent(fake) == [("scrumple_guard_checks", "cus_Acme1", 7, int(NOW.timestamp()))]
+    assert sink.stats.duplicate == 1
+    sink.publish(acct, ["not an event"])  # type: ignore[list-item]  # never raises
+    sink.close()
 
 
 def test_events_are_summed_per_customer_meter_and_hour() -> None:
