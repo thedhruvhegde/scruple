@@ -61,6 +61,10 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
+    if getattr(args, "agent", None) or args.action is None:
+        from scruple.reports.agent_audit import cmd_agent_audit
+
+        return cmd_agent_audit(args)
     if args.action != "verify":
         from scruple.audit.cli import dispatch
 
@@ -142,6 +146,10 @@ def cmd_assurance(args: argparse.Namespace) -> int:
 
 
 def cmd_redteam(args: argparse.Namespace) -> int:
+    if getattr(args, "suite", "rules") == "payments":
+        from scruple.redteam.payments.cli import cmd_redteam_payments
+
+        return cmd_redteam_payments(args)
     if getattr(args, "suite", "rules") == "exploits":
         return cmd_redteam_exploits(args)
     if getattr(args, "suite", "rules") == "search":
@@ -293,9 +301,10 @@ def build_parser() -> argparse.ArgumentParser:
         "suite",
         nargs="?",
         default="rules",
-        choices=["rules", "exploits", "search"],
+        choices=["rules", "exploits", "search", "payments"],
         help="rules: attacks on learned rules (default); exploits: dispute-episode exploits; "
-        "search: black-box blind-spot search (--env, --budget)",
+        "search: black-box blind-spot search (--env, --budget); "
+        "payments: payment-agent prompt-injection pack (--agent, --out)",
     )
     rt.add_argument(
         "--env",
@@ -322,10 +331,16 @@ def build_parser() -> argparse.ArgumentParser:
     rt.add_argument("--seeds", type=int, default=300, help="exploits: number of seeds")
     rt.add_argument("--start", type=int, default=0, help="exploits: first seed")
     rt.add_argument("--json", action="store_true", help="exploits: print JSON")
-    au = add("audit", cmd_verify, "verify or anchor the audit trail (hash chain + projections)")
+    __import__("scruple.redteam.payments.cli", fromlist=["x"]).add_payments_args(rt)
+    au = add(
+        "audit",
+        cmd_verify,
+        "verify or anchor the audit trail; or --agent SPEC --out DIR: the agent audit deck",
+    )
     from scruple.audit.cli import add_audit_args
 
     add_audit_args(au)
+    __import__("scruple.reports.agent_audit", fromlist=["x"]).add_agent_audit_args(au)
     add_ci_parser(sub)
     v = add("version", cmd_version, "print version and build metadata", db=False)
     v.add_argument("--json", action="store_true", help="print as JSON")
