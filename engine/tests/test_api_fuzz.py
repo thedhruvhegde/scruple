@@ -95,6 +95,7 @@ CROSS_FIELD_OR_RAW = {
     f"{IMPORTED}/decisions",
     f"{IMPORTED}/outcomes",
     "/jobs",  # params are validated by the model of the job's kind
+    "/v1/ratings",  # artefacts are regraded case by case; the schema cannot say they verify
 }
 # No Stripe key here (it would call Stripe): checkout and portal answer their
 # documented 503 "not configured" (tests/test_billing_api.py covers them configured).

@@ -646,6 +646,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create
+         * @description Compose, sign and record a rating from uploaded artefacts.
+         */
+        post: operations["create_v1_ratings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ratings/{rating_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_v1_ratings__rating_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ratings/{rating_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify */
+        get: operations["verify_v1_ratings__rating_id__verify_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/usage": {
         parameters: {
             query?: never;
@@ -1472,7 +1526,7 @@ export interface components {
          * @description What an account's usage is counted in.
          * @enum {string}
          */
-        "Meter-Input": "ci_cases" | "guard_checks" | "redteam_runs" | "audit_runs";
+        "Meter-Input": "ci_cases" | "guard_checks" | "redteam_runs" | "audit_runs" | "ratings";
         /**
          * MeterUsage
          * @description One meter in one month: used, the plan's allowance and what is left of it.
@@ -1487,6 +1541,23 @@ export interface components {
             remaining: number | null;
             /** Used */
             used: number;
+        };
+        /** MeteringOut */
+        MeteringOut: {
+            /** Account */
+            account: string;
+            /** Duplicate */
+            duplicate: boolean;
+            /** Included */
+            included: number | null;
+            /** Meter */
+            meter: string;
+            /** Month */
+            month: string;
+            /** Used */
+            used: number;
+            /** Within */
+            within: boolean;
         };
         /** Metric */
         Metric: {
@@ -1649,6 +1720,61 @@ export interface components {
         Quota: {
             /** Gate Runs Per Day */
             gate_runs_per_day?: number | null;
+        };
+        /** RatingOut */
+        RatingOut: {
+            /** Created */
+            created: boolean;
+            /** Grade */
+            grade: string;
+            metering?: components["schemas"]["MeteringOut"] | null;
+            /** Rating */
+            rating: {
+                [key: string]: unknown;
+            };
+            /** Rating Id */
+            rating_id: string;
+        };
+        /** RatingRequest */
+        RatingRequest: {
+            /**
+             * Account
+             * @description account to meter `ratings` on
+             */
+            account?: string | null;
+            /** Agent */
+            agent: string;
+            /**
+             * As Of
+             * @description issue date (default: today, UTC)
+             */
+            as_of?: string | null;
+            /**
+             * Exposure
+             * @default 0.01
+             */
+            exposure?: number;
+            /**
+             * Guard
+             * @description Guard evidence-chain records or Guard kit decisions
+             */
+            guard?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Redteam
+             * @description redteam_payments.json
+             */
+            redteam?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Release
+             * @description release-gate report JSON (suite report, gate ci output)
+             */
+            release?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** Readiness */
         Readiness: {
@@ -2097,7 +2223,7 @@ export interface components {
          * @description What an account's usage is counted in.
          * @enum {string}
          */
-        scruple__accounts__plans__Meter: "ci_cases" | "guard_checks" | "redteam_runs" | "audit_runs";
+        scruple__accounts__plans__Meter: "ci_cases" | "guard_checks" | "redteam_runs" | "audit_runs" | "ratings";
         /**
          * Meter
          * @enum {string}
@@ -3286,6 +3412,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountKey"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_v1_ratings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_ratings__rating_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_v1_ratings__rating_id__verify_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

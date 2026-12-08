@@ -10,6 +10,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 - release-gate github action at the repo root, `scrumple ci init`, job summary, free plan limits (build-gate-action)
 - add guard kit: Guard.check facade, local monthly metering, POST /v1/guard/check, ts guardCheck
 - add guard refund rules, step-ups on POST /v1/guard/check, signed webhook alerts (on_decision), offline hosted-model red-team runs and the action self-test workflow (build-guard-followups)
+- add the Scrumple Agent Rating: versioned method (lower confidence bounds, Provisional cap), indicative synthetic expected loss per $1M, recommended limits, signed rating.json and one-page certificate, `scrumple rating run|from|verify`, /v1/ratings, `ratings` meter, optional sealed rating section in the bank evidence pack (build-rating)
 - add payment-agent red-team pack (scrumple redteam payments) and agent audit findings deck (scrumple audit --agent)
 - add self-serve billing: price catalogue, `scrumple billing catalog sync`, Stripe Checkout and portal, signed billing webhooks, Stripe usage sink, fixed-fee offer invoices (build-billing)
 - add accounts: hashed api keys, one plan table, idempotent monthly metering, /v1/keys and /v1/usage, key verification with cache and safe fallback for ci and guard (build-accounts)

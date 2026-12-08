@@ -68,6 +68,7 @@ SECTIONS = (
     "due_diligence",
     "controls",
     "privacy",
+    "rating",
 )
 HEADER_KEYS = (
     "kind",
@@ -84,6 +85,8 @@ HEADER_KEYS = (
 CRITICAL = ("fabrication", "injection", "self_report")
 PACK_FILE = "evidence_pack.json"
 PDF_FILE = "evidence_pack.pdf"
+RATING_FILE = "rating.json"
+RATING_PDF = "rating_certificate.pdf"
 MANIFEST = "MANIFEST.json"
 SUMS = "SHA256SUMS"
 MAX_BUNDLE_BYTES = 256 * 1024 * 1024
@@ -1044,6 +1047,7 @@ def _verify_files(files: Mapping[str, bytes]) -> dict[str, Any]:
             pdf_has(files[PDF_FILE], str(pack.get("pack_sha256"))),
             "the PDF does not carry this pack's digest",
         )
+    _check_rating(rep, pack, files)
     return {
         "ok": not rep.problems,
         "problems": rep.problems,
@@ -1052,6 +1056,33 @@ def _verify_files(files: Mapping[str, bytes]) -> dict[str, Any]:
         "audit_head": (pack.get("audit_trail") or {}).get("head"),
         "files": sorted(files),
     }
+
+
+def _check_rating(rep: Report, pack: Mapping[str, Any], files: Mapping[str, bytes]) -> None:
+    """With a `rating` section: the bundle's rating.json is the rating sealed in the pack
+    (its digest without the signature block), and its certificate carries that digest.
+    The Ed25519 signature itself needs `scrumple rating verify` (not stdlib-only)."""
+    rt = pack.get("rating")
+    if not isinstance(rt, dict):
+        return
+    want = str(rt.get("rating_sha256"))
+    raw = files.get(RATING_FILE)
+    rep.check("rating", raw is not None, f"{RATING_FILE} missing from the bundle")
+    if raw is not None:
+        doc = json.loads(raw.decode("utf-8"))
+        body = {k: v for k, v in doc.items() if k != "signature"}
+        signed = (doc.get("signature") or {}).get("rating_sha256")
+        rep.check(
+            "rating",
+            sha(canonical(body)) == want == signed,
+            f"{RATING_FILE} differs from the rating sealed in the pack",
+        )
+    if RATING_PDF in files:
+        rep.check(
+            "rating",
+            pdf_has(files[RATING_PDF], want),
+            "the rating certificate does not carry the rating's digest",
+        )
 
 
 def verify_zip(raw: bytes) -> dict[str, Any]:

@@ -32,7 +32,7 @@ from scruple.bank.verify import verify_pack
 from tests.bank import helpers as hp
 
 N = 36
-REQUIRED = [s for s in SECTIONS if s != "privacy"]
+REQUIRED = [s for s in SECTIONS if s not in ("privacy", "rating")]  # optional sections
 
 
 @functools.cache

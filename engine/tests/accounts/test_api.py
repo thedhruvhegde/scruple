@@ -76,7 +76,8 @@ def test_usage_ingest_is_idempotent_and_reported_by_month(server: Server) -> Non
     rep = c.get("/v1/usage", headers=h).json()
     assert rep["month"] == "2026-12" and rep["plan"] == "startup"
     used = {m["meter"]: m["used"] for m in rep["meters"]}
-    assert used == {"ci_cases": 200, "guard_checks": 5, "redteam_runs": 0, "audit_runs": 0}
+    used_want = {"ci_cases": 200, "guard_checks": 5, "redteam_runs": 0, "audit_runs": 0}
+    assert used == used_want | {"ratings": 0}
     nov = c.get("/v1/usage?month=2026-11", headers=h).json()
     assert all(m["used"] == 0 for m in nov["meters"])
     assert c.get("/v1/usage?month=2026-13", headers=h).status_code == 422
