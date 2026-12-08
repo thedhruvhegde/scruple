@@ -1,5 +1,8 @@
 """`scruple keys create|list|revoke`: manage API keys from the command line.
 
+With `--api`, the same commands manage account keys on the Scrumple API instead
+(`scruple.accounts.cli`).
+
 The command line runs as the local admin principal (`scruple.auth.local_admin`):
 whoever can run it can already open the database. A new key is printed once, on
 stdout, and never again; only its scrypt hash is stored.
@@ -13,6 +16,7 @@ import sys
 from datetime import timedelta
 from typing import Any
 
+from scruple.accounts import cli as accounts_cli
 from scruple.auth.models import DEFAULT_TENANT, Permission, local_admin
 from scruple.auth.rbac import Role
 
@@ -30,6 +34,11 @@ def _service(args: argparse.Namespace) -> Any:
 def cmd_create(args: argparse.Namespace) -> int:
     from scruple.clock import SystemClock
 
+    if args.api:
+        return accounts_cli.cmd_keys_create(args)
+    if not args.subject:
+        print("error: --subject is required (or --api for an account key)", file=sys.stderr)
+        return 2
     svc, storage = _service(args)
     admin = local_admin(args.tenant)
     expires = SystemClock().now() + timedelta(days=args.expires_days) if args.expires_days else None
@@ -58,6 +67,8 @@ def cmd_create(args: argparse.Namespace) -> int:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
+    if args.api:
+        return accounts_cli.cmd_keys_list(args)
     svc, storage = _service(args)
     try:
         keys = svc.list(args.tenant)
@@ -77,6 +88,8 @@ def cmd_list(args: argparse.Namespace) -> int:
 def cmd_revoke(args: argparse.Namespace) -> int:
     from scruple.auth.keys import UnknownKeyError
 
+    if args.api:
+        return accounts_cli.cmd_keys_revoke(args)
     svc, storage = _service(args)
     try:
         rec = svc.revoke(args.key_id, local_admin(args.tenant).subject, args.tenant)
@@ -102,11 +115,15 @@ def add_keys_parser(sub: Any, default_db: str) -> None:
         )
         p.add_argument("--tenant", default=DEFAULT_TENANT)
         p.add_argument("--json", action="store_true")
+        accounts_cli.add_api_flags(p)  # --api: account keys on the Scrumple API
 
     c = ks.add_parser("create", help="create a key (printed once)")
     common(c)
     c.set_defaults(fn=cmd_create)
-    c.add_argument("--subject", required=True, help="identity recorded as the audit actor")
+    c.add_argument("--subject", help="identity recorded as the audit actor (gate keys)")
+    c.add_argument("--account", help="with --api: the account the key is for")
+    c.add_argument("--plan", choices=["free", "startup", "growth", "enterprise"], default=None)
+    c.add_argument("--name", default="", help="with --api: the account's display name")
     c.add_argument(
         "--scope",
         action="append",
@@ -125,6 +142,7 @@ def add_keys_parser(sub: Any, default_db: str) -> None:
     ls = ks.add_parser("list", help="list a tenant's keys (never the secrets)")
     common(ls)
     ls.set_defaults(fn=cmd_list)
+    ls.add_argument("--account", default=None, help="with --api: one account's keys")
 
     r = ks.add_parser("revoke", help="revoke a key; takes effect on the next request")
     common(r)

@@ -69,8 +69,14 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 
 def add_usage_parser(sub: Any, default_db: str) -> None:
-    u = sub.add_parser("usage", help="usage metering: gate runs, cases replayed, rollouts")
-    us = u.add_subparsers(dest="usage_cmd", required=True)
+    from scruple.accounts.cli import add_usage_flags
+
+    u = sub.add_parser(
+        "usage",
+        help="this month's usage for $SCRUMPLE_API_KEY; `sync`/`report`: local gate metering",
+    )
+    add_usage_flags(u)  # bare `usage`: the configured account key's usage (the API)
+    us = u.add_subparsers(dest="usage_cmd", required=False)
 
     def common(p: argparse.ArgumentParser) -> None:
         p.add_argument(

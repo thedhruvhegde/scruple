@@ -13,8 +13,16 @@
   allowance would be billed at the plan's list price.
 
 Billing never blocks a payment: a usage store that cannot be read or written is logged
-once and the meter carries on counting in memory. Nothing here makes a network call;
-the API key is only checked for shape (`api_key_looks_valid`, a local stub).
+once and the meter carries on counting in memory.
+
+With an account key (`scr_<plan>_<id>_<secret>`) and without `SCRUMPLE_OFFLINE_KEYS=1`,
+the key is verified with the Scrumple API on a background thread
+(`scruple.accounts.remote`), and every check is also reported as `guard_checks` usage,
+batched and fire-and-forget. Neither ever runs on the check's own path: a slow or
+unreachable API changes nothing about a decision. Until the API says otherwise, a key
+of the right shape counts as a key; a key the API rejects stops being one. Under
+`SCRUMPLE_OFFLINE_KEYS=1` (and for the gate API's key format) the key is only checked
+for shape (`api_key_looks_valid`).
 
 The file store is a small JSON document, `{"version": 1, "months": {"2026-12": 42}}`,
 rewritten atomically on every check. Several processes sharing one file may lose an
@@ -32,9 +40,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final, Literal, Protocol
+from typing import TYPE_CHECKING, Final, Literal, Protocol
 
 from scruple.guard.kit.plans import Plan, get_plan
+
+if TYPE_CHECKING:
+    from scruple.accounts.remote import UsageReporter
 
 API_KEY_ENV: Final = "SCRUMPLE_API_KEY"
 USAGE_FILE_ENV: Final = "SCRUMPLE_GUARD_USAGE_FILE"
@@ -59,16 +70,15 @@ def default_usage_path() -> Path:
 
 
 def api_key_looks_valid(key: str | None) -> bool:
-    """Whether `key` has the shape of a Scrumple API key (`scr_<16 hex>_<43 chars>`).
-
-    TODO: validate against the account service (plan, status, revocation) once the
-    hosted metering endpoint exists. Until then this is a local shape check only and
-    makes no network call."""
+    """Whether `key` has the shape of a Scrumple key: an account key
+    (`scr_<plan>_<16 hex>_<43 chars>`) or a gate API key (`scr_<16 hex>_<43 chars>`).
+    A local shape check; it makes no network call (`Meter` verifies account keys)."""
     if not key:
         return False
+    from scruple.accounts.keys import ACCOUNT_KEY_RE
     from scruple.auth.keys import TOKEN_RE
 
-    return TOKEN_RE.fullmatch(key) is not None
+    return TOKEN_RE.fullmatch(key) is not None or ACCOUNT_KEY_RE.fullmatch(key) is not None
 
 
 class UsageStore(Protocol):
@@ -171,7 +181,9 @@ class Meter:
     """Counts checks per calendar month (UTC) and classifies each against the plan.
 
     `api_key` defaults to `$SCRUMPLE_API_KEY`; pass `None` for no key. `clock` returns an
-    aware datetime (default: the system clock in UTC)."""
+    aware datetime (default: the system clock in UTC). `reporter` sends each check as
+    `guard_checks` usage; by default one is made for an account key when not offline
+    (`scruple.accounts.remote.reporter_from_env`); pass `None` for none."""
 
     def __init__(
         self,
@@ -181,17 +193,52 @@ class Meter:
         api_key: str | _Unset | None = _ENV,
         clock: Callable[[], datetime] | None = None,
         logger: logging.Logger | None = None,
+        reporter: UsageReporter | _Unset | None = _ENV,
     ) -> None:
         self.plan = get_plan(plan)
         self.store: UsageStore = store if store is not None else FileUsageStore()
         key = os.environ.get(API_KEY_ENV) if isinstance(api_key, _Unset) else api_key
-        self.has_api_key = api_key_looks_valid(key)
+        key = (key or "").strip() or None
+        self._key_shape_ok = api_key_looks_valid(key)
+        self._key_rejected = False  # set when the API says the key is not valid
+        self.key_check: threading.Thread | None = None  # the background key check
+        self.reporter: UsageReporter | None = None
+        if key is not None and self._key_shape_ok:
+            self._start_remote(key, reporter)
+        elif not isinstance(reporter, _Unset):
+            self.reporter = reporter
         self._clock = clock or (lambda: datetime.now(UTC))
         self._log = logger or LOG
         self._last: dict[str, int] = {}  # last count per month: the fallback's start
         self._store_failed = False
         self._warned_over = False
         self._lock = threading.Lock()
+
+    @property
+    def has_api_key(self) -> bool:
+        """A key of the right shape that the API has not rejected."""
+        return self._key_shape_ok and not self._key_rejected
+
+    def _start_remote(self, key: str, reporter: UsageReporter | _Unset | None) -> None:
+        """Online, with an account key: check the key on a background thread and, by
+        default, report checks with a background reporter. An explicit `reporter` is
+        used as given (also offline)."""
+        from scruple.accounts.keys import parse_account_key
+        from scruple.accounts.remote import KeyVerifier, offline_mode, reporter_from_env
+
+        if not isinstance(reporter, _Unset):
+            self.reporter = reporter
+        if offline_mode() or parse_account_key(key) is None:
+            return
+        if isinstance(reporter, _Unset):
+            self.reporter = reporter_from_env(key=key, background=True)
+        verifier = KeyVerifier()  # configured now, from this thread's environment
+
+        def verify() -> None:
+            self._key_rejected = verifier.verify(key).plan is None
+
+        self.key_check = threading.Thread(target=verify, name="scrumple-key", daemon=True)
+        self.key_check.start()
 
     def _status(self, checks: int) -> MeterStatus:
         if checks <= self.plan.free_checks_per_month:
@@ -225,6 +272,8 @@ class Meter:
                     "Payment checks are not affected.",
                     exc,
                 )
+        if self.reporter is not None:
+            self.reporter.add("guard_checks", 1)  # queued only; sent off the check's path
         usage = self._usage(month, checks)
         if usage.status == "over_free_tier":
             with self._lock:

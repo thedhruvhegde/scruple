@@ -293,6 +293,11 @@ def create_app(
     from scruple.usage.api import usage_router
 
     app.include_router(usage_router())  # GET /usage, /usage/events (admin)
+    from scruple.accounts.api import accounts_router
+    from scruple.accounts.service import AccountService
+
+    # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage.
+    app.include_router(accounts_router(AccountService(root.storage, root.clock)))
     from scruple.tenancy.api import tenancy_router
 
     app.include_router(tenancy_router())  # GET /tenant (admin), the caller's own

@@ -146,9 +146,12 @@ Past the allowance:
   `metered="over_free_tier"`, and one warning is logged;
 - with a key, decisions carry `metered="metered"`.
 
-Billing never blocks or changes a payment decision, and the kit makes no network calls.
-The API key is only checked for shape today; validation against the account service is
-a TODO.
+Billing never blocks or changes a payment decision. With an account key
+(`scr_<plan>_<id>_<secret>`) the kit verifies the key with the Scrumple API on a
+background thread and reports each check as `guard_checks` usage in batches, also in the
+background; neither runs on the check's path, and an unreachable API changes nothing.
+`SCRUMPLE_OFFLINE_KEYS=1` turns both off (the key is then only checked for shape).
+See docs/ACCOUNTS.md.
 
 ## Rules
 

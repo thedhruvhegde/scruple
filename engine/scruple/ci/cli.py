@@ -89,6 +89,7 @@ def cmd_ci_run(args: argparse.Namespace) -> int:
     if line:
         print(line)
     append_job_summary(card, line)
+    _report_cases(run.gate, card)
     if applied.run_evidence:
         write_evidence(
             run.gate,
@@ -99,6 +100,29 @@ def cmd_ci_run(args: argparse.Namespace) -> int:
             fail_on_hold=cfg.ci.fail_on_hold,
         )
     return card.exit_code
+
+
+def _report_cases(gate: AgentGate, card: Scorecard) -> None:
+    """Meter the cases this run replayed (`ci_cases`) for the account key, if any.
+    Fire-and-forget: a failure is logged by the reporter and never changes the run."""
+    import logging
+    import os
+    import re
+    import uuid
+
+    from scruple.ci.plans import report_ci_cases
+    from scruple.usage.meter import cases_of
+
+    try:
+        ran = {d.decision_id for d in card.decisions}  # this run's, not the db's history
+        cases = sum(cases_of(r) for r in gate.decisions() if r.decision.decision_id in ran)
+        run_id = os.environ.get("GITHUB_RUN_ID")
+        attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "1")
+        tag = f"gh-{run_id}-{attempt}" if run_id else uuid.uuid4().hex
+        key = re.sub(r"[^A-Za-z0-9._:@-]", "-", f"ci:{card.rule_id}:{card.version}:{tag}")
+        report_ci_cases(cases, key[:200])
+    except Exception:  # metering never changes a run's outcome
+        logging.getLogger("scruple.accounts").debug("ci_cases not reported", exc_info=True)
 
 
 def write_evidence(

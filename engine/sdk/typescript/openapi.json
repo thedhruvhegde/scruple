@@ -1,6 +1,124 @@
 {
   "components": {
     "schemas": {
+      "Account": {
+        "additionalProperties": false,
+        "description": "An organisation that holds keys and a plan, managed from one tenant.",
+        "properties": {
+          "account_id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "pattern": "^[A-Za-z0-9._@:-]{1,128}$",
+            "title": "Created By",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "tenant",
+          "plan",
+          "created_at",
+          "created_by",
+          "updated_at"
+        ],
+        "title": "Account",
+        "type": "object"
+      },
+      "AccountKey": {
+        "additionalProperties": false,
+        "description": "An issued key, as listed: never the secret or its hash.",
+        "properties": {
+          "account_id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "pattern": "^[A-Za-z0-9._@:-]{1,128}$",
+            "title": "Created By",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "key_id": {
+            "pattern": "^scr_(free|startup|growth|enterprise)_[0-9a-f]{16}$",
+            "title": "Key Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "account_id",
+          "tenant",
+          "created_at",
+          "created_by"
+        ],
+        "title": "AccountKey",
+        "type": "object"
+      },
       "Action": {
         "enum": [
           "accept",
@@ -1102,6 +1220,24 @@
         "title": "ImportedShadowSummary",
         "type": "object"
       },
+      "IngestResult": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "duplicates": {
+            "title": "Duplicates",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "duplicates"
+        ],
+        "title": "IngestResult",
+        "type": "object"
+      },
       "IntegrityReport": {
         "properties": {
           "chain": {
@@ -1479,6 +1615,66 @@
         "title": "JobSubmit",
         "type": "object"
       },
+      "KeyCreateIn": {
+        "additionalProperties": false,
+        "description": "`POST /v1/keys`. A new `account` is created on the given `plan` (default free);\nfor an existing account, `plan` (if given) changes its plan.",
+        "properties": {
+          "account": {
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "title": "Account",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "account"
+        ],
+        "title": "KeyCreateIn",
+        "type": "object"
+      },
+      "KeyCreated": {
+        "description": "The new key. `secret` is the whole key, returned this once and never again.",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "key": {
+            "$ref": "#/components/schemas/AccountKey"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "account",
+          "secret"
+        ],
+        "title": "KeyCreated",
+        "type": "object"
+      },
       "LedgerMovement": {
         "additionalProperties": false,
         "description": "A balance change tied to a case, from the merchant's point of view.\n\n`amount_minor` is gross (negative = withdrawn), `fee_minor` is a fee charged\n(positive when assessed), and `net_minor == amount_minor - fee_minor`.",
@@ -1596,14 +1792,63 @@
         "title": "LiveDecisionBatch",
         "type": "object"
       },
-      "Meter": {
+      "Meter-Input": {
+        "description": "What an account's usage is counted in.",
         "enum": [
-          "gate_run",
-          "gate_cases",
-          "rollout"
+          "ci_cases",
+          "guard_checks",
+          "redteam_runs",
+          "audit_runs"
         ],
         "title": "Meter",
         "type": "string"
+      },
+      "MeterUsage": {
+        "description": "One meter in one month: used, the plan's allowance and what is left of it.",
+        "properties": {
+          "included": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/scruple__accounts__plans__Meter"
+          },
+          "over": {
+            "title": "Over",
+            "type": "integer"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "meter",
+          "used",
+          "included",
+          "remaining",
+          "over"
+        ],
+        "title": "MeterUsage",
+        "type": "object"
       },
       "Metric": {
         "properties": {
@@ -1987,6 +2232,71 @@
         },
         "title": "PaymentFacts",
         "type": "object"
+      },
+      "PlanLimitsOut": {
+        "properties": {
+          "ci_custom_profiles": {
+            "title": "Ci Custom Profiles",
+            "type": "boolean"
+          },
+          "ci_evidence_pack": {
+            "title": "Ci Evidence Pack",
+            "type": "boolean"
+          },
+          "ci_max_cases_per_run": {
+            "title": "Ci Max Cases Per Run",
+            "type": "integer"
+          },
+          "ci_partner_history": {
+            "title": "Ci Partner History",
+            "type": "boolean"
+          },
+          "monthly": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/scruple__accounts__plans__Meter"
+            },
+            "title": "Monthly",
+            "type": "object"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "price",
+          "ci_max_cases_per_run",
+          "ci_custom_profiles",
+          "ci_partner_history",
+          "ci_evidence_pack",
+          "monthly"
+        ],
+        "title": "PlanLimitsOut",
+        "type": "object"
+      },
+      "PlanName": {
+        "enum": [
+          "free",
+          "startup",
+          "growth",
+          "enterprise"
+        ],
+        "title": "PlanName",
+        "type": "string"
       },
       "Provenance": {
         "additionalProperties": false,
@@ -2720,7 +3030,7 @@
             "type": "integer"
           },
           "meter": {
-            "$ref": "#/components/schemas/Meter"
+            "$ref": "#/components/schemas/scruple__usage__meter__Meter"
           },
           "period": {
             "enum": [
@@ -2761,6 +3071,25 @@
         "title": "UsageAggregate",
         "type": "object"
       },
+      "UsageBatch": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/UsageIn"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "UsageBatch",
+        "type": "object"
+      },
       "UsageEvent": {
         "additionalProperties": false,
         "properties": {
@@ -2775,7 +3104,7 @@
             "type": "string"
           },
           "meter": {
-            "$ref": "#/components/schemas/Meter"
+            "$ref": "#/components/schemas/scruple__usage__meter__Meter"
           },
           "quantity": {
             "maximum": 4.611686018427388e+18,
@@ -2830,6 +3159,69 @@
         "title": "UsageEvent",
         "type": "object"
       },
+      "UsageIn": {
+        "additionalProperties": false,
+        "description": "One event in a `POST /v1/usage` batch (the account comes from the key).",
+        "properties": {
+          "idempotency_key": {
+            "pattern": "^[A-Za-z0-9._:@-]{1,200}$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/Meter-Input"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "meter",
+          "quantity",
+          "occurred_at",
+          "idempotency_key"
+        ],
+        "title": "UsageIn",
+        "type": "object"
+      },
+      "UsageReport": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "meters": {
+            "items": {
+              "$ref": "#/components/schemas/MeterUsage"
+            },
+            "title": "Meters",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          }
+        },
+        "required": [
+          "account_id",
+          "plan",
+          "month",
+          "meters"
+        ],
+        "title": "UsageReport",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2868,6 +3260,64 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerifyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "VerifyIn",
+        "type": "object"
+      },
+      "VerifyOut": {
+        "description": "`POST /v1/keys/verify`: the key's account, plan, limits and this month's usage.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlanLimitsOut"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageReport"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "account_id",
+          "key_id",
+          "plan",
+          "limits",
+          "usage",
+          "checked_at"
+        ],
+        "title": "VerifyOut",
         "type": "object"
       },
       "VerifyResult": {
@@ -3001,6 +3451,26 @@
         ],
         "title": "WhoAmI",
         "type": "object"
+      },
+      "scruple__accounts__plans__Meter": {
+        "description": "What an account's usage is counted in.",
+        "enum": [
+          "ci_cases",
+          "guard_checks",
+          "redteam_runs",
+          "audit_runs"
+        ],
+        "title": "Meter",
+        "type": "string"
+      },
+      "scruple__usage__meter__Meter": {
+        "enum": [
+          "gate_run",
+          "gate_cases",
+          "rollout"
+        ],
+        "title": "Meter",
+        "type": "string"
       }
     }
   },
@@ -4467,6 +4937,310 @@
         "summary": "Events",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/v1/keys": {
+      "get": {
+        "description": "The caller's tenant's account keys, oldest first, without secrets.",
+        "operationId": "list_keys_v1_keys_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 63,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountKey"
+                  },
+                  "title": "Response List Keys V1 Keys Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Keys",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "description": "Issue a key for `account` (created on `plan` if new). The response holds the\nwhole key in `secret`; it is not stored and cannot be shown again.",
+        "operationId": "create_key_v1_keys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Key",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/v1/keys/verify": {
+      "post": {
+        "description": "The key's account, plan, plan limits and this month's usage (UTC).",
+        "operationId": "verify_key_v1_keys_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Key",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/v1/keys/{key_id}": {
+      "delete": {
+        "operationId": "revoke_key_v1_keys__key_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountKey"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Key",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "description": "Usage per meter for `month` (default: the current UTC month), with the plan's\nallowance and what remains of it.",
+        "operationId": "usage_v1_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-scrumple-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Scrumple-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "description": "Record a batch of usage. Idempotent: an `idempotency_key` already recorded\nfor the account is counted in `duplicates` and changes nothing.",
+        "operationId": "ingest_usage_v1_usage_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-scrumple-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Scrumple-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingest Usage",
+        "tags": [
+          "accounts"
         ]
       }
     },

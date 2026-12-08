@@ -45,6 +45,9 @@ SIGNED = {
     # Slack's request signature; scruple's own signed, single-use approval links
     "/integrations/slack/interactions",
     "/integrations/approval-links/{token}",
+    # the account key itself (scruple.accounts.api): verify and metered usage
+    "/v1/keys/verify",
+    "/v1/usage",
 }
 
 

@@ -55,6 +55,7 @@ LISTS = {
     "/usage",
     "/tenant",  # the caller's own tenant record
     "/usage/events",
+    "/v1/keys",  # the caller's tenant's account keys
     # console pages that list the caller's own tenant (or the shared synthetic runs)
     "/console/",
     "/console/rules",
@@ -82,6 +83,7 @@ CREATES = {
     "/integrations/settings",
     "/integrations/webhooks",
     "/integrations/dispatch",
+    "/v1/keys",  # an account key in the caller's own tenant
 }
 CFG = GateConfig(n_cases=1_000, bootstrap_resamples=100, canary_n_cases=1_000)
 
@@ -128,8 +130,15 @@ def _routes(w: World) -> list[Any]:
     return list(iter_routes(cast(FastAPI, w.client.app)))
 
 
-def _fill(path: str, rule_id: str, decision_id: str, job_id: str = "job-00000001") -> str:
+def _fill(
+    path: str,
+    rule_id: str,
+    decision_id: str,
+    job_id: str = "job-00000001",
+    key_id: str = "scr_growth_0000000000000000",
+) -> str:
     values = {
+        "key_id": key_id,
         "rule_id": rule_id,
         "version": "1",
         "decision_id": decision_id,
@@ -229,13 +238,23 @@ def test_no_route_reaches_another_tenants_data(
         actor="proposer-bank-a",
     )
     markers.append(f'"job_id":"{a_job.job_id}"')
+    # an account key managed from A: B can neither list nor revoke it
+    from scruple.accounts.service import AccountService
+
+    accounts = AccountService(w.db, SteppingClock(), FAST)
+    if not accounts.list_keys(A):
+        accounts.issue_key("acct-a", "admin-a", tenant=A)
+    a_key = accounts.list_keys(A)[0].key_id
+    markers.append(a_key)
+    a_head = a.audit.head()  # issuing the key appended to A's chain
+    markers[0] = a_head
 
     for route in _routes(w):
         if {p.kind for p in protection_of(route)} != {"permission"}:
             continue  # public or self-authenticating: reveals no tenant data
         method = sorted(route.methods or {"GET"})[0].lower()
         for role, hdr in w.headers[B].items():
-            path = _fill(route.path, target_rule, target_decision, a_job.job_id)
+            path = _fill(route.path, target_rule, target_decision, a_job.job_id, a_key)
             body = _body(route, f"{role}-{B}")
             kw: dict[str, Any] = {"headers": hdr}
             if body is not None:
@@ -258,6 +277,7 @@ def test_no_route_reaches_another_tenants_data(
                 assert r.status_code in (200, 403, 404), (route.path, role, text)
             else:
                 assert r.status_code in (403, 404), (route.path, role, r.status_code, text)
+    assert accounts.list_keys(A)[0].revoked_at is None
     assert a.audit.head() == a_head
     assert [d.decision for d in a.decisions()] == a_decisions
     # control: the same probes do reach the data with A's own credentials

@@ -497,6 +497,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Keys
+         * @description The caller's tenant's account keys, oldest first, without secrets.
+         */
+        get: operations["list_keys_v1_keys_get"];
+        put?: never;
+        /**
+         * Create Key
+         * @description Issue a key for `account` (created on `plan` if new). The response holds the
+         *     whole key in `secret`; it is not stored and cannot be shown again.
+         */
+        post: operations["create_key_v1_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/keys/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Key
+         * @description The key's account, plan, plan limits and this month's usage (UTC).
+         */
+        post: operations["verify_key_v1_keys_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Key */
+        delete: operations["revoke_key_v1_keys__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Usage
+         * @description Usage per meter for `month` (default: the current UTC month), with the plan's
+         *     allowance and what remains of it.
+         */
+        get: operations["usage_v1_usage_get"];
+        put?: never;
+        /**
+         * Ingest Usage
+         * @description Record a batch of usage. Idempotent: an `idempotency_key` already recorded
+         *     for the account is counted in `duplicates` and changes nothing.
+         */
+        post: operations["ingest_usage_v1_usage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/version": {
         parameters: {
             query?: never;
@@ -518,6 +606,62 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Account
+         * @description An organisation that holds keys and a plan, managed from one tenant.
+         */
+        Account: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /**
+             * Name
+             * @default
+             */
+            name?: string;
+            plan: components["schemas"]["PlanName"];
+            /** Tenant */
+            tenant: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * AccountKey
+         * @description An issued key, as listed: never the secret or its hash.
+         */
+        AccountKey: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /** Key Id */
+            key_id: string;
+            /** Last Used At */
+            last_used_at?: string | null;
+            /** Revoked At */
+            revoked_at?: string | null;
+            /** Tenant */
+            tenant: string;
+        };
         /**
          * Action
          * @enum {string}
@@ -942,6 +1086,13 @@ export interface components {
             /** Resolved */
             resolved: number;
         };
+        /** IngestResult */
+        IngestResult: {
+            /** Accepted */
+            accepted: number;
+            /** Duplicates */
+            duplicates: number;
+        };
         /** IntegrityReport */
         IntegrityReport: {
             chain: components["schemas"]["VerifyResult"];
@@ -1086,6 +1237,36 @@ export interface components {
             timeout_s?: number;
         };
         /**
+         * KeyCreateIn
+         * @description `POST /v1/keys`. A new `account` is created on the given `plan` (default free);
+         *     for an existing account, `plan` (if given) changes its plan.
+         */
+        KeyCreateIn: {
+            /** Account */
+            account: string;
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /**
+             * Name
+             * @default
+             */
+            name?: string;
+            plan?: components["schemas"]["PlanName"] | null;
+        };
+        /**
+         * KeyCreated
+         * @description The new key. `secret` is the whole key, returned this once and never again.
+         */
+        KeyCreated: {
+            account: components["schemas"]["Account"];
+            key: components["schemas"]["AccountKey"];
+            /** Secret */
+            secret: string;
+        };
+        /**
          * LedgerMovement
          * @description A balance change tied to a case, from the merchant's point of view.
          *
@@ -1138,9 +1319,25 @@ export interface components {
         };
         /**
          * Meter
+         * @description What an account's usage is counted in.
          * @enum {string}
          */
-        Meter: "gate_run" | "gate_cases" | "rollout";
+        "Meter-Input": "ci_cases" | "guard_checks" | "redteam_runs" | "audit_runs";
+        /**
+         * MeterUsage
+         * @description One meter in one month: used, the plan's allowance and what is left of it.
+         */
+        MeterUsage: {
+            /** Included */
+            included: number | null;
+            meter: components["schemas"]["scruple__accounts__plans__Meter"];
+            /** Over */
+            over: number;
+            /** Remaining */
+            remaining: number | null;
+            /** Used */
+            used: number;
+        };
         /** Metric */
         Metric: {
             /**
@@ -1239,6 +1436,29 @@ export interface components {
             /** Three Ds Version */
             three_ds_version?: string | null;
         };
+        /** PlanLimitsOut */
+        PlanLimitsOut: {
+            /** Ci Custom Profiles */
+            ci_custom_profiles: boolean;
+            /** Ci Evidence Pack */
+            ci_evidence_pack: boolean;
+            /** Ci Max Cases Per Run */
+            ci_max_cases_per_run: number;
+            /** Ci Partner History */
+            ci_partner_history: boolean;
+            /** Monthly */
+            monthly: {
+                [key: string]: number | null;
+            };
+            plan: components["schemas"]["PlanName"];
+            /** Price */
+            price: string;
+        };
+        /**
+         * PlanName
+         * @enum {string}
+         */
+        PlanName: "free" | "startup" | "growth" | "enterprise";
         /**
          * Provenance
          * @description Where a learned rule came from. Recorded, never trusted for scoring.
@@ -1522,7 +1742,7 @@ export interface components {
         UsageAggregate: {
             /** Events */
             events: number;
-            meter: components["schemas"]["Meter"];
+            meter: components["schemas"]["scruple__usage__meter__Meter"];
             /**
              * Period
              * @enum {string}
@@ -1543,6 +1763,11 @@ export interface components {
             /** Tenant */
             tenant: string;
         };
+        /** UsageBatch */
+        UsageBatch: {
+            /** Events */
+            events: components["schemas"]["UsageIn"][];
+        };
         /** UsageEvent */
         UsageEvent: {
             /**
@@ -1552,7 +1777,7 @@ export interface components {
             at: string;
             /** Event Key */
             event_key: string;
-            meter: components["schemas"]["Meter"];
+            meter: components["schemas"]["scruple__usage__meter__Meter"];
             /** Quantity */
             quantity: number;
             /** Rule Id */
@@ -1563,6 +1788,32 @@ export interface components {
             tenant: string;
             /** Version */
             version?: number | null;
+        };
+        /**
+         * UsageIn
+         * @description One event in a `POST /v1/usage` batch (the account comes from the key).
+         */
+        UsageIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            meter: components["schemas"]["Meter-Input"];
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** UsageReport */
+        UsageReport: {
+            /** Account Id */
+            account_id: string;
+            /** Meters */
+            meters: components["schemas"]["MeterUsage"][];
+            /** Month */
+            month: string;
+            plan: components["schemas"]["PlanName"];
         };
         /** ValidationError */
         ValidationError: {
@@ -1576,6 +1827,31 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerifyIn */
+        VerifyIn: {
+            /** Key */
+            key: string;
+        };
+        /**
+         * VerifyOut
+         * @description `POST /v1/keys/verify`: the key's account, plan, limits and this month's usage.
+         */
+        VerifyOut: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Key Id */
+            key_id: string;
+            limits: components["schemas"]["PlanLimitsOut"];
+            plan: components["schemas"]["PlanName"];
+            usage: components["schemas"]["UsageReport"];
+            /** Valid */
+            valid: boolean;
         };
         /** VerifyResult */
         VerifyResult: {
@@ -1628,6 +1904,17 @@ export interface components {
             /** Tenant */
             tenant: string;
         };
+        /**
+         * Meter
+         * @description What an account's usage is counted in.
+         * @enum {string}
+         */
+        scruple__accounts__plans__Meter: "ci_cases" | "guard_checks" | "redteam_runs" | "audit_runs";
+        /**
+         * Meter
+         * @enum {string}
+         */
+        scruple__usage__meter__Meter: "gate_run" | "gate_cases" | "rollout";
     };
     responses: never;
     parameters: never;
@@ -2531,6 +2818,202 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_keys_v1_keys_get: {
+        parameters: {
+            query?: {
+                account?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKey"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_key_v1_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeyCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_key_v1_keys_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_key_v1_keys__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKey"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usage_v1_usage_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: {
+                "x-scrumple-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ingest_usage_v1_usage_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-scrumple-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestResult"];
                 };
             };
             /** @description Validation Error */

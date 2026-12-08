@@ -119,16 +119,20 @@ is HOLD on 200 cases and RELEASE on 3,000). That is why the starter config sets
 
 With a key, put it in a repository secret named `SCRUMPLE_API_KEY`; the action passes
 it to the engine as the `SCRUMPLE_API_KEY` environment variable (on GitLab, set it as
-a masked CI/CD variable). The limits live in one module, `scruple/ci/plans.py`.
+a masked CI/CD variable). The limits live in one table, `scruple/accounts/plans.py`
+(read by `scruple/ci/plans.py`).
 
-What this release does not do, stated plainly:
+How keys are checked (docs/ACCOUNTS.md):
 
-- **Keys are checked offline by a local stub.** The plan is read from the key's prefix
-  (`scr_startup_...`, `scr_growth_...`); nothing is sent over the network and a key is
-  not verified against any server. Server-side validation is a TODO behind a pluggable
-  validator (`resolve_plan(validator=...)`).
-- **The cap is per run, not per month.** Monthly metering needs state outside the run
-  and is not implemented.
+- **Keys are verified with the Scrumple API** (`POST /v1/keys/verify` on
+  `SCRUMPLE_API_URL`, default https://api.scrumple.org) with a 3-second timeout, and the
+  answer is cached locally for 24 hours. If the API cannot be reached the run uses the
+  last verified plan, else the free plan; billing being down never fails a run.
+  `SCRUMPLE_OFFLINE_KEYS=1` keeps the old offline behaviour (the plan is read from the
+  key's prefix and nothing is sent).
+- **The cap is per run; usage is metered per month.** After a run with an account key,
+  the cases it ran are reported as `ci_cases` (fire-and-forget). Monthly allowances are
+  reported by `scrumple usage`; they never stop a run.
 - The action has been checked structurally and its mode logic run locally with bash
   (tests/test_release_gate_action.py); it has not been run on github.com.
 
