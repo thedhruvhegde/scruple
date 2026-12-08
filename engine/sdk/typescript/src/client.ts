@@ -19,6 +19,8 @@ import type {
   BuildInfo,
   Decision,
   DecisionOut,
+  GuardCheckIn,
+  GuardCheckOut,
   IntegrityReport,
   LiveDecision,
   Provenance,
@@ -293,6 +295,22 @@ export class Client {
 
   shadowSummary(ruleId: string, version: number): Promise<ShadowSummary> {
     return this.json("GET", `/shadow/rules/${seg(ruleId)}/versions/${int(version)}`);
+  }
+
+  // --- guard kit ------------------------------------------------------------------
+
+  /**
+   * Pre-flight check of one agent payment against a registered mandate: POST
+   * /v1/guard/check on the Guard pre-flight server (point baseUrl at it). A decision is
+   * a 200 whatever the verdict. The Idempotency-Key is required: the same key and body
+   * return the stored decision. Never retried (POST).
+   */
+  guardCheck(body: GuardCheckIn, options: { idempotencyKey: string }): Promise<GuardCheckOut> {
+    if (!options.idempotencyKey) throw new TypeError("guardCheck needs an idempotencyKey");
+    return this.json("POST", "/v1/guard/check", {
+      json: body,
+      headers: { "idempotency-key": options.idempotencyKey },
+    });
   }
 
   // --- audit ----------------------------------------------------------------------

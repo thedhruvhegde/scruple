@@ -8,6 +8,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 ### Added
 
 - release-gate github action at the repo root, `scrumple ci init`, job summary, free plan limits (build-gate-action)
+- add guard kit: Guard.check facade, local monthly metering, POST /v1/guard/check, ts guardCheck
 - add typescript sdk with generated types and mcp example (1ef5d77)
 - add typed python client with paging and retries (72733fe)
 - add tag release workflow with pypi trusted publishing (d2516cc)

@@ -4,8 +4,11 @@
     GET  /v1/protocols                    what each adapter verifies, models, does not cover
     POST /v1/mandates                     register a signed Guard mandate and its merchants
     POST /v1/preflight/{protocol}         check one protocol object (Idempotency-Key required)
+    POST /v1/guard/check                  the Guard kit's check (scruple.guard.kit): a native
+                                          payment or a protocol object, with the in-mandate
+                                          alternative amount and the meter (Idempotency-Key)
     POST /v1/step-ups/{step_up_id}        the user's signed answer to a step-up
-    GET  /v1/evidence                     evidence chain length and head
+    GET  /v1/evidence                    evidence chain length and head
     POST /v1/badges/verify                check a certificate badge against an issuer key
 
 Contract (`API_VERSION`): a decision is a 200 whatever the verdict; errors are
@@ -35,7 +38,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from scruple.guard.evidence import EvidenceChain
-from scruple.guard.mandate import Mandate, MerchantRecord
+from scruple.guard.kit.guard import NATIVE, Guard, ProtocolPayment
+from scruple.guard.kit.metering import MemoryUsageStore, Meter
+from scruple.guard.mandate import Mandate, MerchantRecord, PaymentRequest
 from scruple.guard.protocols import ADAPTERS, NAMES
 from scruple.guard.protocols.base import VerifyContext, parse_time
 from scruple.guard.protocols.money import MoneyError, loads_strict
@@ -75,6 +80,8 @@ class PreflightService:
     registries: dict[str, dict[str, MerchantRecord]] = field(default_factory=dict)
     chain: EvidenceChain = field(default_factory=EvidenceChain)
     pending: dict[str, _Pending] = field(default_factory=dict)
+    # Guard kit metering for /v1/guard/check: in memory, the developer plan's allowance
+    meter: Meter = field(default_factory=lambda: Meter(store=MemoryUsageStore()))
     _idem: OrderedDict[str, tuple[str, int, dict[str, Any]]] = field(default_factory=OrderedDict)
     _lock: threading.RLock = field(default_factory=threading.RLock)
 
@@ -159,6 +166,80 @@ class PreflightService:
             while len(self._idem) > MAX_IDEMPOTENCY:
                 self._idem.popitem(last=False)
             return 200, out, False
+
+    def guard_check(self, body: Mapping[str, Any], idem: str) -> tuple[dict[str, Any], bool]:
+        """`scruple.guard.kit.Guard.check` over a mandate's session. Body
+        `{mandate_id?, protocol?, payment | payload, at?}`: `protocol` is `native` (the
+        default; `payment` is a Guard PaymentRequest, its `at` replaced by the decision
+        time) or an adapter name (`payload` is the protocol object). Shares spend state,
+        evidence and idempotency with /v1/preflight."""
+        if set(body) - {"mandate_id", "protocol", "payment", "payload", "at"}:
+            raise ApiError(
+                400, "bad_request", "body is {mandate_id?, protocol?, payment | payload, at?}"
+            )
+        protocol = body.get("protocol", NATIVE)
+        if protocol != NATIVE and protocol not in ADAPTERS:
+            raise ApiError(
+                404,
+                "unknown_protocol",
+                f"unknown protocol {protocol!r}; choose from {NATIVE}, {', '.join(NAMES)}",
+            )
+        mid = body.get("mandate_id")
+        if mid is not None and (not isinstance(mid, str) or len(mid) > 128):
+            raise ApiError(400, "bad_request", "mandate_id must be a string")
+        if protocol == NATIVE and (mid is None or "payment" not in body or "payload" in body):
+            raise ApiError(400, "bad_request", "a native check is {mandate_id, payment, at?}")
+        if protocol != NATIVE and ("payload" not in body or "payment" in body):
+            raise ApiError(
+                400, "bad_request", "a protocol check is {mandate_id?, protocol, payload, at?}"
+            )
+        fp = hashlib.sha256(f"guard|{canonical_json(_plain(body))}".encode()).hexdigest()
+        with self._lock:
+            hit = self._idem.get(idem)
+            if hit is not None:
+                if hit[0] != fp:
+                    raise ApiError(
+                        409,
+                        "idempotency_conflict",
+                        "this Idempotency-Key was used with another request",
+                    )
+                return hit[2], True
+            now = self.clock()
+            if body.get("at") is not None:
+                if not self.allow_client_time:
+                    raise ApiError(
+                        400, "client_time_not_allowed", "decision time is the server clock"
+                    )
+                try:
+                    now = parse_time(body["at"], "at")
+                except Exception as exc:
+                    raise ApiError(400, "bad_request", f"at: {exc}") from None
+            sess = self._session(mid, protocol)
+            registries: dict[str, Mapping[str, MerchantRecord]] = {}
+            if mid is not None:
+                registries[NATIVE] = self.registries[mid]
+                registries[protocol] = self.registries.get(
+                    f"{mid}|{protocol}", self.registries[mid]
+                )
+            guard = Guard.attach(sess, self.meter, registries=registries, clock=self.clock)
+            if protocol == NATIVE:
+                try:
+                    req = PaymentRequest.model_validate(body["payment"])
+                except Exception as exc:
+                    raise ApiError(400, "bad_payment", str(exc)[:300]) from None
+                d = guard.check(req, now=now)
+            else:
+                d = guard.check(ProtocolPayment(protocol, body["payload"]), now=now)
+            rec = self.chain.append(d.guard_decision, d.verdict)
+            out = {
+                "api_version": API_VERSION,
+                **d.to_dict(),
+                "evidence": {"seq": rec.seq, "hash": rec.hash},
+            }
+            self._idem[idem] = (fp, 200, out)
+            while len(self._idem) > MAX_IDEMPOTENCY:
+                self._idem.popitem(last=False)
+            return out, False
 
     def answer(self, sid: str, body: Mapping[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -277,6 +358,20 @@ def create_app(service: PreflightService) -> FastAPI:
         body = await _json_body(request)
         status, out, replayed = service.preflight(protocol, body, idem)
         resp = JSONResponse(out, status_code=status)
+        if replayed:
+            resp.headers["Idempotent-Replayed"] = "true"
+        return resp
+
+    @app.post("/v1/guard/check")
+    async def guard_check(request: Request) -> JSONResponse:
+        idem = request.headers.get("idempotency-key")
+        if not idem:
+            raise ApiError(428, "idempotency_key_required", "send an Idempotency-Key header")
+        if len(idem) > 255:
+            raise ApiError(400, "bad_request", "Idempotency-Key is at most 255 characters")
+        body = await _json_body(request)
+        out, replayed = service.guard_check(body, idem)
+        resp = JSONResponse(out)
         if replayed:
             resp.headers["Idempotent-Replayed"] = "true"
         return resp

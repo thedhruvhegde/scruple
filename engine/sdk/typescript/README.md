@@ -42,6 +42,10 @@ for await (const rule of c.iterRules(100)) console.log(rule.rule_id, rule.status
   `Retry-After` honoured. POST is never retried, so an evaluation or approval cannot run twice.
 - paging: `rules({ limit, offset })`, `iterRules(pageSize)`, `iterDecisions(ruleId, pageSize)`,
   driven by the server's `X-Total-Count` header.
+- guard kit: `guardCheck({ mandate_id, payment }, { idempotencyKey })` calls `POST /v1/guard/check`
+  on the Guard pre-flight server (`scrumple guard protocols serve`; set `baseUrl` to it). types
+  `GuardCheckIn` / `GuardCheckOut` are hand-written in `src/types.ts`. see
+  `docs/guard/QUICKSTART.md`.
 
 ## mcp (dispute episodes)
 
