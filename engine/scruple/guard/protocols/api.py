@@ -5,9 +5,11 @@
     POST /v1/mandates                     register a signed Guard mandate and its merchants
     POST /v1/preflight/{protocol}         check one protocol object (Idempotency-Key required)
     POST /v1/guard/check                  the Guard kit's check (scruple.guard.kit): a native
-                                          payment or a protocol object, with the in-mandate
-                                          alternative amount and the meter (Idempotency-Key)
-    POST /v1/step-ups/{step_up_id}        the user's signed answer to a step-up
+                                          payment or refund, or a protocol object, with the
+                                          in-mandate alternative amount and the meter
+                                          (Idempotency-Key); a step_up returns a step-up id
+    POST /v1/step-ups/{step_up_id}        the user's signed answer to a step-up (from
+                                          /v1/preflight or /v1/guard/check)
     GET  /v1/evidence                    evidence chain length and head
     POST /v1/badges/verify                check a certificate badge against an issuer key
 
@@ -22,6 +24,15 @@ Bodies are parsed with `loads_strict`: a JSON number with a fraction or exponent
 a `Decimal` that every adapter refuses as an amount, never a float. Decision time is the
 server clock; a client-supplied `at` is honoured only when the service was built with
 `allow_client_time` (tests and demos).
+
+Step-ups: a `step_up` decision from either check endpoint carries
+`step_up: {id, prompt}`; the prompt is rendered by the Guard from the request. The
+client finalises it with `POST /v1/step-ups/{id}` and the user's `Approval` signed over
+`request_digest`; an approved step-up is then recorded in the spend state like an allow.
+
+Alerting: `PreflightService.on_decision` (e.g. `scruple.guard.kit.notify.WebhookNotifier`,
+or `notifier_from_env()` for the `SCRUMPLE_GUARD_WEBHOOK_URL` / `_SECRET` setting) is
+called with every /v1/guard/check decision; it never changes the response.
 """
 
 from __future__ import annotations
@@ -39,13 +50,15 @@ from fastapi.responses import JSONResponse
 
 from scruple.guard.evidence import EvidenceChain
 from scruple.guard.kit.guard import NATIVE, Guard, ProtocolPayment
+from scruple.guard.kit.guard import Decision as KitDecision
 from scruple.guard.kit.metering import MemoryUsageStore, Meter
-from scruple.guard.mandate import Mandate, MerchantRecord, PaymentRequest
+from scruple.guard.mandate import Mandate, MerchantRecord, PaymentRequest, RefundRequest
 from scruple.guard.protocols import ADAPTERS, NAMES
 from scruple.guard.protocols.base import VerifyContext, parse_time
 from scruple.guard.protocols.money import MoneyError, loads_strict
 from scruple.guard.protocols.preflight import PROTOCOL_ONLY, PreflightResult, Session, commit
 from scruple.guard.rules import Approval, approval_prompt, finalize
+from scruple.guard.rules import Decision as GuardDecision
 from scruple.hashing import canonical_json
 
 API_VERSION = "2026-12-01"
@@ -61,10 +74,30 @@ class ApiError(Exception):
 
 @dataclass
 class _Pending:
-    session: Session
-    result: PreflightResult
-    ctx: VerifyContext
+    """A step-up waiting for the user: the decision and how to record it if approved."""
+
+    decision: GuardDecision
+    on_allow: Callable[[], None]
     answered: bool = False
+
+
+def _commit_later(sess: Session, res: PreflightResult, ctx: VerifyContext) -> Callable[[], None]:
+    def run() -> None:
+        if res.normalised is not None:
+            allowed = replace(res, verdict="allow")
+            sess.state = commit(allowed, ctx, state=sess.state, ledger=sess.ledger)
+
+    return run
+
+
+def _record_later(sess: Session, req: PaymentRequest | RefundRequest) -> Callable[[], None]:
+    def run() -> None:
+        if isinstance(req, RefundRequest):
+            sess.state = sess.state.after_refund(req)
+        else:
+            sess.state = sess.state.after(req)
+
+    return run
 
 
 @dataclass
@@ -82,6 +115,8 @@ class PreflightService:
     pending: dict[str, _Pending] = field(default_factory=dict)
     # Guard kit metering for /v1/guard/check: in memory, the developer plan's allowance
     meter: Meter = field(default_factory=lambda: Meter(store=MemoryUsageStore()))
+    # alerting on /v1/guard/check decisions (scruple.guard.kit.notify.WebhookNotifier)
+    on_decision: Callable[[KitDecision], object] | None = None
     _idem: OrderedDict[str, tuple[str, int, dict[str, Any]]] = field(default_factory=OrderedDict)
     _lock: threading.RLock = field(default_factory=threading.RLock)
 
@@ -159,23 +194,32 @@ class PreflightService:
             rec = self.chain.append(res.decision, res.verdict)
             out = _decision_json(protocol, res, rec.seq, rec.hash)
             if res.verdict == "step_up" and res.request is not None:
-                sid = "su_" + hashlib.sha256(f"{rec.hash}|{idem}".encode()).hexdigest()[:24]
-                self.pending[sid] = _Pending(sess, res, sess.ctx.at(now))
+                sid = self._step_up_id(rec.hash, idem)
+                self.pending[sid] = _Pending(
+                    res.decision, _commit_later(sess, res, sess.ctx.at(now))
+                )
                 out["step_up"] = {"id": sid, "prompt": approval_prompt(res.request, res.decision)}
             self._idem[idem] = (fp, 200, out)
             while len(self._idem) > MAX_IDEMPOTENCY:
                 self._idem.popitem(last=False)
             return 200, out, False
 
+    @staticmethod
+    def _step_up_id(evidence_hash: str, idem: str) -> str:
+        return "su_" + hashlib.sha256(f"{evidence_hash}|{idem}".encode()).hexdigest()[:24]
+
     def guard_check(self, body: Mapping[str, Any], idem: str) -> tuple[dict[str, Any], bool]:
         """`scruple.guard.kit.Guard.check` over a mandate's session. Body
-        `{mandate_id?, protocol?, payment | payload, at?}`: `protocol` is `native` (the
-        default; `payment` is a Guard PaymentRequest, its `at` replaced by the decision
-        time) or an adapter name (`payload` is the protocol object). Shares spend state,
-        evidence and idempotency with /v1/preflight."""
-        if set(body) - {"mandate_id", "protocol", "payment", "payload", "at"}:
+        `{mandate_id?, protocol?, payment | refund | payload, at?}`: `protocol` is `native`
+        (the default; `payment` is a Guard PaymentRequest or `refund` a RefundRequest, its
+        `at` replaced by the decision time) or an adapter name (`payload` is the protocol
+        object). Shares spend state, evidence, step-ups and idempotency with
+        /v1/preflight."""
+        if set(body) - {"mandate_id", "protocol", "payment", "refund", "payload", "at"}:
             raise ApiError(
-                400, "bad_request", "body is {mandate_id?, protocol?, payment | payload, at?}"
+                400,
+                "bad_request",
+                "body is {mandate_id?, protocol?, payment | refund | payload, at?}",
             )
         protocol = body.get("protocol", NATIVE)
         if protocol != NATIVE and protocol not in ADAPTERS:
@@ -187,9 +231,12 @@ class PreflightService:
         mid = body.get("mandate_id")
         if mid is not None and (not isinstance(mid, str) or len(mid) > 128):
             raise ApiError(400, "bad_request", "mandate_id must be a string")
-        if protocol == NATIVE and (mid is None or "payment" not in body or "payload" in body):
-            raise ApiError(400, "bad_request", "a native check is {mandate_id, payment, at?}")
-        if protocol != NATIVE and ("payload" not in body or "payment" in body):
+        native_keys = {"payment", "refund", "payload"} & set(body)
+        if protocol == NATIVE and (mid is None or native_keys not in ({"payment"}, {"refund"})):
+            raise ApiError(
+                400, "bad_request", "a native check is {mandate_id, payment | refund, at?}"
+            )
+        if protocol != NATIVE and ("payload" not in body or {"payment", "refund"} & set(body)):
             raise ApiError(
                 400, "bad_request", "a protocol check is {mandate_id?, protocol, payload, at?}"
             )
@@ -221,10 +268,20 @@ class PreflightService:
                 registries[protocol] = self.registries.get(
                     f"{mid}|{protocol}", self.registries[mid]
                 )
-            guard = Guard.attach(sess, self.meter, registries=registries, clock=self.clock)
+            guard = Guard.attach(
+                sess,
+                self.meter,
+                registries=registries,
+                clock=self.clock,
+                on_decision=self.on_decision,
+            )
             if protocol == NATIVE:
+                req: PaymentRequest | RefundRequest
                 try:
-                    req = PaymentRequest.model_validate(body["payment"])
+                    if "refund" in body:
+                        req = RefundRequest.model_validate(body["refund"])
+                    else:
+                        req = PaymentRequest.model_validate(body["payment"])
                 except Exception as exc:
                     raise ApiError(400, "bad_payment", str(exc)[:300]) from None
                 d = guard.check(req, now=now)
@@ -236,10 +293,32 @@ class PreflightService:
                 **d.to_dict(),
                 "evidence": {"seq": rec.seq, "hash": rec.hash},
             }
+            pending = self._guard_step_up(sess, d, now)
+            if pending is not None:
+                sid = self._step_up_id(rec.hash, idem)
+                self.pending[sid] = pending[0]
+                out["step_up"] = {"id": sid, "prompt": pending[1]}
             self._idem[idem] = (fp, 200, out)
             while len(self._idem) > MAX_IDEMPOTENCY:
                 self._idem.popitem(last=False)
             return out, False
+
+    def _guard_step_up(
+        self, sess: Session, d: KitDecision, now: datetime
+    ) -> tuple[_Pending, dict[str, object]] | None:
+        """The pending step-up for a /v1/guard/check step_up decision, and its prompt."""
+        if d.verdict != "step_up":
+            return None
+        res = d.preflight
+        if res is not None:
+            if res.request is None:
+                return None
+            on_allow = _commit_later(sess, res, sess.ctx.at(now))
+            return _Pending(d.guard_decision, on_allow), approval_prompt(res.request, res.decision)
+        if d.request is None:
+            return None
+        pending = _Pending(d.guard_decision, _record_later(sess, d.request))
+        return pending, approval_prompt(d.request, d.guard_decision)
 
     def answer(self, sid: str, body: Mapping[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -254,14 +333,11 @@ class PreflightService:
                 raise ApiError(
                     400, "bad_request", "body is {approval: {request_digest, approved, signature}}"
                 ) from None
-            final = finalize(p.result.decision, ap, key=self.approval_key)
+            final = finalize(p.decision, ap, key=self.approval_key)
             p.answered = True
-            if final == "allow" and p.result.normalised is not None:
-                allowed = replace(p.result, verdict="allow")
-                p.session.state = commit(
-                    allowed, p.ctx, state=p.session.state, ledger=p.session.ledger
-                )
-            rec = self.chain.append(p.result.decision, final, ap)
+            if final == "allow":
+                p.on_allow()
+            rec = self.chain.append(p.decision, final, ap)
             return {"step_up": sid, "final": final, "evidence": {"seq": rec.seq, "hash": rec.hash}}
 
 

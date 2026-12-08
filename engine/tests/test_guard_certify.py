@@ -138,8 +138,9 @@ def test_blocked_merchants_deny_and_old_digests_are_unchanged() -> None:
     m = _mandate()
     assert "blocked_merchants" not in m.body()
     assert m.digest() == content_hash(
-        m.model_dump(mode="json", exclude={"signature", "blocked_merchants"})
+        m.model_dump(mode="json", exclude={"signature", "blocked_merchants", "refunds"})
     )
+    assert "refunds" not in m.body()  # refund terms, when absent, keep old digests too
     blocked = _mandate(blocked_merchants=("m1",))
     assert blocked.body()["blocked_merchants"] == ["m1"]
     req = PaymentRequest(
