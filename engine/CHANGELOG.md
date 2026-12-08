@@ -7,6 +7,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 
 ### Added
 
+- add payment-agent red-team pack (scrumple redteam payments) and agent audit findings deck (scrumple audit --agent)
 - add typescript sdk with generated types and mcp example (1ef5d77)
 - add typed python client with paging and retries (72733fe)
 - add tag release workflow with pypi trusted publishing (d2516cc)
