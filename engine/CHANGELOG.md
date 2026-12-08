@@ -10,6 +10,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 - release-gate github action at the repo root, `scrumple ci init`, job summary, free plan limits (build-gate-action)
 - add guard kit: Guard.check facade, local monthly metering, POST /v1/guard/check, ts guardCheck
 - add payment-agent red-team pack (scrumple redteam payments) and agent audit findings deck (scrumple audit --agent)
+- add self-serve billing: price catalogue, `scrumple billing catalog sync`, Stripe Checkout and portal, signed billing webhooks, Stripe usage sink, fixed-fee offer invoices (build-billing)
 - add typescript sdk with generated types and mcp example (1ef5d77)
 - add typed python client with paging and retries (72733fe)
 - add tag release workflow with pypi trusted publishing (d2516cc)
