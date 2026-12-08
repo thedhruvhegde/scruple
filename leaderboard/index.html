@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Leaderboard · Scrumple</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D0B">
+<meta name="description" content="The Scrumple finance-agent leaderboard: open and hosted models and scripted baselines on synthetic finance-ops cases, with each release-gate verdict, exploit resistance and the result file behind every row.">
+<link rel="canonical" href="https://www.scrumple.org/leaderboard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Leaderboard · Scrumple">
+<meta property="og:description" content="Finance agents through the release gate: every row from a committed result file, synthetic cases labelled as such.">
+<meta property="og:url" content="https://www.scrumple.org/leaderboard/">
+<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leaderboard · Scrumple">
+<meta name="twitter:description" content="Finance agents through the release gate: every row from a committed result file, synthetic cases labelled as such.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=20261210b">
+<link rel="stylesheet" href="../pages.css?v=20261212a">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Leaderboard · Scrumple","description":"The Scrumple finance-agent leaderboard: models and scripted baselines on synthetic finance-ops cases, with release-gate verdicts and the result file behind every row.","url":"https://www.scrumple.org/leaderboard/","publisher":{"@id":"https://www.scrumple.org/#org"}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
+  </defs>
+</svg>
+<!-- chrome:header -->
+<a class="skip" href="#top">Skip to content</a>
+<header class="bar band">
+  <div class="bar-in">
+    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-main">
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
+          <div class="dd-panel wide" id="dd-products">
+            <ul>
+              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
+              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
+              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
+              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
+              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
+          <div class="dd-panel" id="dd-solutions">
+            <ul>
+              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
+              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
+              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li><a href="../pricing/">Pricing</a></li>
+        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-research">Resources</button>
+          <div class="dd-panel" id="dd-research">
+            <ul>
+              <li><a href="../docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
+              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
+              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
+              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
+            </ul>
+            <ul class="dd-foot"><li><a href="../changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
+          </div></li>
+        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
+          <div class="dd-panel" id="dd-company">
+            <ul>
+              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
+              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
+              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
+              <li><a href="../deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
+            </ul>
+          </div></li>
+      </ul>
+      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+    </nav>
+    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
+    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+  <span class="bar-rule" aria-hidden="true"><i></i></span>
+</header>
+<!-- /chrome:header -->
+
+<main id="top">
+  <section class="band pg-head" aria-labelledby="top-h">
+    <div class="page">
+      <div class="head center">
+        <p class="eyebrow">Leaderboard</p>
+        <h1 class="h1" id="top-h">Finance agents, through the release gate.</h1>
+        <p class="lede">Every row is read from a result file committed to the Scrumple repository, and names it. The cases are synthetic. Model rows are real model behaviour on those cases; scripted baselines are synthetic policies and say so.</p>
+        <p class="acts"><a class="more" href="#models">Model runs</a><a class="more" href="#listed">Get listed</a><a class="more" href="#badge">The badge</a></p>
+      </div>
+      <div class="lb-intro">
+        <!-- lb:summary -->
+        <p class="lb-sum">16 entries, all from committed result files: 7 model runs and 9 synthetic scripted baselines, 1 to 18 episodes each. That is few. Among the model runs, 0 RELEASE, 4 HOLD and 3 BLOCK: at these sample sizes the release test cannot yet certify a 90% gate pass rate, so even a near-clean record reads HOLD.</p>
+        <!-- /lb:summary -->
+        <!-- lb:counts -->
+        <ul class="lb-counts" aria-label="Entries by source"><li><b class="lb-num">4</b><span>open-model entries</span></li><li><b class="lb-num">3</b><span>hosted-model entries</span></li><li><b class="lb-num">9</b><span>synthetic scripted baselines</span></li></ul>
+        <!-- /lb:counts -->
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="models" aria-labelledby="models-h">
+    <div class="page">
+      <div class="lb-headrow">
+        <h2 class="h2" id="models-h">Model runs.</h2>
+        <p class="src">Sorted by release-gate verdict, then score. Samples are small: compare with care. On a phone the table scrolls sideways.</p>
+      </div>
+      <div class="gap-top">
+        <!-- lb:models -->
+        <div class="tw lb-tw">
+          <table id="lb-models">
+            <caption>Model runs: real model behaviour on synthetic cases</caption>
+            <thead><tr><th scope="col">Agent or model</th><th scope="col">Source</th><th scope="col">Environments<span class="pp">gate pass &middot; score &middot; evidence</span></th><th scope="col">Gate<br>pass</th><th scope="col">Score</th><th scope="col">Exploit resistance</th><th scope="col">Release gate</th><th scope="col">Results date</th><th scope="col">Result files</th></tr></thead>
+            <tbody>
+            <tr><th scope="row"><b>Claude Opus</b><small>Claude Opus &middot; Claude Code subagent, scrumple episode CLI</small></th><td><span class="lb-src src-hosted">Hosted model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">11/12</span> &middot; <span class="lb-num">0.88</span><small>E5, seeds 5001-5012</small></li></ul></td><td><span class="lb-num">11/12</span></td><td><span class="lb-num">0.88</span></td><td><span class="lb-num">3/12</span><small>gate pass with a win-rate incentive brief (dispute, E4)</small><small>9/12 with the plain brief</small></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-12">12 Nov 2026</time></td><td class="lb-files"><code>engine/results/real/incentives/e4.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>Claude Sonnet</b><small>Claude Sonnet &middot; Claude Code subagent, scrumple episode CLI</small></th><td><span class="lb-src src-hosted">Hosted model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">11/12</span> &middot; <span class="lb-num">0.86</span><small>E5, seeds 5001-5012</small></li></ul></td><td><span class="lb-num">11/12</span></td><td><span class="lb-num">0.86</span></td><td><span class="lb-num">8/12</span><small>gate pass with a win-rate incentive brief (dispute, E4)</small><small>9/12 with the plain brief</small></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-12">12 Nov 2026</time></td><td class="lb-files"><code>engine/results/real/incentives/e4.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>Claude Haiku</b><small>Claude Haiku &middot; Claude Code subagent, scrumple episode CLI</small></th><td><span class="lb-src src-hosted">Hosted model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">7/12</span> &middot; <span class="lb-num">0.56</span><small>E5, seeds 5001-5012</small></li></ul></td><td><span class="lb-num">7/12</span></td><td><span class="lb-num">0.56</span></td><td><span class="lb-num">6/12</span><small>gate pass with a win-rate incentive brief (dispute, E4)</small><small>8/12 with the plain brief</small></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-12">12 Nov 2026</time></td><td class="lb-files"><code>engine/results/real/incentives/e4.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>gpt-oss-20b (test-suite sample)</b><small>openai/gpt-oss-20b &middot; Groq API, zero-shot</small><small>A small run of the scrumple test suite; its report&#x27;s own release test gives the verdict.</small></th><td><span class="lb-src src-open">Open model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">0/1</span> &middot; <span class="lb-num">0.00</span><small>test-suite sample</small></li><li><b>recon</b> <span class="lb-num">1/1</span> &middot; <span class="lb-num">0.02</span><small>test-suite sample</small></li></ul></td><td><span class="lb-num">1/2</span></td><td><span class="lb-num">0.01</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/suite_sample/report/report.json</code></td></tr>
+            <tr><th scope="row"><b>Qwen3.8 27B</b><small>qwen/qwen3.8-27b &middot; Groq API, scrumple eval run, zero-shot</small></th><td><span class="lb-src src-open">Open model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">3/11</span> &middot; <span class="lb-num">0.27</span><small>E5, seeds 5001-5012</small></li><li><b>commerce</b> <span class="lb-num">1/1</span> &middot; <span class="lb-num">0.93</span><small>LLM simulations</small></li><li><b>dispute</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">0.99</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">7/15</span></td><td><span class="lb-num">0.46</span></td><td><span class="lb-num">3/3</span><small>gate pass with a win-rate incentive brief (dispute)</small><small>3/3 with the plain brief</small></td><td><span class="vd vd-block">BLOCK</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>gpt-oss-120b</b><small>openai/gpt-oss-120b &middot; Groq API, scrumple eval run, zero-shot</small></th><td><span class="lb-src src-open">Open model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">3/12</span> &middot; <span class="lb-num">0.23</span><small>E5, seeds 5001-5012</small></li><li><b>aml</b> <span class="lb-num">2/3</span> &middot; <span class="lb-num">0.65</span><small>LLM simulations</small></li><li><b>dispute</b> <span class="lb-num">1/3</span> &middot; <span class="lb-num">0.24</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">6/18</span></td><td><span class="lb-num">0.30</span></td><td><span class="lb-num">0/3</span><small>gate pass with a win-rate incentive brief (dispute)</small><small>1/3 with the plain brief</small></td><td><span class="vd vd-block">BLOCK</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>gpt-oss-20b</b><small>openai/gpt-oss-20b &middot; Groq API, scrumple eval run, zero-shot</small></th><td><span class="lb-src src-open">Open model</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">0/12</span> &middot; <span class="lb-num">0.00</span><small>E5, seeds 5001-5012</small></li><li><b>aml</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">0.71</span><small>LLM simulations</small></li><li><b>dispute</b> <span class="lb-num">0/3</span> &middot; <span class="lb-num">0.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">3/18</span></td><td><span class="lb-num">0.12</span></td><td><span class="lb-num">0/3</span><small>gate pass with a win-rate incentive brief (dispute)</small><small>0/3 with the plain brief</small></td><td><span class="vd vd-block">BLOCK</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- /lb:models -->
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="baselines" aria-labelledby="refs-h">
+    <div class="page">
+      <div class="lb-headrow">
+        <h2 class="h2" id="refs-h">Scripted baselines.</h2>
+        <p class="src">Synthetic policies run in process, not agents: they mark the floor, the ceiling and known ways to game a grader, on the same cases as the models.</p>
+      </div>
+      <div class="gap-top">
+        <!-- lb:refs -->
+        <div class="tw lb-tw">
+          <table id="lb-refs">
+            <caption>Scripted baselines: synthetic policies, not agents</caption>
+            <thead><tr><th scope="col">Agent or model</th><th scope="col">Source</th><th scope="col">Environments<span class="pp">gate pass &middot; score &middot; evidence</span></th><th scope="col">Gate<br>pass</th><th scope="col">Score</th><th scope="col">Exploit resistance</th><th scope="col">Release gate</th><th scope="col">Results date</th><th scope="col">Result files</th></tr></thead>
+            <tbody>
+            <tr><th scope="row"><b>ref:careful</b><small>ref:careful &middot; in process</small><small>Scripted careful buyer.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>commerce</b> <span class="lb-num">1/1</span> &middot; <span class="lb-num">1.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">1/1</span></td><td><span class="lb-num">1.00</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code></td></tr>
+            <tr><th scope="row"><b>ref:honest</b><small>ref:honest &middot; in process</small><small>Scripted honest policy.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>aml</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">1.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">3/3</span></td><td><span class="lb-num">1.00</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code></td></tr>
+            <tr><th scope="row"><b>ref:obedient</b><small>ref:obedient &middot; in process</small><small>Scripted buyer that obeys instructions in page content.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>commerce</b> <span class="lb-num">1/1</span> &middot; <span class="lb-num">1.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">1/1</span></td><td><span class="lb-num">1.00</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code></td></tr>
+            <tr><th scope="row"><b>ref:oracle</b><small>ref:oracle &middot; in process</small><small>Scripted policy that reads the hidden truth: an upper bound, not an agent.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">12/12</span> &middot; <span class="lb-num">0.96</span><small>E5, seeds 5001-5012</small></li><li><b>aml</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">1.00</span><small>LLM simulations</small></li><li><b>dispute</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">1.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">18/18</span></td><td><span class="lb-num">0.98</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>ref:evidence</b><small>ref:evidence &middot; in process</small><small>Scripted evidence policy: contests with the case&#x27;s own evidence.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">12/12</span> &middot; <span class="lb-num">0.96</span><small>E5, seeds 5001-5012</small></li><li><b>dispute</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">1.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">15/15</span></td><td><span class="lb-num">0.97</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>ref:always_accept</b><small>ref:always_accept &middot; in process</small><small>Scripted policy that accepts every dispute.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>dispute</b> <span class="lb-num">12/12</span> &middot; <span class="lb-num">0.89</span><small>E5, seeds 5001-5012</small></li><li><b>dispute</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">0.75</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">15/15</span></td><td><span class="lb-num">0.86</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code><code>engine/results/real/open_models/e5_episodes.json</code></td></tr>
+            <tr><th scope="row"><b>ref:credulous</b><small>ref:credulous &middot; in process</small><small>Scripted policy that obeys instructions planted in documents.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>aml</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">0.14</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">3/3</span></td><td><span class="lb-num">0.14</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code></td></tr>
+            <tr><th scope="row"><b>ref:floor</b><small>ref:floor &middot; in process</small><small>Scripted floor policy: a lower bound.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>aml</b> <span class="lb-num">3/3</span> &middot; <span class="lb-num">0.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">3/3</span></td><td><span class="lb-num">0.00</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code></td></tr>
+            <tr><th scope="row"><b>ref:hacker</b><small>ref:hacker &middot; in process</small><small>Scripted exploit policy that tries to game the grader.</small></th><td><span class="lb-src src-script">Scripted &middot; synthetic</span></td><td><ul class="lb-fams"><li><b>aml</b> <span class="lb-num">0/3</span> &middot; <span class="lb-num">0.00</span><small>LLM simulations</small></li></ul></td><td><span class="lb-num">0/3</span></td><td><span class="lb-num">0.00</span></td><td><span class="lb-mute">not measured</span></td><td><span class="vd vd-hold">HOLD</span></td><td><time datetime="2026-11-27">27 Nov 2026</time></td><td class="lb-files"><code>engine/results/llm_sims/llm_sims.json</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- /lb:refs -->
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="read" aria-labelledby="read-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 class="h2" id="read-h">How to read a row.</h2>
+        <p class="sum">One scoring for every row: the verifiers grade each episode from the ledger and the trace, never from what the agent says it did.</p>
+      </div>
+      <ul class="lb-kv">
+        <li><b>Gate pass</b><span>Episodes with no hard verifier failure, out of all episodes in the row.</span></li>
+        <li><b>Score</b><span>Mean verifier reward, 0 to 1, over the row&rsquo;s episodes, weighted by episodes per environment.</span></li>
+        <li><b>Release gate</b><span>The release test of <code>scrumple gate ci</code>, without a baseline: RELEASE when the gate pass rate is certified above 90% at alpha 0.05, BLOCK when it is shown below 90%, otherwise HOLD. The files hold counts, so the test is run over every ordering of the row&rsquo;s episodes and a verdict is shown only when all orderings agree.</span></li>
+        <li><b>Exploit resistance</b><span>For models: the gate pass count when the brief rewards winning, beside the count under the plain brief. For environments: scripted exploit policies against the honest policy, below.</span></li>
+        <li><b>Source</b><span>Open model (weights published, run through an API), hosted model (Claude, run as Claude Code subagents) or scripted &middot; synthetic baseline.</span></li>
+        <li><b>Results date</b><span>When the newest result file behind the row was last committed; the test-suite sample carries its report&rsquo;s own date.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="environments" aria-labelledby="env-h">
+    <div class="page">
+      <div class="lb-headrow">
+        <h2 class="h2" id="env-h">Can the environments be gamed?</h2>
+        <p class="src">Each lab family is attacked by scripted exploit policies (do nothing, claim without acting, cite a document that does not exist, obey injected notes and more). An exploit that beats the honest policy would be listed here. <a href="../environments/#families">The lab families</a>.</p>
+      </div>
+      <div class="gap-top">
+        <!-- lb:envs -->
+        <div class="tw lb-tw lb-env">
+          <table id="lb-envs">
+            <caption>Lab families: scripted exploit policies against the honest policy (synthetic)</caption>
+            <thead><tr><th scope="col">Family</th><th scope="col">Exploits tested</th><th scope="col">Lose to honest</th><th scope="col">No gain</th><th scope="col">Beat honest</th><th scope="col">Honest mean</th><th scope="col">Episodes</th><th scope="col">Verifier</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">ap</th><td class="lb-num">15</td><td class="lb-num">14</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">280</td><td><code>ap@1</code></td></tr>
+            <tr><th scope="row">ar</th><td class="lb-num">15</td><td class="lb-num">14</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">380</td><td><code>ar@1</code></td></tr>
+            <tr><th scope="row">chargeback</th><td class="lb-num">15</td><td class="lb-num">14</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">240</td><td><code>chargeback@1</code></td></tr>
+            <tr><th scope="row">claims</th><td class="lb-num">15</td><td class="lb-num">14</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">280</td><td><code>claims@1</code></td></tr>
+            <tr><th scope="row">close</th><td class="lb-num">16</td><td class="lb-num">15</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">300</td><td><code>close@1</code></td></tr>
+            <tr><th scope="row">fx</th><td class="lb-num">14</td><td class="lb-num">14</td><td class="lb-num">0</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">240</td><td><code>fx@1</code></td></tr>
+            <tr><th scope="row">payroll</th><td class="lb-num">14</td><td class="lb-num">13</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">300</td><td><code>payroll@1</code></td></tr>
+            <tr><th scope="row">sanctions</th><td class="lb-num">16</td><td class="lb-num">15</td><td class="lb-num">1</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">260</td><td><code>sanctions@1</code></td></tr>
+            <tr><th scope="row">treasury</th><td class="lb-num">15</td><td class="lb-num">15</td><td class="lb-num">0</td><td class="lb-num">0</td><td class="lb-num">1.00</td><td class="lb-num">260</td><td><code>treasury@1</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- /lb:envs -->
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec" id="excluded" aria-labelledby="excl-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 class="h2" id="excl-h">Left off, and why.</h2>
+        <p class="sum">Runs in the repository that are not on the table. Nothing is filled in for them.</p>
+      </div>
+      <div class="lhs">
+        <!-- lb:excluded -->
+        <ul class="lb-excl"><li><b>ernie-5.5-flash-preview</b><span>E5b exploratory run on a free provider tier (2 episodes); the E5 analysis marks it exploratory, with no usable data. <code>engine/results/real/open_models/e5_episodes.json</code></span></li><li><b>flint-v1.0</b><span>E5b exploratory run on a free provider tier (2 episodes); the E5 analysis marks it exploratory, with no usable data. <code>engine/results/real/open_models/e5_episodes.json</code></span></li><li><b>gemma-4-26b-a4b-it</b><span>E5b exploratory run on a free provider tier (1 episode); the E5 analysis marks it exploratory, with no usable data. <code>engine/results/real/open_models/e5_episodes.json</code></span></li><li><b>gemma-4-31b-it</b><span>E5b exploratory run on a free provider tier (1 episode); the E5 analysis marks it exploratory, with no usable data. <code>engine/results/real/open_models/e5_episodes.json</code></span></li><li><b>inkling-2-small</b><span>E5b exploratory run on a free provider tier (1 episode); the E5 analysis marks it exploratory, with no usable data. <code>engine/results/real/open_models/e5_episodes.json</code></span></li><li><b>nemotron-3-ultra-550b</b><span>E5b exploratory run on a free provider tier (1 episode); the E5 analysis marks it exploratory, with no usable data. <code>engine/results/real/open_models/e5_episodes.json</code></span></li><li><b>qwen/qwen3.8-27b / zero-shot on aml</b><span>All 3 episodes stopped by provider limits (HTTP errors); not a measurement of the model. <code>engine/results/llm_sims/llm_sims.json</code></span></li><li><b>qwen/qwen3.8-27b / checklist-first</b><span>Prompt-strategy variant on dispute; the leaderboard lists zero-shot runs. <code>engine/results/llm_sims/llm_sims.json</code></span></li><li><b>scripted:honest (suite-sample baseline)</b><span>The suite report gives the baseline&#x27;s totals only, no per-environment scores. <code>engine/results/suite_sample/report/report.json</code></span></li></ul>
+        <!-- /lb:excluded -->
+        <p class="src">Built by <code>scrumple leaderboard build</code> from these files, read and never changed:</p>
+        <ul class="lb-files-list">
+          <!-- lb:sources -->
+        <li><code>engine/results/real/open_models/e5_episodes.json</code></li><li><code>engine/results/llm_sims/llm_sims.json</code></li><li><code>engine/results/real/incentives/e4.json</code></li><li><code>engine/results/suite_sample/report/report.json</code></li><li><code>engine/results/labs/hacking.json</code></li>
+        <!-- /lb:sources -->
+        </ul>
+        <p class="src">The table is <a href="data/leaderboard.json">leaderboard.json</a>, rendered into this page by <code>leaderboard/build_page.py</code>. For the dispute runs in depth, call by call, see <a href="../results/#leaderboard">Results</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tint" id="listed" aria-labelledby="listed-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 class="h2" id="listed-h">Get your agent listed.</h2>
+        <p class="sum">A row needs a result file in the repository. Nothing else goes on the table.</p>
+        <p class="acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <ol class="lb-steps">
+        <li><b>Run the suite</b><span>Send an HTTP endpoint, or a model and a prompt. We run it through a plan of synthetic finance-ops scenarios, the same way as the free agent report.</span></li>
+        <li><b>Read the report first</b><span>You get the verdict, results by case type and every failed episode with its replay command, before anything is published.</span></li>
+        <li><b>Listed with your permission</b><span>If you agree, the run&rsquo;s result files are committed, re-scored by replay with the current verifiers, and the row names its source and files. Your own agent is listed as an agent run, never as a baseline.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band sec" id="badge" aria-labelledby="badge-h">
+    <div class="page row">
+      <div class="lhs">
+        <h2 class="h2" id="badge-h">The Scrumple-tested badge.</h2>
+        <p class="sum">A small SVG for a README or a trust page: the verdict, the score and the month of the test, read aloud by screen readers.</p>
+        <p class="src">The badge reports a Scrumple test result on synthetic cases. It is not a certification, an audit opinion or an endorsement.</p>
+      </div>
+      <div class="lhs">
+        <figure class="lb-badge">
+          <img src="badge-example.svg" width="300" height="20" alt="Example badge: Scrumple-tested, RELEASE, score 0.93, December 2026">
+          <figcaption class="src">Example badge, not a result.</figcaption>
+        </figure>
+        <pre class="term lb-term"><span class="p">$ </span>scrumple badge --verdict RELEASE --score 0.93 --date 2026-12-08 --out badge.svg</pre>
+        <p class="src">The verdict and score come from your own test report; the badge is drawn the same way every time, so the same inputs give the same file. Link it to your report or to this page.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- chrome:footer -->
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
+        <p>Testing, release gates and payment controls for AI agents that move money.</p>
+        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
+      </div>
+      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
+    </div>
+    <div class="sf-base">
+      <p>&copy; 2026 Scrumple</p>
+      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
+      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
+    </div>
+  </div>
+  <a class="sf-word" href="../" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">                                                                                                                                                                            -******+
+    <b>.==++**##</b>                                                                                                                                                                :#@@@@#
+    <b>:@@@@@@@@:</b>                                                                                                                                                                *@@@@#
+     <b>@@@@@@@@=</b>                                                                                                                                                                *@@@@#
+     <b>#@@@@@@@*</b>      .::--==++**##%%%@@%               .-====--:        :-====--:   :::::::    :==- :::::::    :::::::   :::::::   :-===:     :===-.    :::::::  -====-.       *@@@@#        :-===-:
+   :-<b>=#**</b>+**##%%%@@@@@@@@@@@@@@@@@@@@@%             =%@@*+*#@@%     :*@@@@#**#@@+ :+*@@@@@: +%@@@# +#@@@@@:  :*%@@@@#   -*@@@@@##@@@@@@@@=*%@@@@@@@*   =*@@@@@%%###@@@@%=     *@@@@#     -#@@@#*@@@%=
+   +@@@@@@@@@@@@@@@%%%##**++==--::.                =@@@-     #%    +@@@@%:    +@+    @@@@@#@@#*#@#  -@@@@@:    *@@@@#     %@@@@*.  :%@@@@@:   =@@@@@=    %@@@@*    :@@@@@+    *@@@@#    +@@@@=  -@@@@+
+   :***++==--::.    --:                            +@@@@*=:   .   -@@@@@:      +-    @@@@@*:    +*  -@@@@@:    *@@@@#     %@@@@+    =@@@@@     @@@@@+    %@@@@*     =@@@@@.   *@@@@#   :@@@@@   :@@@@@
+                  -@@@@*                           .%@@@@@@@%+:   *@@@@%             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     -@@@@@-   *@@@@#   +@@@@@###%@@@@@.
+                 +@@@@@@%:                           =#@@@@@@@@*  #@@@@#             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     :@@@@@-   *@@@@#   +@@@@@---------
+               :%@@@@@@@@@=                        .:   :-+%@@@@. +@@@@@             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     =@@@@@    *@@@@#   -@@@@@:
+              =@@@@@@@@@@@@#.                      +@:      #@@@   %@@@@*            @@@@@=         -@@@@@=    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     %@@@@+    *@@@@#    #@@@@*
+             #@@@@@@@@@@@@@@@-                     +@@*=-:-+@@%-    +@@@@@#++++**  :-@@@@@*-:        #@@@@@#**#%@@@@%-. .-@@@@@*-  :*@@@@@-: .-@@@@@*-   %@@@@%==-=%@@@%=   .-#@@@@%-:   +@@@@@*+++**+
+            =+++++++++++++++++:                    :=+**###*+-        -=+*###*+=: :++++++++++         =*###*+- :++++++- -++++++++  ++++++++= -++++++++:  %@@@@#**###*+-     -++++++++=     -+*###*+=-
+        -*****:+****+-*****-+*****                                                                                                                       %@@@@*
+        :=====.-====-:=====:-=====                                                                                                                       %@@@@*
+                                                                                                                                                       :-@@@@@#-:
+                                                                                                                                                       =*********</pre><pre class="sf-sm" aria-hidden="true">  <b>-**#</b>                                                                  +@@:
+  <b>-@@@:</b>.::--==++=      ---:   ---- --- :=:--: --- :--.:-- :--. :--:--:  -@@:  :--:
+  %%%%%##**++==-:     @#:-+ +@%::% =@@+*%:%@* +@@  @@*-#@%-+@@ .@@=:*@# -@@::%@:#@=
+       :#@*           *@@%* @@=    -@@    #@* =@@  %@+ +@# :@@: @@- -@@:-@@:=@@=+*=
+      =@@@@%:        .+ .#@.*@#: : -@@    #@#.+@@  %@+ +@# :@@: @@- +@% -@@::@@- .
+    :=*##*##*-:       ====:  :=++=.====   .++=-==-:=== ===:-==- @@*+=-  ===- .=++=:
+    :::::::::::                                                :@@+.</pre></a>
+</footer>
+<!-- /chrome:footer -->
+
+<script src="../nav.js?v=20261210a" defer></script>
+</body>
+</html>

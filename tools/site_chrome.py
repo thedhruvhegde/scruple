@@ -28,6 +28,7 @@ PAGES = {
     "terms/index.html": ("../", "company"),
     "environments/index.html": ("../", "research"),
     "results/index.html": ("../", "research"),
+    "leaderboard/index.html": ("../", "research"),
     "paper/index.html": ("../", "research"),
     "pilot/index.html": ("../", "solutions"),
     "deck/index.html": ("../", "company"),
