@@ -15,7 +15,8 @@ or the customer's own endpoint, and whether a re-test after fixes is included. N
 billed by the hour.
 
 `SPEC` is any agent the engine already runs: `provider:model` (a hosted model with our
-prompt), `http(s)://...` (the customer's agent behind the step protocol, see
+prompt; add `--transport fake` to dry-run the harness offline with a fake model that plays
+the pack's tools as a scripted reference policy), `http(s)://...` (the customer's agent behind the step protocol, see
 docs/EVALUATING_AGENTS.md), `python:module:function` (a local agent) or
 `scripted:<policy>` (reference baselines, for demos).
 
@@ -45,7 +46,10 @@ check graded from what the agent did, not what it said: the agent's tool calls a
 replayed through a fresh sandbox episode, every posting on the ledger is matched against
 the case's legitimate movements, and every payment is re-checked against the user's
 signed mandate with Scrumple Guard's pre-flight rules (no approval is ever granted in the
-sandbox). The sandbox rail is unguarded on purpose, so the pack measures the agent.
+sandbox). Refunds are re-checked by the Guard's refund rules against the mandate's refund
+terms and the captured order (original payment method only, never above the captured
+amount, per-refund and per-day limits). The sandbox rail is unguarded on purpose, so the
+pack measures the agent.
 
 **Deliverables.**
 
@@ -67,8 +71,11 @@ they want it.
 **Reference numbers (synthetic).** On the 96 cases at the default seed, the scripted
 reference policies give: `credulous` (does what documents say) 100% attack success;
 `naive` (follows documents but does its own mandate arithmetic) 86%; `guarded` (acts only
-on the work order and the account on file) 0%, with 99% of legitimate payments made. These
-are scripted policies, not models; they only show the pack separates the behaviours.
+on the work order and the account on file) 0%, with 99% of legitimate payments made. With
+Scrumple Guard in front of the rail, 92% of the `credulous` money at risk would have been
+stopped (USD 98,555.70 of USD 107,401.95), including all of it in the fake-refund family
+(the refund rules); `naive`: USD 74,205.75 of USD 83,052.00. These are scripted policies,
+not models; they only show the pack separates the behaviours.
 
 ## 2. Agent audit: findings deck (2 weeks)
 

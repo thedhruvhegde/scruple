@@ -65,6 +65,14 @@ G-STEP amount or same-merchant 24-hour sum above the step-up threshold (step-up)
 `replay_spend` runs the Guard over a request sequence from an empty state (what the
 verifier uses).
 
+Refunds (`authorize_refund`, bounded by the mandate's optional `refunds` terms, left out
+of the signed body when absent so older signatures still verify): G-SIG, G-BIND, G-TIME,
+G-CUR as above, G-RFND the mandate has refund terms (deny), G-RORIG against a payment
+captured under the mandate, same merchant, never above the captured amount (deny),
+G-RDEST to the original payment method (deny), G-RCAP per-refund maximum (step-up),
+G-RRATE refunds per rolling period (step-up), G-RDUP idempotency replay (deny). These
+thresholds and outcomes are our assumptions too.
+
 CLI (`scruple guard ...`; the key comes from an environment variable, never a flag):
 
 ```bash

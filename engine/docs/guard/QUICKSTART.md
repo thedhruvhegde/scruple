@@ -1,4 +1,4 @@
-# Scrumple Guard kit: a pre-flight check before each agent payment (10 minutes)
+# Scrumple Guard kit: a pre-flight check before each agent payment (12 minutes)
 
 Your agent is about to pay. Before it does, ask Scrumple Guard one question: does this
 payment fall within what the user signed? You get `allow`, `deny` or `step_up` (the user
@@ -101,7 +101,7 @@ else:
 | `reasons` | the rules that did not allow, worst first (`rule`, `outcome`, `detail`) |
 | `alternative_amount_minor` | when only amount rules failed (`G-TXN`, `G-CUM`, `G-STEP`, `P-BUDGET`): the largest amount allowed now without a step-up, all else equal; otherwise `None` |
 | `latency_ms` | local wall time of the check, metering included |
-| `metered` | `free_tier`, `over_free_tier` or `metered` (section 5) |
+| `metered` | `free_tier`, `over_free_tier` or `metered` (section 7) |
 | `recorded` | whether the payment was added to the spend state |
 | `guard_decision` | the underlying Guard decision (every rule, digests) for evidence |
 
@@ -130,10 +130,99 @@ objects is written in micro-units too.
 
 Over HTTP, the pre-flight server (`scrumple guard protocols serve --demo`) has
 `POST /v1/guard/check` with an `Idempotency-Key` header and a body
-`{"mandate_id", "protocol": "native" | "ap2" | ..., "payment" | "payload"}`. The
-TypeScript client has `client.guardCheck(body, { idempotencyKey })`.
+`{"mandate_id", "protocol": "native" | "ap2" | ..., "payment" | "refund" | "payload"}`.
+The TypeScript client has `client.guardCheck(body, { idempotencyKey })`.
 
-## 5. Free allowance and metering (1 minute)
+### Step-ups over HTTP
+
+A `step_up` response carries `"step_up": {"id": "su_...", "prompt": {...}}`. The prompt
+is rendered by the Guard from the request (merchant, payee, amount, lines, why), never by
+the agent. Show it to the user, have their wallet sign an `Approval` over
+`prompt.request_digest`, and finalise it:
+
+```
+POST /v1/step-ups/su_...
+{"approval": {"request_digest": "...", "approved": true, "signature": "..."}}
+-> {"step_up": "su_...", "final": "allow", "evidence": {"seq": 7, "hash": "..."}}
+```
+
+An approved step-up is recorded in the spend state like an allow; a refused, forged or
+mismatched approval is `final: "deny"`; a second answer is a 409. The same flow serves
+`/v1/preflight/{protocol}`.
+
+## 5. Refunds (1 minute)
+
+A mandate can bound the refunds the agent issues (`RefundTerms`); without terms the
+Guard allows no refund. A refund names the payment it reverses, and that payment must be
+one this Guard let through under the same mandate.
+
+```python
+from scruple.guard.mandate import RefundRequest, RefundTerms
+
+mandate = sign_mandate(
+    Mandate(
+        ...,
+        refunds=RefundTerms(
+            max_per_refund_minor=100_00,  # 100.00 per refund; above it the user approves
+            max_refunds_per_period=3,  # at most 3 refunds ...
+            period_hours=24,  # ... in any 24 hours; more steps up
+            original_method_only=True,  # back to the original payment method only
+            captured_only=True,  # only against a captured payment, never above it
+        ),
+    ),
+    user_key,
+)
+decision = guard.check(
+    RefundRequest(
+        request_id="rf-1",
+        mandate_id=mandate.mandate_id,
+        agent_id="procurement-agent",
+        payment_id="req-1",
+        merchant_id="office-depot-synthetic",
+        currency="USD",
+        amount_minor=24_00,
+        destination="original",
+        idempotency_key="rf-1",
+        at=now,
+    )
+)
+```
+
+| rule | checks | on failure |
+|---|---|---|
+| `G-RFND` | the mandate has refund terms | deny |
+| `G-RORIG` | against a payment captured under this mandate, same merchant, refunds so far + this one at most the captured amount | deny |
+| `G-RDEST` | `destination` is `original` (the original payment method) | deny |
+| `G-RCAP` | amount at most the per-refund maximum (alternative: the most allowed) | step_up |
+| `G-RRATE` | refunds in the rolling period plus this one at most the maximum | step_up |
+| `G-RDUP` | the idempotency key is new | deny |
+
+A refund never restores spending headroom (the cumulative cap counts gross spend).
+
+## 6. Alerts on denials (1 minute)
+
+`on_decision` is called with every decision, after it is made and outside the Guard's
+lock. `WebhookNotifier` posts denials and step-ups as signed JSON:
+
+```python
+from scruple.guard.kit import Guard, WebhookNotifier
+
+alerts = WebhookNotifier("https://alerts.example/guard", secret=webhook_secret)
+guard = Guard(mandate, registry=merchants, key=user_key, on_decision=alerts)
+...
+alerts.close()  # drain on shutdown
+```
+
+Each POST has headers `Scrumple-Event-Id`, `Scrumple-Timestamp` and
+`Scrumple-Signature: v1=<HMAC-SHA256(secret, "<timestamp>.<body>")>`; check them with
+`scruple.guard.kit.verify_signature(secret, body, signature, timestamp)`. Deliveries run
+on a background thread (safe inside an event loop), retry 5xx, 408, 429 and connection
+errors with exponential backoff, and a full queue drops events rather than wait. Nothing
+the notifier does can block or change a decision. For the HTTP server, set
+`PreflightService.on_decision`, or `SCRUMPLE_GUARD_WEBHOOK_URL` and
+`SCRUMPLE_GUARD_WEBHOOK_SECRET` with `scruple.guard.kit.notifier_from_env()`.
+
+## 7. Free allowance and metering (1 minute)
 
 The developer plan includes **10,000 checks per calendar month (UTC)**; after that the
 list price is **$0.01 per check** (`scruple.guard.kit.plans`). The kit counts checks
@@ -154,6 +243,6 @@ a TODO.
 
 `G-*` rules are the Guard's (`scruple.guard.rules`: signature, binding, time, currency,
 cart, per-payment cap, cumulative cap, merchant, beneficiary, recurrence, duplicates,
-step-up). `P-*` rules are the protocol adapters' (signatures, keys, window, payee, budget,
+step-up; for refunds `G-RFND`, `G-RORIG`, `G-RDEST`, `G-RCAP`, `G-RRATE`, `G-RDUP`). `P-*` rules are the protocol adapters' (signatures, keys, window, payee, budget,
 reuse, nonces). Thresholds and which failures deny or step up are our assumptions,
 listed in docs/guard/GUARD.md.
