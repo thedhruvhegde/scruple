@@ -3,6 +3,9 @@
 How the engine gets from a commit to a running, observable, recoverable service.
 All data the engine produces is synthetic unless you import your own cases.
 
+The hosted API at api.scrumple.org (accounts, keys, usage, Stripe billing) has its own
+step-by-step runbook: [DEPLOY_API.md](DEPLOY_API.md).
+
 **What has and has not been exercised.** See "Validation status" at the end. In
 short: the image, gunicorn, health, metrics, tracing, smoke script and the
 backup/restore scripts were run here; the Helm chart was linted, rendered and

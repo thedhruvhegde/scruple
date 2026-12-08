@@ -3,6 +3,10 @@
 # filesystem, tini as PID 1, gunicorn with uvicorn workers configured from settings.
 #   docker build --build-arg BUILD_COMMIT=$(git rev-parse HEAD) -t scruple .
 #   docker run --read-only --tmpfs /tmp -v scruple-data:/data -p 8000:8000 scruple
+# The hosted API (api.scrumple.org) runs this image unchanged: docs/DEPLOY_API.md,
+# docker-compose.prod.yml, deploy/render/render.yaml. On start the entrypoint
+# migrates Postgres to head under an advisory lock (replicas never race); on SIGTERM
+# gunicorn drains requests and the app flushes usage buffered for Stripe.
 #
 # Base images are pinned by multi-arch index digest (tag kept for readers). To
 # refresh: docker buildx imagetools inspect python:3.12-slim (and the uv image),
@@ -77,6 +81,6 @@ VOLUME ["/data"]
 EXPOSE 8000
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
-  CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('SCRUPLE_API_PORT', '8000'), timeout=2)"]
+  CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('SCRUPLE_API_PORT', '8000'), timeout=2)"]
 ENTRYPOINT ["/usr/bin/tini", "--", "scruple-entrypoint"]
 CMD ["gunicorn", "--config", "/app/gunicorn.conf.py"]

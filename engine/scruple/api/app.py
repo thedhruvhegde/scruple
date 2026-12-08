@@ -20,6 +20,7 @@ from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, Respo
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from scruple.api.edge import TrustedProxyMiddleware, install_cors, shutdown_lifespan
 from scruple.api.health import PROBE_PATHS, health_router
 from scruple.api.security_headers import SecurityHeadersMiddleware
 from scruple.api.strict import install_validation_handler, reject_unknown_inputs
@@ -241,7 +242,10 @@ def create_app(
         openapi_url=None,
         docs_url=None,
         redoc_url=None,
+        # On shutdown: every `app.state.shutdown_hooks` (buffered Stripe usage).
+        lifespan=shutdown_lifespan,
     )
+    app.state.shutdown_hooks = []
     if gate is None:
         # AGENT_GATE_DB is the pre-rename variable; SCRUPLE_DATABASE_URL replaces it.
         gate = AgentGate.open(os.environ.get("AGENT_GATE_DB") or settings.database_dsn())
@@ -267,6 +271,14 @@ def create_app(
         tls_terminated=settings.tls_terminated,
         hsts_max_age_seconds=settings.hsts_max_age_seconds,
     )
+    # Outside auth, so a browser's preflight is answered before any credential check.
+    install_cors(app, settings.cors_origins)
+    # Outermost: the real client address (behind a proxy) before rate limits count it.
+    app.add_middleware(
+        TrustedProxyMiddleware,
+        header=settings.client_ip_header,
+        hops=settings.forwarded_trusted_hops,
+    )
     install_observability(app, root, settings)
     install_validation_handler(app)  # NaN in a body is a 422, not a 500
 
@@ -291,7 +303,6 @@ def create_app(
     app.add_exception_handler(TenantOffboardedError, _err(403))
     # Webhooks declare `signed(...)` per route; health and readiness are public.
     app.include_router(ingest_router())
-    app.include_router(health_router(root, settings))
     # HTML console at /console (scruple/console): the caller's tenant only, like the API.
     app.include_router(console_router(app.state.gates.get, console_sources, demo=demo))
     from scruple.auth.config import install_saml
@@ -309,6 +320,11 @@ def create_app(
     # Stripe plan changes -> account plans; usage -> Stripe meters when a key is set.
     billing, billing_link = wire_billing(settings, accounts, transport=stripe_transport)
     app.state.accounts, app.state.billing = accounts, billing
+    # Health and readiness are public; /readyz also checks Stripe and the key rings.
+    app.include_router(health_router(root, settings, billing=billing))
+    # Graceful shutdown sends usage still buffered for Stripe (no-op without a key).
+    if callable(close := getattr(accounts.sink, "close", None)):
+        app.state.shutdown_hooks.append(close)
     # /v1/billing/{checkout,portal} (admin) and /webhook (signed); 503 until configured.
     app.include_router(billing_router(billing))
     # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage,

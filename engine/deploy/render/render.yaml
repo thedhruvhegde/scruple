@@ -1,0 +1,98 @@
+# Render Blueprint for the hosted Scrumple API at api.scrumple.org.
+# NOT DEPLOYED YET: written and checked without a Render account. Runbook, costs and
+# every variable: docs/DEPLOY_API.md.
+#
+# What it creates:
+#   scrumple-api  a web service running the engine image from GHCR (the same image as
+#                 docker-compose.prod.yml), health-checked on /readyz. The image is
+#                 built and pushed by .github/workflows/api-deploy.yml (manual only),
+#                 which then calls this service's deploy hook with the new image digest.
+#   scrumple-db   managed PostgreSQL 16 on Render's private network.
+#
+# One-time, in the Render dashboard:
+#   1. Settings -> Registry Credentials: add `ghcr-scrumple` (GitHub user + a token
+#      with read:packages), unless the GHCR package is public.
+#   2. New -> Blueprint -> this repository, Blueprint path engine/deploy/render/render.yaml.
+#   3. Fill in the variables marked `sync: false` when Render asks (Stripe, admin).
+#   4. scrumple-api -> Settings -> Deploy Hook: copy it into the GitHub secret
+#      RENDER_DEPLOY_HOOK_URL.
+#
+# Migrations: the image's entrypoint runs `alembic upgrade head` under a Postgres
+# advisory lock before gunicorn starts, so a deploy (or a second instance) never races.
+# Shutdown: Render sends SIGTERM and waits maxShutdownDelaySeconds; gunicorn drains
+# for SCRUPLE_WEB_GRACEFUL_TIMEOUT and the app flushes usage buffered for Stripe.
+services:
+  - type: web
+    name: scrumple-api
+    runtime: image
+    image:
+      # The workflow deploys a pinned digest; this tag is only the first deploy's image.
+      url: ghcr.io/thedhruvhegde/scruple-engine:api-latest
+      creds:
+        fromRegistryCreds:
+          name: ghcr-scrumple
+    plan: starter
+    region: virginia
+    numInstances: 1
+    healthCheckPath: /readyz
+    maxShutdownDelaySeconds: 60
+    domains:
+      - api.scrumple.org
+    envVars:
+      # Render routes to the port named here.
+      - key: PORT
+        value: "8000"
+      - key: SCRUPLE_API_PORT
+        value: "8000"
+      # The internal URL carries its own password; nothing else needed.
+      - key: SCRUPLE_DATABASE_URL
+        fromDatabase:
+          name: scrumple-db
+          property: connectionString
+      - key: SCRUPLE_WEB_WORKERS
+        value: "2"
+      - key: SCRUPLE_WEB_GRACEFUL_TIMEOUT
+        value: "45"
+      - key: SCRUPLE_LOG_FORMAT
+        value: json
+      - key: SCRUPLE_LOG_LEVEL
+        value: INFO
+      # Rate-limit buckets shared by every worker and instance, through Postgres.
+      - key: SCRUPLE_RATE_LIMIT_BACKEND
+        value: database
+      - key: SCRUPLE_RATE_LIMIT_ACCOUNT_PER_MINUTE
+        value: "60"
+      - key: SCRUPLE_RATE_LIMIT_ACCOUNT_BURST
+        value: "20"
+      - key: SCRUPLE_MAX_BODY_BYTES
+        value: "1048576"
+      # Render's proxy appends the client address to X-Forwarded-For.
+      - key: SCRUPLE_FORWARDED_TRUSTED_HOPS
+        value: "1"
+      - key: SCRUPLE_TLS_TERMINATED
+        value: "true"
+      - key: SCRUPLE_CORS_ORIGINS
+        value: https://www.scrumple.org,https://api.scrumple.org
+      - key: SCRUPLE_READY_REQUIRE_STRIPE
+        value: "true"
+      # Secrets: entered in the dashboard, never in this file.
+      - key: SCRUPLE_STRIPE_SECRET_KEY
+        sync: false
+      - key: SCRUPLE_STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: SCRUPLE_STRIPE_ALLOW_LIVE
+        value: "false"
+      - key: SCRUPLE_CONSOLE_SECRET
+        generateValue: true
+      - key: SCRUPLE_METRICS_TOKEN
+        generateValue: true
+
+databases:
+  - name: scrumple-db
+    plan: basic-256mb
+    region: virginia
+    databaseName: scruple
+    user: scruple
+    postgresMajorVersion: "16"
+    # No public access: only services on Render's private network connect.
+    ipAllowList: []

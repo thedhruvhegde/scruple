@@ -13,5 +13,6 @@ dist/
 site/local/
 .hypothesis/
 .env
+.env.prod
 .scruple/
 docs-site/build/

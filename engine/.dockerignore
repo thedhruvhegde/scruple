@@ -2,6 +2,7 @@
 .github
 .venv
 .env
+.env.prod
 .mypy_cache
 .ruff_cache
 .pytest_cache
