@@ -106,6 +106,8 @@ def test_a_stripe_plan_change_sets_the_plan_and_is_audited(db: SQLiteStorage) ->
     assert plan_set.payload["event_id"] == "evt_up" and plan_set.payload["to"] == "growth"
     billed = [e for e in entries if e.event_type == EVENT_BILLING_EVENT]
     assert billed[-1].payload["plan_from"] == "free" and billed[-1].payload["plan_to"] == "growth"
+    link.apply(change(Plan.GROWTH, eid="evt_up"))  # the same event redelivered: no-op
+    assert len(AuditLog(db.for_tenant("default"), SteppingClock(T0)).entries()) == len(entries)
 
 
 def test_out_of_order_events_never_regress_the_plan(db: SQLiteStorage) -> None:

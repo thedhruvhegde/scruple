@@ -225,6 +225,8 @@ class BillingLink:
         at = _ts(change.occurred_at)
         with self._conn.transaction():
             row = self._ensure_row(acct.account_id)
+            if row["plan_event_id"] == change.event_id:
+                return  # this very event was applied already (a redelivery)
             plan_at, status_at = row["plan_event_at"], row["status_event_at"]
             status_fresh = status_at is None or at >= status_at
             plan_fresh = change.plan is not None and (plan_at is None or at >= plan_at)
