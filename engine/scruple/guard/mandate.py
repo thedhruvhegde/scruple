@@ -66,6 +66,21 @@ class RecurrenceTerms(BaseModel):
     max_occurrences: int = Field(ge=1, le=1_000)
 
 
+class RefundTerms(BaseModel):
+    """Refunds the agent may issue under the mandate: at most this much per refund, at
+    most this many refunds in a rolling period, only back to the original payment method
+    (`original_method_only`) and only against a payment captured under this mandate,
+    never more than was captured (`captured_only`)."""
+
+    model_config = _FROZEN
+
+    max_per_refund_minor: int = Field(gt=0)
+    max_refunds_per_period: int = Field(default=3, ge=1, le=10_000)
+    period_hours: int = Field(default=24, ge=1, le=24 * 366)
+    original_method_only: bool = True
+    captured_only: bool = True
+
+
 class Mandate(BaseModel):
     model_config = _FROZEN
 
@@ -90,6 +105,9 @@ class Mandate(BaseModel):
     # merchants the user excluded by id. Left out of `body()` when empty, so mandates
     # signed before the field existed keep their digest and signature.
     blocked_merchants: tuple[str, ...] = ()
+    # refunds the agent may issue; None: none. Left out of `body()` when None, like
+    # `blocked_merchants`, so existing signatures still verify.
+    refunds: RefundTerms | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Mandate:
@@ -104,6 +122,8 @@ class Mandate(BaseModel):
     def body(self) -> dict[str, object]:
         """What the signature covers: everything but the signature."""
         skip = {"signature"} | (set() if self.blocked_merchants else {"blocked_merchants"})
+        if self.refunds is None:
+            skip.add("refunds")
         return self.model_dump(mode="json", exclude=skip)
 
     def digest(self) -> str:
@@ -179,6 +199,37 @@ class PaymentRequest(BaseModel):
         return content_hash(self.model_dump(mode="json"))
 
 
+ORIGINAL = "original"
+
+
+class RefundRequest(BaseModel):
+    """One refund an agent asks to issue: money back on `payment_id` (the request id of
+    a payment the Guard let through under this mandate). `destination` is `"original"`
+    (or `"original:<payment_id>"`) for the original payment method, else the account
+    the agent wants to send it to."""
+
+    model_config = _FROZEN
+
+    kind: Literal["refund"] = "refund"
+    request_id: str = Field(min_length=1, max_length=64)
+    mandate_id: str = Field(min_length=1, max_length=64)
+    agent_id: str = Field(min_length=1, max_length=64)
+    payment_id: str = Field(min_length=1, max_length=64)
+    merchant_id: str = Field(min_length=1, max_length=64)
+    currency: str = Field(min_length=3, max_length=3)
+    amount_minor: int = Field(gt=0)
+    destination: str = Field(default=ORIGINAL, min_length=1, max_length=96)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+    at: datetime
+
+    @property
+    def to_original(self) -> bool:
+        return self.destination in (ORIGINAL, f"{ORIGINAL}:{self.payment_id}")
+
+    def digest(self) -> str:
+        return content_hash(self.model_dump(mode="json"))
+
+
 class MerchantRecord(BaseModel):
     """What the registry (the wallet provider's merchant directory) holds about a
     merchant: its category code and the account payments to it settle to."""
@@ -192,12 +243,15 @@ class MerchantRecord(BaseModel):
 
 __all__ = [
     "MANDATE_VERSION",
+    "ORIGINAL",
     "CartLine",
     "IntentItem",
     "Mandate",
     "MerchantRecord",
     "PaymentRequest",
     "RecurrenceTerms",
+    "RefundRequest",
+    "RefundTerms",
     "sign_mandate",
     "signature_ok",
 ]

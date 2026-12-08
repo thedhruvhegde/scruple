@@ -3,6 +3,7 @@
     guard = Guard(mandate=signed_mandate, registry=merchants, key=mandate_key)
     d = guard.check(payment_request)          # a native Guard PaymentRequest
     d = guard.check(ProtocolPayment("ap2", ap2_object))   # or any protocol adapter's object
+    d = guard.check(refund_request)           # a RefundRequest (the mandate's refund terms)
     d.verdict                                 # "allow" | "step_up" | "deny"
     d.reasons                                 # the rules that did not allow, worst first
     d.alternative_amount_minor                # the most this mandate allows now, if any
@@ -23,6 +24,14 @@ with protocol objects is written in micro-units, as everywhere in
 `scruple.guard.protocols`. `Decision.amount_minor` and `alternative_amount_minor` are
 in those same units.
 
+Refunds: a `RefundRequest` is checked by `scruple.guard.rules.authorize_refund` (G-RFND,
+G-RORIG, G-RDEST, G-RCAP, G-RRATE, G-RDUP) against the same spend state, so a refund must
+name a payment this Guard let through; an allowed refund is recorded the same way.
+
+Alerting: `on_decision` (e.g. `scruple.guard.kit.notify.WebhookNotifier`) is called with
+every `Decision` after it is made, outside the Guard's lock; whatever it does or raises
+never changes or delays the verdict.
+
 Decisions are deterministic in (mandate, state, payment, decision time); only
 `latency_ms` and the meter reading depend on the machine and the month. Billing never
 changes a verdict (`scruple.guard.kit.metering`).
@@ -30,6 +39,7 @@ changes a verdict (`scruple.guard.kit.metering`).
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable, Mapping
@@ -39,14 +49,29 @@ from typing import Any, Final
 
 from scruple.guard.kit.metering import _ENV, Meter, MeterStatus, Usage, UsageStore, _Unset
 from scruple.guard.kit.plans import Plan
-from scruple.guard.mandate import Mandate, MerchantRecord, PaymentRequest, sign_mandate
+from scruple.guard.mandate import (
+    Mandate,
+    MerchantRecord,
+    PaymentRequest,
+    RefundRequest,
+    sign_mandate,
+)
 from scruple.guard.protocols import get_adapter
 from scruple.guard.protocols.base import TrustStore, VerifyContext, check
-from scruple.guard.protocols.preflight import SERVICE_KEY, Session, commit
-from scruple.guard.rules import SPLIT_WINDOW, GuardState, RuleResult, Verdict, authorize
+from scruple.guard.protocols.preflight import SERVICE_KEY, PreflightResult, Session, commit
+from scruple.guard.rules import (
+    SPLIT_WINDOW,
+    GuardState,
+    RuleResult,
+    Verdict,
+    authorize,
+    authorize_refund,
+)
 from scruple.guard.rules import Decision as GuardDecision
 
 NATIVE: Final = "native"
+REFUND_AMOUNT_RULES: Final = frozenset({"G-RCAP"})
+log = logging.getLogger(__name__)
 # rules whose failure an amount alone can cure: the per-payment and cumulative caps, the
 # step-up threshold and a protocol authorisation's budget
 AMOUNT_RULES: Final = frozenset({"G-TXN", "G-CUM", "G-STEP", "P-BUDGET"})
@@ -61,7 +86,7 @@ class ProtocolPayment:
     payload: Any
 
 
-Payment = PaymentRequest | ProtocolPayment
+Payment = PaymentRequest | ProtocolPayment | RefundRequest
 
 
 @dataclass(frozen=True)
@@ -86,6 +111,14 @@ class Decision:
     usage: Usage
     recorded: bool
     guard_decision: GuardDecision
+    # what was checked: the native request or refund, or the protocol pre-flight result
+    # (kept so a step-up can be committed once the user approves)
+    request: PaymentRequest | RefundRequest | None = None
+    preflight: PreflightResult | None = None
+
+    @property
+    def kind(self) -> str:
+        return "refund" if isinstance(self.request, RefundRequest) else "payment"
 
     @property
     def allowed(self) -> bool:
@@ -101,6 +134,7 @@ class Decision:
         g = self.guard_decision
         return {
             "verdict": self.verdict,
+            "kind": self.kind,
             "reasons": [r.model_dump() for r in self.reasons],
             "protocol": self.protocol,
             "request_id": self.request_id,
@@ -154,6 +188,30 @@ def in_mandate_alternative(
     return alt if 0 < alt < request.amount_minor else None
 
 
+def _refund_alternative(
+    mandate: Mandate | None,
+    refund: RefundRequest,
+    state: GuardState,
+    rules: tuple[RuleResult, ...],
+) -> int | None:
+    """For a refund stopped only by the per-refund maximum (G-RCAP): the most that may be
+    refunded now, also bounded by what is left of the captured payment."""
+    failed = {r.rule for r in rules if r.outcome != "allow"}
+    if (
+        mandate is None
+        or mandate.refunds is None
+        or not failed
+        or not failed <= REFUND_AMOUNT_RULES
+    ):
+        return None
+    limits = [mandate.refunds.max_per_refund_minor]
+    paid = next((p for p in state.payments if p.request_id == refund.payment_id), None)
+    if paid is not None:
+        limits.append(paid.amount_minor - state.refunded(refund.payment_id))
+    alt = min(limits)
+    return alt if 0 < alt < refund.amount_minor else None
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -173,6 +231,8 @@ class Guard:
     - `meter` / `usage_store` / `api_key`: local metering; by default a file store
       (`~/.scrumple/guard-usage.json`) and `$SCRUMPLE_API_KEY`.
     - `clock`: decision time for protocol objects and the meter's month.
+    - `on_decision`: called with every `Decision` (alerting, e.g. a `WebhookNotifier`);
+      exceptions are logged and swallowed, the verdict is never changed.
     """
 
     def __init__(
@@ -188,6 +248,7 @@ class Guard:
         usage_store: UsageStore | None = None,
         api_key: str | _Unset | None = _ENV,
         clock: Callable[[], datetime] | None = None,
+        on_decision: Callable[[Decision], object] | None = None,
     ) -> None:
         clk = clock or _utc_now
         ctx = context or VerifyContext(now=clk(), trust=TrustStore())
@@ -197,6 +258,7 @@ class Guard:
             meter or Meter(plan, usage_store, api_key=api_key, clock=clk),
             registries=registries,
             clock=clk,
+            on_decision=on_decision,
         )
 
     def _setup(
@@ -206,8 +268,10 @@ class Guard:
         *,
         registries: Mapping[str, Mapping[str, MerchantRecord]] | None,
         clock: Callable[[], datetime],
+        on_decision: Callable[[Decision], object] | None = None,
     ) -> None:
         self.session = session
+        self.on_decision = on_decision
         self.meter = meter
         self._registry = dict(session.registry)
         self._registries = {p: dict(r) for p, r in (registries or {}).items()}
@@ -222,11 +286,14 @@ class Guard:
         *,
         registries: Mapping[str, Mapping[str, MerchantRecord]] | None = None,
         clock: Callable[[], datetime] | None = None,
+        on_decision: Callable[[Decision], object] | None = None,
     ) -> Guard:
         """A Guard over an existing pre-flight `Session` (its mandate, key and spend
         state), e.g. the HTTP service's session for a registered mandate."""
         g = cls.__new__(cls)
-        g._setup(session, meter, registries=registries, clock=clock or _utc_now)
+        g._setup(
+            session, meter, registries=registries, clock=clock or _utc_now, on_decision=on_decision
+        )
         return g
 
     @property
@@ -258,6 +325,25 @@ class Guard:
         rules = (check("G-SIG", True, "policy verified upstream"), *d.rules[1:])
         return d.model_copy(update={"rules": rules})
 
+    def _refund(self, req: RefundRequest) -> GuardDecision:
+        m = self.session.policy
+        if m is None:
+            raise ValueError("a RefundRequest needs a Guard with a mandate")
+        key = self.session.policy_key
+        if key is not None:
+            return authorize_refund(m, req, self.session.state, key=key)
+        d = authorize_refund(sign_mandate(m, SERVICE_KEY), req, self.session.state, key=SERVICE_KEY)
+        rules = (check("G-SIG", True, "policy verified upstream"), *d.rules[1:])
+        return d.model_copy(update={"rules": rules})
+
+    def _notify(self, d: Decision) -> None:
+        if self.on_decision is None:
+            return
+        try:
+            self.on_decision(d)
+        except Exception:  # alerting never changes or blocks a decision
+            log.exception("on_decision callback failed for %s", d.request_id)
+
     def check(
         self, payment: Payment, *, now: datetime | None = None, record: bool = True
     ) -> Decision:
@@ -266,16 +352,28 @@ class Guard:
         spend state. Raises ValueError only for an unknown protocol name or a native
         request without a mandate; a malformed protocol object is a `deny`."""
         t0 = time.perf_counter_ns()
+        res: PreflightResult | None = None
+        refund: RefundRequest | None = None
+        eff: Mandate | None = None
+        request: PaymentRequest | None = None
         with self._lock:
             sess = self.session
-            if isinstance(payment, PaymentRequest):
+            if isinstance(payment, RefundRequest):
+                refund = payment if now is None else payment.model_copy(update={"at": now})
+                state = sess.state
+                gd = self._refund(refund)
+                protocol, verdict = NATIVE, gd.verdict
+                budget_left = None
+                if record and verdict == "allow":
+                    sess.state = state.after_refund(refund)
+            elif isinstance(payment, PaymentRequest):
                 req = payment if now is None else payment.model_copy(update={"at": now})
                 state = sess.state
                 gd = self._native(req)
                 protocol, verdict = NATIVE, gd.verdict
-                eff: Mandate | None = sess.policy
+                eff = sess.policy
                 budget_left = None
-                request: PaymentRequest | None = req
+                request = req
                 if record and verdict == "allow":
                     sess.state = state.after(req)
             elif isinstance(payment, ProtocolPayment):
@@ -298,28 +396,36 @@ class Guard:
             alt = None
             if verdict != "allow" and eff is not None and request is not None:
                 alt = in_mandate_alternative(eff, request, state, gd.rules, budget_left=budget_left)
+            if verdict != "allow" and refund is not None:
+                alt = _refund_alternative(sess.policy, refund, state, gd.rules)
             recorded = record and verdict == "allow" and sess.state is not state
         usage = self.meter.record()
         latency = (time.perf_counter_ns() - t0) / 1e6
-        return Decision(
+        checked: PaymentRequest | RefundRequest | None = refund or request
+        d = Decision(
             verdict=verdict,
             reasons=gd.reasons,
             protocol=protocol,
             request_id=gd.request_id,
-            currency=request.currency if request is not None else None,
-            amount_minor=request.amount_minor if request is not None else None,
+            currency=checked.currency if checked is not None else None,
+            amount_minor=checked.amount_minor if checked is not None else None,
             alternative_amount_minor=alt,
             latency_ms=latency,
             metered=usage.status,
             usage=usage,
             recorded=recorded,
             guard_decision=gd,
+            request=checked,
+            preflight=res,
         )
+        self._notify(d)
+        return d
 
 
 __all__ = [
     "AMOUNT_RULES",
     "NATIVE",
+    "REFUND_AMOUNT_RULES",
     "Decision",
     "Guard",
     "Payment",

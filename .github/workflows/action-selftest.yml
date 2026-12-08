@@ -1,0 +1,45 @@
+# Self-test of the repository-root release-gate action (action.yml): runs `uses: ./`
+# in report mode on a tiny synthetic fixture config and checks it produced a verdict.
+name: action self-test
+on:
+  pull_request:
+    paths:
+      - action.yml
+      - engine/scruple/ci/**
+      - engine/tests/fixtures/action_selftest/**
+      - .github/workflows/action-selftest.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - id: gate
+        uses: ./
+        with:
+          config: engine/tests/fixtures/action_selftest/scruple.toml
+          mode: report
+          comment: "false"
+          scorecard: scrumple-selftest-scorecard.json
+      - name: check the verdict
+        shell: bash
+        env:
+          VERDICT: ${{ steps.gate.outputs.verdict }}
+          SCORE: ${{ steps.gate.outputs.score }}
+          SCORECARD: ${{ steps.gate.outputs.scorecard }}
+        run: |
+          echo "verdict=$VERDICT score=$SCORE scorecard=$SCORECARD"
+          case "$VERDICT" in
+            RELEASE|HOLD|BLOCK) ;;
+            *) echo "::error::expected RELEASE, HOLD or BLOCK, got '$VERDICT'"; exit 1 ;;
+          esac
+          test -s "$SCORECARD"

@@ -153,6 +153,11 @@ class ProviderAgent:
             from scruple.agents.providers import FakeModel
             from scruple.finops.rollout import fake_policy
 
+            if self._env == "payments_redteam":  # knows the pack's tools (offline runs)
+                from scruple.redteam.payments.baselines import fake_model_policy
+
+                fm = FakeModel(self._prov.wire, policy=fake_model_policy(self.model))
+                return fm.transport(), None, None
             fm = (
                 FakeModel(self._prov.wire)
                 if self._env == "dispute"

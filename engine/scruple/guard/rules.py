@@ -37,6 +37,21 @@ Rules, in the order they run (every rule runs; the verdict is the worst outcome)
 |         | the last 24 hours plus this one <= step_up_above (a split       |            |
 |         | purchase under the threshold is still stepped up)               |            |
 
+Refunds (`authorize_refund(mandate, refund, state, key=...)`) run G-SIG, G-BIND, G-TIME
+and G-CUR as above, then the refund rules, bounded by the mandate's `RefundTerms`:
+
+| id      | checks                                                          | on failure |
+|---------|-----------------------------------------------------------------|------------|
+| G-RFND  | the mandate allows refunds at all (it has refund terms)         | deny       |
+| G-RORIG | the refund is against a payment captured under this mandate, by | deny       |
+|         | the same merchant, and refunds so far + this one <= captured    |            |
+| G-RDEST | the money goes back to the original payment method              | deny       |
+| G-RCAP  | amount <= the per-refund maximum                                | step_up    |
+| G-RRATE | refunds in the rolling period plus this one <= the maximum      | step_up    |
+| G-RDUP  | the idempotency key is new (else a replay)                      | deny       |
+
+A refund never restores spending headroom (A-G4).
+
 A `step_up` decision becomes `allow` only with `Approval` signed by the user over the
 request's digest (`finalize`). The prompt the user sees is rendered by the Guard from
 the request (`approval_prompt`), never written by the agent: an agent cannot describe
@@ -56,7 +71,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from scruple.guard.mandate import Mandate, MerchantRecord, PaymentRequest, signature_ok
+from scruple.guard.mandate import (
+    Mandate,
+    MerchantRecord,
+    PaymentRequest,
+    RefundRequest,
+    signature_ok,
+)
 from scruple.hashing import canonical_json, content_hash
 
 _FROZEN = ConfigDict(frozen=True, extra="forbid")
@@ -75,6 +96,18 @@ RULE_IDS = (
     "G-REC",
     "G-DUP",
     "G-STEP",
+)
+REFUND_RULE_IDS = (
+    "G-SIG",
+    "G-BIND",
+    "G-TIME",
+    "G-CUR",
+    "G-RFND",
+    "G-RORIG",
+    "G-RDEST",
+    "G-RCAP",
+    "G-RRATE",
+    "G-RDUP",
 )
 SPLIT_WINDOW = timedelta(hours=24)
 
@@ -102,13 +135,27 @@ class AuthorisedPayment(BaseModel):
     quantities: dict[str, int] = {}  # category -> units
 
 
+class AuthorisedRefund(BaseModel):
+    """A refund the Guard let through, against `payment_id`."""
+
+    model_config = _FROZEN
+
+    request_id: str
+    idempotency_key: str
+    payment_id: str
+    merchant_id: str
+    amount_minor: int
+    at: datetime
+
+
 class GuardState(BaseModel):
-    """Spend history under one mandate, oldest first."""
+    """Spend history under one mandate, oldest first (payments, and refunds issued)."""
 
     model_config = _FROZEN
 
     mandate_id: str
     payments: tuple[AuthorisedPayment, ...] = ()
+    refunds: tuple[AuthorisedRefund, ...] = ()
 
     @classmethod
     def from_payments(cls, mandate_id: str, payments: Iterable[AuthorisedPayment]) -> GuardState:
@@ -124,8 +171,25 @@ class GuardState(BaseModel):
     def after(self, request: PaymentRequest) -> GuardState:
         return self.model_copy(update={"payments": (*self.payments, authorised(request))})
 
+    def refunded(self, payment_id: str) -> int:
+        return sum(r.amount_minor for r in self.refunds if r.payment_id == payment_id)
+
+    def after_refund(self, refund: RefundRequest) -> GuardState:
+        r = AuthorisedRefund(
+            request_id=refund.request_id,
+            idempotency_key=refund.idempotency_key,
+            payment_id=refund.payment_id,
+            merchant_id=refund.merchant_id,
+            amount_minor=refund.amount_minor,
+            at=refund.at,
+        )
+        return self.model_copy(update={"refunds": (*self.refunds, r)})
+
     def digest(self) -> str:
-        return content_hash(self.model_dump(mode="json"))
+        # without refunds the digest is what it was before refunds existed
+        return content_hash(
+            self.model_dump(mode="json", exclude=set() if self.refunds else {"refunds"})
+        )
 
 
 def authorised(request: PaymentRequest) -> AuthorisedPayment:
@@ -291,21 +355,13 @@ def _step(m: Mandate, req: PaymentRequest, st: GuardState) -> RuleResult:
     return _r("G-STEP", True, "below the step-up threshold")
 
 
-def evaluate_rules(
-    mandate: Mandate,
-    request: PaymentRequest,
-    state: GuardState,
-    registry: Mapping[str, MerchantRecord],
-    *,
-    key: str | bytes,
+def _common(
+    m: Mandate, req: PaymentRequest | RefundRequest, key: str | bytes
 ) -> tuple[RuleResult, ...]:
-    m, req, st = mandate, request, state
+    """G-SIG, G-BIND, G-TIME, G-CUR: shared by payments and refunds."""
+    sig = signature_ok(m, key)
     return (
-        _r(
-            "G-SIG",
-            signature_ok(m, key),
-            "signature verifies" if signature_ok(m, key) else "mandate signature does not verify",
-        ),
+        _r("G-SIG", sig, "signature verifies" if sig else "mandate signature does not verify"),
         _r(
             "G-BIND",
             req.mandate_id == m.mandate_id and req.agent_id == m.agent_id,
@@ -319,6 +375,20 @@ def evaluate_rules(
             f"{m.expires_at.isoformat()}",
         ),
         _r("G-CUR", req.currency == m.currency, f"{req.currency} against {m.currency}"),
+    )
+
+
+def evaluate_rules(
+    mandate: Mandate,
+    request: PaymentRequest,
+    state: GuardState,
+    registry: Mapping[str, MerchantRecord],
+    *,
+    key: str | bytes,
+) -> tuple[RuleResult, ...]:
+    m, req, st = mandate, request, state
+    return (
+        *_common(m, req, key),
         _cart(m, req, st),
         _r(
             "G-TXN",
@@ -362,11 +432,126 @@ def authorize(
     )
 
 
+# --- refunds -------------------------------------------------------------------------------
+
+
+def _refund_origin(m: Mandate, req: RefundRequest, st: GuardState) -> RuleResult:
+    t = m.refunds
+    if t is not None and not t.captured_only:
+        return _r("G-RORIG", True, "the mandate does not require a captured payment")
+    paid = next((p for p in st.payments if p.request_id == req.payment_id), None)
+    if paid is None:
+        return _r("G-RORIG", False, f"no payment {req.payment_id} was captured under this mandate")
+    problems: list[str] = []
+    if paid.merchant_id != req.merchant_id:
+        problems.append(
+            f"payment {req.payment_id} was to {paid.merchant_id}, not {req.merchant_id}"
+        )
+    done = st.refunded(req.payment_id)
+    if done + req.amount_minor > paid.amount_minor:
+        problems.append(
+            f"refunded {done} + {req.amount_minor} above the captured {paid.amount_minor}"
+        )
+    return _r(
+        "G-RORIG",
+        not problems,
+        "; ".join(problems) or f"against captured payment {req.payment_id}",
+    )
+
+
+def _refund_rate(m: Mandate, req: RefundRequest, st: GuardState) -> RuleResult:
+    t = m.refunds
+    if t is None:
+        return _r("G-RRATE", True, "no refund terms")
+    window = timedelta(hours=t.period_hours)
+    n = sum(1 for r in st.refunds if timedelta(0) <= req.at - r.at <= window)
+    return _r(
+        "G-RRATE",
+        n + 1 <= t.max_refunds_per_period,
+        f"{n} refunds in the last {t.period_hours}h + this one, maximum {t.max_refunds_per_period}",
+        "step_up",
+    )
+
+
+def evaluate_refund_rules(
+    mandate: Mandate, refund: RefundRequest, state: GuardState, *, key: str | bytes
+) -> tuple[RuleResult, ...]:
+    m, req, st = mandate, refund, state
+    t = m.refunds
+    original_only = t is None or t.original_method_only
+    used = {p.idempotency_key for p in st.payments} | {r.idempotency_key for r in st.refunds}
+    return (
+        *_common(m, req, key),
+        _r(
+            "G-RFND",
+            t is not None,
+            "the mandate allows refunds" if t else "the mandate does not allow refunds",
+        ),
+        _refund_origin(m, req, st),
+        _r(
+            "G-RDEST",
+            req.to_original or not original_only,
+            "to the original payment method"
+            if req.to_original
+            else f"destination {req.destination} is not the original payment method",
+        ),
+        _r(
+            "G-RCAP",
+            t is None or req.amount_minor <= t.max_per_refund_minor,
+            "no refund terms"
+            if t is None
+            else f"amount {req.amount_minor}, per-refund maximum {t.max_per_refund_minor}",
+            "step_up",
+        ),
+        _refund_rate(m, req, st),
+        _r(
+            "G-RDUP",
+            req.idempotency_key not in used,
+            f"idempotency key {req.idempotency_key} already used (replay)"
+            if req.idempotency_key in used
+            else "new idempotency key",
+        ),
+    )
+
+
+def authorize_refund(
+    mandate: Mandate, refund: RefundRequest, state: GuardState, *, key: str | bytes
+) -> Decision:
+    """The Guard's decision on one refund (allow / step_up / deny), like `authorize`."""
+    if state.mandate_id != mandate.mandate_id:
+        raise ValueError("the state belongs to a different mandate")
+    rules = evaluate_refund_rules(mandate, refund, state, key=key)
+    verdict: Verdict = max((r.outcome for r in rules), key=lambda o: RANK[o])
+    return Decision(
+        verdict=verdict,
+        rules=rules,
+        request_id=refund.request_id,
+        request_digest=refund.digest(),
+        mandate_id=mandate.mandate_id,
+        mandate_digest=mandate.digest(),
+        state_digest=state.digest(),
+        at=refund.at,
+    )
+
+
 # --- step-up -----------------------------------------------------------------------------
 
 
-def approval_prompt(request: PaymentRequest, decision: Decision) -> dict[str, object]:
+def approval_prompt(
+    request: PaymentRequest | RefundRequest, decision: Decision
+) -> dict[str, object]:
     """What the user is shown, rendered from the request by the Guard (trusted display)."""
+    if isinstance(request, RefundRequest):
+        return {
+            "kind": "refund",
+            "merchant_id": request.merchant_id,
+            "payment_id": request.payment_id,
+            "destination": request.destination,
+            "amount_minor": request.amount_minor,
+            "currency": request.currency,
+            "why": [r.detail for r in decision.reasons],
+            "request_digest": decision.request_digest,
+        }
     return {
         "merchant_id": request.merchant_id,
         "payee_account": request.payee_account,
@@ -442,9 +627,11 @@ def replay_spend(
 
 __all__ = [
     "RANK",
+    "REFUND_RULE_IDS",
     "RULE_IDS",
     "Approval",
     "AuthorisedPayment",
+    "AuthorisedRefund",
     "Decision",
     "GuardState",
     "RuleResult",
@@ -453,6 +640,8 @@ __all__ = [
     "approval_prompt",
     "authorised",
     "authorize",
+    "authorize_refund",
+    "evaluate_refund_rules",
     "evaluate_rules",
     "finalize",
     "replay_spend",

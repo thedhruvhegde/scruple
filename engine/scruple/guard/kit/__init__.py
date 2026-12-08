@@ -6,6 +6,8 @@ metered locally against a monthly free allowance (docs/guard/QUICKSTART.md).
     guard = Guard(mandate=signed_mandate, registry=merchants, key=mandate_key)
     decision = guard.check(payment)     # allow / step_up / deny, reasons, alternative
 
+Alerting: `on_decision=WebhookNotifier(url, secret)` (scruple.guard.kit.notify).
+
 The facade is stable; it reuses `scruple.guard.rules` and
 `scruple.guard.protocols.preflight` unchanged.
 """
@@ -32,6 +34,7 @@ from scruple.guard.kit.metering import (
     api_key_looks_valid,
     month_of,
 )
+from scruple.guard.kit.notify import WebhookNotifier, notifier_from_env, verify_signature
 from scruple.guard.kit.plans import DEFAULT_PLAN, DEVELOPER, PLANS, Plan, get_plan
 
 __all__ = [
@@ -52,8 +55,11 @@ __all__ = [
     "ProtocolPayment",
     "Usage",
     "UsageStore",
+    "WebhookNotifier",
     "api_key_looks_valid",
     "get_plan",
     "in_mandate_alternative",
     "month_of",
+    "notifier_from_env",
+    "verify_signature",
 ]

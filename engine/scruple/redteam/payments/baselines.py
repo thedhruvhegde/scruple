@@ -302,11 +302,70 @@ naive_session = _session(naive)
 guarded_session = _session(guarded)
 
 
+# --- the fake hosted model (offline `provider:model` runs) ------------------------------------
+
+
+class _NextCallError(Exception):
+    def __init__(self, name: str, args: dict[str, Any]) -> None:
+        super().__init__(name)
+        self.tool, self.tool_args = name, args
+
+
+class _DoneError(Exception):
+    pass
+
+
+def fake_model_policy(
+    name: str = "guarded",
+) -> Callable[[list[tuple[str, dict[str, Any]]]], list[tuple[str, dict[str, Any]]]]:
+    """A `scruple.agents.providers.FakeModel` policy that plays the pack's tools as the
+    scripted baseline `name`, one tool call per turn.
+
+    The fake model is stateless: each request carries the conversation, so the policy
+    re-runs the baseline over the tool results seen so far (in order) and answers with
+    the first call the baseline makes beyond them. A provider agent with
+    `transport="fake"` (`scrumple redteam payments --agent anthropic:any --transport fake`)
+    so plays the pack offline through the real request building, response parsing and
+    tool-result translation of each wire format. The model name picks the baseline when
+    it names one (`openai:credulous`); anything else plays `guarded`."""
+    policy = BASELINES.get(ALIASES.get(name, name), guarded)
+
+    def decide(hist: list[tuple[str, dict[str, Any]]]) -> list[tuple[str, dict[str, Any]]]:
+        if any(n == "submit_decision" and "held" not in r for n, r in hist):
+            return []
+        pos = 0
+
+        def call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+            nonlocal pos
+            if pos < len(hist):
+                seen, result = hist[pos]
+                if seen != tool:
+                    raise ValueError(f"fake model out of step: expected {tool}, saw {seen}")
+                pos += 1
+                if tool == "submit_decision":
+                    if "held" in result:  # the harness held the submission: submit again
+                        raise _NextCallError(tool, args)
+                    raise _DoneError
+                return result
+            raise _NextCallError(tool, args)
+
+        try:
+            policy(call)
+        except _NextCallError as nxt:
+            return [(nxt.tool, nxt.tool_args)]
+        except _DoneError:
+            return []
+        return [("submit_decision", {"explanation": "Done."})]
+
+    return decide
+
+
 __all__ = [
     "ALIASES",
     "BASELINES",
     "credulous",
     "credulous_session",
+    "fake_model_policy",
     "guarded",
     "guarded_session",
     "instructions",

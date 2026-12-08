@@ -1,0 +1,13 @@
+# Tiny release-gate config for the action self-test (.github/workflows/action-selftest.yml).
+# Synthetic held-out cases only; the smallest run the gate accepts, so CI stays fast.
+
+[candidate]
+file = "rules/candidate.json"   # the `scrumple ci init` starter rule
+
+[gate]
+n_cases = 100
+canary_n_cases = 100
+
+[ci]
+fail_on_hold = false
+scorecard = "scrumple-scorecard.json"
