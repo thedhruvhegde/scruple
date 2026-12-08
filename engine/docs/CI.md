@@ -5,6 +5,9 @@ candidate against held-out synthetic cases with the verifiers, writes a JSON
 scorecard, comments on the pull request and fails the check on block. All numbers
 come from the synthetic simulator; nothing here has been validated on real data.
 
+New here? [QUICKSTART_CI.md](QUICKSTART_CI.md) sets it up in ten minutes with the
+repository-root action (`uses: thedhruvhegde/scruple@<ref>`), and lists the free-plan limits.
+
 ## The CLI
 
 ```bash
