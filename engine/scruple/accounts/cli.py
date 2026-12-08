@@ -125,12 +125,19 @@ def cmd_keys_partner(args: argparse.Namespace) -> int:
 
 def cmd_usage(args: argparse.Namespace) -> int:
     """`scrumple usage`: this month's usage for `$SCRUMPLE_API_KEY`'s account."""
+    from scruple.accounts.keys import parse_account_key
     from scruple.accounts.remote import API_KEY_ENV
     from scruple.client import ScrupleError
 
     key = os.environ.get(API_KEY_ENV, "").strip()
-    if not key:
-        return _fail(ValueError(f"set {API_KEY_ENV} to an account key"))
+    if not key or parse_account_key(key) is None:
+        # Also what bare `scrumple usage` says with no key: nothing is sent anywhere.
+        return _fail(
+            ValueError(
+                f"an account key is required: set {API_KEY_ENV} to scr_<plan>_..., "
+                "or use `scrumple usage sync|report` for the gate's own metering"
+            )
+        )
     try:
         with _client(_base(args), None) as c:
             rep = c.account_usage(key, args.month)
