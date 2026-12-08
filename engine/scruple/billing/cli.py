@@ -1,7 +1,11 @@
-"""`scruple billing plan|push`: send usage to Stripe metered billing (test mode first).
+"""`scruple billing plan|push|catalog|offer`: Stripe billing (test mode first).
 
     scruple billing plan --config billing.toml          # what would be sent; sends nothing
     SCRUPLE_STRIPE_BILLING_KEY=sk_test_... scruple billing push --config billing.toml
+    scruple billing catalog show                        # the price catalogue, offline
+    SCRUPLE_STRIPE_SECRET_KEY=sk_test_... scruple billing catalog sync --dry-run
+    SCRUPLE_STRIPE_SECRET_KEY=sk_test_... scruple billing offer invoice --offer audit \
+        --customer cus_... --amount-usd 12000 --reference Q-1 --invoice
 
 Each configured tenant's decisions are metered first (`scruple usage sync`), then the
 per-day totals not yet pushed are sent (`scruple.billing.push`). A live key is
@@ -14,9 +18,12 @@ import argparse
 import json
 import os
 import sys
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
+
+if TYPE_CHECKING:
+    from scruple.billing.stripe import StripeBillingClient
 
 KEY_ENV = "SCRUPLE_STRIPE_BILLING_KEY"
 
@@ -114,6 +121,147 @@ def cmd_push(args: argparse.Namespace, transport: httpx.BaseTransport | None = N
     return 0 if report.ok else 1
 
 
+SECRET_KEY_ENV = "SCRUPLE_STRIPE_SECRET_KEY"  # noqa: S105 - an env var name
+
+
+def _client(
+    args: argparse.Namespace, transport: httpx.BaseTransport | None
+) -> StripeBillingClient | None:
+    """The self-serve billing client from settings, or None (an error is printed)."""
+    from scruple.billing.stripe import BillingError, StripeBillingClient
+    from scruple.settings import load_settings
+
+    key = load_settings().stripe_secret_key
+    if key is None:
+        print(f"error: set {SECRET_KEY_ENV} (an sk_test_ key)", file=sys.stderr)
+        return None
+    try:
+        return StripeBillingClient(
+            key.get_secret_value(), transport=transport, allow_live=bool(args.allow_live)
+        )
+    except BillingError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return None
+
+
+def cmd_catalog_show(args: argparse.Namespace) -> int:
+    from scruple.billing import catalog as c
+
+    data: dict[str, Any] = {
+        "plans": [
+            {
+                "plan": s.plan.value,
+                "monthly_usd": s.monthly_usd,
+                "commitment": s.commitment,
+                "prices": [s.base_price, *s.metered_prices],
+            }
+            for s in c.PLAN_SPECS.values()
+        ],
+        "guard_tiers": [
+            {"up_to": t.up_to, "unit_cents": format(t.unit_cents.normalize(), "f")}
+            for t in c.GUARD_TIERS
+        ],
+        "meters": [{"meter": m.meter.value, "event_name": m.event_name} for m in c.METERS],
+        "offers": [
+            {"offer": o.key, "name": o.name, "min_usd": o.min_usd, "max_usd": o.max_usd}
+            for o in c.OFFERS.values()
+        ],
+        "coupons": [
+            {
+                "id": k.id,
+                "percent_off": str(k.percent_off),
+                "months": k.duration_in_months,
+            }
+            for k in c.COUPONS.values()
+        ],
+    }
+    if args.json:
+        print(json.dumps(data, sort_keys=True))
+        return 0
+    for p in data["plans"]:
+        print(f"plan {p['plan']}: ${p['monthly_usd']:,}/month ({p['commitment']}) {p['prices']}")
+    tiers = ", ".join(
+        f"{'rest' if t['up_to'] is None else 'to ' + format(t['up_to'], ',')} @ {t['unit_cents']}c"
+        for t in data["guard_tiers"]
+    )
+    print(f"guard checks (monthly, graduated): {tiers}")
+    for m in data["meters"]:
+        print(f"meter {m['meter']} -> {m['event_name']}")
+    for o in data["offers"]:
+        print(f"offer {o['offer']}: {o['name']}, ${o['min_usd']:,} to ${o['max_usd']:,}")
+    for k in data["coupons"]:
+        print(f"coupon {k['id']}: {k['percent_off']}% off for {k['months']} months")
+    return 0
+
+
+def cmd_catalog_sync(args: argparse.Namespace, transport: httpx.BaseTransport | None = None) -> int:
+    from scruple.billing.stripe import BillingError
+    from scruple.billing.sync import sync_catalog
+
+    client = _client(args, transport)
+    if client is None:
+        return 2
+    try:
+        with client:
+            report = sync_catalog(client, dry_run=bool(args.dry_run))
+    except BillingError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(report.as_json(), sort_keys=True))
+    else:
+        mode = "live" if report.livemode else "test"
+        head = "plan (dry run, nothing changed)" if report.dry_run else "applied"
+        print(f"stripe catalog sync, {mode} mode: {head}")
+        for a in report.actions:
+            print(f"  {a.line()}")
+        if not report.pending and not report.conflicts:
+            print("  in sync")
+    return 1 if report.conflicts else 0
+
+
+def cmd_offer_invoice(
+    args: argparse.Namespace, transport: httpx.BaseTransport | None = None
+) -> int:
+    from scruple.billing.offers import invoice_offer
+    from scruple.billing.stripe import BillingError
+
+    client = None
+    if not args.dry_run:
+        client = _client(args, transport)
+        if client is None:
+            return 2
+    try:
+        out = invoice_offer(
+            client,
+            offer=args.offer,
+            customer=args.customer,
+            amount_usd=args.amount_usd,
+            reference=args.reference,
+            description=args.description,
+            invoice=bool(args.invoice),
+            finalize=bool(args.finalize),
+            dry_run=bool(args.dry_run),
+        )
+    except BillingError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    finally:
+        if client is not None:
+            client.close()
+    if args.json:
+        print(json.dumps(out.as_json(), sort_keys=True))
+        return 0
+    verb = "would" if out.dry_run else "did"
+    for step in out.steps:
+        print(f"{verb}: {step}")
+    if out.invoice_item_id:
+        print(f"invoice item {out.invoice_item_id}")
+    if out.invoice_id:
+        print(f"invoice {out.invoice_id} {out.invoice_url or '(draft)'}")
+    return 0
+
+
 def add_billing_parser(sub: Any, default_db: str) -> None:
     b = sub.add_parser("billing", help="push usage to Stripe metered billing (test mode)")
     bs = b.add_subparsers(dest="billing_cmd", required=True)
@@ -137,5 +285,42 @@ def add_billing_parser(sub: Any, default_db: str) -> None:
     q.add_argument("--allow-live", action="store_true", help='with mode = "live" only')
     q.set_defaults(fn=cmd_push)
 
+    cat = bs.add_parser("catalog", help="the price catalogue and its Stripe sync")
+    cs = cat.add_subparsers(dest="catalog_cmd", required=True)
+    show = cs.add_parser("show", help="print the catalogue (offline)")
+    show.add_argument("--json", action="store_true")
+    show.set_defaults(fn=cmd_catalog_show)
+    sync = cs.add_parser(
+        "sync", help=f"create/update Stripe meters, products, prices, coupon (${SECRET_KEY_ENV})"
+    )
+    sync.add_argument("--dry-run", action="store_true", help="print the plan; change nothing")
+    sync.add_argument("--allow-live", action="store_true", help="accept an sk_live_ key")
+    sync.add_argument("--json", action="store_true")
+    sync.set_defaults(fn=cmd_catalog_sync)
 
-__all__ = ["KEY_ENV", "add_billing_parser", "cmd_plan", "cmd_push"]
+    off = bs.add_parser("offer", help="fixed-fee offers (audit, red-team pack, sample)")
+    os_ = off.add_subparsers(dest="offer_cmd", required=True)
+    inv = os_.add_parser("invoice", help="invoice a fixed-fee offer to a Stripe customer")
+    inv.add_argument("--offer", required=True, help="audit, redteam or environment-sample")
+    inv.add_argument("--customer", required=True, help="Stripe customer id (cus_...)")
+    inv.add_argument("--amount-usd", type=int, required=True, help="the quoted fixed fee")
+    inv.add_argument("--reference", required=True, help="quote or PO id (idempotency)")
+    inv.add_argument("--description", default=None)
+    inv.add_argument("--invoice", action="store_true", help="put it on a new invoice now")
+    inv.add_argument("--finalize", action="store_true", help="finalize (send) that invoice")
+    inv.add_argument("--dry-run", action="store_true", help="print the steps; call nothing")
+    inv.add_argument("--allow-live", action="store_true", help="accept an sk_live_ key")
+    inv.add_argument("--json", action="store_true")
+    inv.set_defaults(fn=cmd_offer_invoice)
+
+
+__all__ = [
+    "KEY_ENV",
+    "SECRET_KEY_ENV",
+    "add_billing_parser",
+    "cmd_catalog_show",
+    "cmd_catalog_sync",
+    "cmd_offer_invoice",
+    "cmd_plan",
+    "cmd_push",
+]

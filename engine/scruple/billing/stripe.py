@@ -11,9 +11,12 @@ seconds, within the past 35 days or up to 5 minutes ahead). The response is a
 `Stripe-Version` the vendored spec describes.
 
 A subscription bills these events through a metered price on a Stripe meter with the
-same event name; creating the meter, the price and the subscription is done in Stripe,
-not here. Which tenant is which Stripe customer, and which scruple meter is which
-Stripe event name, is configuration (`BillingConfig`).
+same event name. The meters, products and prices are created by `scrumple billing
+catalog sync` (`scruple.billing.sync`, from `scruple.billing.catalog`) and the
+subscription by Stripe Checkout (`scruple.billing.checkout`). Which tenant is which
+Stripe customer, and which scruple meter is which Stripe event name, is configuration
+(`BillingConfig`) for `scrumple billing push`. `request` is the one generic call every
+other module uses (form encoding by `encode_form`).
 
 Test mode by default: only `sk_test_` / `rk_test_` keys are accepted unless
 `allow_live=True`, and a response that says `livemode: true` while in test mode is an
@@ -24,6 +27,8 @@ makes no network call. The key is never logged and never in `repr`.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from typing import Any, Literal
 
 import httpx
@@ -38,6 +43,7 @@ _LIVE_KEY = re.compile(r"^(sk|rk)_live_[A-Za-z0-9]{8,255}$")
 _EVENT_NAME = re.compile(r"^[A-Za-z0-9_.:-]{1,100}$")
 _CUSTOMER = re.compile(r"^cus_[A-Za-z0-9]{1,250}$")
 _PAYLOAD_KEY = re.compile(r"^[a-z0-9_]{1,40}$")
+_PATH = re.compile(r"^/v1/[A-Za-z0-9_/-]{1,200}$")
 
 
 class BillingError(ValueError):
@@ -115,6 +121,41 @@ class StripeBillingClient:
     def __exit__(self, *_: object) -> None:
         self.close()
 
+    def request(
+        self,
+        method: Literal["GET", "POST"],
+        path: str,
+        params: FormItems = (),
+        *,
+        idempotency_key: str | None = None,
+        max_bytes: int = MAX_RESPONSE_BYTES,
+    ) -> dict[str, Any]:
+        """One Stripe API call: `params` (from `encode_form`) go in the query string for
+        GET and as a form body for POST. Returns the JSON object; a non-2xx answer
+        raises `StripeBillingAPIError` (with `retryable`), a network failure one with
+        status 0. Never follows redirects; never logs the key."""
+        if not _PATH.match(path):
+            raise BillingError("unexpected Stripe API path")
+        headers = {"Idempotency-Key": idempotency_key} if idempotency_key else {}
+        try:
+            if method == "GET":
+                resp = self._http.get(path, params=list(params), headers=headers)
+            else:
+                resp = self._http.post(path, data=dict_items(params), headers=headers)
+        except httpx.HTTPError as e:
+            raise StripeBillingAPIError(0, "network", type(e).__name__) from None
+        body = _json(resp, max_bytes)
+        if resp.status_code >= 300:
+            err = body.get("error") if isinstance(body.get("error"), dict) else {}
+            assert isinstance(err, dict)
+            et, msg = err.get("type"), err.get("message")
+            raise StripeBillingAPIError(
+                resp.status_code,
+                et if isinstance(et, str) else None,
+                msg if isinstance(msg, str) else "",
+            )
+        return body
+
     def create_meter_event(
         self,
         *,
@@ -143,20 +184,7 @@ class StripeBillingClient:
             f"payload[{customer_key}]": customer,
             f"payload[{value_key}]": str(value),
         }
-        try:
-            resp = self._http.post(METER_EVENTS, data=form, headers={"Idempotency-Key": identifier})
-        except httpx.HTTPError as e:
-            raise StripeBillingAPIError(0, "network", type(e).__name__) from None
-        body = _json(resp)
-        if resp.status_code >= 300:
-            err = body.get("error") if isinstance(body.get("error"), dict) else {}
-            assert isinstance(err, dict)
-            et, msg = err.get("type"), err.get("message")
-            raise StripeBillingAPIError(
-                resp.status_code,
-                et if isinstance(et, str) else None,
-                msg if isinstance(msg, str) else "",
-            )
+        body = self.request("POST", METER_EVENTS, list(form.items()), idempotency_key=identifier)
         try:
             event = MeterEvent.model_validate(body)
         except ValidationError as e:
@@ -168,11 +196,52 @@ class StripeBillingClient:
         return event
 
 
-def _json(resp: httpx.Response) -> dict[str, Any]:
+FormValue = str | int | bool | Decimal | Mapping[str, Any] | Sequence[Any] | None
+FormItems = Sequence[tuple[str, str]]
+
+
+def encode_form(params: Mapping[str, FormValue]) -> list[tuple[str, str]]:
+    """Stripe's form encoding: nested mappings as `a[b]`, sequences as `a[0]`,
+    booleans as `true`/`false`; `None` is left out. Order is kept."""
+    out: list[tuple[str, str]] = []
+
+    def put(key: str, value: object) -> None:
+        if value is None:
+            return
+        if isinstance(value, bool):
+            out.append((key, "true" if value else "false"))
+        elif isinstance(value, int | str | Decimal):
+            out.append((key, str(value)))
+        elif isinstance(value, Mapping):
+            for k, v in value.items():
+                put(f"{key}[{k}]", v)
+        elif isinstance(value, Sequence):
+            for i, v in enumerate(value):
+                put(f"{key}[{i}]", v)
+        else:
+            raise BillingError(f"cannot form-encode {type(value).__name__} for {key}")
+
+    for k, v in params.items():
+        put(k, v)
+    return out
+
+
+def dict_items(params: FormItems) -> dict[str, str]:
+    """Form items as the dict httpx sends; a repeated key is refused (encode_form never
+    makes one)."""
+    out: dict[str, str] = {}
+    for k, v in params:
+        if k in out:
+            raise BillingError(f"form field {k} given twice")
+        out[k] = v
+    return out
+
+
+def _json(resp: httpx.Response, max_bytes: int = MAX_RESPONSE_BYTES) -> dict[str, Any]:
     import json
 
-    if len(resp.content) > MAX_RESPONSE_BYTES:
-        raise BillingError(f"Stripe response over {MAX_RESPONSE_BYTES} bytes")
+    if len(resp.content) > max_bytes:
+        raise BillingError(f"Stripe response over {max_bytes} bytes")
     try:
         data = json.loads(resp.content or b"{}")
     except ValueError:
@@ -188,8 +257,11 @@ __all__ = [
     "METER_EVENTS",
     "STRIPE_VERSION",
     "BillingError",
+    "FormItems",
     "LiveModeRefusedError",
     "MeterEvent",
     "StripeBillingAPIError",
     "StripeBillingClient",
+    "dict_items",
+    "encode_form",
 ]

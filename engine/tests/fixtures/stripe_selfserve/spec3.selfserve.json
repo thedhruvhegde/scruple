@@ -1,0 +1,1221 @@
+{
+ "event_types": [
+  "checkout.session.completed",
+  "customer.subscription.created",
+  "customer.subscription.deleted",
+  "customer.subscription.updated",
+  "invoice.paid",
+  "invoice.payment_failed"
+ ],
+ "info": {
+  "title": "Stripe API",
+  "version": "2026-09-30.endive"
+ },
+ "operations": {
+  "GET /v1/billing/meters": {
+   "nested": {},
+   "params": [
+    "ending_before",
+    "expand",
+    "limit",
+    "starting_after",
+    "status"
+   ]
+  },
+  "GET /v1/coupons/{coupon}": {
+   "nested": {},
+   "params": [
+    "expand"
+   ]
+  },
+  "GET /v1/customers/search": {
+   "nested": {},
+   "params": [
+    "expand",
+    "limit",
+    "page",
+    "query"
+   ]
+  },
+  "GET /v1/prices": {
+   "nested": {},
+   "params": [
+    "active",
+    "created",
+    "currency",
+    "ending_before",
+    "expand",
+    "limit",
+    "lookup_keys",
+    "product",
+    "recurring",
+    "starting_after",
+    "type"
+   ]
+  },
+  "GET /v1/products/{id}": {
+   "nested": {},
+   "params": [
+    "expand"
+   ]
+  },
+  "POST /v1/billing/meters": {
+   "nested": {
+    "customer_mapping": [
+     "event_payload_key",
+     "type"
+    ],
+    "default_aggregation": [
+     "formula"
+    ],
+    "value_settings": [
+     "event_payload_key"
+    ]
+   },
+   "params": [
+    "customer_mapping",
+    "default_aggregation",
+    "display_name",
+    "event_name",
+    "event_time_window",
+    "expand",
+    "value_settings"
+   ]
+  },
+  "POST /v1/billing_portal/sessions": {
+   "nested": {
+    "flow_data": [
+     "after_completion",
+     "subscription_cancel",
+     "subscription_update",
+     "subscription_update_confirm",
+     "type"
+    ]
+   },
+   "params": [
+    "configuration",
+    "customer",
+    "customer_account",
+    "expand",
+    "flow_data",
+    "locale",
+    "on_behalf_of",
+    "return_url"
+   ]
+  },
+  "POST /v1/checkout/sessions": {
+   "nested": {
+    "adaptive_pricing": [
+     "enabled"
+    ],
+    "after_expiration": [
+     "recovery"
+    ],
+    "automatic_tax": [
+     "enabled",
+     "liability"
+    ],
+    "branding_settings": [
+     "background_color",
+     "border_style",
+     "button_color",
+     "display_name",
+     "font_family",
+     "icon",
+     "logo"
+    ],
+    "consent_collection": [
+     "payment_method_reuse_agreement",
+     "promotions",
+     "terms_of_service"
+    ],
+    "custom_fields": [
+     "dropdown",
+     "key",
+     "label",
+     "numeric",
+     "optional",
+     "text",
+     "type"
+    ],
+    "custom_text": [
+     "after_submit",
+     "shipping_address",
+     "submit",
+     "terms_of_service_acceptance"
+    ],
+    "customer_update": [
+     "address",
+     "name",
+     "shipping"
+    ],
+    "discounts": [
+     "coupon",
+     "promotion_code"
+    ],
+    "invoice_creation": [
+     "enabled",
+     "invoice_data"
+    ],
+    "line_items": [
+     "adjustable_quantity",
+     "metadata",
+     "price",
+     "price_data",
+     "quantity",
+     "tax_rates"
+    ],
+    "managed_payments": [
+     "enabled"
+    ],
+    "name_collection": [
+     "business",
+     "individual"
+    ],
+    "optional_items": [
+     "adjustable_quantity",
+     "price",
+     "quantity"
+    ],
+    "payment_intent_data": [
+     "application_fee_amount",
+     "capture_method",
+     "description",
+     "metadata",
+     "on_behalf_of",
+     "receipt_email",
+     "setup_future_usage",
+     "shipping",
+     "statement_descriptor",
+     "statement_descriptor_suffix",
+     "transfer_data",
+     "transfer_group"
+    ],
+    "payment_method_data": [
+     "allow_redisplay"
+    ],
+    "payment_method_options": [
+     "acss_debit",
+     "affirm",
+     "afterpay_clearpay",
+     "alipay",
+     "alma",
+     "amazon_pay",
+     "au_becs_debit",
+     "bacs_debit",
+     "bancontact",
+     "billie",
+     "blik",
+     "boleto",
+     "card",
+     "cashapp",
+     "crypto",
+     "customer_balance",
+     "demo_pay",
+     "eps",
+     "fpx",
+     "giropay",
+     "grabpay",
+     "ideal",
+     "kakao_pay",
+     "klarna",
+     "konbini",
+     "kr_card",
+     "link",
+     "mobilepay",
+     "multibanco",
+     "naver_pay",
+     "oxxo",
+     "p24",
+     "pay_by_bank",
+     "payco",
+     "paynow",
+     "paypal",
+     "payto",
+     "pix",
+     "revolut_pay",
+     "samsung_pay",
+     "satispay",
+     "scalapay",
+     "sepa_debit",
+     "sequra",
+     "sofort",
+     "sunbit",
+     "swish",
+     "twint",
+     "upi",
+     "us_bank_account",
+     "wechat_pay"
+    ],
+    "permissions": [
+     "update_shipping_details"
+    ],
+    "phone_number_collection": [
+     "enabled"
+    ],
+    "saved_payment_method_options": [
+     "allow_redisplay_filters",
+     "payment_method_remove",
+     "payment_method_save"
+    ],
+    "setup_intent_data": [
+     "description",
+     "metadata",
+     "on_behalf_of"
+    ],
+    "shipping_address_collection": [
+     "allowed_countries"
+    ],
+    "shipping_options": [
+     "shipping_rate",
+     "shipping_rate_data"
+    ],
+    "subscription_data": [
+     "application_fee_percent",
+     "billing_cycle_anchor",
+     "billing_cycle_anchor_config",
+     "billing_mode",
+     "default_tax_rates",
+     "description",
+     "invoice_settings",
+     "metadata",
+     "on_behalf_of",
+     "pending_invoice_item_interval",
+     "proration_behavior",
+     "transfer_data",
+     "trial_end",
+     "trial_period_days",
+     "trial_settings"
+    ],
+    "tax_id_collection": [
+     "enabled",
+     "required"
+    ],
+    "wallet_options": [
+     "link"
+    ]
+   },
+   "params": [
+    "adaptive_pricing",
+    "after_expiration",
+    "allow_promotion_codes",
+    "allowed_payment_method_types",
+    "automatic_tax",
+    "billing_address_collection",
+    "branding_settings",
+    "cancel_url",
+    "client_reference_id",
+    "consent_collection",
+    "currency",
+    "custom_fields",
+    "custom_text",
+    "customer",
+    "customer_account",
+    "customer_creation",
+    "customer_email",
+    "customer_update",
+    "discounts",
+    "excluded_payment_method_types",
+    "expand",
+    "expires_at",
+    "integration_identifier",
+    "invoice_creation",
+    "line_items",
+    "locale",
+    "managed_payments",
+    "metadata",
+    "mode",
+    "name_collection",
+    "optional_items",
+    "origin_context",
+    "payment_intent_data",
+    "payment_method_collection",
+    "payment_method_configuration",
+    "payment_method_data",
+    "payment_method_options",
+    "permissions",
+    "phone_number_collection",
+    "redirect_on_completion",
+    "return_url",
+    "saved_payment_method_options",
+    "setup_intent_data",
+    "shipping_address_collection",
+    "shipping_options",
+    "submit_type",
+    "subscription_data",
+    "success_url",
+    "tax_id_collection",
+    "ui_mode",
+    "wallet_options"
+   ]
+  },
+  "POST /v1/coupons": {
+   "nested": {
+    "applies_to": [
+     "products"
+    ]
+   },
+   "params": [
+    "amount_off",
+    "applies_to",
+    "currency",
+    "currency_options",
+    "duration",
+    "duration_in_months",
+    "expand",
+    "id",
+    "max_redemptions",
+    "metadata",
+    "name",
+    "percent_off",
+    "redeem_by"
+   ]
+  },
+  "POST /v1/customers": {
+   "nested": {
+    "cash_balance": [
+     "settings"
+    ],
+    "invoice_settings": [
+     "custom_fields",
+     "default_payment_method",
+     "footer",
+     "rendering_options"
+    ],
+    "tax": [
+     "ip_address",
+     "validate_location"
+    ],
+    "tax_id_data": [
+     "type",
+     "value"
+    ]
+   },
+   "params": [
+    "address",
+    "balance",
+    "business_name",
+    "cash_balance",
+    "description",
+    "email",
+    "expand",
+    "individual_name",
+    "invoice_prefix",
+    "invoice_settings",
+    "metadata",
+    "name",
+    "next_invoice_sequence",
+    "payment_method",
+    "phone",
+    "preferred_locales",
+    "shipping",
+    "source",
+    "tax",
+    "tax_exempt",
+    "tax_id_data",
+    "test_clock"
+   ]
+  },
+  "POST /v1/invoiceitems": {
+   "nested": {
+    "period": [
+     "end",
+     "start"
+    ],
+    "price_data": [
+     "currency",
+     "product",
+     "tax_behavior",
+     "unit_amount",
+     "unit_amount_decimal"
+    ],
+    "pricing": [
+     "price"
+    ]
+   },
+   "params": [
+    "amount",
+    "currency",
+    "customer",
+    "customer_account",
+    "description",
+    "discountable",
+    "discounts",
+    "expand",
+    "invoice",
+    "metadata",
+    "period",
+    "price_data",
+    "pricing",
+    "quantity",
+    "quantity_decimal",
+    "subscription",
+    "tax_behavior",
+    "tax_code",
+    "tax_rates",
+    "unit_amount_decimal"
+   ]
+  },
+  "POST /v1/invoices": {
+   "nested": {
+    "automatic_tax": [
+     "enabled",
+     "liability"
+    ],
+    "from_invoice": [
+     "action",
+     "invoice"
+    ],
+    "issuer": [
+     "account",
+     "type"
+    ],
+    "payment_settings": [
+     "default_mandate",
+     "payment_method_options",
+     "payment_method_types"
+    ],
+    "rendering": [
+     "amount_tax_display",
+     "pdf",
+     "template",
+     "template_version"
+    ],
+    "shipping_cost": [
+     "shipping_rate",
+     "shipping_rate_data"
+    ],
+    "shipping_details": [
+     "address",
+     "name",
+     "phone"
+    ],
+    "transfer_data": [
+     "amount",
+     "destination"
+    ]
+   },
+   "params": [
+    "account_tax_ids",
+    "application_fee_amount",
+    "auto_advance",
+    "automatic_tax",
+    "automatically_finalizes_at",
+    "collection_method",
+    "currency",
+    "custom_fields",
+    "customer",
+    "customer_account",
+    "days_until_due",
+    "default_payment_method",
+    "default_source",
+    "default_tax_rates",
+    "description",
+    "discounts",
+    "due_date",
+    "effective_at",
+    "expand",
+    "footer",
+    "from_invoice",
+    "issuer",
+    "metadata",
+    "number",
+    "on_behalf_of",
+    "payment_settings",
+    "pending_invoice_items_behavior",
+    "rendering",
+    "shipping_cost",
+    "shipping_details",
+    "statement_descriptor",
+    "subscription",
+    "transfer_data"
+   ]
+  },
+  "POST /v1/invoices/{invoice}/finalize": {
+   "nested": {},
+   "params": [
+    "auto_advance",
+    "expand"
+   ]
+  },
+  "POST /v1/prices": {
+   "nested": {
+    "custom_unit_amount": [
+     "enabled",
+     "maximum",
+     "minimum",
+     "preset"
+    ],
+    "product_data": [
+     "active",
+     "id",
+     "metadata",
+     "name",
+     "statement_descriptor",
+     "tax_code",
+     "tax_details",
+     "unit_label"
+    ],
+    "recurring": [
+     "interval",
+     "interval_count",
+     "meter",
+     "usage_type"
+    ],
+    "tiers": [
+     "flat_amount",
+     "flat_amount_decimal",
+     "unit_amount",
+     "unit_amount_decimal",
+     "up_to"
+    ],
+    "transform_quantity": [
+     "divide_by",
+     "round"
+    ]
+   },
+   "params": [
+    "active",
+    "billing_scheme",
+    "currency",
+    "currency_options",
+    "custom_unit_amount",
+    "expand",
+    "lookup_key",
+    "metadata",
+    "nickname",
+    "product",
+    "product_data",
+    "recurring",
+    "tax_behavior",
+    "tiers",
+    "tiers_mode",
+    "transfer_lookup_key",
+    "transform_quantity",
+    "unit_amount",
+    "unit_amount_decimal"
+   ]
+  },
+  "POST /v1/prices/{price}": {
+   "nested": {},
+   "params": [
+    "active",
+    "currency_options",
+    "expand",
+    "lookup_key",
+    "metadata",
+    "nickname",
+    "tax_behavior",
+    "transfer_lookup_key"
+   ]
+  },
+  "POST /v1/products": {
+   "nested": {
+    "default_price_data": [
+     "currency",
+     "currency_options",
+     "custom_unit_amount",
+     "metadata",
+     "recurring",
+     "tax_behavior",
+     "unit_amount",
+     "unit_amount_decimal"
+    ],
+    "marketing_features": [
+     "name"
+    ],
+    "package_dimensions": [
+     "height",
+     "length",
+     "weight",
+     "width"
+    ],
+    "tax_details": [
+     "performance_location",
+     "tax_code"
+    ]
+   },
+   "params": [
+    "active",
+    "default_price_data",
+    "description",
+    "expand",
+    "id",
+    "images",
+    "marketing_features",
+    "metadata",
+    "name",
+    "package_dimensions",
+    "shippable",
+    "statement_descriptor",
+    "tax_code",
+    "tax_details",
+    "unit_label",
+    "url"
+   ]
+  },
+  "POST /v1/products/{id}": {
+   "nested": {},
+   "params": [
+    "active",
+    "default_price",
+    "description",
+    "expand",
+    "images",
+    "marketing_features",
+    "metadata",
+    "name",
+    "package_dimensions",
+    "shippable",
+    "statement_descriptor",
+    "tax_code",
+    "tax_details",
+    "unit_label",
+    "url"
+   ]
+  }
+ },
+ "schemas": {
+  "billing.meter": {
+   "properties": [
+    "created",
+    "customer_mapping",
+    "default_aggregation",
+    "display_name",
+    "event_name",
+    "event_time_window",
+    "id",
+    "livemode",
+    "object",
+    "status",
+    "status_transitions",
+    "updated",
+    "value_settings"
+   ],
+   "required": [
+    "created",
+    "customer_mapping",
+    "default_aggregation",
+    "display_name",
+    "event_name",
+    "id",
+    "livemode",
+    "object",
+    "status",
+    "status_transitions",
+    "updated",
+    "value_settings"
+   ]
+  },
+  "billing_portal.session": {
+   "properties": [
+    "configuration",
+    "created",
+    "customer",
+    "customer_account",
+    "flow",
+    "id",
+    "livemode",
+    "locale",
+    "object",
+    "on_behalf_of",
+    "return_url",
+    "url"
+   ],
+   "required": [
+    "configuration",
+    "created",
+    "customer",
+    "id",
+    "livemode",
+    "object",
+    "url"
+   ]
+  },
+  "checkout.session": {
+   "properties": [
+    "adaptive_pricing",
+    "after_expiration",
+    "allow_promotion_codes",
+    "allowed_payment_method_types",
+    "amount_subtotal",
+    "amount_total",
+    "automatic_tax",
+    "billing_address_collection",
+    "branding_settings",
+    "cancel_url",
+    "client_reference_id",
+    "client_secret",
+    "collected_information",
+    "consent",
+    "consent_collection",
+    "created",
+    "currency",
+    "currency_conversion",
+    "custom_fields",
+    "custom_text",
+    "customer",
+    "customer_account",
+    "customer_creation",
+    "customer_details",
+    "customer_email",
+    "discounts",
+    "excluded_payment_method_types",
+    "expires_at",
+    "id",
+    "integration_identifier",
+    "invoice",
+    "invoice_creation",
+    "line_items",
+    "livemode",
+    "locale",
+    "managed_payments",
+    "metadata",
+    "mode",
+    "name_collection",
+    "object",
+    "optional_items",
+    "origin_context",
+    "payment_intent",
+    "payment_link",
+    "payment_method_collection",
+    "payment_method_configuration_details",
+    "payment_method_options",
+    "payment_method_types",
+    "payment_status",
+    "permissions",
+    "phone_number_collection",
+    "presentment_details",
+    "recovered_from",
+    "redirect_on_completion",
+    "return_url",
+    "saved_payment_method_options",
+    "setup_intent",
+    "shipping_address_collection",
+    "shipping_cost",
+    "shipping_options",
+    "status",
+    "submit_type",
+    "subscription",
+    "success_url",
+    "tax_id_collection",
+    "total_details",
+    "ui_mode",
+    "url",
+    "wallet_options"
+   ],
+   "required": [
+    "automatic_tax",
+    "created",
+    "custom_fields",
+    "custom_text",
+    "expires_at",
+    "id",
+    "livemode",
+    "mode",
+    "object",
+    "payment_method_types",
+    "payment_status",
+    "shipping_options"
+   ]
+  },
+  "coupon": {
+   "properties": [
+    "amount_off",
+    "applies_to",
+    "created",
+    "currency",
+    "currency_options",
+    "duration",
+    "duration_in_months",
+    "id",
+    "livemode",
+    "max_redemptions",
+    "metadata",
+    "name",
+    "object",
+    "percent_off",
+    "redeem_by",
+    "times_redeemed",
+    "valid"
+   ],
+   "required": [
+    "created",
+    "duration",
+    "id",
+    "livemode",
+    "object",
+    "times_redeemed",
+    "valid"
+   ]
+  },
+  "customer": {
+   "properties": [
+    "address",
+    "balance",
+    "business_name",
+    "cash_balance",
+    "created",
+    "currency",
+    "customer_account",
+    "default_source",
+    "delinquent",
+    "description",
+    "discount",
+    "email",
+    "id",
+    "individual_name",
+    "invoice_credit_balance",
+    "invoice_prefix",
+    "invoice_settings",
+    "livemode",
+    "metadata",
+    "name",
+    "next_invoice_sequence",
+    "object",
+    "phone",
+    "preferred_locales",
+    "shipping",
+    "sources",
+    "subscriptions",
+    "tax",
+    "tax_exempt",
+    "tax_ids",
+    "test_clock"
+   ],
+   "required": [
+    "created",
+    "id",
+    "livemode",
+    "object"
+   ]
+  },
+  "event": {
+   "properties": [
+    "account",
+    "api_version",
+    "context",
+    "created",
+    "data",
+    "id",
+    "livemode",
+    "object",
+    "pending_webhooks",
+    "request",
+    "type"
+   ],
+   "required": [
+    "created",
+    "data",
+    "id",
+    "livemode",
+    "object",
+    "pending_webhooks",
+    "type"
+   ]
+  },
+  "invoice": {
+   "properties": [
+    "account_country",
+    "account_name",
+    "account_tax_ids",
+    "amount_due",
+    "amount_overpaid",
+    "amount_paid",
+    "amount_paid_off_stripe",
+    "amount_remaining",
+    "amount_shipping",
+    "application",
+    "attempt_count",
+    "attempted",
+    "auto_advance",
+    "automatic_tax",
+    "automatically_finalizes_at",
+    "billing_reason",
+    "collection_method",
+    "confirmation_secret",
+    "created",
+    "currency",
+    "custom_fields",
+    "customer",
+    "customer_account",
+    "customer_address",
+    "customer_email",
+    "customer_name",
+    "customer_phone",
+    "customer_shipping",
+    "customer_tax_exempt",
+    "customer_tax_ids",
+    "default_payment_method",
+    "default_source",
+    "default_tax_rates",
+    "description",
+    "discounts",
+    "due_date",
+    "effective_at",
+    "ending_balance",
+    "footer",
+    "from_invoice",
+    "hosted_invoice_url",
+    "id",
+    "invoice_pdf",
+    "issuer",
+    "last_finalization_error",
+    "latest_revision",
+    "lines",
+    "livemode",
+    "metadata",
+    "next_payment_attempt",
+    "number",
+    "object",
+    "on_behalf_of",
+    "parent",
+    "payment_settings",
+    "payments",
+    "period_end",
+    "period_start",
+    "post_payment_credit_notes_amount",
+    "pre_payment_credit_notes_amount",
+    "receipt_number",
+    "rendering",
+    "shipping_cost",
+    "shipping_details",
+    "starting_balance",
+    "statement_descriptor",
+    "status",
+    "status_details",
+    "status_transitions",
+    "subtotal",
+    "subtotal_excluding_tax",
+    "test_clock",
+    "threshold_reason",
+    "total",
+    "total_discount_amounts",
+    "total_excluding_tax",
+    "total_pretax_credit_amounts",
+    "total_taxes",
+    "webhooks_delivered_at"
+   ],
+   "required": [
+    "amount_due",
+    "amount_overpaid",
+    "amount_paid",
+    "amount_paid_off_stripe",
+    "amount_remaining",
+    "amount_shipping",
+    "attempt_count",
+    "attempted",
+    "auto_advance",
+    "automatic_tax",
+    "collection_method",
+    "created",
+    "currency",
+    "customer",
+    "default_tax_rates",
+    "discounts",
+    "id",
+    "issuer",
+    "lines",
+    "livemode",
+    "object",
+    "payment_settings",
+    "period_end",
+    "period_start",
+    "post_payment_credit_notes_amount",
+    "pre_payment_credit_notes_amount",
+    "starting_balance",
+    "status_transitions",
+    "subtotal",
+    "total"
+   ]
+  },
+  "invoiceitem": {
+   "properties": [
+    "amount",
+    "currency",
+    "customer",
+    "customer_account",
+    "date",
+    "description",
+    "discountable",
+    "discounts",
+    "frozen_fields",
+    "id",
+    "invoice",
+    "invoicing_rules",
+    "livemode",
+    "metadata",
+    "net_amount",
+    "object",
+    "parent",
+    "period",
+    "pricing",
+    "proration",
+    "proration_details",
+    "quantity",
+    "quantity_decimal",
+    "tax_rates",
+    "test_clock"
+   ],
+   "required": [
+    "amount",
+    "currency",
+    "customer",
+    "date",
+    "discountable",
+    "id",
+    "livemode",
+    "object",
+    "period",
+    "proration",
+    "quantity",
+    "quantity_decimal"
+   ]
+  },
+  "price": {
+   "properties": [
+    "active",
+    "billing_scheme",
+    "created",
+    "currency",
+    "currency_options",
+    "custom_unit_amount",
+    "id",
+    "livemode",
+    "lookup_key",
+    "metadata",
+    "nickname",
+    "object",
+    "product",
+    "recurring",
+    "tax_behavior",
+    "tiers",
+    "tiers_mode",
+    "transform_quantity",
+    "type",
+    "unit_amount",
+    "unit_amount_decimal"
+   ],
+   "required": [
+    "active",
+    "billing_scheme",
+    "created",
+    "currency",
+    "id",
+    "livemode",
+    "metadata",
+    "object",
+    "product",
+    "type"
+   ]
+  },
+  "product": {
+   "properties": [
+    "active",
+    "created",
+    "default_price",
+    "description",
+    "id",
+    "images",
+    "livemode",
+    "marketing_features",
+    "metadata",
+    "name",
+    "object",
+    "package_dimensions",
+    "shippable",
+    "statement_descriptor",
+    "tax_code",
+    "tax_details",
+    "unit_label",
+    "updated",
+    "url"
+   ],
+   "required": [
+    "active",
+    "created",
+    "id",
+    "images",
+    "livemode",
+    "marketing_features",
+    "metadata",
+    "name",
+    "object",
+    "updated"
+   ]
+  },
+  "subscription": {
+   "properties": [
+    "application",
+    "application_fee_percent",
+    "automatic_tax",
+    "billing_cycle_anchor",
+    "billing_cycle_anchor_config",
+    "billing_mode",
+    "billing_schedules",
+    "billing_thresholds",
+    "cancel_at",
+    "cancel_at_period_end",
+    "canceled_at",
+    "cancellation_details",
+    "collection_method",
+    "created",
+    "currency",
+    "customer",
+    "customer_account",
+    "days_until_due",
+    "default_payment_method",
+    "default_source",
+    "default_tax_rates",
+    "description",
+    "discounts",
+    "ended_at",
+    "id",
+    "invoice_settings",
+    "items",
+    "latest_invoice",
+    "livemode",
+    "managed_payments",
+    "metadata",
+    "next_pending_invoice_item_invoice",
+    "object",
+    "on_behalf_of",
+    "pause_collection",
+    "payment_settings",
+    "pending_invoice_item_interval",
+    "pending_setup_intent",
+    "pending_update",
+    "presentment_details",
+    "schedule",
+    "start_date",
+    "status",
+    "status_details",
+    "test_clock",
+    "transfer_data",
+    "trial_end",
+    "trial_settings",
+    "trial_start"
+   ],
+   "required": [
+    "automatic_tax",
+    "billing_cycle_anchor",
+    "billing_mode",
+    "billing_schedules",
+    "cancel_at_period_end",
+    "collection_method",
+    "created",
+    "currency",
+    "customer",
+    "discounts",
+    "id",
+    "invoice_settings",
+    "items",
+    "livemode",
+    "metadata",
+    "object",
+    "start_date",
+    "status"
+   ]
+  }
+ }
+}

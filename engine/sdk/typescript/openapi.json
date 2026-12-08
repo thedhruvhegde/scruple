@@ -289,6 +289,84 @@
         "title": "CheckResult",
         "type": "object"
       },
+      "CheckoutIn": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "cancel_url": {
+            "maxLength": 2048,
+            "minLength": 8,
+            "title": "Cancel Url",
+            "type": "string"
+          },
+          "coupon": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon"
+          },
+          "plan": {
+            "enum": [
+              "startup",
+              "growth"
+            ],
+            "title": "Plan",
+            "type": "string"
+          },
+          "success_url": {
+            "maxLength": 2048,
+            "minLength": 8,
+            "title": "Success Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "account_id",
+          "success_url",
+          "cancel_url"
+        ],
+        "title": "CheckoutIn",
+        "type": "object"
+      },
+      "CheckoutOut": {
+        "properties": {
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "livemode": {
+            "title": "Livemode",
+            "type": "boolean"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "session_id",
+          "customer_id",
+          "livemode"
+        ],
+        "title": "CheckoutOut",
+        "type": "object"
+      },
       "Condition": {
         "additionalProperties": false,
         "properties": {
@@ -1988,6 +2066,46 @@
         "title": "PaymentFacts",
         "type": "object"
       },
+      "PortalIn": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "return_url": {
+            "maxLength": 2048,
+            "minLength": 8,
+            "title": "Return Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "return_url"
+        ],
+        "title": "PortalIn",
+        "type": "object"
+      },
+      "PortalOut": {
+        "properties": {
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "customer_id"
+        ],
+        "title": "PortalOut",
+        "type": "object"
+      },
       "Provenance": {
         "additionalProperties": false,
         "description": "Where a learned rule came from. Recorded, never trusted for scoring.",
@@ -2956,6 +3074,77 @@
           "movements"
         ],
         "title": "WebhookAck",
+        "type": "object"
+      },
+      "WebhookOut": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "handled": {
+            "title": "Handled",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "received": {
+            "title": "Received",
+            "type": "boolean"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "received",
+          "event_id",
+          "event_type",
+          "duplicate",
+          "handled"
+        ],
+        "title": "WebhookOut",
         "type": "object"
       },
       "WhoAmI": {
@@ -4468,6 +4657,113 @@
         "tags": [
           "usage"
         ]
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "description": "Start a self-serve upgrade: a Checkout session for the plan's subscription\nplus the metered Guard price. Send the user to `url`.",
+        "operationId": "checkout_v1_billing_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Checkout",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "description": "A Stripe customer-portal session (change plan, payment method, invoices).",
+        "operationId": "portal_v1_billing_portal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Portal",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/webhook": {
+      "post": {
+        "description": "Stripe billing events (signed). 200 for every verified event, handled or not.",
+        "operationId": "webhook_v1_billing_webhook_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Webhook",
+        "tags": [
+          "billing"
+        ],
+        "x-scruple-raw-body": true
       }
     },
     "/version": {

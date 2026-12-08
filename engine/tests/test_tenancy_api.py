@@ -163,6 +163,14 @@ def _bodies(agent: str) -> dict[str, dict[str, Any]]:
         "/shadow/rules/{rule_id}/versions/{version}/imported/outcomes": {
             "outcomes": [{"case": json.loads(c.model_dump_json())} for c, _ in rows]
         },
+        # B buying for, or opening the billing portal of, A's account
+        "/v1/billing/checkout": {
+            "plan": "startup",
+            "account_id": A,
+            "success_url": "https://b.example.com/ok",
+            "cancel_url": "https://b.example.com/no",
+        },
+        "/v1/billing/portal": {"account_id": A, "return_url": "https://b.example.com/"},
     }
 
 

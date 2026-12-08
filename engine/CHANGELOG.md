@@ -11,6 +11,7 @@ hand: rerun the script. Keys: `[+]` added, `[!]` fixed, `[~]` changed, `[#]` doc
 - add guard kit: Guard.check facade, local monthly metering, POST /v1/guard/check, ts guardCheck
 - add guard refund rules, step-ups on POST /v1/guard/check, signed webhook alerts (on_decision), offline hosted-model red-team runs and the action self-test workflow (build-guard-followups)
 - add payment-agent red-team pack (scrumple redteam payments) and agent audit findings deck (scrumple audit --agent)
+- add self-serve billing: price catalogue, `scrumple billing catalog sync`, Stripe Checkout and portal, signed billing webhooks, Stripe usage sink, fixed-fee offer invoices (build-billing)
 - add typescript sdk with generated types and mcp example (1ef5d77)
 - add typed python client with paging and retries (72733fe)
 - add tag release workflow with pypi trusted publishing (d2516cc)

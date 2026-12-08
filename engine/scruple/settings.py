@@ -24,7 +24,15 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
 ENV_PREFIX = "SCRUPLE_"
 CONFIG_ENV = "SCRUPLE_CONFIG"
-SECRET_FIELDS = frozenset({"database_password", "heldout_salt", "metrics_token"})
+SECRET_FIELDS = frozenset(
+    {
+        "database_password",
+        "heldout_salt",
+        "metrics_token",
+        "stripe_secret_key",
+        "stripe_webhook_secret",
+    }
+)
 
 
 class SettingsError(ValueError):
@@ -143,6 +151,19 @@ class Settings(BaseModel):
         pattern=r"^[A-Za-z0-9-]{1,64}$",
         description="header the proxy in front sets to the client address (Fly-Client-IP); "
         "rate limits count per that address",
+    )
+    # Self-serve billing (scruple.billing, docs/BILLING.md). Secrets: env only. Without
+    # them the /v1/billing routes answer 503.
+    stripe_secret_key: SecretStr | None = Field(
+        default=None, description="env only; sk_test_... (or sk_live_... with stripe_allow_live)"
+    )
+    stripe_webhook_secret: SecretStr | None = Field(
+        default=None,
+        description="env only; the /v1/billing/webhook endpoint's whsec_... (comma separated "
+        "while rotating)",
+    )
+    stripe_allow_live: bool = Field(
+        default=False, description="accept a live Stripe key and live-mode webhook events"
     )
 
     def database_dsn(self) -> str:

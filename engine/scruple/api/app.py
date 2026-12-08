@@ -293,6 +293,10 @@ def create_app(
     from scruple.usage.api import usage_router
 
     app.include_router(usage_router())  # GET /usage, /usage/events (admin)
+    from scruple.billing.api import BillingService, billing_router
+
+    # /v1/billing/{checkout,portal} (admin) and /webhook (signed); 503 until configured.
+    app.include_router(billing_router(BillingService.from_settings(settings)))
     from scruple.tenancy.api import tenancy_router
 
     app.include_router(tenancy_router())  # GET /tenant (admin), the caller's own
