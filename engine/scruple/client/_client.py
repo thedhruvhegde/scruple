@@ -43,6 +43,8 @@ from scruple.client.models import (
     TOTAL_COUNT,
     AccountBilling,
     AccountKey,
+    AlertConfig,
+    AlertConfigIn,
     BatchResult,
     BuildInfo,
     Decision,
@@ -61,9 +63,11 @@ from scruple.client.models import (
     RuleSpec,
     RuleVersion,
     ShadowSummary,
+    SigningKeysOut,
     UsageBatch,
     UsageIn,
     UsageReport,
+    UsageStatement,
     VerifyIn,
     VerifyOut,
 )
@@ -381,6 +385,20 @@ class Client:
         )
         return UsageReport.model_validate(resp.json())
 
+    def usage_statement(self, key: str, month: str | None = None) -> UsageStatement:
+        """`GET /v1/usage/statement`: `month`'s usage priced from the billing catalogue."""
+        resp = self.request(
+            "GET",
+            "/v1/usage/statement",
+            params={"month": month},
+            headers={ACCOUNT_KEY_HEADER: key},
+        )
+        return UsageStatement.model_validate(resp.json())
+
+    def signing_keys(self) -> SigningKeysOut:
+        """`GET /v1/keys/jwks`: the public key key verifications are signed with."""
+        return SigningKeysOut.model_validate(self.request("GET", "/v1/keys/jwks").json())
+
     def create_account_key(
         self,
         account: str,
@@ -418,6 +436,22 @@ class Client:
         body = DesignPartnerIn(design_partner=on).model_dump(mode="json")
         resp = self.request("POST", f"/v1/accounts/{_seg(account)}/billing", json=body)
         return AccountBilling.model_validate(resp.json())
+
+    def account_alerts(self, account: str) -> AlertConfig:
+        """`GET /v1/accounts/{account}/alerts` (admin): the usage-alert webhook."""
+        resp = self.request("GET", f"/v1/accounts/{_seg(account)}/alerts")
+        return AlertConfig.model_validate(resp.json())
+
+    def set_account_alerts(
+        self, account: str, webhook_url: str | None, *, rotate_secret: bool = False
+    ) -> AlertConfig:
+        """`POST /v1/accounts/{account}/alerts` (admin). The answer's `secret` is shown
+        only when it was generated (the first URL, or `rotate_secret`)."""
+        body = AlertConfigIn(webhook_url=webhook_url, rotate_secret=rotate_secret)
+        resp = self.request(
+            "POST", f"/v1/accounts/{_seg(account)}/alerts", json=body.model_dump(mode="json")
+        )
+        return AlertConfig.model_validate(resp.json())
 
 
 _ACCOUNT_KEYS: TypeAdapter[list[AccountKey]] = TypeAdapter(list[AccountKey])

@@ -329,7 +329,7 @@ def create_app(
     app.include_router(billing_router(billing))
     # Account keys and metered usage: /v1/keys (admin), /v1/keys/verify, /v1/usage,
     # and /v1/accounts/{id}/billing (admin: the billing link, the design-partner flag).
-    app.include_router(accounts_router(accounts, billing_link))
+    app.include_router(accounts_router(accounts, billing_link, rate_backend=limits.backend))
     from scruple.rating.api import ratings_router
 
     app.include_router(ratings_router(app.state.gates.get, accounts))  # /v1/ratings

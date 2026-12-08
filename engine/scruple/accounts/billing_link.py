@@ -3,7 +3,7 @@
     link = BillingLink(accounts)                      # accounts: an AccountService
     BillingService.from_settings(settings, plan_sink=link, accounts=link,
                                  processed=SQLProcessedEvents(accounts))
-    StripeUsageSink(client, customer_for=link.customer_id)
+    OutboxSender(UsageOutbox(accounts), client, customer_for=link.customer_id)
 
 `BillingLink` implements both billing seams (`scruple.billing.ports`):
 
@@ -33,6 +33,7 @@ Tables: `scruple.storage.account_billing` (created on first use on SQLite; migra
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
@@ -326,13 +327,18 @@ def wire_billing(
     """The billing service wired to `accounts` (what `scruple.api.app` mounts).
 
     Plan changes from the webhook reach the accounts (`BillingLink`), processed event
-    ids are kept in the database, and when a Stripe key is configured a
-    `StripeUsageSink` becomes `accounts.sink`, so usage ingested via `POST /v1/usage`
-    is reported to Stripe's meters for accounts with a Stripe customer. A key Stripe
-    would refuse (live without `stripe_allow_live`, malformed) leaves the sink off and
-    is logged; checkout then answers 503 with the reason. `transport` is for tests."""
+    ids are kept in the database, and `accounts.sink` becomes a `MeteringWorker`: a
+    background thread, woken by each ingest, that delivers usage alerts
+    (`scruple.accounts.alerts`) and, when a Stripe key is configured, sends the usage
+    outbox to Stripe's meters (`scruple.billing.outbox`): with a key, every new
+    `guard_checks` and `ci_cases` event is written to the outbox in its ingest
+    transaction, and the worker also starts at once, so rows left by a restart are
+    sent. A key Stripe would refuse (live without `stripe_allow_live`, malformed)
+    leaves Stripe reporting off and is logged; checkout then answers 503 with the
+    reason. `transport` is for tests."""
+    from scruple.accounts.alerts import AlertDeliverer, AlertSettings
     from scruple.billing.api import BillingNotConfiguredError, BillingService
-    from scruple.billing.usage_sink import StripeUsageSink
+    from scruple.billing.outbox import METERED, MeteringWorker, OutboxSender, UsageOutbox
 
     link = BillingLink(accounts)
     billing = BillingService.from_settings(
@@ -342,13 +348,21 @@ def wire_billing(
         processed=SQLProcessedEvents(accounts),
         transport=transport,
     )
+    jobs: list[Callable[[], object]] = [AlertDeliverer(AlertSettings(accounts)).deliver_due]
+    sender: OutboxSender | None = None
     if settings.stripe_secret_key is not None:
         try:
             client, _ = billing.stripe()
         except BillingNotConfiguredError as e:
             LOG.warning("Stripe usage reporting is off: %s", e)
         else:
-            accounts.sink = StripeUsageSink(client, customer_for=link.customer_id)
+            sender = OutboxSender(UsageOutbox(accounts), client, customer_for=link.customer_id)
+            jobs.insert(0, sender.push)
+            accounts.outbox_meters = METERED
+    worker = MeteringWorker(jobs)
+    accounts.sink = worker
+    if sender is not None:
+        worker.start()
     return billing, link
 
 

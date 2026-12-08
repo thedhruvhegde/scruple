@@ -531,6 +531,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account_id}/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account Alerts
+         * @description Where the account's usage alerts (80% and 100% of a monthly allowance) go.
+         */
+        get: operations["account_alerts_v1_accounts__account_id__alerts_get"];
+        put?: never;
+        /**
+         * Set Account Alerts
+         * @description Set (or clear, with `webhook_url: null`) the account's usage-alert webhook.
+         *     The signing `secret` is in the answer that generates it (the first URL, or
+         *     `rotate_secret`), never again. Audited in the caller's tenant.
+         */
+        post: operations["set_account_alerts_v1_accounts__account_id__alerts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts/{account_id}/billing": {
         parameters: {
             query?: never;
@@ -634,9 +660,31 @@ export interface paths {
         /**
          * Create Key
          * @description Issue a key for `account` (created on `plan` if new). The response holds the
-         *     whole key in `secret`; it is not stored and cannot be shown again.
+         *     whole key in `secret`; it is not stored and cannot be shown again. A tenant
+         *     holds a bounded number of active free-plan keys (409 past it).
          */
         post: operations["create_key_v1_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/keys/jwks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Signing Keys
+         * @description The public key (JWKS) this server signs key verifications with. Clients pin
+         *     keys ahead of time; this is for configuring a self-hosted server's clients.
+         */
+        get: operations["signing_keys_v1_keys_jwks_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -654,7 +702,8 @@ export interface paths {
         put?: never;
         /**
          * Verify Key
-         * @description The key's account, plan, plan limits and this month's usage (UTC).
+         * @description The key's account, plan, plan limits and this month's usage (UTC), with a
+         *     server signature over what a client acts on (`signature`, a compact JWS).
          */
         post: operations["verify_key_v1_keys_verify_post"];
         delete?: never;
@@ -828,6 +877,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/usage/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Statement
+         * @description The month's usage per meter with allowance, overage and a list-price estimate
+         *     from the billing catalogue (graduated Guard tiers). The invoice is the bill.
+         */
+        get: operations["statement_v1_usage_statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/version": {
         parameters: {
             query?: never;
@@ -938,6 +1008,42 @@ export interface components {
          * @enum {string}
          */
         Action: "accept" | "contest" | "escalate";
+        /**
+         * AlertConfig
+         * @description An account's alert settings. `secret` is present only in the answer that
+         *     generated it (the first URL, or `rotate_secret`).
+         */
+        AlertConfig: {
+            /** Account Id */
+            account_id: string;
+            /** Secret */
+            secret?: string | null;
+            /**
+             * Thresholds
+             * @default [
+             *       80,
+             *       100
+             *     ]
+             */
+            thresholds?: number[];
+            /** Updated At */
+            updated_at?: string | null;
+            /** Webhook Url */
+            webhook_url?: string | null;
+        };
+        /**
+         * AlertConfigIn
+         * @description `POST /v1/accounts/{account_id}/alerts`: where alerts go (null: nowhere).
+         */
+        AlertConfigIn: {
+            /**
+             * Rotate Secret
+             * @default false
+             */
+            rotate_secret?: boolean;
+            /** Webhook Url */
+            webhook_url?: string | null;
+        };
         /** ArmStats */
         ArmStats: {
             /** Accuracy */
@@ -2011,6 +2117,16 @@ export interface components {
             /** Email */
             email: string;
         };
+        /**
+         * SigningKeysOut
+         * @description `GET /v1/keys/jwks`: the public keys verification answers are signed with.
+         */
+        SigningKeysOut: {
+            /** Keys */
+            keys: {
+                [key: string]: string;
+            }[];
+        };
         /** SignupAccepted */
         SignupAccepted: {
             /**
@@ -2074,6 +2190,25 @@ export interface components {
          * @enum {string}
          */
         "Stage-Output": "shadow" | "canary" | "activation" | "rollback" | "assurance";
+        /**
+         * StatementLine
+         * @description One meter in a monthly statement: quantity, allowance, overage, price estimate.
+         */
+        StatementLine: {
+            /** Estimate Usd */
+            estimate_usd: string | null;
+            /** Included */
+            included: number | null;
+            meter: components["schemas"]["scruple__accounts__plans__Meter"];
+            /** Overage */
+            overage: number;
+            /** Priced */
+            priced: boolean;
+            /** Pricing */
+            pricing: string;
+            /** Quantity */
+            quantity: number;
+        };
         /**
          * StratifiedEvidence
          * @description The stratified betting e-process over the tested family (``evalue_vr`` only).
@@ -2257,6 +2392,28 @@ export interface components {
             month: string;
             plan: components["schemas"]["PlanName"];
         };
+        /**
+         * UsageStatement
+         * @description `GET /v1/usage/statement`: a month's usage priced from the billing catalogue.
+         *     An estimate at list prices; the Stripe invoice (or the customer agreement) is the bill.
+         */
+        UsageStatement: {
+            /** Account Id */
+            account_id: string;
+            /** Base Fee Usd */
+            base_fee_usd: string | null;
+            /** Currency */
+            currency: string;
+            /** Lines */
+            lines: components["schemas"]["StatementLine"][];
+            /** Month */
+            month: string;
+            /** Note */
+            note: string;
+            plan: components["schemas"]["PlanName"];
+            /** Total Estimate Usd */
+            total_estimate_usd: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -2291,6 +2448,8 @@ export interface components {
             key_id: string;
             limits: components["schemas"]["PlanLimitsOut"];
             plan: components["schemas"]["PlanName"];
+            /** Signature */
+            signature?: string | null;
             usage: components["schemas"]["UsageReport"];
             /** Valid */
             valid: boolean;
@@ -3348,6 +3507,72 @@ export interface operations {
             };
         };
     };
+    account_alerts_v1_accounts__account_id__alerts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_account_alerts_v1_accounts__account_id__alerts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     account_billing_v1_accounts__account_id__billing_get: {
         parameters: {
             query?: never;
@@ -3560,6 +3785,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signing_keys_v1_keys_jwks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SigningKeysOut"];
                 };
             };
         };
@@ -3910,6 +4155,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    statement_v1_usage_statement_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: {
+                "x-scrumple-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageStatement"];
                 };
             };
             /** @description Validation Error */

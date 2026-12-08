@@ -29,6 +29,7 @@ from psycopg.rows import dict_row
 
 from scruple.storage import (
     account_billing,
+    account_metering,
     accounts,
     billing,
     console_filters,
@@ -235,6 +236,7 @@ SCHEMA = (
     + accounts.POSTGRES_DDL
     + account_billing.POSTGRES_DDL
     + signups.POSTGRES_DDL
+    + account_metering.POSTGRES_DDL
 )
 
 
@@ -389,4 +391,10 @@ GRANT SELECT, INSERT ON {schema}.billing_webhook_events TO {role};
 GRANT SELECT, INSERT ON {schema}.signups, {schema}.signup_tokens TO {role};
 GRANT UPDATE (verified_at) ON {schema}.signups TO {role};
 GRANT UPDATE (used_at) ON {schema}.signup_tokens TO {role};
+GRANT SELECT, INSERT ON {schema}.account_usage_outbox, {schema}.account_usage_alerts TO {role};
+GRANT UPDATE (status, identifier, customer_id, attempts, next_attempt_at, last_error, sent_at)
+    ON {schema}.account_usage_outbox TO {role};
+GRANT UPDATE (status, attempts, next_attempt_at, last_error, delivered_at)
+    ON {schema}.account_usage_alerts TO {role};
+GRANT SELECT, INSERT, UPDATE ON {schema}.account_alert_settings TO {role};
 """

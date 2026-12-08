@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -217,6 +218,52 @@ class VerifyOut(BaseModel):
     limits: PlanLimitsOut
     usage: UsageReport
     checked_at: datetime
+    # A compact JWS (EdDSA) over the account, key id, plan, remaining allowances, issue
+    # and expiry times (`scruple.accounts.signing`). Clients act on the signed payload,
+    # not on the fields above, and cache the token itself.
+    signature: str | None = None
+
+
+class SigningKeysOut(BaseModel):
+    """`GET /v1/keys/jwks`: the public keys verification answers are signed with."""
+
+    model_config = ConfigDict(frozen=True)
+
+    keys: tuple[dict[str, str], ...]
+
+
+class StatementLine(BaseModel):
+    """One meter in a monthly statement: quantity, allowance, overage, price estimate."""
+
+    model_config = ConfigDict(frozen=True)
+
+    meter: Meter
+    quantity: int
+    included: int | None  # None: unlimited
+    overage: int  # quantity past the allowance; 0 when unlimited
+    priced: bool  # a list price applies (else `pricing` says why not)
+    estimate_usd: Decimal | None  # list-price estimate for the month's quantity
+    pricing: str
+
+
+class UsageStatement(BaseModel):
+    """`GET /v1/usage/statement`: a month's usage priced from the billing catalogue.
+    An estimate at list prices; the Stripe invoice (or the customer agreement) is the bill."""
+
+    model_config = ConfigDict(frozen=True)
+
+    account_id: str
+    plan: PlanName
+    month: str
+    currency: str
+    base_fee_usd: Decimal | None  # the plan's monthly fee; None: by agreement
+    lines: tuple[StatementLine, ...]
+    total_estimate_usd: Decimal | None  # None when the plan is priced by agreement
+    note: str
+
+    def line(self, meter: Meter | str) -> StatementLine:
+        m = Meter(meter)
+        return next(x for x in self.lines if x.meter is m)
 
 
 class KeyCreateIn(BaseModel):
@@ -256,10 +303,13 @@ __all__ = [
     "LimitCheck",
     "MeterUsage",
     "PlanLimitsOut",
+    "SigningKeysOut",
+    "StatementLine",
     "UsageBatch",
     "UsageEvent",
     "UsageIn",
     "UsageReport",
+    "UsageStatement",
     "VerifyIn",
     "VerifyOut",
     "month_bounds",

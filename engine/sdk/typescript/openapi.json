@@ -231,6 +231,90 @@
         "title": "Action",
         "type": "string"
       },
+      "AlertConfig": {
+        "description": "An account's alert settings. `secret` is present only in the answer that\ngenerated it (the first URL, or `rotate_secret`).",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret"
+          },
+          "thresholds": {
+            "default": [
+              80,
+              100
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Thresholds",
+            "type": "array"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Url"
+          }
+        },
+        "required": [
+          "account_id"
+        ],
+        "title": "AlertConfig",
+        "type": "object"
+      },
+      "AlertConfigIn": {
+        "additionalProperties": false,
+        "description": "`POST /v1/accounts/{account_id}/alerts`: where alerts go (null: nowhere).",
+        "properties": {
+          "rotate_secret": {
+            "default": false,
+            "title": "Rotate Secret",
+            "type": "boolean"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Url"
+          }
+        },
+        "title": "AlertConfigIn",
+        "type": "object"
+      },
       "ArmStats": {
         "properties": {
           "accuracy": {
@@ -3129,6 +3213,26 @@
         "title": "SigninIn",
         "type": "object"
       },
+      "SigningKeysOut": {
+        "description": "`GET /v1/keys/jwks`: the public keys verification answers are signed with.",
+        "properties": {
+          "keys": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "SigningKeysOut",
+        "type": "object"
+      },
       "SignupAccepted": {
         "properties": {
           "detail": {
@@ -3268,6 +3372,63 @@
         ],
         "title": "Stage",
         "type": "string"
+      },
+      "StatementLine": {
+        "description": "One meter in a monthly statement: quantity, allowance, overage, price estimate.",
+        "properties": {
+          "estimate_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Usd"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/scruple__accounts__plans__Meter"
+          },
+          "overage": {
+            "title": "Overage",
+            "type": "integer"
+          },
+          "priced": {
+            "title": "Priced",
+            "type": "boolean"
+          },
+          "pricing": {
+            "title": "Pricing",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "meter",
+          "quantity",
+          "included",
+          "overage",
+          "priced",
+          "estimate_usd",
+          "pricing"
+        ],
+        "title": "StatementLine",
+        "type": "object"
       },
       "StratifiedEvidence": {
         "description": "The stratified betting e-process over the tested family (``evalue_vr`` only).",
@@ -3754,6 +3915,71 @@
         "title": "UsageReport",
         "type": "object"
       },
+      "UsageStatement": {
+        "description": "`GET /v1/usage/statement`: a month's usage priced from the billing catalogue.\nAn estimate at list prices; the Stripe invoice (or the customer agreement) is the bill.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "base_fee_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Fee Usd"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StatementLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "total_estimate_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Estimate Usd"
+          }
+        },
+        "required": [
+          "account_id",
+          "plan",
+          "month",
+          "currency",
+          "base_fee_usd",
+          "lines",
+          "total_estimate_usd",
+          "note"
+        ],
+        "title": "UsageStatement",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -3831,6 +4057,17 @@
           },
           "plan": {
             "$ref": "#/components/schemas/PlanName"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature"
           },
           "usage": {
             "$ref": "#/components/schemas/UsageReport"
@@ -5600,6 +5837,102 @@
         ]
       }
     },
+    "/v1/accounts/{account_id}/alerts": {
+      "get": {
+        "description": "Where the account's usage alerts (80% and 100% of a monthly allowance) go.",
+        "operationId": "account_alerts_v1_accounts__account_id__alerts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Account Alerts",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "description": "Set (or clear, with `webhook_url: null`) the account's usage-alert webhook.\nThe signing `secret` is in the answer that generates it (the first URL, or\n`rotate_secret`), never again. Audited in the caller's tenant.",
+        "operationId": "set_account_alerts_v1_accounts__account_id__alerts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Account Alerts",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
     "/v1/accounts/{account_id}/billing": {
       "get": {
         "description": "The account's plan, Stripe customer and subscription as the billing webhook\nlast set them, and whether it is a design partner.",
@@ -5858,7 +6191,7 @@
         ]
       },
       "post": {
-        "description": "Issue a key for `account` (created on `plan` if new). The response holds the\nwhole key in `secret`; it is not stored and cannot be shown again.",
+        "description": "Issue a key for `account` (created on `plan` if new). The response holds the\nwhole key in `secret`; it is not stored and cannot be shown again. A tenant\nholds a bounded number of active free-plan keys (409 past it).",
         "operationId": "create_key_v1_keys_post",
         "requestBody": {
           "content": {
@@ -5898,9 +6231,31 @@
         ]
       }
     },
+    "/v1/keys/jwks": {
+      "get": {
+        "description": "The public key (JWKS) this server signs key verifications with. Clients pin\nkeys ahead of time; this is for configuring a self-hosted server's clients.",
+        "operationId": "signing_keys_v1_keys_jwks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningKeysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Signing Keys",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
     "/v1/keys/verify": {
       "post": {
-        "description": "The key's account, plan, plan limits and this month's usage (UTC).",
+        "description": "The key's account, plan, plan limits and this month's usage (UTC), with a\nserver signature over what a client acts on (`signature`, a compact JWS).",
         "operationId": "verify_key_v1_keys_verify_post",
         "requestBody": {
           "content": {
@@ -6395,6 +6750,73 @@
           }
         },
         "summary": "Ingest Usage",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/v1/usage/statement": {
+      "get": {
+        "description": "The month's usage per meter with allowance, overage and a list-price estimate\nfrom the billing catalogue (graduated Guard tiers). The invoice is the bill.",
+        "operationId": "statement_v1_usage_statement_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-scrumple-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Scrumple-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Statement",
         "tags": [
           "accounts"
         ]

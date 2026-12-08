@@ -5,6 +5,7 @@
     scrumple keys revoke --api scr_growth_0123456789abcdef    # admin
     scrumple keys partner --api acme [--off]                  # admin; design-partner coupon
     scrumple usage [--month 2026-12]                          # the configured key's usage
+    scrumple usage --statement [--month 2026-12]              # ... priced from the catalogue
 
 `--api-url` is the API's base URL (default `$SCRUMPLE_API_URL`, else
 https://api.scrumple.org). Key management authenticates with a gate API key that
@@ -138,6 +139,8 @@ def cmd_usage(args: argparse.Namespace) -> int:
                 "or use `scrumple usage sync|report` for the gate's own metering"
             )
         )
+    if getattr(args, "statement", False):
+        return _statement(args, key)
     try:
         with _client(_base(args), None) as c:
             rep = c.account_usage(key, args.month)
@@ -152,6 +155,34 @@ def cmd_usage(args: argparse.Namespace) -> int:
         left = "" if u.remaining is None else f", {u.remaining:,} left"
         over = f", {u.over:,} metered past the allowance" if u.over else ""
         print(f"  {u.meter.value:13} {u.used:>12,} of {inc}{left}{over}")
+    return 0
+
+
+def _statement(args: argparse.Namespace, key: str) -> int:
+    """`scrumple usage --statement`: the month's usage priced from the billing catalogue."""
+    from scruple.client import ScrupleError
+
+    try:
+        with _client(_base(args), None) as c:
+            st = c.usage_statement(key, args.month)
+    except ScrupleError as exc:
+        return _fail(exc)
+    if args.json:
+        print(json.dumps(st.model_dump(mode="json"), sort_keys=True))
+        return 0
+
+    def usd(v: object) -> str:
+        return "by agreement" if v is None else f"${v:,}"
+
+    print(f"statement for account {st.account_id} ({st.plan.value} plan), {st.month} (UTC)")
+    print(f"  {'plan fee':13} {usd(st.base_fee_usd):>16}")
+    for x in st.lines:
+        inc = "unlimited" if x.included is None else f"{x.included:,}"
+        price = usd(x.estimate_usd) if x.priced else "-"
+        over = f", {x.overage:,} over" if x.overage else ""
+        print(f"  {x.meter.value:13} {price:>16}   {x.quantity:,} of {inc}{over}; {x.pricing}")
+    print(f"  {'total':13} {usd(st.total_estimate_usd):>16}")
+    print(st.note)
     return 0
 
 
@@ -171,6 +202,11 @@ def add_api_flags(p: argparse.ArgumentParser) -> None:
 def add_usage_flags(p: argparse.ArgumentParser) -> None:
     """Flags for bare `scrumple usage` (the configured account key's usage)."""
     p.add_argument("--month", default=None, help="YYYY-MM (default: this month, UTC)")
+    p.add_argument(
+        "--statement",
+        action="store_true",
+        help="price the month's usage from the billing catalogue (an estimate)",
+    )
     p.add_argument("--api-url", default=None, help="default: $SCRUMPLE_API_URL")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_usage)
