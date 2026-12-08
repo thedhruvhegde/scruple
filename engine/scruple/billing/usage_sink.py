@@ -1,5 +1,9 @@
 """`StripeUsageSink`: the accounts module's `UsageSink`, reporting to Stripe metered billing.
 
+Not wired by the app any more: the API reports usage through the durable outbox
+(`scruple.billing.outbox`, `scrumple billing usage push|reconcile`). This in-memory
+sink remains for embedding where no database is at hand.
+
     sink = StripeUsageSink(client, customer_for=link.customer_id)
     AccountService(storage, sink=sink)        # every newly recorded batch -> publish()
     sink.record(UsageEvent(account_id="acme", meter="guard_checks", quantity=1,

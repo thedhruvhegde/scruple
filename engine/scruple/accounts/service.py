@@ -19,7 +19,15 @@ from the plan table (`scruple.accounts.plans`) and are never a hard stop.
 
 `UsageSink` is the seam for billing: every newly recorded batch is published to the
 sink after it is committed. The default sink does nothing. A sink that raises is
-logged and ignored; ingestion never fails because of it.
+logged and ignored; ingestion never fails because of it. With `outbox_meters` set
+(billing does it when Stripe is configured), each new event of those meters also gets
+a pending row in `account_usage_outbox` in the same transaction as the event
+(`scruple.billing.outbox`). After the commit, thresholds of the monthly allowance the
+batch crossed are recorded once each (`scruple.accounts.alerts`).
+
+Abuse control: a tenant may hold at most `max_free_keys` active keys on free-plan
+accounts (`SCRUPLE_ACCOUNTS_MAX_FREE_KEYS`, default 100); issuing one more is refused
+(`FreeKeyLimitError`).
 
 Key creation, revocation and plan changes are appended to the managing tenant's
 audit chain.
@@ -29,6 +37,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 import secrets
 import threading
 import time
@@ -73,6 +82,8 @@ EVENT_KEY_CREATED = "accounts.key_created"
 EVENT_KEY_REVOKED = "accounts.key_revoked"
 # Events stamped further ahead than this are refused (clock skew allowance).
 MAX_FUTURE = timedelta(days=1)
+MAX_FREE_KEYS_ENV = "SCRUPLE_ACCOUNTS_MAX_FREE_KEYS"
+DEFAULT_MAX_FREE_KEYS = 100
 
 
 class AccountError(ValueError):
@@ -85,6 +96,10 @@ class UnknownAccountError(AccountError, LookupError):
 
 class UnknownAccountKeyError(AccountError, LookupError):
     pass
+
+
+class FreeKeyLimitError(AccountError):
+    """The tenant already holds the most active free-plan keys it may."""
 
 
 class InvalidAccountKeyError(Exception):
@@ -163,6 +178,7 @@ class AccountService:
         cache_size: int = 10_000,
         touch_seconds: float = 60.0,
         monotonic: Callable[[], float] = time.monotonic,
+        max_free_keys: int | None = None,
     ) -> None:
         self._storage = storage
         self._conn: Connection
@@ -178,6 +194,12 @@ class AccountService:
         self._monotonic = monotonic
         self._lock = threading.Lock()
         self._decoy_hash: str | None = None  # made on first use: app start stays cheap
+        if max_free_keys is None:
+            raw = os.environ.get(MAX_FREE_KEYS_ENV, "").strip()
+            max_free_keys = int(raw) if raw else DEFAULT_MAX_FREE_KEYS
+        self.max_free_keys = max_free_keys
+        # Meters whose new events also get a pending Stripe outbox row (billing sets it).
+        self.outbox_meters: frozenset[Meter] = frozenset()
 
     def now(self) -> datetime:
         return self._clock.now()
@@ -316,6 +338,11 @@ class AccountService:
                 raise UnknownAccountError(f"no account {account_id} in tenant {tenant}")
             elif plan is not None and plan is not acct.plan:
                 acct = self.set_plan(account_id, plan, actor, tenant)
+            if acct.plan is PlanName.FREE and self.free_keys(tenant) >= self.max_free_keys:
+                raise FreeKeyLimitError(
+                    f"tenant {tenant} already holds {self.max_free_keys} active free-plan "
+                    "keys; revoke one or upgrade an account"
+                )
             key_id, secret, token = new_account_key(acct.plan)
             rec = AccountKeyRecord(
                 key_id=key_id,
@@ -346,6 +373,18 @@ class AccountService:
                 {"key_id": key_id, "account_id": account_id, "plan": acct.plan.value},
             )
         return rec.public(), acct, SecretStr(token)
+
+    def free_keys(self, tenant: str) -> int:
+        """Active keys of the tenant's free-plan accounts."""
+        if not self._exists():
+            return 0
+        rows = self._conn.query(
+            "SELECT COUNT(*) AS n FROM account_keys k JOIN accounts a "
+            "ON a.account_id = k.account_id WHERE k.tenant_id=? AND a.plan=? "
+            "AND k.revoked_at IS NULL",
+            (tenant, PlanName.FREE.value),
+        )
+        return int(rows[0]["n"])
 
     def get_key(self, key_id: str) -> AccountKeyRecord | None:
         if not self._exists():
@@ -479,13 +518,51 @@ class AccountService:
                         _ts(now),
                     ),
                 )
+                if e.meter in self.outbox_meters:
+                    self._enqueue(e, now)
                 new.append(e)
         if new:
+            self._record_alerts(acct, new)
             try:
                 self.sink.publish(acct, tuple(new))
             except Exception:
                 LOG.exception("usage sink failed for account %s; usage is recorded", account_id)
         return IngestResult(accepted=len(new), duplicates=len(batch) - len(new))
+
+    def _enqueue(self, e: UsageEvent, now: datetime) -> None:
+        """A pending Stripe outbox row for `e`, in the caller's transaction."""
+        from scruple.storage import account_metering
+
+        ensure_tables(self._conn, account_metering.statements(self._dialect), self._dialect)
+        self._conn.execute(
+            "INSERT INTO account_usage_outbox (account_id, idempotency_key, meter, quantity, "
+            "occurred_at, created_at, status) VALUES (?,?,?,?,?,?,'pending') "
+            "ON CONFLICT (account_id, idempotency_key) DO NOTHING",
+            (
+                e.account_id,
+                e.idempotency_key,
+                e.meter.value,
+                e.quantity,
+                _ts(e.occurred_at),
+                _ts(now),
+            ),
+        )
+
+    def _record_alerts(self, acct: Account, events: Sequence[UsageEvent]) -> None:
+        """Record the allowance thresholds this batch crossed (idempotent). Never raises."""
+        from scruple.accounts.alerts import record_crossings
+
+        try:
+            with self._conn.transaction():
+                record_crossings(
+                    self._conn,
+                    self._dialect,
+                    acct,
+                    {month_of(e.occurred_at) for e in events},
+                    self._clock.now(),
+                )
+        except Exception:
+            LOG.exception("usage alerts not recorded for account %s", acct.account_id)
 
     def _recorded(self, account_id: str, key: str) -> bool:
         rows = self._conn.query(
@@ -552,6 +629,7 @@ class AccountService:
 __all__ = [
     "AccountError",
     "AccountService",
+    "FreeKeyLimitError",
     "InvalidAccountKeyError",
     "NullUsageSink",
     "UnknownAccountError",

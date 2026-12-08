@@ -3,18 +3,23 @@ network (Starlette's TestClient as the client's transport)."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import hashlib
+import json
+from collections.abc import Generator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import cast
 
 import httpx
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
 from scruple.accounts.remote import ClientFactory
+from scruple.accounts.signing import TRUST_ENV, ResponseSigner
 from scruple.api.app import create_app
 from scruple.auth.authn import Authenticator
 from scruple.auth.keys import ApiKeyService, ScryptParams
+from scruple.auth.limits import Limits
 from scruple.auth.rbac import key_permissions
 from scruple.client import NO_RETRY, Client
 from scruple.clock import SteppingClock
@@ -24,6 +29,21 @@ from scruple.storage import SQLiteStorage
 T0 = datetime(2026, 12, 8, 12, tzinfo=UTC)
 FAST = ScryptParams(n=1024)
 URL = "https://api.test"
+# A synthetic signing key for key verifications (a hash of a public seed: tests only).
+SIGNING_SEED = hashlib.sha256(b"scrumple-test-keys-signing|1").hexdigest()
+SIGNING_KID = "test-keys-1"
+
+
+def signer(seed: str = SIGNING_SEED, kid: str = SIGNING_KID) -> ResponseSigner:
+    return ResponseSigner(Ed25519PrivateKey.from_private_bytes(bytes.fromhex(seed)), kid)
+
+
+def jwks(*signers: ResponseSigner) -> str:
+    """A JWKS (as `$SCRUMPLE_KEYS_TRUST` takes it) trusting `signers`."""
+    return json.dumps({"keys": [s.jwk() for s in (signers or (signer(),))]})
+
+
+TRUST = {TRUST_ENV: jwks()}
 
 
 @dataclass
@@ -50,7 +70,7 @@ class Server:
         return secret
 
 
-def make_server() -> Iterator[Server]:
+def make_server(limits: Limits | None = None) -> Generator[Server, None, None]:
     db = SQLiteStorage(":memory:")
     g = AgentGate(db, SteppingClock(T0, timedelta(milliseconds=1)))
     keys = ApiKeyService(db, params=FAST, permissions_for=key_permissions)
@@ -59,7 +79,7 @@ def make_server() -> Iterator[Server]:
         _, tok = keys.create(subject, (), "local-admin", roles=[role])
         return {"X-API-Key": tok.get_secret_value()}
 
-    app = create_app(g, auth=Authenticator(keys))
+    app = create_app(g, auth=Authenticator(keys), limits=limits)
     with TestClient(app) as http:
         yield Server(http, hdr("ops-admin", "risk_admin"), hdr("auditor-1", "auditor"), g, [])
     db.close()

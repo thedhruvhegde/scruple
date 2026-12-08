@@ -7,16 +7,21 @@
 
 Verification (`KeyVerifier`) calls `POST /v1/keys/verify` on `$SCRUMPLE_API_URL`
 (default https://api.scrumple.org) through `scruple.client.Client`, with a short
-timeout and no retries. A good answer is cached locally for 24 hours
+timeout and no retries. The answer carries the server's Ed25519 signature
+(`scruple.accounts.signing`): the client accepts it only if a trusted public key
+signed it (the keys pinned in the package, or `$SCRUMPLE_KEYS_TRUST` for a
+self-hosted server), for this key's id, and it has not expired (35 days), and it
+acts on the signed payload. The signed token itself is cached for 24 hours
 (`$SCRUMPLE_KEY_CACHE`, default `~/.scrumple/key-cache.json`), keyed by a hash of the
-key (never the key) and signed with an HMAC derived from the key, so an edited entry
-or one copied from another key is ignored. Then:
+key (never the key), and re-verified on every read, so editing the cache cannot
+change a plan. Then:
 
 - a fresh cache entry (under 24 hours) is used without a network call;
 - the service answering 401 means the key is not valid (`plan` None);
-- any other failure (no network, timeout, 5xx, a malformed answer) falls back to the
-  cached plan however old, else to the free plan. Billing being down never stops a CI
-  run or a payment check; it only means the free limits apply.
+- any other failure (no network, timeout, 5xx, a malformed or unverifiable answer)
+  falls back to the cached signed plan until it expires, else to the free plan.
+  Billing being down never stops a CI run or a payment check; it only means the free
+  limits apply.
 
 `SCRUMPLE_OFFLINE_KEYS=1` skips the network entirely: the plan is read from the key's
 shape (`offline_plan`), as the old local stub did. Tests and air-gapped runs use it.
@@ -32,7 +37,6 @@ from __future__ import annotations
 
 import atexit
 import hashlib
-import hmac
 import json
 import logging
 import os
@@ -51,6 +55,7 @@ from scruple.accounts.plans import Meter, PlanName
 
 if TYPE_CHECKING:
     from scruple.accounts.models import VerifyOut
+    from scruple.accounts.signing import SignedVerification, TrustedKeys
     from scruple.client import Client
 
 API_URL_ENV: Final = "SCRUMPLE_API_URL"
@@ -60,7 +65,7 @@ OFFLINE_ENV: Final = "SCRUMPLE_OFFLINE_KEYS"
 CACHE_ENV: Final = "SCRUMPLE_KEY_CACHE"
 CACHE_TTL: Final = timedelta(hours=24)
 DEFAULT_TIMEOUT: Final = 3.0
-CACHE_VERSION: Final = 1
+CACHE_VERSION: Final = 2  # 2: entries hold the server's signed token
 MAX_PENDING: Final = 10_000
 
 LOG = logging.getLogger("scruple.accounts")
@@ -129,14 +134,14 @@ def _fingerprint(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def _sign(key: str, body: Mapping[str, object]) -> str:
-    mac_key = hashlib.sha256(b"scrumple-key-cache:" + key.encode()).digest()
-    msg = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
-    return hmac.new(mac_key, msg, hashlib.sha256).hexdigest()
-
-
 class KeyCache:
-    """Signed per-key verification results in a small JSON file. Never raises."""
+    """The server's signed verification answers, per key, in a small JSON file.
+
+    An entry holds the server's token (a JWS; `scruple.accounts.signing`) and when
+    this client received it, under a SHA-256 fingerprint of the key (never the key).
+    It is read back as data only: `KeyVerifier` checks the token's signature, key id
+    and expiry every time, so an edited entry (a plan, an account, a date in the
+    token) or one copied from another key is worthless. Never raises."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -156,31 +161,25 @@ class KeyCache:
             else {}
         )
 
-    def get(self, key: str) -> tuple[PlanName, str | None, datetime] | None:
-        """(plan, account id, verified at) for `key`, if signed for it."""
+    def get(self, key: str) -> tuple[str, datetime] | None:
+        """(the signed token, when it was received) for `key`, unverified."""
         with self._lock:
             entry = self._read_all().get(_fingerprint(key))
         if entry is None:
             return None
-        body = {k: v for k, v in entry.items() if k != "sig"}
-        sig = entry.get("sig")
-        if not isinstance(sig, str) or not hmac.compare_digest(sig, _sign(key, body)):
+        token, at = entry.get("token"), entry.get("received_at")
+        if not isinstance(token, str) or not isinstance(at, str):
             return None
         try:
-            plan = PlanName(str(body["plan"]))
-            at = datetime.fromisoformat(str(body["verified_at"]))
-        except (KeyError, ValueError):
+            received = datetime.fromisoformat(at)
+        except ValueError:
             return None
-        account = body.get("account_id")
-        return plan, account if isinstance(account, str) else None, at
+        if received.tzinfo is None:
+            return None
+        return token, received
 
-    def put(self, key: str, plan: PlanName, account_id: str | None, at: datetime) -> None:
-        body: dict[str, object] = {
-            "plan": plan.value,
-            "account_id": account_id,
-            "verified_at": at.astimezone(UTC).isoformat(),
-        }
-        self._update(key, {**body, "sig": _sign(key, body)})
+    def put(self, key: str, token: str, at: datetime) -> None:
+        self._update(key, {"token": token, "received_at": at.astimezone(UTC).isoformat()})
 
     def drop(self, key: str) -> None:
         self._update(key, None)
@@ -212,7 +211,10 @@ class KeyCache:
 
 
 class KeyVerifier:
-    """Verify account keys against the service with a cache and a safe fallback."""
+    """Verify account keys against the service with a cache and a safe fallback.
+
+    `trust` is the set of server public keys accepted (default: `$SCRUMPLE_KEYS_TRUST`,
+    else the keys pinned in the package; `scruple.accounts.signing`)."""
 
     def __init__(
         self,
@@ -222,6 +224,7 @@ class KeyVerifier:
         cache: KeyCache | None = None,
         clock: Callable[[], datetime] | None = None,
         timeout: float = DEFAULT_TIMEOUT,
+        trust: TrustedKeys | None = None,
     ) -> None:
         e = os.environ if env is None else env
         self.offline = offline_mode(e)
@@ -230,6 +233,33 @@ class KeyVerifier:
         self._factory = client_factory or default_client_factory
         self.cache = cache or KeyCache(default_cache_path(e))
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._env = dict(e)
+        self._trust = trust
+
+    @property
+    def trust(self) -> TrustedKeys:
+        if self._trust is None:
+            from scruple.accounts.signing import TrustedKeys
+
+            self._trust = TrustedKeys.from_env(self._env)
+        return self._trust
+
+    def _check(self, token: object, key_id: str, now: datetime) -> SignedVerification:
+        from scruple.accounts.signing import verify_signed
+
+        return verify_signed(token, self.trust, key_id=key_id, now=now)
+
+    def _cached(
+        self, key: str, key_id: str, now: datetime
+    ) -> tuple[SignedVerification, datetime] | None:
+        """The cached answer for `key` if its signature, key id and expiry hold."""
+        hit = self.cache.get(key)
+        if hit is None:
+            return None
+        try:
+            return self._check(hit[0], key_id, now), hit[1]
+        except Exception:  # forged, foreign, expired or untrusted: as if absent
+            return None
 
     def verify(self, key: str) -> KeyStatus:
         """Never raises."""
@@ -237,30 +267,38 @@ class KeyVerifier:
         if self.offline:
             plan = offline_plan(key)
             return KeyStatus(plan, "offline" if plan else "invalid")
-        if parse_account_key(key) is None:
+        parsed = parse_account_key(key)
+        if parsed is None:
             return KeyStatus(None, "invalid", "not a Scrumple account key")
+        key_id = parsed[0]
         now = self._clock()
-        cached = self.cache.get(key)
-        if cached is not None and timedelta(0) <= now - cached[2] < CACHE_TTL:
-            return KeyStatus(cached[0], "cache", account_id=cached[1])
+        cached = self._cached(key, key_id, now)
+        if cached is not None and timedelta(0) <= now - cached[1] < CACHE_TTL:
+            return _status(cached[0], "cache")
         try:
             out = self._call(key)
+            signed = self._check(out.signature, key_id, now)
         except _RejectedError:
             self.cache.drop(key)
             return KeyStatus(None, "invalid", "the Scrumple API says this key is not valid")
         except Exception as exc:
-            where = f"could not verify the key with {self.base_url} ({type(exc).__name__})"
+            what = type(exc).__name__
+            code = getattr(exc, "code", None)
+            if isinstance(code, str):
+                what = f"unverified signature: {code}"
+            where = f"could not verify the key with {self.base_url} ({what})"
             if cached is not None:
-                return KeyStatus(
-                    cached[0],
+                sv = cached[0]
+                return _status(
+                    sv,
                     "stale-cache",
-                    f"{where}; using the plan verified at {cached[2]:%Y-%m-%d %H:%M} UTC",
-                    cached[1],
+                    f"{where}; using the plan verified at {sv.issued_at:%Y-%m-%d %H:%M} UTC "
+                    f"(valid until {sv.expires_at:%Y-%m-%d})",
                 )
             return KeyStatus(PlanName.FREE, "fallback", f"{where}; running on the free plan")
-        self.cache.put(key, out.plan, out.account_id, now)
-        remaining = {u.meter.value: u.remaining for u in out.usage.meters}
-        return KeyStatus(out.plan, "api", account_id=out.account_id, remaining=remaining)
+        assert out.signature is not None  # verified above
+        self.cache.put(key, out.signature, now)
+        return _status(signed, "api")
 
     def _call(self, key: str) -> VerifyOut:
         from scruple.client import UnauthorizedError
@@ -272,6 +310,12 @@ class KeyVerifier:
             raise _RejectedError from None
         finally:
             client.close()
+
+
+def _status(sv: SignedVerification, source: Source, note: str = "") -> KeyStatus:
+    return KeyStatus(
+        PlanName(sv.plan), source, note, account_id=sv.account_id, remaining=dict(sv.remaining)
+    )
 
 
 class _RejectedError(Exception):

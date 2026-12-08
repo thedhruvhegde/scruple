@@ -27,9 +27,9 @@ from scruple.client import Client
 from scruple.guard.kit.metering import MemoryUsageStore
 from scruple.guard.kit.metering import Meter as GuardMeter
 from scruple.guard.kit.plans import Plan as GuardPlan
-from tests.accounts._support import T0, Server, failing_factory
+from tests.accounts._support import T0, TRUST, Server, failing_factory
 
-ONLINE: dict[str, str] = {"SCRUMPLE_API_URL": "https://api.test"}
+ONLINE: dict[str, str] = {"SCRUMPLE_API_URL": "https://api.test", **TRUST}
 
 
 class Clock:
@@ -62,7 +62,7 @@ def test_verify_online_then_cached_for_24_hours(server: Server, tmp_path: Path) 
     clock.t += timedelta(hours=2)
     assert v.verify(secret).source == "api" and len(server.calls) == 2
     body = (tmp_path / "cache.json").read_text()
-    assert secret not in body and "acme" in body  # keyed by a hash, never the key
+    assert secret not in body and '"token"' in body  # keyed by a hash, never the key
 
 
 def test_network_failure_uses_the_cached_plan_else_free(server: Server, tmp_path: Path) -> None:
@@ -121,21 +121,39 @@ def test_rejected_key_is_invalid_and_drops_the_cache(server: Server, tmp_path: P
 
 
 def test_tampered_or_foreign_cache_entries_are_ignored(server: Server, tmp_path: Path) -> None:
+    """The cache holds the server's signed token: an edit, or another key's entry,
+    does not verify and counts as no cache (the next answer comes from the API)."""
+    import base64
+    import hashlib
+
     a, b = server.issue("acme", "free"), server.issue("bigco", "enterprise")
     cache = KeyCache(tmp_path / "cache.json")
-    v = KeyVerifier(env=ONLINE, client_factory=server.client, cache=cache, clock=Clock())
+    clock = Clock()
+    v = KeyVerifier(env=ONLINE, client_factory=server.client, cache=cache, clock=clock)
     v.verify(a)
     raw = json.loads((tmp_path / "cache.json").read_text())
     (entry,) = raw["entries"].values()
-    entry["plan"] = "enterprise"  # an upgrade by hand
+    h, p, sig = entry["token"].split(".")
+    claims = json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))
+    claims["plan"] = "enterprise"  # an upgrade by hand
+    forged = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
+    entry["token"] = f"{h}.{forged}.{sig}"
     (tmp_path / "cache.json").write_text(json.dumps(raw))
-    assert cache.get(a) is None
+    calls = len(server.calls)
+    assert v.verify(a).plan is PlanName.FREE and len(server.calls) == calls + 1
     v.verify(b)
     raw = json.loads((tmp_path / "cache.json").read_text())
-    entries = list(raw["entries"].values())
-    raw["entries"] = {k: entries[-1] for k in raw["entries"]}  # b's entry under a's name
+    b_entry = raw["entries"][hashlib.sha256(b.encode()).hexdigest()]
+    raw["entries"] = {k: b_entry for k in raw["entries"]}  # b's entry under a's name
     (tmp_path / "cache.json").write_text(json.dumps(raw))
-    assert cache.get(a) is None
+    down = KeyVerifier(
+        env=ONLINE,
+        client_factory=failing_factory(httpx.ConnectError("down")),
+        cache=cache,
+        clock=clock,
+    )
+    s = down.verify(a)  # b's enterprise answer is not a's, even with the network down
+    assert (s.plan, s.source) == (PlanName.FREE, "fallback")
     (tmp_path / "cache.json").write_text("not json")
     assert cache.get(a) is None
 

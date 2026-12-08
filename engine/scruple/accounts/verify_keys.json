@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "alg": "EdDSA",
+      "crv": "Ed25519",
+      "kid": "scrumple-keys-2026-12-83OzWV_Y9v--",
+      "kty": "OKP",
+      "use": "sig",
+      "x": "nTE9C2Hg9aCTtNegeqMjgIi9iS0gVE99LDINJtqMKCw"
+    }
+  ]
+}

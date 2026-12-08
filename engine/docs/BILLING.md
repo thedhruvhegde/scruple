@@ -12,7 +12,8 @@ unless you opt in.
 | catalogue sync | `scruple/billing/sync.py` | `scrumple billing catalog sync [--dry-run]` |
 | Checkout and portal | `scruple/billing/checkout.py` | `POST /v1/billing/checkout`, `POST /v1/billing/portal` |
 | webhooks | `scruple/billing/webhooks.py` | `POST /v1/billing/webhook` |
-| usage reporting | `scruple/billing/usage_sink.py` | `StripeUsageSink.publish(account, events)` |
+| usage reporting | `scruple/billing/outbox.py` | the usage outbox; `scrumple billing usage push\|reconcile` |
+| in-memory usage sink (not wired) | `scruple/billing/usage_sink.py` | `StripeUsageSink.publish(account, events)` |
 | fixed-fee offers | `scruple/billing/offers.py` | `scrumple billing offer invoice ...` |
 | seams to the accounts module | `scruple/billing/ports.py` | `PlanSink`, `BillingAccounts`, `ProcessedEvents` |
 | the accounts side | `scruple/accounts/billing_link.py` | `BillingLink`, `SQLProcessedEvents`, `wire_billing` |
@@ -193,26 +194,55 @@ event or a live-mode event on a test-mode server, 503 not configured or the sink
 
 ## Usage reporting
 
-`StripeUsageSink` implements the accounts module's `UsageSink`
-(`publish(account, events)`, with the accounts module's `UsageEvent(account_id, meter,
-quantity, occurred_at, idempotency_key)`); with a Stripe key configured the app makes it
-the account service's sink, so every batch newly ingested through `POST /v1/usage`
-reaches it. `publish` only buffers (it runs on the request thread); a background
-thread sends every `flush_every_s` (60 s) and as soon as a batch is full. It sums
-events per (Stripe customer, meter, UTC hour) and sends each sum as one Stripe billing
-meter event (`POST /v1/billing/meter_events`, payload `stripe_customer_id` and `value`)
-when `flush()` runs, when `batch_size` events are buffered, or when the oldest is
-`max_age_s` old. The meter event `identifier` (also the `Idempotency-Key`) is a hash of
-the summed events' keys, so a resend is de-duplicated by Stripe.
+Usage reaches Stripe's meters through a transactional outbox in the gate database
+(`scruple/billing/outbox.py`, table `account_usage_outbox`, migration 0020), so a
+restart or a Stripe outage loses nothing and a resend never counts twice.
 
-It never raises into the caller. Duplicate keys, accounts without a Stripe customer
-(free tier), meters with no Stripe meter (`redteam_runs`, `audit_runs`: fixed fee) and
-events older than 34 days are dropped and counted in `stats`. Network errors, 429 and
-5xx are retried with exponential backoff and jitter; a bucket that still fails is kept
-with its identifier and retried at the next flush; a 4xx drops the bucket and logs it.
-Buffered usage is in memory, flushed at exit: a crash loses at most the unsent buckets.
-Every event is in the accounts module's usage table first, so it can be fed to the
-sink again (a replayed bucket has the same identifier).
+1. **Enqueue.** With a Stripe key configured, `wire_billing` sets
+   `AccountService.outbox_meters`, and every newly recorded `guard_checks` or
+   `ci_cases` event ingested through `POST /v1/usage` gets a `pending` outbox row in
+   the same database transaction as the usage row. Either both exist or neither.
+2. **Claim.** The sender claims unclaimed pending rows. Rows that will never be sent
+   are `skipped` with the reason: no Stripe customer (free tier), no Stripe meter
+   (`redteam_runs`, `audit_runs`: fixed fee), quantity 0, or older than Stripe accepts
+   (34 days; Stripe takes 35). The rest are grouped per (Stripe customer, meter, UTC
+   hour); each group gets an `identifier`, a hash of its events' idempotency keys,
+   written to its rows. A claimed row's identifier never changes, so the bucket's
+   value is fixed; later events of the same hour form another bucket. On PostgreSQL
+   the claim takes rows `FOR UPDATE SKIP LOCKED`, so several API processes can send.
+3. **Send.** Each due bucket is one `POST /v1/billing/meter_events` (`event_name`,
+   `payload[stripe_customer_id]`, `payload[value]`, `timestamp`, `identifier`; the
+   identifier is also the `Idempotency-Key`). Accepted: the rows are `sent` with
+   `sent_at`. Network error, 429 or 5xx: the rows stay pending with `attempts` + 1 and
+   `next_attempt_at` 30 s, 60 s, 120 s ... later (with jitter, capped at an hour);
+   after 12 attempts they are `failed`. Any other refusal: `failed` with Stripe's
+   error. A crash between Stripe's answer and the update leaves the rows pending
+   with their identifier; the resend has the same identifier and Stripe drops the
+   duplicate.
+4. **Run it.** In the API process the account service's sink is a `MeteringWorker`: a
+   daemon thread that every ingest wakes, and that also runs every 60 seconds (it
+   starts with the app when Stripe is configured, so rows left by a restart go out).
+   It also delivers usage alerts (docs/ACCOUNTS.md). By hand, or from a scheduled
+   job: `scrumple billing usage push` (one pass; exit 1 when Stripe refused something).
+5. **Reconcile.** `scrumple billing usage reconcile --month YYYY-MM [--account ID]
+   [--dry-run] [--retry-failed]` compares, per account and meter, the month's total in
+   `account_usage_events` with the outbox (sent, pending, skipped, failed) and lists
+   the events and UTC hours that have no outbox row (usage recorded before Stripe was
+   configured, or before the outbox existed). Without `--dry-run` it enqueues them and
+   pushes; `--retry-failed` also puts failed rows back with their identifiers, so a
+   bucket Stripe did receive is still not counted twice. A second run finds nothing to
+   send. A month older than Stripe's window is reported and skipped as stale.
+
+```sh
+export SCRUPLE_STRIPE_SECRET_KEY=sk_test_...
+scrumple billing usage push --json
+scrumple billing usage reconcile --month 2026-12 --dry-run   # report only, no Stripe key needed
+scrumple billing usage reconcile --month 2026-12
+```
+
+`StripeUsageSink` (`scruple/billing/usage_sink.py`), the earlier in-memory sink, is no
+longer wired by the app; it remains for embedding where no database is at hand, and
+uses the same bucket identifier scheme.
 
 ## Fixed-fee offers
 
@@ -240,9 +270,14 @@ with `scruple.accounts.billing_link.wire_billing(settings, accounts)`:
 | `PlanSink` | `NoopPlanSink` | `BillingLink`: sets the account's plan, audited, ordered by event time |
 | `BillingAccounts` | `TenantBillingAccounts` | `BillingLink`: the account's managing tenant, its stored customer id, its `design_partner` flag |
 | `ProcessedEvents` | in memory, bounded | `SQLProcessedEvents`: the `billing_webhook_events` table |
-| `UsageEvent` / `UsageSink` | the accounts module's own (re-exported) | `StripeUsageSink` as `AccountService.sink` when `SCRUPLE_STRIPE_SECRET_KEY` is set |
+| `UsageEvent` / `UsageSink` | the accounts module's own (re-exported) | `MeteringWorker` as `AccountService.sink` (alerts; the outbox sender too when `SCRUPLE_STRIPE_SECRET_KEY` is set) |
 
-docs/ACCOUNTS.md ("Billing") describes the accounts side and its tables (migration 0019).
+docs/ACCOUNTS.md ("Billing") describes the accounts side and its tables (migrations 0019
+and 0020).
+
+Usage statements (`GET /v1/usage/statement`, `scrumple usage --statement`) price a
+month's usage with this catalogue: the Guard line with `guard_charge_usd`, the plan fee
+from `PLAN_SPECS` (docs/ACCOUNTS.md, "Statements").
 
 ## Testing
 
@@ -254,6 +289,7 @@ against the documented parameter names of its operation.
 ```sh
 uv run pytest tests/test_billing_catalog.py tests/test_billing_api.py \
     tests/test_billing_usage_sink.py tests/test_billing_stripe.py \
+    tests/test_billing_usage_cli.py tests/storage/test_account_metering.py \
     tests/accounts/test_billing_link.py   # end to end: key -> checkout -> webhooks -> meters
 ```
 

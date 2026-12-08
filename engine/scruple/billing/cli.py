@@ -1,4 +1,4 @@
-"""`scruple billing plan|push|catalog|offer`: Stripe billing (test mode first).
+"""`scruple billing plan|push|catalog|offer|usage`: Stripe billing (test mode first).
 
     scruple billing plan --config billing.toml          # what would be sent; sends nothing
     SCRUPLE_STRIPE_BILLING_KEY=sk_test_... scruple billing push --config billing.toml
@@ -6,6 +6,8 @@
     SCRUPLE_STRIPE_SECRET_KEY=sk_test_... scruple billing catalog sync --dry-run
     SCRUPLE_STRIPE_SECRET_KEY=sk_test_... scruple billing offer invoice --offer audit \
         --customer cus_... --amount-usd 12000 --reference Q-1 --invoice
+    SCRUPLE_STRIPE_SECRET_KEY=sk_test_... scruple billing usage push    # the usage outbox
+    SCRUPLE_STRIPE_SECRET_KEY=sk_test_... scruple billing usage reconcile --month 2026-12
 
 Each configured tenant's decisions are metered first (`scruple usage sync`), then the
 per-day totals not yet pushed are sent (`scruple.billing.push`). A live key is
@@ -262,6 +264,98 @@ def cmd_offer_invoice(
     return 0
 
 
+def _outbox(
+    args: argparse.Namespace, transport: httpx.BaseTransport | None
+) -> tuple[Any, Any, Any, int]:
+    """(storage, outbox, sender or None, error code) for `billing usage ...`."""
+    from scruple.accounts.billing_link import BillingLink
+    from scruple.accounts.service import AccountService
+    from scruple.billing.outbox import OutboxSender, UsageOutbox
+    from scruple.settings import load_settings
+    from scruple.storage import open_storage
+
+    need_stripe = not getattr(args, "dry_run", False)
+    client = _client(args, transport) if need_stripe else None
+    if need_stripe and client is None:
+        return None, None, None, 2
+    storage = open_storage(args.db or load_settings().database_dsn())
+    accounts = AccountService(storage)
+    outbox = UsageOutbox(accounts)
+    sender = None
+    if client is not None:
+        link = BillingLink(accounts)
+        sender = OutboxSender(outbox, client, customer_for=link.customer_id)
+    return storage, outbox, sender, 0
+
+
+def cmd_usage_push(args: argparse.Namespace, transport: httpx.BaseTransport | None = None) -> int:
+    """`scrumple billing usage push`: send the usage outbox to Stripe's meters, one pass."""
+    storage, _, sender, code = _outbox(args, transport)
+    if code:
+        return code
+    try:
+        report = sender.push()
+    finally:
+        storage.close()
+    if args.json:
+        print(json.dumps(report.as_json(), sort_keys=True))
+    else:
+        print(
+            f"sent {report.sent_events} meter events ({report.sent_units:,} units, "
+            f"{report.sent_rows} usage events); claimed {report.claimed}; "
+            f"{report.retry_later} to retry later; {report.failed} refused"
+        )
+        for reason, n in sorted(report.skipped.items()):
+            print(f"  skipped {n} ({reason})")
+        for e in report.errors:
+            print(f"FAILED {e}", file=sys.stderr)
+    return 1 if report.failed else 0
+
+
+def cmd_usage_reconcile(
+    args: argparse.Namespace, transport: httpx.BaseTransport | None = None
+) -> int:
+    """`scrumple billing usage reconcile --month YYYY-MM`: the month's usage against what
+    the outbox sent; enqueue and send what is missing (Stripe de-duplicates resends)."""
+    from scruple.billing.outbox import reconcile
+
+    storage, outbox, sender, code = _outbox(args, transport)
+    if code:
+        return code
+    try:
+        report = reconcile(
+            outbox,
+            sender,
+            args.month,
+            account_id=args.account,
+            dry_run=bool(args.dry_run),
+            retry_failed=bool(args.retry_failed),
+        )
+    finally:
+        storage.close()
+    if args.json:
+        print(json.dumps(report.as_json(), sort_keys=True))
+        return 0
+    head = "dry run, nothing changed" if report.dry_run else "applied"
+    print(f"usage reconciliation for {report.month} ({head})")
+    for x in report.before:
+        state = "balanced" if x.balanced and not x.missing else f"{x.missing:,} missing"
+        print(
+            f"  {x.account_id} {x.meter}: used {x.used:,}; sent {x.sent:,}, pending "
+            f"{x.pending:,}, skipped {x.skipped:,}, failed {x.failed:,}; {state}"
+        )
+        if x.missing_hours:
+            print(f"    missing hours: {', '.join(x.missing_hours)}")
+    if not report.dry_run:
+        print(f"enqueued {report.enqueued} events; put back {report.requeued_failed} failed")
+        if report.push is not None:
+            p = report.push
+            print(f"sent {p.sent_events} meter events ({p.sent_units:,} units)")
+        left = [x for x in report.after if x.missing or x.pending or x.failed]
+        print("all usage accounted for" if not left else f"{len(left)} lines still open")
+    return 0
+
+
 def add_billing_parser(sub: Any, default_db: str) -> None:
     b = sub.add_parser("billing", help="push usage to Stripe metered billing (test mode)")
     bs = b.add_subparsers(dest="billing_cmd", required=True)
@@ -313,6 +407,34 @@ def add_billing_parser(sub: Any, default_db: str) -> None:
     inv.add_argument("--json", action="store_true")
     inv.set_defaults(fn=cmd_offer_invoice)
 
+    use = bs.add_parser("usage", help="the durable usage outbox to Stripe's meters")
+    us = use.add_subparsers(dest="usage_cmd", required=True)
+
+    def db_flag(p: argparse.ArgumentParser) -> None:
+        p.add_argument(
+            "--db",
+            default=None,
+            help=f"SQLite path or postgresql:// URL (default: $SCRUPLE_DATABASE_URL, "
+            f"else {default_db})",
+        )
+        p.add_argument("--allow-live", action="store_true", help="accept an sk_live_ key")
+        p.add_argument("--json", action="store_true")
+
+    up = us.add_parser("push", help=f"send pending usage to Stripe, one pass (${SECRET_KEY_ENV})")
+    db_flag(up)
+    up.set_defaults(fn=cmd_usage_push)
+    rc = us.add_parser(
+        "reconcile", help="compare a month's usage with what was sent; send what is missing"
+    )
+    rc.add_argument("--month", required=True, help="YYYY-MM (UTC)")
+    rc.add_argument("--account", default=None, help="one account (default: all)")
+    rc.add_argument("--dry-run", action="store_true", help="report only; change and send nothing")
+    rc.add_argument(
+        "--retry-failed", action="store_true", help="also resend events Stripe refused before"
+    )
+    db_flag(rc)
+    rc.set_defaults(fn=cmd_usage_reconcile)
+
 
 __all__ = [
     "KEY_ENV",
@@ -323,4 +445,6 @@ __all__ = [
     "cmd_offer_invoice",
     "cmd_plan",
     "cmd_push",
+    "cmd_usage_push",
+    "cmd_usage_reconcile",
 ]

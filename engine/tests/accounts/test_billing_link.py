@@ -33,10 +33,10 @@ from scruple.auth.limits import Limits
 from scruple.auth.ratelimit import Limit
 from scruple.auth.rbac import Role, key_permissions
 from scruple.billing.catalog import DESIGN_PARTNER_COUPON
+from scruple.billing.outbox import METERED, MeteringWorker, UsageOutbox
 from scruple.billing.ports import PlanChange
 from scruple.billing.stripe import StripeBillingClient
 from scruple.billing.sync import sync_catalog
-from scruple.billing.usage_sink import StripeUsageSink
 from scruple.ci.plans import Plan
 from scruple.clock import SteppingClock
 from scruple.ingest.stripe.webhook import sign_header
@@ -210,16 +210,20 @@ def test_rows_are_never_deleted(db: SQLiteStorage) -> None:
             db.unsafe_execute(sql)
 
 
-def test_wiring_without_stripe_leaves_the_null_sink(db: SQLiteStorage) -> None:
+def test_wiring_without_stripe_delivers_alerts_only(db: SQLiteStorage) -> None:
     accounts = _accounts(db)
     billing, link = wire_billing(load_settings(env={}), accounts)
     assert billing.plan_sink is link and billing.accounts is link
-    assert type(accounts.sink).__name__ == "NullUsageSink"
+    assert isinstance(accounts.sink, MeteringWorker) and len(accounts.sink.jobs) == 1
+    assert accounts.outbox_meters == frozenset()  # no Stripe: nothing is enqueued
     live = load_settings(env={"SCRUPLE_STRIPE_SECRET_KEY": "sk_live_" + "a" * 24})
-    wire_billing(live, accounts)  # refused key: logged, the sink stays off
-    assert type(accounts.sink).__name__ == "NullUsageSink"
+    wire_billing(live, accounts)  # refused key: logged, Stripe reporting stays off
+    assert isinstance(accounts.sink, MeteringWorker) and len(accounts.sink.jobs) == 1
+    assert accounts.outbox_meters == frozenset()
     wire_billing(load_settings(env={"SCRUPLE_STRIPE_SECRET_KEY": KEY}), accounts)
-    assert isinstance(accounts.sink, StripeUsageSink)
+    assert isinstance(accounts.sink, MeteringWorker) and len(accounts.sink.jobs) == 2
+    assert accounts.outbox_meters == METERED
+    accounts.sink.close()
 
 
 # --- end to end ---------------------------------------------------------------------------
@@ -283,9 +287,9 @@ class Stack:
         out: dict[str, Any] = r.json()
         return out
 
-    def sink(self) -> StripeUsageSink:
+    def sink(self) -> MeteringWorker:
         sink = self.app.state.accounts.sink
-        assert isinstance(sink, StripeUsageSink)
+        assert isinstance(sink, MeteringWorker)
         return sink
 
 
@@ -379,7 +383,7 @@ def test_end_to_end_checkout_to_growth_to_stripe_meters_and_back_to_free(stack: 
     r = c.post("/v1/usage", json={"events": events}, headers=h)  # a client retry
     assert r.json() == {"accepted": 0, "duplicates": 4}
     sink = s.sink()
-    sink.flush()
+    sink.run_once()  # what the background worker does after each ingest
     sent = sorted(
         (e["event_name"], e["payload"]["stripe_customer_id"], int(e["payload"]["value"]))
         for e in s.fake.meter_events.values()
@@ -388,7 +392,10 @@ def test_end_to_end_checkout_to_growth_to_stripe_meters_and_back_to_free(stack: 
         ("scrumple_ci_cases", customer, 1_200),
         ("scrumple_guard_checks", customer, 42),
     ]
-    assert sink.stats.unmetered == 1  # red-team runs are a fixed fee, not metered
+    outbox = UsageOutbox(s.app.state.accounts)
+    rows = outbox.rows()
+    assert sorted(r["idempotency_key"] for r in rows) == ["ci-1", "g-1", "g-2"]  # no rt-1
+    assert {r["status"] for r in rows} == {"sent"}  # red-team runs are fixed fee: not metered
     hour = int(now.replace(minute=0, second=0).timestamp())
     assert all(hour <= e["timestamp"] <= int(now.timestamp()) for e in s.fake.meter_events.values())
 
