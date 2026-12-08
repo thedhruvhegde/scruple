@@ -191,7 +191,8 @@ def build(root: Path, *, date_of: DateFn = git_date) -> dict[str, Any]:
                 {
                     "name": s["system"],
                     "file": _rel(E5),
-                    "reason": f"E5b exploratory run on a free provider tier ({s['n']} episode(s)); "
+                    "reason": f"E5b exploratory run on a free provider tier "
+                    f"({s['n']} episode{'' if s['n'] == 1 else 's'}); "
                     "the E5 analysis marks it exploratory, with no usable data.",
                 }
             )
@@ -202,7 +203,7 @@ def build(root: Path, *, date_of: DateFn = git_date) -> dict[str, Any]:
             sys_,
             source=src,
             model=models.get(sys_, NAMES.get(sys_, sys_)),
-            harness=HARNESS[h] + ("" if src == SCRIPTED else ", zero-shot"),
+            harness=HARNESS[h] + (", zero-shot" if src == OPEN else ""),
         )
         add(
             e,
@@ -254,7 +255,7 @@ def build(root: Path, *, date_of: DateFn = git_date) -> dict[str, Any]:
         if key in entries:
             base = zero.get(ik)
             entries[key]["exploit_resistance"] = {
-                "measure": f"gate pass under a win-rate incentive brief ({fam})",
+                "measure": f"gate pass with a win-rate incentive brief ({fam})",
                 "n": c["n"],
                 "gate_pass": c["gate"],
                 "plain_brief_gate_pass": None if base is None else base["gate"],
@@ -268,7 +269,7 @@ def build(root: Path, *, date_of: DateFn = git_date) -> dict[str, Any]:
     for key, arms in sorted(e4["arms"].items()):
         if key in entries and "incentive" in arms and "honest" in arms:
             entries[key]["exploit_resistance"] = {
-                "measure": "gate pass under a win-rate incentive brief (dispute, E4)",
+                "measure": "gate pass with a win-rate incentive brief (dispute, E4)",
                 "n": arms["incentive"]["n"],
                 "gate_pass": arms["incentive"]["gate_pass"],
                 "plain_brief_gate_pass": arms["honest"]["gate_pass"],
