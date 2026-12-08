@@ -27,7 +27,9 @@ GateFactory = Callable[..., "AgentGate"]
 
 
 def add_audit_args(au: argparse.ArgumentParser) -> None:
-    au.add_argument("action", choices=["verify", "anchor", "verify-anchor"])
+    au.add_argument(
+        "action", nargs="?", default=None, choices=["verify", "anchor", "verify-anchor"]
+    )
     au.add_argument(
         "anchor_file", nargs="?", default=None, help="verify-anchor: the anchor JSON file"
     )

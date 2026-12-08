@@ -35,10 +35,18 @@ def _client(args: argparse.Namespace) -> GitHubClient:
 
 
 def cmd_ci_run(args: argparse.Namespace) -> int:
+    from scruple.ci.plans import apply_plan, plan_line, resolve_plan
+    from scruple.ci.summary import append_job_summary
+
     cfg = load_config(args.config)
     if args.db:
         cfg = cfg.model_copy(update={"ci": cfg.ci.model_copy(update={"db": args.db})})
-    if args.history:
+    ent = resolve_plan()
+    applied = apply_plan(cfg, ent.limits, bool(args.history), bool(args.evidence))
+    cfg = applied.cfg
+    if ent.note:
+        print(ent.note)
+    if args.history and applied.run_history:
         base = cfg.history.model_dump() if cfg.history is not None else {}
         base.update(
             file=str(Path(args.history).resolve()),
@@ -77,7 +85,11 @@ def cmd_ci_run(args: argparse.Namespace) -> int:
                 f"({hr.n_observed} obs, {hr.n_estimated} est){need}"
             )
     print(f"scorecard written to {out}")
-    if args.evidence:
+    line = plan_line(ent.limits, applied.limited)
+    if line:
+        print(line)
+    append_job_summary(card, line)
+    if applied.run_evidence:
         write_evidence(
             run.gate,
             card.rule_id,
@@ -127,6 +139,26 @@ def cmd_ci_evidence(args: argparse.Namespace) -> int:
         fail_on_hold=True if cfg is None else cfg.ci.fail_on_hold,
         scorecard=_card(args.scorecard) if args.scorecard else None,
     )
+    return 0
+
+
+def cmd_ci_outputs(args: argparse.Namespace) -> int:
+    from scruple.ci.summary import step_outputs
+
+    print(step_outputs(_card(args.scorecard), args.scorecard), end="")
+    return 0
+
+
+def cmd_ci_init(args: argparse.Namespace) -> int:
+    from scruple.ci.init import init_repo
+
+    planned = init_repo(Path(args.dir), args.ref, args.force, args.dry_run)
+    for f in planned:
+        print(f"{'would ' if args.dry_run else ''}{f.action}: {f.path}")
+        if args.dry_run and f.action != "skip (exists)":
+            print(f.content)
+    if not args.dry_run:
+        print("next: commit these files and open a pull request; the gate runs on it")
     return 0
 
 
@@ -188,6 +220,17 @@ def add_ci_parser(sub: Any) -> None:
     )
     r.add_argument("--history-config", default=None, help="ImportConfig JSON for csv / jsonl")
     r.add_argument("--history-label", default=None, help="dataset name on the scorecard")
+
+    o = ci_sub.add_parser("outputs", help="print GitHub step outputs for a scorecard")
+    o.set_defaults(fn=cmd_ci_outputs)
+    o.add_argument("--scorecard", required=True)
+
+    i = ci_sub.add_parser("init", help="add scruple.toml and the gate workflow to a repo")
+    i.set_defaults(fn=cmd_ci_init)
+    i.add_argument("--dir", default=".", help="repository root (default: here)")
+    i.add_argument("--ref", default="main", help="action ref in the workflow (pin a SHA)")
+    i.add_argument("--force", action="store_true", help="overwrite existing files")
+    i.add_argument("--dry-run", action="store_true", help="print the files, write nothing")
 
     m = ci_sub.add_parser("render", help="render a scorecard as markdown")
     m.set_defaults(fn=cmd_ci_render)

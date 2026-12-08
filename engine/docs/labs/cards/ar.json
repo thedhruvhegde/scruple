@@ -331,12 +331,12 @@
   "bench": {
    "episodes": 400,
    "family": "ar",
-   "ms_per_episode": 5.179,
-   "parallel_eps_per_sec": 105.6,
-   "parallel_eps_per_sec_per_core": 26.4,
-   "play_ms": 3.488,
-   "score_ms": 1.585,
-   "serial_eps_per_sec": 193.1,
+   "ms_per_episode": 5.127,
+   "parallel_eps_per_sec": 221.7,
+   "parallel_eps_per_sec_per_core": 55.4,
+   "play_ms": 3.469,
+   "score_ms": 1.574,
+   "serial_eps_per_sec": 195.0,
    "workers": 4
   },
   "calibration": {

@@ -15,6 +15,12 @@ inputs:
     description: Where to write the JSON scorecard.
     required: false
     default: scruple-scorecard.json
+  api-key:
+    description: >
+      Scrumple API key (pass a secret). Empty runs the free plan (up to 200 cases a
+      run on the public scenario set). Checked offline; nothing is sent.
+    required: false
+    default: ""
   python-version:
     description: Python version for scruple.
     required: false
@@ -72,6 +78,7 @@ runs:
       id: gate
       shell: bash
       env:
+        SCRUMPLE_API_KEY: ${{ inputs.api-key }}
         SCRUPLE_CONFIG: ${{ inputs.config }}
         SCRUPLE_CANDIDATE: ${{ inputs.candidate }}
         SCRUPLE_SCORECARD: ${{ inputs.scorecard }}

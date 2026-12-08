@@ -30,6 +30,13 @@ settings.register_profile(
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "dev"))
 
 
+# `ci run` tests predate the free plan: run them on a (stub) growth key, and keep them
+# out of a real GitHub job summary. Set at import so module-scoped fixtures and
+# subprocess environments see it too; tests/test_ci_plans.py covers the free plan.
+os.environ["SCRUMPLE_API_KEY"] = "scr_growth_" + "0" * 16
+os.environ.pop("GITHUB_STEP_SUMMARY", None)
+
+
 @pytest.fixture
 def storage() -> Iterator[SQLiteStorage]:
     s = SQLiteStorage(":memory:")

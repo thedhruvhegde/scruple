@@ -17,6 +17,7 @@ import {
   retryDelay,
   DEFAULT_RETRY,
   type DecisionOut,
+  type GuardCheckOut,
   type RuleSpec,
 } from "../src/index.js";
 
@@ -314,5 +315,47 @@ describe("paging", () => {
     const { c } = client([]);
     await assert.rejects(c.iterRules(0).next(), RangeError);
     await assert.rejects(c.iterRules(1001).next(), RangeError);
+  });
+});
+
+describe("guard kit", () => {
+  const OUT: GuardCheckOut = {
+    api_version: "2026-12-01",
+    verdict: "deny",
+    reasons: [{ rule: "G-TXN", outcome: "deny", detail: "amount 7200, per-payment cap 5000" }],
+    protocol: "native",
+    request_id: "pay-2",
+    currency: "USD",
+    amount_minor: 7200,
+    alternative_amount_minor: 3000,
+    latency_ms: 0.4,
+    metered: "free_tier",
+    usage: { month: "2026-12", checks: 2, plan: "developer", free_checks_per_month: 10000 },
+    recorded: false,
+    rules: [{ rule: "G-TXN", outcome: "deny" }],
+    request_digest: "r",
+    mandate_id: "m",
+    mandate_digest: "d",
+    evidence: { seq: 2, hash: "h" },
+  };
+
+  it("posts the check with the idempotency key and returns the decision", async () => {
+    const { c, seen } = client([json(200, OUT)]);
+    const body = { mandate_id: "m", payment: { amount_minor: 7200 } };
+    const got = await c.guardCheck(body, { idempotencyKey: "pay-2" });
+    assert.equal(got.alternative_amount_minor, 3000);
+    assert.equal(got.verdict, "deny");
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0]!.method, "POST");
+    assert.equal(seen[0]!.url.pathname, "/v1/guard/check");
+    assert.equal(seen[0]!.headers.get("idempotency-key"), "pay-2");
+    assert.deepEqual(JSON.parse(seen[0]!.body!), body);
+  });
+
+  it("needs an idempotency key and is never retried", async () => {
+    const { c, seen } = client([json(503, { error: { code: "x", message: "y" } })]);
+    assert.throws(() => c.guardCheck({}, { idempotencyKey: "" }), TypeError);
+    await assert.rejects(c.guardCheck({ mandate_id: "m" }, { idempotencyKey: "k" }), ServerError);
+    assert.equal(seen.length, 1);
   });
 });
