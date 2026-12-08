@@ -70,7 +70,12 @@ def test_guard_charge_matches_a_per_check_sum(checks: int) -> None:
 def test_guard_charge_is_monotone_and_marginal_rate_never_rises(checks: int) -> None:
     a, b, c = (cat.guard_charge_cents(checks + i) for i in range(3))
     assert a <= b <= c
-    assert c - b <= b - a
+    # Past the free allowance the marginal rate only falls (volume tier). At the free
+    # boundary it rises from 0 to the first paid rate, by design.
+    free = cat.GUARD_TIERS[0].up_to
+    assert free is not None
+    if checks >= free:
+        assert c - b <= b - a
 
 
 def test_guard_tiers_agree_with_the_guard_kit_plan() -> None:
