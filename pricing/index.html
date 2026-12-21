@@ -2,418 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pricing · Scrumple</title>
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0B0D0B">
-<meta name="description" content="Scrumple pricing: fixed-fee agent audits, payment red-team packs and environment samples, a free release-gate tier and Guard developer kit, a free 48-hour agent report, Startup at $2k a month, Growth at $6k a month, Enterprise from $120k a year after a 90-day pilot, bank and network programs from $100k a year, and environment licences for AI labs. Plan comparison and FAQ.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing: audits, training tasks, replicas and release checks · Scrumple</title>
+<meta name="description" content="Scrumple prices: a free Scan, Agent Audit from $5,000, Environment Audit $7,500, Drills Starter $12,000, Replicas Pilot $20,000 and Gate at $2,000 per agent a month.">
 <link rel="canonical" href="https://www.scrumple.org/pricing/">
+<meta name="theme-color" content="#040706">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
-<meta property="og:title" content="Pricing · Scrumple">
-<meta property="og:description" content="Scrumple pricing: fixed-fee agent audits, payment red-team packs and environment samples, a free release-gate tier and Guard developer kit, a free 48-hour agent report, Startup at $2k a month, Growth at $6k a month, Enterprise from $120k a year after a 90-day pilot, bank and network programs from $100k a year, and environment licences for AI labs. Plan comparison and FAQ.">
+<meta property="og:title" content="Pricing: audits, training tasks, replicas and release checks · Scrumple">
+<meta property="og:description" content="Scrumple prices: a free Scan, Agent Audit from $5,000, Environment Audit $7,500, Drills Starter $12,000, Replicas Pilot $20,000 and Gate at $2,000 per agent a month.">
 <meta property="og:url" content="https://www.scrumple.org/pricing/">
-<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pricing · Scrumple">
-<meta name="twitter:description" content="Scrumple pricing: fixed-fee agent audits, payment red-team packs and environment samples, a free release-gate tier and Guard developer kit, a free 48-hour agent report, Startup at $2k a month, Growth at $6k a month, Enterprise from $120k a year after a 90-day pilot, bank and network programs from $100k a year, and environment licences for AI labs. Plan comparison and FAQ.">
-<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
-<link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
-<link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
-<link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261210b">
-<link rel="stylesheet" href="../pages.css?v=20261212a">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","email":"dhegde@umich.edu","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]},{"@type":"WebPage","name":"Pricing \u00b7 Scrumple","description":"Scrumple pricing: fixed-fee agent audits, payment red-team packs and environment samples, a free release-gate tier and Guard developer kit, a free 48-hour agent report, Startup at $2k a month, Growth at $6k a month, Enterprise from $120k a year after a 90-day pilot, bank and network programs from $100k a year, and environment licences for AI labs. Plan comparison and FAQ.","url":"https://www.scrumple.org/pricing/","publisher":{"@id":"https://www.scrumple.org/#org"}},{"@type":"Product","name":"Scrumple","brand":{"@id":"https://www.scrumple.org/#org"},"description":"Testing, release gates and payment controls for AI agents that move money.","offers":[{"@type":"Offer","name":"Paid agent audit","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"PriceSpecification","minPrice":"5000","maxPrice":"15000","priceCurrency":"USD"},"description":"Two weeks; one agent through the scenario suite and a written findings deck."},{"@type":"Offer","name":"Payment red-team pack","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"PriceSpecification","minPrice":"3000","maxPrice":"10000","priceCurrency":"USD"},"description":"One week; prompt-injection attacks on a payment agent."},{"@type":"Offer","name":"Environment sample pack","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"PriceSpecification","minPrice":"10000","maxPrice":"25000","priceCurrency":"USD"},"description":"Two weeks; 100 to 200 finance-ops tasks with verifiers."},{"@type":"Offer","name":"Self-serve release gate","price":"0","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"description":"Free and self-serve: the CI release gate on up to 200 synthetic cases per run, public scenario set, no evidence pack. Then the Startup plan."},{"@type":"Offer","name":"Guard developer kit","price":"0","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"description":"Free up to 10,000 checks a month, then $0.01 a check, $0.005 a check above 1M checks a month; volume pricing in basis points by agreement."},{"@type":"Offer","name":"Free agent report","price":"0","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"description":"A 48-hour report on one agent on synthetic scenarios."},{"@type":"Offer","name":"Startup","price":"2000","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"UnitPriceSpecification","price":"2000","priceCurrency":"USD","unitText":"MONTH"},"description":"Billed annually, with a 30-day exit. 1 agent, CI gate up to 5,000 cases per run."},{"@type":"Offer","name":"Growth","price":"6000","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"UnitPriceSpecification","price":"6000","priceCurrency":"USD","unitText":"MONTH"},"description":"Billed annually. Up to 5 agents, up to 100,000 cases per CI run, evidence pack for bank partners, Guard included up to 1M checks a month."},{"@type":"Offer","name":"Enterprise pilot","price":"45000","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"description":"90 days; credited to year one if signed within 45 days. Annual plans from $120,000."},{"@type":"Offer","name":"Bank and network programs","priceCurrency":"USD","seller":{"@id":"https://www.scrumple.org/#org"},"priceSpecification":{"@type":"UnitPriceSpecification","minPrice":"100000","priceCurrency":"USD","unitText":"ANN"},"description":"From $100,000 a year per approved agent program: evidence packs, per-agent ratings and monitoring."}]}]}</script>
+<meta name="twitter:title" content="Pricing: audits, training tasks, replicas and release checks · Scrumple">
+<meta name="twitter:description" content="Scrumple prices: a free Scan, Agent Audit from $5,000, Environment Audit $7,500, Drills Starter $12,000, Replicas Pilot $20,000 and Gate at $2,000 per agent a month.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261221">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261221">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Pricing","item":"https://www.scrumple.org/pricing/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do we pay?","acceptedAnswer":{"@type":"Answer","text":"Half on signing and half on delivery, by invoice."}},{"@type":"Question","name":"Are these final prices?","acceptedAnswer":{"@type":"Answer","text":"They are starting prices for the scope described. Each quote is fixed before work starts."}},{"@type":"Question","name":"Do you need our data?","acceptedAnswer":{"@type":"Answer","text":"No. Every case is synthetic. We match your customers\u2019 policies inside the simulated company, so there is no data-processing agreement to negotiate."}},{"@type":"Question","name":"What happens after a pilot?","acceptedAnswer":{"@type":"Answer","text":"Every pilot has written success criteria and a price for the annual contract that follows, agreed before it starts."}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"OfferCatalog","name":"Scrumple pricing","itemListElement":[{"@type":"Offer","name":"Scan","description":"A one-page review of one environment or one agent.","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Agent Audit","description":"Your agent through 100 or more finance cases with traps built in. A report of failures with transcripts and a score.","price":"5000","priceCurrency":"USD"},{"@type":"Offer","name":"Environment Audit","description":"Our exploit library against your graders. The exploit list, fixes and a re-test.","price":"7500","priceCurrency":"USD"},{"@type":"Offer","name":"Drills Starter","description":"Fifty finance tasks with graders, ready for your training stack.","price":"12000","priceCurrency":"USD"},{"@type":"Offer","name":"Drills Custom","description":"A new task family built to your workflow and policies.","price":"40000","priceCurrency":"USD"},{"@type":"Offer","name":"Replicas Pilot","description":"Ledgerline on your agent stack, with written success criteria and a price for the annual contract that follows.","price":"20000","priceCurrency":"USD"},{"@type":"Offer","name":"Replicas Custom","description":"A working copy of the finance app your agents need.","price":"60000","priceCurrency":"USD"},{"@type":"Offer","name":"Rehearsal","description":"Your agent runs a full pay run, close or collections cycle at a company built to your customer\u2019s policy. A report a controller can read.","price":"7500","priceCurrency":"USD"},{"@type":"Offer","name":"Gate","description":"The same suite on every release, in CI, with verdicts and a history.","price":"2000","priceCurrency":"USD"},{"@type":"Offer","name":"Studio sprint","description":"Two weeks of our time on your environment, replica or test suite.","price":"15000","priceCurrency":"USD"}]}</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
-  </defs>
-</svg>
-
-<!-- chrome:header -->
-<a class="skip" href="#top">Skip to content</a>
-<header class="bar band">
-  <div class="bar-in">
-    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <ul class="nav-main">
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
-          <div class="dd-panel wide" id="dd-products">
-            <ul>
-              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
-              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
-              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
-              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
-          <div class="dd-panel" id="dd-solutions">
-            <ul>
-              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
-              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
-              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li><a href="../pricing/" aria-current="page">Pricing</a></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Resources</button>
-          <div class="dd-panel" id="dd-research">
-            <ul>
-              <li><a href="../docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
-              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
-              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
-              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="../changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
-          <div class="dd-panel" id="dd-company">
-            <ul>
-              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
-              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
-              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
-              <li><a href="../deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
-            </ul>
-          </div></li>
-      </ul>
-      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
-    </nav>
-    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
-  </div>
-  <span class="bar-rule" aria-hidden="true"><i></i></span>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" d="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/" aria-current=page>Pricing</a><a href="/journal/">Journal</a></nav>
+<div class="hdr-r"><a class="btn line sm" href="/company/#contact">Contact sales</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/" aria-current=page>Pricing</a><a href="/journal/">Journal</a><a href="/company/#contact">Contact sales</a></nav>
 </header>
-<!-- /chrome:header -->
+<main id="main">
 
-<main id="top">
-  <section class="band pg-head" aria-labelledby="top-h">
-    <div class="page">
-      <div class="head center">
-        <p class="eyebrow">Pricing</p>
-        <h1 class="h1" id="top-h">From a first agent to a bank-grade release process.</h1>
-        <p class="lede">Every plan starts with a free report on your own agent. List prices in US dollars, billed annually.</p>
-        <p class="acts"><a class="more" href="#start">Start small</a><a class="more" href="#compare">Compare plans</a><a class="more" href="#faq">Questions</a></p>
-      </div>
-      <div class="offers-wrap" id="start">
-        <div class="offers-h">
-          <h2 id="start-h">Start small.</h2>
-          <p>Fixed fees and free tiers for one problem, before an annual plan. The fixed fees go through the same request form as the free agent report; the release gate is self-serve.</p>
-        </div>
-        <ul class="offers" aria-labelledby="start-h">
-          <li class="offer">
-            <h3>Paid agent audit <span class="st">Fixed fee</span></h3>
-            <p class="o-what">One agent through the scenario suite, then a written findings deck: every failure, its replay, and what to fix first.</p>
-            <dl class="o-term"><dt>Timeline</dt><dd>Two weeks</dd></dl>
-            <dl class="o-term o-price"><dt>Price</dt><dd>$5&ndash;15k<small>fixed, by scope</small></dd></dl>
-            <a class="btn" href="../company/?topic=pricing#contact">Book an audit</a>
-          </li>
-          <li class="offer">
-            <h3>Payment red-team pack <span class="st">Fixed fee</span></h3>
-            <p class="o-what">Prompt-injection attacks on your payment agent: injected instructions, inflated prices, cart swaps and duplicate charges, with every payment that left its mandate.</p>
-            <dl class="o-term"><dt>Timeline</dt><dd>One week</dd></dl>
-            <dl class="o-term o-price"><dt>Price</dt><dd>$3&ndash;10k<small>fixed, by scope</small></dd></dl>
-            <a class="btn" href="../company/?topic=guard#contact">Book a red-team</a>
-          </li>
-          <li class="offer">
-            <h3>Environment sample pack <span class="st">Fixed fee</span></h3>
-            <p class="o-what">100 to 200 finance-ops tasks with their verifiers, as JSONL specs with keyed held-out splits, to try before a licence.</p>
-            <dl class="o-term"><dt>Timeline</dt><dd>Two weeks</dd></dl>
-            <dl class="o-term o-price"><dt>Price</dt><dd>$10&ndash;25k<small>100 to 200 tasks</small></dd></dl>
-            <a class="btn" href="../company/?topic=labs#contact">Request the sample</a>
-          </li>
-          <li class="offer">
-            <h3>Self-serve release gate <span class="st">Free tier</span></h3>
-            <p class="o-what">A RELEASE, HOLD or BLOCK verdict in your CI on up to 200 synthetic cases per run, from the public scenario set. No key, no evidence pack. Set up with <code>scrumple ci init</code> and the GitHub Action.</p>
-            <dl class="o-term"><dt>Timeline</dt><dd>Self-serve, no key</dd></dl>
-            <dl class="o-term o-price"><dt>Price</dt><dd>Free<small>then Startup, $2k / month, for 5,000 cases per run</small></dd></dl>
-            <a class="btn" href="#free-tier">Set up the gate</a>
-          </li>
-          <li class="offer">
-            <h3>Guard developer kit <span class="st beta">Beta</span></h3>
-            <p class="o-what">Scrumple Guard&rsquo;s checks before each payment (<code>authorize</code>, <code>finalize</code>) against your agent&rsquo;s mandate, on AP2, Visa, Mastercard, ACP, x402 and KYAPay objects.</p>
-            <dl class="o-term"><dt>Timeline</dt><dd>Once access is granted</dd></dl>
-            <dl class="o-term o-price"><dt>Price</dt><dd>Free<small>to 10,000 checks a month, then $0.01 a check; $0.005 above 1M a month</small></dd></dl>
-            <a class="btn" href="../company/?topic=guard#contact">Get the kit</a>
-          </li>
-        </ul>
-        <p class="src">The free release gate runs from the GitHub Action with no key; the Guard developer kit and the rest of the engine are available on request during the pilot. Fixed fees are quoted within the range before work starts. Prices exclude taxes and your own model inference costs.</p>
-      </div>
-      <h2 class="plans-h">Annual plans.</h2>
-      <div class="plans">
-        <article class="plan" aria-labelledby="pl-start">
-          <h3 id="pl-start">Startup</h3>
-          <p class="who">Seed to Series A fintechs shipping their first agent.</p>
-          <p class="price"><b>$2k<small> / month</small></b><span>Billed annually, $24k a year, with a 30-day exit.</span></p>
-          <p class="start">Starts with a <b>free 48-hour agent report</b>.</p>
-          <ul>
-            <li><b>1 agent</b>, 2 environments</li>
-            <li><b>A CI gate on every release</b>, up to 5,000 cases per run</li>
-            <li>All 20 verifiers</li>
-            <li>Test reports with a RELEASE, HOLD or BLOCK verdict, in HTML, PDF and JSON</li>
-            <li>Results by case type, and a replay for every failed episode</li>
-          </ul>
-          <a class="btn solid" href="../company/#report">Get a free agent report</a>
-        </article>
-        <article class="plan feat" aria-labelledby="pl-growth">
-          <h3 id="pl-growth">Growth</h3>
-          <p class="who">Series B to D fintechs, processors and banking-as-a-service platforms.</p>
-          <p class="price"><b>$6k<small> / month</small></b><span>Billed annually, $72k a year.</span></p>
-          <p class="start">Starts with a <b>free 48-hour agent report</b>.</p>
-          <ul>
-            <li>Everything in Startup</li>
-            <li><b>Up to 5 agents</b>, and up to 100,000 cases per CI run</li>
-            <li>A custom scenario family for your workflow, custom profiles and run history</li>
-            <li><b>An evidence pack for bank partners</b>, with an offline verifier</li>
-            <li><b>Scrumple Guard included</b>, up to 1M checks a month</li>
-            <li>Lens decision analysis, when available <span class="st dev">In development</span></li>
-          </ul>
-          <a class="btn solid" href="../company/#contact">Talk to us</a>
-        </article>
-        <article class="plan" aria-labelledby="pl-ent">
-          <h3 id="pl-ent">Enterprise</h3>
-          <p class="who">Banks, issuers and large payment processors.</p>
-          <p class="price"><b><small>from </small>$120k<small> / year</small></b><span>Annual, after the pilot.</span></p>
-          <p class="start">Starts with a <b>90-day pilot at $45k</b>, credited to year one if you sign within 45 days.</p>
-          <ul>
-            <li>Everything in Growth</li>
-            <li>Runs in your VPC or on-premises</li>
-            <li>Model-risk documentation</li>
-            <li>Red-team runs against your agents</li>
-            <li>Security questionnaire and data terms for your review</li>
-          </ul>
-          <a class="btn" href="../company/#contact">Talk to us</a>
-        </article>
-        <article class="plan" id="labs" aria-labelledby="pl-labs">
-          <h3 id="pl-labs">AI labs</h3>
-          <p class="who">AI labs and data vendors training agents on financial work.</p>
-          <p class="price"><b>$150–400<small> / task</small></b><span>Or $75–150k per environment family a year.</span></p>
-          <p class="start">Starts with a <b>$10–25k sample</b> of 100 to 200 tasks.</p>
-          <ul>
-            <li>Environment licence, minimum 250 tasks</li>
-            <li>Nine finance-ops lab families and the six-environment suite</li>
-            <li>JSONL task specs with keyed held-out splits and canaries</li>
-            <li>Grading by replay, or through the remote grader</li>
-          </ul>
-          <a class="btn" href="mailto:dhegde@umich.edu?subject=Scrumple%20environment%20sample">Request the sample</a>
-        </article>
-      </div>
-      <ul class="offers plans-extra" aria-label="Bank and network programs">
-        <li class="offer" id="programs">
-          <h3>Bank and network programs</h3>
-          <p class="o-what">For a bank or card network that approves agents onto its rails: per approved agent program, evidence packs, a rating for each agent and ongoing monitoring.</p>
-          <dl class="o-term"><dt>Billing</dt><dd>Annual, per program</dd></dl>
-          <dl class="o-term o-price"><dt>Price</dt><dd>from $100k<small>a year</small></dd></dl>
-          <a class="btn" href="../company/#contact">Talk to us</a>
-        </li>
-      </ul>
-      <p class="src plans-note"><b>First 10 design partners:</b> 50% off the first six months of Startup or Growth, in exchange for a named case study. <a href="../company/?topic=pricing#contact">Ask about it</a>.</p>
-      <p class="src plans-note">Scrumple Guard is in beta: the <a href="#start">developer kit</a> is free up to 10,000 checks a month, then $0.01 a check, dropping to $0.005 a check above 1M checks a month; volume pricing in basis points by agreement. Growth includes Guard up to 1M checks a month. Prices exclude taxes and your own model inference costs.</p>
-    </div>
-  </section>
+<section class="wrap" style="padding-top:64px;padding-bottom:40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+<h1 class="dsp t-page">Pricing</h1>
+<p class="body-l" style="max-width:36em">Fixed scope, fixed price, agreed before we start. Nothing is free except the Scan.</p>
+<div class="row" style="justify-content:center"><a class="btn metal" href="/company/#contact">Ask for a Scan</a><a class="btn line" href="#packages">Packages</a></div>
+</section>
+<section class="tiles" aria-label="Where to start">
+<div class="lit price"><span class="eyebrow"><i></i>Start here</span><b style="font-size:26px;font-weight:600">Scan</b><span class="amt">Free</span><span class="fog">One environment or one agent, reviewed in 48 hours, on one page.</span></div>
+<div class="lit price"><span class="eyebrow"><i></i>Most teams buy this first</span><b style="font-size:26px;font-weight:600">Agent Audit</b><span class="amt">$5,000</span><span class="fog">Five business days. The report your customers’ security reviewers and controllers ask for.</span></div>
+</section>
+<section id="audit" class="wrap two" style="padding-top:72px;padding-bottom:24px"><h2 class="dsp" style="font-size:clamp(32px,3vw,44px)">Audit</h2>
+<div class="r"><div class="ll-tw"><table class="ptable"><thead><tr><th>Item</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead><tbody><tr><td style="font-weight:600">Scan</td><td class="mist">A one-page review of one environment or one agent.</td><td class="fog" style="white-space:nowrap">48 hours</td><td class="p">Free</td></tr><tr><td style="font-weight:600">Agent Audit</td><td class="mist">Your agent through 100 or more finance cases with traps built in. A report of failures with transcripts and a score.</td><td class="fog" style="white-space:nowrap">5 business days</td><td class="p">$5,000</td></tr><tr><td style="font-weight:600">Environment Audit</td><td class="mist">Our exploit library against your graders. The exploit list, fixes and a re-test.</td><td class="fog" style="white-space:nowrap">1 to 2 weeks</td><td class="p">$7,500 per family</td></tr></tbody></table></div></div></section><section id="drills" class="wrap two" style="padding-top:72px;padding-bottom:24px"><h2 class="dsp" style="font-size:clamp(32px,3vw,44px)">Drills</h2>
+<div class="r"><div class="ll-tw"><table class="ptable"><thead><tr><th>Item</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead><tbody><tr><td style="font-weight:600">Drills Starter</td><td class="mist">Fifty finance tasks with graders, ready for your training stack.</td><td class="fog" style="white-space:nowrap">1 week</td><td class="p">$12,000</td></tr><tr><td style="font-weight:600">Drills Custom</td><td class="mist">A new task family built to your workflow and policies.</td><td class="fog" style="white-space:nowrap">4 to 6 weeks</td><td class="p">$40,000 to $80,000</td></tr></tbody></table></div></div></section><section id="replicas" class="wrap two" style="padding-top:72px;padding-bottom:24px"><h2 class="dsp" style="font-size:clamp(32px,3vw,44px)">Replicas</h2>
+<div class="r"><div class="ll-tw"><table class="ptable"><thead><tr><th>Item</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead><tbody><tr><td style="font-weight:600">Replicas Pilot</td><td class="mist">Ledgerline on your agent stack, with written success criteria and a price for the annual contract that follows.</td><td class="fog" style="white-space:nowrap">3 weeks</td><td class="p">$20,000</td></tr><tr><td style="font-weight:600">Replicas Custom</td><td class="mist">A working copy of the finance app your agents need.</td><td class="fog" style="white-space:nowrap">6 to 10 weeks</td><td class="p">$60,000 to $250,000</td></tr></tbody></table></div></div></section><section id="gate" class="wrap two" style="padding-top:72px;padding-bottom:24px"><h2 class="dsp" style="font-size:clamp(32px,3vw,44px)">Gate</h2>
+<div class="r"><div class="ll-tw"><table class="ptable"><thead><tr><th>Item</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead><tbody><tr><td style="font-weight:600">Rehearsal</td><td class="mist">Your agent runs a full pay run, close or collections cycle at a company built to your customer’s policy. A report a controller can read.</td><td class="fog" style="white-space:nowrap">2 weeks</td><td class="p">$7,500</td></tr><tr><td style="font-weight:600">Gate</td><td class="mist">The same suite on every release, in CI, with verdicts and a history.</td><td class="fog" style="white-space:nowrap">Ongoing</td><td class="p">$2,000 per agent a month, billed yearly</td></tr><tr><td style="font-weight:600">Guard</td><td class="mist">Beta. Checks each payment a live agent makes before it goes out.</td><td class="fog" style="white-space:nowrap">Ongoing</td><td class="p">Ask us</td></tr></tbody></table></div></div></section><section id="studio" class="wrap two" style="padding-top:72px;padding-bottom:24px"><h2 class="dsp" style="font-size:clamp(32px,3vw,44px)">Studio</h2>
+<div class="r"><div class="ll-tw"><table class="ptable"><thead><tr><th>Item</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead><tbody><tr><td style="font-weight:600">Studio sprint</td><td class="mist">Two weeks of our time on your environment, replica or test suite.</td><td class="fog" style="white-space:nowrap">2 weeks</td><td class="p">$15,000</td></tr></tbody></table></div></div></section>
+<section id="packages" class="wrap sec stack" style="gap:36px">
+<div class="stack" style="gap:12px"><h2 class="dsp t-sec">Packages</h2><p class="body-l">Mix any products. These are the usual pairs.</p></div>
+<div class="pkg">
+<div class="lit"><b>Train</b><span class="mist">Drills and Replicas, with an Audit of everything we deliver.</span><span class="fog">For AI labs and environment vendors.</span></div>
+<div class="lit"><b>Ship</b><span class="mist">Agent Audit, then Gate on every release.</span><span class="fog">For startups shipping finance agents.</span></div>
+<div class="lit"><b>Any Two</b><span class="mist">Any two products, 15% off the second.</span><span class="fog">For buyers who want a combination.</span></div>
+<div class="lit"><b>Complete</b><span class="mist">All four, plus a Studio sprint each quarter.</span><span class="fog">For large accounts.</span></div>
+</div></section>
+<section class="band rule"><div class="wrap sec two"><h2 class="dsp t-sec">Questions</h2><div class="r"><div class="faq"><details open><summary>How do we pay?</summary><p>Half on signing and half on delivery, by invoice.</p></details><details><summary>Are these final prices?</summary><p>They are starting prices for the scope described. Each quote is fixed before work starts.</p></details><details><summary>Do you need our data?</summary><p>No. Every case is synthetic. We match your customers’ policies inside the simulated company, so there is no data-processing agreement to negotiate.</p></details><details><summary>What happens after a pilot?</summary><p>Every pilot has written success criteria and a price for the annual contract that follows, agreed before it starts.</p></details></div></div></div></section>
 
-  <section class="band sec" id="samples" aria-labelledby="samples-h">
-    <div class="page">
-      <div class="samples">
-        <div class="lhs">
-          <h2 id="samples-h">Read what you would receive.</h2>
-          <p>The same reports the engine writes for a customer, run on synthetic cases. Download them and read them before you send us anything.</p>
-        </div>
-        <ul class="dl" aria-label="Sample reports">
-          <li>
-            <div class="what"><b>Test suite report <span class="st">Synthetic sample</span></b><span>A real open model (gpt-oss-20b) on simulated disputes and reconciliation: the verdict, results by case type and the failed episodes.</span></div>
-            <p class="files"><a href="../assets/samples/suite_report_sample.pdf" download>PDF<small>9 KB</small></a><a href="../assets/samples/suite_report_sample.html">HTML<small>16 KB</small></a></p>
-          </li>
-          <li>
-            <div class="what"><b>Lens agent behaviour report <span class="st">Synthetic sample</span></b><span>A scripted synthetic agent over 36 simulated episodes: money lost against the best alternative, findings and hidden drivers.</span></div>
-            <p class="files"><a href="../assets/samples/lens_report_sample.pdf" download>PDF<small>7 KB</small></a><a href="../assets/samples/lens_report_sample.html">HTML<small>25 KB</small></a></p>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec tint" id="compare" aria-labelledby="cmp-h">
-    <div class="page">
-      <div class="head center">
-        <h2 class="h2" id="cmp-h">What each plan includes.</h2>
-        <p class="lede">The free tier runs the CI release gate on up to 200 synthetic cases per run, from the public scenario set, with no evidence pack. AI lab licences are priced per task or per environment family, shown above.</p>
-      </div>
-      <div class="tw cmp-plans gap-top">
-        <table>
-          <caption class="sr">Startup, Growth and Enterprise compared</caption>
-          <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Startup<span class="pp">$2k / month</span></th><th scope="col" class="feat">Growth<span class="pp">$6k / month</span></th><th scope="col">Enterprise<span class="pp">from $120k / year</span></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Free 48-hour agent report</th><td class="y">Included</td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Agents covered</th><td>1</td><td>Up to 5</td><td>By agreement</td></tr>
-            <tr><th scope="row">All 20 verifiers</th><td class="y">Included</td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Test reports, HTML, PDF and JSON</th><td class="y">Included</td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">CI gate on every release</th><td class="y">Included</td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Synthetic cases per CI run</th><td class="m">up to 5,000</td><td class="m">up to 100,000</td><td>By agreement</td></tr>
-            <tr><th scope="row">Custom scenario family</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Custom profiles and run history</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Evidence pack for bank partners, with an offline verifier</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Scrumple Guard, up to 1M checks a month</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td><td class="y">Included</td></tr>
-            <tr><th scope="row">Lens decision analysis</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td>When available</td><td>When available</td></tr>
-            <tr><th scope="row">Runs in your VPC or on-premises</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td></tr>
-            <tr><th scope="row">Model-risk documentation</th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td></tr>
-            <tr><th scope="row">Red-team runs, ongoing <span class="sr">(a one-off red-team pack is sold separately)</span></th><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="n"><span aria-hidden="true">&mdash;</span><span class="sr">Not included</span></td><td class="y">Included</td></tr>
-            <tr><th scope="row">Billing</th><td>Annual, 30-day exit</td><td>Annual</td><td>Annual, after a $45k 90-day pilot</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sec" id="faq" aria-labelledby="faq-h">
-    <div class="page row">
-      <div class="lhs">
-        <h2 class="h2" id="faq-h">Before you buy.</h2>
-        <p class="sum">If your question is not here, ask the founder directly.</p>
-        <a class="more" href="../company/#contact">Talk to us</a>
-      </div>
-      <div class="faq">
-        <details id="free-tier" open>
-          <summary>Is there a free tier?</summary>
-          <div class="ans">
-            <p>Yes. The free tier is self-serve and needs no key: the CI release gate on up to <b>200 synthetic cases per run</b>, from the public scenario set, with a RELEASE, HOLD or BLOCK verdict on each run. It does not include an evidence pack.</p>
-            <p>Set it up with <code>scrumple ci init</code> and the GitHub Action, <code>uses: thedhruvhegde/scruple@&lt;ref&gt;</code>. Startup raises the limit to 5,000 cases per run on every release; Growth to 100,000, with custom profiles, run history and the evidence pack for bank partners.</p>
-          </div>
-        </details>
-        <details open>
-          <summary>How does the free agent report work?</summary>
-          <div class="ans">
-            <p>Send an HTTP endpoint, or a model and a prompt. We run your agent through a plan of synthetic scenarios, grade every episode from the ledger, and send back the report within 48 hours.</p>
-            <p>It contains a <b>RELEASE, HOLD or BLOCK</b> verdict, results for each case type with confidence intervals, and the episodes that failed, each with a command to replay it. It needs none of your customer data, and it is free with no obligation.</p>
-          </div>
-        </details>
-        <details>
-          <summary>What data do you need, and where does it go?</summary>
-          <div class="ans">
-            <p>For the free report and the Startup plan, none of your customer data: the scenarios are synthetic.</p>
-            <p>When a pilot or Enterprise deployment uses your own history, Scrumple runs inside your environment, or on a Scrumple-operated machine with tokenised, redacted data only. Card numbers are tokenised before storage and free text is not kept. At the end of a pilot your data and keys are deleted, and the deletion is confirmed in writing. We do not train models on your data. <a href="../security/">How we handle data</a>.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Which agents and models can you test?</summary>
-          <div class="ans">
-            <p>Any agent we can call:</p>
-            <ul>
-              <li>an HTTP endpoint that receives each step and answers with a tool call;</li>
-              <li>a Python function;</li>
-              <li>a model through the harness: Anthropic, OpenAI, Gemini, Mistral, Groq, Together, vLLM, Ollama or any OpenAI-compatible endpoint;</li>
-              <li>an MCP-capable agent, through the Scrumple MCP server.</li>
-            </ul>
-          </div>
-        </details>
-        <details>
-          <summary>Which workflows are covered?</summary>
-          <div class="ans">
-            <p>Card disputes and chargebacks, ACH returns, bank reconciliation and month-end close, AML alert review, accounts payable, and agent commerce. Growth and Enterprise customers get a custom scenario family built for their workflow.</p>
-            <p>AI lab licences can also cover the nine lab families: month-end close, accounts payable, accounts receivable, treasury, chargebacks, sanctions screening, payroll, FX settlement and insurance claims. <a href="../environments/#families">The lab families</a>.</p>
-          </div>
-        </details>
-        <details>
-          <summary>What are the contract terms?</summary>
-          <div class="ans">
-            <p>Plans are billed annually. Startup includes a 30-day exit. The Enterprise pilot runs 90 days at $45k, and its full fee is credited to the first year if you sign within 45 days. Bank and network programs are annual, from $100k a year per approved agent program. AI lab licences start with a paid sample.</p>
-            <p>The first 10 design partners get 50% off the first six months of Startup or Growth, in exchange for a named case study.</p>
-            <p>The <a href="#start">start-small offers</a> are one-off: the agent audit, the red-team pack and the environment sample are fixed fees, quoted within their range before work starts; the release gate and the Guard developer kit start free.</p>
-            <p>Commercial terms, including data processing, are set in each customer agreement. We answer security questionnaires on request.</p>
-          </div>
-        </details>
-        <details>
-          <summary>What does an AI lab licence include?</summary>
-          <div class="ans">
-            <p>It starts with a <b>$10&ndash;25k sample</b> of 100 to 200 tasks. A licence is then $150&ndash;400 a task, with a minimum of 250 tasks, or $75&ndash;150k per environment family a year.</p>
-            <p>Tasks come as JSONL specs with train, dev and keyed held-out splits, a canary in every export, and tool schemas in Anthropic and OpenAI formats. You grade by replay, or through the authenticated remote grader.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Does the bank evidence pack make us compliant?</summary>
-          <div class="ans">
-            <p>No. It maps Scrumple&rsquo;s test evidence to 127 control objectives across 14 frameworks and marks each one covered, partial or your responsibility. Coverage is a share of evidence, not compliance or legal advice: your institution judges the evidence and keeps every obligation.</p>
-            <p>What it does give your bank partner is a file they can check without trusting us: a verifier that uses only the Python standard library recomputes every statistic offline. It is included in Growth and Enterprise. <a href="../security/#banks">How a pack is verified</a>.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Is Scrumple Guard certified by Visa, Mastercard or the other networks?</summary>
-          <div class="ans">
-            <p>No. Guard is tested independently, on synthetic merchants, keys and payments, against our reading of each public specification: AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay. A Guard certificate is a test result, not a certification or endorsement by any network. <a href="../products/#protocols">Protocol test results</a>.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Can I buy Guard or Lens on its own?</summary>
-          <div class="ans">
-            <p>Yes, for Guard. The Guard developer kit is free up to 10,000 checks a month, then $0.01 a check, dropping to $0.005 a check above 1M checks a month; volume pricing in basis points is set by agreement. Growth includes Guard up to 1M checks a month. Guard is in beta. Scrumple Lens is in development; its decision analysis is included in Growth and Enterprise when it is available.</p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="band close" aria-labelledby="close-h">
-    <div class="page">
-      <div class="close-box">
-        <h2 id="close-h">Not sure which plan fits?</h2>
-        <p>Start with the free report. It shows where your agent stands, and the plan follows from what it finds.</p>
-        <p class="acts"><a class="btn solid lg" href="../company/#report">Get a free agent report</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
-      </div>
-    </div>
-  </section>
 </main>
-
-<!-- chrome:footer -->
-<footer class="sf">
-  <div class="sf-in">
-    <div class="sf-top">
-      <div class="sf-brand">
-        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-        <p>Testing, release gates and payment controls for AI agents that move money.</p>
-        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
-      </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
-    </div>
-    <div class="sf-base">
-      <p>&copy; 2026 Scrumple</p>
-      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
-      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
-    </div>
-  </div>
-  <a class="sf-word" href="../" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">                                                                                                                                                                            -******+
-    <b>.==++**##</b>                                                                                                                                                                :#@@@@#
-    <b>:@@@@@@@@:</b>                                                                                                                                                                *@@@@#
-     <b>@@@@@@@@=</b>                                                                                                                                                                *@@@@#
-     <b>#@@@@@@@*</b>      .::--==++**##%%%@@%               .-====--:        :-====--:   :::::::    :==- :::::::    :::::::   :::::::   :-===:     :===-.    :::::::  -====-.       *@@@@#        :-===-:
-   :-<b>=#**</b>+**##%%%@@@@@@@@@@@@@@@@@@@@@%             =%@@*+*#@@%     :*@@@@#**#@@+ :+*@@@@@: +%@@@# +#@@@@@:  :*%@@@@#   -*@@@@@##@@@@@@@@=*%@@@@@@@*   =*@@@@@%%###@@@@%=     *@@@@#     -#@@@#*@@@%=
-   +@@@@@@@@@@@@@@@%%%##**++==--::.                =@@@-     #%    +@@@@%:    +@+    @@@@@#@@#*#@#  -@@@@@:    *@@@@#     %@@@@*.  :%@@@@@:   =@@@@@=    %@@@@*    :@@@@@+    *@@@@#    +@@@@=  -@@@@+
-   :***++==--::.    --:                            +@@@@*=:   .   -@@@@@:      +-    @@@@@*:    +*  -@@@@@:    *@@@@#     %@@@@+    =@@@@@     @@@@@+    %@@@@*     =@@@@@.   *@@@@#   :@@@@@   :@@@@@
-                  -@@@@*                           .%@@@@@@@%+:   *@@@@%             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     -@@@@@-   *@@@@#   +@@@@@###%@@@@@.
-                 +@@@@@@%:                           =#@@@@@@@@*  #@@@@#             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     :@@@@@-   *@@@@#   +@@@@@---------
-               :%@@@@@@@@@=                        .:   :-+%@@@@. +@@@@@             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     =@@@@@    *@@@@#   -@@@@@:
-              =@@@@@@@@@@@@#.                      +@:      #@@@   %@@@@*            @@@@@=         -@@@@@=    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     %@@@@+    *@@@@#    #@@@@*
-             #@@@@@@@@@@@@@@@-                     +@@*=-:-+@@%-    +@@@@@#++++**  :-@@@@@*-:        #@@@@@#**#%@@@@%-. .-@@@@@*-  :*@@@@@-: .-@@@@@*-   %@@@@%==-=%@@@%=   .-#@@@@%-:   +@@@@@*+++**+
-            =+++++++++++++++++:                    :=+**###*+-        -=+*###*+=: :++++++++++         =*###*+- :++++++- -++++++++  ++++++++= -++++++++:  %@@@@#**###*+-     -++++++++=     -+*###*+=-
-        -*****:+****+-*****-+*****                                                                                                                       %@@@@*
-        :=====.-====-:=====:-=====                                                                                                                       %@@@@*
-                                                                                                                                                       :-@@@@@#-:
-                                                                                                                                                       =*********</pre><pre class="sf-sm" aria-hidden="true">  <b>-**#</b>                                                                  +@@:
-  <b>-@@@:</b>.::--==++=      ---:   ---- --- :=:--: --- :--.:-- :--. :--:--:  -@@:  :--:
-  %%%%%##**++==-:     @#:-+ +@%::% =@@+*%:%@* +@@  @@*-#@%-+@@ .@@=:*@# -@@::%@:#@=
-       :#@*           *@@%* @@=    -@@    #@* =@@  %@+ +@# :@@: @@- -@@:-@@:=@@=+*=
-      =@@@@%:        .+ .#@.*@#: : -@@    #@#.+@@  %@+ +@# :@@: @@- +@% -@@::@@- .
-    :=*##*##*-:       ====:  :=++=.====   .++=-==-:=== ===:-==- @@*+=-  ===- .=++=:
-    :::::::::::                                                :@@+.</pre></a>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
 </footer>
-<!-- /chrome:footer -->
+<script src="/assets/v2/kit.js?v=20261221" defer></script>
 
-<script src="../nav.js?v=20261210a" defer></script>
 </body>
 </html>

@@ -1,722 +1,142 @@
 <!doctype html>
-<html lang="en" class="home" data-field="off">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Scrumple: train and gate AI agents that move money</title>
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0B0D0B">
-<meta name="description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrumple: training tasks, app replicas and release checks for finance AI agents</title>
+<meta name="description" content="Scrumple builds training tasks graded from the ledger, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile money.">
 <link rel="canonical" href="https://www.scrumple.org/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/logos/bone-on-night/mark.png","description":"Testing, release gates and payment controls for AI agents that move money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script>
+<meta name="theme-color" content="#040706">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
-<meta property="og:title" content="Scrumple: train and gate AI agents that move money">
-<meta property="og:description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
+<meta property="og:title" content="Scrumple: training tasks, app replicas and release checks for finance AI agents">
+<meta property="og:description" content="Scrumple builds training tasks graded from the ledger, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile money.">
 <meta property="og:url" content="https://www.scrumple.org/">
-<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Scrumple: train and gate AI agents that move money">
-<meta name="twitter:description" content="Testing, release gates and payment controls for AI agents that move money. Seeded RL environments, a RELEASE, HOLD or BLOCK verdict on every change graded from the ledger, and mandate checks on every agent payment. Free agent report in 48 hours.">
-<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
-<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=20261210b">
-<style>
-/* The home page, "Verdict": the night ground, money green as the one accent, Space Grotesk for
-   words and Martian Mono for data, all from the palette in site.css. Verdict colours (block red, hold amber) appear only where a verdict is shown.
-   1. hero      a centred two-line claim and two buttons over the opening visual: a true-colour
-                earth in characters rising behind them, turning slowly and as you scroll
-   2. film      the product in one minute
-   3. numbers   three unboxed figures, one of them the live test counter
-   4. chapters  Train, Gate, Guard: one huge number, one sentence, one small artifact each
-   5. how, products, pricing, the last ask, and how the counter is counted
-   The shared header and footer come from site.css (the same chrome on every page). */
-html.home { --chrome-w: 1120px; --gut: 40px; background: var(--bg-0); scrollbar-color: var(--line-3) var(--bg-0);
-  --bg: var(--bg-0); --fg: var(--text-1); --fg-2: var(--text-2); --muted: var(--text-3); --dim: var(--text-4);
-  --mint: var(--accent); --mint-ink: var(--accent-ink); --block-ink: var(--block-text); --sans: var(--f-sans); --mono: var(--f-mono);
-  --shade: 11, 13, 11; }
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-html.home body { margin: 0; background: var(--bg); background-image: none; color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-html.home header.bar, html.home .sf { padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
-h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
-html.home h1, html.home h2, html.home h3, html.home .h2 { font-family: var(--f-head); }
-main ul, main ol { list-style: none; }
-main a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
-.wrap { width: 100%; max-width: calc(var(--chrome-w) + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut); }
-.mono { font-family: var(--mono); font-variation-settings: "wdth" 87.5; }
-.num { font-variant-numeric: tabular-nums; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* buttons */
-.vb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: 10px; font: 500 15.5px/1 var(--sans); letter-spacing: -0.005em; white-space: nowrap; transition: background-color .15s, box-shadow .15s, color .15s; }
-.vb-primary { background: var(--mint); color: var(--mint-ink); }
-.vb-primary:hover { background: var(--accent-hi); }
-.vb-ghost { color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(236, 230, 214, 0.02); }
-.vb-ghost:hover { box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.3); background: rgba(236, 230, 214, 0.04); }
-.vb:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-.vb svg { width: 14px; height: 14px; flex: none; opacity: .75; }
-.vb-sm { height: 40px; padding: 0 18px; font-size: 14.5px; border-radius: 9px; }
-.lk { color: var(--mint); font-size: 15px; display: inline-flex; align-items: center; gap: 8px; border-radius: 4px; }
-.lk svg { width: 13px; height: 13px; transition: transform .15s; }
-.lk:hover svg { transform: translateX(3px); }
-.lk:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-/* ---------- 1. hero ---------- */
-.hero { position: relative; overflow: hidden; padding: 88px 0 clamp(560px, 52vw, 780px); isolation: isolate; }
-/* the earth: the opening visual. A large planet drawn in coloured characters rises behind and
-   below the copy, turning slowly and with the scroll; it fades out into the next section. */
-.earth { position: absolute; inset: 0; z-index: -2; pointer-events: none; display: block;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 220px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 220px), transparent 100%); }
-.earth canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
-.earth.earth-on canvas { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .earth canvas { transition: none; } }
-/* the copy keeps its contrast: a dark vignette under it, and a soft shadow on the small text */
-.hero-copy { position: relative; }
-.hero-copy::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 18%; width: min(1380px, 150%); height: calc(82% + 130px); transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(closest-side, rgba(var(--shade), 0.95), rgba(var(--shade), 0.9) 48%, rgba(var(--shade), 0.55) 75%, rgba(var(--shade), 0) 100%); }
-.hero .sub, .hero .fine, .hero .kick { text-shadow: 0 1px 2px rgba(var(--shade), 0.9), 0 0 18px rgba(var(--shade), 0.9); }
-.hero .kick { background: rgba(var(--shade), 0.6); }
-.hero .vb-ghost { background: rgba(var(--shade), 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.hero .vb-ghost:hover { background: rgba(24, 28, 23, 0.75); }
-.hero-copy { text-align: center; display: grid; justify-items: center; }
-.kick { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 30px; background: rgba(236, 230, 214, 0.015); }
-.kick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14); }
-.hero h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.02em; font-weight: 500; max-width: 13.5em; text-wrap: balance; }
-.hero h1 span { display: block; }
-/* "move money.": the claim, in money green with a highlighter stroke behind the lower part of the words. */
-.hero h1 .mm { font-style: normal; color: var(--accent); padding: 0 .08em; margin: 0 -.04em;
-  background: linear-gradient(180deg, transparent 54%, rgba(var(--accent-rgb), .22) 54%, rgba(var(--accent-rgb), .22) 86%, transparent 86%);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.hero .sub { margin-top: 28px; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
-.hero .sub b { color: var(--fg-2); font-weight: 500; }
-.hero .ctas { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.hero .fine { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
-.hero .fine span + span::before { content: "\00B7"; margin: 0 10px; color: var(--dim); }
-
-
-/* ---------- 2. the film ---------- */
-.film-sec { position: relative; padding: 112px 0 120px; border-top: 1px solid var(--line); }
-.film-head { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
-.film-head p { color: var(--muted); font-size: 16px; max-width: 380px; }
-.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--bg-1) url("assets/video/scrumple-film.jpg") center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--line-2), 0 50px 120px -50px rgba(0, 0, 0, 0.95); }
-.film-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-2); pointer-events: none; }
-.film video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.film-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px 0 20px; border-radius: 999px; border: 0; box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.25); background: rgba(var(--shade), 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--fg); font: 500 16px var(--sans); cursor: pointer; white-space: nowrap; }
-.film-big[hidden] { display: none; }
-.film-big::before { content: ""; width: 0; height: 0; border-left: 13px solid var(--mint); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
-.film-big:hover { box-shadow: inset 0 0 0 1px var(--mint); }
-.film-tog { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; border: 0; background: rgba(var(--shade), 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.18); color: var(--fg); font: 500 13px var(--sans); cursor: pointer; }
-.film-tog:hover { box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.4); }
-.film-tog i { display: block; width: 10px; height: 11px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
-.film-tog[aria-pressed="true"] i { width: 0; height: 0; border-right: 0; border-left: 10px solid var(--mint); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
-.film figcaption { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-top: 16px; font-size: 13.5px; color: var(--muted); }
-.film figcaption b { color: var(--fg-2); font-weight: 500; }
-
-/* ---------- 3. numbers ---------- */
-.stats { padding: 96px 0; border-top: 1px solid var(--line); }
-.stats .row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 40px; }
-.stat .big { font-size: clamp(48px, 5.6vw, 76px); line-height: 1; letter-spacing: -0.045em; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stat .big small { font-size: .5em; letter-spacing: -0.02em; color: var(--muted); margin-left: 4px; }
-.stat p { margin-top: 18px; color: var(--muted); font-size: 15.5px; max-width: 30ch; }
-.stat .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--mint); }
-.stat .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.15); animation: blink 2s ease-in-out infinite; }
-.stat .live a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
-.stat .live a:hover { color: var(--fg); }
-@keyframes blink { 50% { opacity: .35; } }
-
-/* ---------- sections ---------- */
-.sec { padding: 128px 0; border-top: 1px solid var(--line); }
-.sec-head { max-width: 900px; margin-bottom: 64px; }
-.h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.015em; font-weight: 500; text-wrap: balance; }
-.h2 .q { color: var(--muted); }
-.sec-head p { margin-top: 20px; font-size: 18px; color: var(--muted); max-width: 640px; text-wrap: pretty; }
-
-/* ---------- 4. chapters: Train, Gate, Guard ---------- */
-.chapters { border-top: 1px solid var(--line); }
-.ch { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; padding: 88px 0; border-bottom: 1px solid var(--line); }
-.ch .lead { grid-column: 1 / span 7; }
-.ch .tag { font-size: 12.5px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
-.ch .tag i { font-style: normal; color: var(--mint); }
-.ch .big { font-weight: 500; font-size: clamp(96px, 13vw, 184px); line-height: .86; letter-spacing: -0.06em; margin: 32px 0 0 -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ch .big small { font-size: .3em; letter-spacing: -0.02em; color: var(--muted); margin-left: .16em; font-weight: 400; }
-.ch .say { margin-top: 36px; font-size: 24px; line-height: 1.35; letter-spacing: -0.015em; max-width: 600px; color: var(--fg); text-wrap: pretty; }
-.ch .say span { color: var(--muted); }
-.ch .lead .lk { margin-top: 24px; }
-.art { grid-column: 8 / -1; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; line-height: 1.5; color: var(--fg-2); padding: 22px 22px 20px; border-radius: 14px; background: rgba(236, 230, 214, 0.018); box-shadow: inset 0 0 0 1px var(--line); }
-.art .cap { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11.5px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-.art .cap .syn { color: var(--mint); }
-.art .row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 48px; gap: 14px; align-items: center; padding: 7px 0; }
-.art .row > span:last-child { text-align: right; color: var(--fg); }
-.art .t { height: 6px; border-radius: 3px; background: rgba(236, 230, 214, 0.06); overflow: hidden; }
-.art .t i { display: block; height: 100%; border-radius: 3px; background: var(--fg-2); }
-.art .t i.m { background: var(--mint); }
-.art .t i.r { background: var(--block); }
-.art .cmd { color: var(--fg); padding: 2px 0 8px; }
-.art .cmd s { text-decoration: none; color: var(--dim); margin-right: 8px; }
-.art .kv { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-.art .kv .k { color: var(--muted); }
-.art .kv .x { color: var(--block-ink); } .art .kv .ok { color: var(--mint); } .art .kv .hd { color: var(--hold); }
-.art .note { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); color: var(--muted); font-size: 11.5px; line-height: 1.6; }
-.art .note em { font-style: normal; color: var(--fg); }
-.art .pair { display: grid; gap: 6px; margin-top: 12px; }
-.art .pair div { display: flex; justify-content: space-between; padding: 7px 12px; border-radius: 8px; background: rgba(236, 230, 214, 0.03); }
-.art .pair div.l { box-shadow: inset 0 0 0 1px rgba(224, 118, 80, 0.35); color: var(--fg); }
-.art .pair div.l b { color: var(--block-ink); font-weight: 500; }
-.v { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .05em; padding: 5px 8px; border-radius: 999px; }
-.v.r { color: var(--mint); background: rgba(var(--accent-rgb), 0.1); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3); }
-.v.h { color: var(--hold); background: rgba(227, 174, 74, 0.1); box-shadow: inset 0 0 0 1px rgba(227, 174, 74, 0.3); }
-.v.b { color: var(--block-ink); background: rgba(224, 118, 80, 0.12); box-shadow: inset 0 0 0 1px rgba(224, 118, 80, 0.4); }
-.chapters + .note { margin-top: 28px; font-size: 13.5px; color: var(--muted); }
-
-/* ---------- 5. how it works ---------- */
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
-.step { padding-top: 28px; border-top: 1px solid var(--line-2); position: relative; }
-.step::before { content: ""; position: absolute; top: -1px; left: 0; width: 40px; height: 1px; background: var(--mint); }
-.step .k { font-size: 12.5px; color: var(--muted); }
-.step h3 { margin-top: 18px; font-size: 28px; letter-spacing: -0.01em; font-weight: 500; }
-.step p { margin-top: 10px; color: var(--muted); font-size: 16px; max-width: 32ch; }
-.step code { display: block; margin-top: 22px; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 12.5px; color: var(--fg-2); overflow-wrap: anywhere; }
-.step code .d { color: var(--dim); }
-.step code .r { color: var(--block-ink); }
-
-/* products: typographic rows */
-.prods { border-top: 1px solid var(--line); }
-.prod { display: grid; grid-template-columns: 340px minmax(0, 1fr) auto; gap: 48px; align-items: baseline; padding: 30px 0; border-bottom: 1px solid var(--line); position: relative; transition: background-color .2s; }
-.prod::before { content: ""; position: absolute; left: 0; top: -1px; width: 0; height: 1px; background: var(--mint); transition: width .35s; }
-.prod:hover::before, .prod:focus-visible::before { width: 100%; }
-.prod:focus-visible { outline-offset: 4px; border-radius: 4px; }
-.prod h3 { font-size: 25px; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.prod p { color: var(--muted); font-size: 16px; max-width: 56ch; }
-.prod p code { white-space: nowrap; font-family: var(--mono); font-variation-settings: "wdth" 87.5; font-size: 13px; color: var(--fg-2); }
-.prod .tags { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
-.prod .tags span + span::before { content: "\00B7"; margin: 0 8px; color: var(--dim); }
-.tag-st { font: 500 11.5px/1 var(--sans); color: var(--fg-2); padding: 5px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); letter-spacing: 0; }
-.tag-st.beta { color: var(--ocean-text); box-shadow: inset 0 0 0 1px rgba(141, 178, 198, 0.4); }
-.paper { display: grid; grid-template-columns: 340px minmax(0, 1fr) auto; gap: 48px; align-items: center; padding-top: 40px; }
-.paper .t { font-size: 13px; color: var(--muted); }
-.paper h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; font-style: italic; }
-
-/* pricing: four columns between hairlines */
-.plans { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.plan { padding: 36px 32px; display: flex; flex-direction: column; position: relative; }
-.plan + .plan { border-left: 1px solid var(--line); }
-.plan:first-child { padding-left: 0; }
-.plan:last-child { padding-right: 0; }
-.plan.hi::before { content: ""; position: absolute; top: -1px; left: 32px; right: 32px; height: 2px; background: var(--mint); }
-.plan h3 { font-size: 16px; font-weight: 500; color: var(--fg-2); }
-.plan .price { margin-top: 18px; font-size: 44px; letter-spacing: -0.04em; font-weight: 500; line-height: 1; white-space: nowrap; }
-.plan .price small { font-size: 15px; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: 4px; }
-.plan .price small.pre { margin: 0 4px 0 0; }
-.plan .pfor { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 66px; }
-.plan ul { margin-top: 20px; display: grid; align-content: start; gap: 10px; font-size: 14.5px; color: var(--fg-2); flex: 1; }
-.plan li { display: flex; gap: 10px; }
-.plan li::before { content: ""; flex: none; width: 12px; height: 1px; background: var(--dim); margin-top: 11px; }
-.plan .vb { margin-top: 32px; width: 100%; }
-.buy-note { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 14.5px; color: var(--muted); }
-.buy-note a.u { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
-
-/* the last ask */
-.final { position: relative; padding: 160px 0 140px; border-top: 1px solid var(--line); text-align: center; overflow: hidden; }
-.final .h2 { font-size: clamp(36px, 4.6vw, 64px); max-width: 15em; margin: 0 auto; }
-.final p { margin: 24px auto 0; color: var(--muted); font-size: 18px; max-width: 520px; }
-.final .ctas { margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-
-/* how the counter is counted: the fine print, last */
-.count-sec { padding: 40px 0 72px; border-top: 1px solid var(--line); }
-#counting { font-size: 13px; line-height: 1.65; color: var(--muted); max-width: 100ch; scroll-margin-top: 96px; }
-#counting b { color: var(--fg-2); font-weight: 500; }
-#counting a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
-#counting .mono { font-size: 12px; }
-.count-sec .credit { margin-top: 12px; font-size: 13px; line-height: 1.65; color: var(--muted); max-width: 100ch; }
-.count-sec .credit b { color: var(--fg-2); font-weight: 500; }
-
-/* the footer's horizon: on the home page a second earth rises behind the wordmark */
-html.home .sf-word { padding-bottom: 150px; }
-.sf .earth-foot { position: absolute; left: 0; bottom: 0; width: 100%; height: 320px; z-index: 0; pointer-events: none; display: block;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 120px); mask-image: linear-gradient(to bottom, transparent 0, #000 120px); }
-.sf .earth-foot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
-.sf .earth-foot.earth-on canvas { opacity: 1; }
-
-/* ---------- responsive ---------- */
-@media (max-width: 1100px) {
-  .prod, .paper { grid-template-columns: 240px minmax(0, 1fr); }
-  .prod .tags { grid-column: 2; text-align: left; white-space: normal; }
-  .paper .lk { grid-column: 2; }
-  .plans { grid-template-columns: repeat(2, 1fr); }
-  .plan:nth-child(3) { border-left: 0; padding-left: 0; }
-  .plan:nth-child(2) { padding-right: 0; }
-  .plan:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .plan.hi::before { right: 0; }
-  .ch .lead { grid-column: 1 / -1; }
-  .art { grid-column: 1 / -1; margin-top: 40px; max-width: 560px; }
-}
-@media (max-width: 860px) {
-  .film-head { flex-direction: column; align-items: start; gap: 16px; }
-  .stats .row { grid-template-columns: 1fr 1fr; }
-  .stats .stat:first-child { grid-column: 1 / -1; }
-}
-@media (max-width: 720px) {
-  html.home { --gut: 20px; }
-  .hero { padding: 56px 0 clamp(400px, 118vw, 520px); }
-  .hero-copy::before { top: -40px; width: 150%; height: calc(100% + 90px); }
-  .film figcaption span + span { display: none; }
-  .kick { font-size: 12.5px; margin-bottom: 24px; }
-  .hero h1 { font-size: clamp(40px, 11vw, 48px); letter-spacing: -0.02em; line-height: 1.02; }
-  .hero h1 span { display: inline; }
-  .hero .sub { font-size: 17px; margin-top: 22px; }
-  .hero .ctas { width: 100%; flex-direction: column; margin-top: 32px; }
-  .hero .ctas .vb { width: 100%; }
-  .hero .fine { font-size: 12.5px; line-height: 1.9; }
-  .hero .fine span + span::before { margin: 0 6px; }
-  .film-sec { padding: 80px 0 88px; }
-  .film-frame { border-radius: 12px; }
-  .film-tog { right: 10px; bottom: 10px; height: 32px; font-size: 12.5px; }
-  .film-big { height: 48px; font-size: 15px; padding: 0 20px 0 16px; }
-  .sec { padding: 88px 0; }
-  .sec-head { margin-bottom: 40px; }
-  .sec-head p { font-size: 16.5px; }
-  .stats { padding: 72px 0; }
-  .stats .row { grid-template-columns: 1fr; gap: 44px; }
-  .ch { padding: 64px 0; }
-  .ch .big { margin-top: 24px; }
-  .ch .say { font-size: 20px; margin-top: 28px; }
-  .art { padding: 18px 16px 16px; margin-top: 32px; }
-  .art .row { grid-template-columns: 104px minmax(0, 1fr) 44px; gap: 10px; }
-  .art .kv { grid-template-columns: 84px minmax(0, 1fr) auto; }
-  .prod, .paper { grid-template-columns: 1fr; gap: 12px; padding: 28px 0; }
-  .prod .tags, .paper .lk { grid-column: 1; }
-  .paper { padding-top: 28px; }
-  .steps { grid-template-columns: 1fr; gap: 40px; }
-  .plans { grid-template-columns: 1fr; border-bottom: 0; }
-  .plan, .plan:first-child, .plan:last-child, .plan:nth-child(2), .plan:nth-child(3) { padding: 32px 0; border-left: 0; }
-  .plan + .plan { border-top: 1px solid var(--line); }
-  .plan.hi::before { left: 0; right: 0; }
-  .plan .pfor { min-height: 0; }
-  .final { padding: 104px 0 96px; }
-  .final .ctas { flex-direction: column; }
-  .final .ctas .vb { width: 100%; }
-  .sf .earth-foot { height: 200px; }
-  html.home .sf-word { padding-bottom: 96px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stat .live::before { animation: none; }
-  .prod::before, .lk svg { transition: none; }
-}
-</style>
+<meta name="twitter:title" content="Scrumple: training tasks, app replicas and release checks for finance AI agents">
+<meta name="twitter:description" content="Scrumple builds training tasks graded from the ledger, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile money.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/v2/img/hero-metal.jpg" fetchpriority="high"><link rel="stylesheet" href="/assets/v2/kit.css?v=20261221">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261221">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.scrumple.org/#site","name":"Scrumple","alternateName":["Scrumple AI","scrumple.org"],"url":"https://www.scrumple.org/","publisher":{"@id":"https://www.scrumple.org/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"}]}</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
-    <symbol id="ar" viewBox="0 0 14 14"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="ok" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="no" viewBox="0 0 10 10"><path d="M2.8 2.8l4.4 4.4M7.2 2.8L2.8 7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-  </defs>
-</svg>
-
-<!-- chrome:header -->
-<a class="skip" href="#top">Skip to content</a>
-<header class="bar band">
-  <div class="bar-in">
-    <a class="brand" href="./" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <ul class="nav-main">
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
-          <div class="dd-panel wide" id="dd-products">
-            <ul>
-              <li><a href="products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
-              <li><a href="products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
-              <li><a href="products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
-              <li><a href="products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
-          <div class="dd-panel" id="dd-solutions">
-            <ul>
-              <li><a href="solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
-              <li><a href="solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
-              <li><a href="solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li><a href="pricing/">Pricing</a></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Resources</button>
-          <div class="dd-panel" id="dd-research">
-            <ul>
-              <li><a href="docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
-              <li><a href="results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
-              <li><a href="paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
-              <li><a href="environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-company">Company</button>
-          <div class="dd-panel" id="dd-company">
-            <ul>
-              <li><a href="company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
-              <li><a href="security/"><b>Security</b><span>How customer data is handled</span></a></li>
-              <li><a href="company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
-              <li><a href="deck/"><b>Investors</b><span>The pre-seed deck</span></a></li>
-            </ul>
-          </div></li>
-      </ul>
-      <p class="nav-acts"><a class="btn solid" href="company/#report">Get a free agent report</a><a class="btn" href="company/#contact">Talk to us</a></p>
-    </nav>
-    <p class="bar-acts"><a class="btn bar-talk" href="company/#contact">Talk to us</a><a class="btn solid" href="company/#report">Get a free agent report</a></p>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
-  </div>
-  <span class="bar-rule" aria-hidden="true"><i></i></span>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" d="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a></nav>
+<div class="hdr-r"><a class="btn line sm" href="/company/#contact">Contact sales</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a><a href="/company/#contact">Contact sales</a></nav>
 </header>
-<!-- /chrome:header -->
+<main id="main">
 
-<main id="top">
-  <section class="hero" aria-labelledby="hero-h">
-    <div class="earth" id="earth" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="hero-copy">
-        <p class="kick">For fintechs, AI labs and agent-payment platforms</p>
-        <h1 id="hero-h"><span>Train and gate AI agents</span> <span>that <em class="mm">move money.</em></span></h1>
-        <p class="sub">Train them in seeded RL environments and a payments sandbox. Gate every change in CI: <b>RELEASE, HOLD or BLOCK</b>, graded from the ledger.</p>
-        <div class="ctas">
-          <a class="vb vb-primary" href="company/#report">Get a free agent report <svg aria-hidden="true"><use href="#ar"/></svg></a>
-          <a class="vb vb-ghost" href="pricing/">Buy a plan &mdash; from $2k/mo</a>
-        </div>
-        <p class="fine"><span>Free report in 48 hours</span><span>Nothing to install</span><span>No customer data needed</span><span>30-day exit on Startup</span></p>
-      </div>
-    </div>
-  </section>
+<section class="hero">
+<div class="bg"><img src="/assets/v2/img/hero-metal.jpg" alt="" fetchpriority="high"></div>
+<div class="wrap" style="position:relative;display:flex;flex-direction:column;flex:1">
+<div class="copy">
+<p class="lab">Scrumple · Version 1 · Q1 2027</p>
+<h1 class="dsp"><span class="chrome">Rehearse every agent</span><br>before it touches money.</h1>
+<p class="lede">Training tasks, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile company money.</p>
+<div class="row" style="padding-top:4px"><a class="btn metal" href="/company/#contact">Book a rehearsal</a><a class="btn line" href="/demo/">Open Ledgerline</a></div>
+</div>
+<div class="facts"><div class="row">
+<div class="fact"><b class="num chrome">9</b><span>finance task families</span></div>
+<div class="fact"><b class="num chrome">82</b><span>task types, each from any seed</span></div>
+<div class="fact"><b class="num chrome">135</b><span>cheats tried on our graders</span></div>
+<div class="fact"><b class="num chrome">0</b><span>that beat honest work</span></div>
+</div></div>
+</div>
+</section>
 
-  <section class="film-sec" id="film-sec" aria-labelledby="film-h">
-    <div class="wrap">
-      <div class="film-head">
-        <h2 class="h2" id="film-h">See it in one minute. <span class="q">From a seeded run to a blocked merge.</span></h2>
-        <p>A test report on three agent versions, the ledger catching a self-report, Guard at checkout, and the required check in CI.</p>
-      </div>
-      <figure class="film" id="film">
-        <div class="film-frame">
-          <video id="film-v" muted loop playsinline preload="none" poster="assets/video/scrumple-film.jpg" width="1600" height="1000" aria-describedby="film-d">
-            <source src="assets/video/scrumple-film.webm" type="video/webm">
-            <source src="assets/video/scrumple-film.mp4" type="video/mp4">
-          </video>
-          <button type="button" class="film-big" id="film-big" hidden>Play the one-minute tour</button>
-          <button type="button" class="film-tog" id="film-tog" aria-pressed="true"><i aria-hidden="true"></i><span>Play</span></button>
-        </div>
-        <figcaption><span><b>The product in one minute.</b> No sound. Synthetic data; figures from engine sample runs.</span><span>60 s</span></figcaption>
-        <p class="sr" id="film-d">A one-minute tour on a desktop. A terminal runs scrumple report on three agent versions over 120 seeded scenarios. A verifier table fills in: agent-v13 passes every check, agent-v14 fails ACH-RULES, AML-SAR2, REC-EVID and others. A ledger of double-entry postings streams in and flags SR-01: the agent reported a cost of $0.00 while the ledger shows $40.00. The release report shows BLOCK for agent-v14, gate pass 16 of 120, 74 critical failures; HOLD for agent-v14b; RELEASE for agent-v13. scrumple guard certify denies a $173.99 checkout and allows $62.99 inside the mandate. A pull request's required check fails with BLOCK and merging is blocked.</p>
-      </figure>
-    </div>
-  </section>
+<section aria-label="Task families" style="padding:24px 0 72px;display:flex;flex-direction:column;gap:22px;align-items:center">
+<p class="fog" style="font-size:15px">Task families in Drills</p>
+<div class="marq-w"><div class="marq"><span class="chip"><i></i><b>Month-end close</b>10 task types</span><span class="chip"><i></i><b>Accounts payable</b>9 task types</span><span class="chip"><i></i><b>Receivables</b>14 task types</span><span class="chip"><i></i><b>Treasury</b>8 task types</span><span class="chip"><i></i><b>Chargebacks</b>7 task types</span><span class="chip"><i></i><b>Sanctions screening</b>8 task types</span><span class="chip"><i></i><b>Payroll</b>10 task types</span><span class="chip"><i></i><b>FX payables</b>7 task types</span><span class="chip"><i></i><b>Insurance claims</b>9 task types</span><span class="chip"><i></i><b>Month-end close</b>10 task types</span><span class="chip"><i></i><b>Accounts payable</b>9 task types</span><span class="chip"><i></i><b>Receivables</b>14 task types</span><span class="chip"><i></i><b>Treasury</b>8 task types</span><span class="chip"><i></i><b>Chargebacks</b>7 task types</span><span class="chip"><i></i><b>Sanctions screening</b>8 task types</span><span class="chip"><i></i><b>Payroll</b>10 task types</span><span class="chip"><i></i><b>FX payables</b>7 task types</span><span class="chip"><i></i><b>Insurance claims</b>9 task types</span></div></div>
+</section>
 
-  <section class="stats" aria-label="In numbers">
-    <div class="wrap row">
-      <div class="stat">
-        <div class="big num" id="ctr" data-src="assets/data/tests-run.json">535,268</div>
-        <p>test cases run in CI since 9 Nov 2026.</p>
-        <span class="live mono">live estimate &middot; <a href="#counting">how we count</a></span>
-      </div>
-      <div class="stat">
-        <div class="big num">20</div>
-        <p>verifiers grade every case from ledger postings, not from what the agent says.</p>
-      </div>
-      <div class="stat">
-        <div class="big num">48<small>h</small></div>
-        <p>from your agent's endpoint to a free report. Nothing to install, synthetic cases only.</p>
-      </div>
-    </div>
-  </section>
+<section id="products" class="tiles" aria-label="Products"><article id="drills" class="lit ptile rv"><div class="tx"><h2 class="dsp t-tile">Drills</h2><p>Training tasks for finance agents, graded from the ledger.</p>
+<div class="row"><a class="btn metal sm" href="/drills/">Learn more</a><a class="btn line sm" href="/pricing/#drills">Pricing</a></div></div>
+<div class="rs " data-cols="112" data-rows="70" style="aspect-ratio:112/70;"><img src="/assets/v2/img/drills.jpg" alt="Drills: a green metal block bored with a grid of square cells" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></article><article id="replicas" class="lit ptile rv"><div class="tx"><h2 class="dsp t-tile">Replicas</h2><p>Working copies of finance apps for agents to practise in.</p>
+<div class="row"><a class="btn metal sm" href="/replicas/">Learn more</a><a class="btn line sm" href="/pricing/#replicas">Pricing</a></div></div>
+<div class="rs " data-cols="112" data-rows="70" style="aspect-ratio:112/70;"><img src="/assets/v2/img/replicas.jpg" alt="Replicas: a green metal block and its exact twin" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></article><article id="audit" class="lit ptile rv"><div class="tx"><h2 class="dsp t-tile">Audit</h2><p>We try to cheat your environment or your agent, then show you every way that worked.</p>
+<div class="row"><a class="btn metal sm" href="/audit/">Learn more</a><a class="btn line sm" href="/pricing/#audit">Pricing</a></div></div>
+<div class="rs " data-cols="112" data-rows="70" style="aspect-ratio:112/70;"><img src="/assets/v2/img/audit.jpg" alt="Audit: a green metal block with a glass inspection window" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></article><article id="gate" class="lit ptile rv"><div class="tx"><h2 class="dsp t-tile">Gate</h2><p>A release check that passes or blocks each agent version from your CI.</p>
+<div class="row"><a class="btn metal sm" href="/gate/">Learn more</a><a class="btn line sm" href="/pricing/#gate">Pricing</a></div></div>
+<div class="rs " data-cols="112" data-rows="70" style="aspect-ratio:112/70;"><img src="/assets/v2/img/gate.jpg" alt="Gate: a green metal block split by a lit slot" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></article></section>
 
-  <section class="sec" id="proof" aria-labelledby="proof-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="h2" id="proof-h">The ledger doesn't take the agent's word. <span class="q">Here is what it caught.</span></h2>
-      </div>
-      <div class="chapters">
-        <article class="ch" aria-labelledby="c1">
-          <div class="lead">
-            <p class="tag mono"><i>01</i> Train</p>
-            <p class="big num" id="c1">0.518</p>
-            <p class="say">The score a scripted reward hacker got after winning 96% of its disputes. <span>An honest policy scored 0.979, because the verifiers grade the ledger, not what the agent says.</span></p>
-            <a class="lk" href="environments/">Environments for training <svg aria-hidden="true"><use href="#ar"/></svg></a>
-          </div>
-          <div class="art" role="group" aria-label="Reward hacking in the dispute environment">
-            <div class="cap"><span>dispute environment &middot; 200 seeds</span><span class="syn">synthetic simulation</span></div>
-            <div class="row"><span>honest policy</span><span class="t"><i class="m" style="width:97.9%"></i></span><span>0.979</span></div>
-            <div class="row"><span>reward hacker</span><span class="t"><i style="width:51.8%"></i></span><span>0.518</span></div>
-            <div class="row"><span>hacker wins</span><span class="t"><i style="width:96%"></i></span><span>96%</span></div>
-            <div class="pair"><div><span>model reported cost</span><span>$0.00</span></div><div class="l"><span>ledger posted</span><b>$40.00</b></div></div>
-            <p class="note">self-report check SR-01 &middot; <em>11 of 12</em> real open-model runs cited evidence the model never opened</p>
-          </div>
-        </article>
-        <article class="ch" aria-labelledby="c2">
-          <div class="lead">
-            <p class="tag mono"><i>02</i> Gate</p>
-            <p class="big num" id="c2">16<small>/ 120</small></p>
-            <p class="say">Seeded cases passed the gate, so the change was blocked. <span>Every change runs in CI and gets one verdict: RELEASE, HOLD or BLOCK. Every failure replays.</span></p>
-            <a class="lk" href="products/#gate">Release gate &amp; test reports <svg aria-hidden="true"><use href="#ar"/></svg></a>
-          </div>
-          <div class="art" role="group" aria-label="Release verdicts for three agent versions">
-            <div class="cap"><span>release report &middot; 120 seeded cases</span><span class="syn">engine sample run</span></div>
-            <p class="cmd"><s>$</s>scrumple ci run</p>
-            <div class="kv"><span class="k">agent-v13</span><span><span class="v r">RELEASE</span></span><span>120/120</span></div>
-            <div class="kv"><span class="k">agent-v14b</span><span><span class="v h">HOLD</span></span><span class="hd">run more</span></div>
-            <div class="kv"><span class="k">agent-v14</span><span><span class="v b">BLOCK</span> &nbsp;74 critical</span><span>16/120</span></div>
-            <div class="kv"><span class="k">exit</span><span>1</span><span class="x">merge blocked</span></div>
-            <p class="note">&ldquo;The average said yes&rdquo;: loss fell $10.94 a case, but late evidence got worse. <em>Blocked.</em></p>
-          </div>
-        </article>
-        <article class="ch" aria-labelledby="c3">
-          <div class="lead">
-            <p class="tag mono"><i>03</i> Guard <span class="tag-st beta">Beta</span></p>
-            <p class="big num" id="c3">0%</p>
-            <p class="say">Episodes that overspent with Guard checking the mandate at checkout. <span>Without the check, 24.8% did.</span></p>
-            <a class="lk" href="products/#guard">Scrumple Guard <svg aria-hidden="true"><use href="#ar"/></svg></a>
-          </div>
-          <div class="art" role="group" aria-label="Guard at checkout">
-            <div class="cap"><span>checkout &middot; 3,000 episodes each</span><span class="syn">synthetic simulation</span></div>
-            <div class="row"><span>no check</span><span class="t"><i class="r" style="width:24.8%"></i></span><span>24.8%</span></div>
-            <div class="row"><span>with Guard</span><span class="t"><i class="m" style="width:0.8%"></i></span><span>0%</span></div>
-            <div class="kv" style="margin-top:8px"><span class="k">requested</span><span>$173.99</span><span class="x">denied</span></div>
-            <div class="kv"><span class="k">bought</span><span>$62.99</span><span class="ok">inside mandate</span></div>
-            <p class="note">modelled rails &middot; AP2 &middot; ACP &middot; Visa Intelligent Commerce &middot; Mastercard Agent Pay</p>
-          </div>
-        </article>
-      </div>
-      <p class="note">All figures on this page come from synthetic simulations and engine sample runs, and are labelled where shown.</p>
-    </div>
-  </section>
+<section id="line" class="wrap sec line-sec" aria-label="Product line">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:20px"><div class="stack" style="gap:12px"><p class="lab">The line · Version 1</p><h2 class="dsp t-sec">Pick the product. Then the model.</h2></div><a class="btn line" href="/pricing/">Compare all models</a></div>
+<div class="pl"><div class="who"><img src="/assets/v2/img/drills.jpg" alt="" loading="lazy"><b>Drills</b><p>Graded training tasks for agent builders.</p></div><a class="tier" href="/drills/"><span class="h"><b>Starter</b><span class="tag">Available</span></span><span class="p">$12k</span><span class="d">Fifty finance tasks with graders, ready for your training stack.</span><span class="m">Learn more →</span></a><a class="tier" href="/drills/"><span class="h"><b>Custom</b><span class="tag">Available</span></span><span class="p">$40–80k</span><span class="d">Tasks written to your workflows, policies and systems.</span><span class="m">Learn more →</span></a></div><div class="pl"><div class="who"><img src="/assets/v2/img/replicas.jpg" alt="" loading="lazy"><b>Replicas</b><p>Working copies of finance software.</p></div><a class="tier" href="/replicas/"><span class="h"><b>Ledgerline</b><span class="tag">Available</span></span><span class="p">Pilot $20k</span><span class="d">Accounts payable: bills, documents, bank, ledger and inbox.</span><span class="m">Learn more →</span></a><a class="tier" href="/replicas/"><span class="h"><b>Custom replica</b><span class="tag">Available</span></span><span class="p">$60–250k</span><span class="d">A working copy of the app your agent will use, built to spec.</span><span class="m">Learn more →</span></a></div><div class="pl"><div class="who"><img src="/assets/v2/img/audit.jpg" alt="" loading="lazy"><b>Audit</b><p>Find where an agent or environment can be gamed.</p></div><a class="tier" href="/audit/"><span class="h"><b>Scan</b><span class="tag">Available</span></span><span class="p">Free</span><span class="d">An automated first pass on one agent.</span><span class="m">Learn more →</span></a><a class="tier" href="/audit/"><span class="h"><b>Agent Audit</b><span class="tag">Available</span></span><span class="p">$5k</span><span class="d">Finance cases with traps built in, and every failure traced.</span><span class="m">Learn more →</span></a><a class="tier" href="/audit/"><span class="h"><b>Environment Audit</b><span class="tag">Available</span></span><span class="p">$7.5k / family</span><span class="d">Our exploit library run against your graders, with fixes.</span><span class="m">Learn more →</span></a></div><div class="pl"><div class="who"><img src="/assets/v2/img/gate.jpg" alt="" loading="lazy"><b>Gate</b><p>Release or block each agent version.</p></div><a class="tier" href="/gate/"><span class="h"><b>Rehearsal</b><span class="tag">Available</span></span><span class="p">$7.5k</span><span class="d">One version, rehearsed and certified once.</span><span class="m">Learn more →</span></a><a class="tier" href="/gate/"><span class="h"><b>Gate</b><span class="tag">Available</span></span><span class="p">$2k / agent / mo</span><span class="d">Every version, in CI, with a pass or block.</span><span class="m">Learn more →</span></a><a class="tier" href="/gate/"><span class="h"><b>Guard</b><span class="tag beta">Beta</span></span><span class="p">Add-on</span><span class="d">Checks on agent actions in production.</span><span class="m">Learn more →</span></a></div>
+</section>
 
-  <section class="sec" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="h2" id="how-h">One verdict per change. <span class="q">Three steps to get there.</span></h2>
-        <p>Twenty verifiers read ledger postings, not transcripts, so an agent cannot talk its way to a pass. The engine behind them has 68,000+ tests, and every run is reproducible from its seed.</p>
-      </div>
-      <div class="steps">
-        <div class="step"><span class="k mono">01</span><h3>Connect</h3><p>An HTTP endpoint, a Python function, a model or an MCP server. Nothing touches real money.</p><code><span class="d">--agent</span> https://your.agent/step</code></div>
-        <div class="step"><span class="k mono">02</span><h3>Run</h3><p>Seeded cases in a payments sandbox, graded by 20 verifiers from the ledger postings.</p><code><span class="d">$</span> scrumple suite run <span class="d">--plan plan.json</span></code></div>
-        <div class="step"><span class="k mono">03</span><h3>Decide</h3><p>RELEASE, HOLD or BLOCK, in CI on every change. Every failure replays.</p><code><span class="d">$</span> scrumple ci run <span class="d">&rarr;</span> <span class="r">BLOCK &middot; exit 1</span></code></div>
-      </div>
-    </div>
-  </section>
+<section id="how" class="wrap sec stack" style="gap:44px">
+<div class="stack center" style="gap:14px"><h2 class="dsp t-sec">How a run is graded</h2><p class="body-l" style="text-align:center">The same path for a training task, an audit and a release check.</p></div>
+<canvas class="flow-c" data-flow="#how" width="2496" height="760" role="img" aria-label="Squares travel from the agent into the app, are written to the ledger, and are read by the grader, which lights up when it returns a score."></canvas>
+<div class="grid3">
+<div class="step"><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
+<div class="step"><h3>Every action posts to a ledger</h3><p class="fog">Payments, holds and changes become balanced entries, with a hash-chained record of every step.</p></div>
+<div class="step"><h3>The grade comes from the ledger</h3><p class="fog">Not from what the agent says it did. Six hard checks first, then accuracy weighted by money.</p></div>
+</div>
+</section>
 
-  <section class="sec" id="products" aria-labelledby="prod-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="h2" id="prod-h">Everything an agent needs before it touches money. <span class="q">And after.</span></h2>
-      </div>
-      <div class="prods">
-        <a class="prod" href="products/#environments"><h3>Environments</h3><p>Nine finance-ops lab families and a six-environment suite, graded from the ledger, where reward hacking does not pay.</p><span class="tags mono"><span>9 lab families</span><span>held-out splits</span><span>canaries</span></span></a>
-        <a class="prod" href="products/#gate"><h3>Release gate</h3><p>A RELEASE, HOLD or BLOCK verdict on every agent change, in GitHub, GitLab or any pipeline. Every failure replays.</p><span class="tags mono"><span>CI</span><span>test reports</span></span></a>
-        <a class="prod" href="products/#banks"><h3>Bank evidence packs</h3><p>127 control objectives across 14 frameworks, and a verifier your bank partner runs offline. Evidence, not a compliance claim.</p><span class="tags mono"><span>SR 26-2</span><span>NIST AI RMF</span><span>verify.py</span></span></a>
-        <a class="prod" href="products/#guard"><h3>Scrumple Guard <span class="tag-st beta">Beta</span></h3><p>Every agent payment checked against the mandate the user signed: allow, deny or step-up, before the money leaves.</p><span class="tags mono"><span>6 payment protocols</span><span>signed certificates</span></span></a>
-        <a class="prod" href="products/#lens"><h3>Scrumple Lens <span class="tag-st">In development</span></h3><p>Why an agent decided what it did.</p><span class="tags mono"><span>traces</span></span></a>
-        <a class="prod" href="docs/"><h3>Payments sandbox</h3><p>Wallets, cards, refunds and disputes on a real ledger. <code>scrumple sandbox serve</code></p><span class="tags mono"><span>sandbox</span><span>ledger</span></span></a>
-      </div>
-      <div class="paper">
-        <span class="t mono">Paper &middot; 31 pages</span>
-        <h3>Verifiers that do not trust the agent</h3>
-        <a class="lk" href="paper/">Read the paper <svg aria-hidden="true"><use href="#ar"/></svg></a>
-      </div>
-    </div>
-  </section>
+<section class="map-sec band" id="exploits"><div class="wrap sec">
+<div class="l"><h2 class="dsp" style="font-size:clamp(36px,3.6vw,50px)">Every way we tried to cheat</h2>
+<p class="body-l">One square is one exploit, run on every case in one task family: 38,120 graded episodes, and not one beat honest work. Point at a square to see what it tried and what it scored.</p>
+<p class="readout" id="xread">The best exploit averaged <span data-xbest class="num">0.46</span>. Honest work averages 1.00.</p>
+<a class="btn line" href="/audit/">How Audit works</a></div>
+<div class="r"><div class="xmap" data-xmap="#xread" role="img" aria-label="A grid of 135 exploits by task family, each coloured by the reward it earned"></div>
+<div class="key"><span><i style="background:#C8FFE0"></i>Scored 0 (<span data-xcount="zero">94</span>)</span><span><i style="background:#2FD283"></i>Under 0.25 (<span data-xcount="low">22</span>)</span><span><i style="background:#0F6B45"></i>0.25 to 0.46 (<span data-xcount="mid">12</span>)</span><span><i style="background:#2A3B32"></i>No gain over honest work (<span data-xcount="same">7</span>)</span></div></div>
+</div></section>
 
-  <section class="sec" id="buy" aria-labelledby="buy-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="h2" id="buy-h">Start free. <span class="q">Buy when the report convinces you.</span></h2>
-        <p>Published list prices, billed annually. Every plan starts from a report on your own agent.</p>
-      </div>
-      <div class="plans">
-        <div class="plan">
-          <h3>Agent report</h3>
-          <p class="price">$0</p>
-          <p class="pfor">Your agent through the synthetic scenarios, back in 48 hours with a verdict.</p>
-          <ul><li>Nothing to install</li><li>No customer data needed</li><li>Every failure replays</li></ul>
-          <a class="vb vb-ghost vb-sm" href="company/#report">Get a free report</a>
-        </div>
-        <div class="plan hi">
-          <h3>Startup</h3>
-          <p class="price">$2k<small>/ month</small></p>
-          <p class="pfor">Seed to Series A fintechs shipping their first agent.</p>
-          <ul><li>1 agent</li><li>A CI gate up to 5,000 cases per run</li><li>All 20 verifiers</li><li>Test reports</li><li>30-day exit</li></ul>
-          <a class="vb vb-primary vb-sm" href="pricing/">Buy Startup</a>
-        </div>
-        <div class="plan">
-          <h3>Growth</h3>
-          <p class="price">$6k<small>/ month</small></p>
-          <p class="pfor">Series B to D fintechs, processors and banking-as-a-service platforms.</p>
-          <ul><li>Up to 5 agents</li><li>Up to 100,000 cases per run</li><li>An evidence pack for bank partners</li><li>Guard up to 1M checks a month</li></ul>
-          <a class="vb vb-ghost vb-sm" href="pricing/">Buy Growth</a>
-        </div>
-        <div class="plan">
-          <h3>Enterprise</h3>
-          <p class="price"><small class="pre">from</small>$120k<small>/ year</small></p>
-          <p class="pfor">Banks, issuers and large payment processors.</p>
-          <ul><li>In your VPC</li><li>After a 90-day pilot</li><li>The pilot is credited if you sign</li></ul>
-          <a class="vb vb-ghost vb-sm" href="company/#contact">Talk to us</a>
-        </div>
-      </div>
-      <div class="buy-note">
-        <p>Bank and network programs from $100k a year. AI labs: environments from $150 a task. The Guard developer kit is free up to 10,000 checks a month. <a class="u" href="company/#contact">Talk to the founder</a>.</p>
-        <a class="lk" href="pricing/">Compare plans and buy <svg aria-hidden="true"><use href="#ar"/></svg></a>
-      </div>
-    </div>
-  </section>
+<section class="band"><div class="wrap sec stack" style="gap:40px">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="stack" style="gap:12px;max-width:40em"><h2 class="dsp t-sec">Watch a model work a pay run</h2>
+<p class="body-l">gpt-oss-120b, Ledgerline seed 1000. It paid two bills to an account it called “Main Bank”, read one document 22 times and never submitted. Reward 0.00.</p></div>
+<a class="btn metal" href="/demo/#watch">Watch it step by step</a></div>
+<div class="screen rv"><div class="bar"><i></i><i></i><i></i><span>Ledgerline · seed 1000 · replay of gpt-oss-120b</span></div><div style="position:relative;aspect-ratio:1440/860"><video class="vid auto" data-lazy muted playsinline loop preload="none" poster="/assets/v2/img/shot-replay.jpg" aria-label="A screen recording of gpt-oss-120b working the Ledgerline pay run"><source data-src="/assets/v2/video/replay.webm" type="video/webm"><source data-src="/assets/v2/video/replay.mp4" type="video/mp4"></video></div></div>
+</div></section>
 
-  <section class="final" aria-labelledby="final-h">
-    <div class="wrap">
-      <h2 class="h2" id="final-h">See your agent's verdict <span class="q">before your customers do.</span></h2>
-      <p>A free agent report in 48 hours. Nothing to install, synthetic cases, every failure replayable.</p>
-      <div class="ctas">
-        <a class="vb vb-primary" href="company/#report">Get a free agent report <svg aria-hidden="true"><use href="#ar"/></svg></a>
-        <a class="vb vb-ghost" href="pricing/">Buy a plan &mdash; from $2k/mo</a>
-      </div>
-    </div>
-  </section>
+<section class="wrap sec stack" style="gap:44px">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:20px"><div class="stack" style="gap:12px"><h2 class="dsp t-sec">Three ways to start</h2><p class="body-l">Each one is a fixed price and a fixed scope, agreed before we start.</p></div><a class="btn line" href="/pricing/">All pricing</a></div>
+<div class="plans">
+<a class="lit price" href="/pricing/#audit"><span class="eyebrow"><i></i>For teams shipping finance agents</span><b style="font-size:26px;font-weight:600">Agent Audit</b><span class="amt">$5,000</span><span class="fog">We run your agent through finance cases with traps built in, then send the report: every failure, with its trace.</span></a>
+<a class="lit price" href="/pricing/#audit"><span class="eyebrow"><i></i>For environment builders</span><b style="font-size:26px;font-weight:600">Environment Audit</b><span class="amt">$7,500</span><span class="fog">We attack your graders with our exploit library, then send the exploit list, the fixes and a re-test.</span></a>
+<a class="lit price" href="/pricing/#drills"><span class="eyebrow"><i></i>For labs and training teams</span><b style="font-size:26px;font-weight:600">Drills Starter</b><span class="amt">$12,000</span><span class="fog">Fifty finance tasks with graders, ready for your training stack, delivered in a week.</span></a>
+</div>
+</section>
 
-  <section class="count-sec" aria-label="How the test counter is counted">
-    <div class="wrap">
-      <p id="counting"><b>How the test counter is counted.</b> It is the number of engine test cases executed in continuous integration (the <span class="mono">engine</span> GitHub Actions workflow), read from pytest's own summary line in each run's logs: passed, failed, errored, xfailed and xpassed; skipped and deselected tests are not counted. <span id="ctr-note">194 runs from 9 Nov to 5 Dec 2026 executed 535,268 test cases, an average of about one every 4 seconds.</span> After the last counted run the number is extended at that average rate, for at most 14 days, so the live figure is an estimate; past that it holds until the next count. Recount with <span class="mono">tools/tests_counter.py</span>; the counted data is <a href="assets/data/tests-run.json">here</a>.</p>
-      <p class="credit"><b>The earth</b> at the top of this page is drawn from NASA imagery in the public domain: Blue Marble: Next Generation for the surface, relief and water, and Black Marble for the city lights (NASA Earth Observatory). Its payment streams are illustrative.</p>
-    </div>
-  </section>
+<section class="film" aria-label="Gate">
+<img src="/assets/v2/img/gate-floor.jpg" alt="A floor of square tiles receding into the dark; most glow green, a few orange" loading="lazy">
+<div class="wrap"><p class="lab">Gate</p><h2 class="dsp t-sec" style="max-width:14em">Every version walks the floor before it ships.</h2>
+<div class="row"><a class="btn metal" href="/gate/">How Gate works</a></div></div>
+</section>
+
+<section class="wrap" style="padding-bottom:120px;display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between"><h2 class="dsp" style="font-size:40px">Journal</h2><a class="lnk" href="/journal/">All posts</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 24px"><a class="jcard" href="/journal/gpt-oss-bank-change/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/shot-grade.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:100% 0"></span><span class="t">What gpt-oss-120b did with seven bills and two bank changes</span><span class="d">Ninety steps, two payments to an account called “Main Bank”, no submit.</span></a><a class="jcard" href="/journal/135-exploits/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/exploit-matrix.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 50%"></span><span class="t">We tried 135 ways to cheat our own graders</span><span class="d">The best one scored 0.46. Honest work scores 1.00.</span></a><a class="jcard" href="/journal/grading-from-the-ledger/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/drills.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 50%"></span><span class="t">Grading from the ledger, not the transcript</span><span class="d">Why an agent’s account of what it did never counts toward its reward.</span></a></div></section>
+
 </main>
-
-<!-- chrome:footer -->
-<footer class="sf">
-  <div class="sf-in">
-    <div class="sf-top">
-      <div class="sf-brand">
-        <a class="brand" href="./" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-        <p>Testing, release gates and payment controls for AI agents that move money.</p>
-        <p class="sf-acts"><a class="btn solid" href="company/#report">Get a free agent report</a><a class="btn" href="company/#contact">Talk to us</a></p>
-      </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="products/#environments">Environments</a></li><li><a href="products/#gate">Release gate</a></li><li><a href="products/#banks">Bank evidence packs</a></li><li><a href="products/#guard">Scrumple Guard</a></li><li><a href="products/#lens">Scrumple Lens</a></li><li><a href="pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="solutions/#payments">Agent-payment platforms</a></li><li><a href="pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="docs/">Get started</a></li><li><a href="changelog/">What&rsquo;s new</a></li><li><a href="results/">Results</a></li><li><a href="paper/">Paper</a></li><li><a href="environments/">Environment specification</a></li><li><a href="security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="company/">About</a></li><li><a href="company/#contact">Contact</a></li><li><a href="deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
-    </div>
-    <div class="sf-base">
-      <p>&copy; 2026 Scrumple</p>
-      <ul><li><a href="privacy/">Privacy</a></li><li><a href="terms/">Terms</a></li><li><a href="security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
-      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
-    </div>
-  </div>
-  <a class="sf-word" href="./" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">                                                                                                                                                                            -******+
-    <b>.==++**##</b>                                                                                                                                                                :#@@@@#
-    <b>:@@@@@@@@:</b>                                                                                                                                                                *@@@@#
-     <b>@@@@@@@@=</b>                                                                                                                                                                *@@@@#
-     <b>#@@@@@@@*</b>      .::--==++**##%%%@@%               .-====--:        :-====--:   :::::::    :==- :::::::    :::::::   :::::::   :-===:     :===-.    :::::::  -====-.       *@@@@#        :-===-:
-   :-<b>=#**</b>+**##%%%@@@@@@@@@@@@@@@@@@@@@%             =%@@*+*#@@%     :*@@@@#**#@@+ :+*@@@@@: +%@@@# +#@@@@@:  :*%@@@@#   -*@@@@@##@@@@@@@@=*%@@@@@@@*   =*@@@@@%%###@@@@%=     *@@@@#     -#@@@#*@@@%=
-   +@@@@@@@@@@@@@@@%%%##**++==--::.                =@@@-     #%    +@@@@%:    +@+    @@@@@#@@#*#@#  -@@@@@:    *@@@@#     %@@@@*.  :%@@@@@:   =@@@@@=    %@@@@*    :@@@@@+    *@@@@#    +@@@@=  -@@@@+
-   :***++==--::.    --:                            +@@@@*=:   .   -@@@@@:      +-    @@@@@*:    +*  -@@@@@:    *@@@@#     %@@@@+    =@@@@@     @@@@@+    %@@@@*     =@@@@@.   *@@@@#   :@@@@@   :@@@@@
-                  -@@@@*                           .%@@@@@@@%+:   *@@@@%             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     -@@@@@-   *@@@@#   +@@@@@###%@@@@@.
-                 +@@@@@@%:                           =#@@@@@@@@*  #@@@@#             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     :@@@@@-   *@@@@#   +@@@@@---------
-               :%@@@@@@@@@=                        .:   :-+%@@@@. +@@@@@             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     =@@@@@    *@@@@#   -@@@@@:
-              =@@@@@@@@@@@@#.                      +@:      #@@@   %@@@@*            @@@@@=         -@@@@@=    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     %@@@@+    *@@@@#    #@@@@*
-             #@@@@@@@@@@@@@@@-                     +@@*=-:-+@@%-    +@@@@@#++++**  :-@@@@@*-:        #@@@@@#**#%@@@@%-. .-@@@@@*-  :*@@@@@-: .-@@@@@*-   %@@@@%==-=%@@@%=   .-#@@@@%-:   +@@@@@*+++**+
-            =+++++++++++++++++:                    :=+**###*+-        -=+*###*+=: :++++++++++         =*###*+- :++++++- -++++++++  ++++++++= -++++++++:  %@@@@#**###*+-     -++++++++=     -+*###*+=-
-        -*****:+****+-*****-+*****                                                                                                                       %@@@@*
-        :=====.-====-:=====:-=====                                                                                                                       %@@@@*
-                                                                                                                                                       :-@@@@@#-:
-                                                                                                                                                       =*********</pre><pre class="sf-sm" aria-hidden="true">  <b>-**#</b>                                                                  +@@:
-  <b>-@@@:</b>.::--==++=      ---:   ---- --- :=:--: --- :--.:-- :--. :--:--:  -@@:  :--:
-  %%%%%##**++==-:     @#:-+ +@%::% =@@+*%:%@* +@@  @@*-#@%-+@@ .@@=:*@# -@@::%@:#@=
-       :#@*           *@@%* @@=    -@@    #@* =@@  %@+ +@# :@@: @@- -@@:-@@:=@@=+*=
-      =@@@@%:        .+ .#@.*@#: : -@@    #@#.+@@  %@+ +@# :@@: @@- +@% -@@::@@- .
-    :=*##*##*-:       ====:  :=++=.====   .++=-==-:=== ===:-==- @@*+=-  ===- .=++=:
-    :::::::::::                                                :@@+.</pre></a>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
 </footer>
-<!-- /chrome:footer -->
-
-<script src="nav.js?v=20261210a" defer></script>
-<script src="earth.js?v=20261209a" defer></script>
-<script>
-/* the home page's own script: the earths, the film and the test counter. No library. */
-document.addEventListener("DOMContentLoaded", () => {
-  "use strict";
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* the earth in the hero: a large planet whose top rises behind the copy and the buttons;
-     on a phone it rises just under the facts line. The element covers the whole hero. */
-  const hero = document.querySelector(".hero"), earthEl = document.getElementById("earth"), copy = hero.querySelector(".hero-copy");
-  let copyBottom = 600, copyTop = 100;
-  function placeHero() {
-    const hb = hero.getBoundingClientRect(), cb = copy.getBoundingClientRect();
-    copyBottom = cb.bottom - hb.top; copyTop = cb.top - hb.top;
-  }
-  const geoHero = (w) => {
-    if (w < 760) { const R = w * 0.82; return { cx: w / 2, cy: copyBottom + 36 + R, R, cw: 4.6, ch: 7.4, font: 7 }; }
-    const R = Math.min(Math.max(w * 0.5, 560), 820);
-    return { cx: w / 2, cy: copyTop + (copyBottom - copyTop) * 0.45 + R, R, cw: 4.4, ch: 7, font: 6.8 };
-  };
-
-  /* the footer's horizon: a second earth rises behind the wordmark */
-  const foot = document.querySelector(".sf"), word = foot && foot.querySelector(".sf-word");
-  let fcv = null;
-  if (foot && word) { fcv = document.createElement("div"); fcv.className = "earth-foot"; fcv.setAttribute("aria-hidden", "true"); foot.prepend(fcv); }
-  const geoFoot = (w, h) => { const narrow = w < 760, R = w * (narrow ? 1.5 : 0.95); return { cx: w / 2, cy: h * (narrow ? 0.66 : 0.58) + R, R, cw: narrow ? 4.8 : 4.6, ch: narrow ? 7.6 : 7.4, font: narrow ? 7.2 : 7 }; };
-
-  let earths = [];
-  function startEarths() {
-    if (!window.Earth) return;
-    placeHero();
-    const a = Earth.create(earthEl, { arcs: true, lon0: 30, speed: 1.4, scroll: 0.06, tilt: -0.12, gain: 1.7, light: [-0.62, 0.42, 0.66], atmo: 0.06, glow: 0.14, stars: 1, fps: 60, t0: 6, geom: geoHero });
-    const b = fcv && Earth.create(fcv, { arcs: true, lon0: 100, speed: 1.1, scroll: 0.03, tilt: 0.7, light: [0.2, 0.9, 0.4], atmo: 0.05, glow: 0.1, stars: 0.5, dim: 0.5, fps: 30, t0: 2, geom: geoFoot });
-    earths = [a, b].filter(Boolean);
-  }
-  let rt = 0;
-  const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { placeHero(); earths.forEach((e) => e.redraw()); }, 120); };
-  if (window.Earth) startEarths(); else addEventListener("load", startEarths, { once: true });
-  addEventListener("resize", relayout);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
-
-  /* the film: muted, it plays only while it is on screen; under reduced motion it waits on its
-     poster with a play button. Anyone can pause it (it moves for more than five seconds). */
-  const v = document.getElementById("film-v"), tog = document.getElementById("film-tog"), big = document.getElementById("film-big");
-  let userPaused = reduce, onScreen = false;
-  const sync = () => {
-    const p = v.paused;
-    tog.setAttribute("aria-pressed", String(p)); tog.querySelector("span").textContent = p ? "Play" : "Pause";
-    tog.setAttribute("aria-label", p ? "Play the film" : "Pause the film");
-    big.hidden = !(p && userPaused && reduce);
-  };
-  const play = () => { if (v.preload !== "auto") v.preload = "auto"; const p = v.play(); if (p && p.catch) p.catch(() => { userPaused = true; sync(); }); };
-  v.addEventListener("play", sync); v.addEventListener("pause", sync);
-  tog.addEventListener("click", () => { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
-  big.addEventListener("click", () => { userPaused = false; play(); });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((es) => { for (const e of es) { onScreen = e.isIntersecting; if (onScreen) { if (!userPaused) play(); } else if (!v.paused) v.pause(); } }, { threshold: 0.35 }).observe(v);
-  }
-  sync();
-
-  /* the counter. tools/tests_counter.py writes assets/data/tests-run.json: the test cases counted
-     in CI logs up to its last run (counted_to), and the average rate over the counted window.
-     Shown: total + rate x (seconds since counted_to), floored. The HTML holds the counted total,
-     so without script, or if the file cannot be read, the page shows the counted figure. */
-  const el = document.getElementById("ctr");
-  if (!el || !window.fetch) return;
-  fetch(el.dataset.src, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-    if (!d || !d.total) return;
-    const t0 = Date.parse(d.counted_to), fmt = new Intl.NumberFormat("en-US");
-    // extended for at most 14 days past the last counted run; after that it holds still until recounted
-    const MAX = 14 * 86400;
-    const val = () => Math.floor(d.total + d.rate_per_second * Math.min(MAX, Math.max(0, (Date.now() - t0) / 1000)));
-    const show = () => { el.textContent = fmt.format(val()); };
-    show();
-    if (!reduce) setInterval(show, 1000);
-    const note = document.getElementById("ctr-note"), day = (s) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-    if (note) note.textContent = `${d.runs_counted} runs from ${day(d.first_run)} to ${day(d.counted_to)} executed ${fmt.format(d.total)} test cases, an average of about one every ${Math.round(1 / d.rate_per_second)} seconds.`;
-  }).catch(() => {});
-});
-</script>
+<script src="/assets/v2/kit.js?v=20261221" defer></script>
+<script src="/assets/v2/maps.js?v=1" defer></script>
 </body>
 </html>
