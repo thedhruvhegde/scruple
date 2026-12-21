@@ -163,11 +163,31 @@ def rs(src: str, alt: str, *, cols: int = 112, rows: int = 70, cls: str = "", st
     )
 
 
-def video(name: str, label: str, *, cls: str = "vid auto", poster: str | None = None, loop: bool = True) -> str:
+def video(name: str, label: str, *, cls: str = "vid auto", poster: str | None = None, loop: bool = True,
+          uhd: bool = False) -> str:
+    """A muted looping video. With uhd, wide screens get the 3840×2160 file."""
     p = poster or f"{V}/video/{name}.jpg"
+    big = f'<source data-src="{V}/video/{name}-4k.mp4" type="video/mp4" media="(min-width: 1800px)">' if uhd else ""
     return (
         f'<video class="{cls}" data-lazy muted playsinline{" loop" if loop else ""} preload="none" poster="{p}" aria-label="{escape(label)}">'
-        f'<source data-src="{V}/video/{name}.webm" type="video/webm"><source data-src="{V}/video/{name}.mp4" type="video/mp4"></video>'
+        f'{big}<source data-src="{V}/video/{name}.webm" type="video/webm"><source data-src="{V}/video/{name}.mp4" type="video/mp4"></video>'
+    )
+
+
+FILMS = {
+    "drills": ("circuit", "A slow pass over a circuit board, graded green"),
+    "replicas": ("smoke", "Ink drifting through dark water, graded green"),
+    "audit": ("board", "Close on the components of a circuit board, graded green"),
+    "gate": ("servers", "Server drive bays with status lights, graded green"),
+}
+
+
+def film(key: str, eyebrow: str, title: str, link: tuple[str, str] | None = None) -> str:
+    name, label = FILMS[key]
+    btn = f'<div class="row"><a class="btn metal" href="{link[1]}">{link[0]}</a></div>' if link else ""
+    return (
+        f'<section class="film" aria-label="{escape(eyebrow)}">{video(name, label, uhd=name in ("servers",))}'
+        f'<div class="wrap"><p class="lab">{escape(eyebrow)}</p><h2 class="dsp t-sec" style="max-width:14em">{title}</h2>{btn}</div></section>'
     )
 
 

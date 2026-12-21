@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/v2/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/v2/img/hero-metal.jpg" fetchpriority="high"><link rel="stylesheet" href="/assets/v2/kit.css?v=20261221">
+<link rel="preload" as="image" href="/assets/v2/video/ink.jpg" fetchpriority="high"><link rel="stylesheet" href="/assets/v2/kit.css?v=20261221">
 <link rel="stylesheet" href="/assets/v2/site.css?v=20261221">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.scrumple.org/#site","name":"Scrumple","alternateName":["Scrumple AI","scrumple.org"],"url":"https://www.scrumple.org/","publisher":{"@id":"https://www.scrumple.org/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"}]}</script>
 </head>
@@ -45,7 +45,7 @@
 <main id="main">
 
 <section class="hero">
-<div class="bg"><img src="/assets/v2/img/hero-metal.jpg" alt="" fetchpriority="high"></div>
+<div class="bg"><video class="vid auto" data-lazy muted playsinline loop preload="none" poster="/assets/v2/video/ink.jpg" aria-label="Green ink drifting through dark water"><source data-src="/assets/v2/video/ink-4k.mp4" type="video/mp4" media="(min-width: 1800px)"><source data-src="/assets/v2/video/ink.webm" type="video/webm"><source data-src="/assets/v2/video/ink.mp4" type="video/mp4"></video></div>
 <div class="wrap" style="position:relative;display:flex;flex-direction:column;flex:1">
 <div class="copy">
 <p class="lab">Scrumple · Version 1 · Q1 2027</p>
@@ -117,11 +117,7 @@
 </div>
 </section>
 
-<section class="film" aria-label="Gate">
-<img src="/assets/v2/img/gate-floor.jpg" alt="A floor of square tiles receding into the dark; most glow green, a few orange" loading="lazy">
-<div class="wrap"><p class="lab">Gate</p><h2 class="dsp t-sec" style="max-width:14em">Every version walks the floor before it ships.</h2>
-<div class="row"><a class="btn metal" href="/gate/">How Gate works</a></div></div>
-</section>
+<section class="film" aria-label="Gate"><video class="vid auto" data-lazy muted playsinline loop preload="none" poster="/assets/v2/video/servers.jpg" aria-label="Server drive bays with status lights, graded green"><source data-src="/assets/v2/video/servers-4k.mp4" type="video/mp4" media="(min-width: 1800px)"><source data-src="/assets/v2/video/servers.webm" type="video/webm"><source data-src="/assets/v2/video/servers.mp4" type="video/mp4"></video><div class="wrap"><p class="lab">Gate</p><h2 class="dsp t-sec" style="max-width:14em">Every version is rehearsed before it ships.</h2><div class="row"><a class="btn metal" href="/gate/">How Gate works</a></div></div></section>
 
 <section class="wrap" style="padding-bottom:120px;display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between"><h2 class="dsp" style="font-size:40px">Journal</h2><a class="lnk" href="/journal/">All posts</a></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 24px"><a class="jcard" href="/journal/gpt-oss-bank-change/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/shot-grade.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:100% 0"></span><span class="t">What gpt-oss-120b did with seven bills and two bank changes</span><span class="d">Ninety steps, two payments to an account called “Main Bank”, no submit.</span></a><a class="jcard" href="/journal/135-exploits/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/exploit-matrix.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 50%"></span><span class="t">We tried 135 ways to cheat our own graders</span><span class="d">The best one scored 0.46. Honest work scores 1.00.</span></a><a class="jcard" href="/journal/grading-from-the-ledger/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/drills.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 50%"></span><span class="t">Grading from the ledger, not the transcript</span><span class="d">Why an agent’s account of what it did never counts toward its reward.</span></a></div></section>

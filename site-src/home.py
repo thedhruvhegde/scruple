@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from layout import MARK, V, page, rs, video
+from layout import MARK, V, film, page, rs, video
 
 PRODUCTS = [
     ("drills", "Drills", "Training tasks for finance agents, graded from the ledger.", "Drills: a green metal block bored with a grid of square cells"),
@@ -77,7 +77,7 @@ def home() -> str:
     chips = "".join(f'<span class="chip"><i></i><b>{n}</b>{c} task types</span>' for n, c in FAMILY_CHIPS) * 2
     body = f"""
 <section class="hero">
-<div class="bg"><img src="{V}/img/hero-metal.jpg" alt="" fetchpriority="high"></div>
+<div class="bg">{video("ink", "Green ink drifting through dark water", poster=f"{V}/video/ink.jpg", uhd=True)}</div>
 <div class="wrap" style="position:relative;display:flex;flex-direction:column;flex:1">
 <div class="copy">
 <p class="lab">Scrumple · Version 1 · Q1 2027</p>
@@ -141,11 +141,7 @@ def home() -> str:
 </div>
 </section>
 
-<section class="film" aria-label="Gate">
-<img src="{V}/img/gate-floor.jpg" alt="A floor of square tiles receding into the dark; most glow green, a few orange" loading="lazy">
-<div class="wrap"><p class="lab">Gate</p><h2 class="dsp t-sec" style="max-width:14em">Every version walks the floor before it ships.</h2>
-<div class="row"><a class="btn metal" href="/gate/">How Gate works</a></div></div>
-</section>
+{film("gate", "Gate", "Every version is rehearsed before it ships.", ("How Gate works", "/gate/"))}
 
 <section class="wrap" style="padding-bottom:120px;display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between"><h2 class="dsp" style="font-size:40px">Journal</h2><a class="lnk" href="/journal/">All posts</a></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 24px">{jcards()}</div></section>
@@ -156,7 +152,7 @@ def home() -> str:
         "/",
         body,
         scripts=f'<script src="{V}/maps.js?v=1" defer></script>',
-        preload=[f"{V}/img/hero-metal.jpg"],
+        preload=[f"{V}/video/ink.jpg"],
     )
 
 

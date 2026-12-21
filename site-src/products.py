@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from layout import V, faq, page, product_ld, rs, subnav, video
+from layout import V, faq, page, product_ld, rs, subnav, video, film
 
 ALL = [
     ("drills", "Drills", "Finance training tasks, graded from the ledger"),
@@ -45,6 +45,7 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
 {rs(f"{V}/img/tall-{key}.jpg", hero_alt, cols=80, rows=90, eager=True)}
 </section>
 <section id="overview" class="tiles">{tiles}</section>
+{film(key, f"Scrumple {name}", FILM_LINES[key])}
 {extra}
 <section id="included" class="wrap sec two"><h2 class="dsp t-sec">What’s included</h2><div class="r">{spec(included)}</div></section>
 {compare(key)}
@@ -54,6 +55,13 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
     return page(title, desc, f"/{key}/", html, active=f"/{key}/", scripts=scripts,
                 extra_ld=[product_ld(f"Scrumple {name}", desc, f"/{key}/"), faq_ld], preload=[f"{V}/img/tall-{key}.jpg"])
 
+
+FILM_LINES = {
+    "drills": "Practice that is graded from the ledger, not the transcript.",
+    "replicas": "The app your agent will use, working, with nothing real at stake.",
+    "audit": "We look for every way to win without doing the work.",
+    "gate": "Every version is rehearsed before it ships.",
+}
 
 MAPS = f'<script src="{V}/maps.js?v=1" defer></script>'
 
