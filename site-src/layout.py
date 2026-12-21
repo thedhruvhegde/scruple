@@ -1,0 +1,205 @@
+"""Shared layout for the static site: head, header, footer, structured data."""
+
+from __future__ import annotations
+
+import json
+from html import escape
+
+SITE = "https://www.scrumple.org"
+EMAIL = "dhegde@umich.edu"
+GITHUB = "https://github.com/thedhruvhegde/scruple"
+LINKEDIN = ""  # add the company page URL once it is known
+V = "/assets/v2"
+BUILD = "20261221"
+
+MARK = (
+    '<svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" '
+    'd="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg>'
+)
+
+NAV = [
+    ("Drills", "/drills/"),
+    ("Replicas", "/replicas/"),
+    ("Audit", "/audit/"),
+    ("Gate", "/gate/"),
+    ("Demo", "/demo/"),
+    ("Pricing", "/pricing/"),
+    ("Journal", "/journal/"),
+]
+
+ORG = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": SITE + "/#org",
+    "name": "Scrumple",
+    "url": SITE + "/",
+    "logo": SITE + "/assets/v2/img/logo-512.png",
+    "image": SITE + "/assets/v2/img/og.jpg",
+    "email": EMAIL,
+    "description": (
+        "Scrumple builds training tasks, working copies of finance apps, audits and "
+        "release checks for AI agents that handle company money."
+    ),
+    "founder": {"@type": "Person", "name": "Dhruv Hegde"},
+    "sameAs": [u for u in (GITHUB, LINKEDIN) if u],
+}
+WEBSITE = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": SITE + "/#site",
+    "name": "Scrumple",
+    "alternateName": ["Scrumple AI", "scrumple.org"],
+    "url": SITE + "/",
+    "publisher": {"@id": SITE + "/#org"},
+}
+
+
+def ld(obj: dict) -> str:
+    return '<script type="application/ld+json">' + json.dumps(obj, separators=(",", ":")) + "</script>"
+
+
+def crumbs(path: str, title: str) -> dict:
+    items = [{"@type": "ListItem", "position": 1, "name": "Scrumple", "item": SITE + "/"}]
+    if path != "/":
+        items.append({"@type": "ListItem", "position": 2, "name": title, "item": SITE + path})
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+
+
+def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list[dict] | None = None,
+         og_type: str = "website", preload: list[str] | None = None) -> str:
+    url = SITE + path
+    blocks = [ORG, WEBSITE] if path == "/" else [ORG]
+    blocks = [*blocks, crumbs(path, title.split(":")[0].split(" · ")[0]), *(extra_ld or [])]
+    pre = "".join(f'<link rel="preload" as="image" href="{p}" fetchpriority="high">' for p in (preload or []))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{escape(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#040706">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="{escape(title)}">
+<meta property="og:description" content="{escape(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}{V}/img/{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{escape(title)}">
+<meta name="twitter:description" content="{escape(desc)}">
+<meta name="twitter:image" content="{SITE}{V}/img/{og}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="{V}/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="{V}/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="{V}/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{V}/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="{V}/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+{pre}<link rel="stylesheet" href="{V}/kit.css?v={BUILD}">
+<link rel="stylesheet" href="{V}/site.css?v={BUILD}">
+{"".join(ld(b) for b in blocks)}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+"""
+
+
+def header(active: str = "") -> str:
+    links = "".join(
+        f'<a href="{href}"{" aria-current=page" if href == active else ""}>{name}</a>' for name, href in NAV
+    )
+    return f"""<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home">{MARK}Scrumple</a>
+<nav class="navl" aria-label="Main">{links}</nav>
+<div class="hdr-r"><a class="btn line sm" href="/company/#contact">Contact sales</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu">{links}<a href="/company/#contact">Contact sales</a></nav>
+</header>
+"""
+
+
+def subnav(name: str, links: list[tuple[str, str]], cta: tuple[str, str]) -> str:
+    ls = "".join(f'<a class="fog" href="{h}">{t}</a>' for t, h in links)
+    return f"""<div class="subnav"><div class="wrap"><p>{name}</p><div class="row">{ls}<a class="btn metal sm" href="{cta[1]}">{cta[0]}</a></div></div></div>
+"""
+
+
+def footer(scripts: str = "") -> str:
+    return f"""<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="fog" href="{GITHUB}">GitHub</a>{f' · <a class="fog" href="{LINKEDIN}">LinkedIn</a>' if LINKEDIN else ""}</span></div>
+</footer>
+<script src="{V}/kit.js?v={BUILD}" defer></script>
+{scripts}
+</body>
+</html>
+"""
+
+
+def page(title: str, desc: str, path: str, body: str, *, active: str = "", scripts: str = "", **kw) -> str:
+    return head(title, desc, path, **kw) + header(active) + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts)
+
+
+def rs(src: str, alt: str, *, cols: int = 112, rows: int = 70, cls: str = "", style: str = "",
+       start: str = "", eager: bool = False) -> str:
+    """A square-dot picture that resolves into `src` under the pointer."""
+    st = f' data-start="{start}"' if start else ""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (
+        f'<div class="rs {cls}" data-cols="{cols}" data-rows="{rows}"{st} style="aspect-ratio:{cols}/{rows};{style}">'
+        f'<img src="{src}" alt="{escape(alt)}" {load} decoding="async"><canvas aria-hidden="true"></canvas></div>'
+    )
+
+
+def video(name: str, label: str, *, cls: str = "vid auto", poster: str | None = None, loop: bool = True) -> str:
+    p = poster or f"{V}/video/{name}.jpg"
+    return (
+        f'<video class="{cls}" data-lazy muted playsinline{" loop" if loop else ""} preload="none" poster="{p}" aria-label="{escape(label)}">'
+        f'<source data-src="{V}/video/{name}.webm" type="video/webm"><source data-src="{V}/video/{name}.mp4" type="video/mp4"></video>'
+    )
+
+
+def faq(items: list[tuple[str, str]], *, open_first: bool = True) -> tuple[str, dict]:
+    html = "".join(
+        f'<details{" open" if i == 0 and open_first else ""}><summary>{escape(q)}</summary><p>{a}</p></details>'
+        for i, (q, a) in enumerate(items)
+    )
+    import re
+
+    data = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}}
+            for q, a in items
+        ],
+    }
+    return f'<div class="faq">{html}</div>', data
+
+
+def product_ld(name: str, desc: str, path: str, price: str | None = None) -> dict:
+    out: dict = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": name,
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS",
+        "description": desc,
+        "url": SITE + path,
+        "publisher": {"@id": SITE + "/#org"},
+    }
+    if price:
+        out["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "USD", "url": SITE + "/pricing/"}
+    return out

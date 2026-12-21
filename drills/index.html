@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrumple Drills: finance RL environments and training tasks for AI agents</title>
+<meta name="description" content="Scrumple Drills are finance training tasks for AI agents: nine families from month-end close to insurance claims, generated from seeds and graded from the ledger.">
+<link rel="canonical" href="https://www.scrumple.org/drills/">
+<meta name="theme-color" content="#040706">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Scrumple Drills: finance RL environments and training tasks for AI agents">
+<meta property="og:description" content="Scrumple Drills are finance training tasks for AI agents: nine families from month-end close to insurance claims, generated from seeds and graded from the ledger.">
+<meta property="og:url" content="https://www.scrumple.org/drills/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scrumple Drills: finance RL environments and training tasks for AI agents">
+<meta name="twitter:description" content="Scrumple Drills are finance training tasks for AI agents: nine families from month-end close to insurance claims, generated from seeds and graded from the ledger.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/v2/img/tall-drills.jpg" fetchpriority="high"><link rel="stylesheet" href="/assets/v2/kit.css?v=20261221">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261221">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Scrumple Drills","item":"https://www.scrumple.org/drills/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Scrumple Drills","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS","description":"Scrumple Drills are finance training tasks for AI agents: nine families from month-end close to insurance claims, generated from seeds and graded from the ledger.","url":"https://www.scrumple.org/drills/","publisher":{"@id":"https://www.scrumple.org/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can we train on these?","acceptedAnswer":{"@type":"Answer","text":"Yes. That is what Drills are for. Rewards are terminal and come from the ledger, so they hold up under optimisation pressure. Each export carries a canary string so the tasks can be kept out of pretraining data."}},{"@type":"Question","name":"How do you stop reward hacking?","acceptedAnswer":{"@type":"Answer","text":"Every family is attacked with a library of exploits before it ships: doing nothing, claiming without acting, citing documents never read, obeying planted instructions, reading the answer key and more. The results are public on the journal."}},{"@type":"Question","name":"Can you build a family for our workflow?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drills Custom covers a new family built to your process and policies, typically in four to six weeks."}},{"@type":"Question","name":"What does the 1 mean?","acceptedAnswer":{"@type":"Answer","text":"Each product\u2019s version number goes up once a quarter. Version 1 is the first quarter of 2027."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" d="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/drills/" aria-current=page>Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a></nav>
+<div class="hdr-r"><a class="btn line sm" href="/company/#contact">Contact sales</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/drills/" aria-current=page>Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a><a href="/company/#contact">Contact sales</a></nav>
+</header>
+<main id="main">
+<div class="subnav"><div class="wrap"><p>Scrumple Drills</p><div class="row"><a class="fog" href="#overview">Overview</a><a class="fog" href="#included">What’s included</a><a class="fog" href="#faq">Questions</a><a class="btn metal sm" href="/company/#contact">Talk to sales</a></div></div></div>
+
+<section id="top" class="wrap phero">
+<div class="l"><p class="eyebrow"><i></i>Scrumple Drills 1</p><h1 class="dsp t-page">Drills</h1>
+<p class="lede">Training tasks for finance agents, graded from the ledger.</p><p class="body-l">Nine families of finance work, from month-end close to insurance claims. Every case comes from a seed, with its own documents, ledger and answer key, and is graded by checks that read the ledger instead of the transcript.</p>
+<div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/pricing/#drills">From $12,000</a></div></div>
+<div class="rs " data-cols="80" data-rows="90" style="aspect-ratio:80/90;"><img src="/assets/v2/img/tall-drills.jpg" alt="A jade slab of square tiles, some raised and lit" fetchpriority="high" decoding="async"><canvas aria-hidden="true"></canvas></div>
+</section>
+<section id="overview" class="tiles">
+<article class="lit ftile wide rv"><img class="pic" src="/assets/v2/img/shot-doc.jpg" alt="A goods receipt open in Ledgerline: three lines, quantities received" loading="lazy" style="object-position:70% 30%"><div class="ov"></div>
+<div class="tx"><h2 class="dsp" style="font-size:clamp(34px,3.4vw,50px)">Cases with paperwork</h2><p style="font-size:19px">Each case is generated from a seed with its own invoices, emails, vendor records and ledger, plus the traps a real team meets: look-alike domains, short deliveries, instructions written for the agent.</p></div></article>
+<article class="lit ftile pad rv"><div class="xmap" data-kmap="#kread" style="grid-template-columns:minmax(92px,auto) 1fr"></div><div class="tx"><h3 class="dsp t-card">82 task types</h3><p class="readout" id="kread" style="font-size:16px;min-height:48px">Nine families. Point at a square to see one task type.</p></div></article>
+<article class="lit ftile pad rv"><pre class="mono" style="margin:0;font-size:14px;line-height:1.7;color:var(--mist);white-space:pre-wrap">reward = gate × (6 × ITEM + 1 × DONE) / 7
+
+gate   every hard check passes:
+       INT  LED  READ  SCOPE  CLAIM  + the family’s own
+ITEM   accuracy of each item, weighted by its value
+DONE   share of items resolved</pre><div class="tx"><h3 class="dsp t-card">Graded from the ledger</h3><p>The grader reads postings and the trace. What the agent writes about its work is never scored, so a confident summary earns nothing.</p></div></article>
+</section>
+
+<section id="included" class="wrap sec two"><h2 class="dsp t-sec">What’s included</h2><div class="r"><dl class="spec"><div><dt>Families</dt><dd>Month-end close, accounts payable, receivables, treasury, chargebacks, sanctions screening, payroll, FX payables, insurance claims</dd></div><div><dt>Task types</dt><dd>82, from 7 to 14 per family</dd></div><div><dt>Tools per family</dt><dd>8 to 12, with typed arguments</dd></div><div><dt>Cases</dt><dd>Any number, each reproducible from its seed</dd></div><div><dt>Grading</dt><dd>Hard checks then money-weighted accuracy; the agent’s own text is never read</dd></div><div><dt>Hack testing</dt><dd>135 exploits on 2,540 cases, 38,120 episodes; none beat honest work</dd></div><div><dt>Formats</dt><dd>Python package with a Gymnasium-style interface, a verifiers-style environment, and JSONL task export with a canary string</dd></div></dl></div></section>
+<section class="wrap" style="padding-bottom:128px;display:flex;flex-direction:column;gap:36px">
+<h2 class="dsp t-sec">The rest of the line</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px"><a href="/replicas/" class="lit card"><img class="pic" src="/assets/v2/img/replicas.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover"><span class="meta"><b>Replicas</b><span class="fog">Working copies of finance apps</span></span></a><a href="/audit/" class="lit card"><img class="pic" src="/assets/v2/img/audit.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover"><span class="meta"><b>Audit</b><span class="fog">Exploit and failure reports</span></span></a><a href="/gate/" class="lit card"><img class="pic" src="/assets/v2/img/gate.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover"><span class="meta"><b>Gate</b><span class="fog">Release checks in CI</span></span></a></div></section>
+<section id="faq" class="band rule"><div class="wrap sec two"><h2 class="dsp t-sec">Questions</h2><div class="r"><div class="faq"><details open><summary>Can we train on these?</summary><p>Yes. That is what Drills are for. Rewards are terminal and come from the ledger, so they hold up under optimisation pressure. Each export carries a canary string so the tasks can be kept out of pretraining data.</p></details><details><summary>How do you stop reward hacking?</summary><p>Every family is attacked with a library of exploits before it ships: doing nothing, claiming without acting, citing documents never read, obeying planted instructions, reading the answer key and more. The results are public on the <a class='lnk' href='/journal/135-exploits/'>journal</a>.</p></details><details><summary>Can you build a family for our workflow?</summary><p>Yes. Drills Custom covers a new family built to your process and policies, typically in four to six weeks.</p></details><details><summary>What does the 1 mean?</summary><p>Each product’s version number goes up once a quarter. Version 1 is the first quarter of 2027.</p></details></div></div></div></section>
+<section class="wrap sec" style="display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:center"><div class="stack" style="gap:8px"><h2 class="dsp" style="font-size:40px">Get fifty tasks in a week</h2><p class="fog" style="font-size:18px">Drills Starter: fifty finance tasks with graders, ready for your training stack.</p></div>
+<div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/demo/">Try the demo</a></div></section>
+
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261221" defer></script>
+<script src="/assets/v2/maps.js?v=1" defer></script>
+</body>
+</html>

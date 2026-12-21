@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrumple Gate: release checks for AI agents in CI</title>
+<meta name="description" content="Scrumple Gate runs each new AI agent version against the current one on the same finance cases and returns RELEASE, HOLD or BLOCK with reasons, from a GitHub Action.">
+<link rel="canonical" href="https://www.scrumple.org/gate/">
+<meta name="theme-color" content="#040706">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Scrumple Gate: release checks for AI agents in CI">
+<meta property="og:description" content="Scrumple Gate runs each new AI agent version against the current one on the same finance cases and returns RELEASE, HOLD or BLOCK with reasons, from a GitHub Action.">
+<meta property="og:url" content="https://www.scrumple.org/gate/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scrumple Gate: release checks for AI agents in CI">
+<meta name="twitter:description" content="Scrumple Gate runs each new AI agent version against the current one on the same finance cases and returns RELEASE, HOLD or BLOCK with reasons, from a GitHub Action.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/v2/img/tall-gate.jpg" fetchpriority="high"><link rel="stylesheet" href="/assets/v2/kit.css?v=20261221">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261221">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Scrumple Gate","item":"https://www.scrumple.org/gate/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Scrumple Gate","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS","description":"Scrumple Gate runs each new AI agent version against the current one on the same finance cases and returns RELEASE, HOLD or BLOCK with reasons, from a GitHub Action.","url":"https://www.scrumple.org/gate/","publisher":{"@id":"https://www.scrumple.org/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a HOLD?","acceptedAnswer":{"@type":"Answer","text":"Not enough evidence either way yet. You choose whether a HOLD passes or fails the check in CI."}},{"@type":"Question","name":"Can we use our own cases?","acceptedAnswer":{"@type":"Answer","text":"Yes, alongside Scrumple\u2019s. Your cases stay in your environment; Gate needs no outbound network."}},{"@type":"Question","name":"Is the sample report real?","acceptedAnswer":{"@type":"Answer","text":"It is a real report from the engine, run on two example agents that ship with the repository. The data is synthetic and labelled so."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" d="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/" aria-current=page>Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a></nav>
+<div class="hdr-r"><a class="btn line sm" href="/company/#contact">Contact sales</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/" aria-current=page>Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a><a href="/company/#contact">Contact sales</a></nav>
+</header>
+<main id="main">
+<div class="subnav"><div class="wrap"><p>Scrumple Gate</p><div class="row"><a class="fog" href="#overview">Overview</a><a class="fog" href="#included">What’s included</a><a class="fog" href="#faq">Questions</a><a class="btn metal sm" href="/company/#contact">Talk to sales</a></div></div></div>
+
+<section id="top" class="wrap phero">
+<div class="l"><p class="eyebrow"><i></i>Scrumple Gate 1</p><h1 class="dsp t-page">Gate</h1>
+<p class="lede">A release check that passes, holds or blocks each agent version from your CI.</p><p class="body-l">Gate runs a new agent version and the current one on the same cases, compares them pair by pair, and returns RELEASE, HOLD or BLOCK with the reasons. Guard, in beta, checks each payment a live agent makes against the same rules.</p>
+<div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/pricing/#gate">From $2,000 a month</a></div></div>
+<div class="rs " data-cols="80" data-rows="90" style="aspect-ratio:80/90;"><img src="/assets/v2/img/tall-gate.jpg" alt="An olivine metal frame holding square tokens, one of them lit" fetchpriority="high" decoding="async"><canvas aria-hidden="true"></canvas></div>
+</section>
+<section id="overview" class="tiles">
+<article class="lit ftile pad rv"><pre class="mono" style="margin:0;font-size:14px;line-height:1.7;color:var(--mist);white-space:pre-wrap"># .github/workflows/agent.yml
+# scrumple ci init writes this
+- uses: thedhruvhegde/scruple@main
+  with:
+    config: scruple.toml
+    comment: "true"
+# verdict: RELEASE, HOLD or BLOCK</pre><div class="tx"><h3 class="dsp t-card">In your CI</h3><p>A GitHub Action and a command, <span class="mono">scrumple gate ci</span>. The verdict lands on the pull request with its reasons.</p></div></article>
+<article class="lit ftile rv"><img class="pic" src="/assets/v2/img/tall-gate.jpg" alt="" loading="lazy"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Paired, with intervals</h3><p>Both versions run the same cases. Gate compares them case by case and reports which decisions changed and which checks newly fail.</p></div></article>
+</section>
+
+<section class="wrap sec stack" style="gap:36px">
+<div class="stack" style="gap:12px"><h2 class="dsp t-sec">A sample report</h2><p class="body-l">Two example agents on the same 200 cases. Version 1 is certified above a 90% gate pass rate; version 2 newly fails a payment check in 40 cases and is blocked. Synthetic sample from the example agents in the repository.</p></div>
+<div class="gr">
+<div class="lit verdict"><span class="fog">Version 1</span><span class="v rel">RELEASE</span><p>Gate pass rate certified above 90% at alpha 0.05. 200 cases graded.</p></div>
+<div class="lit verdict"><span class="fog">Version 2</span><span class="v blk">BLOCK</span><p>Evidence the gate pass rate is below 90%. Newly failing: PAY-OOB in 40 cases.</p></div>
+<div class="lit verdict"><span class="fog">By environment, version 2 against version 1</span><div class="bars" style="margin-top:8px">
+<div class="bar"><span>Commerce</span><span class="t"><i style="width:49.7%"></i></span><span class="num">0.50</span></div>
+<div class="bar"><span>Payables</span><span class="t"><i class="b" style="width:60%"></i></span><span class="num">0.60</span></div>
+<div class="bar"><span>All pairs</span><span class="t"><i style="width:54.9%"></i></span><span class="num">0.55</span></div></div>
+<p class="fog" style="font-size:13px">Mean reward; version 1 scores 1.00 everywhere. Difference −0.45, 95% interval −0.52 to −0.38.</p></div>
+</div>
+<div class="lit" style="padding:28px;display:flex;flex-wrap:wrap;gap:28px;align-items:center">
+<div style="flex:1 1 300px" class="stack"><h3 class="dsp t-card">200 paired cases</h3><p class="readout" id="pread" style="font-size:16px">One square per case. Point at one.</p>
+<div class="key"><span><i style="background:#16241D"></i>Same decisions</span><span><i style="background:#2FD283"></i>Different, same grade</span><span><i style="background:#FFB4A2"></i>Regression</span></div></div>
+<div class="sq" data-pmap="#pread" style="flex:2 1 480px;grid-template-columns:repeat(25,minmax(0,1fr))"></div>
+</div>
+</section>
+<section id="included" class="wrap sec two"><h2 class="dsp t-sec">What’s included</h2><div class="r"><dl class="spec"><div><dt>Verdicts</dt><dd>RELEASE, HOLD or BLOCK, with the checks and cases behind each</dd></div><div><dt>Statistics</dt><dd>Paired comparison with confidence intervals; sequential tests on the gate pass rate</dd></div><div><dt>Integration</dt><dd>GitHub Action, command line, pull-request comment</dd></div><div><dt>Record</dt><dd>A hash-chained audit trail of every verdict</dd></div><div><dt>Rehearsal</dt><dd>A one-off full cycle at a company built to your customer’s policy, before the subscription starts</dd></div><div><dt>Guard</dt><dd>Beta. Checks each payment a live agent makes before it goes out</dd></div></dl></div></section>
+<section class="wrap" style="padding-bottom:128px;display:flex;flex-direction:column;gap:36px">
+<h2 class="dsp t-sec">The rest of the line</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px"><a href="/drills/" class="lit card"><img class="pic" src="/assets/v2/img/drills.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover"><span class="meta"><b>Drills</b><span class="fog">Finance training tasks, graded from the ledger</span></span></a><a href="/replicas/" class="lit card"><img class="pic" src="/assets/v2/img/replicas.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover"><span class="meta"><b>Replicas</b><span class="fog">Working copies of finance apps</span></span></a><a href="/audit/" class="lit card"><img class="pic" src="/assets/v2/img/audit.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover"><span class="meta"><b>Audit</b><span class="fog">Exploit and failure reports</span></span></a></div></section>
+<section id="faq" class="band rule"><div class="wrap sec two"><h2 class="dsp t-sec">Questions</h2><div class="r"><div class="faq"><details open><summary>What is a HOLD?</summary><p>Not enough evidence either way yet. You choose whether a HOLD passes or fails the check in CI.</p></details><details><summary>Can we use our own cases?</summary><p>Yes, alongside Scrumple’s. Your cases stay in your environment; Gate needs no outbound network.</p></details><details><summary>Is the sample report real?</summary><p>It is a real report from the engine, run on two example agents that ship with the repository. The data is synthetic and labelled so.</p></details></div></div></div></section>
+<section class="wrap sec" style="display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:center"><div class="stack" style="gap:8px"><h2 class="dsp" style="font-size:40px">Start with a Rehearsal</h2><p class="fog" style="font-size:18px">One full cycle at a company built to your customer’s policy, then Gate on every release.</p></div>
+<div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/demo/">Try the demo</a></div></section>
+
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261221" defer></script>
+<script src="/assets/v2/maps.js?v=1" defer></script>
+</body>
+</html>
