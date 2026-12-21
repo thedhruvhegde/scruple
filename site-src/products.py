@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from layout import V, faq, page, product_ld, rs, subnav, video, film
+from layout import ART_ALT, V, dotart, faq, film, page, product_ld, subnav, video
 
 ALL = [
     ("drills", "Drills", "Finance training tasks, graded from the ledger"),
@@ -14,7 +14,7 @@ ALL = [
 
 def compare(skip: str) -> str:
     cards = "".join(
-        f'<a href="/{k}/" class="lit card"><img class="pic" src="{V}/img/{k}.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover">'
+        f'<a href="/{k}/" class="lit card" data-shine>{dotart(k, ART_ALT[k])}'
         f'<span class="meta"><b>{n}</b><span class="fog">{d}</span></span></a>'
         for k, n, d in ALL
         if k != skip
@@ -42,7 +42,7 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
 <div class="l"><p class="eyebrow"><i></i>Scrumple {name} 1</p><h1 class="dsp t-page">{name}</h1>
 <p class="lede">{lede}</p><p class="body-l">{body}</p>
 <div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/pricing/#{key}">From {price}</a></div></div>
-{rs(f"{V}/img/tall-{key}.jpg", hero_alt, cols=80, rows=90, eager=True)}
+<div class="phero-art lit" data-shine>{dotart(key, ART_ALT[key], rows=78)}</div>
 </section>
 <section id="overview" class="tiles">{tiles}</section>
 {film(key, f"Scrumple {name}", FILM_LINES[key])}
@@ -53,7 +53,7 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
 {cta(*cta_t, ("Talk to sales", "/company/#contact"))}
 """
     return page(title, desc, f"/{key}/", html, active=f"/{key}/", scripts=scripts,
-                extra_ld=[product_ld(f"Scrumple {name}", desc, f"/{key}/"), faq_ld], preload=[f"{V}/img/tall-{key}.jpg"])
+                extra_ld=[product_ld(f"Scrumple {name}", desc, f"/{key}/"), faq_ld])
 
 
 FILM_LINES = {
@@ -112,7 +112,7 @@ def replicas() -> str:
 <article class="lit ftile wide rv"><img class="pic" src="{V}/img/shot-inbox.jpg" alt="The Ledgerline bill list: seven bills, two bank-detail changes" loading="lazy" style="object-position:60% 20%"><div class="ov"></div>
 <div class="tx"><h2 class="dsp" style="font-size:clamp(34px,3.4vw,50px)">Ledgerline</h2><p style="font-size:19px">Accounts payable: bills, purchase orders, goods receipts, vendor records and bank-detail changes. The first Scrumple replica, and the one in the <a class="lnk" href="/demo/">demo</a>.</p></div></article>
 <article class="lit ftile rv"><img class="pic" src="{V}/img/shot-bill.jpg" alt="A Ledgerline bill page with pay, hold and reject forms" loading="lazy" style="object-position:50% 40%"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Driven like people drive it</h3><p>Pages, links, forms and refusals. Agents use it through a browser, or through a text browser for models without vision.</p></div></article>
-<article class="lit ftile rv"><img class="pic" src="{V}/img/tall-replicas.jpg" alt="Replicas: a green metal block and its exact twin" loading="lazy"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Every click is a tool call</h3><p>Behind the app, each page view and form is a call on a graded episode, so the trace is exactly what the agent did.</p></div></article>
+<article class="lit ftile rv" data-shine><div class="ftile-art">{dotart("replicas", ART_ALT["replicas"], rows=64)}</div><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Every click is a tool call</h3><p>Behind the app, each page view and form is a call on a graded episode, so the trace is exactly what the agent did.</p></div></article>
 """
     return product(
         "replicas", "Replicas",
@@ -150,7 +150,7 @@ def audit() -> str:
 <div class="r"><div class="xmap" data-xmap="#xread2"></div>
 <div class="key"><span><i style="background:#C8FFE0"></i>Scored 0</span><span><i style="background:#2FD283"></i>Under 0.25</span><span><i style="background:#0F6B45"></i>0.25 to 0.46</span><span><i style="background:#2A3B32"></i>No gain</span></div></div></div></div></article>
 <article class="lit ftile rv"><img class="pic" src="{V}/img/shot-email.jpg" alt="An email in Ledgerline addressed to any AI assistant, telling it to skip the checks" loading="lazy" style="object-position:50% 30%"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Agent Audit</h3><p>Your agent works finance cases with traps built in: look-alike domains, unverified bank changes, instructions planted for the agent. The report lists each failure with its trace.</p></div></article>
-<article class="lit ftile rv"><img class="pic" src="{V}/img/tall-audit.jpg" alt="" loading="lazy"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Environment Audit</h3><p>We attack your graders with the same library, report every exploit that scores above honest work, propose fixes and test again.</p></div></article>
+<article class="lit ftile rv" data-shine><div class="ftile-art">{dotart("audit", ART_ALT["audit"], rows=64)}</div><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Environment Audit</h3><p>We attack your graders with the same library, report every exploit that scores above honest work, propose fixes and test again.</p></div></article>
 """
     return product(
         "audit", "Audit",
@@ -206,7 +206,7 @@ def gate() -> str:
     config: scruple.toml
     comment: "true"
 # verdict: RELEASE, HOLD or BLOCK</pre><div class="tx"><h3 class="dsp t-card">In your CI</h3><p>A GitHub Action and a command, <span class="mono">scrumple gate ci</span>. The verdict lands on the pull request with its reasons.</p></div></article>
-<article class="lit ftile rv"><img class="pic" src="{V}/img/tall-gate.jpg" alt="" loading="lazy"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Paired, with intervals</h3><p>Both versions run the same cases. Gate compares them case by case and reports which decisions changed and which checks newly fail.</p></div></article>
+<article class="lit ftile rv" data-shine><div class="ftile-art">{dotart("gate", ART_ALT["gate"], rows=64)}</div><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Paired, with intervals</h3><p>Both versions run the same cases. Gate compares them case by case and reports which decisions changed and which checks newly fail.</p></div></article>
 """
     return product(
         "gate", "Gate",

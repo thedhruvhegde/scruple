@@ -10,7 +10,7 @@ EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
 LINKEDIN = ""  # add the company page URL once it is known
 V = "/assets/v2"
-BUILD = "20261221"
+BUILD = "20261221c"
 
 MARK = (
     '<svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" '
@@ -142,6 +142,7 @@ def footer(scripts: str = "") -> str:
 <div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="fog" href="{GITHUB}">GitHub</a>{f' · <a class="fog" href="{LINKEDIN}">LinkedIn</a>' if LINKEDIN else ""}</span></div>
 </footer>
 <script src="{V}/kit.js?v={BUILD}" defer></script>
+<script src="{V}/dots.js?v={BUILD}" defer></script>
 {scripts}
 </body>
 </html>
@@ -161,6 +162,22 @@ def rs(src: str, alt: str, *, cols: int = 112, rows: int = 70, cls: str = "", st
         f'<div class="rs {cls}" data-cols="{cols}" data-rows="{rows}"{st} style="aspect-ratio:{cols}/{rows};{style}">'
         f'<img src="{src}" alt="{escape(alt)}" {load} decoding="async"><canvas aria-hidden="true"></canvas></div>'
     )
+
+
+def dotart(key: str, label: str, *, rows: int = 50, cls: str = "") -> str:
+    """A square-dot drawing of one product, drawn by dots.js. It shines under the pointer."""
+    return (
+        f'<canvas class="dart {cls}" data-art="{key}" data-rows="{rows}" width="960" height="{rows * 12}" '
+        f'style="aspect-ratio:80/{rows}" role="img" aria-label="{escape(label)}"></canvas>'
+    )
+
+
+ART_ALT = {
+    "drills": "Three task cards drawn in green squares; the front card's checks tick off and its grade bar fills",
+    "replicas": "Two app windows drawn in green squares, the real app and its working copy, with the same row lit in both",
+    "audit": "A ledger drawn in green squares under a moving lens that shows the planted exploits in red",
+    "gate": "Versions stream as squares through a gate; most pass, one is stopped in red",
+}
 
 
 def video(name: str, label: str, *, cls: str = "vid auto", poster: str | None = None, loop: bool = True,

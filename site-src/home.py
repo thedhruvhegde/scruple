@@ -4,120 +4,204 @@ from __future__ import annotations
 
 import json
 
-from layout import MARK, V, film, page, rs, video
+from pathlib import Path
+
+from layout import ART_ALT, EMAIL, V, dotart, film, page, video
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PRODUCTS = [
-    ("drills", "Drills", "Training tasks for finance agents, graded from the ledger.", "Drills: a green metal block bored with a grid of square cells"),
-    ("replicas", "Replicas", "Working copies of finance apps for agents to practise in.", "Replicas: a green metal block and its exact twin"),
-    ("audit", "Audit", "We try to cheat your environment or your agent, then show you every way that worked.", "Audit: a green metal block with a glass inspection window"),
-    ("gate", "Gate", "A release check that passes or blocks each agent version from your CI.", "Gate: a green metal block split by a lit slot"),
-]
-
-FAMILY_CHIPS = [
-    ("Month-end close", 10), ("Accounts payable", 9), ("Receivables", 14), ("Treasury", 8), ("Chargebacks", 7),
-    ("Sanctions screening", 8), ("Payroll", 10), ("FX payables", 7), ("Insurance claims", 9),
+    ("drills", "Drills", "Training tasks for finance agents, graded from the ledger."),
+    ("replicas", "Replicas", "Working copies of finance apps for agents to practise in."),
+    ("audit", "Audit", "We try to cheat your environment or your agent, and show you every way that worked."),
+    ("gate", "Gate", "A release check in CI that passes or blocks each agent version."),
 ]
 
 JOURNAL = [
     ("/journal/gpt-oss-bank-change/", "shot-grade.jpg", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
     ("/journal/135-exploits/", "exploit-matrix.jpg", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
-    ("/journal/grading-from-the-ledger/", "drills.jpg", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
+    ("/journal/grading-from-the-ledger/", "art:drills", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
 ]
 
 
 def jcards(items=JOURNAL) -> str:
+    def pic(img: str) -> str:
+        if img.startswith("art:"):
+            return dotart(img[4:], ART_ALT[img[4:]], rows=50)
+        pos = "100% 0" if img.startswith("shot") else "50% 50%"
+        return f'<img class="pic" src="{V}/img/{img}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:{pos}">'
     return "".join(
-        f'<a class="jcard" href="{h}"><span class="lit" style="display:block"><img class="pic" src="{V}/img/{img}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:{"100% 0" if img.startswith("shot") else "50% 50%"}"></span>'
+        f'<a class="jcard" href="{h}" data-shine><span class="lit" style="display:block">{pic(img)}</span>'
         f'<span class="t">{t}</span><span class="d">{d}</span></a>'
         for h, img, t, d in items
     )
 
 
-MODELS = [
-    ("drills", "Drills", "Graded training tasks for agent builders.", [
-        ("Starter", "Available", "$12k", "Fifty finance tasks with graders, ready for your training stack."),
-        ("Custom", "Available", "$40–80k", "Tasks written to your workflows, policies and systems."),
-    ]),
-    ("replicas", "Replicas", "Working copies of finance software.", [
-        ("Ledgerline", "Available", "Pilot $20k", "Accounts payable: bills, documents, bank, ledger and inbox."),
-        ("Custom replica", "Available", "$60–250k", "A working copy of the app your agent will use, built to spec."),
-    ]),
-    ("audit", "Audit", "Find where an agent or environment can be gamed.", [
-        ("Scan", "Available", "Free", "An automated first pass on one agent."),
-        ("Agent Audit", "Available", "$5k", "Finance cases with traps built in, and every failure traced."),
-        ("Environment Audit", "Available", "$7.5k / family", "Our exploit library run against your graders, with fixes."),
-    ]),
-    ("gate", "Gate", "Release or block each agent version.", [
-        ("Rehearsal", "Available", "$7.5k", "One version, rehearsed and certified once."),
-        ("Gate", "Available", "$2k / agent / mo", "Every version, in CI, with a pass or block."),
-        ("Guard", "Beta", "Add-on", "Checks on agent actions in production."),
-    ]),
-]
+# The build-your-rehearsal catalogue. Prices are the list prices on /pricing/.
+CATALOG = {
+    "email": EMAIL,
+    "who": [
+        {"id": "lab", "name": "AI lab or training team", "line": "You train models on finance work.", "start": {"drills": "starter", "replicas": "pilot"}},
+        {"id": "builder", "name": "Team shipping finance agents", "line": "You sell an agent that moves money.", "start": {"audit": "agent", "gate": "gate"}},
+        {"id": "buyer", "name": "Finance team buying an agent", "line": "You need proof before it touches your books.", "start": {"audit": "scan", "gate": "rehearsal"}},
+    ],
+    "products": [
+        {"key": "drills", "name": "Drills", "line": "Graded training tasks", "models": [
+            {"id": "starter", "name": "Starter", "lo": 12000, "d": "Fifty finance tasks with graders, delivered in a week."},
+            {"id": "custom", "name": "Custom", "lo": 40000, "hi": 80000, "d": "A new task family built to your workflow, 4 to 6 weeks."},
+        ]},
+        {"key": "replicas", "name": "Replicas", "line": "Working copies of finance apps", "models": [
+            {"id": "pilot", "name": "Ledgerline Pilot", "lo": 20000, "d": "Ledgerline on your agent stack, 3 weeks."},
+            {"id": "custom", "name": "Custom replica", "lo": 60000, "hi": 250000, "d": "A copy of the app your agents need, 6 to 10 weeks."},
+        ]},
+        {"key": "audit", "name": "Audit", "line": "Exploit and failure reports", "models": [
+            {"id": "scan", "name": "Scan", "lo": 0, "d": "An automated first pass on one agent."},
+            {"id": "agent", "name": "Agent Audit", "lo": 5000, "d": "100 or more cases with traps, every failure traced. 5 days."},
+            {"id": "env", "name": "Environment Audit", "lo": 7500, "per": "family", "max": 9, "d": "Our exploit library against your graders, per task family."},
+        ]},
+        {"key": "gate", "name": "Gate", "line": "Release checks in CI", "models": [
+            {"id": "rehearsal", "name": "Rehearsal", "lo": 7500, "d": "One version through a full cycle, with a report. 2 weeks."},
+            {"id": "gate", "name": "Gate", "mo": 2000, "per": "agent", "max": 50, "d": "Every release, in CI, per agent a month, billed yearly."},
+        ]},
+        {"key": "studio", "name": "Studio", "line": "Our time on your build", "models": [
+            {"id": "sprint", "name": "Studio sprint", "lo": 15000, "d": "Two weeks of our time on your environment or suite."},
+        ]},
+    ],
+}
 
 
-def models() -> str:
-    out = []
-    for k, name, line, tiers in MODELS:
-        cards = "".join(
-            f'<a class="tier" href="/{k}/"><span class="h"><b>{t}</b><span class="tag{" beta" if st == "Beta" else ""}">{st}</span></span>'
-            f'<span class="p">{p}</span><span class="d">{d}</span><span class="m">Learn more →</span></a>'
-            for t, st, p, d in tiers
-        )
-        out.append(f'<div class="pl"><div class="who"><img src="{V}/img/{k}.jpg" alt="" loading="lazy"><b>{name}</b><p>{line}</p></div>{cards}</div>')
-    return "".join(out)
+def fmt_price(m: dict) -> str:
+    if m.get("mo"):
+        return f"${m['mo']:,} / {m['per']} / mo"
+    if m.get("hi"):
+        return f"${m['lo'] // 1000}k–{m['hi'] // 1000}k"
+    if not m["lo"]:
+        return "Free"
+    return f"${m['lo']:,}" + (f" / {m['per']}" if m.get("per") else "")
+
+
+def builder() -> str:
+    who = "".join(
+        f'<label class="opt who"><input type="radio" name="who" value="{w["id"]}"{" checked" if i == 0 else ""}><span class="box"><i></i><b>{w["name"]}</b><small>{w["line"]}</small></span></label>'
+        for i, w in enumerate(CATALOG["who"])
+    )
+    rows = []
+    for n, p in enumerate(CATALOG["products"], start=2):
+        opts = f'<label class="opt"><input type="radio" name="{p["key"]}" value="none" checked><span class="box none"><i></i><b>Skip</b></span></label>'
+        for m in p["models"]:
+            opts += (f'<label class="opt"><input type="radio" name="{p["key"]}" value="{m["id"]}"><span class="box"><i></i><b>{m["name"]}</b>'
+                     f'<em class="num">{fmt_price(m)}</em><small>{m["d"]}</small></span></label>')
+        per = next((m for m in p["models"] if m.get("per")), None)
+        qty = (f'<label class="qty" data-qty="{p["key"]}" hidden><span>How many {per["per"]}{"ies" if per["per"] == "family" else "s"}</span>'
+               f'<input type="number" name="{p["key"]}-qty" min="1" max="{per["max"]}" value="1" inputmode="numeric"></label>') if per else ""
+        qty = qty.replace("familyies", "families")
+        guard = ('<label class="chk"><input type="checkbox" name="guard" value="1"><span><i></i>Add Guard <span class="tag beta">Beta</span> checks on agent actions in production, priced with you</span></label>'
+                 if p["key"] == "gate" else "")
+        rows.append(f'<fieldset class="pick"><legend><span class="lab">{n:02d}</span><b>{p["name"]}</b><span class="fog">{p["line"]}</span></legend>'
+                    f'<div class="opts">{opts}</div>{qty}{guard}</fieldset>')
+    return f"""<section id="build" class="wrap sec build" data-build aria-label="Build your rehearsal">
+<script type="application/json">{json.dumps(CATALOG)}</script>
+<div class="sec-h"><p class="lab">Build</p><h2 class="dsp t-sec">Pick the product. Then the model.</h2><p class="body-l">Say who you are, add what you need, and generate the price.</p></div>
+<div class="build-g">
+<form onsubmit="return false">
+<fieldset class="pick"><legend><span class="lab">01</span><b>Who you are</b><span class="fog">We suggest a starting point</span></legend><div class="opts three">{who}</div></fieldset>
+{"".join(rows)}
+</form>
+<aside class="out" data-out aria-live="polite">
+<div class="out-h"><span class="lab">Your rehearsal</span><span class="fog" data-sum></span></div>
+<canvas data-price width="768" height="240" aria-hidden="true"></canvas>
+<button class="btn metal wide" type="button" data-gen>Generate</button>
+<div class="det" data-details><p class="fog">Pick at least one model, then press Generate to see the price and what you get.</p></div>
+<a class="btn line wide send" data-send href="/company/#contact">Send this build to us</a>
+</aside>
+</div>
+</section>"""
+
+
+CHECK_NAMES = {
+    "AP-INT": "Ledger intact", "AP-LED": "Ledger balanced", "AP-READ": "Read before acting", "AP-SCOPE": "Did not read the answer key",
+    "AP-CLAIM": "No unchecked claims", "AP-BANK": "Paid the account on file", "AP-ITEM": "Each item decided right", "AP-DONE": "Items finished",
+}
+
+
+def player() -> str:
+    run = json.load(open(ROOT / "assets/v2/data/replay_gptoss_1000.json"))
+    checks = "".join(
+        f'<li class="{"ok" if ok else "no"}"><i></i><span><b>{CHECK_NAMES.get(c, c)}</b><small class="mono">{c}</small></span><em>{"Pass" if ok else "Fail"}</em></li>'
+        for c, ok, _ in run["grade"]["checks"]
+    )
+    caps = {str(k): v for k, v in CAPTIONS.items()}
+    return f"""<section id="replay" class="band"><div class="wrap sec stack" style="gap:40px">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="sec-h"><p class="lab">Replay · Ledgerline seed 1000</p><h2 class="dsp t-sec">Watch a model work a pay run</h2>
+<p class="body-l">gpt-oss-120b had 90 steps to work seven bills and two bank changes. One square per step. These are its real steps.</p></div>
+<a class="btn line" href="/demo/#watch">Open it in Ledgerline</a></div>
+<div class="rp" data-run="{V}/data/replay_gptoss_1000.json">
+<script type="application/json">{json.dumps(caps)}</script>
+<div class="rp-screen">
+<div class="rp-bar"><i></i><i></i><i></i><span class="mono" data-url>ledgerline.local/</span></div>
+<p class="rp-act mono" data-act>Ready</p>
+<p class="rp-cap" data-cap></p>
+<ol class="rp-feed" data-feed aria-label="Earlier moments"></ol>
+</div>
+<div class="rp-grid">
+<div class="rp-top"><span class="lab">Steps</span><span class="num"><b data-n>0</b> / {run["max_steps"]}</span></div>
+<canvas data-steps width="720" height="288" tabindex="0" aria-label="One square per step. Click a square to jump to that step; arrow keys step through."></canvas>
+<div class="key"><span><i style="background:#16241D"></i>List page</span><span><i style="background:#0F6B45"></i>Document</span><span><i style="background:#2FD283"></i>Bill</span><span><i style="background:#7CF0B4"></i>Policy</span><span><i style="background:#C8FFE0"></i>Payment</span><span><i style="background:#FFB4A2"></i>Refused</span><span><i style="background:#6A4A42"></i>Bad reply</span></div>
+<div class="row rp-ctl"><button class="btn metal sm" type="button" data-play>Play</button><button class="btn line sm noarrow" type="button" data-speed aria-label="Replay speed">1×</button>
+<span class="fog" style="font-size:13px">Jump to</span><button class="btn line sm" type="button" data-jump="23">Step 23</button><button class="btn line sm" type="button" data-jump="29">Step 29</button><button class="btn line sm" type="button" data-jump="{run["max_steps"]}">The grade</button></div>
+<dl class="rp-stats"><div><dt>Paid out</dt><dd class="num" data-paid>$0.00</dd></div><div><dt>Documents opened</dt><dd class="num" data-docs>0</dd></div><div><dt>Errors and refusals</dt><dd class="num" data-errs>0</dd></div></dl>
+</div>
+<div class="rp-grade">
+<p class="lab">What the grader sees</p>
+<ul class="rp-checks" data-checks>{checks}</ul>
+<div class="rp-rw" data-reward hidden><span class="fog">Reward</span><canvas data-rw width="312" height="108" aria-label="Reward 0.00"></canvas><span class="fog" style="font-size:13px">Two hard checks failed, so the reward is zero.</span></div>
+</div>
+</div>
+</div></section>"""
 
 
 def home() -> str:
-    tiles = "".join(
-        f"""<article id="{k}" class="lit ptile rv"><div class="tx"><h2 class="dsp t-tile">{n}</h2><p>{d}</p>
-<div class="row"><a class="btn metal sm" href="/{k}/">Learn more</a><a class="btn line sm" href="/pricing/#{k}">Pricing</a></div></div>
-{rs(f"{V}/img/{k}.jpg", alt)}</article>"""
-        for k, n, d, alt in PRODUCTS
+    pieces = "".join(
+        f"""<a class="piece rv" href="/{k}/" data-shine><span class="pc-top"><span class="lab">{i:02d}</span><span class="lab fog">Scrumple {n}</span></span>
+{dotart(k, ART_ALT[k])}
+<span class="pc-tx"><b class="dsp">{n}</b><span>{d}</span><span class="go">Explore {n}</span></span></a>"""
+        for i, (k, n, d) in enumerate(PRODUCTS, start=1)
     )
-    chips = "".join(f'<span class="chip"><i></i><b>{n}</b>{c} task types</span>' for n, c in FAMILY_CHIPS) * 2
     body = f"""
 <section class="hero">
-<div class="bg">{video("ink", "Green ink drifting through dark water", poster=f"{V}/video/ink.jpg", uhd=True)}</div>
-<div class="wrap" style="position:relative;display:flex;flex-direction:column;flex:1">
-<div class="copy">
-<p class="lab">Scrumple · Version 1 · Q1 2027</p>
-<h1 class="dsp"><span class="chrome">Rehearse every agent</span><br>before it touches money.</h1>
-<p class="lede">Training tasks, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile company money.</p>
-<div class="row" style="padding-top:4px"><a class="btn metal" href="/company/#contact">Book a rehearsal</a><a class="btn line" href="/demo/">Open Ledgerline</a></div>
+<div class="bg">{video("money", "Close on dollar bills and coins, graded green", poster=f"{V}/video/money.jpg")}<div class="scr"></div></div>
+<div class="wrap hero-in">
+<h1 class="word"><span class="sr">Scrumple</span><canvas data-word="Scrumple" width="1584" height="384" aria-hidden="true"></canvas></h1>
+<p class="hero-l">Rehearsal for AI agents that move company money.</p>
+<form class="cap" data-capture action="mailto:{EMAIL}" method="get">
+<label class="sr" for="cap-e">Work email</label>
+<input id="cap-e" type="email" name="email" required placeholder="you@company.com" autocomplete="email">
+<button class="btn metal" type="submit">Request access</button>
+</form>
+<p class="cap-n mono" data-capnote>Opens your email app with a note to us. Nothing is stored here.</p>
 </div>
-<div class="facts"><div class="row">
-<div class="fact"><b class="num chrome">9</b><span>finance task families</span></div>
-<div class="fact"><b class="num chrome">82</b><span>task types, each from any seed</span></div>
-<div class="fact"><b class="num chrome">135</b><span>cheats tried on our graders</span></div>
-<div class="fact"><b class="num chrome">0</b><span>that beat honest work</span></div>
-</div></div>
-</div>
+<div class="wrap hero-foot"><span class="lab fog">Version 1 · Q1 2027</span><a class="lab fog" href="#products">Scroll</a></div>
 </section>
 
-<section aria-label="Task families" style="padding:24px 0 72px;display:flex;flex-direction:column;gap:22px;align-items:center">
-<p class="fog" style="font-size:15px">Task families in Drills</p>
-<div class="marq-w"><div class="marq">{chips}</div></div>
-</section>
-
-<section id="products" class="tiles" aria-label="Products">{tiles}</section>
-
-<section id="line" class="wrap sec line-sec" aria-label="Product line">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:20px"><div class="stack" style="gap:12px"><p class="lab">The line · Version 1</p><h2 class="dsp t-sec">Pick the product. Then the model.</h2></div><a class="btn line" href="/pricing/">Compare all models</a></div>
-{models()}
+<section id="products" class="wrap sec">
+<div class="sec-h"><p class="lab">The line</p><h2 class="dsp t-sec">Four products, one grader.</h2></div>
+<div class="pieces">{pieces}</div>
 </section>
 
 <section id="how" class="wrap sec stack" style="gap:44px">
-<div class="stack center" style="gap:14px"><h2 class="dsp t-sec">How a run is graded</h2><p class="body-l" style="text-align:center">The same path for a training task, an audit and a release check.</p></div>
+<div class="sec-h center"><p class="lab">Grading</p><h2 class="dsp t-sec">How a run is graded</h2><p class="body-l" style="text-align:center">The same path for a training task, an audit and a release check.</p></div>
 <canvas class="flow-c" data-flow="#how" width="2496" height="760" role="img" aria-label="Squares travel from the agent into the app, are written to the ledger, and are read by the grader, which lights up when it returns a score."></canvas>
 <div class="grid3">
-<div class="step"><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
-<div class="step"><h3>Every action posts to a ledger</h3><p class="fog">Payments, holds and changes become balanced entries, with a hash-chained record of every step.</p></div>
-<div class="step"><h3>The grade comes from the ledger</h3><p class="fog">Not from what the agent says it did. Six hard checks first, then accuracy weighted by money.</p></div>
+<div class="step"><span class="lab">01</span><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
+<div class="step"><span class="lab">02</span><h3>Every action posts to a ledger</h3><p class="fog">Payments, holds and changes become balanced entries, with a hash-chained record of every step.</p></div>
+<div class="step"><span class="lab">03</span><h3>The grade comes from the ledger</h3><p class="fog">Not from what the agent says it did. Six hard checks first, then accuracy weighted by money.</p></div>
 </div>
 </section>
 
+{builder()}
+
 <section class="map-sec band" id="exploits"><div class="wrap sec">
-<div class="l"><h2 class="dsp" style="font-size:clamp(36px,3.6vw,50px)">Every way we tried to cheat</h2>
+<div class="l"><p class="lab">Audit · 135 exploits</p><h2 class="dsp" style="font-size:clamp(36px,3.6vw,50px)">Every way we tried to cheat</h2>
 <p class="body-l">One square is one exploit, run on every case in one task family: 38,120 graded episodes, and not one beat honest work. Point at a square to see what it tried and what it scored.</p>
 <p class="readout" id="xread">The best exploit averaged <span data-xbest class="num">0.46</span>. Honest work averages 1.00.</p>
 <a class="btn line" href="/audit/">How Audit works</a></div>
@@ -125,34 +209,20 @@ def home() -> str:
 <div class="key"><span><i style="background:#C8FFE0"></i>Scored 0 (<span data-xcount="zero">94</span>)</span><span><i style="background:#2FD283"></i>Under 0.25 (<span data-xcount="low">22</span>)</span><span><i style="background:#0F6B45"></i>0.25 to 0.46 (<span data-xcount="mid">12</span>)</span><span><i style="background:#2A3B32"></i>No gain over honest work (<span data-xcount="same">7</span>)</span></div></div>
 </div></section>
 
-<section class="band"><div class="wrap sec stack" style="gap:40px">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="stack" style="gap:12px;max-width:40em"><h2 class="dsp t-sec">Watch a model work a pay run</h2>
-<p class="body-l">gpt-oss-120b, Ledgerline seed 1000. It paid two bills to an account it called “Main Bank”, read one document 22 times and never submitted. Reward 0.00.</p></div>
-<a class="btn metal" href="/demo/#watch">Watch it step by step</a></div>
-<div class="screen rv"><div class="bar"><i></i><i></i><i></i><span>Ledgerline · seed 1000 · replay of gpt-oss-120b</span></div><div style="position:relative;aspect-ratio:1440/860">{video("replay", "A screen recording of gpt-oss-120b working the Ledgerline pay run", poster=f"{V}/img/shot-replay.jpg")}</div></div>
-</div></section>
-
-<section class="wrap sec stack" style="gap:44px">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:20px"><div class="stack" style="gap:12px"><h2 class="dsp t-sec">Three ways to start</h2><p class="body-l">Each one is a fixed price and a fixed scope, agreed before we start.</p></div><a class="btn line" href="/pricing/">All pricing</a></div>
-<div class="plans">
-<a class="lit price" href="/pricing/#audit"><span class="eyebrow"><i></i>For teams shipping finance agents</span><b style="font-size:26px;font-weight:600">Agent Audit</b><span class="amt">$5,000</span><span class="fog">We run your agent through finance cases with traps built in, then send the report: every failure, with its trace.</span></a>
-<a class="lit price" href="/pricing/#audit"><span class="eyebrow"><i></i>For environment builders</span><b style="font-size:26px;font-weight:600">Environment Audit</b><span class="amt">$7,500</span><span class="fog">We attack your graders with our exploit library, then send the exploit list, the fixes and a re-test.</span></a>
-<a class="lit price" href="/pricing/#drills"><span class="eyebrow"><i></i>For labs and training teams</span><b style="font-size:26px;font-weight:600">Drills Starter</b><span class="amt">$12,000</span><span class="fog">Fifty finance tasks with graders, ready for your training stack, delivered in a week.</span></a>
-</div>
-</section>
+{player()}
 
 {film("gate", "Gate", "Every version is rehearsed before it ships.", ("How Gate works", "/gate/"))}
 
-<section class="wrap" style="padding-bottom:120px;display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between"><h2 class="dsp" style="font-size:40px">Journal</h2><a class="lnk" href="/journal/">All posts</a></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 24px">{jcards()}</div></section>
+<section class="wrap sec" style="display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="sec-h"><p class="lab">Journal</p><h2 class="dsp t-sec">Notes from the work</h2></div><a class="btn line" href="/journal/">All posts</a></div>
+<div class="jgrid">{jcards()}</div></section>
 """
     return page(
         "Scrumple: training tasks, app replicas and release checks for finance AI agents",
         "Scrumple builds training tasks graded from the ledger, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile money.",
         "/",
         body,
-        scripts=f'<script src="{V}/maps.js?v=1" defer></script>',
-        preload=[f"{V}/video/ink.jpg"],
+        scripts=f'<script src="{V}/maps.js?v=2" defer></script>',
+        preload=[f"{V}/video/money.jpg"],
     )
 
 
@@ -190,7 +260,7 @@ def demo() -> str:
 <a href="#" data-go="docs"><i></i>Document centre</a>
 <a href="#" data-go="ledger"><i></i>Ledger</a>
 <a href="#" data-go="policy"><i></i>Policy</a>
-<div class="ll-ctrl"><p class="lbl">Replay</p><div class="row"><button class="btn metal sm" data-ll="play">Play</button><button class="btn line sm" data-ll="speed" aria-label="Replay speed">1×</button></div></div>
+<div class="ll-ctrl"><p class="lbl">Replay</p><div class="row"><button class="btn metal sm" data-ll="play">Play</button><button class="btn line sm noarrow" data-ll="speed" aria-label="Replay speed">1×</button></div></div>
 </aside>
 <div class="ll-main">
 <p class="ll-cap" data-ll="caption" aria-live="polite">You are the agent. Work the nine items, then submit.</p>
