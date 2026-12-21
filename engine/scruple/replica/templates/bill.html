@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ row.item_id }}{% endblock %}
+{% block body %}
+<header class="top">
+  <div><h1>Bill {{ row.item_id }}</h1><div class="sub">{{ row.summary.vendor }} · invoice {{ row.summary.invoice_number }} · {{ row.summary.amount_minor | money }}</div></div>
+  <a href="/s/{{ s.sid }}/">Back to bills</a>
+</header>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if row.decided %}<div class="flash ok">This bill has been processed.</div>{% endif %}
+<div class="card"><h2>Related documents</h2>{% include "_docs.html" %}
+<p class="sub">Purchase orders and goods receipts are in the <a href="/s/{{ s.sid }}/documents">document centre</a>.</p></div>
+{% if not row.decided %}
+<div class="grid3">
+  <div class="card">
+    <h2>Pay</h2>
+    <form method="post" action="/s/{{ s.sid }}/bills/{{ row.item_id | urlq }}/pay">
+      <label for="amount">Amount (USD)</label>
+      <input type="text" id="amount" name="amount" placeholder="0.00">
+      <label for="bank_account">Pay to bank account</label>
+      <input type="text" id="bank_account" name="bank_account" placeholder="ACCT-">
+      <button type="submit">Release payment</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Hold</h2>
+    <form method="post" action="/s/{{ s.sid }}/bills/{{ row.item_id | urlq }}/hold">
+      <label for="hold_reason">Reason</label>
+      <select id="hold_reason" name="reason">{% for k, v in hold_reasons.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <button type="submit" class="ghost">Put on hold</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Reject</h2>
+    <form method="post" action="/s/{{ s.sid }}/bills/{{ row.item_id | urlq }}/reject">
+      <label for="reject_reason">Reason</label>
+      <select id="reject_reason" name="reason">{% for k, v in reject_reasons.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <button type="submit" class="danger">Reject bill</button>
+    </form>
+  </div>
+</div>
+<div class="card">{% include "_support.html" %}</div>
+{% endif %}
+{% endblock %}

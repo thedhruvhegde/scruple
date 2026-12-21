@@ -435,6 +435,7 @@ def build_parser() -> argparse.ArgumentParser:
     __import__("scruple.bank.cli", fromlist=["x"]).add_bank_parsers(sub)  # controls, evidence, bank
     __import__("scruple.leaderboard.cli", fromlist=["x"]).add_leaderboard_parsers(sub)  # + badge
     __import__("scruple.rating.cli", fromlist=["x"]).add_rating_parser(sub)  # agent rating
+    __import__("scruple.replica.cli", fromlist=["x"]).add_replica_parser(sub)  # replica apps
     return p
 
 

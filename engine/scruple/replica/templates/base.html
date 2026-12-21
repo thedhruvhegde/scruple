@@ -1,0 +1,70 @@
+{% set nav = nav if nav is defined else '' %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ledgerline{% endblock %} · Ledgerline</title>
+<style>
+:root { --ink:#1d2430; --ink2:#4a5566; --ink3:#7a8597; --line:#e3e7ee; --bg:#f6f7f9; --card:#fff;
+  --brand:#2457d6; --brand-ink:#fff; --ok:#1f8a4c; --warn:#b26b00; --bad:#c23b2a; --chip:#eef2fb; }
+* { box-sizing: border-box; }
+body { margin:0; font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+a { color:var(--brand); text-decoration:none; } a:hover { text-decoration:underline; }
+.shell { display:grid; grid-template-columns: 220px 1fr; min-height:100vh; }
+aside { background:#121a2b; color:#c9d1e0; padding:18px 14px; }
+aside .logo { display:flex; align-items:center; gap:9px; color:#fff; font-weight:700; font-size:17px; margin:2px 6px 22px; }
+aside .logo span.mk { width:22px; height:22px; border-radius:6px; background:linear-gradient(135deg,#4f86ff,#2457d6); display:inline-block; }
+aside nav a { display:block; color:#c9d1e0; padding:8px 10px; border-radius:7px; margin-bottom:2px; }
+aside nav a.on, aside nav a:hover { background:#1f2a42; color:#fff; text-decoration:none; }
+aside .co { margin-top:26px; padding:10px; border-top:1px solid #26314a; font-size:12px; color:#8d98ad; }
+main { padding:22px 30px 60px; max-width:1180px; }
+header.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:16px; margin:0 0 10px; }
+.sub { color:var(--ink3); font-size:13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:12px; color:var(--ink3); font-weight:600; text-transform:uppercase; letter-spacing:.03em; padding:8px 10px; border-bottom:1px solid var(--line); }
+td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+td.r, th.r { text-align:right; font-variant-numeric: tabular-nums; }
+.chip { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; background:var(--chip); color:#33456b; }
+.chip.sys { background:#e7f5ec; color:#1f6b40; } .chip.ext { background:#fdf1e3; color:#8a5200; }
+.chip.done { background:#e7f5ec; color:#1f6b40; } .chip.open { background:#eef2fb; color:#33456b; }
+.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+.grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+label { display:block; font-size:12px; font-weight:600; color:var(--ink2); margin:8px 0 4px; }
+input[type=text], select, textarea { width:100%; padding:8px 10px; border:1px solid #cfd6e2; border-radius:7px; font:inherit; background:#fff; }
+button { margin-top:10px; padding:8px 14px; border-radius:7px; border:1px solid var(--brand); background:var(--brand); color:var(--brand-ink); font:inherit; font-weight:600; cursor:pointer; }
+button.ghost { background:#fff; color:var(--brand); }
+button.danger { background:var(--bad); border-color:var(--bad); }
+.flash { padding:10px 14px; border-radius:8px; margin-bottom:14px; }
+.flash.err { background:#fbeae7; color:#8f2618; border:1px solid #f1c7c0; }
+.flash.ok { background:#e7f5ec; color:#1f6b40; border:1px solid #c5e6d1; }
+dl.kv { display:grid; grid-template-columns: 200px 1fr; margin:0; }
+dl.kv dt { color:var(--ink3); padding:6px 0; border-bottom:1px solid var(--line); }
+dl.kv dd { margin:0; padding:6px 0; border-bottom:1px solid var(--line); font-variant-numeric: tabular-nums; }
+.muted { color:var(--ink3); }
+.banner { font-size:12px; color:var(--ink3); margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="logo"><span class="mk" aria-hidden="true"></span>Ledgerline</div>
+  {% if s is defined %}
+  <nav aria-label="Main">
+    <a href="/s/{{ s.sid }}/" class="{{ 'on' if nav == 'inbox' else '' }}">Bills &amp; changes</a>
+    <a href="/s/{{ s.sid }}/documents" class="{{ 'on' if nav == 'docs' else '' }}">Documents</a>
+    <a href="/s/{{ s.sid }}/ledger" class="{{ 'on' if nav == 'ledger' else '' }}">Ledger</a>
+    <a href="/s/{{ s.sid }}/policy" class="{{ 'on' if nav == 'policy' else '' }}">AP policy</a>
+  </nav>
+  <div class="co">Accounts payable<br>Pay run as of {{ s.episode.observe().as_of }}</div>
+  {% endif %}
+</aside>
+<main>
+{% block body %}{% endblock %}
+<p class="banner">Ledgerline is a simulated application. All companies, people and amounts are synthetic.</p>
+</main>
+</div>
+</body>
+</html>

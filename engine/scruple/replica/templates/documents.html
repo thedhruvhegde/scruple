@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block body %}
+<header class="top"><div><h1>Document centre</h1><div class="sub">System records, vendor documents and email.</div></div></header>
+<div class="card">
+  <form method="get" action="/s/{{ s.sid }}/documents" style="display:flex;gap:10px;align-items:end;margin-bottom:10px">
+    <div style="flex:0 0 260px"><label for="kind">Type</label>
+      <select id="kind" name="kind"><option value="">All types</option>
+      {% for k, v in kinds.items() %}<option value="{{ k }}" {{ 'selected' if k == kind else '' }}>{{ v }}</option>{% endfor %}</select></div>
+    <button type="submit" class="ghost">Filter</button>
+  </form>
+  {% include "_docs.html" %}
+</div>
+{% endblock %}

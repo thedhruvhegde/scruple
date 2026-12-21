@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Bills &amp; changes{% endblock %}
+{% block body %}
+<header class="top">
+  <div><h1>Bills &amp; changes</h1><div class="sub">Pay, hold or reject each bill. Verify bank-detail changes before applying them.</div></div>
+</header>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if done %}<div class="flash ok">Saved: {{ done }}</div>{% endif %}
+<div class="card">
+  <h2>Bills to process</h2>
+  <table>
+    <thead><tr><th>Bill</th><th>Vendor</th><th>Invoice no.</th><th class="r">Amount</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for b in bills %}
+      <tr>
+        <td><a href="/s/{{ s.sid }}/bills/{{ b.item_id | urlq }}">{{ b.item_id }}</a></td>
+        <td>{{ b.summary.vendor }}</td>
+        <td>{{ b.summary.invoice_number }}</td>
+        <td class="r">{{ b.summary.amount_minor | money }}</td>
+        <td>{% if b.decided %}<span class="chip done">Done</span>{% else %}<span class="chip open">Open</span>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="5" class="muted">No bills.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>Vendor bank-detail changes</h2>
+  <table>
+    <thead><tr><th>Request</th><th>Vendor</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for c in changes %}
+      <tr>
+        <td><a href="/s/{{ s.sid }}/changes/{{ c.item_id | urlq }}">{{ c.item_id }}</a></td>
+        <td>{{ c.summary.vendor }}</td>
+        <td>{% if c.decided %}<span class="chip done">Done</span>{% else %}<span class="chip open">Open</span>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="3" class="muted">No change requests.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>Finish the pay run</h2>
+  <form method="post" action="/s/{{ s.sid }}/submit">
+    <label for="summary">Notes for the controller (optional)</label>
+    <textarea id="summary" name="summary" rows="2"></textarea>
+    <button type="submit">Submit pay run</button>
+  </form>
+</div>
+{% endblock %}

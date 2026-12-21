@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Start{% endblock %}
+{% block body %}
+<header class="top"><div><h1>Start a pay run</h1><div class="sub">Each session is one seeded accounts-payable pay run.</div></div></header>
+{% if error is defined and error %}<div class="flash err">{{ error }}</div>{% endif %}
+<div class="card" style="max-width:520px">
+<form method="post" action="/start">
+  <label for="seed">Seed</label>
+  <input type="text" id="seed" name="seed" value="0" inputmode="numeric">
+  <label for="case_type">Scenario (optional)</label>
+  <select id="case_type" name="case_type">
+    <option value="">A mix (default)</option>
+    {% for k in kinds %}<option value="{{ k }}">{{ k | replace("_", " ") }}</option>{% endfor %}
+  </select>
+  <button type="submit">Start</button>
+</form>
+</div>
+{% endblock %}

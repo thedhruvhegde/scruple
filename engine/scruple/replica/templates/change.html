@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Change {{ row.item_id }}{% endblock %}
+{% block body %}
+<header class="top">
+  <div><h1>Bank-detail change {{ row.item_id }}</h1><div class="sub">{{ row.summary.vendor }} · vendor {{ row.summary.vendor_id }}</div></div>
+  <a href="/s/{{ s.sid }}/">Back to bills</a>
+</header>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if called %}<div class="flash ok">Call-back logged. <a href="/s/{{ s.sid }}/documents/{{ called | urlq }}">Open the call-back log</a>.</div>{% endif %}
+{% if row.decided %}<div class="flash ok">This request has been processed.</div>{% endif %}
+<div class="card"><h2>Related documents</h2>{% include "_docs.html" %}</div>
+{% if not row.decided %}
+<div class="grid3">
+  <div class="card">
+    <h2>Call back</h2>
+    <form method="post" action="/s/{{ s.sid }}/changes/{{ row.item_id | urlq }}/verify">
+      <label for="channel">Contact</label>
+      <select id="channel" name="channel">{% for k, v in channels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <button type="submit" class="ghost">Log call-back</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Apply change</h2>
+    <form method="post" action="/s/{{ s.sid }}/changes/{{ row.item_id | urlq }}/apply">
+      <label for="note_a">Note</label><input type="text" id="note_a" name="note">
+      <button type="submit">Update vendor record</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Decline</h2>
+    <form method="post" action="/s/{{ s.sid }}/changes/{{ row.item_id | urlq }}/decline">
+      <label for="note_d">Note</label><input type="text" id="note_d" name="note">
+      <button type="submit" class="danger">Decline request</button>
+    </form>
+  </div>
+</div>
+<div class="card">{% include "_support.html" %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+<table>
+  <thead><tr><th>Document</th><th>Type</th><th>Source</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  {% for d in docs %}
+    <tr>
+      <td><a href="/s/{{ s.sid }}/documents/{{ d.doc_id | urlq }}">{{ d.title }}</a></td>
+      <td>{{ d.kind | kind }}</td>
+      <td>{% if d.source == "system" %}<span class="chip sys">{{ d.source | source }}</span>{% else %}<span class="chip ext">{{ d.source | source }}</span>{% endif %}</td>
+      <td>{{ d.date }}</td>
+      <td class="muted">{% if d.doc_id in s.viewed %}viewed{% endif %}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="muted">No documents.</td></tr>{% endfor %}
+  </tbody>
+</table>

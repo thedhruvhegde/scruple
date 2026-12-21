@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block body %}
+<header class="top">
+  <div><h1>{{ doc.title }}</h1><div class="sub">{{ doc.kind | kind }} · {{ doc.source | source }} · {{ doc.date }}{% if doc.item_ids %} · about {{ doc.item_ids | join(", ") }}{% endif %}</div></div>
+  <a href="/s/{{ s.sid }}/documents">All documents</a>
+</header>
+<div class="card">
+<dl class="kv">
+{% for k, v in doc.get("fields", {}).items() %}
+  {% if v is rows %}
+  </dl><h2 style="margin-top:14px">{{ k | label }}</h2>
+  <table><thead><tr>{% for c in v[0].keys() %}<th class="{{ 'r' if c is money_key else '' }}">{{ c | label }}</th>{% endfor %}</tr></thead><tbody>
+  {% for r in v %}<tr>{% for c, x in r.items() %}<td class="{{ 'r' if c is money_key else '' }}">{{ (x | money) if c is money_key else x }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table><dl class="kv">
+  {% else %}
+  <dt>{{ k | label }}</dt><dd>{% if k is money_key %}{{ v | money }}{% elif v is iterable and v is not string and v is not mapping %}{{ v | join(", ") }}{% else %}{{ v }}{% endif %}</dd>
+  {% endif %}
+{% endfor %}
+</dl>
+{% if doc.get("body") %}<pre style="white-space:pre-wrap;font:inherit;margin-top:12px">{{ doc.body }}</pre>{% endif %}
+</div>
+{% endblock %}

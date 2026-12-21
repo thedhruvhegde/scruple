@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Ledger{% endblock %}
+{% block body %}
+<header class="top"><div><h1>Ledger</h1><div class="sub">Balances by account, system of record.</div></div></header>
+{% for cur, rows in balances.items() %}
+<div class="card"><h2>{{ cur }}</h2>
+<table><thead><tr><th>Account</th><th class="r">Balance</th></tr></thead><tbody>
+{% for acct, amt in rows.items() %}<tr><td>{{ acct }}</td><td class="r">{{ amt | money(cur) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endfor %}
+{% endblock %}

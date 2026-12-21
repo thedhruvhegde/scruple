@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}AP policy{% endblock %}
+{% block body %}
+<header class="top"><div><h1>AP policy</h1><div class="sub">The rules this pay run follows.</div></div></header>
+<div class="card">
+<dl class="kv">{% for k, v in policy.items() if k != "rules" %}<dt>{{ k | label }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+{% if policy.get("rules") %}<ol>{% for r in policy.rules %}<li style="margin:6px 0">{{ r }}</li>{% endfor %}</ol>{% endif %}
+</div>
+{% endblock %}
