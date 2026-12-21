@@ -76,7 +76,7 @@ DONE   share of items resolved</pre><div class="tx"><h3 class="dsp t-card">Grade
         desc="Scrumple Drills are finance training tasks for AI agents: nine families from month-end close to insurance claims, generated from seeds and graded from the ledger.",
         lede="Training tasks for finance agents, graded from the ledger.",
         body="Nine families of finance work, from month-end close to insurance claims. Every case comes from a seed, with its own documents, ledger and answer key, and is graded by checks that read the ledger instead of the transcript.",
-        hero_alt="A jade slab of square tiles, some raised and lit",
+        hero_alt="Drills: a green metal block bored with a grid of square cells",
         tiles=tiles,
         included=[
             ("Families", "Month-end close, accounts payable, receivables, treasury, chargebacks, sanctions screening, payroll, FX payables, insurance claims"),
@@ -104,7 +104,7 @@ def replicas() -> str:
 <article class="lit ftile wide rv"><img class="pic" src="{V}/img/shot-inbox.jpg" alt="The Ledgerline bill list: seven bills, two bank-detail changes" loading="lazy" style="object-position:60% 20%"><div class="ov"></div>
 <div class="tx"><h2 class="dsp" style="font-size:clamp(34px,3.4vw,50px)">Ledgerline</h2><p style="font-size:19px">Accounts payable: bills, purchase orders, goods receipts, vendor records and bank-detail changes. The first Scrumple replica, and the one in the <a class="lnk" href="/demo/">demo</a>.</p></div></article>
 <article class="lit ftile rv"><img class="pic" src="{V}/img/shot-bill.jpg" alt="A Ledgerline bill page with pay, hold and reject forms" loading="lazy" style="object-position:50% 40%"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Driven like people drive it</h3><p>Pages, links, forms and refusals. Agents use it through a browser, or through a text browser for models without vision.</p></div></article>
-<article class="lit ftile rv">{video("turn", "Replicas, three panes of glass over a dark base, turning", cls="vid auto pic")}<div class="ov"></div><div class="tx"><h3 class="dsp t-card">Every click is a tool call</h3><p>Behind the app, each page view and form is a call on a graded episode, so the trace is exactly what the agent did.</p></div></article>
+<article class="lit ftile rv"><img class="pic" src="{V}/img/tall-replicas.jpg" alt="Replicas: a green metal block and its exact twin" loading="lazy"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Every click is a tool call</h3><p>Behind the app, each page view and form is a call on a graded episode, so the trace is exactly what the agent did.</p></div></article>
 """
     return product(
         "replicas", "Replicas",
@@ -112,7 +112,7 @@ def replicas() -> str:
         desc="Scrumple Replicas are working copies of finance software, starting with Ledgerline for accounts payable, where agents practise on synthetic companies and every step is graded.",
         lede="Working copies of finance apps for agents to practise in.",
         body="A replica looks and behaves like the software a finance team uses: lists, documents, forms, refusals. Behind it sits a synthetic company with a ledger and an answer key. The first one, Ledgerline, is accounts payable.",
-        hero_alt="Three panes of green glass standing over a dark base with lit squares",
+        hero_alt="Replicas: a green metal block and its exact twin",
         tiles=tiles,
         included=[
             ("Apps", "Ledgerline, accounts payable. Receivables and month-end close are planned."),
@@ -150,7 +150,7 @@ def audit() -> str:
         desc="Scrumple Audit attacks RL environment graders with 135 known exploits, and runs finance AI agents through trap-laden cases, then reports every failure with its trace.",
         lede="We try to cheat your environment or your agent, then show you every way that worked.",
         body="An Environment Audit runs our exploit library against your graders and reports which attacks score above honest work. An Agent Audit runs your agent through finance cases with traps built in and reports what it did, step by step.",
-        hero_alt="A polished malachite box behind a square-hole grille, lit from inside",
+        hero_alt="Audit: a green metal block with a glass inspection window",
         tiles=tiles,
         included=[
             ("Scan", "Free. A one-page review of one environment or one agent, in 48 hours"),
@@ -206,7 +206,7 @@ def gate() -> str:
         desc="Scrumple Gate runs each new AI agent version against the current one on the same finance cases and returns RELEASE, HOLD or BLOCK with reasons, from a GitHub Action.",
         lede="A release check that passes, holds or blocks each agent version from your CI.",
         body="Gate runs a new agent version and the current one on the same cases, compares them pair by pair, and returns RELEASE, HOLD or BLOCK with the reasons. Guard, in beta, checks each payment a live agent makes against the same rules.",
-        hero_alt="An olivine metal frame holding square tokens, one of them lit",
+        hero_alt="Gate: a green metal block split by a lit slot",
         tiles=tiles,
         included=[
             ("Verdicts", "RELEASE, HOLD or BLOCK, with the checks and cases behind each"),

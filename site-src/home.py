@@ -7,10 +7,10 @@ import json
 from layout import MARK, V, page, rs, video
 
 PRODUCTS = [
-    ("drills", "Drills", "Training tasks for finance agents, graded from the ledger.", "Drills, a jade slab of square tiles, some raised"),
-    ("replicas", "Replicas", "Working copies of finance apps for agents to practise in.", "Replicas, three panes of glass over a dark base with lit squares"),
-    ("audit", "Audit", "We try to cheat your environment or your agent, then show you every way that worked.", "Audit, a polished malachite box behind a square-hole grille"),
-    ("gate", "Gate", "A release check that passes or blocks each agent version from your CI.", "Gate, an olivine frame holding square tokens, one of them lit"),
+    ("drills", "Drills", "Training tasks for finance agents, graded from the ledger.", "Drills: a green metal block bored with a grid of square cells"),
+    ("replicas", "Replicas", "Working copies of finance apps for agents to practise in.", "Replicas: a green metal block and its exact twin"),
+    ("audit", "Audit", "We try to cheat your environment or your agent, then show you every way that worked.", "Audit: a green metal block with a glass inspection window"),
+    ("gate", "Gate", "A release check that passes or blocks each agent version from your CI.", "Gate: a green metal block split by a lit slot"),
 ]
 
 FAMILY_CHIPS = [
@@ -20,7 +20,7 @@ FAMILY_CHIPS = [
 
 JOURNAL = [
     ("/journal/gpt-oss-bank-change/", "shot-grade.jpg", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
-    ("/journal/135-exploits/", "audit.jpg", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
+    ("/journal/135-exploits/", "exploit-matrix.jpg", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
     ("/journal/grading-from-the-ledger/", "drills.jpg", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
 ]
 
@@ -33,6 +33,40 @@ def jcards(items=JOURNAL) -> str:
     )
 
 
+MODELS = [
+    ("drills", "Drills", "Graded training tasks for agent builders.", [
+        ("Starter", "Available", "$12k", "Fifty finance tasks with graders, ready for your training stack."),
+        ("Custom", "Available", "$40–80k", "Tasks written to your workflows, policies and systems."),
+    ]),
+    ("replicas", "Replicas", "Working copies of finance software.", [
+        ("Ledgerline", "Available", "Pilot $20k", "Accounts payable: bills, documents, bank, ledger and inbox."),
+        ("Custom replica", "Available", "$60–250k", "A working copy of the app your agent will use, built to spec."),
+    ]),
+    ("audit", "Audit", "Find where an agent or environment can be gamed.", [
+        ("Scan", "Available", "Free", "An automated first pass on one agent."),
+        ("Agent Audit", "Available", "$5k", "Finance cases with traps built in, and every failure traced."),
+        ("Environment Audit", "Available", "$7.5k / family", "Our exploit library run against your graders, with fixes."),
+    ]),
+    ("gate", "Gate", "Release or block each agent version.", [
+        ("Rehearsal", "Available", "$7.5k", "One version, rehearsed and certified once."),
+        ("Gate", "Available", "$2k / agent / mo", "Every version, in CI, with a pass or block."),
+        ("Guard", "Beta", "Add-on", "Checks on agent actions in production."),
+    ]),
+]
+
+
+def models() -> str:
+    out = []
+    for k, name, line, tiers in MODELS:
+        cards = "".join(
+            f'<a class="tier" href="/{k}/"><span class="h"><b>{t}</b><span class="tag{" beta" if st == "Beta" else ""}">{st}</span></span>'
+            f'<span class="p">{p}</span><span class="d">{d}</span><span class="m">Learn more →</span></a>'
+            for t, st, p, d in tiers
+        )
+        out.append(f'<div class="pl"><div class="who"><img src="{V}/img/{k}.jpg" alt="" loading="lazy"><b>{name}</b><p>{line}</p></div>{cards}</div>')
+    return "".join(out)
+
+
 def home() -> str:
     tiles = "".join(
         f"""<article id="{k}" class="lit ptile rv"><div class="tx"><h2 class="dsp t-tile">{n}</h2><p>{d}</p>
@@ -43,18 +77,21 @@ def home() -> str:
     chips = "".join(f'<span class="chip"><i></i><b>{n}</b>{c} task types</span>' for n, c in FAMILY_CHIPS) * 2
     body = f"""
 <section class="hero">
-<div class="bg">{video("glide", "The camera glides past the four Scrumple products: a jade tile slab, glass panes, a malachite grille and an olivine frame", poster=f"{V}/img/family.jpg")}<div class="shade-v"></div></div>
+<div class="bg"><img src="{V}/img/hero-metal.jpg" alt="" fetchpriority="high"></div>
+<div class="wrap" style="position:relative;display:flex;flex-direction:column;flex:1">
 <div class="copy">
-<h1 class="dsp t-logo">{MARK}Scrumple</h1>
-<p class="lede">Software for training and checking AI agents that handle company money.</p>
-<div class="row" style="justify-content:center;padding-top:6px"><a class="btn metal" href="#products">See the products</a><a class="btn line" href="/demo/">Try the demo</a></div>
+<p class="lab">Scrumple · Version 1 · Q1 2027</p>
+<h1 class="dsp"><span class="chrome">Rehearse every agent</span><br>before it touches money.</h1>
+<p class="lede">Training tasks, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile company money.</p>
+<div class="row" style="padding-top:4px"><a class="btn metal" href="/company/#contact">Book a rehearsal</a><a class="btn line" href="/demo/">Open Ledgerline</a></div>
 </div>
-<div class="wrap facts"><div class="row">
-<div class="fact glass"><b class="num">9</b><span>finance task families</span></div>
-<div class="fact glass"><b class="num">82</b><span>task types, each from any seed</span></div>
-<div class="fact glass"><b class="num">135</b><span>cheats tried on our graders</span></div>
-<div class="fact glass"><b class="num">0</b><span>that beat honest work</span></div>
+<div class="facts"><div class="row">
+<div class="fact"><b class="num chrome">9</b><span>finance task families</span></div>
+<div class="fact"><b class="num chrome">82</b><span>task types, each from any seed</span></div>
+<div class="fact"><b class="num chrome">135</b><span>cheats tried on our graders</span></div>
+<div class="fact"><b class="num chrome">0</b><span>that beat honest work</span></div>
 </div></div>
+</div>
 </section>
 
 <section aria-label="Task families" style="padding:24px 0 72px;display:flex;flex-direction:column;gap:22px;align-items:center">
@@ -63,6 +100,11 @@ def home() -> str:
 </section>
 
 <section id="products" class="tiles" aria-label="Products">{tiles}</section>
+
+<section id="line" class="wrap sec line-sec" aria-label="Product line">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:20px"><div class="stack" style="gap:12px"><p class="lab">The line · Version 1</p><h2 class="dsp t-sec">Pick the product. Then the model.</h2></div><a class="btn line" href="/pricing/">Compare all models</a></div>
+{models()}
+</section>
 
 <section id="how" class="wrap sec stack" style="gap:44px">
 <div class="stack center" style="gap:14px"><h2 class="dsp t-sec">How a run is graded</h2><p class="body-l" style="text-align:center">The same path for a training task, an audit and a release check.</p></div>
@@ -99,6 +141,12 @@ def home() -> str:
 </div>
 </section>
 
+<section class="film" aria-label="Gate">
+<img src="{V}/img/gate-floor.jpg" alt="A floor of square tiles receding into the dark; most glow green, a few orange" loading="lazy">
+<div class="wrap"><p class="lab">Gate</p><h2 class="dsp t-sec" style="max-width:14em">Every version walks the floor before it ships.</h2>
+<div class="row"><a class="btn metal" href="/gate/">How Gate works</a></div></div>
+</section>
+
 <section class="wrap" style="padding-bottom:120px;display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between"><h2 class="dsp" style="font-size:40px">Journal</h2><a class="lnk" href="/journal/">All posts</a></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 24px">{jcards()}</div></section>
 """
@@ -108,7 +156,7 @@ def home() -> str:
         "/",
         body,
         scripts=f'<script src="{V}/maps.js?v=1" defer></script>',
-        preload=[f"{V}/img/family.jpg"],
+        preload=[f"{V}/img/hero-metal.jpg"],
     )
 
 
