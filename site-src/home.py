@@ -172,9 +172,8 @@ RESOURCES = [
 
 def home() -> str:
     panels = "".join(
-        f"""<section class="panel" id="{k}" aria-label="{n}">{photo(k, cls="", ratio="auto")}
-<div class="wrap"><div><span class="lab">0{i} · {n}</span><h2 class="dsp">{n} <em>{tag}</em></h2></div>
-<div class="r"><p>{d}</p><span class="fog num" style="font-size:13px">{price}</span><a class="btn metal" href="/{k}/">Explore {n}</a></div></div></section>"""
+        f"""<a class="prod" href="/{k}/">{photo(k, cls="pic", ratio="4/3")}
+<span class="prod-n">0{i}  ·  {tag}</span><b>{n}</b><p>{d}</p><span class="prod-f"><span>{price}</span><span class="more">Learn more</span></span></a>"""
         for i, (k, n, tag, d, price) in enumerate(PRODUCTS, start=1)
     )
     res = "".join(f'<a class="res" href="{h}"><b>{t}</b><span class="fog">{d}</span><i aria-hidden="true">→</i></a>' for h, t, d in RESOURCES)
@@ -196,17 +195,18 @@ def home() -> str:
 
 <section class="wrap sec intro">
 <p class="lab">What we do</p>
-<p class="dsp big-s">Finance agents fail in quiet ways. <em>A bill paid to the wrong account, a hold that should have been a payment. We build the copy where those failures happen first, and a grader that reads the ledger to say exactly what went wrong.</em></p>
-<figure class="wide-pic rv">{photo("desk", ratio="21/9")}</figure>
+<p class="dsp big-s">Finance agents fail in quiet ways: a bill paid to the wrong account, a hold that should have been a payment. We build the copy where those failures happen first, and a grader that reads the ledger to say exactly what went wrong.</p>
 </section>
 
-<div id="products">{panels}</div>
+<section id="products" class="wrap sec rule">
+<div class="sec-row"><div class="sec-h"><p class="lab">Products</p><h2 class="dsp t-sec">Four products, <em>one grader.</em></h2></div><p class="body-l">Each one runs an agent through the same ledger, so a score in training means the same thing in an audit and at release.</p></div>
+<div class="prods">{panels}</div>
+</section>
 
 {player()}
 
 <section id="how" class="band"><div class="wrap sec stack" style="gap:48px">
-<div class="split-pic"><div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run <em>is graded.</em></h2><p class="body-l">The same path for a training task, an audit and a release check. The grader reads the books the agent left behind and returns one number between 0 and 1.</p></div>
-<figure class="rv">{photo("grader", ratio="4/3")}</figure></div>
+<div class="sec-row"><div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run <em>is graded.</em></h2></div><p class="body-l">The same path for a training task, an audit and a release check. The grader reads the books the agent left behind and returns one number between 0 and 1.</p></div>
 <canvas class="flow-c" data-flow="#how" width="2496" height="760" role="img" aria-label="Squares travel from the agent into the app, are written to the ledger, and are read by the grader, which lights up when it returns a score."></canvas>
 <div class="grid3">
 <div class="step"><span class="lab">01</span><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
@@ -231,16 +231,14 @@ def home() -> str:
 </section>
 
 <section class="wrap sec rule" id="resources">
-<div class="split-pic" style="margin-bottom:44px"><div class="sec-h"><p class="lab">Resources</p><h2 class="dsp t-sec">Resources <em>to try it yourself.</em></h2><p class="body-l">The demo, the docs, the paper and the public leaderboard. Everything on this site names the run behind it.</p></div>
-<figure class="rv">{photo("paper", ratio="4/3")}</figure></div>
+<div class="sec-row"><div class="sec-h"><p class="lab">Resources</p><h2 class="dsp t-sec">Try it <em>yourself.</em></h2></div><p class="body-l">The demo, the docs, the paper and the public leaderboard. Everything on this site names the run behind it.</p></div>
 <div class="reslist">{res}</div>
 </section>
 
 <section class="pform-sec band" id="contact"><div class="wrap sec">
 <div class="stack" style="gap:22px"><p class="lab">Contact</p><h2 class="dsp t-sec">Partner <em>with us.</em></h2>
 <p class="lede">Tell us what your agent does with money. We reply with a scope and a fixed price, agreed in writing before we start.</p>
-<p class="fog" style="font-size:15px">Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
-<figure class="rv" style="margin-top:18px">{photo("report", ratio="3/2")}</figure></div>
+<p class="fog" style="font-size:15px">Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p></div>
 <form class="pform" data-partner action="mailto:{EMAIL}" method="get">
 <label>First name<input name="first" autocomplete="given-name" required></label>
 <label>Last name<input name="last" autocomplete="family-name" required></label>

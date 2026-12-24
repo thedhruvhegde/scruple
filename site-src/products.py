@@ -42,7 +42,7 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
 <div class="l"><p class="eyebrow"><i></i>Scrumple {name} 1</p><h1 class="dsp t-page">{name}</h1>
 <p class="lede">{lede}</p><p class="body-l">{body}</p>
 <div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/pricing/#{key}">From {price}</a></div></div>
-<div class="phero-art lit" data-shine>{dotart(key, ART_ALT[key], rows=78)}</div>
+<div class="phero-art lit" data-shine>{dotart(key, ART_ALT[key], rows=60)}</div>
 </section>
 <section id="overview" class="tiles">{tiles}</section>
 {film(key, f"Scrumple {name}", FILM_LINES[key])}
