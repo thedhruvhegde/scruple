@@ -11,10 +11,10 @@ from layout import EMAIL, V, page, photo, video
 ROOT = Path(__file__).resolve().parent.parent
 
 PRODUCTS = [
-    ("drills", "Drills", "Training", "Finance tasks with graders that read the ledger, ready for your training stack."),
-    ("replicas", "Replicas", "Environments", "Working copies of the finance apps your agents will use, down to the forms and refusals."),
-    ("audit", "Audit", "Security", "We try to cheat your agent or your environment, and show you every way that worked."),
-    ("gate", "Gate", "Release", "A check in CI that passes or blocks each new version of your agent."),
+    ("drills", "Drills", "Training tasks", "Finance tasks with graders that read the ledger, ready for your training stack.", "From $12,000"),
+    ("replicas", "Replicas", "Working copies", "The finance apps your agents will use, rebuilt down to the forms and refusals.", "From $20,000"),
+    ("audit", "Audit", "Every way to cheat", "We try to game your agent or your environment, and show you each way that worked.", "Scan free"),
+    ("gate", "Gate", "Release checks", "A check in CI that passes or blocks each new version of your agent.", "$2,000 / agent / mo"),
 ]
 
 JOURNAL = [
@@ -101,7 +101,7 @@ def builder() -> str:
                     f'<div class="opts">{opts}</div>{qty}{guard}</fieldset>')
     return f"""<section id="build" class="wrap sec build" data-build aria-label="Build your rehearsal">
 <script type="application/json">{json.dumps(CATALOG)}</script>
-<div class="sec-h"><p class="lab">Pricing</p><h2 class="dsp t-sec">Build your rehearsal.</h2><p class="body-l">Say who you are, pick a model of each product you need, and generate the price. Every price here is our list price.</p></div>
+<div class="sec-h"><p class="lab">Pricing</p><h2 class="dsp t-sec">Build your rehearsal. <em>Get the price.</em></h2><p class="body-l">Say who you are, pick a model of each product you need, and generate the price. Every price here is our list price.</p></div>
 <div class="build-g">
 <form onsubmit="return false">
 <fieldset class="pick"><legend><span class="lab">01</span><b>Who you are</b><span class="fog">We suggest a starting point</span></legend><div class="opts three">{who}</div></fieldset>
@@ -132,7 +132,7 @@ def player() -> str:
     )
     caps = {str(k): v for k, v in CAPTIONS.items()}
     return f"""<section id="replay" class="band"><div class="wrap sec stack" style="gap:48px">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="sec-h"><p class="lab">Demonstration · Ledgerline seed 1000</p><h2 class="dsp t-sec">Watch a model work a pay run.</h2>
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="sec-h"><p class="lab">Demonstration · Ledgerline seed 1000</p><h2 class="dsp t-sec">Watch a model <em>work a pay run.</em></h2>
 <p class="body-l">gpt-oss-120b had 90 steps to work seven bills and two bank changes. One square per step. These are its real steps.</p></div>
 <a class="btn line" href="/demo/#watch">Open it in Ledgerline</a></div>
 <div class="rp" data-run="{V}/data/replay_gptoss_1000.json">
@@ -171,10 +171,11 @@ RESOURCES = [
 
 
 def home() -> str:
-    cards = "".join(
-        f"""<a class="pcard rv" href="/{k}/"><span class="lit">{photo(k, ratio="4/5")}</span>
-<span class="pc-tx"><span class="lab">{tag}</span><b class="dsp">{n}</b><span class="fog">{d}</span><span class="go">Learn more</span></span></a>"""
-        for k, n, tag, d in PRODUCTS
+    panels = "".join(
+        f"""<section class="panel" id="{k}" aria-label="{n}">{photo(k, cls="", ratio="auto")}
+<div class="wrap"><div><span class="lab">0{i} · {n}</span><h2 class="dsp">{n} <em>{tag}</em></h2></div>
+<div class="r"><p>{d}</p><span class="fog num" style="font-size:13px">{price}</span><a class="btn metal" href="/{k}/">Explore {n}</a></div></div></section>"""
+        for i, (k, n, tag, d, price) in enumerate(PRODUCTS, start=1)
     )
     res = "".join(f'<a class="res" href="{h}"><b>{t}</b><span class="fog">{d}</span><i aria-hidden="true">→</i></a>' for h, t, d in RESOURCES)
     body = f"""
@@ -182,7 +183,7 @@ def home() -> str:
 <div class="bg">{video("money", "Close on dollar bills and coins, graded green", poster=f"{V}/video/money.jpg")}</div>
 <div class="wrap hero-in">
 <p class="eyebrow"><i></i>Scrumple · Version 1</p>
-<h1 class="dsp">Rehearsal for AI agents<br>that <em>move money.</em></h1>
+<h1 class="dsp">Rehearsal for AI agents<br><em>that move money.</em></h1>
 <p class="lede">Training tasks, working copies of finance apps, audits and release checks, so an agent proves itself on a copy of the books before it touches the real ones.</p>
 <form class="cap" data-capture action="mailto:{EMAIL}" method="get">
 <label class="sr" for="cap-e">Work email</label>
@@ -195,18 +196,15 @@ def home() -> str:
 
 <section class="wrap sec intro">
 <p class="lab">What we do</p>
-<p class="dsp big-s">Finance agents fail in quiet ways: a bill paid to the wrong account, a hold that should have been a payment. We build the place where those failures happen first, <em>on a copy</em>, and a grader that reads the ledger to say exactly what went wrong.</p>
+<p class="dsp big-s">Finance agents fail in quiet ways. <em>A bill paid to the wrong account, a hold that should have been a payment. We build the copy where those failures happen first, and a grader that reads the ledger to say exactly what went wrong.</em></p>
 </section>
 
-<section id="products" class="wrap" style="padding-bottom:clamp(88px,10vw,152px)">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px"><div class="sec-h"><p class="lab">Products</p><h2 class="dsp t-sec">Four products, one grader.</h2></div><a class="btn line" href="/pricing/">Compare pricing</a></div>
-<div class="pcards">{cards}</div>
-</section>
+<div id="products">{panels}</div>
 
 {player()}
 
 <section id="how" class="band"><div class="wrap sec stack" style="gap:48px">
-<div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run is graded.</h2><p class="body-l">The same path for a training task, an audit and a release check.</p></div>
+<div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run <em>is graded.</em></h2><p class="body-l">The same path for a training task, an audit and a release check.</p></div>
 <canvas class="flow-c" data-flow="#how" width="2496" height="760" role="img" aria-label="Squares travel from the agent into the app, are written to the ledger, and are read by the grader, which lights up when it returns a score."></canvas>
 <div class="grid3">
 <div class="step"><span class="lab">01</span><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
@@ -218,32 +216,36 @@ def home() -> str:
 {builder()}
 
 <section class="wrap sec rule" id="journal">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px"><div class="sec-h"><p class="lab">Research and field notes</p><h2 class="dsp t-sec">From the journal.</h2></div><a class="btn line" href="/journal/">All posts</a></div>
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px"><div class="sec-h"><p class="lab">Research and field notes</p><h2 class="dsp t-sec">Research <em>and field notes.</em></h2></div><a class="btn line" href="/journal/">All posts</a></div>
 <div class="jgrid">{jcards()}</div>
 </section>
 
-<section class="wrap sec rule split" id="company">
-<div class="sec-h"><p class="lab">Company</p><h2 class="dsp t-sec">Built around one question.</h2></div>
-<div class="stack" style="gap:22px"><p class="lede">Scrumple was founded by Dhruv Hegde to answer one question before a finance agent ships: what does it do with real money when nobody is watching? We publish our method, our exploit library results and the runs we grade.</p>
-<div class="row"><a class="btn line" href="/company/">About Scrumple</a><a class="btn line" href="/journal/">Read the journal</a></div></div>
+<section class="wrap sec rule" id="team">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="sec-h"><p class="lab">Our team</p><h2 class="dsp t-sec">The people <em>behind the grader.</em></h2></div><a class="btn line" href="/company/">About Scrumple</a></div>
+<div class="team">
+<div class="person"><span class="av" aria-hidden="true">DH</span><b>Dhruv Hegde</b><span>Founder</span></div>
+<a class="person" href="mailto:{EMAIL}?subject=Working%20at%20Scrumple"><span class="av open" aria-hidden="true">+</span><b>Join us</b><span>Write to us about working on Scrumple</span></a>
+</div>
 </section>
 
 <section class="wrap sec rule" id="resources">
-<div class="sec-h" style="margin-bottom:36px"><p class="lab">Resources</p><h2 class="dsp t-sec">Try it, read it, run it.</h2></div>
+<div class="sec-h" style="margin-bottom:36px"><p class="lab">Resources</p><h2 class="dsp t-sec">Resources <em>to try it yourself.</em></h2></div>
 <div class="reslist">{res}</div>
 </section>
 
-<section class="partner band"><div class="bg">{video("servers", "Server drive bays with status lights, graded green")}</div>
-<div class="wrap sec">
-<p class="lab">Partner with us</p>
-<h2 class="dsp t-sec">Rehearse your agent<br>before your customers do.</h2>
-<p class="lede">Tell us what your agent does with money. We will reply with a scope and a fixed price, agreed in writing before we start.</p>
-<form class="cap" data-capture action="mailto:{EMAIL}" method="get">
-<label class="sr" for="cap-f">Work email</label>
-<input id="cap-f" type="email" name="email" required placeholder="Your work email" autocomplete="email">
-<button class="btn metal" type="submit">Start the conversation</button>
+<section class="pform-sec band" id="contact"><div class="wrap sec">
+<div class="stack" style="gap:22px"><p class="lab">Contact</p><h2 class="dsp t-sec">Partner <em>with us.</em></h2>
+<p class="lede">Tell us what your agent does with money. We reply with a scope and a fixed price, agreed in writing before we start.</p>
+<p class="fog" style="font-size:15px">Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p></div>
+<form class="pform" data-partner action="mailto:{EMAIL}" method="get">
+<label>First name<input name="first" autocomplete="given-name" required></label>
+<label>Last name<input name="last" autocomplete="family-name" required></label>
+<label>Work email<input type="email" name="email" autocomplete="email" required></label>
+<label>Organization<input name="org" autocomplete="organization" required></label>
+<label class="full">Area of interest<select name="area"><option value="">Select an area</option><option>Drills: training tasks</option><option>Replicas: app copies</option><option>Audit</option><option>Gate: release checks</option><option>Something else</option></select></label>
+<label class="full">Message<textarea name="msg" placeholder="What does your agent do, and with which systems?"></textarea></label>
+<div class="full sub"><button class="btn metal" type="submit">Send message</button><span class="fog" style="font-size:13px" data-capnote>Opens your email app with this filled in.</span></div>
 </form>
-<p class="cap-n" data-capnote>Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div></section>
 """
     return page(

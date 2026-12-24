@@ -10,7 +10,7 @@ EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
 LINKEDIN = ""  # add the company page URL once it is known
 V = "/assets/v2"
-BUILD = "20261224"
+BUILD = "20261224b"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -103,7 +103,6 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <link rel="apple-touch-icon" href="{V}/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="{V}/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{V}/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 {pre}<link rel="stylesheet" href="{V}/kit.css?v={BUILD}">
 <link rel="stylesheet" href="{V}/site.css?v={BUILD}">
 {"".join(ld(b) for b in blocks)}
