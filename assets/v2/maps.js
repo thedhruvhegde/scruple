@@ -98,7 +98,7 @@
         }
         if(k < 0) continue; x.fillStyle = C[k]; x.fillRect(X*S2 + 3, Y*S2 + 3, q, q);
       }
-      x.fillStyle = "#EAF5EF"; x.font = "600 34px Inter, Helvetica, Arial"; x.textAlign = "center";
+      x.fillStyle = "#EAF5EF"; x.font = "500 34px Geist, Helvetica, Arial"; x.textAlign = "center";
       x.fillText(labels[0], 11*S2, 7*S2 - 8); x.fillText(labels[1], 41*S2, 5*S2 - 8); x.fillText(labels[2], 69*S2, 7*S2 - 8); x.fillText(labels[3], 94*S2, 9*S2 - 8);
     }
     if(S.rm.matches){ draw(5200); steps.forEach(function(s){ s.classList.add("on"); }); return; }
