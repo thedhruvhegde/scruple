@@ -492,3 +492,24 @@ figure{margin:0}
 .prose table{font-size:15px;margin:1.6em 0}
 .prose th{font:400 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:600px){.sh-fig{overflow:visible}.sh-fig .pic{border-radius:12px}.mini{position:relative;left:auto;bottom:auto;width:auto;margin:-28px 12px 0}}
+
+/* Proof strip under the hero */
+.proof{background:var(--bone);border-bottom:1px solid var(--line)}
+.proof-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:22px 0 0;font-size:13px;color:var(--fog)}
+.proof-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.proof-g li+li{border-left:1px solid var(--line)}
+.proof-g a{display:flex;flex-direction:column;gap:8px;padding:26px 24px 28px;color:inherit;height:100%}
+.proof-g li:first-child a{padding-left:0}
+.proof-g b{font:500 34px/1 var(--display);letter-spacing:-.03em;color:var(--pine)}
+.proof-g span{font-size:13.5px;line-height:1.45;color:var(--mist);flex:1}
+.proof-g small{font:400 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fog)}
+.proof-g a:hover small{color:var(--pine)}
+@media (max-width:1000px){.proof-g{grid-template-columns:repeat(2,1fr)}.proof-g li+li{border-left:0}.proof-g li{border-top:1px solid var(--line)}.proof-g a,.proof-g li:first-child a{padding:20px 16px 20px 0}}
+/* Poppins sizing: it runs wider and taller than the previous faces */
+.prose{font-size:17.5px;line-height:1.75}
+.prose h2{font-size:28px}
+.prose blockquote{font-size:21px}
+.big-s{font-weight:400;font-size:clamp(22px,2vw,30px);line-height:1.38}
+.lede{font-size:clamp(17px,1.4vw,20px)}
+.hero .lede{font-weight:300}
+.sh-d,.sec-row .body-l{font-size:15.5px}
