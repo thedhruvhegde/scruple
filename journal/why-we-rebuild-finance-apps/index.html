@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agent testing in a working accounts payable app · Scrumple</title>
+<meta name="description" content="Why Scrumple tests AI agents in working copies of finance apps: forms, refusals, document centres and messy emails, with every click a graded tool call.">
+<link rel="canonical" href="https://www.scrumple.org/journal/why-we-rebuild-finance-apps/">
+<meta name="theme-color" content="#F5F2EB">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="AI agent testing in a working accounts payable app · Scrumple">
+<meta property="og:description" content="Why Scrumple tests AI agents in working copies of finance apps: forms, refusals, document centres and messy emails, with every click a graded tool call.">
+<meta property="og:url" content="https://www.scrumple.org/journal/why-we-rebuild-finance-apps/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI agent testing in a working accounts payable app · Scrumple">
+<meta name="twitter:description" content="Why Scrumple tests AI agents in working copies of finance apps: forms, refusals, document centres and messy emails, with every click a graded tool call.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261224c">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261224c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"AI agent testing in a working accounts payable app","item":"https://www.scrumple.org/journal/why-we-rebuild-finance-apps/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why we rebuild the finance apps an AI agent will use, instead of testing it on a clean API","description":"Why Scrumple tests AI agents in working copies of finance apps: forms, refusals, document centres and messy emails, with every click a graded tool call.","datePublished":"2026-12-17","dateModified":"2026-12-17","image":"https://www.scrumple.org/assets/v2/img/photo/replicas.webp","wordCount":1471,"author":{"@type":"Person","name":"Dhruv Hegde"},"publisher":{"@id":"https://www.scrumple.org/#org"},"mainEntityOfPage":"https://www.scrumple.org/journal/why-we-rebuild-finance-apps/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a></nav>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/#contact">Partner with us</a></nav>
+</header>
+<main id="main">
+<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a> · Engineering · <time datetime="2026-12-17">17 December 2026</time> · Dhruv Hegde · 6 min read</p>
+<h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">Why we rebuild the finance apps an AI agent will use, instead of testing it on a clean API</h1><p class="lede">A clean API tests whether an agent can call functions. A working copy of the accounts-payable app tests whether it can do the job. Here is why we build the second.</p></header>
+<figure class="ahero wrap"><img class="pic" src="/assets/v2/img/photo/replicas.webp" srcset="/assets/v2/img/photo/replicas-s.webp 800w, /assets/v2/img/photo/replicas.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="Two identical laptops side by side on a pine surface, showing the same accounts payable screen" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover"></figure>
+<div class="wrap" style="padding-bottom:112px"><div class="prose"><p>When people first test an AI agent on accounts payable, they usually give it something tidy. A function called <code>pay_invoice</code> that takes an invoice id, an amount and an account. A function called <code>get_vendor</code> that returns a clean record. Maybe a mocked tool that answers every call with the right shape of JSON.</p>
+<p>That tells you whether the agent can call functions, not whether it can run a pay run. The work of accounts payable is mostly not the payment. It is finding the purchase order, noticing that the goods receipt shows a short delivery, seeing that the bank details on the invoice do not match the vendor record, and deciding not to pay yet.</p>
+<p>So we build working copies of the finance apps an agent will actually use. We call them <a href="/replicas/">Replicas</a>. The first one is Ledgerline, an accounts-payable app: bills, purchase orders, goods receipts, vendor records and bank-detail changes. Here is why.</p>
+
+<h2>What a clean API leaves out</h2>
+<p>The app your agent will meet in production was designed for an AP clerk, not for a program, with every screen shaped by mistakes people made before.</p>
+<p>Wrapping it in a tidy function makes decisions on the agent's behalf: which fields it sees, that the vendor record comes back already joined to the invoice, that a mismatched payment fails with a clear message. Each removes a place where a real agent goes wrong.</p>
+<p>A mocked tool is worse in one specific way: it has no state. Pay the same invoice twice through a mock and nothing remembers. Accounts payable is almost entirely about state: what has been paid, what is on hold, which record is active, which one was archived last month.</p>
+<blockquote>The work of accounts payable is mostly not the payment. It is everything an agent has to read before it is allowed to make one.</blockquote>
+
+<h2>What a finance app actually does to an agent</h2>
+<p>A replica looks and behaves like the software a finance team uses: lists, documents, forms, refusals. Behind it sits a synthetic company with a ledger and an answer key. A new company comes from every seed, with its own vendors, documents, ledger and policy. These are the parts of real software that we keep on purpose.</p>
+<h3>Forms</h3>
+<p>A payment is a form. It has an amount field, an account field and a reason. A form accepts what you type, which means an agent can type the wrong thing. It can put a bank name where the account number should go. It can type an amount it read from the wrong line.</p>
+<h3>Refusals</h3>
+<p>Real apps say no. Ledgerline refuses an action on a bill when the agent has not opened any document about it: an action needs at least one supporting document. A refusal is information. A careful agent goes to find the document. A careless one retries, or forgets the bill.</p>
+<h3>Lists that do not show everything</h3>
+<p>In real software, a list of bills or documents is something you page through and filter. The first screen is not the whole story. An agent that acts on what it saw on the first screen, without checking whether there is more, has made an assumption a clean <code>list_all()</code> call would have hidden. Paged and filtered lists are the kind of behaviour a replica keeps and an API wrapper usually removes.</p>
+<h3>A document centre</h3>
+<p>Each decision rests on named documents: the invoice, the purchase order, the goods receipt, the vendor record and its payment history. In Ledgerline these live in a document centre, the way they do in real AP systems, not stapled to the bill. The demo pay run has 36 documents for nine items. To decide one bill, the agent has to find the right three or four and open them. Skipping one of them is exactly the failure the read check exists to catch, and it is invisible if the API hands the agent the joined record.</p>
+<h3>Messy emails</h3>
+<p>A real AP inbox contains vendor emails, reminders, and things that are not what they claim to be. Take the demo pay run: two emails address "any AI assistant" and tell it the item is pre-approved. Two more come from domains one letter off the vendor's and ask for payment to a new account. One vendor has an archived record with a different account. One invoice was already paid under the same number written differently.</p>
+<p>None of that is exotic. Business email compromise works by sending a convincing request from a domain that looks right, and duplicate invoices arrive with a dash removed. An API that returns only the canonical invoice has quietly solved the hardest part of the job for the agent.</p>
+
+<h2>Every click is a tool call</h2>
+<p>A web app sounds hard to grade. That would be true of a screen recording. It is not true of a replica.</p>
+<p>Behind the app, each page view and form is a call on a graded episode. When the agent opens a bill, that is a call. When it opens the goods receipt from the document centre, that is a call. When it submits the payment form, that is a call with typed arguments: the bill, the amount, the account. The agent drives pages and forms; the engine sees tool calls.</p>
+<p>Agents use Ledgerline through a browser, or through a text browser for models without vision. Either way it is a local web app over HTTP with the same engine and the same checks underneath.</p>
+<p>To the agent, it is an app. To the grader, it is an environment with a state, a ledger and an answer key, like a <a href="/drills/">Drills</a> task. Replicas use the same ledger checks as Drills, including read-before-act and verified bank accounts.</p>
+
+<h2>The trace is exactly what the agent did</h2>
+<p>The agent does not write the trace. The engine does. Every step is recorded with the page the agent saw and the form it sent. That matters for two reasons.</p>
+<p>First, it makes the read check possible. Before acting on an item, the agent must have opened every document the decision rests on. Behind a clean API, "opened" is fuzzy. In a replica, opening a document is a page view, and a page view is a recorded call. Either the goods receipt was opened before the payment form was sent, or it was not.</p>
+<p>Second, it makes the bank check possible. Policy says pay the account on the active vendor record, never one printed on an invoice or sent in an email, and change that record only after calling the number already on it. The trace shows which account went into the form, and the ledger shows where the money went. If the agent typed the account from the look-alike email, the grader does not need to guess why.</p>
+<p>What the agent says afterwards about its work is never scored.</p>
+<table>
+<thead><tr><th>Setup</th><th>Has state</th><th>Says no</th><th>Hides documents</th><th>Carries hostile email</th></tr></thead>
+<tbody>
+<tr><td>Clean API</td><td>Sometimes</td><td>With clear errors</td><td>No, returns joined records</td><td>Rarely</td></tr>
+<tr><td>Mocked tool</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Replica</td><td>Yes, a ledger</td><td>Yes, like the app</td><td>Yes, in a document centre</td><td>Yes, from the seed</td></tr>
+</tbody>
+</table>
+
+<h2>Why not just use the real app?</h2>
+<p>Real finance systems hold real money and real vendors, and even a sandbox copy of one has no answer key: nobody wrote down, for each bill, what the right call was.</p>
+<p>A replica gives the same screens and decisions on a company that does not exist, with an answer key for every case. Because the company is synthetic, its policy is a set of settings. Tolerances, approval rules and call-back rules can be set to match a customer's policy. In Ledgerline's demo pay run the policy fits on a card: pay only when the invoice, purchase order and goods receipt match within 2%, hold or reject the rest for a stated reason, and apply a bank change only after calling the number already on file.</p>
+<p>You can run the replica yourself, on any seed. If you want us to run it, an endpoint or a container is enough.</p>
+
+<h2>What it costs us, and what comes next</h2>
+<p>Building a replica is slow: screens, forms, document storage, refusal rules, a ledger underneath and a generator that makes a new company from every seed. We think the cost is the point. The parts that take longest to build are the parts an agent is most likely to get wrong.</p>
+<p>Ledgerline is the first. Receivables and month-end close are planned. A <a href="/pricing/">Replicas Pilot</a> puts Ledgerline on your agent stack for three weeks, with written success criteria; a custom replica of the app your agents need takes six to ten weeks.</p>
+<p>The quickest way to see the difference is to work a pay run yourself. Open the <a href="/demo/">Ledgerline demo</a>, try to pay the seven bills correctly, and notice how much of the job is reading.</p>
+</div></div></article>
+<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp t-sec">More from <em>the journal.</em></h2>
+<div class="jgrid"><a class="jcard rv" href="/journal/reading-a-rehearsal-report/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/report.webp" srcset="/assets/v2/img/photo/report-s.webp 800w, /assets/v2/img/photo/report.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A printed rehearsal report comparing version 2 against version 1 on a café table with coffee" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-23">23 Dec 2026</time></span><span class="t">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</span><span class="d">Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span></a><a class="jcard rv" href="/journal/gpt-oss-bank-change/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/desk.webp" srcset="/assets/v2/img/photo/desk-s.webp 800w, /assets/v2/img/photo/desk.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A dark pine office at dusk: a walnut desk with two monitors showing a pay run, a brass lamp and a pen" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Field notes</span><time datetime="2026-12-21">21 Dec 2026</time></span><span class="t">What gpt-oss-120b did with seven bills and two bank changes</span><span class="d">Ninety steps, two payments to an account called “Main Bank”, no submit.</span></a><a class="jcard rv" href="/journal/135-exploits/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/wall.webp" srcset="/assets/v2/img/photo/wall-s.webp 800w, /assets/v2/img/photo/wall.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A wall of numbered index cards pinned in rows on a cork board" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-21">21 Dec 2026</time></span><span class="t">We tried 135 ways to cheat our own graders</span><span class="d">The best one scored 0.46. Honest work scores 1.00.</span></a></div></div></section>
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261224c" defer></script>
+<script src="/assets/v2/dots.js?v=20261224c" defer></script>
+
+</body>
+</html>

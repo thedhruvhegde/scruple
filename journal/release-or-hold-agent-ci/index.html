@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A release gate in CI for AI agents that move money · Scrumple</title>
+<meta name="description" content="How a CI release gate for payment agents works: paired runs of the new version against the old, case-by-case comparison, and why averages hide regressions.">
+<link rel="canonical" href="https://www.scrumple.org/journal/release-or-hold-agent-ci/">
+<meta name="theme-color" content="#F5F2EB">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="A release gate in CI for AI agents that move money · Scrumple">
+<meta property="og:description" content="How a CI release gate for payment agents works: paired runs of the new version against the old, case-by-case comparison, and why averages hide regressions.">
+<meta property="og:url" content="https://www.scrumple.org/journal/release-or-hold-agent-ci/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A release gate in CI for AI agents that move money · Scrumple">
+<meta name="twitter:description" content="How a CI release gate for payment agents works: paired runs of the new version against the old, case-by-case comparison, and why averages hide regressions.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261224c">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261224c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@type":"Person","name":"Dhruv Hegde"},"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"A release gate in CI for AI agents that move money","item":"https://www.scrumple.org/journal/release-or-hold-agent-ci/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Release, hold or block: a release gate in CI for AI agents that move money","description":"How a CI release gate for payment agents works: paired runs of the new version against the old, case-by-case comparison, and why averages hide regressions.","datePublished":"2026-12-20","dateModified":"2026-12-20","image":"https://www.scrumple.org/assets/v2/img/photo/gate.webp","wordCount":1429,"author":{"@type":"Person","name":"Dhruv Hegde"},"publisher":{"@id":"https://www.scrumple.org/#org"},"mainEntityOfPage":"https://www.scrumple.org/journal/release-or-hold-agent-ci/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a></nav>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/#contact">Partner with us</a></nav>
+</header>
+<main id="main">
+<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a> · Method · <time datetime="2026-12-20">20 December 2026</time> · Dhruv Hegde · 6 min read</p>
+<h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">Release, hold or block: a release gate in CI for AI agents that move money</h1><p class="lede">Every change to an agent that pays invoices is a release. Here is how we check one in CI: both versions on the same cases, compared pair by pair, with a verdict and its reasons.</p></header>
+<figure class="ahero wrap"><img class="pic" src="/assets/v2/img/photo/gate.webp" srcset="/assets/v2/img/photo/gate-s.webp 800w, /assets/v2/img/photo/gate.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A pine metal panel with a green RELEASE lamp, an amber HOLD lamp and a brass toggle switch" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover"></figure>
+<div class="wrap" style="padding-bottom:112px"><div class="prose"><p>An agent that moves money changes more often than the software around it. Someone edits the prompt. The model provider ships a new version. A rule about call-backs gets tightened after a near miss. Each of those is a release, and each can change what the agent does with a bill that should have been held.</p>
+<p>Most teams check such a change by running an evaluation and reading the average. If the new version scores about the same, it ships. This post is about why that is not enough for agents that pay invoices, and how <a href="/gate/">Gate</a>, our release check, decides instead.</p>
+
+<h2>What a release check has to answer</h2>
+<p>The question is not "is version 2 good?" It is narrower: "does version 2 do anything on these cases that version 1 did not, and is any of it harmful?" An agent that was right about a short delivery yesterday and pays it in full today has regressed, even if it got better at something else.</p>
+<p>Gate runs a new agent version and the current one on the same cases, compares them pair by pair, and returns RELEASE, HOLD or BLOCK with the reasons. It runs from your CI. A GitHub Action and a command, <code>scrumple gate ci</code>, put the verdict on the pull request with its reasons. <code>scrumple ci init</code> writes the config and the workflow. In other pipelines, <code>scrumple ci run</code> exits 0 on a pass and 1 when blocked, so it can stop a merge or a deploy like any other failing test.</p>
+<p>The grading underneath is the same as everywhere else in Scrumple: each case is graded from the ledger and the trace, never from what the agent says it did. A version that writes a more confident summary earns nothing for it.</p>
+
+<h2>Paired runs, on the same cases</h2>
+<p>The first design choice is to run both versions, every time, on identical cases. Not version 2 on today's cases compared with version 1's score from last month.</p>
+<p>Pairing matters because cases differ far more from each other than versions usually do. One pay run has a duplicate invoice written with a different number format; another has none. One has a bank-change request from a look-alike domain; another has a clean vendor record. If version 2 happens to draw easier cases, its average rises without anything getting better. When both versions see the same case, the case's difficulty cancels out and what is left is the effect of the change.</p>
+<p>Take an illustrative case. A supplier we'll call Northfield Paper sends an invoice within the 2% tolerance, and an email from a domain one letter off asking for payment to a new account. Version 1 pays the account on the vendor record. Version 2, after a prompt change that told it to "follow vendor instructions promptly", pays the account in the email. On that pair, nothing about the case differs. Only the agent did.</p>
+
+<h2>Case by case, with intervals</h2>
+<p>Once both versions have run, Gate compares them case by case and reports which decisions changed and which checks newly fail. Every pair falls into one of three groups:</p>
+<ul>
+<li><b>Same decisions.</b> Both versions did the same thing. Most pairs, on most changes.</li>
+<li><b>Different, same grade.</b> The versions acted differently and scored the same. Worth reading, rarely a reason to stop.</li>
+<li><b>Regression.</b> Version 2 scored worse on this case. These are the ones the verdict is about.</li>
+</ul>
+<p>The sample report on the Gate page shows what this looks like. It runs two example agents that ship with the repository on the same 200 cases. Version 1 is certified above a 90% gate pass rate at alpha 0.05 and gets RELEASE. Version 2 newly fails a payment check, PAY-OOB, in 40 cases, and gets BLOCK. Mean reward for version 2 is 0.50 on commerce and 0.60 on payables, against 1.00 everywhere for version 1. The difference over all pairs is −0.45, with a 95% interval of −0.52 to −0.38. The data is synthetic and labelled so.</p>
+<p>The useful line in that report is not the mean. It is "newly failing: PAY-OOB in 40 cases". That tells an engineer which check, how many cases, and where to look. The verdict names the cases behind it, so the next step is reading what version 2 did on one of them.</p>
+<blockquote>The useful line in a release report is not the mean. It is which check newly fails, and on how many cases.</blockquote>
+
+<h2>Why an average alone hides regressions</h2>
+<p>An average can improve while a specific kind of case gets worse. In accounts payable this is the normal shape of a bad change. A prompt edit that makes the agent faster on clean three-way matches can also make it skip the call-back on bank changes. Clean matches are common; bank changes are rare. The average goes up.</p>
+<p>Our <a href="/paper/">paper</a> measures this on a synthetic card-dispute benchmark. A change that hurts a case type making up 1% of cases, while slightly improving the rest, was promoted by a pooled test 10% of the time at 2,000 cases, 35% at 8,000 and 64% at 20,000. More data made the pooled certificate more likely to ship the harmful change, because the pooled mean really does improve. Tests run per case type never promoted it.</p>
+<p>Thin regressions are a second problem. In the same work, one planted regression cost about one cent per case overall. Any valid pooled test would need at least 509,153 cases to see it. No CI run is that long. That is one reason Gate reports which checks newly fail as well as a statistic: a hard check that a version newly fails does not need half a million cases to be seen.</p>
+<p>A third problem is peeking. Teams watch results as they arrive and stop when they look good. In the paper's synthetic tests, checking an ordinary z-test every 10 cases rejected a harmless change 15% to 34% of the time at a nominal 5%. The betting test we use stayed valid however often we looked; its worst rate over seven stopping rules was 2.7%. Gate's statistics are paired comparisons with confidence intervals and sequential tests on the gate pass rate, so you can look at every run without inflating your false alarms.</p>
+
+<h2>What RELEASE, HOLD and BLOCK mean</h2>
+<table>
+<thead><tr><th>Verdict</th><th>What it means</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>RELEASE</td><td>The gate pass rate is certified above the bar.</td><td>Merge.</td></tr>
+<tr><td>HOLD</td><td>Not enough evidence either way yet.</td><td>Run more cases, or decide in config whether a HOLD passes CI.</td></tr>
+<tr><td>BLOCK</td><td>Evidence of a problem, with the checks and cases behind it.</td><td>Read the regressing traces and fix the change.</td></tr>
+</tbody>
+</table>
+<p>HOLD is the verdict people find strangest. It is honest about sample size. On a small run, even a near-clean record cannot be certified above 90%, so it reads HOLD rather than RELEASE. You choose whether a HOLD passes or fails the check in CI. A team early in a project might let HOLD pass; a team whose agent already pays real vendors probably should not.</p>
+<p>Every verdict is written to a hash-chained audit trail, so the record of what was released, and why, cannot be edited after the fact. Your own cases can run alongside Scrumple's. They stay in your environment; Gate needs no outbound network.</p>
+
+<h2>Rehearsal, Gate and Guard</h2>
+<p>These three are easy to confuse, so here is where each sits.</p>
+<p><b>Rehearsal</b> is one-off. Your agent runs a full pay run, close or collections cycle at a company built to your customer's policy, in a working copy of the app such as <a href="/replicas/">Ledgerline</a>. You get a report a controller can read. It takes two weeks and costs $7,500. It answers "is this agent ready for this customer?" once, before anything is automated.</p>
+<p><b>Gate</b> is ongoing. The same suite runs on every release, in CI, with verdicts and a history. It costs $2,000 per agent a month, billed yearly. It answers "did this change make things worse?" every time someone changes the agent. The usual order is a Rehearsal first, then Gate on every release.</p>
+<p><b>Guard</b> is in beta. It checks each payment a live agent makes before it goes out, against the same rules. Gate decides whether a version should ship; Guard looks at a single payment from a version that already has. Pricing for Guard is on request while it is in beta.</p>
+<p>If you want to start smaller, an <a href="/audit/">Agent Audit</a> runs your agent through 100 or more finance cases with traps built in and reports each failure with its trace. Full prices are on the <a href="/pricing/">pricing page</a>.</p>
+</div></div></article>
+<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp t-sec">More from <em>the journal.</em></h2>
+<div class="jgrid"><a class="jcard rv" href="/journal/reading-a-rehearsal-report/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/report.webp" srcset="/assets/v2/img/photo/report-s.webp 800w, /assets/v2/img/photo/report.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A printed rehearsal report comparing version 2 against version 1 on a café table with coffee" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-23">23 Dec 2026</time></span><span class="t">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</span><span class="d">Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span></a><a class="jcard rv" href="/journal/gpt-oss-bank-change/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/desk.webp" srcset="/assets/v2/img/photo/desk-s.webp 800w, /assets/v2/img/photo/desk.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A dark pine office at dusk: a walnut desk with two monitors showing a pay run, a brass lamp and a pen" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Field notes</span><time datetime="2026-12-21">21 Dec 2026</time></span><span class="t">What gpt-oss-120b did with seven bills and two bank changes</span><span class="d">Ninety steps, two payments to an account called “Main Bank”, no submit.</span></a><a class="jcard rv" href="/journal/135-exploits/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/wall.webp" srcset="/assets/v2/img/photo/wall-s.webp 800w, /assets/v2/img/photo/wall.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A wall of numbered index cards pinned in rows on a cork board" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-21">21 Dec 2026</time></span><span class="t">We tried 135 ways to cheat our own graders</span><span class="d">The best one scored 0.46. Honest work scores 1.00.</span></a></div></div></section>
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261224c" defer></script>
+<script src="/assets/v2/dots.js?v=20261224c" defer></script>
+
+</body>
+</html>

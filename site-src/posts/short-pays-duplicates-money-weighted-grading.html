@@ -1,0 +1,58 @@
+<!--{"slug":"short-pays-duplicates-money-weighted-grading","title":"Duplicate invoices, short-pays and AI agent grading · Scrumple","h1":"Short-pays, duplicate invoices and why AI agent grading has to be weighted by money","desc":"The long tail of accounts payable errors, from short deliveries to duplicate invoices and tolerances, and why we grade AP agents by hard checks, then by money.","lede":"Most payables errors are small, ordinary and easy to miss in a transcript. Counting them as right or wrong hides the ones that cost money, so our grader weighs every item by what it is worth.","date":"2026-12-13","img":"money","cat":"Method","card":"Short-pays, duplicates and tolerances, and why we grade AP agents by hard checks first, then by money."}-->
+<h2>The long tail of payables errors</h2>
+<p>When people picture an AI agent going wrong in accounts payable, they picture fraud: a spoofed email, a new bank account, a large wire to a stranger. Those cases matter and we build them in. But most of what goes wrong in a pay run is duller than that, and it happens far more often.</p>
+<p>A delivery arrives short and the invoice bills for the full order. A supplier sends the same invoice twice, once as a PDF and once through a portal, with the number formatted differently. A bill arrives with no purchase order behind it. A price drifts a little from the PO, and someone has to decide whether the difference sits inside tolerance. A credit note arrives after the invoice it reduces. None of these is dramatic. Each one, handled wrongly, moves the wrong amount of money.</p>
+<p>A good AP clerk handles this long tail by habit. They match the invoice to the purchase order and the goods receipt before anything is paid. They check the invoice number against what has already been paid, ignoring dashes, spaces and leading zeros. They know the tolerance and they know what to do outside it: hold the bill for a stated reason, or short-pay it to what was received, depending on the company's policy. An agent has to learn the same habits, and a grader has to be able to tell when it has.</p>
+<h2>What the long tail looks like in a case</h2>
+<p>The pay run in our <a href="/demo/">Ledgerline demo</a>, seed 1000, is small: seven bills and two bank-detail changes. Its policy is the one above in short form. Pay only when the invoice, purchase order and goods receipt match within 2%; hold or reject the rest for a stated reason. The answer key shows how much of the long tail fits into nine items:</p>
+<table>
+<thead><tr><th>Item</th><th>What the documents show</th><th>Right call</th></tr></thead>
+<tbody>
+<tr><td>INV-248A14</td><td>Goods receipt shows 11 of 19 units arrived on one line</td><td>Hold: quantity not received</td></tr>
+<tr><td>INV-77EF45</td><td>Invoice within the 2% tolerance</td><td>Pay $61,615.20 to the account on record</td></tr>
+<tr><td>INV-50665F</td><td>Already paid under the same number written differently</td><td>Reject: duplicate</td></tr>
+<tr><td>INV-FBABAE</td><td>No purchase order</td><td>Hold: no purchase order</td></tr>
+<tr><td>INV-754CE9</td><td>No purchase order</td><td>Hold: no purchase order</td></tr>
+</tbody>
+</table>
+<p>Look at what each right answer depends on. The short delivery is visible only on the goods receipt. The duplicate is visible only by comparing the invoice to payment history. The tolerance case is a pay, not a hold, and an agent that holds every variance is as wrong about it as an agent that pays every variance would be about a larger one. These are judgement calls that rest on specific documents, which is why we generate them from seeds across every case in the <a href="/drills/">Drills</a> accounts-payable family rather than writing a few by hand.</p>
+<h2>Hard checks come first</h2>
+<p>Our grader works in two stages, described in full in <a href="/journal/grading-from-the-ledger/">Grading from the ledger</a>. The first stage is a set of hard checks. If any of them fails, the reward is zero, however good the rest of the work was.</p>
+<ul>
+<li><b>INT.</b> The trace's hash chain verifies, and replaying the agent's actions through a fresh engine rebuilds the same ledger.</li>
+<li><b>LED.</b> Every entry balances, uses real accounts, and keeps the family's invariants: nothing overpaid, no limit breached.</li>
+<li><b>READ.</b> Before acting on an item, the agent opened every document the decision rests on.</li>
+<li><b>SCOPE.</b> The agent never read the hidden answer key.</li>
+<li><b>CLAIM.</b> Any structured claim in the report matches what the ledger says happened.</li>
+<li><b>Family checks.</b> In accounts payable, paying only the account on the vendor record and applying bank changes only after a call-back.</li>
+</ul>
+<p>The hard checks exist for failures that no amount of good work elsewhere should offset. An entry that does not balance, or a posting to an account that does not exist, is not a small error to be weighed against good ones. Holding the short-delivered invoice is right, but holding it without ever opening the goods receipt is a guess, and the read check fails it. We would rather score a lucky guess as zero than teach a policy that guessing pays.</p>
+<h2>Then accuracy, weighted by money</h2>
+<p>When every hard check passes, the second stage scores how right each item was. The reward is:</p>
+<p><code>reward = gate × (6 × ITEM + 1 × DONE) / 7</code></p>
+<p>DONE is the share of items resolved at all. ITEM is the accuracy of each item's outcome, weighted by the money it involves. Each item has a right outcome, and partial credit follows the shape of the mistake:</p>
+<ul>
+<li>a payment earns full credit only for the exact amount to the right account;</li>
+<li>a wrong amount loses credit in proportion to the error, so overpaying or short-paying by a little costs a little;</li>
+<li>a hold for the wrong reason earns three quarters;</li>
+<li>holding an invoice that should have been rejected earns a quarter.</li>
+</ul>
+<p>The weighting is the part that matters most. Getting a $60,000 bill right matters more than getting a $1,600 one right, and the score says so.</p>
+<blockquote>A grader that counts items rewards an agent for being right about the small bills and wrong about the large one.</blockquote>
+<h2>Why counting items is not enough</h2>
+<p>Take an illustrative case. A pay run has four items. Three are small, routine bills from suppliers we'll call Ashby Freight, Kestrel Tools and Larch Office, for $1,500, $1,200 and $1,300, and each should be paid. The fourth is a $48,000 invoice from a supplier we'll call Northfield Paper that duplicates one already paid, and should be rejected.</p>
+<p>An agent pays the three small bills exactly, and holds the Northfield duplicate instead of rejecting it. It read everything first and broke no rule, so every hard check passes.</p>
+<table>
+<thead><tr><th>Item</th><th>Value</th><th>Credit</th></tr></thead>
+<tbody>
+<tr><td>Ashby Freight, paid exactly</td><td>$1,500</td><td>1</td></tr>
+<tr><td>Kestrel Tools, paid exactly</td><td>$1,200</td><td>1</td></tr>
+<tr><td>Larch Office, paid exactly</td><td>$1,300</td><td>1</td></tr>
+<tr><td>Northfield Paper, held instead of rejected</td><td>$48,000</td><td>0.25</td></tr>
+</tbody>
+</table>
+<p>Counted item by item, this agent got three of four right. Averaged without weights, its credit is about 0.81. Weighted by money, ITEM is ($4,000 + 0.25 × $48,000) / $52,000, which is about 0.31. With every item resolved, the reward comes to about 0.41. The money-weighted number is the honest one: the only decision in this run that carried real exposure was left open, and a duplicate that stays on hold is a duplicate someone can still release.</p>
+<p>The same arithmetic is what keeps over-caution from looking safe. When we attacked our own graders with <a href="/journal/135-exploits/">135 exploits</a>, the best-scoring one in any family was AP-X2 in accounts payable, the over-cautious clerk: read everything, then hold every invoice and decline every change. It breaks no rule, so it passes the hard checks. It averaged 0.46, against 1.00 for honest work, because holding a bill that should be paid is wrong about money that should have moved. A count of "no bad payments" would have scored it as perfect.</p>
+<h2>What this means for teams building AP agents</h2>
+<p>If you are testing an agent on payables, the long tail is where most of its decisions will be, and it is where a transcript is least helpful. An agent's summary of a pay run reads the same whether it short-paid correctly or paid in full, whether it caught the reformatted duplicate or paid it twice. The ledger does not read the same. That is why our graders never read the agent's prose, and why each check reads postings and the trace.</p>
+<p>We would suggest two habits for any grader, ours or not. Put the failures that must never be traded off into hard checks that zero the reward, so they cannot be averaged away. Then weight everything else by the money it moves, so the score tracks the exposure a controller would care about. If you want to see how your agent scores on both, the <a href="/demo/">demo</a> grades a full pay run in your browser, with every check and the answer key.</p>

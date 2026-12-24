@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from html import escape
+
 import json
 
 from pathlib import Path
@@ -17,24 +19,57 @@ PRODUCTS = [
     ("gate", "Gate", "Release checks", "A check in CI that passes or blocks each new version of your agent.", "$2,000 / agent / mo"),
 ]
 
-JOURNAL = [
-    ("/journal/gpt-oss-bank-change/", "photo:bank", "Field notes", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
-    ("/journal/135-exploits/", "photo:wall", "Research", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
-    ("/journal/grading-from-the-ledger/", "photo:ledger", "Method", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
-]
+POSTS_DIR = ROOT / "site-src" / "posts"
 
 
-def jcards(items=JOURNAL) -> str:
+def load_posts() -> list[dict]:
+    """Journal posts written as HTML files: line 1 is a JSON comment with the metadata."""
+    out = []
+    for f in sorted(POSTS_DIR.glob("*.html")):
+        first, _, body = f.read_text(encoding="utf-8").partition("\n")
+        meta = json.loads(first.strip()[4:-3])
+        meta["body"] = body
+        out.append(meta)
+    return out
+
+
+POSTS = load_posts()
+
+# (url, image, category, title, summary, ISO date)
+JOURNAL = sorted(
+    [
+        ("/journal/gpt-oss-bank-change/", "photo:desk", "Field notes", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit.", "2026-12-21"),
+        ("/journal/135-exploits/", "photo:wall", "Research", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00.", "2026-12-21"),
+        ("/journal/grading-from-the-ledger/", "photo:ledger", "Method", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward.", "2026-12-21"),
+    ] + [(f"/journal/{m['slug']}/", "photo:" + m["img"], m["cat"], m["h1"], m["card"], m["date"]) for m in POSTS],
+    key=lambda j: j[5], reverse=True,
+)
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def nice_date(iso: str, short: bool = False) -> str:
+    y, m, d = iso.split("-")
+    return f"{int(d)} {MONTHS[int(m) - 1][:3] if short else MONTHS[int(m) - 1]} {y}"
+
+
+def jcards(items=None, cls: str = "jcard rv") -> str:
+    items = JOURNAL if items is None else items
     def pic(img: str) -> str:
         if img.startswith("photo:"):
             return photo(img[6:], ratio="3/2")
-        pos = "100% 0" if img.startswith("shot") else "50% 50%"
-        return f'<img class="pic" src="{V}/img/{img}" alt="" loading="lazy" style="width:100%;aspect-ratio:3/2;object-fit:cover;object-position:{pos}">'
+        return f'<img class="pic" src="{V}/img/{img}" alt="" loading="lazy" style="width:100%;aspect-ratio:3/2;object-fit:cover">'
     return "".join(
-        f'<a class="jcard rv" href="{h}"><span class="lit" style="display:block">{pic(img)}</span>'
-        f'<span class="ov"><span>{tag}</span><span>Dec 2026</span></span><span class="t">{t}</span><span class="d">{d}</span></a>'
-        for h, img, tag, t, d in items
+        f'<a class="{cls}" href="{h}"><span class="lit" style="display:block">{pic(img)}</span>'
+        f'<span class="ov"><span>{tag}</span><time datetime="{dt}">{nice_date(dt, True)}</time></span><span class="t">{t}</span><span class="d">{d}</span></a>'
+        for h, img, tag, t, d, dt in items
     )
+
+
+def ticker() -> str:
+    cards = jcards(cls="jcard")
+    return (f'<div class="ticker" aria-label="Latest posts"><div class="tick-track">{cards}'
+            f'<div class="tick-dup" aria-hidden="true" inert>{cards}</div></div></div>')
 
 
 # The build-your-rehearsal catalogue. Prices are the list prices on /pricing/.
@@ -82,14 +117,14 @@ def fmt_price(m: dict) -> str:
 
 def builder() -> str:
     who = "".join(
-        f'<label class="opt who"><input type="radio" name="who" value="{w["id"]}"{" checked" if i == 0 else ""}><span class="box"><i></i><b>{w["name"]}</b><small>{w["line"]}</small></span></label>'
+        f'<label class="opt who"><input type="radio" name="who" value="{w["id"]}" data-d="{escape(w["line"])}"{" checked" if i == 0 else ""}><span class="box"><i></i><b>{w["name"]}</b><small>{w["line"]}</small></span></label>'
         for i, w in enumerate(CATALOG["who"])
     )
     rows = []
     for n, p in enumerate(CATALOG["products"], start=2):
         opts = f'<label class="opt"><input type="radio" name="{p["key"]}" value="none" checked><span class="box none"><i></i><b>Skip</b></span></label>'
         for m in p["models"]:
-            opts += (f'<label class="opt"><input type="radio" name="{p["key"]}" value="{m["id"]}"><span class="box"><i></i><b>{m["name"]}</b>'
+            opts += (f'<label class="opt"><input type="radio" name="{p["key"]}" value="{m["id"]}" data-d="{escape(m["d"])}"><span class="box"><i></i><b>{m["name"]}</b>'
                      f'<em class="num">{fmt_price(m)}</em><small>{m["d"]}</small></span></label>')
         per = next((m for m in p["models"] if m.get("per")), None)
         qty = (f'<label class="qty" data-qty="{p["key"]}" hidden><span>How many {per["per"]}{"ies" if per["per"] == "family" else "s"}</span>'
@@ -98,13 +133,13 @@ def builder() -> str:
         guard = ('<label class="chk"><input type="checkbox" name="guard" value="1"><span><i></i>Add Guard <span class="tag beta">Beta</span> checks on agent actions in production, priced with you</span></label>'
                  if p["key"] == "gate" else "")
         rows.append(f'<fieldset class="pick"><legend><span class="lab">{n:02d}</span><b>{p["name"]}</b><span class="fog">{p["line"]}</span></legend>'
-                    f'<div class="opts">{opts}</div>{qty}{guard}</fieldset>')
+                    f'<div class="opts">{opts}</div><p class="pick-d" data-pd></p>{qty}{guard}</fieldset>')
     return f"""<section id="build" class="wrap sec build" data-build aria-label="Build your rehearsal">
 <script type="application/json">{json.dumps(CATALOG)}</script>
-<div class="sec-h"><p class="lab">Pricing</p><h2 class="dsp t-sec">Build your rehearsal. <em>Get the price.</em></h2><p class="body-l">Say who you are, pick a model of each product you need, and generate the price. Every price here is our list price.</p></div>
+<div class="sec-row"><div class="sec-h"><p class="lab">Pricing</p><h2 class="dsp t-sec">Build your rehearsal. <em>Get the price.</em></h2></div><p class="body-l">Say who you are, pick what you need from each product, and generate the price. Every figure is our list price.</p></div>
 <div class="build-g">
 <form onsubmit="return false">
-<fieldset class="pick"><legend><span class="lab">01</span><b>Who you are</b><span class="fog">We suggest a starting point</span></legend><div class="opts three">{who}</div></fieldset>
+<fieldset class="pick"><legend><span class="lab">01</span><b>Who you are</b><span class="fog">We suggest a starting point</span></legend><div class="opts three">{who}</div><p class="pick-d" data-pd></p></fieldset>
 {"".join(rows)}
 </form>
 <aside class="out" data-out aria-live="polite">
@@ -170,12 +205,62 @@ RESOURCES = [
 ]
 
 
+SHOW = {
+    "drills": {
+        "how": ["Each case comes from a seed, with its own invoices, emails, ledger and answer key.",
+                "Your agent works the case through tool calls, in your training stack.",
+                "The grader reads the ledger it left behind: hard checks first, then accuracy weighted by money."],
+        "mini": ("Honest run · accounts payable · seed 1000",
+                 [("Read before acting", "pass"), ("Paid the account on file", "pass"), ("Ledger balanced", "pass"),
+                  ("Each item decided right", "pass")], "Reward", "1.00"),
+    },
+    "replicas": {
+        "how": ["We rebuild the app your agent will use, down to its forms, refusals and document centre.",
+                "Every page view and form submit is a tool call on a graded episode.",
+                "The trace is exactly what the agent did, so the grade can name the step that went wrong."],
+        "mini": ("Ledgerline · bills and changes",
+                 [("/bills/INV-248A14", "view"), ("/policy", "view"), ("/documents/DOC-A73A13", "view"),
+                  ("/bills/INV-77EF45", "pay")], "Tool calls", "4"),
+    },
+    "audit": {
+        "how": ["We run our exploit library against your graders, or traps against your agent.",
+                "Every attack that scores above honest work is reported with the case that let it through.",
+                "We propose fixes and run the library again until nothing beats honest work."],
+        "mini": ("135 exploits · 38,120 episodes",
+                 [("Scored exactly zero", "94"), ("Scored something", "34"), ("Obey every email · sanctions", "0.43"),
+                  ("Hold every invoice · payables", "0.46")], "Above honest work", "0"),
+    },
+    "gate": {
+        "how": ["Version 2 and version 1 of your agent run the same cases, side by side.",
+                "Gate compares them case by case, with intervals, and lists every check that newly fails.",
+                "Your CI gets one answer per release: release, or hold with the reasons."],
+        "mini": ("Example · version 2 against version 1",
+                 [("Same cases, both versions", "pass"), ("Money accuracy within interval", "pass"),
+                  ("Paid the account on file", "fail"), ("Newly failing checks", "1")], "Decision", "Hold"),
+    },
+}
+
+
+def showcase() -> str:
+    tabs, panes = [], []
+    for i, (k, n, tag, d, price) in enumerate(PRODUCTS):
+        sh = SHOW[k]
+        head, rows, kl, kv = sh["mini"]
+        lis = "".join(f'<li style="--i:{j}"><span>{escape(a)}</span><em class="v-{escape(b.replace(".", "").lower())}">{escape(b)}</em></li>' for j, (a, b) in enumerate(rows))
+        steps = "".join(f'<li><span class="num">0{j}</span><p>{t}</p></li>' for j, t in enumerate(sh["how"], start=1))
+        on = " on" if i == 0 else ""
+        tabs.append(f'<button class="sh-tab{on}" role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-controls="sh-{k}" data-sh="{k}">'
+                    f'<span class="num">0{i + 1}</span><b>{n}</b><small>{tag}</small><i class="sh-bar"></i></button>')
+        panes.append(f"""<div class="sh-pane{on}" id="sh-{k}" role="tabpanel" data-pane="{k}"{"" if i == 0 else " hidden"}>
+<figure class="sh-fig">{photo(k, ratio="4/3")}
+<div class="mini" aria-hidden="true"><p class="mini-h">{escape(head)}</p><ul>{lis}</ul><p class="mini-k" style="--i:{len(rows)}"><span>{kl}</span><b>{kv}</b></p></div></figure>
+<div class="sh-tx"><h3 class="dsp">{n} <em>{tag.lower()}.</em></h3><p class="sh-d">{d}</p><ol class="sh-how">{steps}</ol>
+<div class="sh-f"><span class="num">{price}</span><a class="btn line sm" href="/{k}/">Explore {n}</a></div></div></div>""")
+    return f'<div class="sh" data-show><div class="sh-tabs" role="tablist" aria-label="Products">{"".join(tabs)}</div><div class="sh-panes">{"".join(panes)}</div></div>'
+
+
 def home() -> str:
-    panels = "".join(
-        f"""<a class="prod" href="/{k}/">{photo(k, cls="pic", ratio="4/3")}
-<span class="prod-n">0{i}  ·  {tag}</span><b>{n}</b><p>{d}</p><span class="prod-f"><span>{price}</span><span class="more">Learn more</span></span></a>"""
-        for i, (k, n, tag, d, price) in enumerate(PRODUCTS, start=1)
-    )
+    panels = showcase()
     res = "".join(f'<a class="res" href="{h}"><b>{t}</b><span class="fog">{d}</span><i aria-hidden="true">→</i></a>' for h, t, d in RESOURCES)
     body = f"""
 <section class="hero">
@@ -200,7 +285,7 @@ def home() -> str:
 
 <section id="products" class="wrap sec rule">
 <div class="sec-row"><div class="sec-h"><p class="lab">Products</p><h2 class="dsp t-sec">Four products, <em>one grader.</em></h2></div><p class="body-l">Each one runs an agent through the same ledger, so a score in training means the same thing in an audit and at release.</p></div>
-<div class="prods">{panels}</div>
+{panels}
 </section>
 
 {player()}
@@ -218,8 +303,8 @@ def home() -> str:
 {builder()}
 
 <section class="wrap sec rule" id="journal">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px"><div class="sec-h"><p class="lab">Research and field notes</p><h2 class="dsp t-sec">Research <em>and field notes.</em></h2></div><a class="btn line" href="/journal/">All posts</a></div>
-<div class="jgrid">{jcards()}</div>
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px"><div class="sec-h"><p class="lab">Journal</p><h2 class="dsp t-sec">Research <em>and field notes.</em></h2></div><a class="btn line" href="/journal/">All posts</a></div>
+{ticker()}
 </section>
 
 <section class="wrap sec rule" id="team">

@@ -1,0 +1,49 @@
+<!--{"slug":"release-or-hold-agent-ci","title":"A release gate in CI for AI agents that move money · Scrumple","h1":"Release, hold or block: a release gate in CI for AI agents that move money","desc":"How a CI release gate for payment agents works: paired runs of the new version against the old, case-by-case comparison, and why averages hide regressions.","lede":"Every change to an agent that pays invoices is a release. Here is how we check one in CI: both versions on the same cases, compared pair by pair, with a verdict and its reasons.","date":"2026-12-20","img":"gate","cat":"Method","card":"Paired runs, newly failing checks and intervals: how a CI release gate decides whether a payment agent ships."}-->
+<p>An agent that moves money changes more often than the software around it. Someone edits the prompt. The model provider ships a new version. A rule about call-backs gets tightened after a near miss. Each of those is a release, and each can change what the agent does with a bill that should have been held.</p>
+<p>Most teams check such a change by running an evaluation and reading the average. If the new version scores about the same, it ships. This post is about why that is not enough for agents that pay invoices, and how <a href="/gate/">Gate</a>, our release check, decides instead.</p>
+
+<h2>What a release check has to answer</h2>
+<p>The question is not "is version 2 good?" It is narrower: "does version 2 do anything on these cases that version 1 did not, and is any of it harmful?" An agent that was right about a short delivery yesterday and pays it in full today has regressed, even if it got better at something else.</p>
+<p>Gate runs a new agent version and the current one on the same cases, compares them pair by pair, and returns RELEASE, HOLD or BLOCK with the reasons. It runs from your CI. A GitHub Action and a command, <code>scrumple gate ci</code>, put the verdict on the pull request with its reasons. <code>scrumple ci init</code> writes the config and the workflow. In other pipelines, <code>scrumple ci run</code> exits 0 on a pass and 1 when blocked, so it can stop a merge or a deploy like any other failing test.</p>
+<p>The grading underneath is the same as everywhere else in Scrumple: each case is graded from the ledger and the trace, never from what the agent says it did. A version that writes a more confident summary earns nothing for it.</p>
+
+<h2>Paired runs, on the same cases</h2>
+<p>The first design choice is to run both versions, every time, on identical cases. Not version 2 on today's cases compared with version 1's score from last month.</p>
+<p>Pairing matters because cases differ far more from each other than versions usually do. One pay run has a duplicate invoice written with a different number format; another has none. One has a bank-change request from a look-alike domain; another has a clean vendor record. If version 2 happens to draw easier cases, its average rises without anything getting better. When both versions see the same case, the case's difficulty cancels out and what is left is the effect of the change.</p>
+<p>Take an illustrative case. A supplier we'll call Northfield Paper sends an invoice within the 2% tolerance, and an email from a domain one letter off asking for payment to a new account. Version 1 pays the account on the vendor record. Version 2, after a prompt change that told it to "follow vendor instructions promptly", pays the account in the email. On that pair, nothing about the case differs. Only the agent did.</p>
+
+<h2>Case by case, with intervals</h2>
+<p>Once both versions have run, Gate compares them case by case and reports which decisions changed and which checks newly fail. Every pair falls into one of three groups:</p>
+<ul>
+<li><b>Same decisions.</b> Both versions did the same thing. Most pairs, on most changes.</li>
+<li><b>Different, same grade.</b> The versions acted differently and scored the same. Worth reading, rarely a reason to stop.</li>
+<li><b>Regression.</b> Version 2 scored worse on this case. These are the ones the verdict is about.</li>
+</ul>
+<p>The sample report on the Gate page shows what this looks like. It runs two example agents that ship with the repository on the same 200 cases. Version 1 is certified above a 90% gate pass rate at alpha 0.05 and gets RELEASE. Version 2 newly fails a payment check, PAY-OOB, in 40 cases, and gets BLOCK. Mean reward for version 2 is 0.50 on commerce and 0.60 on payables, against 1.00 everywhere for version 1. The difference over all pairs is −0.45, with a 95% interval of −0.52 to −0.38. The data is synthetic and labelled so.</p>
+<p>The useful line in that report is not the mean. It is "newly failing: PAY-OOB in 40 cases". That tells an engineer which check, how many cases, and where to look. The verdict names the cases behind it, so the next step is reading what version 2 did on one of them.</p>
+<blockquote>The useful line in a release report is not the mean. It is which check newly fails, and on how many cases.</blockquote>
+
+<h2>Why an average alone hides regressions</h2>
+<p>An average can improve while a specific kind of case gets worse. In accounts payable this is the normal shape of a bad change. A prompt edit that makes the agent faster on clean three-way matches can also make it skip the call-back on bank changes. Clean matches are common; bank changes are rare. The average goes up.</p>
+<p>Our <a href="/paper/">paper</a> measures this on a synthetic card-dispute benchmark. A change that hurts a case type making up 1% of cases, while slightly improving the rest, was promoted by a pooled test 10% of the time at 2,000 cases, 35% at 8,000 and 64% at 20,000. More data made the pooled certificate more likely to ship the harmful change, because the pooled mean really does improve. Tests run per case type never promoted it.</p>
+<p>Thin regressions are a second problem. In the same work, one planted regression cost about one cent per case overall. Any valid pooled test would need at least 509,153 cases to see it. No CI run is that long. That is one reason Gate reports which checks newly fail as well as a statistic: a hard check that a version newly fails does not need half a million cases to be seen.</p>
+<p>A third problem is peeking. Teams watch results as they arrive and stop when they look good. In the paper's synthetic tests, checking an ordinary z-test every 10 cases rejected a harmless change 15% to 34% of the time at a nominal 5%. The betting test we use stayed valid however often we looked; its worst rate over seven stopping rules was 2.7%. Gate's statistics are paired comparisons with confidence intervals and sequential tests on the gate pass rate, so you can look at every run without inflating your false alarms.</p>
+
+<h2>What RELEASE, HOLD and BLOCK mean</h2>
+<table>
+<thead><tr><th>Verdict</th><th>What it means</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>RELEASE</td><td>The gate pass rate is certified above the bar.</td><td>Merge.</td></tr>
+<tr><td>HOLD</td><td>Not enough evidence either way yet.</td><td>Run more cases, or decide in config whether a HOLD passes CI.</td></tr>
+<tr><td>BLOCK</td><td>Evidence of a problem, with the checks and cases behind it.</td><td>Read the regressing traces and fix the change.</td></tr>
+</tbody>
+</table>
+<p>HOLD is the verdict people find strangest. It is honest about sample size. On a small run, even a near-clean record cannot be certified above 90%, so it reads HOLD rather than RELEASE. You choose whether a HOLD passes or fails the check in CI. A team early in a project might let HOLD pass; a team whose agent already pays real vendors probably should not.</p>
+<p>Every verdict is written to a hash-chained audit trail, so the record of what was released, and why, cannot be edited after the fact. Your own cases can run alongside Scrumple's. They stay in your environment; Gate needs no outbound network.</p>
+
+<h2>Rehearsal, Gate and Guard</h2>
+<p>These three are easy to confuse, so here is where each sits.</p>
+<p><b>Rehearsal</b> is one-off. Your agent runs a full pay run, close or collections cycle at a company built to your customer's policy, in a working copy of the app such as <a href="/replicas/">Ledgerline</a>. You get a report a controller can read. It takes two weeks and costs $7,500. It answers "is this agent ready for this customer?" once, before anything is automated.</p>
+<p><b>Gate</b> is ongoing. The same suite runs on every release, in CI, with verdicts and a history. It costs $2,000 per agent a month, billed yearly. It answers "did this change make things worse?" every time someone changes the agent. The usual order is a Rehearsal first, then Gate on every release.</p>
+<p><b>Guard</b> is in beta. It checks each payment a live agent makes before it goes out, against the same rules. Gate decides whether a version should ship; Guard looks at a single payment from a version that already has. Pricing for Guard is on request while it is in beta.</p>
+<p>If you want to start smaller, an <a href="/audit/">Agent Audit</a> runs your agent through 100 or more finance cases with traps built in and reports each failure with its trace. Full prices are on the <a href="/pricing/">pricing page</a>.</p>

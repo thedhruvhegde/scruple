@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
-from home import JOURNAL, jcards
+from home import JOURNAL, POSTS, jcards, nice_date
+from layout import photo
 from layout import SITE, V, page
 
 DATA = Path(__file__).resolve().parent.parent / "assets" / "v2" / "data"
@@ -16,15 +18,22 @@ def money(m: int) -> str:
     return f"${m / 100:,.2f}"
 
 
-def article(path: str, title: str, desc: str, h1: str, lede: str, date: str, html: str, img: str, scripts: str = "") -> str:
-    body = f"""<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a> · <time datetime="{date}">21 December 2026</time> · Dhruv Hegde</p>
-<h1 class="dsp t-page" style="font-size:clamp(38px,4.4vw,68px)">{h1}</h1><p class="lede">{lede}</p></header>
-<div class="wrap" style="padding-bottom:128px"><div class="prose">{html}</div></div></article>
-<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp" style="font-size:40px">More from the journal</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 24px">{jcards([j for j in JOURNAL if j[0] != path])}</div></div></section>"""
+def article(path: str, title: str, desc: str, h1: str, lede: str, date: str, html: str, img: str, scripts: str = "", cat: str = "") -> str:
+    words = len(re.sub(r"<[^>]+>", " ", html).split())
+    key = next((j[1][6:] for j in JOURNAL if j[0] == path and j[1].startswith("photo:")), "")
+    hero = f'<figure class="ahero wrap">{photo(key, ratio="16/9", eager=True)}</figure>' if key else ""
+    if key:
+        img = f"photo/{key}.webp"
+    more = [j for j in JOURNAL if j[0] != path][:3]
+    body = f"""<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a>{" · " + cat if cat else ""} · <time datetime="{date}">{nice_date(date)}</time> · Dhruv Hegde · {max(1, round(words / 230))} min read</p>
+<h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">{h1}</h1><p class="lede">{lede}</p></header>
+{hero}
+<div class="wrap" style="padding-bottom:112px"><div class="prose">{html}</div></div></article>
+<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp t-sec">More from <em>the journal.</em></h2>
+<div class="jgrid">{jcards(more)}</div></div></section>"""
     ld = {
         "@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc,
-        "datePublished": date, "dateModified": date, "image": f"{SITE}{V}/img/{img}",
+        "datePublished": date, "dateModified": date, "image": f"{SITE}{V}/img/{img}", "wordCount": words,
         "author": {"@type": "Person", "name": "Dhruv Hegde"}, "publisher": {"@id": SITE + "/#org"},
         "mainEntityOfPage": SITE + path,
     }
@@ -32,12 +41,24 @@ def article(path: str, title: str, desc: str, h1: str, lede: str, date: str, htm
 
 
 def index() -> str:
-    body = f"""<section class="wrap" style="padding-top:64px;padding-bottom:48px;display:flex;flex-direction:column;gap:14px"><h1 class="dsp t-page">Journal</h1>
-<p class="body-l">Runs, results and how the grading works. Every figure names the run behind it.</p></section>
-<section class="wrap" style="padding-bottom:128px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:48px 24px">{jcards()}</div></section>"""
-    return page("Journal: runs, results and grading notes · Scrumple",
-                "Notes from Scrumple on how AI agents handle finance work: model runs in Ledgerline, reward-hacking results and how ledger-based grading works.",
+    first, rest = JOURNAL[0], JOURNAL[1:]
+    h, img, tag, t, d, dt = first
+    lead = f"""<a class="jlead" href="{h}"><span class="lit">{photo(img[6:], ratio="3/2", eager=True)}</span>
+<span class="jlead-t"><span class="ov"><span>{tag}</span><time datetime="{dt}">{nice_date(dt)}</time></span><b class="dsp">{t}</b><span class="d">{d}</span><span class="more">Read the post</span></span></a>"""
+    body = f"""<section class="wrap" style="padding-top:64px;padding-bottom:40px"><div class="sec-row" style="margin:0"><div class="sec-h"><p class="lab">Journal</p><h1 class="dsp t-page">Research <em>and field notes.</em></h1></div>
+<p class="body-l">How AI agents handle money in practice: runs, failures, grading and release checks. Every figure names the run behind it.</p></div></section>
+<section class="wrap" style="padding-bottom:56px">{lead}</section>
+<section class="wrap" style="padding-bottom:128px"><div class="jgrid">{jcards(rest)}</div></section>"""
+    return page("Journal: AI agents, payments and grading research · Scrumple",
+                "Research and field notes from Scrumple on AI agents that move money: vendor bank changes, payables errors, ledger-based grading, replicas and release checks.",
                 "/journal/", body, active="/journal/")
+
+
+def post(meta: dict):
+    def render() -> str:
+        return article(f"/journal/{meta['slug']}/", meta["title"], meta["desc"], meta["h1"], meta["lede"], meta["date"],
+                       meta["body"], f"photo/{meta['img']}.webp", cat=meta["cat"])
+    return render
 
 
 def gptoss() -> str:

@@ -22,7 +22,8 @@ import products  # noqa: E402
 from layout import SITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-TODAY = "2026-12-21"
+TODAY = "2026-12-24"
+LASTMOD = {f"/journal/{m['slug']}/": m["date"] for m in home.POSTS}
 
 PAGES = {
     "/": (home.home, 1.0),
@@ -41,11 +42,13 @@ PAGES = {
     "/privacy/": (pages.privacy, 0.3),
     "/terms/": (pages.terms, 0.3),
 }
+for _m in home.POSTS:
+    PAGES[f"/journal/{_m['slug']}/"] = (journal.post(_m), 0.7)
 KEPT = {"/docs/": 0.7, "/leaderboard/": 0.6, "/paper/": 0.6, "/changelog/": 0.4}
 REDIRECTS = {"/products/": "/#products", "/solutions/": "/", "/environments/": "/drills/", "/pilot/": "/pricing/"}
 
 BANNED = ["seamless", "unlock", "elevate", "empower", "revolutioni", "cutting-edge", "next-generation",
-          "supercharge", "effortless", "game-changing", "built for", "reimagined", "the future of"]
+          "supercharge", "effortless", "game-changing", "built for", "reimagined", "the future of", "delve", "tapestry"]
 
 
 def write(path: str, html: str) -> None:
@@ -67,7 +70,7 @@ def main() -> None:
     urls = [(p, pr) for p, (_, pr) in PAGES.items()] + list(KEPT.items())
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n" for p, pr in urls)
+        + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{LASTMOD.get(p, TODAY)}</lastmod><priority>{pr}</priority></url>\n" for p, pr in urls)
         + "</urlset>\n"
     )
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
@@ -77,6 +80,8 @@ def main() -> None:
         "icons": [{"src": "/assets/v2/img/favicon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/assets/v2/img/logo-512.png", "sizes": "512x512", "type": "image/png"}],
     }, indent=1) + "\n")
+    if problems:
+        print("BANNED WORDS:", problems)
     print(f"built {len(PAGES)} pages, {len(REDIRECTS)} redirects")
     if problems:
         print("banned words:\n  " + "\n  ".join(problems))

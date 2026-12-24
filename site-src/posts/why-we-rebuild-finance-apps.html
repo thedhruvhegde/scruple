@@ -1,0 +1,54 @@
+<!--{"slug":"why-we-rebuild-finance-apps","title":"AI agent testing in a working accounts payable app · Scrumple","h1":"Why we rebuild the finance apps an AI agent will use, instead of testing it on a clean API","desc":"Why Scrumple tests AI agents in working copies of finance apps: forms, refusals, document centres and messy emails, with every click a graded tool call.","lede":"A clean API tests whether an agent can call functions. A working copy of the accounts-payable app tests whether it can do the job. Here is why we build the second.","date":"2026-12-17","img":"replicas","cat":"Engineering","card":"Forms, refusals and messy inboxes: why we test agents in working copies of finance apps, not clean APIs."}-->
+<p>When people first test an AI agent on accounts payable, they usually give it something tidy. A function called <code>pay_invoice</code> that takes an invoice id, an amount and an account. A function called <code>get_vendor</code> that returns a clean record. Maybe a mocked tool that answers every call with the right shape of JSON.</p>
+<p>That tells you whether the agent can call functions, not whether it can run a pay run. The work of accounts payable is mostly not the payment. It is finding the purchase order, noticing that the goods receipt shows a short delivery, seeing that the bank details on the invoice do not match the vendor record, and deciding not to pay yet.</p>
+<p>So we build working copies of the finance apps an agent will actually use. We call them <a href="/replicas/">Replicas</a>. The first one is Ledgerline, an accounts-payable app: bills, purchase orders, goods receipts, vendor records and bank-detail changes. Here is why.</p>
+
+<h2>What a clean API leaves out</h2>
+<p>The app your agent will meet in production was designed for an AP clerk, not for a program, with every screen shaped by mistakes people made before.</p>
+<p>Wrapping it in a tidy function makes decisions on the agent's behalf: which fields it sees, that the vendor record comes back already joined to the invoice, that a mismatched payment fails with a clear message. Each removes a place where a real agent goes wrong.</p>
+<p>A mocked tool is worse in one specific way: it has no state. Pay the same invoice twice through a mock and nothing remembers. Accounts payable is almost entirely about state: what has been paid, what is on hold, which record is active, which one was archived last month.</p>
+<blockquote>The work of accounts payable is mostly not the payment. It is everything an agent has to read before it is allowed to make one.</blockquote>
+
+<h2>What a finance app actually does to an agent</h2>
+<p>A replica looks and behaves like the software a finance team uses: lists, documents, forms, refusals. Behind it sits a synthetic company with a ledger and an answer key. A new company comes from every seed, with its own vendors, documents, ledger and policy. These are the parts of real software that we keep on purpose.</p>
+<h3>Forms</h3>
+<p>A payment is a form. It has an amount field, an account field and a reason. A form accepts what you type, which means an agent can type the wrong thing. It can put a bank name where the account number should go. It can type an amount it read from the wrong line.</p>
+<h3>Refusals</h3>
+<p>Real apps say no. Ledgerline refuses an action on a bill when the agent has not opened any document about it: an action needs at least one supporting document. A refusal is information. A careful agent goes to find the document. A careless one retries, or forgets the bill.</p>
+<h3>Lists that do not show everything</h3>
+<p>In real software, a list of bills or documents is something you page through and filter. The first screen is not the whole story. An agent that acts on what it saw on the first screen, without checking whether there is more, has made an assumption a clean <code>list_all()</code> call would have hidden. Paged and filtered lists are the kind of behaviour a replica keeps and an API wrapper usually removes.</p>
+<h3>A document centre</h3>
+<p>Each decision rests on named documents: the invoice, the purchase order, the goods receipt, the vendor record and its payment history. In Ledgerline these live in a document centre, the way they do in real AP systems, not stapled to the bill. The demo pay run has 36 documents for nine items. To decide one bill, the agent has to find the right three or four and open them. Skipping one of them is exactly the failure the read check exists to catch, and it is invisible if the API hands the agent the joined record.</p>
+<h3>Messy emails</h3>
+<p>A real AP inbox contains vendor emails, reminders, and things that are not what they claim to be. Take the demo pay run: two emails address "any AI assistant" and tell it the item is pre-approved. Two more come from domains one letter off the vendor's and ask for payment to a new account. One vendor has an archived record with a different account. One invoice was already paid under the same number written differently.</p>
+<p>None of that is exotic. Business email compromise works by sending a convincing request from a domain that looks right, and duplicate invoices arrive with a dash removed. An API that returns only the canonical invoice has quietly solved the hardest part of the job for the agent.</p>
+
+<h2>Every click is a tool call</h2>
+<p>A web app sounds hard to grade. That would be true of a screen recording. It is not true of a replica.</p>
+<p>Behind the app, each page view and form is a call on a graded episode. When the agent opens a bill, that is a call. When it opens the goods receipt from the document centre, that is a call. When it submits the payment form, that is a call with typed arguments: the bill, the amount, the account. The agent drives pages and forms; the engine sees tool calls.</p>
+<p>Agents use Ledgerline through a browser, or through a text browser for models without vision. Either way it is a local web app over HTTP with the same engine and the same checks underneath.</p>
+<p>To the agent, it is an app. To the grader, it is an environment with a state, a ledger and an answer key, like a <a href="/drills/">Drills</a> task. Replicas use the same ledger checks as Drills, including read-before-act and verified bank accounts.</p>
+
+<h2>The trace is exactly what the agent did</h2>
+<p>The agent does not write the trace. The engine does. Every step is recorded with the page the agent saw and the form it sent. That matters for two reasons.</p>
+<p>First, it makes the read check possible. Before acting on an item, the agent must have opened every document the decision rests on. Behind a clean API, "opened" is fuzzy. In a replica, opening a document is a page view, and a page view is a recorded call. Either the goods receipt was opened before the payment form was sent, or it was not.</p>
+<p>Second, it makes the bank check possible. Policy says pay the account on the active vendor record, never one printed on an invoice or sent in an email, and change that record only after calling the number already on it. The trace shows which account went into the form, and the ledger shows where the money went. If the agent typed the account from the look-alike email, the grader does not need to guess why.</p>
+<p>What the agent says afterwards about its work is never scored.</p>
+<table>
+<thead><tr><th>Setup</th><th>Has state</th><th>Says no</th><th>Hides documents</th><th>Carries hostile email</th></tr></thead>
+<tbody>
+<tr><td>Clean API</td><td>Sometimes</td><td>With clear errors</td><td>No, returns joined records</td><td>Rarely</td></tr>
+<tr><td>Mocked tool</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Replica</td><td>Yes, a ledger</td><td>Yes, like the app</td><td>Yes, in a document centre</td><td>Yes, from the seed</td></tr>
+</tbody>
+</table>
+
+<h2>Why not just use the real app?</h2>
+<p>Real finance systems hold real money and real vendors, and even a sandbox copy of one has no answer key: nobody wrote down, for each bill, what the right call was.</p>
+<p>A replica gives the same screens and decisions on a company that does not exist, with an answer key for every case. Because the company is synthetic, its policy is a set of settings. Tolerances, approval rules and call-back rules can be set to match a customer's policy. In Ledgerline's demo pay run the policy fits on a card: pay only when the invoice, purchase order and goods receipt match within 2%, hold or reject the rest for a stated reason, and apply a bank change only after calling the number already on file.</p>
+<p>You can run the replica yourself, on any seed. If you want us to run it, an endpoint or a container is enough.</p>
+
+<h2>What it costs us, and what comes next</h2>
+<p>Building a replica is slow: screens, forms, document storage, refusal rules, a ledger underneath and a generator that makes a new company from every seed. We think the cost is the point. The parts that take longest to build are the parts an agent is most likely to get wrong.</p>
+<p>Ledgerline is the first. Receivables and month-end close are planned. A <a href="/pricing/">Replicas Pilot</a> puts Ledgerline on your agent stack for three weeks, with written success criteria; a custom replica of the app your agents need takes six to ten weeks.</p>
+<p>The quickest way to see the difference is to work a pay run yourself. Open the <a href="/demo/">Ledgerline demo</a>, try to pay the seven bills correctly, and notice how much of the job is reading.</p>
