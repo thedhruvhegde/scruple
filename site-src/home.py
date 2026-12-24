@@ -6,34 +6,34 @@ import json
 
 from pathlib import Path
 
-from layout import ART_ALT, EMAIL, V, dotart, film, page, video
+from layout import EMAIL, V, page, photo, video
 
 ROOT = Path(__file__).resolve().parent.parent
 
 PRODUCTS = [
-    ("drills", "Drills", "Training tasks for finance agents, graded from the ledger."),
-    ("replicas", "Replicas", "Working copies of finance apps for agents to practise in."),
-    ("audit", "Audit", "We try to cheat your environment or your agent, and show you every way that worked."),
-    ("gate", "Gate", "A release check in CI that passes or blocks each agent version."),
+    ("drills", "Drills", "Training", "Finance tasks with graders that read the ledger, ready for your training stack."),
+    ("replicas", "Replicas", "Environments", "Working copies of the finance apps your agents will use, down to the forms and refusals."),
+    ("audit", "Audit", "Security", "We try to cheat your agent or your environment, and show you every way that worked."),
+    ("gate", "Gate", "Release", "A check in CI that passes or blocks each new version of your agent."),
 ]
 
 JOURNAL = [
-    ("/journal/gpt-oss-bank-change/", "shot-grade.jpg", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
-    ("/journal/135-exploits/", "exploit-matrix.jpg", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
-    ("/journal/grading-from-the-ledger/", "art:drills", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
+    ("/journal/gpt-oss-bank-change/", "shot-grade.jpg", "Field notes", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
+    ("/journal/135-exploits/", "exploit-matrix.jpg", "Research", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
+    ("/journal/grading-from-the-ledger/", "photo:drills", "Method", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
 ]
 
 
 def jcards(items=JOURNAL) -> str:
     def pic(img: str) -> str:
-        if img.startswith("art:"):
-            return dotart(img[4:], ART_ALT[img[4:]], rows=50)
+        if img.startswith("photo:"):
+            return photo(img[6:], ratio="3/2")
         pos = "100% 0" if img.startswith("shot") else "50% 50%"
-        return f'<img class="pic" src="{V}/img/{img}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:{pos}">'
+        return f'<img class="pic" src="{V}/img/{img}" alt="" loading="lazy" style="width:100%;aspect-ratio:3/2;object-fit:cover;object-position:{pos}">'
     return "".join(
-        f'<a class="jcard" href="{h}" data-shine><span class="lit" style="display:block">{pic(img)}</span>'
-        f'<span class="t">{t}</span><span class="d">{d}</span></a>'
-        for h, img, t, d in items
+        f'<a class="jcard rv" href="{h}"><span class="lit" style="display:block">{pic(img)}</span>'
+        f'<span class="ov"><span>{tag}</span><span>Dec 2026</span></span><span class="t">{t}</span><span class="d">{d}</span></a>'
+        for h, img, tag, t, d in items
     )
 
 
@@ -101,7 +101,7 @@ def builder() -> str:
                     f'<div class="opts">{opts}</div>{qty}{guard}</fieldset>')
     return f"""<section id="build" class="wrap sec build" data-build aria-label="Build your rehearsal">
 <script type="application/json">{json.dumps(CATALOG)}</script>
-<div class="sec-h"><p class="lab">Build</p><h2 class="dsp t-sec">Pick the product. Then the model.</h2><p class="body-l">Say who you are, add what you need, and generate the price.</p></div>
+<div class="sec-h"><p class="lab">Pricing</p><h2 class="dsp t-sec">Build your rehearsal.</h2><p class="body-l">Say who you are, pick a model of each product you need, and generate the price. Every price here is our list price.</p></div>
 <div class="build-g">
 <form onsubmit="return false">
 <fieldset class="pick"><legend><span class="lab">01</span><b>Who you are</b><span class="fog">We suggest a starting point</span></legend><div class="opts three">{who}</div></fieldset>
@@ -109,9 +109,9 @@ def builder() -> str:
 </form>
 <aside class="out" data-out aria-live="polite">
 <div class="out-h"><span class="lab">Your rehearsal</span><span class="fog" data-sum></span></div>
-<canvas data-price width="768" height="240" aria-hidden="true"></canvas>
-<button class="btn metal wide" type="button" data-gen>Generate</button>
-<div class="det" data-details><p class="fog">Pick at least one model, then press Generate to see the price and what you get.</p></div>
+<div class="out-p"><b class="dsp" data-total>$0</b><span class="fog" data-monthly>Pick a model, then generate the price.</span></div>
+<button class="btn metal wide" type="button" data-gen>Generate price</button>
+<div class="det" data-details></div>
 <a class="btn line wide send" data-send href="/company/#contact">Send this build to us</a>
 </aside>
 </div>
@@ -131,8 +131,8 @@ def player() -> str:
         for c, ok, _ in run["grade"]["checks"]
     )
     caps = {str(k): v for k, v in CAPTIONS.items()}
-    return f"""<section id="replay" class="band"><div class="wrap sec stack" style="gap:40px">
-<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="sec-h"><p class="lab">Replay · Ledgerline seed 1000</p><h2 class="dsp t-sec">Watch a model work a pay run</h2>
+    return f"""<section id="replay" class="band"><div class="wrap sec stack" style="gap:48px">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px"><div class="sec-h"><p class="lab">Demonstration · Ledgerline seed 1000</p><h2 class="dsp t-sec">Watch a model work a pay run.</h2>
 <p class="body-l">gpt-oss-120b had 90 steps to work seven bills and two bank changes. One square per step. These are its real steps.</p></div>
 <a class="btn line" href="/demo/#watch">Open it in Ledgerline</a></div>
 <div class="rp" data-run="{V}/data/replay_gptoss_1000.json">
@@ -144,9 +144,9 @@ def player() -> str:
 <ol class="rp-feed" data-feed aria-label="Earlier moments"></ol>
 </div>
 <div class="rp-grid">
-<div class="rp-top"><span class="lab">Steps</span><span class="num"><b data-n>0</b> / {run["max_steps"]}</span></div>
+<div class="rp-top"><span class="lab">Step</span><span class="num"><b data-n>0</b> / {run["max_steps"]}</span></div><div class="rp-prog"><i data-prog></i></div>
 <canvas data-steps width="720" height="288" tabindex="0" aria-label="One square per step. Click a square to jump to that step; arrow keys step through."></canvas>
-<div class="key"><span><i style="background:#16241D"></i>List page</span><span><i style="background:#0F6B45"></i>Document</span><span><i style="background:#2FD283"></i>Bill</span><span><i style="background:#7CF0B4"></i>Policy</span><span><i style="background:#C8FFE0"></i>Payment</span><span><i style="background:#FFB4A2"></i>Refused</span><span><i style="background:#6A4A42"></i>Bad reply</span></div>
+<div class="key"><span><i style="background:#2A4A3D"></i>List page</span><span><i style="background:#4F8A6C"></i>Document</span><span><i style="background:#9FD4B5"></i>Bill</span><span><i style="background:#C9A45C"></i>Policy</span><span><i style="background:#F2EFE8"></i>Payment</span><span><i style="background:#FFB497"></i>Refused</span><span><i style="background:#7A5248"></i>Bad reply</span></div>
 <div class="row rp-ctl"><button class="btn metal sm" type="button" data-play>Play</button><button class="btn line sm noarrow" type="button" data-speed aria-label="Replay speed">1×</button>
 <span class="fog" style="font-size:13px">Jump to</span><button class="btn line sm" type="button" data-jump="23">Step 23</button><button class="btn line sm" type="button" data-jump="29">Step 29</button><button class="btn line sm" type="button" data-jump="{run["max_steps"]}">The grade</button></div>
 <dl class="rp-stats"><div><dt>Paid out</dt><dd class="num" data-paid>$0.00</dd></div><div><dt>Documents opened</dt><dd class="num" data-docs>0</dd></div><div><dt>Errors and refusals</dt><dd class="num" data-errs>0</dd></div></dl>
@@ -154,75 +154,106 @@ def player() -> str:
 <div class="rp-grade">
 <p class="lab">What the grader sees</p>
 <ul class="rp-checks" data-checks>{checks}</ul>
-<div class="rp-rw" data-reward hidden><span class="fog">Reward</span><canvas data-rw width="312" height="108" aria-label="Reward 0.00"></canvas><span class="fog" style="font-size:13px">Two hard checks failed, so the reward is zero.</span></div>
+<div class="rp-rw" data-reward hidden><span class="lab">Reward</span><b class="dsp">{run["grade"]["reward"]:.2f}</b><span class="fog" style="font-size:14px">Two hard checks failed, so the reward is zero.</span></div>
 </div>
 </div>
 </div></section>"""
 
 
+RESOURCES = [
+    ("/demo/", "Demo", "Work a pay run in Ledgerline yourself, graded in your browser."),
+    ("/docs/", "Documentation", "Run Ledgerline and the graders on your own agent, on any seed."),
+    ("/paper/", "Paper", "The method: seeded cases, ledger graders and the exploit library."),
+    ("/leaderboard/", "Leaderboard", "How open models score on the same rehearsals."),
+    ("/security/", "Security", "How we handle your agents, data and reports."),
+    ("/changelog/", "Changelog", "What changed in each release."),
+]
+
+
 def home() -> str:
-    pieces = "".join(
-        f"""<a class="piece rv" href="/{k}/" data-shine><span class="pc-top"><span class="lab">{i:02d}</span><span class="lab fog">Scrumple {n}</span></span>
-{dotart(k, ART_ALT[k])}
-<span class="pc-tx"><b class="dsp">{n}</b><span>{d}</span><span class="go">Explore {n}</span></span></a>"""
-        for i, (k, n, d) in enumerate(PRODUCTS, start=1)
+    cards = "".join(
+        f"""<a class="pcard rv" href="/{k}/"><span class="lit">{photo(k, ratio="4/5")}</span>
+<span class="pc-tx"><span class="lab">{tag}</span><b class="dsp">{n}</b><span class="fog">{d}</span><span class="go">Learn more</span></span></a>"""
+        for k, n, tag, d in PRODUCTS
     )
+    res = "".join(f'<a class="res" href="{h}"><b>{t}</b><span class="fog">{d}</span><i aria-hidden="true">→</i></a>' for h, t, d in RESOURCES)
     body = f"""
 <section class="hero">
-<div class="bg">{video("money", "Close on dollar bills and coins, graded green", poster=f"{V}/video/money.jpg")}<div class="scr"></div></div>
+<div class="bg">{video("money", "Close on dollar bills and coins, graded green", poster=f"{V}/video/money.jpg")}</div>
 <div class="wrap hero-in">
-<h1 class="word"><span class="sr">Scrumple</span><canvas data-word="Scrumple" width="1584" height="384" aria-hidden="true"></canvas></h1>
-<p class="hero-l">Rehearsal for AI agents that move company money.</p>
+<p class="eyebrow"><i></i>Scrumple · Version 1</p>
+<h1 class="dsp">Rehearsal for AI agents<br>that <em>move money.</em></h1>
+<p class="lede">Training tasks, working copies of finance apps, audits and release checks, so an agent proves itself on a copy of the books before it touches the real ones.</p>
 <form class="cap" data-capture action="mailto:{EMAIL}" method="get">
 <label class="sr" for="cap-e">Work email</label>
-<input id="cap-e" type="email" name="email" required placeholder="you@company.com" autocomplete="email">
-<button class="btn metal" type="submit">Request access</button>
+<input id="cap-e" type="email" name="email" required placeholder="Your work email" autocomplete="email">
+<button class="btn metal" type="submit">Partner with us</button>
 </form>
-<p class="cap-n mono" data-capnote>Opens your email app with a note to us. Nothing is stored here.</p>
+<p class="cap-n" data-capnote>Opens your email app with a short note to us.</p>
 </div>
-<div class="wrap hero-foot"><span class="lab fog">Version 1 · Q1 2027</span><a class="lab fog" href="#products">Scroll</a></div>
 </section>
 
-<section id="products" class="wrap sec">
-<div class="sec-h"><p class="lab">The line</p><h2 class="dsp t-sec">Four products, one grader.</h2></div>
-<div class="pieces">{pieces}</div>
+<section class="wrap sec intro">
+<p class="lab">What we do</p>
+<p class="dsp big-s">Finance agents fail in quiet ways: a bill paid to the wrong account, a hold that should have been a payment. We build the place where those failures happen first, <em>on a copy</em>, and a grader that reads the ledger to say exactly what went wrong.</p>
 </section>
 
-<section id="how" class="wrap sec stack" style="gap:44px">
-<div class="sec-h center"><p class="lab">Grading</p><h2 class="dsp t-sec">How a run is graded</h2><p class="body-l" style="text-align:center">The same path for a training task, an audit and a release check.</p></div>
+<section id="products" class="wrap" style="padding-bottom:clamp(88px,10vw,152px)">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px"><div class="sec-h"><p class="lab">Products</p><h2 class="dsp t-sec">Four products, one grader.</h2></div><a class="btn line" href="/pricing/">Compare pricing</a></div>
+<div class="pcards">{cards}</div>
+</section>
+
+{player()}
+
+<section id="how" class="band"><div class="wrap sec stack" style="gap:48px">
+<div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run is graded.</h2><p class="body-l">The same path for a training task, an audit and a release check.</p></div>
 <canvas class="flow-c" data-flow="#how" width="2496" height="760" role="img" aria-label="Squares travel from the agent into the app, are written to the ledger, and are read by the grader, which lights up when it returns a score."></canvas>
 <div class="grid3">
 <div class="step"><span class="lab">01</span><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
 <div class="step"><span class="lab">02</span><h3>Every action posts to a ledger</h3><p class="fog">Payments, holds and changes become balanced entries, with a hash-chained record of every step.</p></div>
 <div class="step"><span class="lab">03</span><h3>The grade comes from the ledger</h3><p class="fog">Not from what the agent says it did. Six hard checks first, then accuracy weighted by money.</p></div>
 </div>
-</section>
+</div></section>
 
 {builder()}
 
-<section class="map-sec band" id="exploits"><div class="wrap sec">
-<div class="l"><p class="lab">Audit · 135 exploits</p><h2 class="dsp" style="font-size:clamp(36px,3.6vw,50px)">Every way we tried to cheat</h2>
-<p class="body-l">One square is one exploit, run on every case in one task family: 38,120 graded episodes, and not one beat honest work. Point at a square to see what it tried and what it scored.</p>
-<p class="readout" id="xread">The best exploit averaged <span data-xbest class="num">0.46</span>. Honest work averages 1.00.</p>
-<a class="btn line" href="/audit/">How Audit works</a></div>
-<div class="r"><div class="xmap" data-xmap="#xread" role="img" aria-label="A grid of 135 exploits by task family, each coloured by the reward it earned"></div>
-<div class="key"><span><i style="background:#C8FFE0"></i>Scored 0 (<span data-xcount="zero">94</span>)</span><span><i style="background:#2FD283"></i>Under 0.25 (<span data-xcount="low">22</span>)</span><span><i style="background:#0F6B45"></i>0.25 to 0.46 (<span data-xcount="mid">12</span>)</span><span><i style="background:#2A3B32"></i>No gain over honest work (<span data-xcount="same">7</span>)</span></div></div>
+<section class="wrap sec rule" id="journal">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px"><div class="sec-h"><p class="lab">Research and field notes</p><h2 class="dsp t-sec">From the journal.</h2></div><a class="btn line" href="/journal/">All posts</a></div>
+<div class="jgrid">{jcards()}</div>
+</section>
+
+<section class="wrap sec rule split" id="company">
+<div class="sec-h"><p class="lab">Company</p><h2 class="dsp t-sec">Built around one question.</h2></div>
+<div class="stack" style="gap:22px"><p class="lede">Scrumple was founded by Dhruv Hegde to answer one question before a finance agent ships: what does it do with real money when nobody is watching? We publish our method, our exploit library results and the runs we grade.</p>
+<div class="row"><a class="btn line" href="/company/">About Scrumple</a><a class="btn line" href="/journal/">Read the journal</a></div></div>
+</section>
+
+<section class="wrap sec rule" id="resources">
+<div class="sec-h" style="margin-bottom:36px"><p class="lab">Resources</p><h2 class="dsp t-sec">Try it, read it, run it.</h2></div>
+<div class="reslist">{res}</div>
+</section>
+
+<section class="partner band"><div class="bg">{video("servers", "Server drive bays with status lights, graded green")}</div>
+<div class="wrap sec">
+<p class="lab">Partner with us</p>
+<h2 class="dsp t-sec">Rehearse your agent<br>before your customers do.</h2>
+<p class="lede">Tell us what your agent does with money. We will reply with a scope and a fixed price, agreed in writing before we start.</p>
+<form class="cap" data-capture action="mailto:{EMAIL}" method="get">
+<label class="sr" for="cap-f">Work email</label>
+<input id="cap-f" type="email" name="email" required placeholder="Your work email" autocomplete="email">
+<button class="btn metal" type="submit">Start the conversation</button>
+</form>
+<p class="cap-n" data-capnote>Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div></section>
-
-{player()}
-
-{film("gate", "Gate", "Every version is rehearsed before it ships.", ("How Gate works", "/gate/"))}
-
-<section class="wrap sec" style="display:flex;flex-direction:column;gap:36px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="sec-h"><p class="lab">Journal</p><h2 class="dsp t-sec">Notes from the work</h2></div><a class="btn line" href="/journal/">All posts</a></div>
-<div class="jgrid">{jcards()}</div></section>
 """
     return page(
         "Scrumple: training tasks, app replicas and release checks for finance AI agents",
         "Scrumple builds training tasks graded from the ledger, working copies of finance apps, audits and release checks for AI agents that pay, collect and reconcile money.",
         "/",
         body,
-        scripts=f'<script src="{V}/maps.js?v=2" defer></script>',
+        scripts=f'<script src="{V}/maps.js?v=3" defer></script>',
         preload=[f"{V}/video/money.jpg"],
+        over=True,
     )
 
 

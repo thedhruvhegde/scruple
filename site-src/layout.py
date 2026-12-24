@@ -10,11 +10,14 @@ EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
 LINKEDIN = ""  # add the company page URL once it is known
 V = "/assets/v2"
-BUILD = "20261221c"
+BUILD = "20261224"
 
 MARK = (
-    '<svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#2FD283" '
-    'd="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg>'
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
+    '<rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/>'
+    '<rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g>'
+    '<circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/>'
+    '<path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>'
 )
 
 NAV = [
@@ -79,8 +82,8 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#040706">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#F5F2EB">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Scrumple">
 <meta property="og:title" content="{escape(title)}">
@@ -99,7 +102,8 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <link rel="icon" href="{V}/img/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{V}/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="{V}/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{V}/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{V}/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 {pre}<link rel="stylesheet" href="{V}/kit.css?v={BUILD}">
 <link rel="stylesheet" href="{V}/site.css?v={BUILD}">
 {"".join(ld(b) for b in blocks)}
@@ -109,18 +113,18 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 """
 
 
-def header(active: str = "") -> str:
+def header(active: str = "", over: bool = False) -> str:
     links = "".join(
         f'<a href="{href}"{" aria-current=page" if href == active else ""}>{name}</a>' for name, href in NAV
     )
-    return f"""<header class="hdr">
+    return f"""<header class="hdr{" over" if over else ""}">
 <div class="wrap">
 <a class="brand" href="/" aria-label="Scrumple home">{MARK}Scrumple</a>
 <nav class="navl" aria-label="Main">{links}</nav>
-<div class="hdr-r"><a class="btn line sm" href="/company/#contact">Contact sales</a>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
 <button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
 </div>
-<nav class="drawer" id="drawer" aria-label="Menu">{links}<a href="/company/#contact">Contact sales</a></nav>
+<nav class="drawer" id="drawer" aria-label="Menu">{links}<a href="/company/#contact">Partner with us</a></nav>
 </header>
 """
 
@@ -139,6 +143,7 @@ def footer(scripts: str = "") -> str:
 <div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
 <div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
 </div>
+<div class="wrap big" aria-hidden="true">{MARK}<span>Scrumple</span></div>
 <div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="fog" href="{GITHUB}">GitHub</a>{f' · <a class="fog" href="{LINKEDIN}">LinkedIn</a>' if LINKEDIN else ""}</span></div>
 </footer>
 <script src="{V}/kit.js?v={BUILD}" defer></script>
@@ -149,8 +154,8 @@ def footer(scripts: str = "") -> str:
 """
 
 
-def page(title: str, desc: str, path: str, body: str, *, active: str = "", scripts: str = "", **kw) -> str:
-    return head(title, desc, path, **kw) + header(active) + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts)
+def page(title: str, desc: str, path: str, body: str, *, active: str = "", scripts: str = "", over: bool = False, **kw) -> str:
+    return head(title, desc, path, **kw) + header(active, over) + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts)
 
 
 def rs(src: str, alt: str, *, cols: int = 112, rows: int = 70, cls: str = "", style: str = "",
@@ -164,12 +169,25 @@ def rs(src: str, alt: str, *, cols: int = 112, rows: int = 70, cls: str = "", st
     )
 
 
-def dotart(key: str, label: str, *, rows: int = 50, cls: str = "") -> str:
-    """A square-dot drawing of one product, drawn by dots.js. It shines under the pointer."""
-    return (
-        f'<canvas class="dart {cls}" data-art="{key}" data-rows="{rows}" width="960" height="{rows * 12}" '
-        f'style="aspect-ratio:80/{rows}" role="img" aria-label="{escape(label)}"></canvas>'
-    )
+# Product pictures. Swap these for the studio photographs when they arrive.
+PHOTO = {
+    "drills": ("video/circuit.jpg", "A circuit board in close-up, graded green"),
+    "replicas": ("video/smoke.jpg", "Ink drifting through dark water, graded green"),
+    "audit": ("video/board.jpg", "Components on a circuit board in close-up, graded green"),
+    "gate": ("video/servers.jpg", "Server drive bays with status lights, graded green"),
+    "money": ("video/money.jpg", "Dollar bills and coins in close-up, graded green"),
+}
+
+
+def photo(key: str, *, cls: str = "pic", ratio: str = "4/3", eager: bool = False) -> str:
+    src, alt = PHOTO[key]
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return f'<img class="{cls}" src="{V}/{src}" alt="{escape(alt)}" {load} decoding="async" style="width:100%;aspect-ratio:{ratio};object-fit:cover">'
+
+
+def dotart(key: str, label: str = "", *, rows: int = 50, cls: str = "") -> str:
+    """The product's photograph, at the shape the old dot drawings had."""
+    return photo(key, cls=f"pic {cls}".strip(), ratio=f"80/{rows}")
 
 
 ART_ALT = {
