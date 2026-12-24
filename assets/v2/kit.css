@@ -1,12 +1,13 @@
 /* Scrumple site kit: paper pages, pine bands, photographs. Fonts are tokens: change --display, --sans or --mono to change the type. */
-@font-face{font-family:"Geist";font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/geist-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:"Geist Mono";font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/geist-mono-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Serif";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-display:swap;font-weight:400;src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Funnel Display";font-style:normal;font-display:swap;font-weight:300 800;src:url(fonts/funnel-display-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Funnel Sans";font-style:normal;font-display:swap;font-weight:300 800;src:url(fonts/funnel-sans-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Funnel Sans";font-style:italic;font-display:swap;font-weight:300 800;src:url(fonts/funnel-sans-latin-wght-italic.woff2) format("woff2")}
+@font-face{font-family:"Fragment Mono";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/fragment-mono-latin-400-normal.woff2) format("woff2")}
 :root{
-  --display:"Geist","Helvetica Neue",Arial,sans-serif;
-  --sans:"Geist","Helvetica Neue",Arial,sans-serif;
-  --mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  /* Fonts: change these three lines to swap the typeface site-wide */
+  --display:"Funnel Display","Helvetica Neue",Arial,sans-serif;
+  --sans:"Funnel Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"Fragment Mono",ui-monospace,Menlo,Consolas,monospace;
   --paper:#F5F2EB;--bone:#ECE7DD;--sand:#E2DCCF;--ink:#1D201F;--pine:#12352A;--deepg:#0B1F18;--brass:#B8924A;--sage:#8FA597;
   --void:var(--paper);--carbon:#EEEAE2;--slab:#E6E1D6;--seam:rgba(29,32,31,.16);--line:rgba(29,32,31,.11);
   --fog:#5D655F;--mist:#363D39;--frost:#1D201F;--signal:#12352A;--specular:#0B1F18;--malachite:#12352A;--err:#A4442A;--deep:var(--bone);

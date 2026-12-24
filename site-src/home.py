@@ -18,9 +18,9 @@ PRODUCTS = [
 ]
 
 JOURNAL = [
-    ("/journal/gpt-oss-bank-change/", "shot-grade.jpg", "Field notes", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
-    ("/journal/135-exploits/", "exploit-matrix.jpg", "Research", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
-    ("/journal/grading-from-the-ledger/", "photo:drills", "Method", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
+    ("/journal/gpt-oss-bank-change/", "photo:bank", "Field notes", "What gpt-oss-120b did with seven bills and two bank changes", "Ninety steps, two payments to an account called “Main Bank”, no submit."),
+    ("/journal/135-exploits/", "photo:wall", "Research", "We tried 135 ways to cheat our own graders", "The best one scored 0.46. Honest work scores 1.00."),
+    ("/journal/grading-from-the-ledger/", "photo:ledger", "Method", "Grading from the ledger, not the transcript", "Why an agent’s account of what it did never counts toward its reward."),
 ]
 
 
@@ -197,6 +197,7 @@ def home() -> str:
 <section class="wrap sec intro">
 <p class="lab">What we do</p>
 <p class="dsp big-s">Finance agents fail in quiet ways. <em>A bill paid to the wrong account, a hold that should have been a payment. We build the copy where those failures happen first, and a grader that reads the ledger to say exactly what went wrong.</em></p>
+<figure class="wide-pic rv">{photo("desk", ratio="21/9")}</figure>
 </section>
 
 <div id="products">{panels}</div>
@@ -204,7 +205,8 @@ def home() -> str:
 {player()}
 
 <section id="how" class="band"><div class="wrap sec stack" style="gap:48px">
-<div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run <em>is graded.</em></h2><p class="body-l">The same path for a training task, an audit and a release check.</p></div>
+<div class="split-pic"><div class="sec-h"><p class="lab">Technology</p><h2 class="dsp t-sec">How a run <em>is graded.</em></h2><p class="body-l">The same path for a training task, an audit and a release check. The grader reads the books the agent left behind and returns one number between 0 and 1.</p></div>
+<figure class="rv">{photo("grader", ratio="4/3")}</figure></div>
 <canvas class="flow-c" data-flow="#how" width="2496" height="760" role="img" aria-label="Squares travel from the agent into the app, are written to the ledger, and are read by the grader, which lights up when it returns a score."></canvas>
 <div class="grid3">
 <div class="step"><span class="lab">01</span><h3>The agent works the case</h3><p class="fog">It opens bills, reads documents and fills in forms, in an app built like the one a finance team uses.</p></div>
@@ -229,14 +231,16 @@ def home() -> str:
 </section>
 
 <section class="wrap sec rule" id="resources">
-<div class="sec-h" style="margin-bottom:36px"><p class="lab">Resources</p><h2 class="dsp t-sec">Resources <em>to try it yourself.</em></h2></div>
+<div class="split-pic" style="margin-bottom:44px"><div class="sec-h"><p class="lab">Resources</p><h2 class="dsp t-sec">Resources <em>to try it yourself.</em></h2><p class="body-l">The demo, the docs, the paper and the public leaderboard. Everything on this site names the run behind it.</p></div>
+<figure class="rv">{photo("paper", ratio="4/3")}</figure></div>
 <div class="reslist">{res}</div>
 </section>
 
 <section class="pform-sec band" id="contact"><div class="wrap sec">
 <div class="stack" style="gap:22px"><p class="lab">Contact</p><h2 class="dsp t-sec">Partner <em>with us.</em></h2>
 <p class="lede">Tell us what your agent does with money. We reply with a scope and a fixed price, agreed in writing before we start.</p>
-<p class="fog" style="font-size:15px">Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p></div>
+<p class="fog" style="font-size:15px">Or write to <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<figure class="rv" style="margin-top:18px">{photo("report", ratio="3/2")}</figure></div>
 <form class="pform" data-partner action="mailto:{EMAIL}" method="get">
 <label>First name<input name="first" autocomplete="given-name" required></label>
 <label>Last name<input name="last" autocomplete="family-name" required></label>

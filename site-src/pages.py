@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from layout import EMAIL, GITHUB, MARK, V, faq, page
+from layout import photo, EMAIL, GITHUB, MARK, V, faq, page
 
 
 def pricing() -> str:
@@ -82,7 +82,7 @@ def company() -> str:
 <div class="l"><p class="eyebrow"><i></i>About Scrumple</p><h1 class="dsp t-page">What Scrumple is</h1>
 <p class="lede">Scrumple is a software company. It makes training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.</p>
 <p class="body-l">Agents are starting to pay vendors, apply cash and close books. Before one does that for a real company, someone has to know what it does when an invoice is short, an email lies or a bank account changes. Scrumple builds the cases, runs the agent through them and grades the result from the ledger.</p></div>
-<div class="lit" style="flex:0 1 520px;min-width:min(100%,320px);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 22 22" style="width:46%;height:46%" aria-hidden="true"><path fill="#2FD283" d="M8 0h6v6H8zM16 0h6v6h-6zM8 8h6v6H8zM0 16h6v6H0zM8 16h6v6H8z"/></svg></div>
+<div class="lit" style="flex:0 1 560px;min-width:min(100%,320px);overflow:hidden;border-radius:16px">{photo("paper", ratio="4/3", eager=True)}</div>
 </section>
 
 <section class="band rule"><div class="wrap sec two">

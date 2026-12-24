@@ -366,3 +366,16 @@
 .pform input:focus,.pform select:focus,.pform textarea:focus{outline:none;border-bottom-color:var(--frost)}
 .pform .sub{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 @media (max-width:900px){.pform-sec .wrap{grid-template-columns:1fr}.pform{grid-template-columns:1fr}}
+
+/* Studio photographs */
+figure{margin:0}
+.wide-pic{margin-top:clamp(48px,6vw,88px);border-radius:16px;overflow:hidden}
+.split-pic{display:grid;grid-template-columns:1fr minmax(0,1fr);gap:40px 72px;align-items:center}
+.split-pic figure,.pform-sec figure{border-radius:16px;overflow:hidden}
+.wide-pic img,.split-pic img,.pform-sec figure img{display:block;transition:transform 1.4s var(--ease)}
+.wide-pic:hover img,.split-pic figure:hover img{transform:scale(1.02)}
+.pform-sec{background:#0B1F18 url(img/photo/metal-s.webp) center/cover}
+@media (max-width:900px){.split-pic{grid-template-columns:1fr}}
+.intro .wide-pic{grid-column:1/-1}
+.panel::after{background:linear-gradient(0deg,rgba(11,31,24,.94) 0%,rgba(11,31,24,.72) 26%,rgba(11,31,24,.28) 48%,rgba(11,31,24,0) 66%)}
+.panel .lab{color:rgba(245,242,235,.78)}

@@ -10,7 +10,7 @@ EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
 LINKEDIN = ""  # add the company page URL once it is known
 V = "/assets/v2"
-BUILD = "20261224b"
+BUILD = "20261224c"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -102,7 +102,8 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <link rel="icon" href="{V}/img/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{V}/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="{V}/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{V}/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{V}/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 {pre}<link rel="stylesheet" href="{V}/kit.css?v={BUILD}">
 <link rel="stylesheet" href="{V}/site.css?v={BUILD}">
 {"".join(ld(b) for b in blocks)}
@@ -168,20 +169,32 @@ def rs(src: str, alt: str, *, cols: int = 112, rows: int = 70, cls: str = "", st
     )
 
 
-# Product pictures. Swap these for the studio photographs when they arrive.
+# Studio photographs (assets/v2/img/photo). Each has a full-size and an 800px "-s" version.
 PHOTO = {
-    "drills": ("video/circuit.jpg", "A circuit board in close-up, graded green"),
-    "replicas": ("video/smoke.jpg", "Ink drifting through dark water, graded green"),
-    "audit": ("video/board.jpg", "Components on a circuit board in close-up, graded green"),
-    "gate": ("video/servers.jpg", "Server drive bays with status lights, graded green"),
-    "money": ("video/money.jpg", "Dollar bills and coins in close-up, graded green"),
+    "desk": "A dark pine office at dusk: a walnut desk with two monitors showing a pay run, a brass lamp and a pen",
+    "drills": "Twelve cream case packets pinned in a grid on linen, each holding an invoice and a checklist",
+    "replicas": "Two identical laptops side by side on a pine surface, showing the same accounts payable screen",
+    "audit": "A brass loupe over a printed ledger, magnifying one amount that has been checked in green",
+    "gate": "A pine metal panel with a green RELEASE lamp, an amber HOLD lamp and a brass toggle switch",
+    "grader": "A black aluminium box on an oak shelf with a display reading 1.00",
+    "infra": "A long data-centre aisle between dark server racks with small green lights",
+    "wall": "A wall of numbered index cards pinned in rows on a cork board",
+    "bank": "A letter announcing a change of bank account, with old and new account fields, beside a desk phone",
+    "ledger": "An open bound ledger with handwritten entries, a ribbon and a fountain pen",
+    "studio": "A bright studio with people working at a long table and one drawing a flow diagram on a whiteboard",
+    "report": "A printed rehearsal report comparing version 2 against version 1 on a café table with coffee",
+    "paper": "A research paper, index cards and a notebook of charts laid out on a dark pine surface",
+    "money": "Three banded stacks of hundred-dollar bills and a row of coins on dark pine felt",
+    "metal": "Brushed dark pine metal",
 }
 
 
-def photo(key: str, *, cls: str = "pic", ratio: str = "4/3", eager: bool = False) -> str:
-    src, alt = PHOTO[key]
+def photo(key: str, *, cls: str = "pic", ratio: str = "3/2", eager: bool = False, alt: str | None = None) -> str:
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    return f'<img class="{cls}" src="{V}/{src}" alt="{escape(alt)}" {load} decoding="async" style="width:100%;aspect-ratio:{ratio};object-fit:cover">'
+    base = f"{V}/img/photo/{key}"
+    return (f'<img class="{cls}" src="{base}.webp" srcset="{base}-s.webp 800w, {base}.webp 1536w" '
+            f'sizes="(max-width:800px) 100vw, 60vw" alt="{escape(PHOTO[key] if alt is None else alt)}" {load} decoding="async" '
+            f'style="width:100%;aspect-ratio:{ratio};object-fit:cover">')
 
 
 def dotart(key: str, label: str = "", *, rows: int = 50, cls: str = "") -> str:
