@@ -160,4 +160,15 @@
       var n = f.parentNode.querySelector("[data-capnote]"); if(n) n.textContent = "Your email app should open with the note ready to send.";
     });
   });
+
+  /* ---------- Partner form: compose the email with every field ---------- */
+  document.querySelectorAll("form[data-partner]").forEach(function(f){
+    f.addEventListener("submit", function(e){
+      e.preventDefault(); var d = new FormData(f), g = function(k){ return (d.get(k) || "").toString().trim(); };
+      var to = f.getAttribute("action").replace(/^mailto:/, "");
+      var body = "Name: " + g("first") + " " + g("last") + "\nWork email: " + g("email") + "\nOrganization: " + g("org") + "\nArea: " + (g("area") || "Not given") + "\n\n" + g("msg") + "\n";
+      location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Partner with Scrumple: " + g("org")) + "&body=" + encodeURIComponent(body);
+      var n = f.querySelector("[data-capnote]"); if(n) n.textContent = "Your email app should open with the message ready to send.";
+    });
+  });
 })();
