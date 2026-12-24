@@ -1,12 +1,14 @@
 /* Scrumple site kit: paper pages, pine bands, photographs. Fonts are tokens: change --display, --sans or --mono to change the type. */
-@font-face{font-family:"Funnel Display";font-style:normal;font-display:swap;font-weight:300 800;src:url(fonts/funnel-display-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:"Funnel Sans";font-style:normal;font-display:swap;font-weight:300 800;src:url(fonts/funnel-sans-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:"Funnel Sans";font-style:italic;font-display:swap;font-weight:300 800;src:url(fonts/funnel-sans-latin-wght-italic.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-style:normal;font-display:swap;font-weight:300;src:url(fonts/poppins-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-style:normal;font-display:swap;font-weight:500;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-style:normal;font-display:swap;font-weight:600;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-style:italic;font-display:swap;font-weight:400;src:url(fonts/poppins-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"Fragment Mono";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/fragment-mono-latin-400-normal.woff2) format("woff2")}
 :root{
   /* Fonts: change these three lines to swap the typeface site-wide */
-  --display:"Funnel Display","Helvetica Neue",Arial,sans-serif;
-  --sans:"Funnel Sans","Helvetica Neue",Arial,sans-serif;
+  --display:"Poppins","Helvetica Neue",Arial,sans-serif;
+  --sans:"Poppins","Helvetica Neue",Arial,sans-serif;
   --mono:"Fragment Mono",ui-monospace,Menlo,Consolas,monospace;
   --paper:#F5F2EB;--bone:#ECE7DD;--sand:#E2DCCF;--ink:#1D201F;--pine:#12352A;--deepg:#0B1F18;--brass:#B8924A;--sage:#8FA597;
   --void:var(--paper);--carbon:#EEEAE2;--slab:#E6E1D6;--seam:rgba(29,32,31,.16);--line:rgba(29,32,31,.11);
@@ -38,7 +40,7 @@ a{color:inherit;text-decoration:none}
 .mono,.num{font-family:var(--mono);font-size:.92em;font-feature-settings:"tnum"}
 .lnk{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:5px;text-decoration-thickness:1px;transition:text-decoration-color .2s}
 .lnk:hover{text-decoration-color:currentColor}
-.dsp{font-family:var(--display);font-weight:500;letter-spacing:-.04em;line-height:1;text-wrap:balance}
+.dsp{font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
 /* Two-tone headlines: the second half is set in grey */
 .dsp em,.dsp i,.dsp .g{font-style:normal;color:color-mix(in srgb,var(--frost) 48%,transparent)}
 .chrome{color:inherit}

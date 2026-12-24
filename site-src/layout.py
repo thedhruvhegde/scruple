@@ -10,7 +10,7 @@ EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
 LINKEDIN = ""  # add the company page URL once it is known
 V = "/assets/v2"
-BUILD = "20261224c"
+BUILD = "20261224d"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -102,8 +102,8 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <link rel="icon" href="{V}/img/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{V}/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="{V}/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{V}/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{V}/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{V}/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 {pre}<link rel="stylesheet" href="{V}/kit.css?v={BUILD}">
 <link rel="stylesheet" href="{V}/site.css?v={BUILD}">
 {"".join(ld(b) for b in blocks)}

@@ -278,6 +278,19 @@ def home() -> str:
 </div>
 </section>
 
+<section class="proof" aria-label="Published results">
+<div class="wrap">
+<p class="proof-h"><span class="lab">Published results</span><span>Every figure links to the run behind it. Synthetic results are labelled.</span></p>
+<ul class="proof-g">
+<li><a href="/journal/135-exploits/"><b>0</b><span>of 38,120 exploit episodes scored above honest work</span><small>Exploit study →</small></a></li>
+<li><a href="/journal/135-exploits/"><b>135</b><span>ways to cheat, run against every grader before it ships</span><small>Exploit library →</small></a></li>
+<li><a href="/drills/"><b>9</b><span>finance task families, from month-end close to insurance claims</span><small>Drills →</small></a></li>
+<li><a href="/journal/grading-from-the-ledger/"><b>6</b><span>hard checks read from the ledger, never from the agent’s own report</span><small>Grading method →</small></a></li>
+<li><a href="/paper/"><b>Open</b><span>method, paper and leaderboard, with a hash-chained trace for every run</span><small>Paper →</small></a></li>
+</ul>
+</div>
+</section>
+
 <section class="wrap sec intro">
 <p class="lab">What we do</p>
 <p class="dsp big-s">Finance agents fail in quiet ways: a bill paid to the wrong account, a hold that should have been a payment. We build the copy where those failures happen first, and a grader that reads the ledger to say exactly what went wrong.</p>
