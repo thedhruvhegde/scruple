@@ -171,4 +171,35 @@
       var n = f.querySelector("[data-capnote]"); if(n) n.textContent = "Your email app should open with the message ready to send.";
     });
   });
+
+  /* ---------- Product explainer: tabs that auto-advance while in view ---------- */
+  document.querySelectorAll("[data-show]").forEach(function(sh){
+    var tabs = [].slice.call(sh.querySelectorAll(".sh-tab")), T = 8000, timer = null, seen = false;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    sh.style.setProperty("--sh-t", T / 1000 + "s");
+    function show(k){
+      tabs.forEach(function(t){ var on = t.dataset.sh === k; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
+      sh.querySelectorAll(".sh-pane").forEach(function(p){
+        var on = p.dataset.pane === k; p.hidden = !on; p.classList.toggle("on", on); p.classList.remove("play");
+        if(on){ void p.offsetWidth; p.classList.add("play"); }
+      });
+    }
+    function next(){ var i = tabs.findIndex(function(t){ return t.classList.contains("on"); }); show(tabs[(i + 1) % tabs.length].dataset.sh); }
+    function run(){ clearInterval(timer); if(!reduce && !sh.classList.contains("paused")) timer = setInterval(next, T); }
+    tabs.forEach(function(t){ t.addEventListener("click", function(){ sh.classList.add("paused"); clearInterval(timer); show(t.dataset.sh); }); });
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(es){ es.forEach(function(e){
+        if(e.isIntersecting){ if(!seen){ seen = true; show(tabs[0].dataset.sh); } run(); } else clearInterval(timer);
+      }); }, {threshold: .35}).observe(sh);
+    } else show(tabs[0].dataset.sh);
+  });
+
+  /* ---------- Price builder: show the picked option's description under its row ---------- */
+  document.querySelectorAll("[data-build] form").forEach(function(f){
+    function upd(){ f.querySelectorAll(".pick").forEach(function(fs){
+      var d = fs.querySelector("[data-pd]"), c = fs.querySelector("input[type=radio]:checked");
+      if(d) d.textContent = c && c.dataset.d ? c.dataset.d : "";
+    }); }
+    f.addEventListener("change", function(){ setTimeout(upd, 0); }); upd();
+  });
 })();
