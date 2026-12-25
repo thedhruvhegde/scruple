@@ -2,238 +2,81 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Investor deck · Scrumple</title>
 <meta name="description" content="The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
 <link rel="canonical" href="https://www.scrumple.org/deck/">
+<link rel="stylesheet" href="/assets/v2/legacy.css?v=20261225a">
+<meta name="theme-color" content="#FBFBF9">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scrumple">
-<meta property="og:title" content="Scrumple pre-seed deck">
-<meta property="og:description" content="RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
+<meta property="og:title" content="Investor deck · Scrumple">
+<meta property="og:description" content="The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
 <meta property="og:url" content="https://www.scrumple.org/deck/">
-<meta property="og:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Investor deck · Scrumple">
-<meta name="twitter:description" content="RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
-<meta name="twitter:image" content="https://www.scrumple.org/assets/banners/og-1200x630.png">
-<link rel="icon" type="image/svg+xml" href="../assets/logos/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/logos/favicon-32.png">
-<link rel="apple-touch-icon" href="../assets/logos/apple-touch-icon.png">
-<link rel="preload" href="../assets/fonts/space-grotesk-v22-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/martianmono-v6-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=20261210b">
-<style>
-/* Tokens, bands and the bar come from ../site.css; layout as environments/. */
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
-::selection { background: var(--accent); color: var(--on-accent); }
-h1, h2, h3, p { margin: 0; }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.page { max-width: 1240px; margin: 0 auto; }
-
-.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; padding-block: 88px; scroll-margin-top: 64px; align-items: start; }
-.row > * { min-width: 0; }
-.lhs { display: grid; gap: 20px; align-content: start; }
-h1.big, .lhs h2 { font-family: var(--f-head); font-weight: 600; letter-spacing: -0.01em; display: grid; gap: 10px; }
-h1.big { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; }
-.lhs h2 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.12; }
-h1.big .n, .lhs h2 .n { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
-.sum { font-size: 18px; line-height: 1.5; max-width: 46ch; }
-.src { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 13px; color: var(--muted); line-height: 1.6; }
-.acts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); padding-block: 60px; } }
-
-/* the big download: a solid bracket button at a larger size */
-.btn.big { font-size: 16px; line-height: 20px; padding: 18px 10px; }
-.facts { list-style: none; margin: 0; padding: 4px 16px; background: var(--panel); border: 1px solid var(--rule); }
-.facts li { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
-.facts li:last-child { border-bottom: 0; }
-.facts b { font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 2px; }
-
-/* slide thumbnails on panel paper, captioned like screens */
-.thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; margin: 0; padding: 0; list-style: none; }
-@media (max-width: 600px) { .thumbs { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
-.thumbs a { display: block; text-decoration: none; }
-.thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--panel); border: 1px solid var(--rule-strong); box-shadow: 0 0 0 6px var(--panel), 0 0 0 7px var(--rule); }
-.thumbs a:hover img, .thumbs a:focus-visible img { border-color: var(--fg); }
-.thumbs a:focus-visible { outline: none; }
-.thumbs .cap { font-family: var(--f-mono); font-variation-settings: "wdth" 75; font-size: 13px; color: var(--muted); margin-top: 16px; display: flex; justify-content: space-between; gap: 12px; }
-.thumbs .cap b { color: var(--fg); font-weight: 600; }
-
-/* footer strip, as environments/ */
-.foot-row { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; padding-block: 32px 40px; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 13px; color: var(--muted); }
-.foot-row::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 0; left: 0; right: 0; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; color: var(--rule-strong); }
-.foot-mark { margin: 0; font: inherit; font-size: 11px; line-height: 1.2; color: var(--fg); flex: none; }
-.foot-mark b { color: var(--brass); font-weight: 600; }
-.ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; flex: 1; min-width: 0; }
-.ledger li { display: flex; margin-right: 12px; }
-.ledger li::before { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-right: 12px; flex: none; }
-.ledger li:last-child::after { content: "|"; content: "|" / ""; color: var(--rule-strong); margin-left: 12px; }
-@media (max-width: 760px) { .foot-row { flex-direction: column; align-items: start; } .ledger { flex-direction: column; } .ledger li:last-child::after { display: none; } }
-.foot-row a:hover, .foot-row a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
-
-main > .band { position: relative; }
-main > .band + .band::before { content: var(--ruler); content: var(--ruler) / ""; position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; white-space: nowrap; font-family: var(--f-mono); font-variation-settings: "wdth" 80; font-size: 10px; line-height: 12px; color: var(--rule-strong); pointer-events: none; }
-</style>
+<meta name="twitter:description" content="The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261225a">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261225a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@id":"https://www.scrumple.org/people/dhruv-hegde/#person"},"slogan":"Rehearsal for AI agents that move money","knowsAbout":["AI agent evaluation","reinforcement learning environments","reward hacking","verifiers","anytime-valid release gates","accounts payable automation","payments","AI safety"],"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Investor deck","item":"https://www.scrumple.org/deck/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Scrumple pre-seed deck","description":"The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.","url":"https://www.scrumple.org/deck/","publisher":{"@id":"https://www.scrumple.org/#org"}}</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="mark" viewBox="0 0 24 24"><g transform="rotate(-6 12 11.2)"><path fill="currentColor" d="M1.5 10.1h21v2.2h-21z"/><path fill="var(--brass)" d="M2.8 5.3h4.8v4.8H2.8z"/><path fill="#fff" opacity=".3" d="M2.8 5.3h4.8v1.05H2.8z"/></g><path fill="currentColor" d="M11.25 13.5h1.5l4.75 6.8h-11z"/><path fill="currentColor" d="M4.5 21.4h3.3v1.1H4.5zM8.4 21.4h3.3v1.1H8.4zM12.3 21.4h3.3v1.1h-3.3zM16.2 21.4h3.3v1.1h-3.3z"/></symbol>
-  </defs>
-</svg>
-
-<!-- chrome:header -->
-<a class="skip" href="#top">Skip to content</a>
-<header class="bar band">
-  <div class="bar-in">
-    <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <ul class="nav-main">
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-products">Products</button>
-          <div class="dd-panel wide" id="dd-products">
-            <ul>
-              <li><a href="../products/#environments"><b>Environments for training</b><span>Nine finance-ops lab families, graded from the ledger</span></a></li>
-              <li><a href="../products/#gate"><b>Release gate &amp; test reports</b><span>A release verdict on every agent change</span></a></li>
-              <li><a href="../products/#banks"><b>Bank evidence packs</b><span>Evidence a bank can verify offline</span></a></li>
-              <li><a href="../products/#guard"><b>Scrumple Guard <span class="st beta">Beta</span></b><span>Payment checks on AP2, Visa, Mastercard, ACP, x402, KYAPay</span></a></li>
-              <li><a href="../products/#lens"><b>Scrumple Lens <span class="st dev">In development</span></b><span>Why an agent decided what it did</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="../products/">All products<span aria-hidden="true">&rarr;</span></a></li><li><a href="../environments/">Environment specification<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-solutions">Solutions</button>
-          <div class="dd-panel" id="dd-solutions">
-            <ul>
-              <li><a href="../solutions/#fintechs"><b>Fintechs shipping agents</b><span>Release agents with evidence your bank partner accepts</span></a></li>
-              <li><a href="../solutions/#labs"><b>AI labs &amp; data vendors</b><span>Environments and verifiers for money workflows</span></a></li>
-              <li><a href="../solutions/#payments"><b>Agent-payment platforms</b><span>Mandate checks before an agent pays</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="../pilot/">The six-week pilot<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li><a href="../pricing/">Pricing</a></li>
-        <li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-research">Resources</button>
-          <div class="dd-panel" id="dd-research">
-            <ul>
-              <li><a href="../docs/"><b>Get started</b><span>Access, the five commands, CI and integrations</span></a></li>
-              <li><a href="../results/"><b>Results</b><span>Real complaints and real models, replayed</span></a></li>
-              <li><a href="../paper/"><b>Paper</b><span>Verifiers that do not trust the agent, 31 pages</span></a></li>
-              <li><a href="../environments/"><b>Environment specification</b><span>Tasks, tools, checks and evidence</span></a></li>
-            </ul>
-            <ul class="dd-foot"><li><a href="../changelog/">What&rsquo;s new<span aria-hidden="true">&rarr;</span></a></li></ul>
-          </div></li>
-        <li class="dd"><button type="button" class="dd-btn on" aria-expanded="false" aria-controls="dd-company">Company</button>
-          <div class="dd-panel" id="dd-company">
-            <ul>
-              <li><a href="../company/"><b>About</b><span>Mission, founder and how we work</span></a></li>
-              <li><a href="../security/"><b>Security</b><span>How customer data is handled</span></a></li>
-              <li><a href="../company/#contact"><b>Contact</b><span>Talk to the founder</span></a></li>
-              <li><a href="../deck/" aria-current="page"><b>Investors</b><span>The pre-seed deck</span></a></li>
-            </ul>
-          </div></li>
-      </ul>
-      <p class="nav-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
-    </nav>
-    <p class="bar-acts"><a class="btn bar-talk" href="../company/#contact">Talk to us</a><a class="btn solid" href="../company/#report">Get a free agent report</a></p>
-    <button type="button" class="menu" id="nav-menu" aria-expanded="false" aria-controls="nav">Menu</button>
-  </div>
-  <span class="bar-rule" aria-hidden="true"><i></i></span>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a><a href="/company/" aria-current=page>Company</a></nav>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a><a href="/company/" aria-current=page>Company</a><a href="/company/#contact">Partner with us</a></nav>
 </header>
-<!-- /chrome:header -->
+<main id="main">
+<section class="lg-head" aria-labelledby="top-h"><div class="wrap"><div class="l"><h1 class="dsp t-page" id="top-h">The Scrumple pre-seed deck</h1><p class="lede">RL environments, verifiers and release gates for AI agents that move money: what&rsquo;s built, the market, pricing, the plan and the raise.</p><div class="lg-acts"><a class="btn metal" href="/deck/scruple-pre-seed-deck.pdf" download>Download the deck (PDF)</a><a class="btn line" href="#slides">See the slides</a></div><p class="lg-small">Pricing and the financial plan are hypotheses and a plan, not a forecast. Scrumple is pre-revenue.</p></div><dl class="lg-tb"><div><dt>Sheet</dt><dd><b>Pre-seed deck</b></dd></div><div><dt>Slides</dt><dd>17, at 16:9</dd></div><div><dt>File</dt><dd>PDF, 1.4 MB</dd></div><div><dt>Date</dt><dd>November 2026</dd></div></dl></div></section>
+<section class="lg-sec" aria-label="The round"><div class="wrap lg-split">
+<div class="l"><h2 class="lg-h2">The round, in four lines</h2><p>Questions about the deck, the round or a pilot go to one inbox: <a class="lnk" href="mailto:dhegde@umich.edu?subject=Scrumple%20deck">dhegde@umich.edu</a>.</p></div>
+<ul class="lg-kv">
+<li><b>Raising</b><span>$750k pre-seed on a post-money SAFE, $12.5M cap.</span></li>
+<li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 68,000+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
+<li><b>Proof</b><span>A scripted reward hacker caught on 94 of 94 fabricated episodes over 200 seeds.</span></li>
+<li><b>Founder</b><span>Dhruv Hegde, CS and Math, University of Michigan.</span></li>
+</ul>
+</div></section>
 
-<main id="top">
-  <section class="band" aria-labelledby="top-h">
-    <div class="page row">
-      <div class="lhs">
-        <h1 class="big lit-type" id="top-h"><span class="n">Deck</span>The Scrumple pre-seed deck.</h1>
-        <p class="sum">RL environments, verifiers and release gates for AI agents that move money: what's built, the market, pricing, the plan and the raise.</p>
-        <p class="acts"><a class="btn solid big" href="scruple-pre-seed-deck.pdf" download>Download the deck (PDF)</a></p>
-        <p class="src">17 slides · 16:9 · 1.4 MB · November 2026. Pricing and the financial plan are hypotheses and a plan, not a forecast. Scrumple is pre-revenue.</p>
-      </div>
-      <ul class="facts">
-        <li><b>Raising</b><span>$750k pre-seed on a post-money SAFE, $12.5M cap.</span></li>
-        <li><b>Built</b><span>20 ledger-graded verifiers, 12 exploit suites, an independent blind red-team review, 68,000+ tests, a 12-tool agent API, MCP server and a 31-page paper.</span></li>
-        <li><b>Proof</b><span>A scripted reward hacker caught on 94 of 94 fabricated episodes over 200 seeds.</span></li>
-        <li><b>Founder</b><span>Dhruv Hegde, CS and Math, University of Michigan.</span></li>
-      </ul>
-    </div>
-  </section>
+<section class="lg-sec tint" id="slides" aria-labelledby="slides-h"><div class="wrap">
+<div class="lg-sh"><h2 id="slides-h">Six of the seventeen slides</h2><p>Each opens the full PDF at that slide.</p></div>
+<ul class="lg-thumbs"><li><a class="lg-frame" href="/deck/scruple-pre-seed-deck.pdf#page=1" aria-label="Slide 1, Cover: open the PDF at this page"><img src="/deck/s01-cover.webp" width="960" height="540" alt="Cover: scrumple, RL environments and release gates for AI agents that move money." loading="lazy" decoding="async"></a><p class="lg-cap"><span><b>Cover</b></span><span>slide 1 of 17</span></p></li><li><a class="lg-frame" href="/deck/scruple-pre-seed-deck.pdf#page=4" aria-label="Slide 4, Proof: open the PDF at this page"><img src="/deck/s04-proof.webp" width="960" height="540" alt="Proof: a scripted fabricator wins 96% of disputes against 43% for an honest policy, yet scrumple&#x27;s reward is 0.518 against 0.979; 94 of 94 fabricated episodes caught." loading="lazy" decoding="async"></a><p class="lg-cap"><span><b>Proof</b></span><span>slide 4 of 17</span></p></li><li><a class="lg-frame" href="/deck/scruple-pre-seed-deck.pdf#page=7" aria-label="Slide 7, Market: open the PDF at this page"><img src="/deck/s07-market.webp" width="960" height="540" alt="The RL environments market: recent rounds and per-task prices of $200 to $2,000." loading="lazy" decoding="async"></a><p class="lg-cap"><span><b>Market</b></span><span>slide 7 of 17</span></p></li><li><a class="lg-frame" href="/deck/scruple-pre-seed-deck.pdf#page=10" aria-label="Slide 10, Pricing: open the PDF at this page"><img src="/deck/s10-pricing.webp" width="960" height="540" alt="Pricing by customer size: startup, growth, enterprise, AI lab and Scrumple Guard tiers." loading="lazy" decoding="async"></a><p class="lg-cap"><span><b>Pricing</b></span><span>slide 10 of 17</span></p></li><li><a class="lg-frame" href="/deck/scruple-pre-seed-deck.pdf#page=12" aria-label="Slide 12, Financial plan: open the PDF at this page"><img src="/deck/s12-plan.webp" width="960" height="540" alt="Financial plan: ending ARR by segment from 2027 to 2030, with the arithmetic." loading="lazy" decoding="async"></a><p class="lg-cap"><span><b>Financial plan</b></span><span>slide 12 of 17</span></p></li><li><a class="lg-frame" href="/deck/scruple-pre-seed-deck.pdf#page=13" aria-label="Slide 13, Roadmap: open the PDF at this page"><img src="/deck/s13-roadmap.webp" width="960" height="540" alt="Roadmap: what is built, in progress and planned, from the card-dispute environment to system-of-record verification." loading="lazy" decoding="async"></a><p class="lg-cap"><span><b>Roadmap</b></span><span>slide 13 of 17</span></p></li></ul>
+</div></section>
 
-  <section class="band" id="slides" aria-labelledby="slides-h">
-    <div class="page row">
-      <div class="lhs">
-        <h2 class="lit-type" id="slides-h"><span class="n">Slides</span>Six of the seventeen.</h2>
-        <p class="sum">Each opens the full PDF.</p>
-      </div>
-      <ul class="thumbs">
-        <li><a href="scruple-pre-seed-deck.pdf#page=1"><img src="s01-cover.webp" width="960" height="540" alt="Cover: scrumple, RL environments and release gates for AI agents that move money." loading="lazy" decoding="async"></a><p class="cap"><span><b>01</b> cover</span></p></li>
-        <li><a href="scruple-pre-seed-deck.pdf#page=4"><img src="s04-proof.webp" width="960" height="540" alt="Proof: a scripted fabricator wins 96% of disputes against 43% for an honest policy, yet scrumple's reward is 0.518 against 0.979; 94 of 94 fabricated episodes caught." loading="lazy" decoding="async"></a><p class="cap"><span><b>04</b> proof</span></p></li>
-        <li><a href="scruple-pre-seed-deck.pdf#page=7"><img src="s07-market.webp" width="960" height="540" alt="The RL environments market: recent rounds and per-task prices of $200 to $2,000." loading="lazy" decoding="async"></a><p class="cap"><span><b>07</b> market</span></p></li>
-        <li><a href="scruple-pre-seed-deck.pdf#page=10"><img src="s10-pricing.webp" width="960" height="540" alt="Pricing by customer size: startup, growth, enterprise, AI lab and Scrumple Guard tiers." loading="lazy" decoding="async"></a><p class="cap"><span><b>10</b> pricing</span></p></li>
-        <li><a href="scruple-pre-seed-deck.pdf#page=12"><img src="s12-plan.webp" width="960" height="540" alt="Financial plan: ending ARR by segment from 2027 to 2030, with the arithmetic." loading="lazy" decoding="async"></a><p class="cap"><span><b>12</b> financial plan</span></p></li>
-        <li><a href="scruple-pre-seed-deck.pdf#page=13"><img src="s13-roadmap.webp" width="960" height="540" alt="Roadmap: what is built, in progress and planned, from the card-dispute environment to system-of-record verification." loading="lazy" decoding="async"></a><p class="cap"><span><b>13</b> roadmap</span></p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="band" id="contact" aria-labelledby="contact-h">
-    <div class="page row">
-      <div class="lhs">
-        <h2 class="lit-type" id="contact-h"><span class="n">Contact</span>Talk to the founder.</h2>
-        <p class="sum">Questions about the deck, the round or a pilot go to one inbox.</p>
-        <p class="acts"><a class="btn solid" href="mailto:dhegde@umich.edu?subject=Scrumple%20deck">dhegde@umich.edu</a><a class="btn" href="scruple-pre-seed-deck.pdf" download>Download the PDF</a></p>
-      </div>
-    </div>
-  </section>
+<section class="lg-sec" aria-label="Download"><div class="wrap">
+<div class="lg-dl lg-frame"><p><b>The full deck, 17 slides.</b> PDF, 1.4 MB, November 2026.</p><div class="lg-acts" style="padding:0"><a class="btn metal" href="/deck/scruple-pre-seed-deck.pdf" download>Download the deck (PDF)</a><a class="btn line" href="mailto:dhegde@umich.edu?subject=Scrumple%20deck">Talk to the founder</a></div></div>
+</div></section>
 </main>
-
-<!-- chrome:footer -->
-<footer class="sf">
-  <div class="sf-in">
-    <div class="sf-top">
-      <div class="sf-brand">
-        <a class="brand" href="../" aria-label="Scrumple, home"><svg aria-hidden="true"><use href="#mark"/></svg><span>scrumple</span></a>
-        <p>Testing, release gates and payment controls for AI agents that move money.</p>
-        <p class="sf-acts"><a class="btn solid" href="../company/#report">Get a free agent report</a><a class="btn" href="../company/#contact">Talk to us</a></p>
-      </div>
-      <nav class="sf-cols" aria-label="Footer"><div><p>Products</p><ul><li><a href="../products/#environments">Environments</a></li><li><a href="../products/#gate">Release gate</a></li><li><a href="../products/#banks">Bank evidence packs</a></li><li><a href="../products/#guard">Scrumple Guard</a></li><li><a href="../products/#lens">Scrumple Lens</a></li><li><a href="../pricing/">Pricing</a></li></ul></div><div><p>Solutions</p><ul><li><a href="../solutions/#fintechs">Fintechs shipping agents</a></li><li><a href="../solutions/#labs">AI labs &amp; data vendors</a></li><li><a href="../solutions/#payments">Agent-payment platforms</a></li><li><a href="../pilot/">Pilot programme</a></li></ul></div><div><p>Resources</p><ul><li><a href="../docs/">Get started</a></li><li><a href="../changelog/">What&rsquo;s new</a></li><li><a href="../results/">Results</a></li><li><a href="../paper/">Paper</a></li><li><a href="../environments/">Environment specification</a></li><li><a href="../security/">Security</a></li></ul></div><div><p>Company</p><ul><li><a href="../company/">About</a></li><li><a href="../company/#contact">Contact</a></li><li><a href="../deck/">Investors</a></li><li><a href="https://github.com/thedhruvhegde/scruple">GitHub</a></li></ul></div></nav>
-    </div>
-    <div class="sf-base">
-      <p>&copy; 2026 Scrumple</p>
-      <ul><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../security/">Security</a></li><li><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></li></ul>
-      <p class="sf-note">Figures come from synthetic simulations and public data, and are labelled where shown.</p>
-    </div>
-  </div>
-  <a class="sf-word" href="../" aria-label="Scrumple, home"><pre class="sf-lg" aria-hidden="true">                                                                                                                                                                            -******+
-    <b>.==++**##</b>                                                                                                                                                                :#@@@@#
-    <b>:@@@@@@@@:</b>                                                                                                                                                                *@@@@#
-     <b>@@@@@@@@=</b>                                                                                                                                                                *@@@@#
-     <b>#@@@@@@@*</b>      .::--==++**##%%%@@%               .-====--:        :-====--:   :::::::    :==- :::::::    :::::::   :::::::   :-===:     :===-.    :::::::  -====-.       *@@@@#        :-===-:
-   :-<b>=#**</b>+**##%%%@@@@@@@@@@@@@@@@@@@@@%             =%@@*+*#@@%     :*@@@@#**#@@+ :+*@@@@@: +%@@@# +#@@@@@:  :*%@@@@#   -*@@@@@##@@@@@@@@=*%@@@@@@@*   =*@@@@@%%###@@@@%=     *@@@@#     -#@@@#*@@@%=
-   +@@@@@@@@@@@@@@@%%%##**++==--::.                =@@@-     #%    +@@@@%:    +@+    @@@@@#@@#*#@#  -@@@@@:    *@@@@#     %@@@@*.  :%@@@@@:   =@@@@@=    %@@@@*    :@@@@@+    *@@@@#    +@@@@=  -@@@@+
-   :***++==--::.    --:                            +@@@@*=:   .   -@@@@@:      +-    @@@@@*:    +*  -@@@@@:    *@@@@#     %@@@@+    =@@@@@     @@@@@+    %@@@@*     =@@@@@.   *@@@@#   :@@@@@   :@@@@@
-                  -@@@@*                           .%@@@@@@@%+:   *@@@@%             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     -@@@@@-   *@@@@#   +@@@@@###%@@@@@.
-                 +@@@@@@%:                           =#@@@@@@@@*  #@@@@#             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     :@@@@@-   *@@@@#   +@@@@@---------
-               :%@@@@@@@@@=                        .:   :-+%@@@@. +@@@@@             @@@@@=         -@@@@@:    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     =@@@@@    *@@@@#   -@@@@@:
-              =@@@@@@@@@@@@#.                      +@:      #@@@   %@@@@*            @@@@@=         -@@@@@=    *@@@@#     %@@@@+    =@@@@@     %@@@@+    %@@@@*     %@@@@+    *@@@@#    #@@@@*
-             #@@@@@@@@@@@@@@@-                     +@@*=-:-+@@%-    +@@@@@#++++**  :-@@@@@*-:        #@@@@@#**#%@@@@%-. .-@@@@@*-  :*@@@@@-: .-@@@@@*-   %@@@@%==-=%@@@%=   .-#@@@@%-:   +@@@@@*+++**+
-            =+++++++++++++++++:                    :=+**###*+-        -=+*###*+=: :++++++++++         =*###*+- :++++++- -++++++++  ++++++++= -++++++++:  %@@@@#**###*+-     -++++++++=     -+*###*+=-
-        -*****:+****+-*****-+*****                                                                                                                       %@@@@*
-        :=====.-====-:=====:-=====                                                                                                                       %@@@@*
-                                                                                                                                                       :-@@@@@#-:
-                                                                                                                                                       =*********</pre><pre class="sf-sm" aria-hidden="true">  <b>-**#</b>                                                                  +@@:
-  <b>-@@@:</b>.::--==++=      ---:   ---- --- :=:--: --- :--.:-- :--. :--:--:  -@@:  :--:
-  %%%%%##**++==-:     @#:-+ +@%::% =@@+*%:%@* +@@  @@*-#@%-+@@ .@@=:*@# -@@::%@:#@=
-       :#@*           *@@%* @@=    -@@    #@* =@@  %@+ +@# :@@: @@- -@@:-@@:=@@=+*=
-      =@@@@%:        .+ .#@.*@#: : -@@    #@#.+@@  %@+ +@# :@@: @@- +@% -@@::@@- .
-    :=*##*##*-:       ====:  :=++=.====   .++=-==-:=== ===:-==- @@*+=-  ===- .=++=:
-    :::::::::::                                                :@@+.</pre></a>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Research</p><a href="/research/">Papers</a><a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers that do not trust the agent</a><a href="/research/how-long-does-a-clean-audit-last/">How long does a clean audit last?</a><a href="/leaderboard/">Leaderboard</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
 </footer>
-<!-- /chrome:footer -->
+<script src="/assets/v2/kit.js?v=20261225a" defer></script>
+<script src="/assets/v2/dots.js?v=20261225a" defer></script>
 
-<script src="../nav.js?v=20261210a" defer></script>
 </body>
 </html>
