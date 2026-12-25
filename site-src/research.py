@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from html import escape
 
-from layout import EMAIL, PERSON_ID, SITE, V, page, photo
+from schematics import scripts as cad_js, section
+from layout import BUILD, EMAIL, PERSON_ID, SITE, V, page, photo
 
 # Every field below is copied from the papers themselves.
 PAPERS = [
@@ -122,6 +123,7 @@ def index() -> str:
     body = f"""<section class="wrap rhead"><h1 class="dsp t-page">Research</h1>
 <p class="lede">Papers behind Scrumple’s graders and release checks: how to verify an agent that moves money without trusting what it says, and how long a clean audit stays valid as training changes the policy. Every result is labelled synthetic or real.</p></section>
 <section class="wrap rlist">{rows}</section>
+{section("grade", "The idea in one drawing", "A verifier should not trust the agent. Ours reads the ledger and the trace, and gives no credit until every hard check passes.")}
 <section class="band rule"><div class="wrap sec rsplit">
 <div><h2 class="dsp t-sec">Where the research shows up in the products</h2><p class="body-l">The release-gate statistics run inside <a class="lnk" href="/gate/">Gate</a>. The ledger-anchored verifiers grade every <a class="lnk" href="/drills/">Drills</a> task. The audit-budget results set how often <a class="lnk" href="/audit/">Audit</a> re-checks a grader during training.</p></div>
 <div class="stack" style="gap:12px"><a class="btn metal" href="/company/#contact">Discuss the research with us</a><a class="btn line" href="/leaderboard/">Public leaderboard</a></div>
@@ -130,7 +132,7 @@ def index() -> str:
           "hasPart": [article_ld(p) for p in PAPERS]}
     return page("Research papers: verifiers, release gates and audit budgets · Scrumple",
                 "Research by Dhruv Hegde (University of Michigan) behind Scrumple: anytime-valid release gates for AI agents that move money, and audit budgets for RL under policy drift.",
-                "/research/", body, active="/research/", extra_ld=[ld])
+                "/research/", body, active="/research/", extra_ld=[ld], scripts=cad_js(V, BUILD))
 
 
 def paper_page(p: dict):

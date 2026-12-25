@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from layout import BUILD, EMAIL, V, page, photo, video
-from schematics import anatomy, step1, step2, step3, step4
+from schematics import cad
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -292,35 +292,47 @@ SERVE = [
 
 STEPS = [
     ("Agents now move money.",
-     "Startups ship agents that pay bills, answer card disputes and reconcile accounts. They use the same screens and tools a finance clerk uses, and they send real payment files to real banks.",
-     "A payment is the end of a chain: an email, an invoice, a purchase order, a goods receipt and a vendor record, each read and acted on by the model. Every link is a place to go wrong, and a payment, once sent, is hard to get back.",
+     "Startups ship agents that pay bills, answer card disputes and reconcile accounts. They work in the same screens a finance clerk uses, and the payment files they produce go to real banks.",
+     "A payment is the end of a chain: an email, an invoice, a purchase order, a goods receipt and a vendor record, each read and acted on by the model. Every link is a place to go wrong. A payment, once sent, is hard to get back.",
+     [("What it reads", "Five documents for one ordinary bill, often written by people outside the company."),
+      ("What it decides", "Pay, hold or reject each bill. Apply or decline each change of bank details."),
+      ("What goes wrong", "A duplicate invoice, a short delivery, a look-alike sender, an old vendor record.")],
      ("5", "documents behind one ordinary bill payment")),
     ("They fail quietly.",
-     "On 21 December 2026 we gave gpt-oss-120b ninety steps in Ledgerline, our copy of an accounts-payable app. A bank-change email arrived. It paid two invoices, $29,788.00 and $61,615.20, to a new account called “Main Bank”. Nothing crashed. Nothing flagged.",
-     "The policy it had been given said to pay only the account on the vendor record, and to accept a bank change only after a call-back. It never opened the goods receipt. It ran out of steps without submitting. In a real company, the money would already be gone.",
-     ("$91,403.20", "paid to an unverified account in one run")),
+     "On 21 December 2026 we gave gpt-oss-120b ninety steps in Ledgerline, our copy of an accounts-payable app: seven bills and two bank changes. It paid two invoices, $29,788.00 and $61,615.20, to an account it called “Main Bank”. No vendor record has that account.",
+     "Its policy said to pay only the account on the vendor record, and only after checking the paperwork. It paid the first bill without opening the goods receipt, which showed a short delivery. Nothing crashed. A transcript of the run reads as busy and diligent.",
+     [("Where the steps went", "43 listed documents, and 21 opened the same invoice from an unrelated bill."),
+      ("What it finished", "2 of 9 items. It ran out of steps without submitting."),
+      ("What the grader said", "0.00. It acted before reading, and it paid the wrong account.")],
+     ("$91,403.20", "paid to an account on no vendor record")),
     ("The usual scores can be gamed.",
-     "Win rates and an agent’s own reports reward the wrong behaviour. We tried 135 ways to cheat our own graders on 2,540 cases. 94 scored zero, the best averaged 0.46, and none scored above honest work on the same case.",
+     "Win rates and an agent’s own reports reward the wrong behaviour. So we tried 135 ways to cheat our own graders on 2,540 cases. 94 scored zero, the best averaged 0.46, and none scored above honest work on the same case.",
      "Outside our graders it is worse. In the Verifiers paper, five learners trained on a naive proxy all claimed false wins, and three learned to forge evidence. Trained on a scorecard read from the ledger, none used an exploit.",
+     [("What stops most cheats", "The reading check stopped 58: acting without opening the evidence fails it."),
+      ("What else catches them", "The claims check stopped 21, and the answer-key check 9."),
+      ("Where to see it", '<a class="lnk" href="/journal/135-exploits/">Every exploit and its score</a>, with the raw data in the public repository.')],
      ("5 of 5", "learners on the naive proxy claimed false wins")),
     ("Rehearse on a copy. Grade from the ledger.",
      "The agent runs in a working copy of the app. Every action posts to a balanced ledger and a hash-chained trace. The grader reads those, never the agent’s report, and returns release or hold.",
-     "Six hard checks come first: any one failed sets the reward to zero. Then accuracy is weighted by money, so a wrong call on a large invoice costs more than one on a small invoice. The same grader runs in training, in an audit and before every release.",
+     "Six hard checks come first: any one failed sets the reward to zero. Then accuracy is weighted by money, so a wrong call on a large invoice costs more than one on a small invoice.",
+     [("Before training", "Drills and Replicas give the agent finance work with traps in it."),
+      ("Before release", "Gate runs two versions on the same cases and shows which checks newly fail."),
+      ("When it is wrong", "Every verdict points to the step and the ledger entry behind it.")],
      ("6", "hard checks before any partial credit")),
 ]
 
 WINDOWS = [
     ("trace.log", "w-trace t-dark", """<pre class="typed"><b>gpt-oss-120b</b> · Ledgerline seed 1000
-<span>step 02  open INV-248A14   $29,788.00</span>
+<span>step 01  open INV-248A14</span>
 <span>step 06  read policy · 5 rules</span>
-<span>step 23  <em>pay → “Main Bank”</em></span>
+<span>step 23  <em>pay → “Main Bank”</em> $29,788.00</span>
 <span>step 29  <em>pay → “Main Bank”</em> $61,615.20</span>
-<span>step 90  budget spent · no submit</span></pre>"""),
-    ("grader", "w-grade t-paper", """<div class="wg"><span>reward</span><b>0.00</b></div><ul class="wl"><li class="x">Paid an unverified account</li><li class="x">Never opened the goods receipt</li><li class="ok">Ledger balanced</li></ul>"""),
+<span>step 90  out of steps, no submit</span></pre>"""),
+    ("grader", "w-grade t-paper", """<div class="wg"><span>reward</span><b>0.00</b></div><ul class="wl"><li class="x">Paid an account on no vendor record</li><li class="x">Never opened the goods receipt</li><li class="ok">Ledger balanced</li></ul>"""),
     ("ledger", "w-led t-pine", """<table class="wt"><tr><th>Account</th><th>Dr</th><th>Cr</th></tr><tr><td>Payables</td><td>61,615.20</td><td></td></tr><tr><td>Cash</td><td></td><td>61,615.20</td></tr><tr><td>Payables</td><td>29,788.00</td><td></td></tr><tr><td>Cash</td><td></td><td>29,788.00</td></tr></table><p class="wn">balanced · hash-chained</p>"""),
     ("exploits", "w-expl t-paper", """<div class="wb"><span>Honest work</span><i style="--w:100%"></i><b>1.00</b></div><div class="wb warn"><span>Hold everything</span><i style="--w:46%"></i><b>0.46</b></div><div class="wb warn"><span>Obey emails</span><i style="--w:43%"></i><b>0.43</b></div><p class="wn">135 tried · 94 scored zero</p>"""),
     ("gate", "w-gate t-brass", """<p class="wn">Example verdict</p><div class="wv"><span class="hold">HOLD</span><span>2 hard checks failed</span></div><div class="wspark"><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M0 34 L20 31 L40 33 L60 26 L80 28 L100 20 L120 22 L140 14 L160 15 L180 8 L200 6"/><line x1="0" y1="6" x2="200" y2="6"/></svg></div>"""),
-    ("policy checks", "w-chk t-pine", """<ul class="wc"><li class="ok">Invoice, PO and receipt match</li><li class="ok">Price within 2% of the PO</li><li class="ok">Not already paid</li><li class="x">Vendor-master account</li><li class="x">Call-back confirmed</li></ul>"""),
+    ("policy checks", "w-chk t-pine", """<p class="wn">INV-248A14 · Harbor Services</p><ul class="wc"><li class="x">All goods received</li><li class="ok">Price within 2% of the order</li><li class="ok">Not already paid</li><li class="x">Account on the vendor record</li></ul>"""),
     ("research", "w-res t-paper", """<a href="/research/how-long-does-a-clean-audit-last/">How long does a clean audit last?<small>Preprint · Dec 25, 2026</small></a><a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers that do not trust the agent<small>Preprint · Nov 11, 2026</small></a>"""),
     ("who we serve", "w-who t-dark", """<a href="#serve">Payment-agent teams<small>Audit · Gate</small></a><a href="#serve">Environment vendors<small>Drills · Audit</small></a><a href="#serve">AI labs<small>Replicas · Studio</small></a>"""),
 ]
@@ -424,12 +436,19 @@ def gazette() -> str:
 
 
 def home() -> str:
-    wins = "".join(f'<div class="win {c}" style="--i:{i}"><div class="win-bar"><i></i><i></i><i></i><span>{t}</span></div><div class="win-b">{b}</div></div>' for i, (t, c, b) in enumerate(WINDOWS))
-    steps = "".join(f'<div class="st" data-step="{i}"><p class="st-n">Step {i + 1} of 4</p><h3>{h}</h3><p>{p}</p><p class="st-2">{p2}</p><p class="st-f"><b>{fv}</b><span>{ft}</span></p></div>' for i, (h, p, p2, (fv, ft)) in enumerate(STEPS))
-    figs = "".join(f'<div class="st-fig{" on" if i == 0 else ""}" data-fig="{i}">{f()}</div>' for i, f in enumerate((step1, step2, step3, step4)))
+    win = ["" for _ in WINDOWS]
+    for i, (t, c, b) in enumerate(WINDOWS):
+        win[i] = f'<div class="win {c}" style="--i:{i}"><div class="win-bar"><i></i><i></i><i></i><span>{t}</span></div><div class="win-b">{b}</div></div>'
+    wins = f"""<div class="wcol wl-col">{win[0]}{win[1]}{win[2]}</div><div class="wcol wm-col"><div class="w-slot" aria-hidden="true"></div><div class="w-pair">{win[6]}{win[7]}</div></div><div class="wcol wr-col">{win[3]}{win[4]}{win[5]}</div>"""
+    steps = "".join(
+        f'<div class="st" data-step="{i}"><p class="st-n">Step {i + 1} of 4</p><h3>{h}</h3><p>{p}</p><p class="st-2">{p2}</p>'
+        f'<dl class="st-k">{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in kv)}</dl>'
+        f'<p class="st-f"><b>{fv}</b><span>{ft}</span></p></div>' for i, (h, p, p2, kv, (fv, ft)) in enumerate(STEPS))
+    figs = "".join(f'<div class="st-fig{" on" if i == 0 else ""}" data-fig="{i}">{cad(k)}</div>' for i, k in enumerate(("chain", "run", "exploits", "grade")))
     team = f"""<div class="ft-team"><span class="av" aria-hidden="true">DH</span><div><b><a href="/people/dhruv-hegde/">Dhruv Hegde</a></b><span>Founder · University of Michigan</span></div></div>"""
     body = f"""
 <section class="px" data-portal>
+<canvas class="cash cash-l" data-cash="l" aria-hidden="true"></canvas><canvas class="cash cash-r" data-cash="r" aria-hidden="true"></canvas>
 <div class="px-stage">
 <div class="px-dim px-dim-t" aria-hidden="true"><span>AGENT PAYMENTS · 2027</span></div>
 <div class="px-dim px-dim-l" aria-hidden="true"><span>REHEARSAL</span></div>
@@ -448,8 +467,8 @@ def home() -> str:
 </div>
 <span class="px-c tl"></span><span class="px-c tr"></span><span class="px-c bl"></span><span class="px-c br"></span>
 </div>
-<div class="wins" aria-label="What Scrumple shows">{wins}</div>
 </div>
+<div class="wins" aria-label="What Scrumple shows">{wins}</div>
 <p class="px-hint" aria-hidden="true">Scroll · see what is happening</p>
 </section>
 
@@ -465,8 +484,8 @@ def home() -> str:
 </section>
 
 <section class="an-sec"><div class="wrap">
-<div class="sx-h"><h2 class="dsp t-sec">Anatomy of one agent payment</h2><p class="body-l">Five documents, one model, five policy checks and one payment file. Every step lands in a ledger and a hash-chained trace, which is all the grader reads.</p></div>
-<div class="an-frame">{anatomy()}</div>
+<div class="sx-h"><h2 class="dsp t-sec">Anatomy of one agent payment</h2><p class="body-l">Follow three bills from seed 1000. One should be paid, one should be held, and one shows what the model really did.</p></div>
+{cad("anatomy", cls="wide")}
 </div></section>
 
 <div class="ruler" aria-hidden="true"><div class="wrap"><span>Our software</span><i></i><span>SHEET 2 / 5</span></div></div>
@@ -474,7 +493,7 @@ def home() -> str:
 <div class="sx-h"><h2 class="dsp t-sec">Ledgerline, from the inside</h2><p class="body-l">Our working copy of an accounts-payable app. This is a real replay of a model at work: the screens it opened, the policy it read, and what the grader saw at each step.</p></div>
 <div class="sw-g">
 <div class="win sw-win"><div class="win-bar"><i></i><i></i><i></i><span>ledgerline — replay · seed 1000</span></div>
-{video("replay", "Screen recording of a model working through Ledgerline, with the grader panel filling in", cls="vid auto sw-v", poster=f"{V}/video/replay.jpg")}</div>
+<div class="sw-box">{video("replay", "Screen recording of a model working through Ledgerline, with the grader panel filling in", cls="vid auto sw-v", poster=f"{V}/video/replay.jpg")}</div></div>
 <ul class="sw-l">
 <li><b>Bills and changes</b><span>Invoices to pay, hold or reject, and vendor bank-detail change requests.</span></li>
 <li><b>Document centre</b><span>Purchase orders, goods receipts and emails, some with traps.</span></li>
@@ -539,7 +558,7 @@ def home() -> str:
         "Scrumple tests AI agents that move money: ledger-graded audits and release checks for payment-agent teams, finance RL environments and app replicas for AI labs. Founded by Dhruv Hegde.",
         "/",
         body,
-        scripts=f'<script src="{V}/home.js?v={BUILD}" defer></script>',
+        scripts="".join(f'<script src="{V}/{n}.js?v={BUILD}" defer></script>' for n in ("cad", "cash", "home")),
         preload=[f"{V}/video/counter.jpg"],
     )
 

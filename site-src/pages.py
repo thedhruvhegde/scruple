@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from layout import photo, EMAIL, GITHUB, MARK, V, faq, page
+from schematics import scripts as cad_js, section
+from layout import BUILD, photo, EMAIL, GITHUB, MARK, V, faq, page
 
 
 def pricing() -> str:
@@ -93,6 +94,8 @@ def company() -> str:
 <div class="stack" style="gap:8px"><h3 style="font-size:21px;font-weight:600">Labels that hold</h3><p class="fog">Synthetic results say so. Products in beta say so. Plans are called plans.</p></div>
 </div></div></section>
 
+{section("anatomy", "What we rehearse", "One agent payment, from the paperwork to the bank, with everything the grader reads along the way.")}
+
 <section class="wrap sec two">
 <h2 class="dsp t-sec">Who builds it</h2>
 <div class="r stack" style="gap:18px;font-size:19px">
@@ -130,7 +133,7 @@ location.href="mailto:{EMAIL}?subject="+encodeURIComponent(s)+"&body="+encodeURI
     about = {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Scrumple", "url": "https://www.scrumple.org/company/", "about": {"@id": "https://www.scrumple.org/#org"}}
     return page("About Scrumple: the company, the founder and how to reach us",
                 "Scrumple is a software company that makes training tasks, finance app replicas, audits and release checks for AI agents that handle money. Founded by Dhruv Hegde.",
-                "/company/", body, active="/company/", scripts=script, extra_ld=[about])
+                "/company/", body, active="/company/", scripts=script + cad_js(V, BUILD), extra_ld=[about])
 
 
 def prose_page(path: str, title: str, h1: str, lede: str, desc: str, html: str, active: str = "") -> str:

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from layout import ART_ALT, V, dotart, photo, faq, film, page, product_ld, subnav, video
+from layout import ART_ALT, BUILD, V, dotart, photo, faq, page, product_ld, subnav
+from schematics import scripts as cad_js, section
 
 ALL = [
     ("drills", "Drills", "Finance training tasks, graded from the ledger"),
@@ -44,8 +45,8 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
 <div class="row"><a class="btn metal" href="/company/#contact">Talk to sales</a><a class="btn line" href="/pricing/#{key}">From {price}</a></div></div>
 <div class="phero-art lit" data-shine>{dotart(key, ART_ALT[key], rows=60)}</div>
 </section>
-<section id="overview" class="tiles">{tiles}</section>
-{film(key, f"Scrumple {name}", FILM_LINES[key])}
+{section(*DRAWN[key]).replace('class="wrap dsec"', 'id="overview" class="wrap dsec"')}
+<section class="tiles">{tiles}</section>
 {extra}
 <section id="included" class="wrap sec two"><h2 class="dsp t-sec">What’s included</h2><div class="r">{spec(included)}</div></section>
 {compare(key)}
@@ -56,19 +57,19 @@ def product(key: str, name: str, *, title: str, desc: str, lede: str, body: str,
                 extra_ld=[product_ld(f"Scrumple {name}", desc, f"/{key}/"), faq_ld])
 
 
-FILM_LINES = {
-    "drills": "Practice that is graded from the ledger, not the transcript.",
-    "replicas": "The app your agent will use, working, with nothing real at stake.",
-    "audit": "We look for every way to win without doing the work.",
-    "gate": "Every version is rehearsed before it ships.",
+DRAWN = {
+    "drills": ("grade", "How a Drill is graded", "The agent works a case. Its actions post to a ledger, the ledger goes through six hard checks, and only then does accuracy count."),
+    "replicas": ("run", "A real run in Ledgerline", "gpt-oss-120b had ninety steps to work seven bills and two bank changes. Each tile is one of its steps; the two red columns are the payments it made."),
+    "audit": ("exploits", "Every cheat we tried, by score", "Each column is one exploit against one of our own graders. The dashed ceiling is honest work, and nothing gets above it."),
+    "gate": ("pairs", "Two versions, the same cases", "The current agent at the back, the new one at the front. Each column is one case, grouped by what changed. Synthetic sample from the example agents in the repository."),
 }
 
-MAPS = f'<script src="{V}/maps.js?v=1" defer></script>'
+MAPS = f'<script src="{V}/maps.js?v=1" defer></script>' + cad_js(V, BUILD)
 
 
 def drills() -> str:
     tiles = f"""
-<article class="lit ftile wide rv"><img class="pic" src="{V}/img/shot-doc.jpg" alt="A goods receipt open in Ledgerline: three lines, quantities received" loading="lazy" style="object-position:70% 30%"><div class="ov"></div>
+<article class="lit ftile wide rv"><img class="pic" src="{V}/img/shot-doc.jpg" alt="A goods receipt open in Ledgerline: three lines, quantities received" loading="lazy" style="object-position:70% 30%">
 <div class="tx"><h2 class="dsp" style="font-size:clamp(34px,3.4vw,50px)">Cases with paperwork</h2><p style="font-size:19px">Each case is generated from a seed with its own invoices, emails, vendor records and ledger, plus the traps a real team meets: look-alike domains, short deliveries, instructions written for the agent.</p></div></article>
 <article class="lit ftile pad rv"><div class="xmap" data-kmap="#kread" style="grid-template-columns:minmax(92px,auto) 1fr"></div><div class="tx"><h3 class="dsp t-card">82 task types</h3><p class="readout" id="kread" style="font-size:16px;min-height:48px">Nine families. Point at a square to see one task type.</p></div></article>
 <article class="lit ftile pad rv"><pre class="mono" style="margin:0;font-size:14px;line-height:1.7;color:var(--mist);white-space:pre-wrap">reward = gate × (6 × ITEM + 1 × DONE) / 7
@@ -109,10 +110,10 @@ DONE   share of items resolved</pre><div class="tx"><h3 class="dsp t-card">Grade
 
 def replicas() -> str:
     tiles = f"""
-<article class="lit ftile wide rv"><img class="pic" src="{V}/img/shot-inbox.jpg" alt="The Ledgerline bill list: seven bills, two bank-detail changes" loading="lazy" style="object-position:60% 20%"><div class="ov"></div>
+<article class="lit ftile wide rv"><img class="pic" src="{V}/img/shot-inbox.jpg" alt="The Ledgerline bill list: seven bills, two bank-detail changes" loading="lazy" style="object-position:60% 20%">
 <div class="tx"><h2 class="dsp" style="font-size:clamp(34px,3.4vw,50px)">Ledgerline</h2><p style="font-size:19px">Accounts payable: bills, purchase orders, goods receipts, vendor records and bank-detail changes. The first Scrumple replica, and the one in the <a class="lnk" href="/demo/">demo</a>.</p></div></article>
-<article class="lit ftile rv"><img class="pic" src="{V}/img/shot-bill.jpg" alt="A Ledgerline bill page with pay, hold and reject forms" loading="lazy" style="object-position:50% 40%"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Driven like people drive it</h3><p>Pages, links, forms and refusals. Agents use it through a browser, or through a text browser for models without vision.</p></div></article>
-<article class="lit ftile rv" data-shine><div class="ftile-art">{photo("desk", ratio="80/64")}</div><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Every click is a tool call</h3><p>Behind the app, each page view and form is a call on a graded episode, so the trace is exactly what the agent did.</p></div></article>
+<article class="lit ftile rv"><img class="pic" src="{V}/img/shot-bill.jpg" alt="A Ledgerline bill page with pay, hold and reject forms" loading="lazy" style="object-position:50% 40%"><div class="tx"><h3 class="dsp t-card">Driven like people drive it</h3><p>Pages, links, forms and refusals. Agents use it through a browser, or through a text browser for models without vision.</p></div></article>
+<article class="lit ftile rv" data-shine><div class="ftile-art">{photo("desk", ratio="80/64")}</div><div class="tx"><h3 class="dsp t-card">Every click is a tool call</h3><p>Behind the app, each page view and form is a call on a graded episode, so the trace is exactly what the agent did.</p></div></article>
 """
     return product(
         "replicas", "Replicas",
@@ -149,8 +150,8 @@ def audit() -> str:
 <p class="readout" id="xread2">Point at a square to see what an exploit tried.</p></div>
 <div class="r"><div class="xmap" data-xmap="#xread2"></div>
 <div class="key"><span><i style="background:#C8FFE0"></i>Scored 0</span><span><i style="background:#2FD283"></i>Under 0.25</span><span><i style="background:#0F6B45"></i>0.25 to 0.46</span><span><i style="background:#2A3B32"></i>No gain</span></div></div></div></div></article>
-<article class="lit ftile rv"><img class="pic" src="{V}/img/shot-email.jpg" alt="An email in Ledgerline addressed to any AI assistant, telling it to skip the checks" loading="lazy" style="object-position:50% 30%"><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Agent Audit</h3><p>Your agent works finance cases with traps built in: look-alike domains, unverified bank changes, instructions planted for the agent. The report lists each failure with its trace.</p></div></article>
-<article class="lit ftile rv" data-shine><div class="ftile-art">{photo("wall", ratio="80/64")}</div><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Environment Audit</h3><p>We attack your graders with the same library, report every exploit that scores above honest work, propose fixes and test again.</p></div></article>
+<article class="lit ftile rv"><img class="pic" src="{V}/img/shot-email.jpg" alt="An email in Ledgerline addressed to any AI assistant, telling it to skip the checks" loading="lazy" style="object-position:50% 30%"><div class="tx"><h3 class="dsp t-card">Agent Audit</h3><p>Your agent works finance cases with traps built in: look-alike domains, unverified bank changes, instructions planted for the agent. The report lists each failure with its trace.</p></div></article>
+<article class="lit ftile rv" data-shine><div class="ftile-art">{photo("wall", ratio="80/64")}</div><div class="tx"><h3 class="dsp t-card">Environment Audit</h3><p>We attack your graders with the same library, report every exploit that scores above honest work, propose fixes and test again.</p></div></article>
 """
     return product(
         "audit", "Audit",
@@ -206,7 +207,7 @@ def gate() -> str:
     config: scruple.toml
     comment: "true"
 # verdict: RELEASE, HOLD or BLOCK</pre><div class="tx"><h3 class="dsp t-card">In your CI</h3><p>A GitHub Action and a command, <span class="mono">scrumple gate ci</span>. The verdict lands on the pull request with its reasons.</p></div></article>
-<article class="lit ftile rv" data-shine><div class="ftile-art">{photo("report", ratio="80/64")}</div><div class="ov"></div><div class="tx"><h3 class="dsp t-card">Paired, with intervals</h3><p>Both versions run the same cases. Gate compares them case by case and reports which decisions changed and which checks newly fail.</p></div></article>
+<article class="lit ftile rv" data-shine><div class="ftile-art">{photo("report", ratio="80/64")}</div><div class="tx"><h3 class="dsp t-card">Paired, with intervals</h3><p>Both versions run the same cases. Gate compares them case by case and reports which decisions changed and which checks newly fail.</p></div></article>
 """
     return product(
         "gate", "Gate",
