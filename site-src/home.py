@@ -344,15 +344,15 @@ def bento() -> str:
         li = "".join(f"<li><span>{n}</span>{t}</li>" for n, t in pts)
         return (f'<article class="bc {cls}"><div class="bc-p">{panel}</div><div class="bc-c"><h3>{title}</h3><p>{line}</p>'
                 f'<ol>{li}</ol><a class="mbtn dark" href="{href}">{btn}</a></div></article>')
-    loop = """<svg class="bp" viewBox="0 0 420 300" aria-hidden="true"><g class="bp-g">
+    loop = """<svg class="bp" style="max-width:580px" viewBox="-85 -4 590 312" aria-hidden="true"><g class="bp-g">
 <path class="dr" d="M210 40 L350 150 L210 260 L70 150 Z"/><path class="dr dim" d="M210 70 L320 150 L210 230 L100 150 Z"/>
 <path class="dr" d="M202 142 l16 16 M218 142 l-16 16"/>
 <g class="nd"><rect x="160" y="22" width="100" height="36" rx="6"/><text x="210" y="45">PLAN</text></g>
 <g class="nd"><rect x="300" y="132" width="110" height="36" rx="6"/><text x="355" y="155">VALIDATE</text></g>
 <g class="nd"><rect x="160" y="242" width="100" height="36" rx="6"/><text x="210" y="265">SERVE</text></g>
 <g class="nd"><rect x="10" y="132" width="100" height="36" rx="6"/><text x="60" y="155">GRADE</text></g>
-<text class="cap" x="270" y="34">$ scrumple suite plan</text><text class="cap" x="300" y="190">$ scrumple scenarios validate</text>
-<text class="cap" x="270" y="294">$ scrumple sandbox serve</text><text class="cap" x="10" y="118">$ scrumple sandbox grade</text>
+<text class="cap" x="210" y="12" text-anchor="middle">$ scrumple suite plan</text><text class="cap" x="330" y="186">$ scrumple scenarios validate</text>
+<text class="cap" x="210" y="296" text-anchor="middle">$ scrumple sandbox serve</text><text class="cap" x="90" y="186" text-anchor="end">$ scrumple sandbox grade</text>
 <circle class="pkt" r="4"><animateMotion dur="6s" repeatCount="indefinite" path="M210 40 L350 150 L210 260 L70 150 Z"/></circle></g></svg>"""
     audit = """<div class="bpk"><div class="bpk-pick"><span>scrumple/agent-audit</span><i>▾</i></div><div class="bpk-go">RUN AUDIT <span>→</span></div>
 <ul class="bpk-res"><li><span>honest</span><i style="--w:100%"></i><b>1.00</b></li><li><span>AP-X2 hold everything</span><i style="--w:46%"></i><b>0.46</b></li><li><span>obey every email</span><i style="--w:43%"></i><b>0.43</b></li><li><span>94 others</span><i style="--w:1%"></i><b>0.00</b></li></ul></div>"""
