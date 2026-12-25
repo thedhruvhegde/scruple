@@ -6,7 +6,7 @@
   var RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TAU = Math.PI * 2, RAD = Math.PI / 180;
   var MONO = '"Fragment Mono",ui-monospace,Menlo,monospace', SANS = 'Poppins,Helvetica,Arial,sans-serif';
-  var C = {mint:"159,212,181", gold:"217,192,138", red:"255,150,120", white:"255,255,255"};
+  var C = {mint:"169,226,193", gold:"235,203,134", red:"255,156,126", white:"255,255,255"};
   function rgba(c, a){ return "rgba(" + (C[c] || c) + "," + a + ")"; }
   function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
   function ease(k){ k = clamp(k, 0, 1); return 1 - Math.pow(1 - k, 4); }
@@ -31,8 +31,9 @@
   };
   Kit.prototype.line = function(a, b, stroke, lw, dash){ var c = this.c; if(dash) c.setLineDash(dash); this.poly([a, b], null, stroke, lw, true); if(dash) c.setLineDash([]); };
   var TONES = {
-    graphite:["#34393A", "#232728", "#191C1D"], dark:["#232728", "#1A1D1E", "#141617"], light:["#E9ECE8", "#B9C0BB", "#8E9691"],
-    mint:["#9FD4B5", "#5E9A7B", "#3C6B54"], gold:["#D9C08A", "#A98D55", "#776139"], red:["#F29478", "#B65A42", "#7E3A2A"], paper:["#F2EFE8", "#C9C6BD", "#A5A299"]
+    graphite:["#3B4C45", "#27352F", "#1B2622"], dark:["#263530", "#1B2823", "#15201C"], light:["#F1F0E7", "#C5C9BD", "#98A196"],
+    mint:["#A9E2C1", "#57A380", "#2F6B50"], gold:["#EBCB86", "#BE9A52", "#856A37"], red:["#FF9C7E", "#CF6145", "#8F3D29"], paper:["#F4F0E6", "#CFCABB", "#A9A493"],
+    pine:["#34805F", "#225E47", "#174434"], slate:["#50707E", "#334953", "#263840"]
   };
   /* An axis-aligned box. Only the top and the two near faces can be seen from this camera. */
   Kit.prototype.box = function(x, y, z, w, d, h, tone, o){
@@ -106,7 +107,7 @@
     c.save(); c.globalAlpha *= a; var d = Math.hypot(x - q[0], y - q[1]) || 1;
     c.strokeStyle = rgba("white", .5); c.lineWidth = .9; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(x - (x-q[0])/d*r, y - (y-q[1])/d*r); c.stroke();
     c.fillStyle = "#fff"; c.beginPath(); c.arc(q[0], q[1], 2, 0, TAU); c.fill();
-    c.fillStyle = "#101213"; c.strokeStyle = rgba(col || "white", .85); c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = "#0C1714"; c.strokeStyle = rgba(col || "white", .85); c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
     c.font = "400 " + r + "px " + MONO; c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n, x, y + .5); c.restore();
     this.labels.push({n:n, x:x-r, y:y-r, w:r*2, h:r*2});
   };
@@ -128,7 +129,7 @@
   }
   function agent(K, x, y, w, h, t, a, live){
     if(a <= .01) return; var c = K.c; c.save(); c.globalAlpha *= a;
-    K.box(x - 5, y - 5, 0, w + 10, w + 10, 5, "dark"); K.box(x, y, 5, w, w, h, "graphite");
+    K.box(x - 5, y - 5, 0, w + 10, w + 10, 5, "dark"); K.box(x, y, 5, w, w, h, "pine");
     K.on("left", x, y + w, 5 + h, function(c){
       R(c, 7, 8, w - 14, h * .46, "#0D0F10", rgba("white", .3));
       for(var i = 0; i < 5; i++){ var l = (w - 26) * (.45 + .5 * Math.abs(Math.sin(i * 2.1 + Math.floor(t * 3 + i) * .9))); R(c, 12, 14 + i * (h * .46 - 10) / 5, l, 1.8, rgba(i === Math.floor(t * 3) % 5 ? "mint" : "white", i === Math.floor(t * 3) % 5 ? .95 : .3)); }
@@ -141,7 +142,7 @@
     c.restore();
   }
   function screen(K, x, y, z, w, h, a, art){ /* an upright screen facing the viewer */
-    if(a <= .01) return; K.c.save(); K.c.globalAlpha *= a; K.box(x, y, z, w, 7, h, "graphite"); K.on("left", x, y + 7, z + h, function(c){ R(c, 5, 5, w - 10, h - 10, "#0C1210", rgba("white", .25)); c.save(); c.translate(5, 5); art(c, w - 10, h - 10); c.restore(); }); K.c.restore();
+    if(a <= .01) return; K.c.save(); K.c.globalAlpha *= a; K.box(x, y, z, w, 7, h, "slate"); K.on("left", x, y + 7, z + h, function(c){ R(c, 5, 5, w - 10, h - 10, "#0C1210", rgba("white", .25)); c.save(); c.translate(5, 5); art(c, w - 10, h - 10); c.restore(); }); K.c.restore();
   }
   var BILLS = [["INV-248A14", "29,788.00"], ["INV-77EF45", "61,615.20"], ["INV-FBABAE", "44,857.00"], ["INV-50665F", "1,610.00"], ["INV-4A8006", "9,840.00"], ["INV-3A645F", "18,460.00"], ["INV-754CE9", "32,094.00"]];
   function appArt(hot){ return function(c, w, h){
@@ -156,8 +157,9 @@
     for(i = 0; i < n; i++){ var xx = x + 2 + i * (w - cw - 4) / (n - 1); K.box(xx, y + d - cw - 2, 12, cw, cw, h, "light"); }
     K.box(x - 5, y - 5, top, w + 10, d + 10, 8, "graphite");
     var z = top + 8, r = 26, X0 = x - 5, X1 = x + w + 5, Y0 = y - 5, Y1 = y + d + 5, xm = (X0 + X1) / 2;
-    K.poly([[X1, Y0, z], [X1, Y1, z], [xm, Y1, z + r], [xm, Y0, z + r]], "#2B3031", rgba("white", .5), .9);
-    K.poly([[X0, Y1, z], [X1, Y1, z], [xm, Y1, z + r]], "#3A4041", rgba("white", .6), .9);
+    K.poly([[X0, Y0, z], [X0, Y1, z], [xm, Y1, z + r], [xm, Y0, z + r]], "#C2A262", rgba("white", .5), .9);
+    K.poly([[X1, Y0, z], [X1, Y1, z], [xm, Y1, z + r], [xm, Y0, z + r]], "#7A6238", rgba("white", .5), .9);
+    K.poly([[X0, Y1, z], [X1, Y1, z], [xm, Y1, z + r]], "#A3864D", rgba("white", .6), .9);
     K.on("left", xm, Y1, z + r, function(c){ c.beginPath(); c.arc(0, r * .62, 5, 0, TAU); c.fillStyle = hot ? rgba(hot, .95) : rgba("white", .22); c.fill(); });
     c.restore();
   }
@@ -192,7 +194,7 @@
     agent(K, -134, -38, 76, 78, t, e(.35), c > .4 && c < 3.4);
     if(on) [2.1, 2.45].forEach(function(d){ K.packet(rB, (c - d) / .8, "mint"); });
     /* the app: a base with three trays and an upright screen */
-    var a = e(.55); K.box(10, -58, 0, 158, 116, 8, "dark", {a:a}); screen(K, 18, -52, 8, 142, 96, a, appArt(c > 2.8 && c < 5 ? 4 : -1));
+    var a = e(.55); K.box(10, -58, 0, 158, 116, 8, "slate", {a:a}); screen(K, 18, -52, 8, 142, 96, a, appArt(c > 2.8 && c < 5 ? 4 : -1));
     [0,1,2].forEach(function(j){ K.box(20 + j * 48, 4, 8, 42, 44, 4 + (c > 3 + j * .25 && c < 3.4 + j * .25 ? 5 : 0), "graphite", {a:a}); });
     K.c.save(); K.c.globalAlpha *= a; ["BILLS", "VENDORS", "APPROVE"].forEach(function(s, j){ K.on("top", 20 + j * 48, 4, 12, function(q){ T(q, s, 21, 25, 6.6, "rgba(255,255,255,.8)", MONO, "center"); }); }); K.c.restore();
     if(on) K.packet(rC, (c - 4) / 1, "mint", 5);
