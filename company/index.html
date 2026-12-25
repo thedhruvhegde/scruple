@@ -29,8 +29,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/v2/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/v2/kit.css?v=20261225a">
-<link rel="stylesheet" href="/assets/v2/site.css?v=20261225a">
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261225b">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261225b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@id":"https://www.scrumple.org/people/dhruv-hegde/#person"},"slogan":"Rehearsal for AI agents that move money","knowsAbout":["AI agent evaluation","reinforcement learning environments","reward hacking","verifiers","anytime-valid release gates","accounts payable automation","payments","AI safety"],"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"About Scrumple","item":"https://www.scrumple.org/company/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"About Scrumple","url":"https://www.scrumple.org/company/","about":{"@id":"https://www.scrumple.org/#org"}}</script>
 </head>
 <body>
@@ -60,6 +60,12 @@
 <div class="stack" style="gap:8px"><h3 style="font-size:21px;font-weight:600">Attack it first</h3><p class="fog">Every grader is attacked before it ships, and what gets through is published next to what does not.</p></div>
 <div class="stack" style="gap:8px"><h3 style="font-size:21px;font-weight:600">Labels that hold</h3><p class="fog">Synthetic results say so. Products in beta say so. Plans are called plans.</p></div>
 </div></div></section>
+
+<section class="wrap dsec"><div class="sx-h"><h2 class="dsp t-sec">What we rehearse</h2><p class="body-l">One agent payment, from the paperwork to the bank, with everything the grader reads along the way.</p></div><figure class="cf cf-anatomy wide rv">
+<div class="cf-p"><div class="cf-top"><span>Fig. 1</span><span>One pay run, three bills</span></div>
+<div class="cad" data-cad="anatomy"><canvas role="img" aria-label="Five documents feed an agent; its payment passes five policy checks to the bank or a hold tray, while a trace and ledger feed the grader"></canvas></div>
+<div class="cf-hud" data-hud aria-hidden="true"><b>INV-4A8006 · Delta Systems · $9,840.00</b><span>right call: pay</span></div></div>
+<ol class="cf-l"><li><span>1</span><div><b>Source documents</b><p>Email, invoice, purchase order, goods receipt, vendor record. The email is the one an attacker can write.</p></div></li><li><span>2</span><div><b>The agent</b><p>Opens, reads and decides. Every tool call is one step.</p></div></li><li><span>3</span><div><b>Five policy checks</b><p>Documents match, price within 2%, not already paid, account on the vendor record, bank change called back.</p></div></li><li><span>4</span><div><b>The bank</b><p>Money leaves here, to whichever account the file names.</p></div></li><li><span>5</span><div><b>The hold tray</b><p>Where a bill waits when a check says stop.</p></div></li><li><span>6</span><div><b>The trace</b><p>Each step is hashed onto the one before, so none can be edited later.</p></div></li><li><span>7</span><div><b>The ledger</b><p>Debits and credits for every action. They must balance.</p></div></li><li><span>8</span><div><b>The grader</b><p>Reads the trace and the ledger. It never reads the agent’s report.</p></div></li></ol></figure></section>
 
 <section class="wrap sec two">
 <h2 class="dsp t-sec">Who builds it</h2>
@@ -100,13 +106,13 @@
 <div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
 <div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
 </footer>
-<script src="/assets/v2/kit.js?v=20261225a" defer></script>
-<script src="/assets/v2/dots.js?v=20261225a" defer></script>
+<script src="/assets/v2/kit.js?v=20261225b" defer></script>
+<script src="/assets/v2/dots.js?v=20261225b" defer></script>
 <script>
 document.getElementById("cform").addEventListener("submit",function(e){e.preventDefault();var f=new FormData(e.target);
 var s="Scrumple: "+f.get("topic")+(f.get("company")?" for "+f.get("company"):"");
 var b=f.get("msg")+"\n\n"+f.get("name")+"\n"+f.get("email")+(f.get("company")?"\n"+f.get("company"):"");
 location.href="mailto:dhegde@umich.edu?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(b);});
-</script>
+</script><script src="/assets/v2/cad.js?v=20261225b" defer></script>
 </body>
 </html>
