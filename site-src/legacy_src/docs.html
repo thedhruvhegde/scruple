@@ -1,0 +1,187 @@
+<main id="top">
+  <section class="band pg-head" aria-labelledby="top-h">
+    <div class="page">
+      <div class="head">
+        <p class="eyebrow">Docs</p>
+        <h1 class="h1" id="top-h">Get started with Scrumple.</h1>
+        <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a tested spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
+        <div class="notice" role="note">
+          <p><b>The release gate is self-serve, with a free tier.</b> Run <code>scrumple ci init</code> and the GitHub Action gates every pull request on up to 200 synthetic cases per run, with no key; see <a href="#ci">the release gate</a> and the <a href="../pricing/#free-tier">free-tier limits</a>. The Guard developer kit and the rest of the engine are available on request during the pilot: <a href="../company/#report">request access</a> and we send install instructions and credentials. Flags may change slightly before general release.</p>
+        </div>
+        <p class="acts"><a class="btn solid lg" href="#ci">Set up the free gate</a><a class="btn lg" href="../company/#report">Request access</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tight tint" aria-label="Getting started guide">
+    <div class="page doc">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#who">Who it is for</a></li>
+          <li><a href="#access">Get access</a></li>
+          <li><a href="#report">1. Agent report</a></li>
+          <li><a href="#evidence">2. Evidence pack</a></li>
+          <li><a href="#ci">3. GitHub Action</a></li>
+          <li><a href="#certify">4. Guard certification</a></li>
+          <li><a href="#monitor">5. Lens monitoring</a></li>
+          <li><a href="#more">6. More tools</a></li>
+          <li><a href="#integrations">Integrations</a></li>
+        </ol>
+      </nav>
+
+      <!-- every command on this page appears exactly once, in a block marked data-cmd="...";
+           update a flag there and nowhere else -->
+      <div class="doc-body">
+        <section class="doc-sec" id="who" aria-labelledby="who-h">
+          <h2 id="who-h">Who it is for</h2>
+          <p>Teams that put AI agents in front of money, and the people who have to sign off on them.</p>
+          <div class="dgrid three">
+            <div><h3>Fintechs shipping agents</h3><p>Engineering teams releasing agents for disputes, payments, reconciliation or AML review, and the model-risk teams who approve them.</p></div>
+            <div><h3>Agent-payment platforms</h3><p>Wallets, issuers and commerce platforms giving agents spending power under a signed mandate.</p></div>
+            <div><h3>AI labs &amp; data vendors</h3><p>Teams training or evaluating agents on financial work; see the <a href="../environments/">environment specification</a>.</p></div>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="access" aria-labelledby="access-h">
+          <h2 id="access-h">Get access</h2>
+          <ol class="steps">
+            <li><div><b>Request access</b><span>For the free release gate alone, skip to <a href="#ci">step 3</a>. For the rest, use the <a href="../company/#report">request form</a> and choose the free agent report. Tell us how your agent is called: a model, an HTTP endpoint or a Python function.</span></div></li>
+            <li><div><b>Install the engine</b><span>We send the package or Docker image and a key. It runs in your environment; the scenarios are synthetic, so no customer data is needed to start.</span></div></li>
+            <li><div><b>Point it at your agent</b><span>Every command takes an agent spec. Three forms are supported:</span></div></li>
+          </ol>
+          <div class="tw">
+            <table>
+              <caption class="sr">Agent spec forms</caption>
+              <thead><tr><th scope="col">Spec</th><th scope="col">Your agent is</th></tr></thead>
+              <tbody>
+                <tr><td><code>openai:gpt-4.1</code></td><td>A model through the harness, as <code>provider:model</code> (Anthropic, OpenAI, Gemini, Mistral, Groq, Together, vLLM, Ollama or any OpenAI-compatible endpoint).</td></tr>
+                <tr><td><code>https://your-agent.example.com/act</code></td><td>An HTTP endpoint that receives each step and answers with a tool call.</td></tr>
+                <tr><td><code>python:my_agent:act</code></td><td>A Python function, as <code>python:module:function</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="report" aria-labelledby="report-h">
+          <h2 id="report-h"><span class="num" aria-hidden="true">1</span>The agent report, in one command <span class="st rel">Released</span></h2>
+          <p>Runs your agent through a hash-committed plan of synthetic scenarios, grades every episode from the ledger, adds Lens findings on why it decided what it did, and returns a <b>RELEASE, HOLD or BLOCK</b> verdict. This is the free agent report.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>suite and Lens findings, one report</span></div>
+            <pre class="term" data-cmd="report"><span class="p">$ </span>scrumple report --agent openai:gpt-4.1 --out report/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A report in HTML, PDF and JSON: the verdict, results by case type with 95% intervals, the episodes that failed with a replay command for each, and Lens findings.</span></li>
+            <li><b>Sample</b><span><a href="../assets/samples/suite_report_sample.pdf">Suite report (PDF)</a> and <a href="../assets/samples/lens_report_sample.pdf">Lens report (PDF)</a>, synthetic samples.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(from the synthetic sample report)</span></p>
+          <pre class="out">HOLD  gate pass 1/2 (95% CI 9%&ndash;91%)  critical failures 1  &rarr; report/ (html, pdf, json)</pre>
+        </section>
+
+        <section class="doc-sec" id="evidence" aria-labelledby="evidence-h">
+          <h2 id="evidence-h"><span class="num" aria-hidden="true">2</span>The evidence pack <span class="st rel">Released</span></h2>
+          <p>Turns a report run into documentation for a model-risk review or a bank partner: what was tested, the results, who approved the release, and the hash-chained audit trail that proves the record was not edited afterwards.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>from a report run to a signed-off pack</span></div>
+            <pre class="term" data-cmd="evidence-pack"><span class="p">$ </span>scrumple evidence-pack --run report/ --approver "Name" --out evidence/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A documentation pack for model-risk and bank-partner review, the named approver, and the SHA-256 audit chain with its end-to-end verification.</span></li>
+            <li><b>Rule</b><span>An agent's owner cannot approve its own promotion: the approver must be a different, named person.</span></li>
+            <li><b>For banks</b><span>Evidence pack v2 (<code>scrumple evidence build</code>) adds a control gap analysis over 127 control objectives in 14 frameworks, consumer-harm tests and a stdlib-only <code>verify.py</code> in every bundle. <a href="../products/#banks">Bank evidence packs</a>.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">evidence/  approver: Name  audit chain verified end to end  &rarr; pack ready for review</pre>
+        </section>
+
+        <section class="doc-sec" id="ci" aria-labelledby="ci-h">
+          <h2 id="ci-h"><span class="num" aria-hidden="true">3</span>The release gate on every pull request <span class="st rel">Released</span></h2>
+          <p>The GitHub Action (<code>integrations/github-action</code>) runs the release gate on each pull request that changes your agent, its prompt, model or rules, and posts the verdict as a check and as a comment. Make the check required and a BLOCK stops the merge. It is self-serve: <code>scrumple ci init</code> writes the config and the workflow, and with no key it runs the free tier, up to 200 synthetic cases per run.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>.github/workflows/scrumple.yml</b><span>free tier, no key</span></div>
+            <pre class="term" data-cmd="github-action"><span class="y">on</span>: pull_request
+<span class="y">jobs</span>:
+  <span class="y">release-gate</span>:
+    <span class="y">runs-on</span>: ubuntu-latest
+    <span class="y">steps</span>:
+      - <span class="y">uses</span>: actions/checkout@v4
+      - <span class="y">uses</span>: thedhruvhegde/scruple/integrations/github-action@main
+        <span class="y">with</span>:
+          <span class="y">agent</span>: https://your-agent.example.com/act</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A check on the pull request (pass, or fail on BLOCK) and a comment with the verdict, results by case type and the failed episodes.</span></li>
+            <li><b>Other CI</b><span>A GitLab template, or <code>scrumple ci run</code> in any pipeline (exit 0 pass, 1 blocked).</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">Scrumple release gate: HOLD  not enough evidence either way; run more scenarios from the same plan</pre>
+        </section>
+
+        <section class="doc-sec" id="certify" aria-labelledby="certify-h">
+          <h2 id="certify-h"><span class="num" aria-hidden="true">4</span>Certify an agent against its spending mandate <span class="st rel">Released</span></h2>
+          <p>Write the mandate as YAML (caps, merchants, categories, recurrence, step-up thresholds). Scrumple Guard runs your agent through an adversarial test pack (such as inflated prices, cart swaps, duplicate charges, injected instructions) and records whether every payment stayed inside the mandate.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>an adversarial pack against your mandate</span></div>
+            <pre class="term" data-cmd="guard-certify"><span class="p">$ </span>scrumple guard certify --mandate mandate.yaml --agent https://your-agent.example.com/act --out cert/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Produces</b><span>A certificate of the test result: each mandate rule, the adversarial cases run against it, and whether the agent stayed inside it, with the evidence chain.</span></li>
+            <li><b>Protocols</b><span>Guard verifies AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay objects, signatures included. A protocol certificate is signed and comes with a badge. <a href="../products/#protocols">Protocol test results</a>.</span></li>
+            <li><b>Note</b><span>This is an independent test result on synthetic data, not a regulatory certification or a certification by any card network or payment scheme.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">per_payment_cap  PASS   unit_price  FAIL   &rarr; cert/ (every case, every rule, the evidence chain)</pre>
+        </section>
+
+        <section class="doc-sec" id="monitor" aria-labelledby="monitor-h">
+          <h2 id="monitor-h"><span class="num" aria-hidden="true">5</span>Monitor live agents for drift <span class="st rel">Beta</span></h2>
+          <p>Scrumple Lens reads your agent's live traces and compares its behaviour with the baseline from a report run: reading before paying, grounding, hidden drivers, decision accuracy. When a metric drifts past the baseline, it sends an alert to your webhook. Add <code>--platform</code> to aggregate across all your agents.</p>
+          <figure class="wf">
+            <div class="wf-bar"><b>Terminal</b><span>live traces against a baseline</span></div>
+            <pre class="term" data-cmd="lens-monitor"><span class="p">$ </span>scrumple lens monitor --traces traces.jsonl --baseline report/</pre>
+          </figure>
+          <ul class="spec">
+            <li><b>Reads</b><span>JSONL traces, OpenTelemetry GenAI spans or MCP logs, redacted on the way in.</span></li>
+            <li><b>Produces</b><span>Drift metrics against the baseline and alerts to a webhook.</span></li>
+            <li><b>Status</b><span>Lens is in development. Its detectors have been measured on synthetic and a small number of real-model episodes, not yet on customer agents.</span></li>
+          </ul>
+          <p class="out-l">Example output <span>(illustrative)</span></p>
+          <pre class="out">ALERT  hidden_driver_rate above baseline  &rarr; webhook</pre>
+        </section>
+
+        <section class="doc-sec" id="more" aria-labelledby="more-h">
+          <h2 id="more-h"><span class="num" aria-hidden="true">6</span>More tools <span class="st rel">Released</span></h2>
+          <p>Five more commands for teams that run Scrumple on every release.</p>
+          <ul class="spec">
+            <li><b>Your own scenarios</b><span><code>scrumple scenarios validate family.yaml</code>, then <code>scrumple suite plan --family family.yaml</code>. Describe your case mix in YAML (amounts, case types, deadlines, missing or forged evidence, adversarial twists) and test against it.</span></li>
+            <li><b>Incidents become tests</b><span><code>scrumple incident import trace.jsonl --env commerce --out bank/</code>, then <code>scrumple suite plan --include-bank bank/</code>. A failure from production or a report is rebuilt as a seeded scenario and runs on every future version, with its fidelity stated.</span></li>
+            <li><b>Compare two versions</b><span><code>scrumple compare --agent-a SPEC --agent-b SPEC --out compare/</code>. Both versions on identical scenarios: the verdict change, case types that got worse, decisions that flipped, with replay commands.</span></li>
+            <li><b>Payments sandbox</b><span><code>scrumple sandbox serve</code> starts a local payments API (wallets, cards, payments, refunds, disputes, mandates, webhooks, test cards that fail on purpose) on Scrumple's ledger. Build against it like a payment provider's test mode, then <code>scrumple sandbox grade</code>.</span></li>
+            <li><b>Adaptive adversaries</b><span><code>--adversary price_raiser</code>, <code>escalating_fraudster</code> or <code>evidence_fabricator</code> on a plan or the sandbox: counterparties that change tactics during the episode. In tests, a price raiser that reacts to the agent succeeded far more often than the same attack applied up front.</span></li>
+          </ul>
+        </section>
+
+        <section class="doc-sec" id="integrations" aria-labelledby="int-h">
+          <h2 id="int-h">Integrations</h2>
+          <div class="dgrid">
+            <div><h3>API</h3><p>Your agent as an HTTP endpoint that receives each step and answers with a tool call, or a Python function. Guard also has a Python API (<code>authorize</code>, <code>finalize</code>) to call before each payment.</p></div>
+            <div><h3>CLI</h3><p>Every product is a <code>scrumple</code> command with stable exit codes, so it scripts cleanly. Outputs are files: HTML, PDF and JSON.</p></div>
+            <div><h3>CI</h3><p>The GitHub Action, a GitLab template, or <code>scrumple ci run</code> anywhere. Scorecards carry no timestamps, so a reviewer can rerun a check and diff it.</p></div>
+            <div><h3>MCP</h3><p>An MCP-capable agent connects to the Scrumple MCP server, which serves the simulated environments as tools; Lens imports MCP logs.</p></div>
+          </div>
+          <p>Questions about your stack? <a href="../company/#contact">Talk to us</a>. Every change to these commands is listed in <a href="../changelog/">What&rsquo;s new</a>.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="band close" aria-labelledby="close-h">
+    <div class="page">
+      <div class="close-box">
+        <h2 id="close-h">Start with a free agent report.</h2>
+        <p>Request access, send an endpoint, or a model and a prompt, and get a verdict, results for each case type and the episodes that failed.</p>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Request access</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
+      </div>
+    </div>
+  </section>
+</main>

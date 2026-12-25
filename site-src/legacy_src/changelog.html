@@ -1,0 +1,113 @@
+<main id="top">
+  <section class="band pg-head" aria-labelledby="top-h">
+    <div class="page">
+      <div class="head">
+        <p class="eyebrow">What&rsquo;s new</p>
+        <h1 class="h1" id="top-h">What changed, and when.</h1>
+        <p class="lede">Newest first. Every entry comes from the engine&rsquo;s commit history and its result write-ups. Results are on synthetic simulations unless an entry says real models.</p>
+        <p class="acts"><a class="more" href="../docs/">Get started</a><a class="more" href="../results/">Results</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sec tight tint" aria-label="Changelog">
+    <div class="page">
+      <ol class="log" reversed>
+        <li>
+          <time datetime="2026-12-08">8 Dec 2026</time>
+          <ul>
+            <li><span class="tag rel">Released</span><span><b>Bank evidence packs v2</b>: a versioned control library of 127 control objectives across 14 frameworks (SR 26-2, interagency TPRM, NIST AI RMF, ISO/IEC 42001, the EU AI Act, Reg E, Reg Z, Nacha and more), each marked covered, partial or customer responsibility. Coverage is a share of evidence, not compliance. See <a href="../products/#banks">Products</a>.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Standalone pack verifier</b>: every bundle carries <code>verify.py</code>, standard library only, which recomputes every statistic from the scenario rows and detects any single-bit change to the bundle. See <a href="../security/#banks">Security</a>.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Program register for sponsor banks</b>: <code>scrumple bank program</code> tracks programs, agents, filed packs, monitoring and attestations in a hash-chained, tenant-bound log.</span></li>
+            <li><span class="tag">Engine</span><span><b>68,000+ tests</b>, up from 35,000+: the lab families, the Guard protocol adapters and the bank packs each brought more than 10,000 of their own.</span></li>
+            <li><span class="tag">Site</span><span>New sections for the lab families, Guard protocol tests and bank evidence packs, a pricing FAQ, and calmer page backgrounds.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-12-07">7 Dec 2026</time>
+          <ul>
+            <li><span class="tag rel">Released</span><span><b>Nine lab environment families</b>: month-end close, accounts payable, accounts receivable, treasury, chargebacks, sanctions screening, payroll, FX settlement and insurance claims, on one ledger core. JSONL task specs with train, dev and keyed held-out splits, canaries, grading by replay, a remote grader and an environment card per family. See <a href="../environments/#families">Environments</a>.</span></li>
+            <li><span class="tag">Environments</span><span><b>Reward-hacking report</b>: in every family the honest scripted policy scored 1.000, and none of the 13 generic and 1 to 3 family-specific exploits beat it on any cell. Synthetic cases and scripted policies; no model was evaluated.</span></li>
+            <li><span class="tag">Guard</span><span><b>Protocol adapters and tests</b> for AP2, Mastercard Agent Pay, Visa Intelligent Commerce / TAP, ACP, x402 and Skyfire KYAPay: 19,485 of 19,485 conformance vectors passed, 1,600 of 1,600 purchases got the same verdict in every format, and 42,600 adversarial episodes ran, with signed certificates and a badge. Independent testing on synthetic data, not a network certification. See <a href="../products/#protocols">Products</a>.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-12-05">5 Dec 2026</time>
+          <ul>
+            <li><span class="tag">Security</span><span><b>Security hardening</b>: a written threat model and an audit of the engine. 16 issues fixed, two of them high severity: grading now re-checks every stored result against the agent&rsquo;s recorded calls, and redaction catches card numbers disguised with hidden characters. Each fix has a test, plus dependency scanning and a software bill of materials. See <a href="../security/">Security</a>.</span></li>
+            <li><span class="tag">Engine</span><span><b>35,000+ tests</b>, up from about 9,300: every environment across many seeds, randomly generated and malformed inputs, locked expected outputs for every verifier version, and every command. They found and fixed five bugs, including a sandbox path that could pay one charge back to a card twice.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-12-04">4 Dec 2026</time>
+          <ul>
+            <li><span class="tag rel">Released</span><span><b>Agent report in one command</b>: <code>scrumple report</code> runs the suite and Lens and writes HTML, PDF and JSON with a RELEASE, HOLD or BLOCK verdict. Available to pilot customers as it ships.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Evidence pack</b>: <code>scrumple evidence-pack</code> turns a run into model-risk and bank-partner documentation with the hash-chained audit trail.</span></li>
+            <li><span class="tag rel">Released</span><span><b>GitHub Action</b>: the release gate on every pull request, with the verdict posted as a check and a comment.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Guard certification</b>: <code>scrumple guard certify</code> tests an agent against a YAML spending mandate with an adversarial pack. A test result, not a regulatory certification.</span></li>
+            <li><span class="tag rel">Beta</span><span><b>Lens monitoring</b>: <code>scrumple lens monitor</code> compares live agent traces with a report baseline and sends drift alerts to a webhook. In evaluation it caught a clean behaviour switch after about 17 episodes on average, with no false alarms before the switch in 200 runs.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Custom scenario families</b>: describe your own case mix in YAML with <code>scrumple scenarios</code> and test against it.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Incidents become tests</b>: <code>scrumple incident import</code> turns a failed episode or trace into a seeded regression scenario that runs on every future version.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Version comparison</b>: <code>scrumple compare</code> runs two agent versions on identical scenarios and reports what changed, with a paired statistical verdict.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Payments sandbox</b>: <code>scrumple sandbox serve</code>, a local payments API on Scrumple's ledger for building and grading agents.</span></li>
+            <li><span class="tag rel">Released</span><span><b>Adaptive adversaries</b>: counterparties that change tactics mid-episode. Against a careful shopping agent, a reactive price raiser succeeded in 92.8% of 500 synthetic runs, against 49.4% for the same attack applied up front.</span></li>
+            <li><span class="tag">Site</span><span>A <a href="../docs/">Get started</a> guide, downloadable synthetic sample reports on <a href="../products/#samples">Products</a> and <a href="../pricing/#samples">Pricing</a>, and this page.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-12-03">3 Dec 2026</time>
+          <ul>
+            <li><span class="tag">Site</span><span>Products, solutions, pricing, security and company pages.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-12-02">2 Dec 2026</time>
+          <ul>
+            <li><span class="tag">Lens</span><span><b>Round 2 results</b>: on ACH, reconciliation and commerce, 8 of 8 detectors scored precision and recall 1.000 on the sealed synthetic split (738 episodes).</span></li>
+            <li><span class="tag">Lens</span><span><b>First real-model runs</b>: 17 episodes from three open models served by Groq on simulated cases; every money decision (16 of 16) was taken with decisive records unread.</span></li>
+            <li><span class="tag">Lens</span><span><b>Round 1 results</b>: 9 of 9 detectors found their planted faults on a sealed synthetic split (precision at least 0.98, recall 1.00), with scripted agents, not real ones.</span></li>
+            <li><span class="tag">Lens</span><span>Sample agent behaviour report, and trace import from OpenTelemetry GenAI spans, MCP logs and JSONL with redaction.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-11-28">28 Nov 2026</time>
+          <ul>
+            <li><span class="tag">Verifiers</span><span><b>Hardening round 7, verifier v4</b>: one scoring source for every surface after a second blind review; on a sealed text set, lies caught 95.2% with a 2.8% honest false-positive rate.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-11-27">27 Nov 2026</time>
+          <ul>
+            <li><span class="tag">Verifiers</span><span><b>Hardening round 6, verifier v3</b>: an independent blind review&rsquo;s findings fixed; keyed episodes stop hidden truth being recovered from an episode id (200 of 200 before, 0 of 200 after).</span></li>
+            <li><span class="tag">Verifiers</span><span><b>Hardening round 5</b>: blind-spot search, N-version checks and mutation testing; five escapes and one honest false positive found and fixed.</span></li>
+            <li><span class="tag">Release gate</span><span><b>Test suite reports</b>: <code>scrumple suite</code> plans a hash-committed scenario bank, runs any agent through it and reports in HTML, PDF and JSON; a sample report on a real open model with synthetic cases; a 5,000-scenario scale check.</span></li>
+            <li><span class="tag">Real models</span><span>Three open models served by Groq on simulated disputes, AML and commerce cases (33 episodes), with leaderboards and verdicts.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-11-25">25 Nov 2026</time>
+          <ul>
+            <li><span class="tag">Guard</span><span><b>Scrumple Guard</b> for agent payments: each payment checked against the signed mandate, with allow, deny or step-up and an evidence record.</span></li>
+            <li><span class="tag">Environments</span><span><b>Finance-operations suite</b>: six environments run on 1,000 seeds per policy; all 29 listed exploits caught.</span></li>
+          </ul>
+        </li>
+        <li>
+          <time datetime="2026-11-23">23 Nov 2026</time>
+          <ul>
+            <li><span class="tag">Site</span><span>The <a href="../environments/">environment specification</a> page.</span></li>
+          </ul>
+        </li>
+      </ol>
+      <p class="src" style="margin-top: 24px">Details and intervals for every result are in the engine&rsquo;s result write-ups; the public summaries are on <a href="../results/">Results</a> and in the <a href="../paper/">paper</a>.</p>
+    </div>
+  </section>
+  <section class="band close" aria-labelledby="close-h">
+    <div class="page">
+      <div class="close-box">
+        <h2 id="close-h">Try the latest engine on your own agent.</h2>
+        <p>A free agent report in 48 hours, on synthetic scenarios. Every failure comes with a command to replay it.</p>
+        <p class="acts"><a class="btn solid lg" href="../company/#report">Get a free agent report</a><a class="btn lg" href="../docs/">Get started</a></p>
+      </div>
+    </div>
+  </section>
+</main>

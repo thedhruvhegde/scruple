@@ -20,6 +20,7 @@ import journal  # noqa: E402
 import pages  # noqa: E402
 import products  # noqa: E402
 import research  # noqa: E402
+import legacy  # noqa: E402
 from layout import SITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,9 +49,14 @@ PAGES["/research/"] = (research.index, 0.9)
 for _p in research.PAPERS:
     PAGES[f"/research/{_p['slug']}/"] = (research.paper_page(_p), 0.9)
 PAGES["/people/dhruv-hegde/"] = (research.person, 0.8)
+PAGES["/docs/"] = (legacy.docs, 0.7)
+PAGES["/leaderboard/"] = (legacy.leaderboard, 0.6)
+PAGES["/changelog/"] = (legacy.changelog, 0.4)
+PAGES["/results/"] = (legacy.results, 0.7)
+PAGES["/deck/"] = (legacy.deck, 0.5)
 for _m in home.POSTS:
     PAGES[f"/journal/{_m['slug']}/"] = (journal.post(_m), 0.7)
-KEPT = {"/docs/": 0.7, "/leaderboard/": 0.6, "/changelog/": 0.4}
+KEPT: dict[str, float] = {}
 REDIRECTS = {"/paper/": "/research/verifiers-that-do-not-trust-the-agent/", "/products/": "/#products", "/solutions/": "/", "/environments/": "/drills/", "/pilot/": "/pricing/"}
 
 BANNED = ["seamless", "unlock", "elevate", "empower", "revolutioni", "cutting-edge", "next-generation",
