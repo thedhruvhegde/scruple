@@ -966,3 +966,18 @@ figure{margin:0}
 .wins .w-trace,.wins .w-expl{width:340px}.wins .w-grade,.wins .w-gate{width:260px}.wins .w-led,.wins .w-chk{width:320px}.wins .w-res,.wins .w-who{width:290px}
 .w-trace{left:-27%}.w-expl{right:-27%}.w-led{left:-26%}.w-chk{right:-26%}
 @media (max-width:980px){.wins .win{width:auto!important}}
+
+/* ===== One drafting theme on every page ===== */
+main>section:first-child:not(.px){position:relative;isolation:isolate}
+main>section:first-child:not(.px)::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);
+  background-image:linear-gradient(var(--cadf) 1px,transparent 1px),linear-gradient(90deg,var(--cadf) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+.lab,.eyebrow,.ftr .cols p,.jcard .ov{text-transform:none;letter-spacing:.02em}
+.eyebrow i{width:7px;height:7px;border-radius:0;background:none;border:1px solid var(--pine)}
+.phero .pic,.phero figure{position:relative}
+.phero figure::before,.phero figure::after,.phero>.pic::before,.phero>.pic::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cad);z-index:2}
+.phero figure::before,.phero>.pic::before{top:-9px;left:-9px;border-right:0;border-bottom:0}
+.phero figure::after,.phero>.pic::after{bottom:-9px;right:-9px;border-left:0;border-top:0}
+.band{background:#0F1112;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px}
+.band h2.dsp{font-family:"Old Standard",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+main{overflow-x:clip}
