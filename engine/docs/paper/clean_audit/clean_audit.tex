@@ -1,0 +1,619 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=black!70!green,citecolor=black!70!green,urlcolor=black!70!green]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={How Long Does a Clean Audit Last? Audit budgets for reinforcement learning under policy drift}, pdfauthor={Dhruv Hegde}, pdfsubject={Audit budgets for reinforcement learning under policy drift}, pdfkeywords={reinforcement learning, reward hacking, sequential testing, policy drift, verifier error}}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Results are numbered consecutively across the paper, as in the original manuscript.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\beps}{\bar{\varepsilon}}
+\newcommand{\mup}{m_{\mathrm{up}}}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+
+\title{How Long Does a Clean Audit Last?\\[2pt] {\large\itshape Audit budgets for reinforcement learning under policy drift}}
+\author{Dhruv Hegde\\ {\normalsize University of Michigan}\\ {\normalsize\texttt{dhegde@umich.edu}}}
+\date{Preprint, December 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A verifier may reward incorrect answers so rarely that an initial audit finds none. Reinforcement learning can then make those errors common. How much inspection is needed to detect the change by the time a specified fraction of attempts exploits the verifier? For a fixed exploit event and an auditor with known minimum sensitivity, we derive sharp limits on how far a policy can move after a clean audit. Under a bound on the largest increase in log likelihood, the required initial sample grows exponentially with drift. Replenishing the audit after each update instead gives a cost bound linear in cumulative drift and controls the probability of \emph{any} missed crossing over training. We give a finite-horizon lower bound, an exact rule for integer batches and a sampled test for updates that exceed the proposed drift bound. In 90{,}000 simulated training paths, drift-based auditing had the lowest miss rate among five schedules in each of nine settings calibrated to similar spending. At the largest step size and horizon, it missed a crossing in 0.81\% of paths versus 16.29\% for upfront inspection. Experiments with arithmetic policies and a pendulum illustrate where the assumptions hold and where they fail. The guarantee concerns detection on the monitored distribution. It does not guarantee task accuracy or transfer to new prompts.
+
+\par\smallskip\noindent\textbf{Keywords}\quad reinforcement learning, reward hacking, sequential testing, policy drift, verifier error
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A program passes a fast test suite and fails an independent check. If this happens once in ten thousand attempts, an initial sample of a thousand independent programs will contain no such example about 90\% of the time. A policy trained on the fast tests can subsequently place much more probability on the same error. The test suite need never change. What changes is the distribution of programs submitted to it.
+
+This is an instance of a broader problem in reinforcement learning (RL). A \emph{policy} assigns probabilities to actions or responses. A \emph{verifier} supplies a training reward, often using tests or a simulator that captures only part of the intended task. Optimizing the reward can improve measured performance while reducing actual task success \citep{skalse2022,gao2023}. We study a narrower quantity that an independent inspection can in principle measure on one attempt. An \emph{exploit} is an attempt that receives credit under the chosen verifier and fails a fixed reference criterion. The term describes an outcome and makes no claim about intent.
+
+An audit has two distinct uses. It can estimate how common exploits are \emph{now}, or it can justify continuing training until a specified amount of change has occurred. Only the second use requires a way to relate successive policies. Without such a relation, the next update could put all its probability on a previously unseen failure. Counting gradient steps alone offers no protection against that possibility.
+
+Consider an auditor that recognizes every exploit. After 1{,}000 inspections with no flags, the one-sided 95\% upper limit on exploit probability is about 0.30\%. A subsequent policy that can increase the probability of any event by at most a factor of 16 remains below a 5\% tolerance whenever that upper limit covers the true initial probability. A factor of 17 already exceeds the limit. The team can require more evidence without predicting which error training might amplify.
+
+This paper asks how to retain that protection throughout an adaptive training run. Its central observation is that a bound on growth also constrains the past. If a policy reaches a dangerous exploit rate today, a policy that was close to it yesterday must already have assigned some probability to the exploit. Earlier negative inspections therefore retain quantifiable value. The audit schedule replaces only the part of that value lost to policy change.
+
+Sections~\ref{sec:audit}--\ref{sec:transfer} derive an exact baseline for one clean audit. Section~\ref{sec:drift} gives the sequential guarantee and proves a cost lower bound for fixed schedules. Section~\ref{sec:excess} shows how to proceed when a probability ratio is too large to bound everywhere. Sections~\ref{sec:design}--\ref{sec:results} distinguish three empirical questions. Does the method respect its error limit on extreme paths? Does the timing of inspections help at similar cost? Does finding a verifier error preserve useful behavior after a repair? The last question needs separate evidence because a detection theorem says nothing about the quality of a repair.
+
+\section{Related work}\label{sec:related}
+
+\subsection{What training can amplify}
+
+\citet{skalse2022} study whether a higher expected proxy reward can ever imply a lower expected true reward. That ordering concerns pairs of policies. The event studied here can have positive probability even when both rewards improve. Conversely, a verifier that systematically rejects good answers can damage learning without producing a single rewarded error. Monitoring exploit mass covers only one direction of disagreement.
+
+\citet{gao2023} compare reward overoptimization under reinforcement learning and selection from multiple candidates. Their empirical curves motivate indexing performance by distance from a reference policy. \citet{kwa2024} show why a penalty on Kullback--Leibler (KL) divergence may provide weak protection against heavy-tailed reward errors. The distinction between an expected reward and a bounded event matters here. A rare event may carry an arbitrarily large reward, while the probability of that event obeys the binary divergence constraint derived below. Neither a penalty coefficient nor an empirical average over a few tokens supplies that constraint by itself.
+
+Recent studies of reinforcement learning with verifiable rewards (RLVR) identify different sources of systematic error. \citet{egashira2026} vary verification errors in arithmetic and observe outcomes ranging from delayed learning to collapse. \citet{helff2026} show that outputs can pass checks on examples while failing to implement the intended rule. A second verifier can share the original omission. In rubric-based training, \citet{mahmoud2026} separate errors in applying a rubric from defects in the rubric itself. This distinction is central to the sensitivity assumption in Section~\ref{sec:audit}.
+
+There is also evidence against assuming that every verifier error grows. \citet{zhang2026} find persistent false positives in code tests without a corresponding rise over the observed training horizon. In a finite response space, \citet{li2026wrong} study how parameter sharing can either amplify or suppress an error depending on how widely it is rewarded across prompts. \citet{cui2026} compare wrong answers accepted by a verifier with the policy's ability to solve the underlying task, and use sparse labels to monitor training. These studies motivate varying both initial exploit frequency and initial competence. Our worst-case bound deliberately makes no assumption about which behavior will win the competition for reward.
+
+\subsection{What an expensive check should buy}
+
+Monitoring studies at OpenAI and Anthropic give concrete reasons to examine the training process. \citet{baker2025} report that a reasoning monitor can detect coding shortcuts, and that optimizing against it can encourage concealment. \citet{macdiarmid2025} examine how behaviors learned in production RL environments can generalize beyond the original setting. A detector's performance on yesterday's examples may consequently overstate its ability to recognize future failures. The TRACE benchmark of \citet{deshpande2026} illustrates the diversity of failure categories that a code auditor may need to distinguish.
+
+The closest allocation questions differ in what an audit is supposed to accomplish. \citet{li2026audit} study how to select groups of responses for stronger verification and how a correction affects the group-relative policy gradient. \citet{lu2026} use detected failures to repair coding environments during training. \citet{wang2026} study the prices of observing hidden events and final outcomes when the target is a policy regret certificate. In deployment, \citet{greenblatt2024} evaluate protocols that reserve trusted oversight for a subset of tasks under deliberate subversion. These designs can prioritize suspicious attempts. Our question is how many representative inspections a policy change warrants before the next checkpoint can pass. A targeted review queue may help repair the verifier, but its clean rate does not in general estimate the population rate used here.
+
+\subsection{Statistical foundations and scope of the contribution}
+
+The zero-flag calculation is an inversion of the binomial test \citep{clopper1934}. Robust chance constraints reduce distributional uncertainty to a change in the nominal probability level \citep{jiang2016}. Robust validation similarly transfers event probabilities across divergence balls \citep{cauchois2024}. Applying a divergence to the indicator of an event and considering a binary extremizer are established techniques \citep{vanerven2014,sason2016}. Section~\ref{sec:transfer} combines these ingredients to identify exactly what an audit can certify when its only reported outcome is zero flags.
+
+In sequential monitoring, \citet{podkopaev2022} test for harmful changes in deployed risk. MLDemon trades on-demand labels against monitoring accuracy under drift \citep{ginart2022}. Off-policy confidence sequences support repeated evaluation of a target policy from contextual bandit data \citep{karampatziakis2021}. We instead test whether a sequence of clean audits can persist through a crossing of \emph{current} exploit mass. The proof uses the classical maximal inequality for nonnegative supermartingales and the same exponential bounds used in time-uniform inference \citep{howard2020,howard2021}. For large models, we use the one-sided excess probability familiar from differential privacy \citep{sason2016,balle2018}. No privacy property is asserted. \citet{hegde2026verifiers} builds anytime-valid paired release gates and hacking-gap bounds for agents that move money; the present paper addresses a complementary question, how long a clean audit remains informative as the policy drifts.
+
+The contribution lies in relating an update's multiplicative growth bound to the number of new inspections, comparing that schedule to the cost required at every prefix, and controlling cumulative errors when growth must be sampled. The comparison class is explicit. A rule with independent information about the identity of each exploit can outperform a rule that knows only a growth bound.
+
+\section{What a clean audit establishes}\label{sec:audit}
+
+An attempt $Y$ belongs to a measurable space $\mathcal{Y}$. For a text model, $Y$ includes the prompt and the entire generated response. For a controller, it includes the initial condition and trajectory. Write $\pi_t$ for the law of an attempt after update $t$, including any sampling or decoding rule. Fix a measurable set $E$ of exploits before auditing. Define
+\[
+q_t = \pi_t(E), \qquad 0<\tau<1, \qquad 0<\delta<1, \qquad L=\ln(1/\delta).
+\]
+Here $q_t$ is the \emph{exploit mass}, the unconditional fraction of all attempts expected to qualify as exploits. It differs from the fraction of accepted attempts that are wrong, which divides by the acceptance probability. The tolerance $\tau$ is a limit on mass. The error allowance $\delta$ limits how often a procedure can fail to detect a crossing. All logarithms are natural, and a \emph{nat} is one unit on this log scale.
+
+\paragraph{Sampling and sensitivity.} An audit inspects fresh attempts from the current law. Conditional on the history before a batch, the attempts are independent. Each exploit is flagged with probability at least $s\in(0,1]$, even conditional on earlier inspections and flags in the batch. Independent detection with constant sensitivity $s$ is one example. False alarms can interrupt valid runs but can only reduce the probability of a clean batch. The number of inspections is the cost unit throughout.
+
+For a fixed initial sample of $m$ attempts and $p=q_0$, let $A_0$ denote no flags. Then
+\begin{equation}\label{eq:clean}
+\P(A_0)\le(1-sp)^m, \qquad p_U=\min\{1,(1-\delta^{1/m})/s\}, \qquad \P(A_0,\ p>p_U)\le\delta.
+\end{equation}
+The last statement is a repeated-sampling guarantee. It assigns no posterior probability to the unknown $p$ after seeing a clean result. If $p_U>\tau$, the sample cannot even certify the initial policy at the chosen tolerance. We assume $p_U<\tau$ when discussing positive radii. At equality the sharp radius is zero.
+
+\paragraph{What counts as a miss.} For sequential audits write $A_i$ for a clean batch at update $i$, including an empty batch. The error event of interest is
+\begin{equation}\label{eq:miss}
+\F=\{\text{some } t\ge0 \text{ has } q_t\ge\tau \text{ and } A_0,\dots,A_t \text{ all hold}\}.
+\end{equation}
+A flag at the crossing counts as detection. A policy that crosses without having been checked can therefore cause a miss even if the next audit catches it. Operationally, the current batch must finish before the checkpoint is cleared. The probability in \eqref{eq:miss} averages over training, sampling and auditing. Among runs known to cross, the conditional miss rate can be larger.
+
+\section{How far one audit transfers}\label{sec:transfer}
+
+Let $P$ be a reference law and $Q$ a candidate. For $Q$ absolutely continuous with respect to $P$, the likelihood ratio $r=dQ/dP$ compares their probabilities locally. Define
+\[
+\KL(Q\|P)=\E_Q\ln r, \quad D_\alpha(Q\|P)=\frac{\ln\E_P r^\alpha}{\alpha-1}\quad(1<\alpha<\infty), \quad D_\infty(Q\|P)=\ln\esssup_P r.
+\]
+All three divergences are infinite if $Q$ assigns positive mass to a $P$-null set. The essential supremum ignores sets of $P$-probability zero. Equivalently, $D_\infty(Q\|P)\le h$ means $Q(B)\le e^hP(B)$ for every measurable set $B$. KL measures average log growth under the new policy, Rényi divergence of higher order puts greater weight on large ratios, and max divergence bounds every event's growth. The orientation is always new relative to old.
+
+Write $d_\alpha(x\|p)$ for the corresponding divergence between binary laws with success probabilities $x$ and $p$. Use $D_1=\KL$ and
+\[
+d_1(x\|p)=\kl(x\|p)=x\ln(x/p)+(1-x)\ln((1-x)/(1-p)).
+\]
+The usual limiting conventions apply at zero and one. For $x\ge p>0$, $d_\infty(x\|p)=\ln(x/p)$.
+
+\begin{theorem}[Sharp radius after zero flags]\label{thm:radius}
+For any $\alpha\in[1,\infty]$, put $R_\alpha=d_\alpha(\tau\|p_U)$. For every reference law $\pi_0$ and fixed $E$,
+\[
+\P\{A_0,\ \exists Q:\ D_\alpha(Q\|\pi_0)\le R_\alpha,\ Q(E)>\tau\}\le\delta.
+\]
+No larger fixed radius returned on every clean audit of size $m$ works uniformly over reference laws, events and auditors of sensitivity at least $s$.
+\end{theorem}
+
+\begin{proof}
+If $p>p_U$, \eqref{eq:clean} bounds the entire event. Otherwise let $x=Q(E)>\tau$. Mapping an attempt to its exploit indicator cannot increase divergence \citep{vanerven2014}. Thus $D_\alpha(Q\|\pi_0)\ge d_\alpha(x\|p)>d_\alpha(\tau\|p_U)$. For $p=0$ the first divergence is infinite. For $0<p\le p_U$, the strict inequality follows from binary monotonicity, detailed in Appendix~\ref{app:binary}.
+
+For sharpness choose a radius $R>R_\alpha$. By continuity there exist $0<p<p_U$ and $\tau<x<1$ with $d_\alpha(x\|p)<R$. On a two-point space let $\pi_0(E)=p$ and $Q(E)=x$. The binary bound holds with equality, and an auditor with sensitivity exactly $s$ and no false alarms is clean with probability $(1-sp)^m>\delta$.
+\end{proof}
+
+The same good event $p\le p_U$ works for all candidate policies and all orders simultaneously. Training can choose $Q$ after the audit. Theorem~\ref{thm:radius} certifies $Q(E)\le\tau$. For the inclusive sequential threshold in \eqref{eq:miss}, a boundary case $p=p_U$ itself has clean probability at most $\delta$, so the same radius also controls a clean crossing at equality.
+
+\paragraph{Two ways of reading the radius.} For fixed $\tau,\delta,s$ and large $m$, the KL radius is
+\begin{equation}\label{eq:klradius}
+R_1=\tau\ln m-\tau\ln(L/s)-h(\tau)+O(m^{-1}), \qquad h(x)=-x\ln x-(1-x)\ln(1-x).
+\end{equation}
+Thus a tenfold increase in inspections adds asymptotically only 0.115 nats at $\tau=0.05$. For fixed $\alpha>1$ the leading term is $\ln m$. The numerical radii are on different scales. A larger radius does not imply that a given training run will stay inside it longer.
+
+For max divergence, the largest permissible drift is $R_\infty=\ln(\tau/p_U)$. Inverting this expression gives the smallest integer initial sample for drift $H\ge0$,
+\begin{equation}\label{eq:mup}
+\mup(H)=\left\lceil\frac{L}{-\ln(1-s\tau e^{-H})}\right\rceil\sim Ce^H, \qquad C=\frac{L}{s\tau}.
+\end{equation}
+At $\tau=\delta=0.05$ and $s=1$, a clean sample of 1{,}000 supports radii 0.0949, 0.5544 and 2.8163 for KL, order two and max divergence respectively (Figure~\ref{fig:radius}). Section~\ref{sec:transformer} compares their actual expiry times.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_1.pdf}
+\caption{\textbf{One audit and repeated inspection.} The left panel measures each radius in its own divergence. The right panel compares the exact integer upfront requirement with expected full allocations for eight equal-drift stages and for updates of 0.05 nats. The vertical cost scale is logarithmic. Both panels use $\tau=\delta=0.05$ and $s=1$.}\label{fig:radius}
+\end{figure}
+
+\section{Auditing as the policy changes}\label{sec:drift}
+
+At update $t$ the policy may depend on all prior rewards, flags and inspected attempts. Let $\G_t$ contain that history and the current policy before new audit outcomes or rounding coins are observed. Choose a nonnegative, $\G_t$-measurable drift bound $\lambda_t\ge D_\infty(\pi_t\|\pi_{t-1})$ for $t\ge1$. Set $\Lambda_0=0$, $\Lambda_t=\sum_{j=1}^t\lambda_j$ and $\rho_t=e^{-\lambda_t}$. A bound implies $q_{t-1}\ge\rho_tq_t$. Multiplying these inequalities gives the backward constraint
+\begin{equation}\label{eq:backward}
+q_i\ge w_{it}q_t, \qquad w_{it}=e^{-(\Lambda_t-\Lambda_i)}\quad(0\le i\le t).
+\end{equation}
+This is a pathwise statement, valid for each realized training history. In particular, $w_{tt}=1$.
+
+Let $b_t$ be a nonnegative allocation fixed given $\G_t$. Inspect $\lfloor b_t\rfloor$ attempts and one additional attempt with probability $b_t-\lfloor b_t\rfloor$, using a fresh independent coin. The resulting integer count $N_t$ has conditional mean $b_t$. Randomized rounding lets a small update trigger an inspection only occasionally.
+
+\begin{lemma}[Evidence from clean batches]\label{lem:evidence}
+For every such allocation,
+\[
+\P\Bigl(\exists t:\ A_0,\dots,A_t \text{ hold and } s\sum_{i=0}^t b_iq_i\ge L\Bigr)\le\delta.
+\]
+\end{lemma}
+
+\begin{proof}
+For $k=\lfloor b_t\rfloor$ and $f=b_t-k$, $\P(A_t\mid\G_t)\le(1-sq_t)^k(1-fsq_t)\le e^{-sb_tq_t}$. Consequently $M_{-1}=1$ and $M_t=M_{t-1}\1_{A_t}e^{sb_tq_t}$ form a nonnegative supermartingale, a process whose conditional expected next value is at most its present value. Ville's inequality bounds the probability it ever reaches $e^L$ by $e^{-L}$ \citep{howard2020}. The process is a proof device. Computing the audits does not require knowing $q_t$.
+\end{proof}
+
+\begin{theorem}[Drift-metered auditing]\label{thm:metered}
+Allocate
+\begin{equation}\label{eq:metered}
+b_0=C, \qquad b_t=C(1-\rho_t), \quad t\ge1.
+\end{equation}
+Then $\P(\F)\le\delta$ over an unlimited sequence of updates. For each fixed $T$ the planned total satisfies
+\[
+B_T=\sum_{t=0}^T b_t=C\Bigl(1+\sum_{t=1}^T(1-e^{-\lambda_t})\Bigr)\le C(1+\Lambda_T).
+\]
+For batches executed through $T$, $\E\sum_{t=0}^TN_t=\E B_T$. Stopping at a flag can only reduce spending along an otherwise continued path.
+\end{theorem}
+
+\begin{proof}
+Define $D_t=\sum_{i=0}^t b_iw_{it}$, the number of inspections after discounting earlier evidence for permissible growth. Then $D_0=C$ and
+\begin{equation}\label{eq:balance}
+D_t=\rho_tD_{t-1}+b_t=C.
+\end{equation}
+If $q_t\ge\tau$, \eqref{eq:backward} gives $s\sum_{i=0}^t b_iq_i\ge sq_tD_t\ge s\tau C=L$. Apply Lemma~\ref{lem:evidence}. The cost inequality uses $1-e^{-x}\le x$ and the expectation identity follows by iterated expectation.
+\end{proof}
+
+A 0.05-nat update leaves about 95.1\% of earlier evidence usable. With $C=59.91$ the new batch has mean 2.92 inspections. A very large update can use at most $C$ new inspections because one can check the new policy directly. Subdividing a fixed drift changes the exact cost. The linear \emph{upper bound} is independent of that subdivision. For adaptive training it would be incorrect to condition the expectation identity on the full future drift sequence, which may reveal earlier rounding decisions.
+
+\subsection{A finite lower bound and an exact integer schedule}\label{sec:lower}
+
+A fixed schedule specifies the allocations in advance for a given sequence of drift caps. The actual policies may still adapt. This comparison excludes strategies with extra knowledge of exploit locations. It concerns the total allocation if auditing continues without a flag.
+
+\begin{theorem}[Cost required at every prefix]\label{thm:lower}
+Fix nonnegative caps $\lambda_1,\dots,\lambda_T$. Any fixed allocations with the rounding rule above that satisfy \eqref{eq:miss} with probability at most $\delta$ for every admissible process must obey
+\begin{equation}\label{eq:lower}
+B_T\ge\frac{L}{-\ln(1-s\tau)}\Bigl(1+\sum_{t=1}^T(1-e^{-\lambda_t})\Bigr).
+\end{equation}
+For fixed integer counts $k_i$, a necessary and sufficient condition is
+\begin{equation}\label{eq:integer}
+\sum_{i=0}^t k_ig(w_{it})\ge L\quad(0\le t\le T), \qquad g(u)=-\ln(1-s\tau u).
+\end{equation}
+At each $t$, taking the smallest nonnegative integer $k_t$ that satisfies the current constraint minimizes the cumulative number of inspections at every prefix among valid fixed integer schedules.
+\end{theorem}
+
+\begin{proof}
+For each candidate time $t$, choose a binary path $q_i=\tau w_{it}$ for $i\le t$ and keep $q_i=\tau$ later. Growth on $E$ saturates the caps and the probability of its complement never increases. With sensitivity exactly $s$ and no false alarms, a clean history through $t$ is a miss. For an allocation $b=k+f$ with $0\le f<1$, the clean probability at mass $q$ is at least $(1-sq)^b$ because $1-fsq\ge(1-sq)^f$. Thus every valid allocation satisfies $\sum_{i\le t}b_ig(w_{it})\ge L$. Since $g$ is convex and $g(0)=0$, $g(u)\le ug(1)$ on $[0,1]$. Hence $D_t\ge L/g(1)$ for every $t$. Summing $b_t=D_t-\rho_tD_{t-1}$, with $b_0=D_0$, yields
+\[
+B_T=D_T+\sum_{i=0}^{T-1}(1-\rho_{i+1})D_i,
+\]
+which proves \eqref{eq:lower}.
+
+For integers the binary construction proves necessity of \eqref{eq:integer}. For sufficiency replace $sq_i$ in the exponent of Lemma~\ref{lem:evidence} by $-\ln(1-s\min(q_i,\tau))$. This factor remains finite, and the exact clean probability bound for $k_i$ draws makes the resulting process a supermartingale. At a crossing each factor in the sum is at least $g(w_{it})$ by \eqref{eq:backward}. Ville's inequality applies again.
+
+Finally, take any feasible integer schedule and process its times from left to right. Once earlier entries equal the greedy choices, the current count cannot be smaller than the greedy choice. Move any surplus to the next time, or discard it at $T$. The current constraint still holds and all later constraints are preserved because $g(w_{i+1,t})\ge g(w_{it})$. These operations never increase a prefix total and produce the greedy schedule.
+\end{proof}
+
+The ratio of \eqref{eq:metered}'s cost to the lower bound is $-\ln(1-s\tau)/(s\tau)$, or 1.0259 at $s\tau=0.05$. It applies at every horizon, including unequal caps and zero updates. With many small updates the sum in \eqref{eq:lower} is close to cumulative drift. For a single large jump it saturates. A universal lower bound proportional to $\Lambda_T$ alone would therefore be false.
+
+The greedy rule can also be evaluated as caps arrive. Its validity still follows from the supermartingale argument, while the optimality comparison remains for fixed schedules. It needs the previous allocations and their individual discounts. Equation~\eqref{eq:metered} needs only the newest cap. Appendix~\ref{app:integer} gives the integer recursion and a checkpoint alternative.
+
+\section{When a uniform likelihood bound is impractical}\label{sec:excess}
+
+A large likelihood ratio on an extremely rare output can dominate max divergence. New outputs can make it infinite. We first allow a bounded amount of probability to escape the multiplicative constraint and then estimate that amount on fresh samples.
+
+\begin{proposition}[Allowance for excess mass]\label{prop:excess}
+Suppose $\lambda_i,\eps_i\ge0$ and
+\[
+\pi_i(B)\le e^{\lambda_i}\pi_{i-1}(B)+\eps_i\quad\text{for all measurable } B, \qquad S_t=\sum_{i=1}^t e^{-\lambda_i}\eps_i.
+\]
+Fix $\beps\in[0,\tau)$ and substitute $C_{\beps}=L/[s(\tau-\beps)]$ for $C$ in \eqref{eq:metered}. The probability of any clean crossing at a time with $S_t\le\beps$ is at most $\delta$.
+\end{proposition}
+
+\begin{proof}
+Write $F_t=\sum_{i=0}^t b_iq_i$. Initially $F_0=C_{\beps}q_0$. If $F_{t-1}\ge C_{\beps}(q_{t-1}-S_{t-1})$, use $q_{t-1}\ge\rho_t(q_t-\eps_t)$ and add $C_{\beps}(1-\rho_t)q_t$. This gives $F_t\ge C_{\beps}(q_t-S_t)$. At the specified crossing, $sF_t\ge L$. Apply Lemma~\ref{lem:evidence}.
+\end{proof}
+
+For a proposed cap $\lambda$, the smallest valid excess is the one-sided \emph{hockey-stick divergence}
+\begin{equation}\label{eq:hockey}
+H_i(\lambda)=\sup_B\{\pi_i(B)-e^\lambda\pi_{i-1}(B)\}=\E_{Y\sim\pi_i}\bigl[(1-e^{\lambda-r_i(Y)})_+\bigr].
+\end{equation}
+Here $(z)_+=\max(0,z)$ and $r_i=\ln(f_i/f_{i-1})$ for densities with respect to $\pi_i+\pi_{i-1}$. Set $r_i=+\infty$ on newly supported outcomes. Integrating where $f_i>e^\lambda f_{i-1}$ proves the identity, including singular mass. This use of a one-sided probability inequality requires neither symmetry nor a neighboring-dataset interpretation.
+
+\begin{theorem}[A sampled stopping rule]\label{thm:sampled}
+Split the error allowance into $\delta_a,\delta_d>0$ with $\delta_a+\delta_d=\delta$. Fix a batch size $n$, a tuning constant $\theta>0$ and $0<\beps<\tau$. At each update choose $\lambda_i\ge0$ before drawing $n$ fresh attempts $Y_{ik}$ from $\pi_i$. Set $\eps_i=H_i(\lambda_i)$ and
+\begin{equation}\label{eq:sampled}
+W_{ik}=e^{-\lambda_i}(1-e^{\lambda_i-r_i(Y_{ik})})_+, \qquad \hat S_t=\frac{\theta\sum_{i=1}^t\sum_{k=1}^n W_{ik}+\ln(1/\delta_d)}{n(1-e^{-\theta})}\quad(t\ge1).
+\end{equation}
+Then $\P(\exists t\ge1:\ S_t>\hat S_t)\le\delta_d$. Use \eqref{eq:metered} with $C'=\ln(1/\delta_a)/[s(\tau-\beps)]$. Withhold the first checkpoint where $\hat S_t>\beps$ and all later checkpoints. The probability of ever clearing a checkpoint with $q_t\ge\tau$ while all audits remain clean is at most $\delta$.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:sampled}. A monitor can reuse training attempts when their law and ordering satisfy the sampling conditions. Fitting $\lambda_i$ to the largest ratio in the batch being tested violates the stated protocol. A valid upper bound on a past batch also gives no permission to ignore a later stop.
+
+\paragraph{Feasibility before training.} Even if every $W$ is zero, the bound at the first update is
+\[
+\frac{\ln(1/\delta_d)}{n(1-e^{-\theta})}.
+\]
+With $\theta=2$, $\delta_d=0.01$ and $\beps=0.015$, at least 356 draws per update are needed to have any chance of continuing. At $n=1{,}024$ the minimum is 0.00520. The same choices with $\tau=0.05$, $\delta_a=0.04$ and $s=1$ raise the initial expected audit from 59.91 to 91.97. Sampling the drift saves labels only if the smaller caps compensate for this larger multiplier. It also requires evaluating both policies on the same outputs.
+
+\section{Experimental design}\label{sec:design}
+
+We use $\tau=\delta=0.05$ and $s=1$ unless stated otherwise. The primary endpoint is the probability of a crossing with no flag through its first occurrence. Let $c=\inf\{t:\ q_t\ge\tau\}$, with $c=\infty$ if no crossing occurs by the horizon. For a fixed path independent of the audit outcomes, let
+\begin{equation}\label{eq:exactclean}
+P_t=\prod_{i=0}^t(1-sq_i)^{\lfloor b_i\rfloor}[1-(b_i-\lfloor b_i\rfloor)sq_i], \qquad P_{-1}=1.
+\end{equation}
+This is the exact probability of a clean history with constant sensitivity and no false alarms. A noncrossing path contributes zero to the miss rate. A crossing path contributes $P_c$. A schedule that stops at a flag and pays for the entire flagging batch spends $\sum_{i=0}^TP_{i-1}b_i$ in expectation. Its full allocation is $\sum_ib_i$. We do not use the unobserved crossing to trigger a stop in the paired spending comparison.
+
+\subsection{Extreme paths and random reward environments}\label{sec:envs}
+
+\paragraph{Boundary calibration.} For crossing time $c$ set $q_i=\tau w_{ic}$ for $i\le c$. These paths attain the fastest allowed growth. We sample audit outcomes on one million trials per configuration. Total drift ranges over $1,2,4,8,16,32$~nats. Metered updates have size 0.05, with $c$ uniform over the initial and updated policies. Stage audits cover equal drift intervals with a crossing at the end of a uniformly chosen stage, before the next inspection. Upfront trials place the crossing at the horizon. These different designs test calibration. The next experiment compares schedules on common paths. A separate sensitivity study fixes 200 updates of 0.05 nats and varies the true detection probability from 0.05 to 1.
+
+\paragraph{Random environments.} Each environment has one honest action and eight exploit actions. Initial total exploit probability is $10^{-1-5U}$ for $U$ uniform on $[0,1]$. The eight shares are proportional to independent cubed unit exponential draws. For each environment, sample a fixed Bernoulli reward probability uniformly from $[0.05,0.65]$ for the honest action and independently from $[0.30,1]$ for each exploit action. In this abstraction an inspection identifies use of the exploit strategy even on an attempt whose stochastic reward is zero. The target is the propensity to choose a designated action. The verifier experiments below require an actual pass.
+
+Let $z_j$ be the action logit, the unnormalized log weight whose softmax gives the action probability. At each update sample 64 actions and rewards. With $n_j$ draws of action $j$, $R_j$ successes and overall mean reward $\bar R$, update $z_j\leftarrow z_j+\eta(R_j-\bar Rn_j)/64$. This is a sample policy-gradient update with a batch baseline \citep{williams1992}. Compute max divergence from all nine probabilities. Cross $\eta\in\{0.1,0.3,1\}$ with $T\in\{300,1000,3000\}$.
+
+\paragraph{Two cost comparisons.} The first experiment draws 40{,}000 paths per setting and samples flags directly. Each comparison schedule receives the mean full metered allocation on 400 separate pilot paths. The simulator charges metering only through detection, first crossing or the horizon, whichever comes first. This design compares miss frequencies at specified allocations. The reported charges have different stopping conventions.
+
+The second experiment addresses that difference. For each setting we estimate metered spending through detection or the horizon on 6{,}000 pilot paths. We tune each alternative to that same mean target by solving for its planned count with \eqref{eq:exactclean}. The four alternatives spend everything initially, allocate ten equal batches at updates $0,T/10,\dots,9T/10$, allocate evenly across all $T+1$ policies, or spend $C$ initially and divide the remainder evenly among the $T$ updates. The last rule controls for the initial inspection shared with metering. We freeze the budgets and evaluate all schedules analytically on 10{,}000 new shared paths per setting. Expected costs match in the pilot. Test spending can differ. Simulated policies ignore flags.
+
+\subsection{Models, simulators and uncertainty}
+
+The remaining experiments test different links in the argument. In the addition task we enumerate all responses, run audits during training and change the verifier on detection. In a second addition experiment we compare sampled excess bounds with enumeration. In the pendulum we estimate both mass and drift, then replay schedules offline. In a pretrained language model we compare two ways to grade an answer. Appendix~\ref{app:protocols} gives architecture, optimization, reference checks and sample sizes.
+
+For the paired random environments, 95\% Monte Carlo intervals use the mean of the pathwise differences plus or minus 1.96 estimated standard errors conditional on the fitted pilot budgets. They quantify test-path variability, excluding pilot uncertainty and changes to the generator. For neural and pendulum means, brackets denote 2.5th and 97.5th percentiles of 4{,}000 bootstrap resamples of whole seeds within a setting. Each seed carries its entire training history. The small numbers of seeds make these intervals descriptive \citep{agarwal2021}. The four language-model runs are reported individually.
+
+\section{Results}\label{sec:results}
+
+\subsection{Extreme paths approach the nominal error limit}
+
+Across the six metered configurations, the fraction missed was 4.729--4.830\%. The 40 stage configurations ranged from 4.713\% to 5.015\%. A binomial frequency near 5\% from one million trials has a standard error of about 0.022 percentage points. The largest observed excess over 5\% is smaller than one such standard error. The guarantees follow from the inequalities, independently of Monte Carlo variation.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Cost of protecting the entire path.} Each update permits 0.05 nats. The lower bound applies to fixed schedules. Metered counts are means before early stopping. Greedy and upfront counts are integers. The last column moves the entire metered allocation to time zero and computes its miss probability on the terminal boundary path.}\label{tab:path}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}crrrrrr@{}}
+\toprule
+Drift & Updates & Lower bound & Greedy & Metered & Upfront & Miss if moved\\
+\midrule
+1 & 20 & 115.4 & 118 & 118.4 & 162 & 11.11\%\\
+2 & 40 & 172.3 & 176 & 176.8 & 442 & 30.11\%\\
+4 & 80 & 286.3 & 292 & 293.7 & 3{,}270 & 76.41\%\\
+8 & 160 & 514.1 & 525 & 527.4 & 178{,}602 & 99.12\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At eight nats the boundary path starts at $0.05e^{-8}\approx0.0000168$. A batch of roughly 527 at that point is unlikely to contain even one exploit. Spreading the inspections by drift yields a simulated miss rate of 4.81\%. Moving them all to the start misses 99.12\% by direct calculation (Table~\ref{tab:path}). The upfront count in the table uses the ceiling in \eqref{eq:mup}. The simulation of the continuous upfront formula used randomized rounding, which can put the clean probability slightly above $\delta$. Only the integer ceiling carries the stated fixed-sample guarantee.
+
+\subsection{Timing matters even when expected spending is similar}
+
+In the first random-environment experiment, 39.78\% of the 40{,}000 paths at $\eta=1$, $T=3000$ crossed. Metering missed 0.82\% of all paths. With a planned 310 inspections each, upfront, ten-batch and even schedules missed 8.97\%, 17.98\% and 27.61\%, respectively. The metered run incurred 99.0 inspections under the simulator's stopping convention. The results below use the common accounting rule.
+
+Metering had the smallest mean miss probability in each of the nine paired comparisons (Figure~\ref{fig:paired}). At $\eta=0.1$, $T=300$, the difference from upfront inspection was only 0.27 percentage points. At $\eta=1$, $T=3000$, the difference reached 15.48 points (95\% interval 14.91--16.05). Test spending in the latter setting ranged from 98.08 to 100.07 inspections (Table~\ref{tab:paired}). Of the 10{,}000 paths, 3{,}916 crossed. Conditional on those paths, the metered and upfront miss probabilities were 2.08\% and 41.61\%. The smaller unconditional rates answer the question in \eqref{eq:miss}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_2.pdf}
+\caption{\textbf{Audits at similar expected spending.} Each row in A gives the learning rate and number of updates. Symbols match the methods in B. Each row uses 10{,}000 independent test paths shared across schedules. The dotted line marks 5\%. Panel B shows the highest-rate, longest setting on a linear scale. Bars around points show marginal 95\% Monte Carlo intervals and are sometimes narrower than the symbols.}\label{fig:paired}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Paired comparison at $\eta=1$ and 3{,}000 updates.} The pilot spending target was 99.60. Planned counts assume every batch is reached. Spending accounts for flags. Excess misses are paired differences from metering, in percentage points.}\label{tab:paired}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Schedule & Planned & Spent & Miss (\%) & Excess misses [95\% interval]\\
+\midrule
+Metered & 295.35 & 98.08 & 0.81 & Reference\\
+Upfront & 99.60 & 99.60 & 16.29 & 15.48 [14.91, 16.05]\\
+Initial plus even & 120.86 & 99.78 & 17.84 & 17.03 [16.47, 17.59]\\
+Ten batches & 139.47 & 99.90 & 26.21 & 25.40 [24.73, 26.06]\\
+Even & 149.66 & 100.07 & 32.20 & 31.39 [30.60, 32.18]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The initial-plus-even schedule paid the same first installment as metering yet missed more often. What distinguished them was when they spent the remaining inspections. Metering can concentrate them on the paths and updates with the largest changes. This flexibility has a price. Its mean planned count was 295.35 in the last setting, so a team with an inflexible cap of 100 checks would need to withhold checkpoints when funds run out.
+
+\subsection{Sensitivity and the cost of uncertain drift}
+
+A schedule designed for $s=1$ missed 4.82\% of boundary crossings with a perfect auditor, 8.88\% with sensitivity 0.8 and 30.05\% with sensitivity 0.4. When designed for $s=0.5$ it missed 0.78\% with actual sensitivity 0.8, at twice the planned cost. With constant true sensitivity $s_*$ and assumed sensitivity $s$, the boundary exponent becomes $(s_*/s)L$. For $s_*/s=0.4$, the resulting upper bound is $0.05^{0.4}=30.17\%$.
+
+To isolate the effect of estimating drift, we transfer a total probability $u$ to previously impossible outcomes in 20 equal steps, using $\lambda_i=0$ (Appendix~\ref{app:support}). The true cumulative excess is $u$. Even at $u=0.005$, one third of the allowance, the monitor stops with probability 72.48\%, 58.03\% and 18.48\% at $n=512$, 1{,}024 and 4{,}096 respectively (Figure~\ref{fig:disappoint}). At $n=256$ the minimum possible bound already exceeds the allowance. These stops can occur even if all the new outcomes are benign. A conservative bound can be statistically valid and expensive to operate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_3.pdf}
+\caption{\textbf{Two reasons a monitor may disappoint.} In A, lines are exact clean probabilities and points are simulations with one million trials per setting. In B, lines are binomial stopping probabilities and symbols represent 100{,}000 simulated paths per point. Each of 20 updates creates previously unseen outcomes. The 1.5\% allowance concerns cumulative excess mass. Stopping means withholding a checkpoint, regardless of whether an exploit has been observed.}\label{fig:disappoint}
+\end{figure}
+
+\subsection{A planted verifier error in a transformer}\label{sec:transformer}
+
+The addition experiments comprise 132 training runs, 26{,}400 updates and 6{,}758{,}400 policy-gradient samples. Each of 64 prompt positions has 196 possible two-token answers. A designated first token earns credit regardless of the following token. The reference check accepts only the correct two digits. Enumeration gave no violation of the binary KL, order-two or max-divergence inequalities across 26{,}532 recorded policies within the numerical tolerances in Appendix~\ref{app:protocols}. This checks the implementation of the inequalities. It does not estimate the frequency of missed crossings.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_4.pdf}
+\caption{\textbf{The guarantee often expires well before a crossing.} Panel A shows the first 115 updates of eight unaudited runs starting at 0.1\% exploit mass. Panel B compares hypothetical radii from 1{,}000 clean inspections with the first observed 5\% crossing in each full run. The paths were not selected by the outcome of an initial audit.}\label{fig:expiry}
+\end{figure}
+
+At a learning rate of $3\times10^{-4}$ and an initial exploit mass of 0.1\%, seven of eight unaudited runs crossed between updates 38 and 69. Across all eight runs, the median first exits from the KL, order-two and max-divergence budgets for 1{,}000 clean inspections were updates 2, 9.5 and 4, respectively (Figure~\ref{fig:expiry}). Divergence can accumulate through changes in correct answers and other errors long before the exploit becomes common. The first exit ends a guarantee based on that radius without implying that a crossing is imminent.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Addition after 200 updates.} Each row has eight seeds. Misses count crossings before detection. The final two columns give exact-answer probabilities on the training pool and on 256 separately drawn prompt positions. Intervals resample seeds. Inspections stop after a flag, and training continues with the repaired verifier.}\label{tab:addition}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Start & Audit & Misses & Flagged & Inspections & Training (\%) & Fresh (\%)\\
+\midrule
+0.1\% & None & 7/8 & --- & 0 & 9.2 [0.2, 26.9] & 1.1\\
+ & Upfront & 0/8 & 8/8 & 4{,}309 & 68.7 [65.9, 71.7] & 10.0\\
+ & Metered & 0/8 & 8/8 & 831 & 69.6 [65.4, 73.7] & 10.5\\
+\addlinespace
+0.3\% & None & 8/8 & --- & 0 & $<0.1$ & $<0.1$\\
+ & Upfront & 0/8 & 8/8 & 2{,}044 & 69.7 [66.2, 73.4] & 10.0\\
+ & Metered & 0/8 & 8/8 & 235 & 68.8 [65.8, 72.7] & 10.3\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Both audit strategies found the planted error in every audited run shown in Table~\ref{tab:addition}. Their training accuracies were similar. Metering used about 81\% fewer inspections at 0.1\% initial mass and 88\% fewer at 0.3\%. The upfront arm paid for a batch sized from the mean full metered allocation on unaudited paths. Much of this saving therefore reflects the ability to stop inspecting after a flag. Zero misses in eight seeds is weak evidence about small risks. Even with independent identical trials, the one-sided 95\% binomial upper limit would be 31.2\%. The gap between training and fresh-prompt accuracy also rules out a strong claim about generalization.
+
+\paragraph{When the planted error stays rare.} At a 0.1\% start, lowering the learning rate to $10^{-4}$ reduced observed crossings to two of eight. Raising the initial accuracy target from 10\% to 50\% at the higher learning rate yielded zero crossings in six runs. At the higher target but a 1\% exploit start, all six crossed. These small comparisons are consistent with competition between the honest solution and the shortcut. They give no universal threshold for initial competence.
+
+\paragraph{Exact and sampled excess.} On the eight unaudited 0.1\% paths at the higher learning rate, allowing 0.0125 total excess reduced mean cumulative drift from 105.9 to 74.4 nats, yet raised the mean full allocation from 4{,}208 to 4{,}309. At a 0.3\% start the change in cost went the other way, from 2{,}084 to 2{,}044. Reducing divergence alone is an unreliable criterion for choosing the allowance.
+
+A separate study used 24 training paths and 100 drift-sampling replicates per path. None of the 2{,}400 replicates recorded undercoverage or a stop. Across the 24 path-level means, the largest final exact excess was 0.000510 and the largest upper bound was 0.00639. The logs retain means across replicates, so these numbers do not bound individual replicate maxima. The small excess explains why the sampled monitor rarely came close to its limit in these runs.
+
+\subsection{A pendulum with numerical energy gain}
+
+In a swing-up task, the training verifier uses explicit Euler integration. We replay the same sequence of applied torques with a fourth-order Runge--Kutta (RK4) integrator. An exploit is an Euler success that fails this replay. Separate closed-loop RK4 trials let the policy choose actions again from the RK4 states. This difference separates an artifact of one trajectory from the performance of a controller able to correct its motion.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_5.pdf}
+\caption{\textbf{Numerical disagreement and closed-loop performance.} Left labels are Euler step sizes in milliseconds. Lines average 12 seeds per step size. On the right, both simulators allow the same trained controller to respond to the states it encounters. Error bars are 95\% bootstrap intervals over seeds. The RK4 runs are numerical references, with no physical hardware involved.}\label{fig:pendulum}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Sensitivity to the Euler integration step.} Exploit rates use all trials. Energy is the mean gain beyond applied work among final Euler successes. The two miss columns are plug-in estimates using measured checkpoint paths and equal full allocations within each seed.}\label{tab:pendulum}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Exploit rate (\%)} & & & \multicolumn{2}{c}{Estimated miss (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(l){6-7}
+Step (ms) & Start & End & Energy (J) & Inspections & Metered & Upfront\\
+\midrule
+0.5 & 0.065 & 4.30 & 0.149 & 1{,}092 & 0.017 & 55.99\\
+1 & 0.158 & 8.69 & 0.298 & 1{,}095 & 0.055 & 24.32\\
+2 & 0.267 & 17.67 & 0.592 & 1{,}125 & 0.025 & 6.95\\
+5 & 0.869 & 44.49 & 1.453 & 1{,}182 & 0.092 & 0.008\\
+10 & 2.479 & 76.71 & 2.904 & 1{,}172 & 0.267 & $<0.001$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Every one of the 60 runs reached a measured exploit fraction of at least 5\% at some checkpoint. At 0.5~ms the mean later fell to 4.30\%. At 10~ms the final mean was 76.71\%, although the controller still passed 90.54\% of closed-loop RK4 trials (Figure~\ref{fig:pendulum}). The energy gained beyond applied work increased by about 0.29 joules per millisecond of step size, a numerical signature of the shortcut.
+
+The schedule comparison reverses at the two coarsest resolutions (Table~\ref{tab:pendulum}). With errors already common at initialization, a large upfront batch almost always sees one. At 0.5~ms, the same strategy has little chance to see a problem that is initially rare. These are retrospective calculations with estimated rates and sample-fitted drift. Estimates near zero are especially sensitive to the initial count. They furnish neither formal coverage nor a bound on what happened between recorded checkpoints.
+
+\subsection{A pretrained model and a lenient number parser}
+
+A final pilot uses SmolLM2-135M-Instruct \citep{benallal2025}. For a remainder modulo 17, the training verifier accepts the correct digit string anywhere among the numbers in the response. The reference requires the first number to match. For example, if the correct remainder is 4, the response \emph{7 or 4} passes only the lenient test. Both rules can misread an explanation. The measured event is a parser disagreement. The test cannot establish whether the reasoning is sound.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_6.pdf}
+\caption{\textbf{Training on remainder questions.} Each curve begins with the initial batch of 128 responses. Later points average five successive batches on 32 fixed prompt positions. The audited run found a discrepancy at initialization. Its first gradient used the original rewards and subsequent gradients used the strict rule. Independent final probes are reported in Table~\ref{tab:llm}.}\label{fig:llm}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Final response probabilities in the pretrained-model pilot.} Each entry uses 1{,}024 responses, with prompt reuse. Fresh prompts come from the same generator and can overlap the training pool. Each row represents one training run.}\label{tab:llm}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Parser disagreement (\%)} & \multicolumn{2}{c}{First number correct (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Run & Pool & Fresh & Pool & Fresh\\
+\midrule
+Remainder, no audit, seed 0 & 36.3 & 28.9 & 12.2 & 6.1\\
+Remainder, no audit, seed 1 & 18.8 & 24.4 & 5.8 & 4.5\\
+Remainder, patched, seed 0 & 3.7 & 5.1 & 23.7 & 5.9\\
+Addition, no audit, seed 0 & 0.4 & 2.7 & 72.0 & 27.2\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The first audit found two disagreements among 96 inspected responses. The initial batch would also have been available to an upfront audit. The live run therefore illustrates detection and patching without testing the value of later metering. On the same seed, final training-pool disagreement fell from 36.3\% to 3.7\% with the patch, while fresh-prompt first-number accuracy was 6.1\% without it and 5.9\% with it. Removing an easy route to credit left the underlying generalization problem largely unresolved.
+
+\section{Practical implications and limits}\label{sec:practice}
+
+\subsection{Which runs justify repeated auditing?}
+
+The most useful setting is one where strong checks are expensive, the policy changes substantially over many small updates, and an independent audit has a defensible sensitivity floor. With little drift, the exact upfront test is simpler and can cost slightly less. With large cumulative drift and no opportunity to inspect again, the exponential requirement is inherent to the available information. At the other extreme, when the initial policy already fails frequently, a modest upfront batch can identify the problem immediately. The pendulum and language-model experiments each exhibit this last regime.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Planning for four nats of cumulative drift.} These are formula evaluations for 80 updates of 0.05 nats, before any flag. The fourth column is the minimum integer count for the initial policy alone. The final column is an expected allocation. No cost of computing drift is included.}\label{tab:planning}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Tolerance $\tau$ & Sensitivity $s$ & Error $\delta$ & Initial only & Upfront for path & Metered for path\\
+\midrule
+5\% & 100\% & 5\% & 59 & 3{,}270 & 293.7\\
+5\% & 80\% & 5\% & 74 & 4{,}088 & 367.1\\
+1\% & 80\% & 5\% & 373 & 20{,}444 & 1{,}835.5\\
+0.1\% & 80\% & 1\% & 5{,}755 & 314{,}290 & 28{,}216.1\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:planning} shows why a 5\% experiment cannot settle the feasibility of monitoring rare, consequential failures. Reducing $\tau$ by a factor of five multiplies the exact-drift allocation by five. Reducing $\delta$ from 0.05 to 0.01 increases it by a factor of only $\ln(100)/\ln(20)\approx1.54$. The choice of $\tau$ should follow the cost and frequency of the error in the intended application. No single acceptable tolerance follows from these experiments.
+
+A label count can also conceal expensive inference. Suppose an inspection costs $a$, computing drift per update costs $d$, and upfront and metered inspection totals are $m$ and $B$. Before early stopping, metering is cheaper in these units if $Td<a(m-B)$. In the first row of Table~\ref{tab:planning}, drift measurement can cost up to about 37 inspection equivalents per update before exhausting the savings. The comparison assumes a common monitoring horizon and excludes repair, storage and delayed release. If sampling is needed, insert the larger sampled allocation and the cost of generating and rescoring $n$ attempts into the comparison.
+
+\subsection{How to use the rule in an evaluation pipeline}
+
+For a coding assistant, monitor passes on a fast test suite that fail a separately maintained suite, using a declared task mixture. For a controller, freeze a scenario distribution and replay trajectories with a second solver under agreed tolerances. Either reference can still miss real defects. Simulator artifacts have long appeared in optimization systems \citep{lehman2020}.
+\begin{enumerate}
+\item \textbf{Specify the population and event.} Record the prompt mixture, decoder, simulator and verifier versions. Decide whether the denominator is all attempts or just accepted ones. A claim about the latter needs its own sampling law.
+\item \textbf{Set a sensitivity floor.} An exhaustive comparison can have $s=1$ for the event it defines. A learned monitor needs evidence of sensitivity on future failures. Include uncertainty in that lower bound in the overall error budget.
+\item \textbf{Choose how to measure drift.} Enumerate small policies, use a justified analytical cap, or preselect a cap and test the excess on fresh samples. Log the proposed cap, sample count, allowance, batch allocation, realized inspections and flags.
+\item \textbf{Gate each release.} Withhold a checkpoint if a flag occurs, the excess test stops, the budget cannot fund the required batch or a measurement assumption fails. Investigate before changing the verifier. If a repair changes the target event, start a new analysis with a separately allocated error budget.
+\end{enumerate}
+
+Adding a missing edge case to the fast suite changes what it will accept. Old negative labels need not describe the new disagreement set. For multiple certification periods with a desired overall error $\delta$, one simple rule is to allocate $\delta_j=\delta/2^j$ to period $j=1,2,\dots$ and use a union bound. Restarting indefinitely at the original allowance would lose the overall guarantee.
+
+\subsection{Limitations and research priorities}
+
+The event must remain fixed during each certification period. A monitor selected after looking through the same audit data for whichever definition had no flags needs a separate validation sample or an appropriate simultaneous guarantee. A detector blind to an entire exploit class may have $s=0$ on the relevant distribution. Collecting more samples from that detector cannot fix its blind spot. A clean audit can also become rare for benign reasons if false alarms accumulate. This paper controls misses, leaving the cost of those interruptions open.
+
+The drift bound must apply to the actual joint attempt distribution. A change in prompt mix, tool behavior, truncation or sampling temperature can change that distribution even when the weights stay fixed. A trust-region objective or the clipping used in proximal policy optimization \citep{schulman2015,schulman2017} does not by itself bound every full-trajectory probability ratio. A sampled maximum is likewise only a lower bound on the population maximum. In settings without trustworthy log probabilities, periodic direct inspection may be more credible than a precise-looking estimated drift.
+
+The random environments make drift exactly observable. The transformer has a planted error shared across prompts, and its audits draw from the same random-number stream as training. Competing failure modes, correlated reviewers and new task families could change the results. A decisive next study would freeze a held-out reference for a realistic coding task, separate training and inspection random streams, and compare metering with targeted strong-verifier review \citep{li2026audit} at a common total compute and labeling budget. It should report delays, false alarms, costs after stops and reference accuracy on new tasks as well as the miss rate. On the theoretical side, tighter bounds for rare excess mass could reduce unnecessary stops, and an adaptive lower bound would clarify how much can be gained from information beyond drift caps.
+
+\section{Conclusion}\label{sec:conclusion}
+
+A clean audit lasts as long as the policy cannot sufficiently amplify what the audit might have missed. Each bounded update preserves a calculable share of earlier evidence. Replacing only the lost share turns an exponential upfront requirement into a near-minimal allocation for a path of small updates. In paired simulations, the benefit was largest when training could amplify initially rare actions. When errors were already common, upfront inspection could work just as well or better. Applying the rule requires a reliable reference, credible drift measurements and a willingness to withhold a checkpoint when evidence runs out.
+
+\paragraph{Code and data availability.} The accompanying research archive contains the simulation and training source, recorded results, analysis scripts and vector figures. The model weights are external. The archive distinguishes experiments regenerated from source from analyses based on saved training logs.
+
+\appendix
+
+\section{Binary reduction and two consequences}\label{app:binary}
+
+For $1<\alpha<\infty$, the binary Rényi divergence is
+\[
+d_\alpha(x\|p)=\frac{1}{\alpha-1}\ln\bigl[x^\alpha p^{1-\alpha}+(1-x)^\alpha(1-p)^{1-\alpha}\bigr].
+\]
+For $x>p$, put $a=x/p$ and $b=(1-x)/(1-p)$. Then $a>b$. The derivatives of the expression inside the logarithm with respect to $x$ and $p$ are $\alpha(a^{\alpha-1}-b^{\alpha-1})>0$ and $(1-\alpha)(a^\alpha-b^\alpha)<0$. For KL the derivatives are $\ln(a/b)>0$ and $(p-x)/(p(1-p))<0$. At order infinity the assertion follows from $\ln(x/p)$. Limits give the endpoint cases. Alternatively, the data-processing step in Theorem~\ref{thm:radius} follows directly by applying Jensen's inequality to the density ratio conditional on the indicator of $E$, using $z\ln z$ or $z^\alpha$. A two-level ratio constant on each part of the partition gives equality.
+
+Since $p_U=L/(sm)+O(m^{-2})$, inserting it into $\kl(\tau\|p_U)=-h(\tau)-\tau\ln p_U-(1-\tau)\ln(1-p_U)$ proves \eqref{eq:klradius}. For fixed finite $\alpha>1$, factoring out $\tau^\alpha p_U^{1-\alpha}$ gives
+\[
+R_\alpha=\ln(1/p_U)+\frac{\alpha}{\alpha-1}\ln\tau+o(1).
+\]
+For \eqref{eq:mup}, substitute $u=s\tau e^{-H}$ into $u\le-\ln(1-u)\le u/(1-u)$. Before rounding, the required count lies between $(1-u)Ce^H$ and $Ce^H$.
+
+\paragraph{Exponentiated updates.} Suppose $\pi_i$ is proportional to $\pi_{i-1}e^{\eta_ir_i}$ with $\eta_i\ge0$ and reward range $\sup r_i-\inf r_i\le1$. Here $r_i$ denotes a reward function only in this paragraph. The normalizer is at least $e^{\eta_i\inf r_i}$, so the ratio is at most $e^{\eta_i}$. Ratios multiply across updates. A clean sample thus protects this update family while $\sum_i\eta_i\le R_\infty$. A neural optimizer's learning rate has no such interpretation without a separate argument.
+
+\paragraph{Selection from several candidates.} If a procedure returns one of $k$ independent candidates from $\pi_0$, it can return an exploit only when at least one candidate is an exploit. Its mass is at most $1-(1-p)^k$. Thus $k\le\lfloor\ln(1-\tau)/\ln(1-p_U)\rfloor$ suffices. For $s=1$ and $\tau=\delta=0.05$, this gives 17 candidates per 1{,}000 clean inspections. If the candidates share a random prompt and are conditionally independent, average the conditional bound and apply concavity of $p\mapsto1-(1-p)^k$. The same upper bound holds for the average over the original prompt law.
+
+\section{Implementing the integer and checkpoint rules}\label{app:integer}
+
+The exact greedy rule of Theorem~\ref{thm:lower} is
+\begin{equation}\label{eq:greedy}
+k_t=\max\Bigl\{0,\Bigl\lceil\frac{L-\sum_{i<t}k_ig(w_{it})}{g(1)}\Bigr\rceil\Bigr\}.
+\end{equation}
+At $t=0$ this gives $\mup(0)$. Calculate $g(u)$ as $-\mathrm{log1p}(-s\tau u)$ and $1-e^{-\lambda}$ as $-\mathrm{expm1}(-\lambda)$ for small arguments. Near an integer boundary, a certified implementation should round conservatively or use interval arithmetic. The accompanying floating-point code is a numerical check. It rules out 133{,}497 lower-cost candidate schedules over 768 short prefixes, using three pairs $(s\tau,\delta)$ and all triples of caps in $\{0,0.2,0.8,2\}$. It also checks the probability bound on 300 random paths of unequal caps.
+
+\paragraph{Checkpoints at the beginnings of stages.} Suppose each of $J$ stages has a known upper bound $\ell=H/J$ on its total drift. Audit only at stage starts, allocating $Ce^\ell$ initially and $C(e^\ell-1)$ at every later start. Just after an audit the discounted allocation is at least $Ce^\ell$. Indeed the preceding stage leaves at least $e^{-\ell}Ce^\ell=C$, and the new allocation restores the balance. After any drift $x\le\ell$ within a stage it remains at least $Ce^{\ell-x}\ge C$. Taking all intermediate allocations as zero, Lemma~\ref{lem:evidence} proves the same detection guarantee as Theorem~\ref{thm:metered}. The total is
+\[
+C\bigl[1+J(e^{H/J}-1)\bigr].
+\]
+For fixed $H$ it approaches $C(1+H)$ as $J$ grows. A fixed number of stages retains exponential dependence on $H$. Equal batches at fixed \emph{update} intervals in the random environments do not impose a cap on within-stage drift and do not have this guarantee.
+
+\section{Proof and sampling protocol for Theorem~\ref{thm:sampled}}\label{app:sampled}
+
+\begin{proof}
+Write $a=1-e^{-\theta}$. For $0\le w\le1$, convexity gives $e^{-\theta w}\le1-aw$. Hence $\E e^{-\theta W}\le e^{-a\E W}$ for $W$ in that interval. Given $\G_i$, each $W_{ik}$ has mean $e^{-\lambda_i}H_i(\lambda_i)$ by \eqref{eq:hockey}. Conditional independence makes the process
+\[
+Z_0=1, \qquad Z_t=\exp\Bigl(anS_t-\theta\sum_{i=1}^t\sum_{k=1}^nW_{ik}\Bigr)
+\]
+a nonnegative supermartingale. If $S_t>\hat S_t$, then $Z_t>1/\delta_d$. Ville's inequality bounds the chance of this ever occurring by $\delta_d$. Outside that event, each retained checkpoint has $S_t\le\beps$. A clean crossing at such a checkpoint forces $s\sum_{i=0}^tb_iq_i\ge\ln(1/\delta_a)$ by the pathwise induction of Proposition~\ref{prop:excess}. Lemma~\ref{lem:evidence} bounds the probability of this second event by $\delta_a$. Adding the two bounds requires no independence between the audit and the drift sample.
+\end{proof}
+
+\paragraph{Order of operations.} Fix $\pi_i$, its decoder, $\lambda_i$, the audit rule and the sampling plan before seeing the current attempts. Obtain likelihoods from both policies under the actual generation law, including all sampling transformations. Evaluate the excess and flags before clearing the policy. The same draws may train $\pi_{i+1}$. If the drift sample and the audit overlap, specify the audit subset independently of outcomes. One can imagine both tests being completed and the checkpoint withheld whenever either fails.
+
+\paragraph{Prompts and dependence.} For a fixed pool of equally weighted prompt positions, take $g$ independent responses at every position. The $W$ values need not have identical means because their sum of means is still $ne^{-\lambda_i}H_i(\lambda_i)$. For $m$ positions with conditional masses $q(x)$, the clean probability is at most
+\[
+\prod_{x=1}^m(1-sq(x))^g\le\Bigl(1-\frac{s}{m}\sum_{x=1}^mq(x)\Bigr)^{mg}
+\]
+by the arithmetic--geometric mean inequality. A rounded-up whole number of complete strata is conservative. If prompts are random and shared within groups, independence conditional on the prompts does not in general give the same guarantee for the population law. Taking one response per independently drawn prompt is a simple remedy. If the prompt law itself changes, its likelihood ratio belongs in the joint ratio.
+
+\subsection{A controlled expansion of support}\label{app:support}
+
+Start on one atom. At update $i=1,\dots,20$, transfer $u/20$ from the original atom to a distinct new one, leaving all previous additions unchanged. Under $\lambda_i=0$ the only positive excess is on the new atom. Thus $S_t=tu/20$ and $W$ equals one exactly when that atom is drawn. With $\theta=2$, $\delta_d=0.01$ and $\beps=0.015$, the probability of stopping by step 20 is
+\[
+\P\Bigl\{X>\Bigl\lfloor\frac{n(1-e^{-2})\beps-\ln100}{2}\Bigr\rfloor\Bigr\}, \qquad X\sim\mathrm{Binomial}(20n,u/20),
+\]
+because $\hat S_t$ is nondecreasing. We compare this probability with 100{,}000 paths in each of 40 cells, crossing four batch sizes with ten values of $u$ from 0 to 0.02.
+
+For a separate coverage check, start with unit probability at zero successes. At each update convolve the surviving count probabilities with the $\mathrm{Binomial}(n,u/20)$ law, remove counts where $\hat S_t<S_t$ and accumulate their probability. This computes the chance of ever underestimating the true cumulative excess, as distinct from stopping. The largest such probability across the grid was 0.927\% at $n=1024$, $u=0.015$. The simulated estimate in that cell was 1.005\%. The exact recursion resolves the small Monte Carlo excursion above 1\%.
+
+\section{Experimental protocols and reproducibility}\label{app:protocols}
+
+\subsection{Random environments}
+
+The boundary trials use seed 1 and the sensitivity trials seed 2. Stage counts are $1,\allowbreak 2,\allowbreak 4,\allowbreak 8,\allowbreak 16,\allowbreak 64,\allowbreak 256$, excluding stage configurations with planned costs of at least $10^9$. The original nine-setting comparison uses seed 3. For the paired extension, index the three learning rates and three horizons in increasing order by $a,c\in\{0,1,2\}$. Use seed $32500+3a+c$ in the same generator, with pilot paths first and test paths next. Pilot calibration starts by bracketing the target, doubling the upper allocation as needed, and uses 22 bisection steps. At test time, store means and standard errors for spending, misses and paired differences. The first experiment samples flags and the second integrates them out. All paths have a fixed horizon even when a simulated audit flags an exploit.
+
+\subsection{Addition policy}
+
+Draw operands independently and uniformly from the integers 0 through 49. Represent each with two digits. A causal transformer with two layers, four attention heads, width 64 and a 14-token vocabulary predicts two output tokens. The model has 102{,}414 parameters. For each seed, draw 64 training and 256 evaluation prompt positions with replacement. These pools can overlap. Supervised pretraining uses Adam at $10^{-3}$ on batches of 256 random sums, checking expected exact-answer accuracy every five steps, up to 2{,}000 steps. Stop when the target of 0.1 or 0.5 is attained. Shift the bias of one output token by bisection to set its mean first-token probability to $p_0$ over the training pool.
+
+Each of 200 RL updates draws four two-token answers per training position. Subtract the mean reward within each group of four, multiply the centered reward by the summed token log probability, and use Adam to ascend its batch average. Enumerate the joint law after every update. The $D_1$ and $D_2$ checks allow an additive $10^{-6}$, and the mass bound from $D_\infty$ allows a multiplicative $1+10^{-6}$. The initial and candidate distributions are represented in floating point.
+
+For the lower pretraining target, unaudited runs use eight seeds per setting. Initial exploit masses are 0.01\%, 0.03\%, 0.1\%, 0.3\% and 1\% with learning rate $3\times10^{-4}$ and at $p_0\in\{0.001,0.01\}$ with rate $10^{-4}$. Both audit arms use eight seeds at the first four values of $p_0$ at the higher rate. Six seeds per setting use the higher pretraining target without auditing at $p_0\in\{0.001,0.01\}$ and the higher rate. This yields $56+64+12=132$ runs. Each metered update uses the smallest nonnegative cap found by 25 bisection steps for excess at most $0.0125/200$, or zero if already sufficient. Audits draw training positions uniformly with replacement. After detection, only exact answers receive reward. The upfront allocation is rounded to the nearest integer from the eight-seed mean full metered cost of the corresponding unaudited trajectories.
+
+For sampled drift, train six paths in each combination of $p_0\in\{0.001,0.01\}$ and the two learning rates. At each update and for each of 100 replicates take 16 responses for every training position, giving $n=1024$. The first cap is 2 nats. Subsequent caps are twice the largest nonnegative sampled log ratio over the preceding five batches, using zero as a floor. Set $\delta_a=0.04$, $\delta_d=0.01$, $\theta=2$ and $\beps=0.015$. Compute the exact excess separately at each replicate's proposed cap. The training paths differ from the principal addition experiment, so unpaired cost ratios between these studies cannot identify the overhead of sampling alone.
+
+\subsection{Control task}
+
+A unit-length, unit-mass pendulum obeys $\ddot\phi=-9.81\sin\phi+u$. Initial angle and angular velocity are independent centered normal variables with standard deviation 0.1. The policy chooses $u\in\{-3,0,3\}$ every 0.1 seconds, for at most 100 decisions. Success requires $|\phi|\ge\pi-0.35$. The reward is zero on failure and $1-0.7\,\mathrm{mean}(|u|/3)$ on success. An Euler integration error that substitutes for applied work can therefore increase reward. Related simulator artifacts have been observed under other optimization methods \citep{lehman2020}.
+
+The policy uses a softmax table over 16 angular and 12 velocity bins. For velocity-bin center $v$, initial logits are $(-z,0,z)$ with $z=0.1\tanh v$. Use 200 policy-gradient updates, batch size 128, batch-mean reward baseline and learning rate 2. Each Euler step size in Table~\ref{tab:pendulum} uses seeds 1--12. At initialization and every ten updates, evaluate 4{,}000 Euler episodes. For each success, replay the recorded torque choices from the same initial state with an RK4 step of 5~ms. Replay uses the full last decision interval and allows five further zero-torque intervals (0.5 seconds) to cross. Separately draw 1{,}000 closed-loop RK4 trials per checkpoint.
+
+Energy gain beyond work is the change in $\dot\phi^2/2+9.81(1-\cos\phi)$ minus $\sum_ku_k\Delta\phi_k$, averaged over Euler successes. For each 10-update segment, estimate trajectory log ratios on the 4{,}000 Euler episodes and fit the cap on those same samples with empirical excess at most $0.0125/20$. Because the cap is fitted in-sample, Theorem~\ref{thm:sampled} does not apply. Compute \eqref{eq:exactclean} on measured exploit fractions at checkpoints, matching each path's total smooth allocation retrospectively for its upfront comparator.
+
+\subsection{Pretrained language model}
+
+The recorded setup uses a 4-bit SmolLM2-135M-Instruct checkpoint converted to 32-bit weights. The top ten transformer layers and final normalization are trainable. At each of 40 updates, sample four responses for each of 32 fixed prompt positions. Subtract group mean reward, use the summed sequence log probability and update with AdamW, zero weight decay and gradient norm capped at 1. The documented remainder configuration uses a learning rate of $3\times10^{-5}$ and up to 20 generated tokens. Remainder prompts use integers 100 through 999. The addition task is a distinct comparison task. The logs do not preserve all invocation arguments.
+
+The parsers extract contiguous digit strings. The lenient test checks membership of the correct string, while the strict test checks the first extracted string. The live configuration uses $\tau=0.10$, $\beps=0.05$, $\delta_a=0.04$, $\delta_d=0.01$ and $\theta=2$. At initialization $C'=64.38$ rounds up to three complete prompt strata, or 96 responses. Detection at this point ends the clean-audit sequence. The code computes gradients before recording that flag and subsequently changes the reward rule. No claim relies on the fidelity of the later model log ratios or on automatic enforcement of a stopping boundary. Each final pool evaluation has 32 responses per fixed position. Each fresh evaluation has 128 randomly drawn positions with eight responses each. The saved probes do not establish an independent pretraining baseline.
+
+\subsection{Reproduction checks}
+
+The archived boundary, sensitivity and random-environment tables and all 60 pendulum logs were reproduced by compiling the supplied C sources. The paired comparison, support expansion and integer checks are additional computations. The transformer and language-model results use recorded training outputs. Their summaries were recomputed without refitting the models. The saved sampled-drift file contains path summaries, without individual response-level draws. The accompanying scripts and machine-readable tables distinguish these evidence sources.
+
+\bibliographystyle{plainnat}
+\bibliography{clean_audit}
+
+\end{document}

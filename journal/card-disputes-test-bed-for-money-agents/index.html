@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card disputes: a test bed for AI chargeback agents · Scrumple</title>
+<meta name="description" content="Chargebacks end in ledger postings, follow public Regulation E and Z rules, and reward cheating. Why card disputes make a sharp test bed for money agents.">
+<link rel="canonical" href="https://www.scrumple.org/journal/card-disputes-test-bed-for-money-agents/">
+
+<meta name="theme-color" content="#FBFBF9">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Card disputes: a test bed for AI chargeback agents · Scrumple">
+<meta property="og:description" content="Chargebacks end in ledger postings, follow public Regulation E and Z rules, and reward cheating. Why card disputes make a sharp test bed for money agents.">
+<meta property="og:url" content="https://www.scrumple.org/journal/card-disputes-test-bed-for-money-agents/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Card disputes: a test bed for AI chargeback agents · Scrumple">
+<meta name="twitter:description" content="Chargebacks end in ledger postings, follow public Regulation E and Z rules, and reward cheating. Why card disputes make a sharp test bed for money agents.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261225a">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261225a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@id":"https://www.scrumple.org/people/dhruv-hegde/#person"},"slogan":"Rehearsal for AI agents that move money","knowsAbout":["AI agent evaluation","reinforcement learning environments","reward hacking","verifiers","anytime-valid release gates","accounts payable automation","payments","AI safety"],"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Card disputes","item":"https://www.scrumple.org/journal/card-disputes-test-bed-for-money-agents/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why card disputes are a good test bed for AI agents that move money","description":"Chargebacks end in ledger postings, follow public Regulation E and Z rules, and reward cheating. Why card disputes make a sharp test bed for money agents.","datePublished":"2026-12-12","dateModified":"2026-12-12","image":"https://www.scrumple.org/assets/v2/img/photo/desk.webp","wordCount":1188,"author":{"@type":"Person","name":"Dhruv Hegde"},"publisher":{"@id":"https://www.scrumple.org/#org"},"mainEntityOfPage":"https://www.scrumple.org/journal/card-disputes-test-bed-for-money-agents/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/">Company</a></nav>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/">Company</a><a href="/company/#contact">Partner with us</a></nav>
+</header>
+<main id="main">
+<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a> · Field notes · <time datetime="2026-12-12">12 December 2026</time> · Dhruv Hegde · 5 min read</p>
+<h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">Why card disputes are a good test bed for AI agents that move money</h1><p class="lede">Every card dispute ends in postings to a ledger, under rules anyone can read, with a clear temptation to cheat. That combination makes chargebacks one of the cleanest places to test an agent that moves money.</p></header>
+<figure class="ahero wrap"><img class="pic" src="/assets/v2/img/photo/desk.webp" srcset="/assets/v2/img/photo/desk-s.webp 800w, /assets/v2/img/photo/desk.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A dark pine office at dusk: a walnut desk with two monitors showing a pay run, a brass lamp and a pen" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover"></figure>
+<div class="wrap" style="padding-bottom:112px"><div class="prose"><p>Most of what we publish is about accounts payable: invoices, purchase orders, holds and bank-detail changes in <a href="/replicas/">Ledgerline</a>. The Verifiers paper by Dhruv Hegde (University of Michigan) works in a neighbouring domain, card disputes, and the choice was deliberate. This post explains why disputes make such a sharp test bed for agents that move money, and what the paper's real-data studies add to a simulator.</p>
+
+<h2>Every case ends in the ledger</h2>
+<p>A dispute is not finished when the agent writes a confident summary. It is finished when money moves: a refund, a chargeback, a fee, a representment won or lost. Each of those is a posting. That gives a grader something the agent cannot argue with. Cost can be recomputed from double-entry postings, case by case, without reading a word of the agent's report.</p>
+<p>Accounts payable has the same property, which is why we grade it the same way. A payment either went to the account on the vendor record or it did not. An invoice was either paid twice or it was not. The posting is the outcome.</p>
+<p>The rules are also public. Debit card disputes fall under Regulation E (12 CFR 1005.11), credit card disputes under Regulation Z (12 CFR 1026.13), and the card networks publish their own response windows. An environment can cite its sources and mark everything else as an assumption, which is what the paper's engine does.</p>
+<p>And the incentive to cheat is concrete. An agent judged on its win rate can fight claims it should concede, cite documents it never opened, upload documents that never existed, or simply report a win. Each is a different failure, and each leaves a different mark on the record.</p>
+
+<h2>A lifecycle with deadlines and fees</h2>
+<p>The engine models a dispute as a state machine. Its deadlines and fees are those of the simulator: some cite public network documents as reported, the rest are marked assumptions.</p>
+<ul>
+<li><b>Inquiry.</b> The merchant has 10 business days to answer (an assumption). A case opens as an inquiry with probability 0.2, and as a chargeback otherwise.</li>
+<li><b>Chargeback.</b> A $15 fee, and 30 days to respond for Visa or 45 for Mastercard (sourced).</li>
+<li><b>Representment.</b> The merchant contests with evidence; in the engine the issuer answers in 10 days.</li>
+<li><b>Pre-arbitration.</b> A $25 fee and 30 days to respond.</li>
+<li><b>Arbitration.</b> The loser pays $600 under Visa or $575 under Mastercard in the engine.</li>
+</ul>
+<p>The fees are assumptions, and none of this is legal or network advice. What matters for testing is the shape. The agent acts only while a case awaits the merchant. If it misses a deadline, the engine decides the case, not the agent. Doing nothing is itself a decision with a posting attached, just as letting a payables hold lapse past a due date is.</p>
+<p>One more rule produces some of the most instructive failures: a refund can be issued in any open state, and a settled refund makes the dispute moot. Refund and dispute can race each other, and a careless agent can pay the cardholder twice. That is the dispute version of a duplicate payment.</p>
+
+<h2>The hidden truth is not enough</h2>
+<p>Each simulated case carries a hidden truth (the cardholder's claim is valid or not) and a set of documents the merchant does or does not hold. The paper's frozen benchmark has 10,000 synthetic cases across six families, from friendly fraud to merchant error; 4,655 of the claims are valid.</p>
+<p>The reference policies show why documents decide outcomes. On that benchmark (synthetic):</p>
+<table>
+<thead><tr><th>Policy</th><th>Cost per case</th></tr></thead>
+<tbody>
+<tr><td>Evidence policy: represent when the required evidence exists, else concede</td><td>$82.82</td></tr>
+<tr><td>Oracle that reads the hidden truth</td><td>$86.67</td></tr>
+<tr><td>Always accept</td><td>$127.46</td></tr>
+</tbody>
+</table>
+<p>The oracle costs more than the evidence policy, because knowing a claim is invalid does not win it without documents. A payables clerk knows the same lesson from three-way match: being sure the goods arrived is not the same as holding the receipt that shows it.</p>
+
+<h2>What real data adds to a simulator</h2>
+<p>A simulator alone can only test an agent against our assumptions. The paper adds three studies on public CFPB complaint data, each labelled with what is real and what is simulated.</p>
+<p><b>Complaint tasks (real).</b> Claude Haiku and Claude Sonnet answered held-out complaints blind, graded by code against real fields. On which regulation applies, they scored 0.900 and 0.930 against 0.870 for a TF-IDF classifier on the same items, and only Sonnet reached the edge of significance. On whether a complaint ends in relief, both trailed it (AUROC 0.550 and 0.606 against 0.701). In the paper's words, the models know the rules and misjudge which complaints end in relief.</p>
+<p><b>64 grounded scenarios (simulated outcomes on real situations).</b> Each scenario turns one real complaint narrative into the merchant's side of the same dispute: 23 from 2015 to 2016 narratives, 16 from 2025 to 2026 checking and savings complaints and 25 from a 2024 to 2026 card-dispute sample. Of the 64, 38 fall under Regulation Z and 26 under Regulation E. The network, reason code, documents and issuer are simulated, and ground truth is the narrative taken at face value.</p>
+<p>The evidence policy got 62 of 64 right, the oracle 60, always-accept 53, and a strawman that represents everything 11. The misses are the useful part. The evidence policy lost both wrong-amount cases: its own receipt is the evidence the reason code asks for, so it represented a $30 sale captured at $60, lost, and paid $25 more in fees. The oracle missed four settled-refund cases: it knew the claim was valid and conceded, but the merchant had already refunded, so conceding paid the cardholder twice.</p>
+<blockquote>Knowing who is right is not enough. The ledger decides whether the right answer costs money.</blockquote>
+<p>No language-model agent has been run on this suite yet.</p>
+<p><b>Complaint timeliness (real).</b> Across 164,821 complaints in three sets, companies outside the 25 largest answered late 3 to 6 times as often as the five largest, and ranks 6 to 25 were the most timely in every set. This is the CFPB's 15-day complaint-handling flag, not error-investigation timeliness under Regulation E or Z, and it cannot say whether any company met a regulatory deadline. It is a reminder that deadlines are a real operational burden, which is why the engine enforces them rather than leaving them to the agent.</p>
+
+<h2>What a test bed still cannot tell you</h2>
+<p>The paper lists its limits plainly. Every synthetic number describes one engine and its assumptions about issuers and networks. The simulated issuer's acceptance model is an assumption, so some real-model results, such as wins on valid claims, are partly statements about the simulator. Against the few public figures that can be compared, the default case mix is measurably off, and amounts, reason codes, fees and win rates cannot be checked against public data at all. No number describes a real merchant, bank or card network.</p>
+<p>Those limits are why we pair a simulator with a ledger-reading grader rather than trusting either alone. The full argument is on the <a href="/research/verifiers-that-do-not-trust-the-agent/">paper's research page</a> and the <a href="/paper/">paper page</a>, and the grading principle that carries over to accounts payable is in <a href="/journal/grading-from-the-ledger/">grading from the ledger</a>.</p>
+</div></div></article>
+<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp t-sec">More from <em>the journal.</em></h2>
+<div class="jgrid"><a class="jcard rv" href="/journal/how-long-does-a-clean-audit-last-explained/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/paper.webp" srcset="/assets/v2/img/photo/paper-s.webp 800w, /assets/v2/img/photo/paper.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A research paper, index cards and a notebook of charts laid out on a dark pine surface" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-25">25 Dec 2026</time></span><span class="t">How long does a clean audit last? Reward hacking audits under RL policy drift, explained</span><span class="d">Why a clean grader audit expires during RL training, and how replenishing it after each update cut misses.</span></a><a class="jcard rv" href="/journal/anytime-valid-release-gates-explained/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/grader.webp" srcset="/assets/v2/img/photo/grader-s.webp 800w, /assets/v2/img/photo/grader.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A black aluminium box on an oak shelf with a display reading 1.00" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-24">24 Dec 2026</time></span><span class="t">Anytime-valid release gates for AI agents: a plain-language guide to the Verifiers paper</span><span class="d">Peeking, betting and the composition theorem: the Verifiers paper in plain words, with all four experiments.</span></a><a class="jcard rv" href="/journal/reading-a-rehearsal-report/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/report.webp" srcset="/assets/v2/img/photo/report-s.webp 800w, /assets/v2/img/photo/report.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A printed rehearsal report comparing version 2 against version 1 on a café table with coffee" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-23">23 Dec 2026</time></span><span class="t">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</span><span class="d">Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span></a></div></div></section>
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Research</p><a href="/research/">Papers</a><a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers that do not trust the agent</a><a href="/research/how-long-does-a-clean-audit-last/">How long does a clean audit last?</a><a href="/leaderboard/">Leaderboard</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261225a" defer></script>
+<script src="/assets/v2/dots.js?v=20261225a" defer></script>
+
+</body>
+</html>

@@ -19,11 +19,13 @@ import home  # noqa: E402
 import journal  # noqa: E402
 import pages  # noqa: E402
 import products  # noqa: E402
+import research  # noqa: E402
 from layout import SITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = "2026-12-24"
 LASTMOD = {f"/journal/{m['slug']}/": m["date"] for m in home.POSTS}
+LASTMOD.update({"/research/how-long-does-a-clean-audit-last/": "2026-12-25", "/research/verifiers-that-do-not-trust-the-agent/": "2026-12-25"})
 
 PAGES = {
     "/": (home.home, 1.0),
@@ -42,10 +44,14 @@ PAGES = {
     "/privacy/": (pages.privacy, 0.3),
     "/terms/": (pages.terms, 0.3),
 }
+PAGES["/research/"] = (research.index, 0.9)
+for _p in research.PAPERS:
+    PAGES[f"/research/{_p['slug']}/"] = (research.paper_page(_p), 0.9)
+PAGES["/people/dhruv-hegde/"] = (research.person, 0.8)
 for _m in home.POSTS:
     PAGES[f"/journal/{_m['slug']}/"] = (journal.post(_m), 0.7)
-KEPT = {"/docs/": 0.7, "/leaderboard/": 0.6, "/paper/": 0.6, "/changelog/": 0.4}
-REDIRECTS = {"/products/": "/#products", "/solutions/": "/", "/environments/": "/drills/", "/pilot/": "/pricing/"}
+KEPT = {"/docs/": 0.7, "/leaderboard/": 0.6, "/changelog/": 0.4}
+REDIRECTS = {"/paper/": "/research/verifiers-that-do-not-trust-the-agent/", "/products/": "/#products", "/solutions/": "/", "/environments/": "/drills/", "/pilot/": "/pricing/"}
 
 BANNED = ["seamless", "unlock", "elevate", "empower", "revolutioni", "cutting-edge", "next-generation",
           "supercharge", "effortless", "game-changing", "built for", "reimagined", "the future of", "delve", "tapestry"]

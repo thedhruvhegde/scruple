@@ -9,8 +9,10 @@ SITE = "https://www.scrumple.org"
 EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
 LINKEDIN = ""  # add the company page URL once it is known
+SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
+PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261224d"
+BUILD = "20261225a"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -21,13 +23,14 @@ MARK = (
 )
 
 NAV = [
+    ("Research", "/research/"),
     ("Drills", "/drills/"),
     ("Replicas", "/replicas/"),
     ("Audit", "/audit/"),
     ("Gate", "/gate/"),
-    ("Demo", "/demo/"),
     ("Pricing", "/pricing/"),
     ("Journal", "/journal/"),
+    ("Company", "/company/"),
 ]
 
 ORG = {
@@ -43,8 +46,24 @@ ORG = {
         "Scrumple builds training tasks, working copies of finance apps, audits and "
         "release checks for AI agents that handle company money."
     ),
-    "founder": {"@type": "Person", "name": "Dhruv Hegde"},
+    "founder": {"@id": PERSON_ID},
+    "slogan": "Rehearsal for AI agents that move money",
+    "knowsAbout": ["AI agent evaluation", "reinforcement learning environments", "reward hacking", "verifiers",
+                   "anytime-valid release gates", "accounts payable automation", "payments", "AI safety"],
     "sameAs": [u for u in (GITHUB, LINKEDIN) if u],
+}
+PERSON = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": PERSON_ID,
+    "name": "Dhruv Hegde",
+    "url": SITE + "/people/dhruv-hegde/",
+    "jobTitle": "Founder",
+    "worksFor": {"@id": SITE + "/#org"},
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Michigan"},
+    "email": "mailto:" + EMAIL,
+    "knowsAbout": ["reinforcement learning", "reward hacking", "sequential testing", "AI agents", "verifiers"],
+    "sameAs": [u for u in ("https://github.com/thedhruvhegde", SCHOLAR) if u],
 }
 WEBSITE = {
     "@context": "https://schema.org",
@@ -69,9 +88,9 @@ def crumbs(path: str, title: str) -> dict:
 
 
 def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list[dict] | None = None,
-         og_type: str = "website", preload: list[str] | None = None) -> str:
+         og_type: str = "website", preload: list[str] | None = None, meta: str = "") -> str:
     url = SITE + path
-    blocks = [ORG, WEBSITE] if path == "/" else [ORG]
+    blocks = [ORG, WEBSITE, PERSON] if path == "/" else [ORG]
     blocks = [*blocks, crumbs(path, title.split(":")[0].split(" · ")[0]), *(extra_ld or [])]
     pre = "".join(f'<link rel="preload" as="image" href="{p}" fetchpriority="high">' for p in (preload or []))
     return f"""<!doctype html>
@@ -82,7 +101,8 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#F5F2EB">
+{meta}
+<meta name="theme-color" content="#FBFBF9">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Scrumple">
@@ -139,8 +159,8 @@ def footer(scripts: str = "") -> str:
     return f"""<footer class="ftr">
 <div class="wrap cols">
 <div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
-<div><p>Try</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/leaderboard/">Leaderboard</a><a href="/paper/">Paper</a></div>
-<div><p>Company</p><a href="/company/">About</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Research</p><a href="/research/">Papers</a><a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers that do not trust the agent</a><a href="/research/how-long-does-a-clean-audit-last/">How long does a clean audit last?</a><a href="/leaderboard/">Leaderboard</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
 <div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
 </div>
 <div class="wrap big" aria-hidden="true">{MARK}<span>Scrumple</span></div>

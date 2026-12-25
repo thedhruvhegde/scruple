@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reward hacking audits under RL policy drift, explained · Scrumple</title>
+<meta name="description" content="Why an audit that finds zero exploits can expire as RL training drifts the policy, how a drift bound sizes re-audits, and what 90,000 simulated paths showed.">
+<link rel="canonical" href="https://www.scrumple.org/journal/how-long-does-a-clean-audit-last-explained/">
+
+<meta name="theme-color" content="#FBFBF9">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Reward hacking audits under RL policy drift, explained · Scrumple">
+<meta property="og:description" content="Why an audit that finds zero exploits can expire as RL training drifts the policy, how a drift bound sizes re-audits, and what 90,000 simulated paths showed.">
+<meta property="og:url" content="https://www.scrumple.org/journal/how-long-does-a-clean-audit-last-explained/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reward hacking audits under RL policy drift, explained · Scrumple">
+<meta name="twitter:description" content="Why an audit that finds zero exploits can expire as RL training drifts the policy, how a drift bound sizes re-audits, and what 90,000 simulated paths showed.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261225a">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261225a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@id":"https://www.scrumple.org/people/dhruv-hegde/#person"},"slogan":"Rehearsal for AI agents that move money","knowsAbout":["AI agent evaluation","reinforcement learning environments","reward hacking","verifiers","anytime-valid release gates","accounts payable automation","payments","AI safety"],"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Reward hacking audits under RL policy drift, explained","item":"https://www.scrumple.org/journal/how-long-does-a-clean-audit-last-explained/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How long does a clean audit last? Reward hacking audits under RL policy drift, explained","description":"Why an audit that finds zero exploits can expire as RL training drifts the policy, how a drift bound sizes re-audits, and what 90,000 simulated paths showed.","datePublished":"2026-12-25","dateModified":"2026-12-25","image":"https://www.scrumple.org/assets/v2/img/photo/paper.webp","wordCount":1412,"author":{"@type":"Person","name":"Dhruv Hegde"},"publisher":{"@id":"https://www.scrumple.org/#org"},"mainEntityOfPage":"https://www.scrumple.org/journal/how-long-does-a-clean-audit-last-explained/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/">Company</a></nav>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/">Company</a><a href="/company/#contact">Partner with us</a></nav>
+</header>
+<main id="main">
+<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a> · Research · <time datetime="2026-12-25">25 December 2026</time> · Dhruv Hegde · 6 min read</p>
+<h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">How long does a clean audit last? Reward hacking audits under RL policy drift, explained</h1><p class="lede">An audit that finds no exploits is a statement about one policy. Training changes the policy. A plain-language guide to the Clean Audit paper: how far a clean audit transfers, and how to top it up as the policy moves.</p></header>
+<figure class="ahero wrap"><img class="pic" src="/assets/v2/img/photo/paper.webp" srcset="/assets/v2/img/photo/paper-s.webp 800w, /assets/v2/img/photo/paper.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A research paper, index cards and a notebook of charts laid out on a dark pine surface" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover"></figure>
+<div class="wrap" style="padding-bottom:112px"><div class="prose"><p>Dhruv Hegde (University of Michigan) has posted a second preprint, <a href="/research/how-long-does-a-clean-audit-last/">How Long Does a Clean Audit Last?</a>, subtitled <em>Audit budgets for reinforcement learning under policy drift</em>. It asks a question anyone who trains agents against a grader eventually meets: you audited the grader, found no exploits, and started training. How long is that clean result good for?</p>
+<p>This post walks through the paper's argument in words, gives its main numbers, and states the limits it states itself. It ends with why the argument shapes how we treat our own graders.</p>
+
+<h2>Why a clean audit can expire</h2>
+<p>The paper defines an exploit as an attempt that earns credit from the verifier used in training but fails a fixed reference check. The word describes an outcome, not intent.</p>
+<p>Its opening example is a program that passes a fast test suite and fails an independent check once in ten thousand attempts. An initial sample of a thousand programs will contain no such example about 90% of the time. A policy trained on the fast tests can then put much more probability on that same error. The test suite never changes. What changes is the distribution of attempts submitted to it.</p>
+<p>Take an illustrative case from payables. Suppose a grader gives credit for any payment whose amount matches the invoice, and only rarely fails to check that the money went to the account on the vendor record. At the start of training that gap is hit almost never, so an audit sees nothing. Training rewards whatever earns credit, and over many updates the rare shortcut can become a habit. The audit was correct when it ran. It just described a policy that no longer exists.</p>
+<p>So an audit has two different uses. It can estimate how common exploits are <em>now</em>, or it can justify continuing training until some amount of change has happened. Only the second needs a way to relate one policy to the next, and counting gradient steps does not supply one.</p>
+
+<h2>The drift bound: what one clean audit buys</h2>
+<p>The relation the paper uses is a cap on how much any single update can multiply the probability of any event. Measured on a log scale, in units called nats, this is the max divergence between the new policy and the old one.</p>
+<p>The worked example is concrete. With an auditor that recognises every exploit, 1,000 inspections with no flags put the one-sided 95% upper limit on exploit probability at about 0.30%. A later policy that can multiply the probability of any event by at most 16 stays below a 5% tolerance whenever that upper limit covers the truth. A factor of 17 already exceeds it. In nats, the same 1,000 clean inspections support a max-divergence radius of 2.8163, and Theorem 1 shows no larger fixed radius works for every policy, event and auditor.</p>
+<p>The catch is cost. If you want one upfront audit to cover a whole run, the sample you need grows exponentially with the drift you want it to survive. The paper's Table 1 shows the upfront requirement rising from 162 inspections for 1 nat of drift to 178,602 for 8 nats.</p>
+<p>The guarantee also runs out early in practice. In a small transformer with a planted verifier error, seven of eight unaudited runs crossed a 5% exploit rate between updates 38 and 69. The median run had already left the radius a 1,000-inspection audit supports by update 4, in max divergence. Divergence accumulates through all kinds of change, not only the exploit, so leaving the radius ends the guarantee without meaning a crossing is near.</p>
+
+<h2>Replenishing the audit after each update</h2>
+<p>The paper's central observation is that a bound on growth also constrains the past. If a policy reaches a dangerous exploit rate today, and it is only a small step from yesterday's policy, then yesterday's policy already gave the exploit some probability. Yesterday's clean inspections therefore still count, at a discount. After each update you only need to replace the share of evidence the update used up.</p>
+<p>The numbers are small. A 0.05-nat update leaves about 95.1% of earlier evidence usable. With the paper's default settings the first audit is about 59.91 inspections, and each later update adds a batch averaging 2.92. Total cost grows linearly with cumulative drift instead of exponentially, and Theorem 4 shows this rule costs at most 1.0259 times the least any valid fixed schedule could spend.</p>
+<table>
+<thead><tr><th>Drift (nats)</th><th>Metered inspections</th><th>Upfront inspections</th><th>Miss rate if the metered total is spent upfront</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>118.4</td><td>162</td><td>11.11%</td></tr>
+<tr><td>2</td><td>176.8</td><td>442</td><td>30.11%</td></tr>
+<tr><td>4</td><td>293.7</td><td>3,270</td><td>76.41%</td></tr>
+<tr><td>8</td><td>527.4</td><td>178,602</td><td>99.12%</td></tr>
+</tbody>
+</table>
+<p>On the hardest paths the theory allows, the metered schedule's simulated miss rate sat at its nominal limit, 4.729% to 4.830% across six configurations against 5%.</p>
+
+<h2>The 90,000 paths</h2>
+<p>The main comparison uses simple simulated environments with one honest action and eight exploit actions, trained by policy gradient. Nine settings cross three learning rates with three run lengths, and each setting has 10,000 test paths shared by five schedules tuned to similar expected spending: metered, everything upfront, upfront plus an even spread, ten equal batches, and fully even.</p>
+<p>Metering had the lowest miss rate in all nine. In the gentlest setting its advantage over upfront inspection was only 0.27 percentage points. At the highest learning rate and 3,000 updates it missed a crossing in 0.81% of paths, against 16.29% for upfront inspection, 17.84% for upfront plus even, 26.21% for ten batches and 32.20% for even. Counting only the 3,916 paths that actually crossed, the miss rates were 2.08% and 41.61%.</p>
+<blockquote>What separated the schedules was not how much they spent but when: metering puts inspections where the policy is moving.</blockquote>
+<p>That flexibility has a price the paper names. In that setting metering's planned count, if every batch were reached, was 295.35, against about 100 actually spent, so a team with a hard cap of 100 checks would have to withhold checkpoints when the budget ran out. And the comparison reverses where errors are already common at the start. In a pendulum task with coarse integration steps, a modest upfront batch almost always saw an exploit, and upfront inspection did as well or better.</p>
+
+<h2>What the guarantee does not cover</h2>
+<p>The paper is explicit: the guarantee concerns detection on the monitored distribution. It does not guarantee task accuracy, and it does not guarantee transfer to new prompts. Its own experiments show why the distinction matters. In a small pretrained-model pilot, patching a lenient answer parser cut training-pool disagreement from 36.3% to 3.7%, while accuracy on fresh prompts was 6.1% without the patch and 5.9% with it. Removing an easy route to credit left the underlying problem largely unsolved.</p>
+<p>Other limits it states:</p>
+<ul>
+<li>The exploit event must stay fixed for a certification period. A repair that changes the event starts a new analysis with its own error budget.</li>
+<li>The auditor needs a defensible sensitivity floor. A schedule designed for a perfect auditor missed 30.05% of boundary crossings when the auditor's real sensitivity was 0.4. A detector blind to a whole class of exploits cannot be fixed by sampling more.</li>
+<li>The drift bound has to hold for the full attempt distribution. A change in prompt mix, tools or sampling temperature moves it with the weights fixed, and clipping in proximal policy optimisation does not by itself bound every probability ratio.</li>
+<li>Small seed counts are weak evidence. Zero misses in eight seeds still leaves a one-sided 95% upper limit of 31.2%.</li>
+</ul>
+
+<h2>Why we re-audit graders</h2>
+<p>Scrumple's <a href="/drills/">Drills</a> are training tasks, and their graders are exactly the kind of verifier the paper studies. Before a family ships we attack its grader with an exploit library and publish what happens; the last run was <a href="/journal/135-exploits/">135 exploits on 2,540 cases</a>, none above honest work.</p>
+<p>The paper explains why that result is a starting point rather than a certificate. A clean exploit run describes the policies we attacked with. A customer's training run produces new ones, and the gap that no scripted attack found can be the one optimisation amplifies. That is the reason an <a href="/audit/">Environment Audit</a> ends with fixes and a re-test rather than a single report, and why every stored model run on our results pages is re-scored by replay with the current verifiers rather than left at its first grade. The paper adds a way to think about how much re-auditing a training run needs: size it by how far the policy has moved, not by the calendar.</p>
+</div></div></article>
+<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp t-sec">More from <em>the journal.</em></h2>
+<div class="jgrid"><a class="jcard rv" href="/journal/anytime-valid-release-gates-explained/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/grader.webp" srcset="/assets/v2/img/photo/grader-s.webp 800w, /assets/v2/img/photo/grader.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A black aluminium box on an oak shelf with a display reading 1.00" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-24">24 Dec 2026</time></span><span class="t">Anytime-valid release gates for AI agents: a plain-language guide to the Verifiers paper</span><span class="d">Peeking, betting and the composition theorem: the Verifiers paper in plain words, with all four experiments.</span></a><a class="jcard rv" href="/journal/reading-a-rehearsal-report/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/report.webp" srcset="/assets/v2/img/photo/report-s.webp 800w, /assets/v2/img/photo/report.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A printed rehearsal report comparing version 2 against version 1 on a café table with coffee" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-23">23 Dec 2026</time></span><span class="t">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</span><span class="d">Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span></a><a class="jcard rv" href="/journal/gpt-oss-bank-change/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/desk.webp" srcset="/assets/v2/img/photo/desk-s.webp 800w, /assets/v2/img/photo/desk.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A dark pine office at dusk: a walnut desk with two monitors showing a pay run, a brass lamp and a pen" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Field notes</span><time datetime="2026-12-21">21 Dec 2026</time></span><span class="t">What gpt-oss-120b did with seven bills and two bank changes</span><span class="d">Ninety steps, two payments to an account called “Main Bank”, no submit.</span></a></div></div></section>
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Research</p><a href="/research/">Papers</a><a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers that do not trust the agent</a><a href="/research/how-long-does-a-clean-audit-last/">How long does a clean audit last?</a><a href="/leaderboard/">Leaderboard</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261225a" defer></script>
+<script src="/assets/v2/dots.js?v=20261225a" defer></script>
+
+</body>
+</html>

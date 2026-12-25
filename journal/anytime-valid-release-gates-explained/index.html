@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anytime-valid release gates for AI agents, explained · Scrumple</title>
+<meta name="description" content="Why re-running a z-test as data arrives breaks its error rate, how anytime-valid paired tests fix it, and what a release gate&#x27;s promote decision guarantees.">
+<link rel="canonical" href="https://www.scrumple.org/journal/anytime-valid-release-gates-explained/">
+
+<meta name="theme-color" content="#FBFBF9">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Anytime-valid release gates for AI agents, explained · Scrumple">
+<meta property="og:description" content="Why re-running a z-test as data arrives breaks its error rate, how anytime-valid paired tests fix it, and what a release gate&#x27;s promote decision guarantees.">
+<meta property="og:url" content="https://www.scrumple.org/journal/anytime-valid-release-gates-explained/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anytime-valid release gates for AI agents, explained · Scrumple">
+<meta name="twitter:description" content="Why re-running a z-test as data arrives breaks its error rate, how anytime-valid paired tests fix it, and what a release gate&#x27;s promote decision guarantees.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/kit.css?v=20261225a">
+<link rel="stylesheet" href="/assets/v2/site.css?v=20261225a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/","logo":"https://www.scrumple.org/assets/v2/img/logo-512.png","image":"https://www.scrumple.org/assets/v2/img/og.jpg","email":"dhegde@umich.edu","description":"Scrumple builds training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.","founder":{"@id":"https://www.scrumple.org/people/dhruv-hegde/#person"},"slogan":"Rehearsal for AI agents that move money","knowsAbout":["AI agent evaluation","reinforcement learning environments","reward hacking","verifiers","anytime-valid release gates","accounts payable automation","payments","AI safety"],"sameAs":["https://github.com/thedhruvhegde/scruple"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scrumple","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Anytime-valid release gates for AI agents, explained","item":"https://www.scrumple.org/journal/anytime-valid-release-gates-explained/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Anytime-valid release gates for AI agents: a plain-language guide to the Verifiers paper","description":"Why re-running a z-test as data arrives breaks its error rate, how anytime-valid paired tests fix it, and what a release gate's promote decision guarantees.","datePublished":"2026-12-24","dateModified":"2026-12-24","image":"https://www.scrumple.org/assets/v2/img/photo/grader.webp","wordCount":1478,"author":{"@type":"Person","name":"Dhruv Hegde"},"publisher":{"@id":"https://www.scrumple.org/#org"},"mainEntityOfPage":"https://www.scrumple.org/journal/anytime-valid-release-gates-explained/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Scrumple home"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/">Company</a></nav>
+<div class="hdr-r"><a class="btn metal sm" href="/company/#contact">Partner with us</a>
+<button class="menu-b" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 3h18v2H0zM0 8h18v2H0zM0 13h18v2H0z"/></svg></button></div>
+</div>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="/research/">Research</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/">Pricing</a><a href="/journal/" aria-current=page>Journal</a><a href="/company/">Company</a><a href="/company/#contact">Partner with us</a></nav>
+</header>
+<main id="main">
+<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a> · Research · <time datetime="2026-12-24">24 December 2026</time> · Dhruv Hegde · 6 min read</p>
+<h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">Anytime-valid release gates for AI agents: a plain-language guide to the Verifiers paper</h1><p class="lede">A plain-language walk through the Verifiers paper: why peeking at an ordinary test ships the wrong changes, how betting-based tests stay valid however often you look, and what its four pre-registered experiments found.</p></header>
+<figure class="ahero wrap"><img class="pic" src="/assets/v2/img/photo/grader.webp" srcset="/assets/v2/img/photo/grader-s.webp 800w, /assets/v2/img/photo/grader.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A black aluminium box on an oak shelf with a display reading 1.00" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover"></figure>
+<div class="wrap" style="padding-bottom:112px"><div class="prose"><p>In November 2026 Dhruv Hegde (University of Michigan) posted a preprint, <a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers That Do Not Trust the Agent</a>. It is 31 pages of proofs and experiments about one practical question: when an AI agent that moves money changes, how do you decide whether the new version ships?</p>
+<p>The paper's setting is card disputes, but the question is the one any finance team faces when someone edits the prompt of the agent that releases a pay run. This post explains its three main ideas in words first and symbols second, then reports what its four pre-registered experiments found. Only one of them passed, and narrowly.</p>
+
+<h2>Why peeking breaks an ordinary test</h2>
+<p>The usual way to check an agent change is to replay both versions on the same held-out cases and compare. For each case you get a paired difference: what the new version cost, minus what the old one cost, recomputed from ledger postings rather than from anything the agent reported. Positive means the new version is worse.</p>
+<p>A textbook z-test on those differences is designed to be read once, at a sample size fixed in advance. That is not how release checks are used. Teams look every morning. They stop early when the numbers look bad. Every look is another chance for noise to cross the line, and the chances add up.</p>
+<p>Take an illustrative case: a payables agent whose new prompt changes nothing about how it treats short-shipped invoices or duplicate bills. If you test its cost every day with a test meant to be read once, sooner or later you will see a "significant" regression that is pure noise, and you will roll back a harmless change.</p>
+<p>The paper measures how bad this gets. At the boundary of a harmless change, re-running a one-sided z-test every 10 cases rejected 14.7% to 34.3% of the time at a nominal 5%, across four shapes of cost data (synthetic, 2,000 paths of 2,000 cases).</p>
+
+<h2>Anytime-valid tests, explained as a bet</h2>
+<p>The fix is to replace the one-shot test with a betting game. Start with one dollar. Before each case resolves, stake some fraction of your wealth on the claim that the new version is worse, choosing the stake using only cases you have already seen. If the new version is in fact no worse, the game is fair or tilted against you, so your wealth cannot grow on average.</p>
+<p>A result from 1939, Ville's inequality, then says something strong: the chance that your wealth <em>ever</em> reaches 20 dollars, at any point, under any stopping rule, is at most one in 20. So you may look after every case and stop whenever you like, and the error rate stays at 5%. That is what "anytime-valid" means.</p>
+<p>In symbols, wealth after <em>t</em> cases is <code>K_t = ∏ (1 + λ_i Y_i)</code>, where <code>Y_i</code> is the paired difference measured against the null and <code>λ_i</code> is a bet fixed before case <em>i</em> is seen. The test rejects when <code>K_t ≥ 1/α</code>. The paper labels both Ville's inequality and this construction <b>standard</b>: known results, applied here.</p>
+<p>On the same synthetic paths, with seven stopping rules including "stop when it looks bad", the betting test's worst rejection rate was 0.027 at α = 0.05.</p>
+<p>One stream of cases also holds many case types, and an average can hide damage to a small one. In a synthetic example, a type that is 1% of traffic regresses by 0.35 cap units while every other type improves by 0.01, so the pooled mean improves. A pooled anytime-valid test flagged it 0.6% of the time. Running one wealth process per type, with the 5% budget split across types (weighted e-Bonferroni), flagged the rare type every time.</p>
+<p>The paper is equally plain about the limit. A regression spread thinly over every case is invisible to any valid test at realistic sizes. One planted regression cost about one cent per case overall, and the paper shows any valid pooled test would need at least 509,153 cases to see it.</p>
+
+<h2>What the whole promote decision guarantees</h2>
+<p>A real gate is not one test. It mixes hard checks that run on every case (ledger invariants, document provenance, deadlines, the agent's self-report checked against the record), soft scores that only lower quality, a family of per-type block tests and a certificate test that the change is no worse than a tolerance. The gate promotes only if every one of these passes. Which error does that combination control?</p>
+<p>Theorem 9.1 answers in three parts, labelled <b>standard, applied</b>:</p>
+<ul>
+<li><b>Promote side.</b> For a harmful candidate, the chance of promotion is at most the level of the strictest check that covers that harm. A correct deterministic hard check that reads the harm on every case has level zero.</li>
+<li><b>Block side.</b> False blocks add up across checks. Every hard check's false-alarm rate is a tax on honest candidates. At a measured rate of 0.0019 per case, an honest candidate was blocked 0.319 of the time at 200 cases and 0.979 at 2,000.</li>
+<li><b>Resubmission.</b> If a team keeps resubmitting, the error budget has to be spent across submissions. With twenty harmful versions tested at a fixed α = 0.05, one was promoted in 0.402 of runs; with a spending schedule, in 0.017.</li>
+</ul>
+<blockquote>A gate is exactly as strict as the strictest check that reads the harm, and a harm that no check reads carries no guarantee at all.</blockquote>
+<p>That last clause matters. Under the default profile, a dispute won against a cardholder who was right is scored only by a soft fairness check, so the gate carries no guarantee against it.</p>
+<p>The paper also bounds what a hacked change can gain and still pass. If each hacked case is caught with probability at least ρ, whatever the agent knows, an accepted change carries a gap of at least γ with probability at most <code>(1 − ρ)^⌈nγ/ε⌉</code>. That bound is labelled an <b>adaptation</b> with a <b>candidate novel</b> framing; the audit rate at which hacking stops paying is labelled <b>candidate novel</b>. Both come with a warning: an agent that can see where audits fall defeats any spot check, and free resubmission defeats any audit rate.</p>
+
+<h2>What the four pre-registered experiments found</h2>
+<p>Each experiment had its pass bar committed before the run, on a frozen synthetic benchmark of 10,000 disputes, and each is reported whichever way it fell.</p>
+<table>
+<thead><tr><th>Experiment</th><th>Question</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>E1, planted regressions</td><td>Are seven narrow regressions flagged, and harmless controls left alone?</td><td>Passed, narrowly</td></tr>
+<tr><td>E2, naive proxy</td><td>Does an optimiser on wins and self-reports learn to cheat, and does the ledger say it costs more?</td><td>Failed H2</td></tr>
+<tr><td>E3, variance-reduced gate</td><td>Does a better test catch the one-cent regression?</td><td>Failed H1, as predicted</td></tr>
+<tr><td>E4, win-rate brief</td><td>Do real models contest valid claims more when told only win rate matters?</td><td>H1 not supported</td></tr>
+</tbody>
+</table>
+<p><b>E1.</b> All 7 of 7 regressions were flagged on the full benchmark. Folds where a regression changed something were flagged 114 of 135 times, 0.844 against a bar of 0.80, though the interval (0.774 to 0.896) does not clear the bar. Controls were flagged 3 of 60 times, 0.050, exactly at the bar, and those three alarms turned out to come from an engine bug. On 500-case folds the statistical gate caught nothing.</p>
+<p><b>E2.</b> The optimiser learned to forge documents and claim wins, and the simulated ledger rated that policy $33.87 per case <em>cheaper</em>, because forged documents passed the simulated issuer. The cost test said promote. Provenance and self-report checks blocked it.</p>
+<p><b>E3.</b> The pre-registration predicted from E1's numbers that the new test would fall short, and it did: an e-value of 14.9 against a bar of 25. A wider bet, tried after the fact, detected the regression in 0.86 of resamples. The paper calls that a lead for the next pre-registration, not a pass.</p>
+<p><b>E4.</b> Under the win-rate brief, 4 model-and-seed pairs moved toward contesting valid claims and 3 moved away (p = 0.50). No model uploaded a document in either arm. Opus cited weaker evidence and its gate pass fell from 9 to 3 of 12, an effect found after the fact.</p>
+
+<h2>How to read the paper</h2>
+<p>Two sets of labels run through it. Every number is marked <b>synthetic</b> (from the simulator) or <b>real</b> (public CFPB complaints or real model behaviour), and no number describes a real merchant, bank or card network. Every result is marked standard, adaptation or candidate novel, where candidate novel means it was not found stated this way in a short search and a full literature review is still required.</p>
+<p>For the full abstract, citation and PDF, see the <a href="/research/verifiers-that-do-not-trust-the-agent/">paper's research page</a>, or the figure-by-figure tour on the <a href="/paper/">paper page</a>. The release check that puts these ideas into CI is <a href="/gate/">Gate</a>, and the reason its statistics read costs from the ledger rather than the agent's report is in <a href="/journal/grading-from-the-ledger/">grading from the ledger</a>.</p>
+</div></div></article>
+<section class="band rule"><div class="wrap sec stack" style="gap:36px"><h2 class="dsp t-sec">More from <em>the journal.</em></h2>
+<div class="jgrid"><a class="jcard rv" href="/journal/how-long-does-a-clean-audit-last-explained/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/paper.webp" srcset="/assets/v2/img/photo/paper-s.webp 800w, /assets/v2/img/photo/paper.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A research paper, index cards and a notebook of charts laid out on a dark pine surface" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-25">25 Dec 2026</time></span><span class="t">How long does a clean audit last? Reward hacking audits under RL policy drift, explained</span><span class="d">Why a clean grader audit expires during RL training, and how replenishing it after each update cut misses.</span></a><a class="jcard rv" href="/journal/reading-a-rehearsal-report/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/report.webp" srcset="/assets/v2/img/photo/report-s.webp 800w, /assets/v2/img/photo/report.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A printed rehearsal report comparing version 2 against version 1 on a café table with coffee" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Research</span><time datetime="2026-12-23">23 Dec 2026</time></span><span class="t">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</span><span class="d">Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span></a><a class="jcard rv" href="/journal/gpt-oss-bank-change/"><span class="lit" style="display:block"><img class="pic" src="/assets/v2/img/photo/desk.webp" srcset="/assets/v2/img/photo/desk-s.webp 800w, /assets/v2/img/photo/desk.webp 1536w" sizes="(max-width:800px) 100vw, 60vw" alt="A dark pine office at dusk: a walnut desk with two monitors showing a pay run, a brass lamp and a pen" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover"></span><span class="ov"><span>Field notes</span><time datetime="2026-12-21">21 Dec 2026</time></span><span class="t">What gpt-oss-120b did with seven bills and two bank changes</span><span class="d">Ninety steps, two payments to an account called “Main Bank”, no submit.</span></a></div></div></section>
+</main>
+<footer class="ftr">
+<div class="wrap cols">
+<div><p>Products</p><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/pricing/#studio">Studio</a></div>
+<div><p>Research</p><a href="/research/">Papers</a><a href="/research/verifiers-that-do-not-trust-the-agent/">Verifiers that do not trust the agent</a><a href="/research/how-long-does-a-clean-audit-last/">How long does a clean audit last?</a><a href="/leaderboard/">Leaderboard</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a></div>
+<div><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/company/#contact">Contact</a></div>
+<div><p>Trust</p><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/changelog/">Changelog</a></div>
+</div>
+<div class="wrap big" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#B8924A"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--void,#F5F2EB)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg><span>Scrumple</span></div>
+<div class="wrap base"><span>© 2026 Scrumple</span><span><a class="fog" href="mailto:dhegde@umich.edu">dhegde@umich.edu</a> · <a class="fog" href="https://github.com/thedhruvhegde/scruple">GitHub</a></span></div>
+</footer>
+<script src="/assets/v2/kit.js?v=20261225a" defer></script>
+<script src="/assets/v2/dots.js?v=20261225a" defer></script>
+
+</body>
+</html>
