@@ -79,6 +79,11 @@ ClientFactory = Callable[[str, float], "Client"]
 """(base URL, timeout) -> a `scruple.client.Client` without an API key."""
 
 
+def _now() -> datetime:
+    """The default clock of the verifier and the reporter (one place for tests to set)."""
+    return datetime.now(UTC)
+
+
 def _truthy(v: str | None) -> bool:
     return (v or "").strip().lower() in {"1", "true", "yes", "on"}
 
@@ -233,7 +238,7 @@ class KeyVerifier:
         self.timeout = timeout
         self._factory = client_factory or default_client_factory
         self.cache = cache or KeyCache(default_cache_path(e))
-        self._clock = clock or (lambda: datetime.now(UTC))
+        self._clock = clock or _now
         self._env = dict(e)
         self._trust = trust
 
@@ -354,7 +359,7 @@ class UsageReporter:
         self.batch_size = max(1, min(batch_size, 1_000))
         self.flush_interval = flush_interval
         self._factory = client_factory or default_client_factory
-        self._clock = clock or (lambda: datetime.now(UTC))
+        self._clock = clock or _now
         self._pending: list[_Pending] = []
         self._lock = threading.Lock()
         self._send_lock = threading.Lock()
