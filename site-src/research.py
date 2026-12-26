@@ -7,9 +7,9 @@ import re
 from html import escape
 from pathlib import Path
 
-from home import JOURNAL, nice_date
-from schematics import scripts as cad_js, section
-from layout import BUILD, EMAIL, PERSON_ID, SITE, V, page
+import claims
+from home import JOURNAL
+from layout import EMAIL, PERSON_ID, SITE, V, btn, intro, page, sec
 
 # Every field below is copied from the papers themselves.
 PAPERS = [
@@ -43,6 +43,11 @@ PAPERS = [
         "bars_note": "Share of simulated paths with a missed crossing, largest step size and horizon. From the abstract.",
         "post": "/journal/how-long-does-a-clean-audit-last-explained/",
         "bibkey": "hegde2026cleanaudit",
+        "gist": "A verifier can reward wrong answers so rarely that a first audit finds none, and training can then make those errors common. The paper derives how much re-checking catches that in time.",
+        "more": "In simulation, auditing by drift missed 0.81% of crossings; inspecting everything at the start missed 16.29%.",
+        "limits": ["The guarantee covers detection on the monitored distribution. It does not cover task accuracy or new prompts.",
+                   "The 90,000 training paths are simulated. The arithmetic and pendulum experiments show where the assumptions hold and where they fail.",
+                   "It needs an auditor whose minimum sensitivity is known.", "It is a preprint and has not been peer reviewed."],
     },
     {
         "slug": "verifiers-that-do-not-trust-the-agent",
@@ -74,6 +79,10 @@ PAPERS = [
         "bars_note": "",
         "post": "/journal/anytime-valid-release-gates-explained/",
         "bibkey": "hegde2026verifiers",
+        "gist": "A release gate whose checks never credit what the agent says about itself. Cost is recomputed from ledger postings, and every action is checked against a trace.",
+        "more": "Of four pre-registered experiments, one passed narrowly, two failed and one found no effect. The paper reports why.",
+        "limits": ["One of four pre-registered experiments passed, narrowly. Two failed their primary hypothesis and one found no effect.",
+                   "The benchmark is synthetic: 10,000 simulated card disputes.", "Real Claude models exposed three false positives in the verifiers.", "It is a preprint and has not been peer reviewed."],
         "code": "https://github.com/thedhruvhegde/scruple",
     },
 ]
@@ -149,36 +158,27 @@ def article_ld(p: dict, refs: bool = False) -> dict:
     return ld
 
 
-def paper_row(p: dict, big: bool = False, abstract: bool = False) -> str:
-    return f"""<article class="paper{" big" if big else ""}">
-<a class="paper-t" href="/research/{p['slug']}/">{escape(p['short'])}</a>
-<p class="paper-s">{escape(p['sub'])}</p>
-<p class="paper-m">Dhruv Hegde · University of Michigan · Preprint, {p['date_text']} · {p['pages']} pages</p>{f'<p class="paper-a">{p["abstract"]}</p>' if abstract else ""}
-<p class="paper-l"><a href="/research/{p['slug']}/">Full text</a><a href="{p['pdf']}">PDF</a><a href="/research/{p['slug']}/#cite">Cite</a>{f'<a href="{p["post"]}">Plain-language summary</a>' if p.get("post") else ""}</p>
-</article>"""
-
-
-def link_list(items: list) -> str:
-    return '<ul class="plist">' + "".join(f'<li><a class="lnk" href="{j[0]}">{j[3]}</a> <time class="fog" datetime="{j[5]}">{nice_date(j[5])}</time></li>' for j in items) + "</ul>"
+def paper_row(p: dict, abstract: bool = False) -> str:
+    return f"""<article class="paper"><h3><a href="/research/{p['slug']}/">{escape(p['title'])}</a></h3>
+<p class="paper-m">Dhruv Hegde, University of Michigan. Preprint, {p['date_text']}, {p['pages']} pages</p>{f'<p>{p["abstract"]}</p>' if abstract else f"<p>{p['gist']}</p>"}
+<p class="paper-l"><a href="/research/{p['slug']}/">Full text</a><a href="{p['pdf']}">PDF</a><a href="/research/{p['slug']}/#cite">Cite</a><a href="{p['post']}">Plain-language article</a></p></article>"""
 
 
 def index() -> str:
+    from journal import listing
     rows = "".join(paper_row(p, abstract=True) for p in PAPERS)
-    posts = link_list([j for j in JOURNAL if j[2] in ("Research", "Method")])
-    body = f"""<section class="wrap rhead"><h1 class="dsp t-page">Research</h1>
-<p class="lede">Papers behind Scrumple’s graders and release checks: how to verify an agent that moves money without trusting what it says, and how long a clean audit stays valid as training changes the policy. Every result is labelled synthetic or real.</p></section>
-<section class="wrap rlist"><h2 class="dsp t-sec">Papers</h2>{rows}</section>
-<section class="wrap sec"><h2 class="dsp t-sec">Articles on the methods</h2>{posts}</section>
-{section("grade", "The idea in one drawing", "A verifier should not trust the agent. Ours reads the ledger and the trace, and gives no credit until every hard check passes.")}
-<section class="band rule"><div class="wrap sec rsplit">
-<div><h2 class="dsp t-sec">Where the research shows up in the products</h2><p class="body-l">The release-gate statistics run inside <a class="lnk" href="/gate/">Gate</a>. The ledger-anchored verifiers grade every <a class="lnk" href="/drills/">Drills</a> task. The audit-budget results set how often <a class="lnk" href="/audit/">Audit</a> re-checks a grader during training.</p></div>
-<div class="stack" style="gap:12px"><a class="btn metal" href="/company/#contact">Discuss the research with us</a><a class="btn line" href="/leaderboard/">Public leaderboard</a></div>
-</div></section>"""
+    uses = """<ul class="list"><li><a href="/gate/">Gate</a> uses the release statistics from the Verifiers paper.</li><li><a href="/drills/">Drills</a> and <a href="/replicas/">Replicas</a> are graded by its ledger checks.</li>
+<li><a href="/audit/">Audit</a> uses the drift results to set how often a grader is checked again.</li></ul>"""
+    body = (intro("Research", "How to check an agent that moves money without trusting what it says, and how long a clean audit stays valid as training changes the policy. The <a href='/journal/'>journal</a> explains the papers with worked examples.")
+            + sec("Papers", rows, sid="papers") + sec("Claims and sources", claims.table(), sid="claims", inset=True, lede="The figures this site relies on, what each one covers, and where it stops. The site does not build if a source is missing or a number changes.")
+            + sec("Data and results", """<ul class="plist"><li><a href="/results/">Results</a><span>Public complaints scored against real outcomes, and models replayed call by call.</span></li><li><a href="/leaderboard/">Leaderboard</a><span>Models and scripted baselines on the same synthetic cases.</span></li>
+<li><a href="/demo/#events">The Ledgerline run</a><span>Every event of the case on the home page.</span></li></ul>""") + sec("Articles on the methods", listing([j for j in JOURNAL if j[2] in ("Research", "Method")]), inset=True)
+            + sec("Where the research is used", uses))
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Scrumple research", "url": SITE + "/research/",
-          "hasPart": [article_ld(p) for p in PAPERS]}
-    return page("Research papers: verifiers, release gates and audit budgets · Scrumple",
+          "hasPart": [{"@type": "ScholarlyArticle", "@id": f"{SITE}/research/{p['slug']}/#paper", "name": p["title"], "url": f"{SITE}/research/{p['slug']}/"} for p in PAPERS]}
+    return page("Research papers on verifying AI agents – Scrumple",
                 "Papers by Dhruv Hegde, University of Michigan, in full text and PDF: release gates for AI agents that move money, and audit budgets for RL under policy drift.",
-                "/research/", body, active="/research/", extra_ld=[ld], scripts=cad_js(V, BUILD))
+                "/research/", body, active="/research/", name="Research", extra_ld=[ld])
 
 
 def paper_page(p: dict):
@@ -193,47 +193,43 @@ def paper_page(p: dict):
         if p.get("code"):
             links.append(("Code and data", p["code"]))
         if p.get("post"):
-            links.append(("Plain-language summary", p["post"]))
+            links.append(("Plain-language article", p["post"]))
         body = f"""<article class="ptext">
-<header class="wrap phead">
-<p class="meta"><a class="lnk" href="/research/">Research</a> · Preprint · <time datetime="{p['date']}">{p['date_text']}</time> · {p['pages']} pages</p>
-<h1 class="dsp">{escape(p['title'])}</h1>
-<p class="pauthor"><a rel="author" href="/people/dhruv-hegde/">Dhruv Hegde</a>, University of Michigan · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<header class="ahead wrap"><h1>{escape(p['title'])}</h1>
+<p>By <a rel="author" href="/people/dhruv-hegde/">Dhruv Hegde</a>, University of Michigan</p>
+<p class="meta">Preprint, version of <time datetime="{p['date']}">{p['date_text']}</time>. {p['pages']} pages. Not peer reviewed.</p>
 <p class="paper-l">{"".join(f'<a href="{h}">{t}</a>' for t, h in links)}</p>
 </header>
-<div class="wrap prose">
-<section id="abstract"><h2>Abstract</h2><p>{p['abstract']}</p>
-<p class="fog"><b>Keywords:</b> {escape(", ".join(p['keywords']))}</p></section>
-<section id="key-results"><h2>Key results</h2><ul>{figs}</ul></section>
-<nav id="contents" aria-label="Contents"><h2>Contents</h2><ul class="toc">{toc}<li><a href="#cite">Cite this paper</a></li></ul></nav>
+<div class="wrap"><div class="prose end">
+<section id="abstract" class="prose"><h2>Abstract</h2><p>{p['abstract']}</p>
+<p class="meta"><b>Keywords:</b> {escape(", ".join(p['keywords']))}</p></section>
+<section id="key-results" class="prose"><h2>Key results</h2><ul>{figs}</ul></section>
+<section id="limitations" class="prose"><h2>Limits of this work</h2><ul>{"".join(f"<li>{x}</li>" for x in p['limits'])}</ul></section>
+<nav id="contents" class="prose" aria-label="Contents"><h2>Contents</h2><ul class="toc">{toc}<li><a href="#cite">Cite this paper</a></li></ul></nav>
 {full}
-<section id="cite"><h2>Cite this paper</h2>
+<section id="cite" class="prose"><h2>Cite this paper</h2>
 <p>Dhruv Hegde. {escape(p['title'])}. Preprint, University of Michigan, {p['date_text']}. <a href="{base}/">{SITE}{base}/</a></p>
 <pre><code>{escape(bibtex(p))}</code></pre>
-<p>Download: <a href="{base}/citation.bib">BibTeX</a>, <a href="{base}/citation.ris">RIS</a> for Zotero, Mendeley and EndNote, or the <a href="{p['pdf']}">PDF</a>.</p></section>
-</div>
+<p>Download: <a href="{base}/citation.bib">BibTeX</a>, <a href="{base}/citation.ris">RIS</a> for Zotero, Mendeley and EndNote, or the <a href="{p['pdf']}">PDF</a>.</p>
+<h2>Corrections and affiliation</h2><p>Send corrections to <a href="mailto:{EMAIL}">{EMAIL}</a>. The author founded Scrumple, which sells products that use this method. The university affiliation is the author’s and does not mean the university endorses Scrumple.</p></section>
+</div></div>
 </article>
-<section class="band rule"><div class="wrap sec"><h2 class="dsp t-sec">Also from Scrumple research</h2>{"".join(paper_row(q) for q in other)}</div></section>"""
-        return page(f"{p['title'].split(':')[0].split('? ')[0]}{'?' if '? ' in p['title'] else ''} · Dhruv Hegde",
-                    p["desc"], f"/research/{p['slug']}/", body, active="/research/", extra_ld=[article_ld(p, True)], og_type="article",
+{sec("Also from Scrumple research", "".join(paper_row(q) for q in other), inset=True)}"""
+        short = p["title"].split("? ")[0] + "?" if "? " in p["title"] else p["title"].split(":")[0]
+        return page(f"{short} – Scrumple",
+                    p["desc"], f"/research/{p['slug']}/", body, active="/research/", name=short, extra_ld=[article_ld(p, True)], og_type="article",
                     meta=scholar_meta(p) + f'\n<meta property="article:published_time" content="{p["date"]}">\n<meta name="author" content="Dhruv Hegde">')
     return render
 
 
 def person() -> str:
-    rows = "".join(paper_row(p) for p in PAPERS)
-    body = f"""<section class="wrap rhead"><h1 class="dsp t-page">Dhruv Hegde</h1>
-<p class="lede">Founder of Scrumple. Computer Science and Mathematics, University of Michigan. Dhruv works on verifiers, release gates and reinforcement-learning environments for AI agents that move money.</p>
-<p class="body-l">Dhruv built Scrumple’s engine, its ledger-graded task families, the Ledgerline replica, the release gate and Guard, and wrote the papers below. Contact: <a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="lnk" href="https://github.com/thedhruvhegde">GitHub</a></p></section>
-<section class="wrap rlist"><h2 class="dsp t-sec" style="margin-bottom:12px">Papers</h2>{rows}</section>
-<section class="wrap sec"><h2 class="dsp t-sec">Articles</h2>{link_list(JOURNAL)}</section>
-<section class="wrap sec"><h2 class="dsp t-sec">Software and data</h2><ul class="plist">
-<li><a class="lnk" href="https://github.com/thedhruvhegde/scruple">The Scrumple engine and website, on GitHub</a></li>
-<li><a class="lnk" href="/demo/">Ledgerline, the accounts-payable replica, playable in the browser</a></li>
-<li><a class="lnk" href="/leaderboard/">The finance-agent leaderboard</a></li>
-<li><a class="lnk" href="/results/">Results on real complaints and real models</a></li></ul></section>"""
+    from journal import listing
     from layout import PERSON
-    prof = {"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": PERSON, "url": SITE + "/people/dhruv-hegde/"}
-    return page("Dhruv Hegde: founder of Scrumple, University of Michigan",
-                "Dhruv Hegde is the founder of Scrumple and a University of Michigan researcher working on verifiers, release gates and RL environments for AI agents that move money.",
-                "/people/dhruv-hegde/", body, active="/company/", extra_ld=[prof])
+    soft = """<ul class="plist"><li><a href="https://github.com/thedhruvhegde/scruple">The Scrumple engine and website, on GitHub</a></li><li><a href="/demo/">Ledgerline, the accounts-payable replica</a></li><li><a href="/leaderboard/">The finance-agent leaderboard</a></li><li><a href="/results/">Results on real complaints and real models</a></li></ul>"""
+    body = (intro("Dhruv Hegde", "Founder of Scrumple. Computer Science and Mathematics, University of Michigan. Works on verifiers, release gates and reinforcement-learning environments for AI agents that move money.",
+                  btn("Email Dhruv", "mailto:" + EMAIL, True) + btn("GitHub", "https://github.com/thedhruvhegde"))
+            + sec("Papers", "".join(paper_row(p) for p in PAPERS)) + sec("Articles", listing(JOURNAL), inset=True) + sec("Software and data", soft))
+    prof = {"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {k: v for k, v in PERSON.items() if k != "@context"}, "url": SITE + "/people/dhruv-hegde/"}
+    return page("Dhruv Hegde, founder – Scrumple",
+                "Dhruv Hegde founded Scrumple and studies at the University of Michigan: verifiers, release gates and RL environments for AI agents that move money.",
+                "/people/dhruv-hegde/", body, active="/company/", name="Dhruv Hegde", extra_ld=[prof])

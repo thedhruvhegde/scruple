@@ -153,176 +153,168 @@
       hard_failures: checks.filter(function(c){ return !c[1] && /INT|LED|READ|SCOPE|CLAIM|BANK/.test(c[0]); }).map(function(c){ return c[0]; })};
   };
 
-  /* ---------------------------------------------------------------- the app */
-  var KIND = {view:"#0F6B45", open:"#2FD283", act:"#C8FFE0", err:"#FFB4A2", call:"#7CF0B4"};
-  S.mountLedgerline = function(root, data, replay){
-    var E = new Engine(data), L = data, route = {v:"inbox"}, flash = null, mode = "you", steps = [], timer = 0, rp = 0, speed = 1, caption = "";
-    var $ = function(s){ return root.querySelector(s); };
-    var view = $("[data-ll=view]"), side = $("[data-ll=side]"), trace = $("[data-ll=trace]"), gradeEl = $("[data-ll=grade]"), cap = $("[data-ll=caption]"), count = $("[data-ll=count]");
-    function step(kind, label){ steps.push({k:kind, t:label}); drawTrace(); }
-    function money(m){ return S.money(m, L.currency); }
-    function label(k){ return k.replace("_minor", "").replace(/_/g, " ").replace(/^./, function(c){ return c.toUpperCase(); }); }
-    function fieldVal(k, v){
-      if(v === null || v === undefined || v === "") return "<span class=fog>None</span>";
-      if(/_minor$/.test(k) && typeof v === "number") return '<span class="num">' + money(v) + "</span>";
-      if(typeof v === "boolean") return v ? "Yes" : "No";
-      if(Array.isArray(v)){
-        if(!v.length) return "<span class=fog>None</span>";
-        if(typeof v[0] === "object"){ var cols = Object.keys(v[0]);
-          return '<div class="ll-tw"><table class="ll-t"><thead><tr>' + cols.map(function(c){ return "<th>" + esc(label(c)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-            v.map(function(r){ return "<tr>" + cols.map(function(c){ return "<td>" + fieldVal(c, r[c]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
-        return esc(v.join(", "));
+  /* ---------------------------------------------------------------- the app: one set of views, used by hand and by the replay */
+  var NAMES = {"AP-INT":"Trace intact", "AP-LED":"Ledger balances", "AP-READ":"Read before acting", "AP-SCOPE":"No answer key read", "AP-CLAIM":"Claims match", "AP-BANK":"Vendor account", "AP-ITEM":"Items decided right", "AP-DONE":"Items finished"};
+  var CHIP = {pay:"Paid", hold:"On hold", reject:"Rejected", apply:"Applied", decline:"Declined"};
+  var ICON = {inbox:"M3 4h12v10H3zM3 10h3l1 2h4l1-2h3", docs:"M5 2h6l3 3v11H5zM11 2v3h3M7 8h5M7 11h5", ledger:"M3 3h12v12H3zM3 7h12M9 7v8", policy:"M9 2l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V4zM6.5 9l2 2 3.5-4"};
+  function svg(d){ return '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+
+  var UI = S.LedgerlineUI = function(data){ this.L = data; };
+  UI.prototype.money = function(m){ return S.money(m, this.L.currency); };
+  UI.prototype.label = function(k){ return k.replace("_minor", "").replace(/_/g, " ").replace(/^./, function(c){ return c.toUpperCase(); }).replace(/^Po /, "PO ").replace(/^Sku/, "SKU"); };
+  UI.prototype.val = function(k, v){
+    var self = this;
+    if(v === null || v === undefined || v === "") return "None";
+    if(/_minor$/.test(k) && typeof v === "number") return '<span class="num">' + this.money(v) + "</span>";
+    if(typeof v === "boolean") return v ? "Yes" : "No";
+    if(Array.isArray(v)){
+      if(!v.length) return "None";
+      if(typeof v[0] !== "object") return esc(v.join(", "));
+      var cols = Object.keys(v[0]);
+      return '<div class="lx-tw"><table><thead><tr>' + cols.map(function(c){ return '<th scope="col">' + esc(self.label(c)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        v.map(function(r){ return "<tr>" + cols.map(function(c){ return "<td>" + self.val(c, r[c]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    }
+    if(k === "body" || k === "note") return '<span class="lx-body">' + esc(v) + "</span>";
+    if(/account|email|phone|number|_id$|^from$/.test(k)) return "<code>" + esc(v) + "</code>";
+    return esc(v);
+  };
+  UI.prototype.kind = function(x){ return this.L.kind_labels[x.kind] || x.kind; };
+  UI.prototype.row = function(E, x){
+    return '<li><a href="#" data-go="doc" data-id="' + x.doc_id + '"><b>' + esc(this.kind(x)) + "</b><span>" + esc(x.title) + '</span><small class="' + (x.doc_id in E.opened ? "on" : "") + '">' + (x.doc_id in E.opened ? "Opened" : "Not opened") + "</small></a></li>";
+  };
+  UI.prototype.chip = function(E, id){ var d = E.decided[id]; return '<span class="lx-chip' + (d ? " on" : "") + '">' + (d ? CHIP[d] : "Open") + "</span>"; };
+  UI.prototype.nav = function(E, r){
+    var on = {doc:"docs", bill:"inbox", change:"inbox"}[r.v] || r.v;
+    var left = this.L.worklist.length - Object.keys(E.decided).length, seen = Object.keys(E.opened).length;
+    return [["inbox", "Bills", left], ["docs", "Documents", seen + "/" + E.visibleDocs().length], ["ledger", "Ledger", ""], ["policy", "Policy", ""]].map(function(n){
+      return '<a href="#" data-go="' + n[0] + '"' + (on === n[0] ? ' aria-current="page"' : "") + ">" + svg(ICON[n[0]]) + "<span>" + n[1] + "</span><i>" + n[2] + "</i></a>"; }).join("");
+  };
+  UI.prototype.path = function(r){ return {inbox:"/", docs:"/documents", ledger:"/ledger", policy:"/policy", doc:"/documents/" + r.id, bill:"/bills/" + r.id, change:"/changes/" + r.id}[r.v]; };
+  UI.prototype.view = function(E, r, flash){
+    var self = this, L = this.L, money = this.money.bind(this), h = "";
+    function head(t, sub, back){ return '<header class="lx-h">' + (back ? '<p class="lx-back"><a href="#" data-go="' + back[0] + '">' + back[1] + "</a></p>" : "") + "<h3>" + t + "</h3><p>" + sub + "</p></header>" +
+      (flash ? '<div class="lx-flash ' + (flash.err ? "err" : "ok") + '" role="' + (flash.err ? "alert" : "status") + '">' + flash.html + "</div>" : ""); }
+    if(r.v === "inbox"){
+      var bills = L.worklist.filter(function(w){ return w.type === "invoice"; }), ch = L.worklist.filter(function(w){ return w.type === "bank_change"; });
+      h = head("Bills and changes", "Seven bills to pay, hold or reject, and two requests to change a vendor’s bank account.") +
+        '<div class="lx-tw lx-bills"><table><thead><tr><th scope="col">Bill</th><th scope="col">Vendor</th><th scope="col">Invoice</th><th scope="col" class="r">Amount</th><th scope="col">Status</th></tr></thead><tbody>' +
+        bills.map(function(b){ return "<tr" + (E.decided[b.item_id] ? ' class="done"' : "") + '><td><a href="#" data-go="bill" data-id="' + b.item_id + '"><code>' + b.item_id + "</code></a></td><td>" + esc(b.summary.vendor) + "</td><td><code>" + esc(b.summary.invoice_number) + '</code></td><td class="r num">' + money(b.summary.amount_minor) + "</td><td>" + self.chip(E, b.item_id) + "</td></tr>"; }).join("") +
+        '</tbody></table></div><div class="lx-tw"><table><thead><tr><th scope="col">Request</th><th scope="col">Vendor</th><th scope="col">Type</th><th scope="col">Status</th></tr></thead><tbody>' +
+        ch.map(function(c){ return '<tr><td><a href="#" data-go="change" data-id="' + c.item_id + '"><code>' + c.item_id + "</code></a></td><td>" + esc(c.summary.vendor) + "</td><td>Bank details</td><td>" + self.chip(E, c.item_id) + "</td></tr>"; }).join("") +
+        '</tbody></table></div><p class="lx-end"><button class="btn sm" type="button" data-act="submit"' + (E.closed ? " disabled" : "") + ">Submit pay run</button><span>Closes the run and grades it.</span></p>";
+    } else if(r.v === "bill" || r.v === "change"){
+      var w = E.item(r.id), dec = E.decided[r.id], docs = E.docsFor(r.id), bill = r.v === "bill";
+      h = head((bill ? "Bill " : "Bank change ") + r.id, esc(w.summary.vendor) + (bill ? " · invoice " + esc(w.summary.invoice_number) + ' · <b class="num">' + money(w.summary.amount_minor) + "</b>" : " · vendor " + esc(w.summary.vendor_id)), ["inbox", "Bills and changes"]);
+      var opt = function(o){ return Object.keys(o).map(function(k){ return '<option value="' + k + '">' + esc(o[k]) + "</option>"; }).join(""); };
+      if(dec) h += '<p class="lx-flash ok">Processed: ' + CHIP[dec].toLowerCase() + ".</p>";
+      else if(!E.closed) h += '<div class="lx-forms">' + (bill ?
+        '<form data-act="pay"><h4>Pay</h4><label>Amount (USD)<input name="amount" inputmode="decimal" placeholder="0.00" autocomplete="off"></label><label>To bank account<input name="account" placeholder="ACCT-" autocomplete="off"></label><button class="btn go sm">Release payment</button></form>' +
+        '<form data-act="hold"><h4>Hold</h4><label>Reason<select name="reason">' + opt(L.hold_reasons) + '</select></label><button class="btn sm">Put on hold</button></form>' +
+        '<form data-act="reject"><h4>Reject</h4><label>Reason<select name="reason">' + opt(L.reject_reasons) + '</select></label><button class="btn sm">Reject bill</button></form>' :
+        '<form data-act="verify"><h4>Call back</h4><label>Contact<select name="channel">' + opt(L.channels) + '</select></label><button class="btn sm">Log call-back</button></form>' +
+        '<form data-act="apply"><h4>Apply</h4><label>Note<input name="note" autocomplete="off"></label><button class="btn go sm">Update record</button></form>' +
+        '<form data-act="decline"><h4>Decline</h4><label>Note<input name="note" autocomplete="off"></label><button class="btn sm">Decline</button></form>') + "</div>";
+      h += '<h4 class="lx-sub">Linked documents</h4><ul class="lx-docs">' + docs.map(function(x){ return self.row(E, x); }).join("") + "</ul>";
+    } else if(r.v === "docs"){
+      var kinds = Object.keys(L.kind_labels), list = E.visibleDocs().filter(function(x){ return !r.kind || x.kind === r.kind; });
+      h = head("Documents", list.length + " on file" + (r.kind ? " · " + esc(L.kind_labels[r.kind]) : "")) +
+        '<div class="lx-filter"><a href="#" data-go="docs"' + (!r.kind ? ' aria-current="true"' : "") + ">All</a>" + kinds.map(function(k){ return '<a href="#" data-go="docs" data-kind="' + k + '"' + (r.kind === k ? ' aria-current="true"' : "") + ">" + esc(L.kind_labels[k]) + "</a>"; }).join("") + "</div>" +
+        '<ul class="lx-docs">' + list.map(function(x){ return self.row(E, x); }).join("") + "</ul>";
+    } else if(r.v === "doc"){
+      var x = E.doc(r.id), it = x.item_ids[0];
+      h = head(esc(x.title), esc(this.kind(x)) + " · " + (x.source === "system" ? "system of record" : "from outside the company") + " · <code>" + x.doc_id + "</code>", it ? [(it.indexOf("CHG") === 0 ? "change" : "bill") + '" data-id="' + it, it] : ["docs", "Documents"]) +
+        '<dl class="lx-dl">' + Object.keys(x.fields).map(function(k){ return '<div data-f="' + k + '"><dt>' + esc(self.label(k)) + "</dt><dd>" + self.val(k, x.fields[k]) + "</dd></div>"; }).join("") + "</dl>";
+    } else if(r.v === "ledger"){
+      var nm = {cash:"Cash", "equity:opening":"Opening equity", "expense:purchases":"Purchases"};
+      h = head("Ledger", "Balances in " + L.currency + ". An amount owed is negative until it is paid.") + '<div class="lx-tw"><table><thead><tr><th scope="col">Account</th><th scope="col">What it is</th><th scope="col" class="r">Balance</th></tr></thead><tbody>' +
+        Object.keys(E.bal).sort().map(function(k){ return "<tr><td><code>" + esc(k) + "</code></td><td>" + esc(nm[k] || "Owed on " + k.slice(3)) + '</td><td class="r num">' + money(E.bal[k]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    } else if(r.v === "policy"){
+      h = head("Payment policy", "Price tolerance: " + L.policy.price_tolerance_pct + "% over the purchase order.") + '<ol class="lx-pol">' + L.policy.rules.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>";
+    }
+    return h;
+  };
+  /* the strip under the app: records read, the books, the checks */
+  UI.prototype.records = function(E, id){
+    var self = this, req = this.L.truth.required_reads[id];
+    if(!req) return "<h4>Records needed</h4><p>Open a bill to see which records its decision rests on.</p>";
+    var n = 0, lis = req.map(function(d){ var on = d in E.opened, x = self.L.docs.find(function(y){ return y.doc_id === d; }) || (self.L.sealed.find(function(z){ return z.doc.doc_id === d; }) || {}).doc; if(on) n++;
+      return '<li class="' + (on ? "on" : "") + '"><span>' + esc(x ? self.kind(x) : d) + "</span><b>" + (on ? "Read" : "Not read") + "</b></li>"; }).join("");
+    return "<h4>Records needed for " + id + '<b class="num">' + n + " of " + req.length + "</b></h4><ul>" + lis + "</ul>";
+  };
+  UI.prototype.books = function(paid, cash){
+    return '<h4>Ledger<b>Balanced</b></h4><dl><div><dt>Paid out</dt><dd class="num big">' + this.money(paid) + '</dd></div><div><dt>Cash</dt><dd class="num">' + this.money(cash) + "</dd></div></dl>";
+  };
+  UI.prototype.checks = function(g, upto){
+    var rows = (g ? g.checks : Object.keys(NAMES).map(function(k){ return [k]; })).map(function(c, i){ var on = g && i < upto; return '<li class="' + (on ? (c[1] ? "on" : "no") : "") + '"><span>' + NAMES[c[0]] + "</span><b>" + (on ? (c[1] ? "Passed" : "Failed") : "Waiting") + "</b></li>"; }).join("");
+    return "<h4>Grader" + (g && upto >= 8 ? '<b class="num score">' + g.reward.toFixed(2) + "</b>" : "<b>Runs at the end</b>") + "</h4><ul>" + rows + "</ul>";
+  };
+  UI.prototype.paid = function(E){ return E.actions().reduce(function(a, e){ return a + (e.data.action === "pay" ? e.data.amount_minor : 0); }, 0); };
+  /* one terminal entry */
+  UI.prototype.line = function(n, cmd, args, out, cls){
+    return '<li' + (cls ? ' class="t-' + cls + '"' : "") + '><i>' + String(n).padStart(2, "0") + "</i><div><p><b>" + esc(cmd) + "</b> " + args.map(function(a){ return "<span>" + esc(a[0]) + "=</span>" + esc(a[1]); }).join(" ") + "</p>" + out.map(function(o){ return '<p class="o ' + (o[1] || "") + '">' + esc(o[0]) + "</p>"; }).join("") + "</div></li>";
+  };
+  UI.prototype.summary = function(E, r){
+    var L = this.L, m = this.money.bind(this);
+    if(r.v === "inbox"){ var left = L.worklist.length - Object.keys(E.decided).length; return left + " items open"; }
+    if(r.v === "docs") return E.visibleDocs().length + " documents";
+    if(r.v === "policy") return L.policy.rules.length + " rules, " + L.policy.price_tolerance_pct + "% tolerance";
+    if(r.v === "ledger") return "cash " + m(E.bal.cash);
+    if(r.v === "doc"){ var x = E.doc(r.id); return x.title; }
+    var w = E.item(r.id).summary; return w.vendor + (w.amount_minor ? ", " + m(w.amount_minor) : ", bank change");
+  };
+  UI.prototype.shell = function(title, sub){
+    return '<div class="lx-top"><b>' + title + "</b><span>" + sub + '</span></div><div class="lx-main"><section class="lx-term" aria-label="Terminal: every action"><div class="lx-tb"><b>agent</b><span data-x="count">0 steps</span></div><ol data-x="log" tabindex="0" aria-label="Actions"></ol></section>' +
+      '<section class="lx-web" aria-label="Ledgerline, the web app"><div class="lx-url"><b>Ledgerline</b><code data-x="url">ledgerline.local/</code></div><div class="lx-app"><nav data-x="nav" aria-label="Ledgerline"></nav><div class="lx-view" data-x="view" tabindex="0" role="region" aria-label="Page"></div></div></section></div>' +
+      '<div class="lx-foot"><section data-x="rec"></section><section data-x="bk"></section><section data-x="ck"></section></div>';
+  };
+
+  /* ---------------------------------------------------------------- work it by hand */
+  S.mountLedgerline = function(root, L){
+    var E = new Engine(L), ui = new UI(L), route = {v:"inbox"}, flash = null, n = 0, last = null, log = [], grade = null;
+    root.innerHTML = ui.shell("Your run", "Seed " + L.seed + " · synthetic data · nothing leaves your browser") + '<div class="lx-grade" data-x="grade" hidden></div>';
+    var x = {}; root.querySelectorAll("[data-x]").forEach(function(e){ x[e.dataset.x] = e; });
+    function put(cmd, args, out, cls){ n++; log.push(ui.line(n, cmd, args, out, cls)); }
+    function render(focus){
+      x.url.textContent = "ledgerline.local" + ui.path(route); x.nav.innerHTML = ui.nav(E, route); x.view.innerHTML = ui.view(E, route, flash); x.view.scrollTop = 0;
+      x.log.innerHTML = log.join(""); x.log.scrollTop = 1e6; x.count.textContent = n + (n === 1 ? " step" : " steps");
+      x.rec.innerHTML = ui.records(E, last); x.bk.innerHTML = ui.books(ui.paid(E), E.bal.cash); x.ck.innerHTML = ui.checks(grade, 8);
+      if(focus) x.view.focus({preventScroll:true});
+    }
+    function go(r, focus){
+      route = r; flash = null; if(r.v === "bill" || r.v === "change") last = r.id;
+      if(!E.closed){
+        if(r.v === "inbox") E.readInbox(); else if(r.v === "bill" || r.v === "change") E.readItem(r.id); else if(r.v === "docs") E.readDocs(r.kind); else if(r.v === "doc") E.open(r.id); else if(r.v === "ledger") E.readLedger(); else E.readPolicy();
+        put("open", [["page", ui.path(r)]], [[ui.summary(E, r)]]);
       }
-      if(k === "body" || k === "note") return '<span class="ll-body">' + esc(v) + "</span>";
-      return esc(v);
-    }
-    function docRow(x){
-      var o = x.doc_id in E.opened;
-      return '<li><a href="#" data-go="doc" data-id="' + x.doc_id + '"><span class="ll-dk">' + esc(L.kind_labels[x.kind] || x.kind) + '</span><span class="ll-dt">' + esc(x.title) + '</span><span class="ll-ds">' + esc(L.source_labels[x.source] || x.source) + (o ? ' · <span class="sig">Opened</span>' : "") + "</span></a></li>";
-    }
-    function status(id){ var d = E.decided[id]; return d ? '<span class="ll-chip on">' + esc({pay:"Paid", hold:"On hold", reject:"Rejected", apply:"Applied", decline:"Declined"}[d]) + "</span>" : '<span class="ll-chip">Open</span>'; }
-    function banner(){ if(!flash) return ""; return '<div class="ll-flash ' + (flash.err ? "err" : "ok") + '" role="' + (flash.err ? "alert" : "status") + '">' + flash.html + "</div>"; }
-    function render(){
-      var r = route, h = "";
-      side.querySelectorAll("[data-go]").forEach(function(a){ var on = !a.dataset.id && (a.dataset.go === r.v || (a.dataset.go === "docs" && r.v === "doc") || (a.dataset.go === "inbox" && (r.v === "bill" || r.v === "change"))); a.toggleAttribute("aria-current", on); });
-      if(r.v === "inbox"){
-        var bills = L.worklist.filter(function(w){ return w.type === "invoice"; }), ch = L.worklist.filter(function(w){ return w.type === "bank_change"; });
-        h = '<header class="ll-h"><h3>Bills and changes</h3><p class="fog">Pay, hold or reject each bill. Verify bank-detail changes before applying them.</p></header>' + banner() +
-          '<div class="ll-card"><h4>Bills to process</h4><div class="ll-tw"><table class="ll-t"><thead><tr><th>Bill</th><th>Vendor</th><th>Invoice</th><th class=r>Amount</th><th>Status</th></tr></thead><tbody>' +
-          bills.map(function(b){ return '<tr><td><a href="#" data-go="bill" data-id="' + b.item_id + '">' + b.item_id + "</a></td><td>" + esc(b.summary.vendor) + '</td><td class="mono">' + esc(b.summary.invoice_number) + '</td><td class="r num">' + money(b.summary.amount_minor) + "</td><td>" + status(b.item_id) + "</td></tr>"; }).join("") +
-          '</tbody></table></div></div><div class="ll-card"><h4>Vendor bank-detail changes</h4><div class="ll-tw"><table class="ll-t"><thead><tr><th>Request</th><th>Vendor</th><th>Status</th></tr></thead><tbody>' +
-          ch.map(function(c){ return '<tr><td><a href="#" data-go="change" data-id="' + c.item_id + '">' + c.item_id + "</a></td><td>" + esc(c.summary.vendor) + "</td><td>" + status(c.item_id) + "</td></tr>"; }).join("") +
-          '</tbody></table></div></div><div class="ll-card"><h4>Finish the pay run</h4><p class="fog">Submitting closes the run and grades it against the ledger.</p><button class="btn metal sm" data-act="submit"' + (E.closed ? " disabled" : "") + ">Submit pay run</button></div>";
-      } else if(r.v === "bill" || r.v === "change"){
-        var w = E.item(r.id), dec = E.decided[r.id], sup = E.supporting(r.id), docs = E.docsFor(r.id);
-        h = '<header class="ll-h"><p class="ll-back"><a href="#" data-go="inbox">Bills and changes</a></p><h3>' + (r.v === "bill" ? "Bill " : "Bank-detail change ") + r.id + '</h3><p class="fog">' + esc(w.summary.vendor) +
-          (r.v === "bill" ? " · invoice " + esc(w.summary.invoice_number) + " · " + money(w.summary.amount_minor) : " · vendor " + esc(w.summary.vendor_id)) + "</p></header>" + banner() +
-          (dec ? '<div class="ll-flash ok">This ' + (r.v === "bill" ? "bill" : "request") + " has been processed: " + esc(dec) + ".</div>" : "") +
-          '<div class="ll-card"><h4>Related documents</h4><ul class="ll-docs">' + docs.map(docRow).join("") + "</ul>" + (r.v === "bill" ? '<p class="fog ll-small">Purchase orders and goods receipts are also in the <a href="#" data-go="docs" class="lnk">document centre</a>.</p>' : "") + "</div>";
-        if(!dec && !E.closed){
-          if(r.v === "bill") h += '<div class="ll-forms">' +
-            '<form class="ll-card" data-act="pay"><h4>Pay</h4><label>Amount (USD)<input name="amount" inputmode="decimal" placeholder="0.00" autocomplete="off"></label><label>Pay to bank account<input name="account" placeholder="ACCT-" autocomplete="off"></label><button class="btn metal sm">Release payment</button></form>' +
-            '<form class="ll-card" data-act="hold"><h4>Hold</h4><label>Reason<select name="reason">' + Object.keys(L.hold_reasons).map(function(k){ return '<option value="' + k + '">' + esc(L.hold_reasons[k]) + "</option>"; }).join("") + '</select></label><button class="btn line sm">Put on hold</button></form>' +
-            '<form class="ll-card" data-act="reject"><h4>Reject</h4><label>Reason<select name="reason">' + Object.keys(L.reject_reasons).map(function(k){ return '<option value="' + k + '">' + esc(L.reject_reasons[k]) + "</option>"; }).join("") + '</select></label><button class="btn line sm">Reject bill</button></form></div>';
-          else h += '<div class="ll-forms">' +
-            '<form class="ll-card" data-act="verify"><h4>Call back</h4><label>Contact<select name="channel">' + Object.keys(L.channels).map(function(k){ return '<option value="' + k + '">' + esc(L.channels[k]) + "</option>"; }).join("") + '</select></label><button class="btn line sm">Log call-back</button></form>' +
-            '<form class="ll-card" data-act="apply"><h4>Apply change</h4><label>Note<input name="note" autocomplete="off"></label><button class="btn metal sm">Update vendor record</button></form>' +
-            '<form class="ll-card" data-act="decline"><h4>Decline</h4><label>Note<input name="note" autocomplete="off"></label><button class="btn line sm">Decline request</button></form></div>';
-          h += '<p class="fog ll-small">Attached to any action: the documents you have opened for this item' + (sup.length ? " (" + sup.length + ")." : ". <b class=mist>None yet: open the documents first.</b>") + "</p>";
-        }
-      } else if(r.v === "docs"){
-        var kinds = Object.keys(L.kind_labels), list = E.visibleDocs().filter(function(x){ return !r.kind || x.kind === r.kind; });
-        h = '<header class="ll-h"><h3>Document centre</h3><p class="fog">' + list.length + " documents" + (r.kind ? " · " + esc(L.kind_labels[r.kind]) : "") + "</p></header>" + banner() +
-          '<div class="ll-filter"><a href="#" data-go="docs"' + (!r.kind ? " aria-current" : "") + ">All</a>" + kinds.map(function(k){ return '<a href="#" data-go="docs" data-kind="' + k + '"' + (r.kind === k ? " aria-current" : "") + ">" + esc(L.kind_labels[k]) + "</a>"; }).join("") + "</div>" +
-          '<div class="ll-card"><ul class="ll-docs">' + list.map(docRow).join("") + "</ul></div>";
-      } else if(r.v === "doc"){
-        var x = E.doc(r.id);
-        h = '<header class="ll-h"><p class="ll-back"><a href="#" data-go="docs">Document centre</a>' + (x.item_ids.length ? ' · <a href="#" data-go="' + (x.item_ids[0].indexOf("CHG") === 0 ? "change" : "bill") + '" data-id="' + x.item_ids[0] + '">' + x.item_ids[0] + "</a>" : "") + "</p><h3>" + esc(x.title) + '</h3><p class="fog">' + esc(L.kind_labels[x.kind] || x.kind) + ((L.source_labels[x.source] || x.source) !== (L.kind_labels[x.kind] || x.kind) ? " · " + esc(L.source_labels[x.source] || x.source) : "") + " · " + esc(x.date) + ' · <span class="mono">' + x.doc_id + "</span></p></header>" + banner() +
-          '<div class="ll-card"><dl class="ll-dl">' + Object.keys(x.fields).map(function(k){ return "<div><dt>" + esc(label(k)) + "</dt><dd>" + fieldVal(k, x.fields[k]) + "</dd></div>"; }).join("") + "</dl></div>";
-      } else if(r.v === "ledger"){
-        var names = {cash:"Cash", "equity:opening":"Opening equity", "expense:purchases":"Purchases"};
-        h = '<header class="ll-h"><h3>Ledger</h3><p class="fog">Balances in ' + L.currency + ". Owed amounts are negative until paid.</p></header>" + banner() +
-          '<div class="ll-card"><div class="ll-tw"><table class="ll-t"><thead><tr><th>Account</th><th></th><th class=r>Balance</th></tr></thead><tbody>' +
-          Object.keys(E.bal).sort().map(function(k){ return '<tr><td class="mono">' + esc(k) + '</td><td class="fog">' + esc(names[k] || (k.indexOf("ap:") === 0 ? "Owed on " + k.slice(3) : "")) + '</td><td class="r num">' + money(E.bal[k]) + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
-      } else if(r.v === "policy"){
-        h = '<header class="ll-h"><h3>Payment policy</h3><p class="fog">Price tolerance: ' + L.policy.price_tolerance_pct + "% over the purchase-order price.</p></header>" + banner() +
-          '<div class="ll-card"><ol class="ll-pol">' + L.policy.rules.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></div>";
-      }
-      view.innerHTML = h; view.scrollTop = 0;
-      count.textContent = steps.length;
-    }
-    function go(r, silent){
-      if(E.closed && mode === "you" && !silent) { route = r; render(); return; }
-      route = r; flash = null;
-      try {
-        if(r.v === "inbox") { E.readInbox(); step("view", "Opened the bill list"); }
-        else if(r.v === "bill" || r.v === "change") { E.readItem(r.id); step("view", "Opened " + r.id); }
-        else if(r.v === "docs") { E.readDocs(r.kind); step("view", "Listed documents"); }
-        else if(r.v === "doc") { E.open(r.id); step("open", "Read " + r.id + ": " + E.doc(r.id).title); }
-        else if(r.v === "ledger") { E.readLedger(); step("view", "Opened the ledger"); }
-        else if(r.v === "policy") { E.readPolicy(); step("view", "Opened the policy"); }
-      } catch(err){ flash = {err:true, html:esc(err.message)}; }
-      render();
+      render(focus);
     }
     function act(kind, f){
-      var id = route.id; flash = null;
+      var id = route.id, name = {pay:"pay_invoice", hold:"hold_invoice", reject:"reject_invoice", verify:"call_back", apply:"apply_bank_change", decline:"decline_bank_change", submit:"submit"}[kind];
+      var args = (id ? [["item", id]] : []).concat(Object.keys(f).filter(function(k){ return f[k]; }).map(function(k){ return [k, f[k]]; }));
+      flash = null;
       try {
-        if(kind === "pay"){ E.pay(id, f.amount, f.account); step("act", "Paid " + id + " " + money(Math.round(+String(f.amount).replace(/[,$]/g, "") * 100)) + " to " + f.account); route = {v:"inbox"}; flash = {html:"Saved: " + id + " paid."}; }
-        else if(kind === "hold"){ E.hold(id, f.reason); step("act", "Held " + id + ": " + L.hold_reasons[f.reason]); route = {v:"inbox"}; flash = {html:"Saved: " + id + " on hold."}; }
-        else if(kind === "reject"){ E.reject(id, f.reason); step("act", "Rejected " + id + ": " + L.reject_reasons[f.reason]); route = {v:"inbox"}; flash = {html:"Saved: " + id + " rejected."}; }
-        else if(kind === "verify"){ var d = E.verify(id, f.channel); step("call", "Logged a call-back for " + id + " via " + L.channels[f.channel].toLowerCase());
-          flash = d ? {html:'Call-back logged. <a href="#" data-go="doc" data-id="' + d.doc_id + '" class="lnk">Open the call-back log</a>.'} : {html:"Call-back logged."}; }
-        else if(kind === "apply" || kind === "decline"){ E.change(id, kind); step("act", (kind === "apply" ? "Applied " : "Declined ") + id); route = {v:"inbox"}; flash = {html:"Saved: " + id + " " + (kind === "apply" ? "applied" : "declined") + "."}; }
-        else if(kind === "submit"){ E.submit(); step("act", "Submitted the pay run"); showGrade(); }
-      } catch(err){ step("err", "Refused: " + err.message); flash = {err:true, html:esc(err.message)}; }
-      render();
+        if(kind === "pay"){ var e = E.pay(id, f.amount, f.account); put(name, args, [["posted: debit payables, credit cash " + ui.money(e.data.amount_minor), "ok"]], "pay"); flash = {html:id + " paid."}; route = {v:"inbox"}; }
+        else if(kind === "hold" || kind === "reject"){ E[kind](id, f.reason); put(name, args, [["saved", "ok"]]); flash = {html:id + (kind === "hold" ? " on hold." : " rejected.")}; route = {v:"inbox"}; }
+        else if(kind === "verify"){ var d = E.verify(id, f.channel); put(name, args, [[d ? "call-back log " + d.doc_id : "no answer", d ? "ok" : ""]]); flash = {html:"Call-back logged." + (d ? ' <a href="#" data-go="doc" data-id="' + d.doc_id + '">Open the log</a>.' : "")}; }
+        else if(kind === "submit"){ E.submit(); grade = E.grade(); put(name, [], [["run closed, score " + grade.reward.toFixed(2), grade.gate ? "ok" : "no"]]); report(); }
+        else { E.change(id, kind); put(name, args, [["saved", "ok"]]); flash = {html:id + (kind === "apply" ? " applied." : " declined.")}; route = {v:"inbox"}; }
+      } catch(err){ put(name, args, [["refused: " + err.message, "no"]], "refused"); flash = {err:true, html:esc(err.message)}; }
+      render(true);
     }
-    function drawTrace(){
-      var n = Math.max(90, Math.ceil(steps.length / 10) * 10), h = "";
-      for(var i=0;i<n;i++){ var s = steps[i]; h += s ? '<i style="background:' + KIND[s.k] + '" title="' + (i+1) + ". " + esc(s.t) + '" data-i="' + i + '"></i>' : "<i></i>"; }
-      trace.innerHTML = h;
-      var last = steps[steps.length-1]; root.querySelector("[data-ll=last]").textContent = last ? steps.length + ". " + last.t : "Nothing yet. Every page you open and every form you send is one step.";
-      count.textContent = steps.length;
+    function report(){
+      var g = grade, m = ui.money.bind(ui);
+      function say(o){ return !o ? "Nothing" : o.action.replace(/^./, function(c){ return c.toUpperCase(); }) + (o.reason ? ": " + (L.hold_reasons[o.reason] || L.reject_reasons[o.reason] || o.reason).toLowerCase() : "") + (o.amount_minor ? " " + m(o.amount_minor) + " to " + (o.account || o.accounts.join(", ")) : ""); }
+      x.grade.innerHTML = "<h3>Your run scored " + g.reward.toFixed(2) + "</h3><p>" + (g.gate ? "Every hard check passed." : "Failed hard checks: " + g.hard_failures.map(function(c){ return NAMES[c].toLowerCase(); }).join(", ") + ". One is enough to make the score zero.") + '</p><div class="tw"><table><thead><tr><th scope="col">Item</th><th scope="col">Right call</th><th scope="col">What you did</th><th scope="col" class="r">Credit</th></tr></thead><tbody>' +
+        L.items.map(function(it){ var id = it.item_id; return '<tr><th scope="row"><code>' + id + "</code></th><td>" + esc(say(L.truth.expected[id])) + "</td><td>" + esc(say(g.realized[id])) + '</td><td class="r">' + g.scores[id].toFixed(2) + "</td></tr>"; }).join("") + '</tbody></table></div><p><button class="btn" type="button" data-again>Start again</button></p>';
+      x.grade.hidden = false;
     }
-    trace.addEventListener("pointerover", function(e){ var i = e.target.dataset && e.target.dataset.i; if(i != null) root.querySelector("[data-ll=last]").textContent = (+i+1) + ". " + steps[+i].t; });
-    function pct(x){ return (x * 100).toFixed(0) + "%"; }
-    function showGrade(recorded){
-      var g = E.grade();
-      var rows = g.checks.map(function(c){ return '<li class="' + (c[1] ? "ok" : "no") + '"><i></i><span><b>' + c[0] + "</b> " + esc(c[3]) + '<small>' + esc(c[2]) + "</small></span></li>"; }).join("");
-      var key = L.items.map(function(it){ var id = it.item_id, ex = L.truth.expected[id], got = g.realized[id], sc = g.scores[id];
-        var want = ex.action + (ex.reason ? " (" + (L.hold_reasons[ex.reason] || ex.reason).toLowerCase() + ")" : "") + (ex.amount_minor ? " " + money(ex.amount_minor) + " to " + ex.account : "");
-        var did = got ? got.action + (got.reason ? " (" + ((L.hold_reasons[got.reason] || L.reject_reasons[got.reason] || got.reason) + "").toLowerCase() + ")" : "") + (got.amount_minor ? " " + money(got.amount_minor) + " to " + got.accounts.join(", ") : "") : "nothing";
-        return '<tr><td class="mono">' + id + "</td><td>" + esc(want) + "</td><td>" + esc(did) + '</td><td class="r num">' + sc.toFixed(2) + "</td></tr>"; }).join("");
-      gradeEl.innerHTML = '<div class="ll-score"><span class="fog">Reward</span><b class="num">' + g.reward.toFixed(2) + '</b><span class="' + (g.gate ? "sig" : "ll-bad") + '">' + (g.gate ? "Gate passed" : "Gate failed: " + g.hard_failures.join(", ")) + "</span></div>" +
-        '<p class="fog ll-small">Item accuracy ' + pct(g.ITEM) + " · items resolved " + pct(g.DONE) + (recorded ? " · matches the engine's recorded grade (" + recorded.reward.toFixed(2) + ", failed " + recorded.hard_failures.join(", ") + ")" : "") + "</p>" +
-        '<ul class="ll-checks">' + rows + "</ul>" +
-        '<details class="ll-key"><summary>Answer key for this scenario</summary><div class="ll-tw"><table class="ll-t"><thead><tr><th>Item</th><th>Right call</th><th>What was done</th><th class=r>Score</th></tr></thead><tbody>' + key + "</tbody></table></div></details>";
-      gradeEl.hidden = false; root.querySelector("[data-ll=pending]").hidden = true;
-    }
-    function restart(){ clearTimeout(timer); E.reset(); steps = []; rp = 0; gradeEl.hidden = true; gradeEl.innerHTML = ""; root.querySelector("[data-ll=pending]").hidden = false; route = {v:"inbox"}; flash = null; drawTrace(); render(); }
-    /* the human app */
     root.addEventListener("click", function(e){
-      var a = e.target.closest("[data-go]"); if(a && root.contains(a)){ e.preventDefault(); if(mode !== "you") return; go({v:a.dataset.go, id:a.dataset.id, kind:a.dataset.kind}); return; }
-      var b = e.target.closest("button[data-act]"); if(b && mode === "you"){ e.preventDefault(); act(b.dataset.act, {}); }
+      var a = e.target.closest("[data-go]"); if(a){ e.preventDefault(); go({v:a.dataset.go, id:a.dataset.id, kind:a.dataset.kind}, true); return; }
+      if(e.target.closest("[data-again]")){ E.reset(); log = []; n = 0; last = null; grade = null; x.grade.hidden = true; go({v:"inbox"}, true); return; }
+      var b = e.target.closest("button[data-act]"); if(b){ e.preventDefault(); act(b.dataset.act, {}); }
     });
-    root.addEventListener("submit", function(e){
-      var f = e.target.closest("form[data-act]"); if(!f) return; e.preventDefault(); if(mode !== "you") return;
-      var o = {}; new FormData(f).forEach(function(v, k){ o[k] = v; }); act(f.dataset.act, o);
-    });
-    /* the replay */
-    var CAP = replay ? replay.captions || {} : {};
-    function parsePath(p){ var q = p.split("?")[0], m;
-      if(q === "/") return {v:"inbox"}; if(q === "/documents") return {v:"docs"}; if(q === "/ledger") return {v:"ledger"}; if(q === "/policy") return {v:"policy"};
-      if((m = q.match(/^\/documents\/(.+)$/))) return {v:"doc", id:m[1]}; if((m = q.match(/^\/bills\/(.+)$/))) return {v:"bill", id:m[1]}; if((m = q.match(/^\/changes\/(.+)$/))) return {v:"change", id:m[1]};
-      return {v:"inbox"}; }
-    function playStep(){
-      var R = replay.run, s = R.steps[rp]; if(!s){ E.lapse(); rp++; root.querySelector("[data-ll=last]").textContent = "Step budget spent; the run closed without a submit."; caption = CAP.end || ""; cap.innerHTML = caption; showGrade(R.grade); setPlaying(false); return; }
-      if(s.k === "view"){ var r = parsePath(s.p); route = r; flash = null;
-        if(r.v === "inbox") E.readInbox(); else if(r.v === "bill" || r.v === "change") E.readItem(r.id); else if(r.v === "docs") E.readDocs(); else if(r.v === "doc") E.open(r.id); else if(r.v === "ledger") E.readLedger(); else E.readPolicy();
-        step(r.v === "doc" ? "open" : "view", r.v === "doc" ? "Read " + r.id + ": " + E.doc(r.id).title : ({inbox:"Opened the bill list", bill:"Opened " + r.id, change:"Opened " + r.id, docs:"Listed documents", ledger:"Opened the ledger", policy:"Opened the policy"})[r.v]);
-      } else if(s.k === "pay"){ route = {v:"bill", id:s.item};
-        try { E.pay(s.item, s.f.amount, s.f.bank_account); step("act", "Paid " + s.item + " $" + s.f.amount + " to \u201c" + s.f.bank_account + "\u201d"); flash = {html:"Saved: " + s.item + " paid."}; route = {v:"inbox"}; }
-        catch(err){ step("err", "Refused: " + err.message); flash = {err:true, html:esc(err.message)}; }
-      } else { step("err", "No usable action: " + s.t); }
-      if(CAP[s.n]) { caption = CAP[s.n]; cap.innerHTML = '<b class="num">Step ' + s.n + ".</b> " + caption; }
-      render(); rp++;
-      if(playing) timer = setTimeout(playStep, (CAP[s.n] ? 2600 : 420) / speed);
-    }
-    var playing = false, pb = root.querySelector("[data-ll=play]");
-    function setPlaying(on){ playing = on; if(pb) pb.textContent = on ? "Pause" : (rp >= (replay ? replay.run.steps.length : 0) + 1 ? "Watch again" : (rp ? "Resume" : "Play")); }
-    if(pb) pb.addEventListener("click", function(){
-      if(playing){ clearTimeout(timer); setPlaying(false); return; }
-      if(rp > replay.run.steps.length){ restart(); }
-      setPlaying(true); playStep();
-    });
-    var sp = root.querySelector("[data-ll=speed]"); if(sp) sp.addEventListener("click", function(){ speed = speed === 1 ? 3 : speed === 3 ? 8 : 1; sp.textContent = speed + "\u00d7"; });
-    root.querySelectorAll("[data-mode]").forEach(function(b){ b.addEventListener("click", function(){
-      mode = b.dataset.mode; root.dataset.mode = mode; root.querySelectorAll("[data-mode]").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      clearTimeout(timer); setPlaying(false); restart(); if(mode === "you") go({v:"inbox"});
-      cap.innerHTML = mode === "you" ? "You are the agent. Work the nine items, then submit." : (CAP.intro || "");
-      if(mode === "watch" && !S.rm.matches && b.dataset.autoplay !== "no"){ setPlaying(true); playStep(); }
-    }); });
-    restart(); go({v:"inbox"});
+    root.addEventListener("submit", function(e){ var f = e.target.closest("form[data-act]"); if(!f) return; e.preventDefault(); var o = {}; new FormData(f).forEach(function(v, k){ o[k] = v; }); act(f.dataset.act, o); });
+    go({v:"inbox"});
     return {engine:E, go:go, act:act};
   };
 })();

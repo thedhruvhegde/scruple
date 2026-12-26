@@ -17,12 +17,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import case  # noqa: E402
 import home  # noqa: E402
 import journal  # noqa: E402
 import pages  # noqa: E402
 import products  # noqa: E402
 import research  # noqa: E402
 import legacy  # noqa: E402
+import lint_css  # noqa: E402
 from layout import SITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,7 +90,7 @@ def llms(built: dict[str, str]) -> str:
     """A plain index of the site for language models and other text readers: each page's own title and description."""
     def row(u: str) -> str:
         t, d = (unescape(re.search(p, built[u], re.S)[1]) for p in (r"<title>(.*?)</title>", r'name="description" content="(.*?)"'))
-        return f"- [{t.removesuffix(' · Scrumple')}]({SITE}{u}): {d}"
+        return f"- [{t.removesuffix(' – Scrumple')}]({SITE}{u}): {d}"
     groups = [("Research papers", [u for u in built if u.startswith("/research/") and u != "/research/"]),
               ("Products", ["/drills/", "/replicas/", "/audit/", "/gate/", "/pricing/", "/demo/"]),
               ("Journal", [j[0] for j in home.JOURNAL]),
@@ -99,11 +101,16 @@ def llms(built: dict[str, str]) -> str:
 
 
 def main() -> None:
-    problems, built = [], {}
+    problems, built = [f"css: {p}" for p in lint_css.problems()], {}
+    (case.DATA / "case_1000.json").write_text(json.dumps(case.fixture(), indent=1) + "\n")
     for path, (fn, _) in PAGES.items():
         html = fn()
         low = re.sub(r'<div id="refs".*?<(?:h2|section)|<meta name="citation_reference"[^>]*>|<script type="application/ld.json">.*?</script>', "", html.lower(), flags=re.S)  # not other people's titles
         problems += [f"{path}: '{w}'" for w in BANNED if w in low]
+        if path not in ("/leaderboard/", "/changelog/") and re.search(r"free[ -](tier|gate|agent report|release)|no key", low):
+            problems.append(f"{path}: only the Scan is free")
+        ids = re.findall(r'\sid="([^"]+)"', html)
+        problems += [f"{path}: id {i} twice" for i in {i for i in ids if ids.count(i) > 1}]
         write(path, html)
         built[path] = html
     write("/404.html", pages.not_found())
@@ -122,15 +129,13 @@ def main() -> None:
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     (ROOT / "site.webmanifest").write_text(json.dumps({
         "name": "Scrumple", "short_name": "Scrumple", "start_url": "/", "display": "standalone",
-        "background_color": "#040706", "theme_color": "#040706",
+        "background_color": "#F8FAF8", "theme_color": "#F8FAF8",
         "icons": [{"src": "/assets/v2/img/favicon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/assets/v2/img/logo-512.png", "sizes": "512x512", "type": "image/png"}],
     }, indent=1) + "\n")
-    if problems:
-        print("BANNED WORDS:", problems)
     print(f"built {len(PAGES)} pages, {len(REDIRECTS)} redirects")
     if problems:
-        print("banned words:\n  " + "\n  ".join(problems))
+        print("problems:\n  " + "\n  ".join(problems))
         sys.exit(1)
 
 

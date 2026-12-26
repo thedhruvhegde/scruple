@@ -6,9 +6,9 @@
         <h1 class="h1" id="top-h">Get started with Scrumple.</h1>
         <p class="lede">Five commands take an agent that moves money from a first report to a gated release, a bank-partner evidence pack, a tested spending mandate and live monitoring. This page shows each one, what it writes, and how it fits your stack.</p>
         <div class="notice" role="note">
-          <p><b>The release gate is self-serve, with a free tier.</b> Run <code>scrumple ci init</code> and the GitHub Action gates every pull request on up to 200 synthetic cases per run, with no key; see <a href="#ci">the release gate</a> and the <a href="../pricing/#free-tier">free-tier limits</a>. The Guard developer kit and the rest of the engine are available on request during the pilot: <a href="../company/#report">request access</a> and we send install instructions and credentials. Flags may change slightly before general release.</p>
+          <p><b>Only the Scan is free.</b> The release gate is part of <a href="/gate/">Gate</a>, a monthly subscription: run <code>scrumple ci init</code> and the GitHub Action checks every pull request; see <a href="#ci">the release gate</a>. The Guard developer kit and the rest of the engine are available on request during the pilot: <a href="../company/#report">request access</a> and we send install instructions and credentials. Flags may change slightly before general release.</p>
         </div>
-        <p class="acts"><a class="btn solid lg" href="#ci">Set up the free gate</a><a class="btn lg" href="../company/#report">Request access</a></p>
+        <p class="acts"><a class="btn solid lg" href="#ci">Set up the release gate</a><a class="btn lg" href="../company/#report">Request access</a></p>
       </div>
     </div>
   </section>
@@ -46,7 +46,7 @@
         <section class="doc-sec" id="access" aria-labelledby="access-h">
           <h2 id="access-h">Get access</h2>
           <ol class="steps">
-            <li><div><b>Request access</b><span>For the free release gate alone, skip to <a href="#ci">step 3</a>. For the rest, use the <a href="../company/#report">request form</a> and choose the free agent report. Tell us how your agent is called: a model, an HTTP endpoint or a Python function.</span></div></li>
+            <li><div><b>Request access</b><span>Use the <a href="../company/#report">contact form</a> and choose a free Scan or the product you want. Tell us how your agent is called: a model, an HTTP endpoint or a Python function.</span></div></li>
             <li><div><b>Install the engine</b><span>We send the package or Docker image and a key. It runs in your environment; the scenarios are synthetic, so no customer data is needed to start.</span></div></li>
             <li><div><b>Point it at your agent</b><span>Every command takes an agent spec. Three forms are supported:</span></div></li>
           </ol>
@@ -65,7 +65,7 @@
 
         <section class="doc-sec" id="report" aria-labelledby="report-h">
           <h2 id="report-h"><span class="num" aria-hidden="true">1</span>The agent report, in one command <span class="st rel">Released</span></h2>
-          <p>Runs your agent through a hash-committed plan of synthetic scenarios, grades every episode from the ledger, adds Lens findings on why it decided what it did, and returns a <b>RELEASE, HOLD or BLOCK</b> verdict. This is the free agent report.</p>
+          <p>Runs your agent through a hash-committed plan of synthetic scenarios, grades every episode from the ledger, adds Lens findings on why it decided what it did, and returns a <b>RELEASE, HOLD or BLOCK</b> verdict.</p>
           <figure class="wf">
             <div class="wf-bar"><b>Terminal</b><span>suite and Lens findings, one report</span></div>
             <pre class="term" data-cmd="report"><span class="p">$ </span>scrumple report --agent openai:gpt-4.1 --out report/</pre>
@@ -96,9 +96,9 @@
 
         <section class="doc-sec" id="ci" aria-labelledby="ci-h">
           <h2 id="ci-h"><span class="num" aria-hidden="true">3</span>The release gate on every pull request <span class="st rel">Released</span></h2>
-          <p>The GitHub Action (<code>integrations/github-action</code>) runs the release gate on each pull request that changes your agent, its prompt, model or rules, and posts the verdict as a check and as a comment. Make the check required and a BLOCK stops the merge. It is self-serve: <code>scrumple ci init</code> writes the config and the workflow, and with no key it runs the free tier, up to 200 synthetic cases per run.</p>
+          <p>The GitHub Action (<code>integrations/github-action</code>) runs the release gate on each pull request that changes your agent, its prompt, model or rules, and posts the verdict as a check and as a comment. Make the check required and a BLOCK stops the merge. <code>scrumple ci init</code> writes the config and the workflow. It comes with a <a href="/gate/">Gate</a> subscription.</p>
           <figure class="wf">
-            <div class="wf-bar"><b>.github/workflows/scrumple.yml</b><span>free tier, no key</span></div>
+            <div class="wf-bar"><b>.github/workflows/scrumple.yml</b><span>one step in your workflow</span></div>
             <pre class="term" data-cmd="github-action"><span class="y">on</span>: pull_request
 <span class="y">jobs</span>:
   <span class="y">release-gate</span>:
@@ -178,7 +178,7 @@
   <section class="band close" aria-labelledby="close-h">
     <div class="page">
       <div class="close-box">
-        <h2 id="close-h">Start with a free agent report.</h2>
+        <h2 id="close-h">Start with a free Scan.</h2>
         <p>Request access, send an endpoint, or a model and a prompt, and get a verdict, results for each case type and the episodes that failed.</p>
         <p class="acts"><a class="btn solid lg" href="../company/#report">Request access</a><a class="btn lg" href="../company/#contact">Talk to us</a></p>
       </div>

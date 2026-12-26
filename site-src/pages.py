@@ -2,138 +2,55 @@
 
 from __future__ import annotations
 
-from schematics import scripts as cad_js, section
-from layout import BUILD, photo, EMAIL, GITHUB, MARK, V, faq, page
+import offers
+from home import TOPICS
+from layout import ADDRESS, EMAIL, GITHUB, SITE, btn, contact_form, facts, faq, intro, page, sec
 
 
 def pricing() -> str:
-    rows = [
-        ("audit", "Audit", [
-            ("Scan", "A one-page review of one environment or one agent.", "48 hours", "Free"),
-            ("Agent Audit", "Your agent through 100 or more finance cases with traps built in. A report of failures with transcripts and a score.", "5 business days", "$5,000"),
-            ("Environment Audit", "Our exploit library against your graders. The exploit list, fixes and a re-test.", "1 to 2 weeks", "$7,500 per family"),
-        ]),
-        ("drills", "Drills", [
-            ("Drills Starter", "Fifty finance tasks with graders, ready for your training stack.", "1 week", "$12,000"),
-            ("Drills Custom", "A new task family built to your workflow and policies.", "4 to 6 weeks", "$40,000 to $80,000"),
-        ]),
-        ("replicas", "Replicas", [
-            ("Replicas Pilot", "Ledgerline on your agent stack, with written success criteria and a price for the annual contract that follows.", "3 weeks", "$20,000"),
-            ("Replicas Custom", "A working copy of the finance app your agents need.", "6 to 10 weeks", "$60,000 to $250,000"),
-        ]),
-        ("gate", "Gate", [
-            ("Rehearsal", "Your agent runs a full pay run, close or collections cycle at a company built to your customer’s policy. A report a controller can read.", "2 weeks", "$7,500"),
-            ("Gate", "The same suite on every release, in CI, with verdicts and a history.", "Ongoing", "$2,000 per agent a month, billed yearly"),
-            ("Guard", "Beta. Checks each payment a live agent makes before it goes out.", "Ongoing", "Ask us"),
-        ]),
-        ("studio", "Studio", [
-            ("Studio sprint", "Two weeks of our time on your environment, replica or test suite.", "2 weeks", "$15,000"),
-        ]),
-    ]
-    tables = "".join(
-        f"""<section id="{k}" class="wrap two" style="padding-top:72px;padding-bottom:24px"><h2 class="dsp" style="font-size:clamp(32px,3vw,44px)">{n}</h2>
-<div class="r"><div class="ll-tw"><table class="ptable"><thead><tr><th>Item</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead><tbody>"""
-        + "".join(f'<tr><td style="font-weight:600">{a}</td><td class="mist">{b}</td><td class="fog" style="white-space:nowrap">{c}</td><td class="p">{d}</td></tr>' for a, b, c, d in items)
-        + "</tbody></table></div></div></section>"
-        for k, n, items in rows
-    )
-    qa = [
+    q, faq_ld = faq([
         ("How do we pay?", "Half on signing and half on delivery, by invoice."),
         ("Are these final prices?", "They are starting prices for the scope described. Each quote is fixed before work starts."),
-        ("Do you need our data?", "No. Every case is synthetic. We match your customers’ policies inside the simulated company, so there is no data-processing agreement to negotiate."),
+        ("Do you need our data?", "No. Every case is synthetic. We set up your customers’ policies inside the simulated company."),
         ("What happens after a pilot?", "Every pilot has written success criteria and a price for the annual contract that follows, agreed before it starts."),
-    ]
-    faq_html, faq_ld = faq(qa)
-    body = f"""
-<section class="wrap" style="padding-top:64px;padding-bottom:40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
-<h1 class="dsp t-page">Pricing</h1>
-<p class="body-l" style="max-width:36em">Fixed scope, fixed price, agreed before we start. Nothing is free except the Scan.</p>
-<div class="row" style="justify-content:center"><a class="btn metal" href="/company/#contact">Ask for a Scan</a><a class="btn line" href="#packages">Packages</a></div>
-</section>
-<section class="tiles" aria-label="Where to start">
-<div class="lit price"><span class="eyebrow"><i></i>Start here</span><b style="font-size:26px;font-weight:600">Scan</b><span class="amt">Free</span><span class="fog">One environment or one agent, reviewed in 48 hours, on one page.</span></div>
-<div class="lit price"><span class="eyebrow"><i></i>Most teams buy this first</span><b style="font-size:26px;font-weight:600">Agent Audit</b><span class="amt">$5,000</span><span class="fog">Five business days. The report your customers’ security reviewers and controllers ask for.</span></div>
-</section>
-{tables}
-<section id="packages" class="wrap sec stack" style="gap:36px">
-<div class="stack" style="gap:12px"><h2 class="dsp t-sec">Packages</h2><p class="body-l">Mix any products. These are the usual pairs.</p></div>
-<div class="pkg">
-<div class="lit"><b>Train</b><span class="mist">Drills and Replicas, with an Audit of everything we deliver.</span><span class="fog">For AI labs and environment vendors.</span></div>
-<div class="lit"><b>Ship</b><span class="mist">Agent Audit, then Gate on every release.</span><span class="fog">For startups shipping finance agents.</span></div>
-<div class="lit"><b>Any Two</b><span class="mist">Any two products, 15% off the second.</span><span class="fog">For buyers who want a combination.</span></div>
-<div class="lit"><b>Complete</b><span class="mist">All four, plus a Studio sprint each quarter.</span><span class="fog">For large accounts.</span></div>
-</div></section>
-<section class="band rule"><div class="wrap sec two"><h2 class="dsp t-sec">Questions</h2><div class="r">{faq_html}</div></div></section>
-"""
-    offers = {
-        "@context": "https://schema.org", "@type": "OfferCatalog", "name": "Scrumple pricing",
-        "itemListElement": [
-            {"@type": "Offer", "name": a, "description": b, "price": d.replace("$", "").replace(",", "").split(" ")[0] if d.startswith("$") else "0", "priceCurrency": "USD"}
-            for _, _, items in rows for a, b, c, d in items if d.startswith("$") or d == "Free"
-        ],
-    }
-    return page("Pricing: audits, training tasks, replicas and release checks · Scrumple",
-                "Scrumple prices: a free Scan, Agent Audit from $5,000, Environment Audit $7,500, Drills Starter $12,000, Replicas Pilot $20,000 and Gate at $2,000 per agent a month.",
-                "/pricing/", body, active="/pricing/", extra_ld=[faq_ld, offers])
+    ])
+    tables = "".join(sec(n, offers.table(k), sid=k + "-prices", lede=d + ".", inset=i % 2 == 1) for i, (k, n, d) in enumerate(offers.GROUPS))
+    packs = [("Train", "Drills and Replicas, with an Audit of everything we deliver.", "AI labs and environment vendors"), ("Ship", "Agent Audit, then Gate on every release.", "Teams shipping finance agents"),
+             ("Any two", "Any two products, 15% off the second.", "Buyers who want a combination"), ("Complete", "All four, and a Studio sprint each quarter.", "Large accounts")]
+    rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in packs)
+    scan = facts([("Price", offers.price("scan")), ("Turnaround", "48 hours"), ("You get", offers.OFFERS["scan"][2]), ("We need", "An endpoint, a container, or a model and a prompt. For an environment, access to run it and its grader."),
+                  ("Not included", "Fixes, a re-test, or a view on live systems")], "The free Scan")
+    body = (intro("Pricing", "Fixed scope and fixed price, agreed before we start. Only the Scan is free.", btn("Ask for a Scan", "/company/#contact", True) + btn("See all prices", "#audit-prices"), scan)
+            + tables + sec("Packages", f'<div class="tw"><table><thead><tr><th scope="col">Package</th><th scope="col">What is in it</th><th scope="col">Who buys it</th></tr></thead><tbody>{rows}</tbody></table></div>', sid="packages", inset=True, lede="Mix any products. These are the usual pairs.")
+            + sec("Questions", q, sid="faq"))
+    cat = {"@context": "https://schema.org", "@type": "OfferCatalog", "name": "Scrumple pricing", "url": SITE + "/pricing/", "itemListElement": offers.ld()}
+    return page("Pricing: audits, release checks, tasks and replicas – Scrumple",
+                "Every Scrumple price: a free one-page Scan in 48 hours, Agent Audit from $5,000, Environment Audit $7,500 per family, Drills, Replicas and Gate.",
+                "/pricing/", body, active="/pricing/", name="Pricing", extra_ld=[faq_ld, cat])
 
 
 def company() -> str:
-    body = f"""
-<section class="wrap phero" style="align-items:center">
-<div class="l"><p class="eyebrow"><i></i>About Scrumple</p><h1 class="dsp t-page">What Scrumple is</h1>
-<p class="lede">Scrumple is a software company. It makes training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.</p>
-<p class="body-l">Agents are starting to pay vendors, apply cash and close books. Before one does that for a real company, someone has to know what it does when an invoice is short, an email lies or a bank account changes. Scrumple builds the cases, runs the agent through them and grades the result from the ledger.</p></div>
-<div class="lit" style="flex:0 1 560px;min-width:min(100%,320px);overflow:hidden;border-radius:16px">{photo("paper", ratio="4/3", eager=True)}</div>
-</section>
-
-<section class="band rule"><div class="wrap sec two">
-<h2 class="dsp t-sec">How we work</h2>
-<div class="r grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))">
-<div class="stack" style="gap:8px"><h3 style="font-size:21px;font-weight:600">The ledger over the claim</h3><p class="fog">An agent’s account of what it did is checked against the postings and the trace. Every figure on this site names the run behind it.</p></div>
-<div class="stack" style="gap:8px"><h3 style="font-size:21px;font-weight:600">Attack it first</h3><p class="fog">Every grader is attacked before it ships, and what gets through is published next to what does not.</p></div>
-<div class="stack" style="gap:8px"><h3 style="font-size:21px;font-weight:600">Labels that hold</h3><p class="fog">Synthetic results say so. Products in beta say so. Plans are called plans.</p></div>
-</div></div></section>
-
-{section("anatomy", "What we rehearse", "One agent payment, from the paperwork to the bank, with everything the grader reads along the way.")}
-
-<section class="wrap sec two">
-<h2 class="dsp t-sec">Who builds it</h2>
-<div class="r stack" style="gap:18px;font-size:19px">
-<p><b>Dhruv Hegde</b>, founder. Computer Science and Mathematics, University of Michigan.</p>
-<p class="fog">Dhruv built the engine, the ledger-graded task families, the replicas, the release gate and Guard, and the paper behind them. You work with him directly, from the first Scan to the readout.</p>
-<p><a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="lnk" href="{GITHUB}">GitHub</a> · <a class="lnk" href="/research/">Papers</a> · <a class="lnk" href="/deck/">Investor deck</a></p>
-</div></section>
-
-<section class="band rule"><div class="wrap sec two">
-<h2 class="dsp t-sec">The name</h2>
-<div class="r stack" style="gap:18px;font-size:19px;color:var(--mist)"><p>To scrumple is a British word for crumpling paper. It suits a company whose test cases are made of invoices, receipts and emails.</p>
-<p class="fog">If you searched for the word and meant the dictionary, Scrumple the company is at scrumple.org.</p></div></div></section>
-
-<section id="contact" class="wrap sec">
-<div class="contact">
-<div class="stack" style="gap:18px"><h2 class="dsp t-sec">Contact sales</h2><p class="body-l">For a Scan, pricing, a pilot or a security questionnaire. Every message is read by the founder.</p>
-<p style="font-size:19px"><a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a></p>
-<p class="fog" style="font-size:15px">The form writes an email in your own mail app. Nothing is sent from this page and nothing is stored.</p></div>
-<form class="form" id="cform" data-mail="{EMAIL}">
-<label class="field">Name<input name="name" autocomplete="name" required></label>
-<label class="field">Work email<input name="email" type="email" autocomplete="email" required></label>
-<label class="field">Company<input name="company" autocomplete="organization"></label>
-<label class="field">Interested in<select name="topic"><option>A free Scan</option><option>Agent Audit</option><option>Environment Audit</option><option>Drills</option><option>Replicas</option><option>Gate or Rehearsal</option><option>Studio</option><option>Security questionnaire</option><option>Something else</option></select></label>
-<label class="field full">What are you building?<textarea name="msg"></textarea></label>
-<div class="full"><button class="btn metal" type="submit">Write the email</button></div>
-</form>
-</div></section>
-"""
-    about = {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Scrumple", "url": "https://www.scrumple.org/company/", "about": {"@id": "https://www.scrumple.org/#org"}}
-    return page("About Scrumple: the company, the founder and how to reach us",
-                "Scrumple is a software company that makes training tasks, finance app replicas, audits and release checks for AI agents that handle money. Founded by Dhruv Hegde.",
-                "/company/", body, active="/company/", scripts=cad_js(V, BUILD), extra_ld=[about])
+    how = """<div class="two-up"><div class="stack"><h3>The ledger over the claim</h3><p>We check an agent’s account of its work against the postings and the trace. Each figure on this site has <a href="/research/#claims">a source file and stated limits</a>.</p>
+<h3>Attack it first</h3><p>We attack every grader before it ships, and publish what got through next to what did not.</p></div>
+<div class="stack"><h3>Plain labels</h3><p>Synthetic results say so. Products in beta say so. Plans are called plans.</p><h3>Corrections</h3><p>If something here is wrong, write to the address below. Changes to the product are listed in the <a href="/changelog/">changelog</a>.</p></div></div>"""
+    who = f"""<div class="stack"><p><b><a href="/people/dhruv-hegde/">Dhruv Hegde</a></b>, founder. Computer Science and Mathematics, University of Michigan.</p>
+<p>Dhruv made the engine, the task families, the replicas, the release gate and Guard, and wrote the papers behind them. You work with him directly, from the first Scan to the final report.</p>
+<p class="cap">University of Michigan is Dhruv’s affiliation. It does not mean the university endorses Scrumple.</p>
+<p><a href="{GITHUB}">GitHub</a> · <a href="/research/">Papers</a> · <a href="/deck/">Investor deck</a></p>
+<h3>The name</h3><p>To scrumple is a British word for crumpling paper. It suits a company whose test cases are invoices, receipts and emails.</p></div>""".replace("with him directly", "with the founder directly")
+    contact = f"""<div class="two-up"><div class="stack">{ADDRESS}{facts([("Good for", "A Scan, a quote, a pilot, a partnership or a security questionnaire"), ("Who reads it", "Dhruv Hegde, the founder"), ("What comes back", "A scope and a fixed price, or an answer"), ("Free Scan", "One page on one agent or environment, 48 hours")])}</div>{contact_form(TOPICS)}</div>"""
+    body = (intro("What Scrumple is", "Scrumple is a software company. It makes training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.", btn("Contact us", "#contact", True) + btn("See the case", "/#case"))
+            + sec("What we do", '<div class="stack"><p>Agents are starting to pay vendors, apply cash and close books. Before one does that for a real company, someone has to know what it does when a delivery is short, an email lies or a bank account changes. We make those cases, run the agent through them and grade the result from the ledger.</p></div>')
+            + sec("How we work", how, inset=True) + sec("Who makes it", who, sid="team") + sec("Contact", contact, sid="contact", inset=True))
+    about = {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Scrumple", "url": SITE + "/company/", "about": {"@id": SITE + "/#org"}}
+    return page("About Scrumple: the company, the founder and contact – Scrumple",
+                "Scrumple makes audits, release checks, training tasks and finance app replicas for AI agents that handle money. Founded by Dhruv Hegde. Contact details inside.",
+                "/company/", body, active="/company/", name="Company", extra_ld=[about])
 
 
 def prose_page(path: str, title: str, h1: str, lede: str, desc: str, html: str, active: str = "") -> str:
-    body = f"""<section class="ahead wrap"><h1 class="dsp t-page">{h1}</h1><p class="lede">{lede}</p></section>
-<section class="wrap" style="padding-bottom:128px"><div class="prose">{html}</div></section>"""
-    return page(title, desc, path, body, active=active)
+    body = f"""<article class="wrap"><header class="ahead"><h1>{h1}</h1><p class="lede">{lede}</p></header><div class="prose end">{html}</div></article>"""
+    return page(title, desc, path, body, active=active, name=h1)
 
 
 def security() -> str:
@@ -188,7 +105,7 @@ integrity OK  20 entries, head f0296364b2c03143</pre>
 <p>Nothing here states that Scrumple meets a particular regulation or card-network rule. Those obligations are agreed with each customer. A Guard protocol certificate records an independent test against our reading of a public specification; it is not a certification by any network or company.</p>
 <p>Report a security issue or ask for the questionnaire: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 """
-    return prose_page("/security/", "Security: data handling, audit trail and evidence · Scrumple", "Security",
+    return prose_page("/security/", "Security: data handling, audit trail and evidence – Scrumple", "Security",
                       "Your data stays where you put it. Every result can be checked.",
                       "How Scrumple handles customer data: synthetic cases first, deployment in your environment, a hash-chained audit trail and evidence a bank can verify.",
                       html)
@@ -196,7 +113,7 @@ integrity OK  20 entries, head f0296364b2c03143</pre>
 
 def privacy() -> str:
     html = f"""
-<p class="fog">Last updated 21 December 2026.</p>
+<p class="meta">Last updated 21 December 2026.</p>
 <h2>What this site does not do</h2>
 <ul>
 <li><b>No cookies.</b> The site sets no cookies, for tracking or anything else.</li>
@@ -215,13 +132,13 @@ def privacy() -> str:
 <p>Data a customer shares with us for an audit or a pilot is not covered by this notice. It is governed by the customer agreement; see <a href="/security/">Security</a>.</p>
 <p>Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 """
-    return prose_page("/privacy/", "Privacy notice · Scrumple", "Privacy", "Short, because this site collects very little.",
+    return prose_page("/privacy/", "Privacy notice – Scrumple", "Privacy", "Short, because this site collects very little.",
                       "Scrumple's website sets no cookies, runs no analytics and makes no third-party requests. The demo runs entirely in your browser.", html)
 
 
 def terms() -> str:
     html = f"""
-<p class="fog">Last updated 21 December 2026.</p>
+<p class="meta">Last updated 21 December 2026.</p>
 <h2>Customer agreements</h2>
 <p>Commercial terms for Scrumple’s products and services, including price, scope, data handling, confidentiality and liability, are set in each customer agreement. Nothing on this website is an offer that forms a contract on its own. Prices on the pricing page are starting prices and may change.</p>
 <h2>Website content</h2>
@@ -232,24 +149,21 @@ def terms() -> str:
 <p>Scrumple, its name and its mark belong to Scrumple. The public code repository states its own licence position; nothing on this website grants a licence to it.</p>
 <p>Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 """
-    return prose_page("/terms/", "Terms of use · Scrumple", "Terms", "Terms of use for this website. Plain and short.",
+    return prose_page("/terms/", "Terms of use – Scrumple", "Terms", "Terms of use for this website. Plain and short.",
                       "Terms of use for the Scrumple website: customer agreements, website content, products in beta or planned, and how to reach us with questions.", html)
 
 
 def not_found() -> str:
-    body = f"""<section class="wrap" style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding-top:40px;padding-bottom:80px">
-<svg viewBox="0 0 22 22" style="width:72px;height:72px" aria-hidden="true"><path fill="#16241D" d="M8 0h6v6H8zM16 0h6v6h-6zM0 16h6v6H0zM8 16h6v6H8z"/><path fill="#2FD283" d="M8 8h6v6H8z"/></svg>
-<h1 class="dsp t-page">Not here</h1><p class="body-l">That page does not exist, or it moved when the site was rebuilt.</p>
-<div class="row" style="justify-content:center"><a class="btn metal" href="/">Home</a><a class="btn line" href="/demo/">Try the demo</a></div></section>"""
-    return page("Page not found · Scrumple", "This page does not exist.", "/404.html", body)
+    body = intro("Page not found", "That page does not exist, or it moved. These are the usual destinations.", btn("Home", "/", True) + btn("Research", "/research/") + btn("Demo", "/demo/") + btn("Pricing", "/pricing/"))
+    return page("Page not found – Scrumple", "This page does not exist.", "/404.html", body, meta='<meta name="robots" content="noindex">')
 
 
 def redirect(to: str) -> str:
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved · Scrumple</title>
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved – Scrumple</title>
 <link rel="canonical" href="https://www.scrumple.org{to}"><meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url={to}"><style>body{{background:#040706;color:#EAF5EF;font-family:system-ui,sans-serif;padding:40px}}a{{color:#2FD283}}</style></head>
+<meta http-equiv="refresh" content="0; url={to}"><style>body{{background:#F8FAF8;color:#172B25;font-family:system-ui,sans-serif;padding:40px}}a{{color:#125640}}</style></head>
 <body><p>This page moved to <a href="{to}">{to}</a>.</p><script>location.replace({to!r}+location.hash)</script></body></html>
 """
 
 
-__all__ = ["company", "not_found", "pricing", "privacy", "redirect", "security", "terms", "MARK", "V"]
+__all__ = ["company", "not_found", "pricing", "privacy", "redirect", "security", "terms"]
