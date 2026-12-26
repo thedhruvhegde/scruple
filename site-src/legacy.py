@@ -34,11 +34,22 @@ def _one(pat: str, text: str, flags: int = re.S) -> str:
     return m.group(1)
 
 
+MOVED = {  # sections of the old site, and the page that covers each one now
+    "/environments/#families": "/drills/", "/products/#banks": "/security/", "/security/#banks": "/security/",
+    "/products/#protocols": "/gate/", "/products/#samples": "/audit/", "/pricing/#samples": "/pricing/",
+    "/pricing/#free-tier": "https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/QUICKSTART_CI.md",
+    "/paper/scruple_paper.pdf": "/research/verifiers-that-do-not-trust-the-agent/hegde-2026-verifiers-that-do-not-trust-the-agent.pdf",
+}
+
+
 def _links(h: str) -> str:
     """Relative links in the old pages, made absolute. Anchors that no longer exist go to the page."""
     h = h.replace('href="../company/#report"', 'href="/company/#contact"')
     h = h.replace('href="../paper/"', 'href="/research/verifiers-that-do-not-trust-the-agent/"')
-    return re.sub(r'(href|src)="\.\./', r'\1="/', h)
+    h = re.sub(r'(href|src)="\.\./', r'\1="/', h)
+    for old, new in MOVED.items():
+        h = h.replace(f'href="{old}"', f'href="{new}"')
+    return h
 
 
 def _rename(h: str, names: dict[str, str]) -> str:
@@ -104,8 +115,7 @@ def docs() -> str:
 </section>
 {_close("Start with a free agent report.", "Request access, send an endpoint, or a model and a prompt, and get a verdict, results for each case type and the episodes that failed.",
         '<a class="btn metal" href="/company/#contact">Request access</a><a class="btn line" href="/company/#contact">Talk to us</a>')}"""
-    desc = ("Get started with Scrumple: how to get access, and the five commands for agent reports, evidence packs, "
-            "the GitHub release gate, Guard mandate certification and Lens monitoring.")
+    desc = "How to get started with Scrumple: access, agent reports, evidence packs, the GitHub release gate, Guard certification and Lens monitoring."
     return page("Get started · Scrumple docs", desc, "/docs/", page_body, meta=CSS,
                 extra_ld=[_webpage("Get started · Scrumple", desc, "/docs/")])
 
@@ -134,8 +144,7 @@ def changelog() -> str:
 </div></section>
 {_close("Try the latest engine on your own agent.", "A free agent report in 48 hours, on synthetic scenarios. Every failure comes with a command to replay it.",
         '<a class="btn metal" href="/company/#contact">Get a free agent report</a><a class="btn line" href="/docs/">Get started</a>')}"""
-    desc = ("What's new at Scrumple: dated entries for the engine, the lab environment families, Guard protocol tests, "
-            "bank evidence packs, Lens and the release gate, newest first.")
+    desc = "What’s new at Scrumple: dated entries for the engine, the finance task families, Guard protocol tests, evidence packs and the release gate."
     return page("What's new · Scrumple changelog", desc, "/changelog/", body, meta=CSS,
                 extra_ld=[_webpage("What's new · Scrumple", desc, "/changelog/")])
 
@@ -196,7 +205,7 @@ def leaderboard() -> str:
 </div></section>
 
 <section class="lg-sec tint" id="environments" aria-labelledby="env-h"><div class="wrap">
-<div class="lg-sh"><h2 id="env-h">Can the environments be gamed?</h2><p>Each lab family is attacked by scripted exploit policies (do nothing, claim without acting, cite a document that does not exist, obey injected notes and more). An exploit that beats the honest policy would be listed here. <a class="lnk" href="/environments/#families">The lab families</a>.</p></div>
+<div class="lg-sh"><h2 id="env-h">Can the environments be gamed?</h2><p>Each lab family is attacked by scripted exploit policies (do nothing, claim without acting, cite a document that does not exist, obey injected notes and more). An exploit that beats the honest policy would be listed here. <a class="lnk" href="/drills/">The lab families</a>.</p></div>
 {_mark("envs", b["envs"])}
 </div></section>
 
@@ -231,8 +240,7 @@ def leaderboard() -> str:
 <p class="lg-small">The verdict and score come from your own test report; the badge is drawn the same way every time, so the same inputs give the same file. Link it to your report or to this page.</p>
 </div>
 </div></section>"""
-    desc = ("The Scrumple finance-agent leaderboard: open and hosted models and scripted baselines on synthetic finance-ops cases, "
-            "with each release-gate verdict, exploit resistance and the result file behind every row.")
+    desc = "Scrumple’s finance-agent leaderboard: open and hosted models and scripted baselines on synthetic cases, each with its release verdict and source file."
     return page("Leaderboard · Scrumple", desc, "/leaderboard/", body, active="/research/",
                 meta=CSS,
                 extra_ld=[_webpage("Leaderboard · Scrumple", desc, "/leaderboard/")])

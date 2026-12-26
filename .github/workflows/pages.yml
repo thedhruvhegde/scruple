@@ -41,6 +41,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/site/assets/readme"
           touch "$RUNNER_TEMP/site/.nojekyll"
       - name: push to gh-pages
+        id: push
         run: |
           git config user.name thedhruvhegde
           git config user.email dhegde@umich.edu
@@ -53,3 +54,19 @@ jobs:
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -qm "[~] publish site from main ${GITHUB_SHA::7}"
           git push origin gh-pages
+          echo "published=yes" >> "$GITHUB_OUTPUT"
+      # Bing, Yandex, Seznam and Naver read this list; Google uses the sitemap
+      - name: tell search engines which pages exist
+        if: steps.push.outputs.published == 'yes'
+        continue-on-error: true
+        run: |
+          sleep 90
+          python3 - <<'PY'
+          import json, pathlib, re, urllib.request
+          root = pathlib.Path(".")
+          key = next(p.stem for p in root.glob("*.txt") if re.fullmatch("[0-9a-f]{32}", p.stem))
+          urls = re.findall(r"<loc>(.*?)</loc>", (root / "sitemap.xml").read_text())
+          body = json.dumps({"host": "www.scrumple.org", "key": key, "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", body, {"Content-Type": "application/json; charset=utf-8"})
+          print(len(urls), "addresses sent, answer", urllib.request.urlopen(req, timeout=30).status)
+          PY

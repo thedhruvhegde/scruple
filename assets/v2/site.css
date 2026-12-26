@@ -1118,3 +1118,30 @@ main{overflow-x:clip}
 @media (max-width:980px){.st{opacity:1}}
 .bc-p{background:radial-gradient(85% 80% at 24% 8%,rgba(30,74,56,.6),transparent 66%),#0C1714}
 .ftile.pad>pre,.ftile.pad>.xmap{background:radial-gradient(85% 80% at 24% 8%,rgba(30,74,56,.6),transparent 66%),#0C1714}
+
+/* ===== Full-text papers: plain and few rules, meant to be restyled from here ===== */
+.ptext .phead{max-width:calc(860px + 2*var(--gut,0px))}.ptext .phead,.ptext>.prose{width:min(860px,calc(100vw - 40px));max-width:none;padding-left:0;padding-right:0;margin-left:auto;margin-right:auto}
+.ptext .phead h1{font-size:clamp(28px,3vw,42px);line-height:1.18}
+.ptext .prose{padding-bottom:96px}.ptext .prose h2{margin-bottom:.6em}
+.ptext .prose :target{scroll-margin-top:96px}.ptext [id]{scroll-margin-top:96px}
+.ptext .prose h3{font-size:20px;margin:1.8em 0 .5em}
+.ptext .prose p,.ptext .prose li,.ptext .csl-entry{overflow-wrap:anywhere}
+.ptext .toc{list-style:none;padding:0}.ptext .toc li::before{content:none}
+.ptext math{font-size:1.04em}
+.ptext math[display="block"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:.35em 0}
+.ptext .eqn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:.6em 0}
+.ptext .thm{margin:1.6em 0;padding-left:20px;border-left:2px solid var(--line)}
+.ptext .pf{margin:1.2em 0}.ptext .im{display:inline}
+.ptext .status{color:var(--fog);font-size:.9em}
+.ptext figure.float{margin:2.2em 0}
+.ptext figure.float img{display:block;max-width:100%;height:auto;margin:0 auto 12px;mix-blend-mode:multiply}
+.ptext figcaption{font-size:15px;line-height:1.6;color:var(--mist)}
+.ptext .tbl{overflow-x:auto;margin-bottom:12px}.ptext .tbl table{margin:0;font-size:14.5px;width:100%;display:table}
+.ptext .tbl td,.ptext .tbl th{padding:7px 12px 7px 0;text-transform:none;letter-spacing:0}
+.ptext .csl-entry{margin:0 0 .9em;padding-left:1.6em;text-indent:-1.6em;font-size:15.5px;line-height:1.6}
+.ptext pre{overflow-x:auto}
+.paper-a{font-size:16px;line-height:1.7;max-width:860px}
+.plist{list-style:none;margin:16px 0 0;padding:0;line-height:2}
+.mailbox{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:16px;grid-column:1/-1}
+.mailbox textarea{width:100%;font:inherit;font-size:14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+@media (max-width:700px){.ptext .im{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}.ptext .eqn{grid-template-columns:minmax(0,1fr)}.ptext .eqno{text-align:right}.ptext .tbl table{width:max-content;max-width:none}.ptext .tbl td,.ptext .tbl th{max-width:240px}}

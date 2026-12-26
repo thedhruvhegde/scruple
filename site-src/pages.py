@@ -101,7 +101,7 @@ def company() -> str:
 <div class="r stack" style="gap:18px;font-size:19px">
 <p><b>Dhruv Hegde</b>, founder. Computer Science and Mathematics, University of Michigan.</p>
 <p class="fog">Dhruv built the engine, the ledger-graded task families, the replicas, the release gate and Guard, and the paper behind them. You work with him directly, from the first Scan to the readout.</p>
-<p><a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="lnk" href="{GITHUB}">GitHub</a> · <a class="lnk" href="/paper/">Paper</a> · <a class="lnk" href="/deck/">Investor deck</a></p>
+<p><a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="lnk" href="{GITHUB}">GitHub</a> · <a class="lnk" href="/research/">Papers</a> · <a class="lnk" href="/deck/">Investor deck</a></p>
 </div></section>
 
 <section class="band rule"><div class="wrap sec two">
@@ -114,7 +114,7 @@ def company() -> str:
 <div class="stack" style="gap:18px"><h2 class="dsp t-sec">Contact sales</h2><p class="body-l">For a Scan, pricing, a pilot or a security questionnaire. Every message is read by the founder.</p>
 <p style="font-size:19px"><a class="lnk" href="mailto:{EMAIL}">{EMAIL}</a></p>
 <p class="fog" style="font-size:15px">The form writes an email in your own mail app. Nothing is sent from this page and nothing is stored.</p></div>
-<form class="form" id="cform">
+<form class="form" id="cform" data-mail="{EMAIL}">
 <label class="field">Name<input name="name" autocomplete="name" required></label>
 <label class="field">Work email<input name="email" type="email" autocomplete="email" required></label>
 <label class="field">Company<input name="company" autocomplete="organization"></label>
@@ -124,16 +124,10 @@ def company() -> str:
 </form>
 </div></section>
 """
-    script = f"""<script>
-document.getElementById("cform").addEventListener("submit",function(e){{e.preventDefault();var f=new FormData(e.target);
-var s="Scrumple: "+f.get("topic")+(f.get("company")?" for "+f.get("company"):"");
-var b=f.get("msg")+"\\n\\n"+f.get("name")+"\\n"+f.get("email")+(f.get("company")?"\\n"+f.get("company"):"");
-location.href="mailto:{EMAIL}?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(b);}});
-</script>"""
     about = {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Scrumple", "url": "https://www.scrumple.org/company/", "about": {"@id": "https://www.scrumple.org/#org"}}
     return page("About Scrumple: the company, the founder and how to reach us",
                 "Scrumple is a software company that makes training tasks, finance app replicas, audits and release checks for AI agents that handle money. Founded by Dhruv Hegde.",
-                "/company/", body, active="/company/", scripts=script + cad_js(V, BUILD), extra_ld=[about])
+                "/company/", body, active="/company/", scripts=cad_js(V, BUILD), extra_ld=[about])
 
 
 def prose_page(path: str, title: str, h1: str, lede: str, desc: str, html: str, active: str = "") -> str:
@@ -196,7 +190,7 @@ integrity OK  20 entries, head f0296364b2c03143</pre>
 """
     return prose_page("/security/", "Security: data handling, audit trail and evidence · Scrumple", "Security",
                       "Your data stays where you put it. Every result can be checked.",
-                      "How Scrumple handles customer data: synthetic cases first, deployment in your environment, tokenisation, a hash-chained audit trail and evidence packs a bank can verify.",
+                      "How Scrumple handles customer data: synthetic cases first, deployment in your environment, a hash-chained audit trail and evidence a bank can verify.",
                       html)
 
 
@@ -239,7 +233,7 @@ def terms() -> str:
 <p>Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 """
     return prose_page("/terms/", "Terms of use · Scrumple", "Terms", "Terms of use for this website. Plain and short.",
-                      "Terms of use for the Scrumple website.", html)
+                      "Terms of use for the Scrumple website: customer agreements, website content, products in beta or planned, and how to reach us with questions.", html)
 
 
 def not_found() -> str:

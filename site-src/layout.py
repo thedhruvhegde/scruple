@@ -12,7 +12,7 @@ LINKEDIN = ""  # add the company page URL once it is known
 SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
 PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261225c"
+BUILD = "20261226b"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -82,14 +82,19 @@ def ld(obj: dict) -> str:
 
 def crumbs(path: str, title: str) -> dict:
     items = [{"@type": "ListItem", "position": 1, "name": "Scrumple", "item": SITE + "/"}]
+    up = {"journal": ("Journal", "/journal/"), "research": ("Research", "/research/"), "people": ("Company", "/company/")}.get(path.split("/")[1])
+    if up and path != up[1]:
+        items.append({"@type": "ListItem", "position": 2, "name": up[0], "item": SITE + up[1]})
     if path != "/":
-        items.append({"@type": "ListItem", "position": 2, "name": title, "item": SITE + path})
+        items.append({"@type": "ListItem", "position": len(items) + 1, "name": title, "item": SITE + path})
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
 def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list[dict] | None = None,
          og_type: str = "website", preload: list[str] | None = None, meta: str = "") -> str:
     url = SITE + path
+    if len(title) > 62:  # search results cut long titles, and show the site name on their own line
+        title = title.removesuffix(" · Scrumple")
     blocks = [ORG, WEBSITE, PERSON] if path == "/" else [ORG]
     blocks = [*blocks, crumbs(path, title.split(":")[0].split(" · ")[0]), *(extra_ld or [])]
     pre = "".join(f'<link rel="preload" as="image" href="{p}" fetchpriority="high">' for p in (preload or []))
@@ -104,6 +109,7 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 {meta}
 <meta name="theme-color" content="#FBFBF9">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Scrumple">
 <meta property="og:title" content="{escape(title)}">
@@ -122,6 +128,7 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <link rel="icon" href="{V}/img/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{V}/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="Scrumple research and journal" href="/feed.xml">
 <link rel="preload" href="{V}/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{V}/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 {pre}<link rel="stylesheet" href="{V}/kit.css?v={BUILD}">

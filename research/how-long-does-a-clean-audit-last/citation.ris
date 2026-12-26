@@ -1,0 +1,17 @@
+TY  - UNPB
+AU  - Hegde, Dhruv
+TI  - How Long Does a Clean Audit Last? Audit Budgets for Reinforcement Learning under Policy Drift
+PY  - 2026
+DA  - 2026/12/25
+PB  - University of Michigan
+M3  - Preprint
+AB  - A verifier may reward incorrect answers so rarely that an initial audit finds none. Reinforcement learning can then make those errors common. How much inspection is needed to detect the change by the time a specified fraction of attempts exploits the verifier? For a fixed exploit event and an auditor with known minimum sensitivity, we derive sharp limits on how far a policy can move after a clean audit. Under a bound on the largest increase in log likelihood, the required initial sample grows exponentially with drift. Replenishing the audit after each update instead gives a cost bound linear in cumulative drift and controls the probability of any missed crossing over training. We give a finite-horizon lower bound, an exact rule for integer batches and a sampled test for updates that exceed the proposed drift bound. In 90,000 simulated training paths, drift-based auditing had the lowest miss rate among five schedules in each of nine settings calibrated to similar spending. At the largest step size and horizon, it missed a crossing in 0.81% of paths versus 16.29% for upfront inspection. Experiments with arithmetic policies and a pendulum illustrate where the assumptions hold and where they fail. The guarantee concerns detection on the monitored distribution. It does not guarantee task accuracy or transfer to new prompts.
+KW  - reinforcement learning
+KW  - reward hacking
+KW  - sequential testing
+KW  - policy drift
+KW  - verifier error
+LA  - en
+UR  - https://www.scrumple.org/research/how-long-does-a-clean-audit-last/
+L1  - https://www.scrumple.org/research/how-long-does-a-clean-audit-last/hegde-2026-how-long-does-a-clean-audit-last.pdf
+ER  - 

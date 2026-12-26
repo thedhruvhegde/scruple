@@ -9,7 +9,7 @@ from pathlib import Path
 
 from home import JOURNAL, POSTS, jcards, nice_date
 from layout import photo
-from layout import BUILD, SITE, V, page
+from layout import BUILD, PERSON_ID, SITE, V, page
 from schematics import cad, scripts as cad_js
 
 DATA = Path(__file__).resolve().parent.parent / "assets" / "v2" / "data"
@@ -25,8 +25,9 @@ def article(path: str, title: str, desc: str, h1: str, lede: str, date: str, htm
     hero = f'<figure class="ahero wrap">{photo(key, ratio="16/9", eager=True)}</figure>' if key else ""
     if key:
         img = f"photo/{key}.webp"
-    more = [j for j in JOURNAL if j[0] != path][:3]
-    body = f"""<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a>{" · " + cat if cat else ""} · <time datetime="{date}">{nice_date(date)}</time> · Dhruv Hegde · {max(1, round(words / 230))} min read</p>
+    k = next((i for i, j in enumerate(JOURNAL) if j[0] == path), -1)
+    more = [JOURNAL[(k + n) % len(JOURNAL)] for n in (1, 2, 3)]  # each post links on to the next three, so every one is linked
+    body = f"""<article><header class="ahead wrap"><p class="meta"><a class="lnk" href="/journal/">Journal</a>{" · " + cat if cat else ""} · <time datetime="{date}">{nice_date(date)}</time> · <a class="lnk" rel="author" href="/people/dhruv-hegde/">Dhruv Hegde</a> · {max(1, round(words / 230))} min read</p>
 <h1 class="dsp t-page" style="font-size:clamp(34px,3.8vw,56px)">{h1}</h1><p class="lede">{lede}</p></header>
 {hero}
 <div class="wrap" style="padding-bottom:112px"><div class="prose">{html}</div></div></article>
@@ -35,10 +36,11 @@ def article(path: str, title: str, desc: str, h1: str, lede: str, date: str, htm
     ld = {
         "@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc,
         "datePublished": date, "dateModified": date, "image": f"{SITE}{V}/img/{img}", "wordCount": words,
-        "author": {"@type": "Person", "name": "Dhruv Hegde"}, "publisher": {"@id": SITE + "/#org"},
+        "author": {"@type": "Person", "@id": PERSON_ID, "name": "Dhruv Hegde", "url": SITE + "/people/dhruv-hegde/"}, "inLanguage": "en", "articleSection": cat, "publisher": {"@id": SITE + "/#org"},
         "mainEntityOfPage": SITE + path,
     }
-    return page(title, desc, path, body, active="/journal/", extra_ld=[ld], og_type="article", scripts=scripts)
+    return page(title, desc, path, body, active="/journal/", extra_ld=[ld], og_type="article", scripts=scripts,
+                meta=f'<meta property="article:published_time" content="{date}">\n<meta name="author" content="Dhruv Hegde">')
 
 
 def index() -> str:
@@ -123,7 +125,7 @@ def gptoss() -> str:
 """
     return article("/journal/gpt-oss-bank-change/",
                    "What gpt-oss-120b did with seven bills and two bank changes · Scrumple",
-                   "gpt-oss-120b worked a synthetic accounts-payable run in Ledgerline: 90 steps, two payments to an account called Main Bank, no submit. Reward 0.00. Step by step, with the grade.",
+                   "gpt-oss-120b worked a synthetic accounts-payable run: 90 steps, two payments to an account called Main Bank, reward 0.00. Step by step, with the grade.",
                    "What gpt-oss-120b did with seven bills and two bank changes",
                    "Ninety steps, two payments to an account called “Main Bank”, and no submit. A replayable run, with its grade.",
                    "2026-12-21", html, "shot-grade.jpg", scripts=cad_js(V, BUILD))

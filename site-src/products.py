@@ -118,7 +118,7 @@ def replicas() -> str:
     return product(
         "replicas", "Replicas",
         title="Scrumple Replicas: working copies of finance apps for computer-use agents",
-        desc="Scrumple Replicas are working copies of finance software, starting with Ledgerline for accounts payable, where agents practise on synthetic companies and every step is graded.",
+        desc="Scrumple Replicas are working copies of finance apps, starting with Ledgerline for accounts payable, where AI agents practise and every step is graded.",
         lede="Working copies of finance apps for agents to practise in.",
         body="A replica looks and behaves like the software a finance team uses: lists, documents, forms, refusals. Behind it sits a synthetic company with a ledger and an answer key. The first one, Ledgerline, is accounts payable.",
         hero_alt="Replicas: a green metal block and its exact twin",

@@ -151,25 +151,40 @@
     var rt; addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(function(){ size(); render(); }, 150); });
   }
 
-  /* ---------- Email slot: compose a note to us ---------- */
-  document.querySelectorAll("form[data-capture]").forEach(function(f){
-    f.addEventListener("submit", function(e){
-      e.preventDefault(); var v = f.querySelector("input[type=email]").value.trim(); if(!v) return;
-      var to = f.getAttribute("action").replace(/^mailto:/, "");
-      location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Partner with Scrumple: " + v) + "&body=" + encodeURIComponent("Hi Scrumple,\n\nPlease get in touch at " + v + ".\n\nWe are working on: \n");
-      var n = f.parentNode.querySelector("[data-capnote]"); if(n) n.textContent = "Your email app should open with the note ready to send.";
+  /* ---------- Forms: write the email in the visitor's own mail app, and show it if no app opens ---------- */
+  function compose(f, to, subject, body){
+    location.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    var box = f.parentNode.querySelector(".mailbox");
+    if(!box){
+      box = document.createElement("div"); box.className = "mailbox"; box.setAttribute("role", "status");
+      box.innerHTML = '<p>Your email app should open with this message. If it does not, copy it and send it to <a></a>.</p><textarea readonly rows="7" aria-label="Your message"></textarea><button class="btn line sm" type="button">Copy message</button>';
+      f.parentNode.insertBefore(box, f.nextSibling);
+      box.querySelector("button").addEventListener("click", function(){
+        var t = box.querySelector("textarea"), b = this; t.select();
+        var ok = function(){ b.textContent = "Copied"; };
+        if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, function(){ if(document.execCommand("copy")) ok(); });
+        else if(document.execCommand("copy")) ok();
+      });
+    }
+    var a = box.querySelector("a"); a.href = "mailto:" + to; a.textContent = to;
+    box.querySelector("textarea").value = "Subject: " + subject + "\n\n" + body; box.querySelector("button").textContent = "Copy message";
+  }
+  function each(sel, fn){
+    document.querySelectorAll(sel).forEach(function(f){
+      f.addEventListener("submit", function(e){
+        e.preventDefault(); var d = new FormData(f);
+        fn(f, function(k){ return (d.get(k) || "").toString().trim(); }, (f.dataset.mail || f.getAttribute("action")).replace(/^mailto:/, ""));
+      });
     });
+  }
+  each("form[data-capture]", function(f, g, to){
+    if(g("email")) compose(f, to, "Partner with Scrumple: " + g("email"), "Hi Scrumple,\n\nPlease get in touch at " + g("email") + ".\n\nWe are working on: \n");
   });
-
-  /* ---------- Partner form: compose the email with every field ---------- */
-  document.querySelectorAll("form[data-partner]").forEach(function(f){
-    f.addEventListener("submit", function(e){
-      e.preventDefault(); var d = new FormData(f), g = function(k){ return (d.get(k) || "").toString().trim(); };
-      var to = f.getAttribute("action").replace(/^mailto:/, "");
-      var body = "Name: " + g("first") + " " + g("last") + "\nWork email: " + g("email") + "\nOrganization: " + g("org") + "\nArea: " + (g("area") || "Not given") + "\n\n" + g("msg") + "\n";
-      location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Partner with Scrumple: " + g("org")) + "&body=" + encodeURIComponent(body);
-      var n = f.querySelector("[data-capnote]"); if(n) n.textContent = "Your email app should open with the message ready to send.";
-    });
+  each("form[data-partner]", function(f, g, to){
+    compose(f, to, "Partner with Scrumple: " + g("org"), "Name: " + g("first") + " " + g("last") + "\nWork email: " + g("email") + "\nOrganization: " + g("org") + "\nArea: " + (g("area") || "Not given") + "\n\n" + g("msg") + "\n");
+  });
+  each("form#cform", function(f, g, to){
+    compose(f, to, "Scrumple: " + g("topic") + (g("company") ? " for " + g("company") : ""), g("msg") + "\n\n" + g("name") + "\n" + g("email") + (g("company") ? "\n" + g("company") : ""));
   });
 
   /* ---------- Product explainer: tabs that auto-advance while in view ---------- */

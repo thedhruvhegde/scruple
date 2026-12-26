@@ -199,7 +199,7 @@ def player() -> str:
 RESOURCES = [
     ("/demo/", "Demo", "Work a pay run in Ledgerline yourself, graded in your browser."),
     ("/docs/", "Documentation", "Run Ledgerline and the graders on your own agent, on any seed."),
-    ("/paper/", "Paper", "The method: seeded cases, ledger graders and the exploit library."),
+    ("/research/verifiers-that-do-not-trust-the-agent/", "Paper", "The method: seeded cases, ledger graders and the exploit library."),
     ("/leaderboard/", "Leaderboard", "How open models score on the same rehearsals."),
     ("/security/", "Security", "How we handle your agents, data and reports."),
     ("/changelog/", "Changelog", "What changed in each release."),
@@ -555,7 +555,7 @@ def home() -> str:
 """
     return page(
         "Scrumple: AI payment agent testing, RL environments and verifiers | Dhruv Hegde",
-        "Scrumple tests AI agents that move money: ledger-graded audits and release checks for payment-agent teams, finance RL environments and app replicas for AI labs. Founded by Dhruv Hegde.",
+        "Scrumple tests AI agents that move money: ledger-graded audits, release checks, finance RL environments and app replicas. Founded by Dhruv Hegde.",
         "/",
         body,
         scripts="".join(f'<script src="{V}/{n}.js?v={BUILD}" defer></script>' for n in ("cad", "cash", "home")),

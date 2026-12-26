@@ -1,0 +1,133 @@
+{
+ "pages": 31,
+ "toc": [
+  [
+   "sec-1",
+   "1. Introduction"
+  ],
+  [
+   "sec-setting",
+   "2. Setting and notation"
+  ],
+  [
+   "sec-verifiers",
+   "3. Verifier design: anchoring to the ledger and the trace"
+  ],
+  [
+   "sec-sequential",
+   "4. Anytime-valid paired test"
+  ],
+  [
+   "sec-stratified",
+   "5. Stratified guarantees for rare case types"
+  ],
+  [
+   "sec-planning",
+   "6. Planning and the cap tax"
+  ],
+  [
+   "sec-betting",
+   "7. Variance-adaptive betting and a floor from observed data"
+  ],
+  [
+   "sec-decision",
+   "8. Asymmetric costs"
+  ],
+  [
+   "sec-composition",
+   "9. What the whole promote decision guarantees"
+  ],
+  [
+   "sec-hacking",
+   "10. Hacking-gap bounds"
+  ],
+  [
+   "sec-experiments",
+   "11. Experiments"
+  ],
+  [
+   "sec-aitypes",
+   "12. Agent types: the objective matters more than the learner"
+  ],
+  [
+   "sec-situations",
+   "13. Real situations: grounded scenarios and complaint timeliness"
+  ],
+  [
+   "sec-improve",
+   "14. What broke, and what we fixed"
+  ],
+  [
+   "sec-limits",
+   "15. Limitations"
+  ],
+  [
+   "sec-related",
+   "16. Related work"
+  ],
+  [
+   "references",
+   "References"
+  ],
+  [
+   "app-repro",
+   "A. Reproducibility: where every number comes from"
+  ]
+ ],
+ "references": [
+  "Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman, and Dan Mané. Concrete problems in AI safety. arXiv:1606.06565, 2016.",
+  "Søren Asmussen and Peter W. Glynn. Stochastic Simulation: Algorithms and Analysis. Springer, 2007.",
+  "Rudolf Avenhaus, Bernhard von Stengel, and Shmuel Zamir. Inspection games. In Handbook of Game Theory with Economic Applications, volume 3. Elsevier, 2002.",
+  "Gary S. Becker. Crime and punishment: an economic approach. Journal of Political Economy, 76 (2): 169–217, 1968.",
+  "James O. Berger. Statistical Decision Theory and Bayesian Analysis. Springer, 2nd edition, 1985.",
+  "Roger L. Berger. Multiparameter hypothesis testing and acceptance sampling. Technometrics, 24 (4): 295–300, 1982.",
+  "Stéphane Boucheron, Gábor Lugosi, and Pascal Massart. Concentration Inequalities: A Nonasymptotic Theory of Independence. Oxford University Press, 2013.",
+  "Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, Christopher Hesse, and John Schulman. Training verifiers to solve math word problems. arXiv:2110.14168, 2021.",
+  "Thomas M. Cover and Joy A. Thomas. Elements of Information Theory. Wiley, 2nd edition, 2006.",
+  "Alex Deng, Ya Xu, Ron Kohavi, and Toby Walker. Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. In Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM), 2013.",
+  "Rick Durrett. Probability: Theory and Examples. Cambridge University Press, 5th edition, 2019.",
+  "Dean P. Foster and Robert A. Stine. α-investing: a procedure for sequential control of expected false discoveries. Journal of the Royal Statistical Society Series B, 70 (2): 429–444, 2008.",
+  "Joshua S. Gans and Richard T. Holden. When does randomized oversight align AI agents that can conceal? Working Paper 35878, National Bureau of Economic Research, 2026. Found by search; not read by the authors of this paper.",
+  "Leo Gao, John Schulman, and Jacob Hilton. Scaling laws for reward model overoptimization. In Proceedings of the 40th International Conference on Machine Learning (ICML), 2023.",
+  "Paul Glasserman and David D. Yao. Some guidelines and guarantees for common random numbers. Management Science, 38 (6): 884–908, 1992.",
+  "Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger. AI control: improving safety despite intentional subversion. In Proceedings of the 41st International Conference on Machine Learning (ICML), 2024.",
+  "Peter Grünwald. Beyond Neyman–Pearson: e-values enable hypothesis testing with a data-driven alpha. Proceedings of the National Academy of Sciences, 121 (39), 2024.",
+  "Peter Grünwald, Rianne de Heide, and Wouter Koolen. Safe testing. Journal of the Royal Statistical Society Series B, 2024.",
+  "J. L. Hodges and E. L. Lehmann. The use of previous experience in reaching statistical decisions. Annals of Mathematical Statistics, 23 (3): 396–407, 1952.",
+  "Wassily Hoeffding. Probability inequalities for sums of bounded random variables. Journal of the American Statistical Association, 58 (301): 13–30, 1963.",
+  "Junya Honda and Akimichi Takemura. An asymptotically optimal bandit algorithm for bounded support models. In Proceedings of the 23rd Conference on Learning Theory (COLT), 2010.",
+  "Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, and Jasjeet Sekhon. Time-uniform, nonparametric, nonasymptotic confidence sequences. Annals of Statistics, 49 (2): 1055–1080, 2021.",
+  "Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan. SWE-bench: can language models resolve real-world GitHub issues? In International Conference on Learning Representations (ICLR), 2024.",
+  "Ramesh Johari, Pete Koomen, Leonid Pekelis, and David Walsh. Peeking at A/B tests: why it matters, and what to do about it. In Proceedings of the 23rd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2017.",
+  "Emilie Kaufmann, Olivier Cappé, and Aurélien Garivier. On the complexity of best-arm identification in multi-armed bandit models. Journal of Machine Learning Research, 17 (1): 1–42, 2016.",
+  "John L. Kelly. A new interpretation of information rate. Bell System Technical Journal, 35 (4): 917–926, 1956.",
+  "Ron Kohavi, Diane Tang, and Ya Xu. Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing. Cambridge University Press, 2020.",
+  "Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy Lee, Jan Leike, John Schulman, Ilya Sutskever, and Karl Cobbe. Let’s verify step by step. In International Conference on Learning Representations (ICLR), 2024.",
+  "Michael Lindon et al. Rapid regression detection in software deployments through sequential testing. arXiv:2205.14762, 2022.",
+  "Xiao Liu, Hao Yu, Hanchen Zhang, Yifan Xu, Xuanyu Lei, Hanyu Lai, Yu Gu, Hangliang Ding, Kaiwen Men, Kejuan Yang, et al. AgentBench: evaluating LLMs as agents. In International Conference on Learning Representations (ICLR), 2024.",
+  "David Manheim and Scott Garrabrant. Categorizing variants of Goodhart’s law. arXiv:1803.04585, 2018.",
+  "Ruth Marcus, Eric Peritz, and K. R. Gabriel. On closed testing procedures with special reference to ordered analysis of variance. Biometrika, 63 (3): 655–660, 1976.",
+  "Alexander Pan, Kush Bhatia, and Jacob Steinhardt. The effects of reward misspecification: mapping and mitigating misaligned models. In International Conference on Learning Representations (ICLR), 2022.",
+  "Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer. Game-theoretic statistics and safe anytime-valid inference. Statistical Science, 38 (4): 576–601, 2023.",
+  "Herbert Robbins. Statistical methods related to the law of the iterated logarithm. Annals of Mathematical Statistics, 41 (5): 1397–1409, 1970.",
+  "Bruce Schneier and John Kelsey. Secure audit logs to support computer forensics. ACM Transactions on Information and System Security, 2 (2): 159–176, 1999.",
+  "Glenn Shafer and Vladimir Vovk. Game-Theoretic Foundations for Probability and Finance. Wiley, 2019.",
+  "Joar Skalse, Nikolaus Howe, Dmitrii Krasheninnikov, and David Krueger. Defining and characterizing reward hacking. In Advances in Neural Information Processing Systems (NeurIPS), 2022.",
+  "Jacob V. Spertus and Philip B. Stark. Sweeter than SUITE: supermartingale stratified union-intersection tests of elections. arXiv:2207.03379, 2022.",
+  "Jean Ville. Étude critique de la notion de collectif. Gauthier-Villars, Paris, 1939.",
+  "Vladimir Vovk and Ruodu Wang. E-values: calibration, combination and applications. Annals of Statistics, 49 (3): 1736–1754, 2021.",
+  "Ruodu Wang and Aaditya Ramdas. False discovery rate control with e-values. Journal of the Royal Statistical Society Series B, 84 (3): 822–852, 2022.",
+  "Ian Waudby-Smith and Aaditya Ramdas. Estimating means of bounded random variables by betting. Journal of the Royal Statistical Society Series B, 86 (1): 1–27, 2024.",
+  "Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan. τ-bench: a benchmark for tool-agent-user interaction in real-world domains. arXiv:2406.12045, 2024."
+ ],
+ "counts": {
+  "sec": 1,
+  "sub": 0,
+  "thm": 0,
+  "equation": 11,
+  "figure": 14,
+  "table": 10,
+  "algorithm": 2,
+  "drawings": 16
+ }
+}
