@@ -5,7 +5,8 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: [CNAME, index.html, earth.js, globe.js, ocean.js, wonders.js, nav.js, field.js, site.css, pages.css, 404.html, robots.txt, sitemap.xml, "assets/**", "results/**", "leaderboard/**", "paper/**", "pilot/**", "environments/**", "deck/**", "products/**", "solutions/**", "pricing/**", "security/**", "company/**", "privacy/**", "terms/**", "docs/**", "changelog/**", .github/workflows/pages.yml]
+    # everything except the engine and the tooling is the site, so a new page can never be left out
+    paths-ignore: ["engine/**", "integrations/**", "tools/**", "site-src/**", README.md, action.yml]
   workflow_dispatch:
 
 permissions:
@@ -23,13 +24,19 @@ jobs:
       - name: collect site files
         run: |
           mkdir "$RUNNER_TEMP/site"
-          cp CNAME index.html earth.js globe.js ocean.js wonders.js nav.js field.js site.css pages.css 404.html robots.txt sitemap.xml "$RUNNER_TEMP/site/"
-          # assets/ carries the downloadable sample reports in assets/samples
-          cp -r assets "$RUNNER_TEMP/site/"
+          tar -c --exclude=./.git --exclude=./.github --exclude=./engine --exclude=./integrations --exclude=./tools --exclude=./site-src \
+            --exclude=./README.md --exclude=./action.yml --exclude=./.gitignore --exclude=./.vercelignore . | tar -x -C "$RUNNER_TEMP/site"
+          # every address in the sitemap must be a file we are about to publish
+          python3 - "$RUNNER_TEMP/site" <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          urls = re.findall(r"<loc>https://www\.scrumple\.org(/.*?)</loc>", (root / "sitemap.xml").read_text())
+          gone = [u for u in urls if not (root / u.strip("/") / ("index.html" if u.endswith("/") else "")).is_file()]
+          print(len(urls), "sitemap addresses checked")
+          sys.exit(f"missing from the published site: {gone}" if gone or not urls else 0)
+          PY
           test -f "$RUNNER_TEMP/site/assets/samples/suite_report_sample.pdf"
-          # the home page earth's textures (NASA Blue Marble / Black Marble, public domain), read by earth.js
           for f in earth-day.webp earth-lights.webp earth-bump.webp earth-water.png; do test -f "$RUNNER_TEMP/site/assets/img/earth/$f"; done
-          for d in results leaderboard paper pilot environments deck products solutions pricing security company privacy terms docs changelog; do if [ -d "$d" ]; then cp -r "$d" "$RUNNER_TEMP/site/"; fi; done
           find "$RUNNER_TEMP/site" -name '*.py' -delete
           rm -rf "$RUNNER_TEMP/site/assets/readme"
           touch "$RUNNER_TEMP/site/.nojekyll"
