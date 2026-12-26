@@ -1,4 +1,4 @@
-/* Scrumple: menus, copy buttons, email drafts, the step viewer and the grade example. Every page works without it. */
+/* Scrumple: menus, copy buttons, email drafts, the sliding steps, the opening film and the grade example. Every page works without it. */
 (function(){
   "use strict";
   var S = window.Scrumple = window.Scrumple || {}, d = document;
@@ -41,18 +41,44 @@
     });
   });
 
-  /* key steps: all four are in the page; with scripts on, one shows at a time */
+  /* key steps: all four are in the page. On a wide screen they slide past as you scroll; elsewhere they swipe. */
   all("[data-viewer]", function(v){
-    var ev = [].slice.call(v.querySelectorAll(".ev")), tabs = [].slice.call(v.querySelectorAll(".vtabs a")), at = 0, say = v.querySelector("[data-say]");
-    var prev = v.querySelector("[data-prev]"), next = v.querySelector("[data-next]");
-    function show(i, speak){ at = i; ev.forEach(function(e, k){ e.hidden = k !== i; }); tabs.forEach(function(t, k){ if(k === i) t.setAttribute("aria-current", "step"); else t.removeAttribute("aria-current"); });
-      prev.disabled = !i; next.disabled = i === ev.length - 1; if(speak) say.textContent = "Showing " + ev[i].querySelector("h3").textContent; }
-    function hash(){ var i = ev.findIndex(function(e){ return "#" + e.id === location.hash; }); if(i >= 0){ show(i); return true; } }
-    tabs.forEach(function(t, i){ t.addEventListener("click", function(e){ e.preventDefault(); history.replaceState(null, "", t.hash); show(i, true); }); });
-    prev.addEventListener("click", function(){ show(at - 1, true); if(prev.disabled) next.focus(); }); next.addEventListener("click", function(){ show(at + 1, true); if(next.disabled) prev.focus(); });
-    v.querySelector(".vnav").hidden = false;
-    if(hash()) ev[at].scrollIntoView(); else show(0);
-    addEventListener("hashchange", function(){ if(hash()) ev[at].scrollIntoView(); });
+    var stage = v.querySelector(".vstage"), win = v.querySelector(".vwin"), track = v.querySelector(".vtrack"), ev = [].slice.call(v.querySelectorAll(".ev")), tabs = [].slice.call(v.querySelectorAll(".vtabs a")), say = v.querySelector("[data-say]");
+    var last = ev.length - 1, pinned = false, at = -1, x = 0, raf = 0, step = 0, top = 0, fit = 0, wide = matchMedia("(min-width:1024px)");
+    function mark(i){ if(i === at) return; at = i; tabs.forEach(function(t, k){ if(k === i) t.setAttribute("aria-current", "step"); else t.removeAttribute("aria-current"); }); }
+    function smooth(p){ var i = Math.min(last, Math.floor(p)), f = p - i; f = Math.max(0, Math.min(1, (f - .3) / .55)); return Math.min(last, i + f * f * (3 - 2 * f)); }
+    function goal(){ return Math.max(0, Math.min(last + .3, (scrollY - top) / step)); }
+    function draw(){ raf = 0; if(!pinned) return; var p = goal(), t = smooth(p), d = t - x; x = Math.abs(d) < .0008 ? t : x + d * .2;
+      track.style.transform = "translate3d(" + (-x * (ev[1].offsetLeft - ev[0].offsetLeft)) + "px,0,0)"; tabs.forEach(function(e, k){ e.style.setProperty("--p", Math.max(0, Math.min(1, p - k + (k === last ? .7 : 0))).toFixed(3)); }); mark(Math.round(x)); if(x !== t) raf = requestAnimationFrame(draw); }
+    function tick(){ if(!raf) raf = requestAnimationFrame(draw); }
+    function go(i, quick){ if(pinned) scrollTo({top:top + step * (i + (i ? .02 : 0)), behavior:quick || S.rm.matches ? "auto" : "smooth"}); else win.scrollTo({left:ev[i].offsetLeft - ev[0].offsetLeft, behavior:quick || S.rm.matches ? "auto" : "smooth"}); if(quick && pinned){ x = i; draw(); } }
+    function height(){ if(!pinned && at >= 0) win.style.height = ev[at].offsetHeight + 24 + "px"; }
+    function layout(){
+      v.classList.add("on"); v.classList.remove("pin"); v.style.height = ""; track.style.transform = ""; win.style.height = "";
+      v.classList.add("pin"); var h = stage.offsetHeight; pinned = wide.matches && !S.rm.matches && h + 24 <= innerHeight;
+      if(pinned){ win.scrollLeft = 0; step = Math.round(innerHeight * .75); fit = Math.max(12, Math.min(96, (innerHeight - h) / 2)); stage.style.top = fit + "px"; v.style.height = h + step * (last + .3) + "px"; top = v.getBoundingClientRect().top + scrollY - fit; win.removeAttribute("tabindex"); x = smooth(goal()); draw(); }
+      else { v.classList.remove("pin"); win.tabIndex = 0; mark(Math.max(0, at)); go(at, true); height(); }
+    }
+    function find(h){ return ev.findIndex(function(e){ return "#" + e.id === h; }); }
+    function show(i, quick, talk){ if(!pinned){ v.scrollIntoView({behavior:quick || S.rm.matches ? "auto" : "smooth", block:"start"}); mark(i); height(); } go(i, quick); if(talk) say.textContent = "Showing " + ev[i].querySelector("h3").textContent; }
+    d.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest('a[href^="#step-"]'), i = a ? find(a.hash) : -1; if(i < 0) return; e.preventDefault(); history.replaceState(null, "", a.hash); if(!pinned && v.contains(a)){ go(i); say.textContent = "Showing " + ev[i].querySelector("h3").textContent; } else show(i, false, true); });
+    win.addEventListener("focusin", function(e){ var i = ev.findIndex(function(n){ return n.contains(e.target); }); if(pinned && i >= 0 && i !== Math.round(smooth(goal()))) go(i, true); });
+    var rest; win.addEventListener("scroll", function(){ if(pinned) return; mark(Math.max(0, Math.min(last, Math.round(win.scrollLeft / (ev[1].offsetLeft - ev[0].offsetLeft))))); clearTimeout(rest); rest = setTimeout(height, 120); }, {passive:true});
+    addEventListener("scroll", function(){ if(pinned) tick(); }, {passive:true});
+    var w = 0; function again(){ layout(); var i = find(location.hash); if(!w && i >= 0) show(i, true); w = innerWidth; }
+    addEventListener("resize", function(){ if(innerWidth !== w || pinned || wide.matches) layout(); w = innerWidth; });
+    new ResizeObserver(function(){ if(pinned) top = v.getBoundingClientRect().top + scrollY - fit; }).observe(d.body);
+    addEventListener("hashchange", function(){ var i = find(location.hash); if(i >= 0) show(i, true); });
+    (d.fonts && d.fonts.ready || Promise.resolve()).then(again);
+  });
+
+  /* the opening film: loads after the page, stops off screen, and has a pause button */
+  all("[data-open]", function(o){
+    var f = o.querySelector("video"), b = o.querySelector("[data-hold]"), on = !S.rm.matches && !(navigator.connection && navigator.connection.saveData), vis = true;
+    function set(){ o.classList.toggle("paused", !on); b.setAttribute("aria-pressed", String(!on)); if(on && vis){ if(!f.src) f.src = f.dataset.src; f.play().catch(function(){}); } else f.pause(); o.dispatchEvent(new Event("motion")); }
+    if(S.rm.matches) return;
+    b.hidden = false; b.addEventListener("click", function(){ on = !on; set(); });
+    new IntersectionObserver(function(e){ vis = e[0].isIntersecting; set(); }).observe(o);
   });
 
   all("[data-grade]", function(g){
