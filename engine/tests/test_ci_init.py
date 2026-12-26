@@ -14,11 +14,12 @@ from scruple.ci.init import (
     ACTION_REPO,
     CANDIDATE_PATH,
     CONFIG_PATH,
+    STARTER_CASES,
     WORKFLOW_PATH,
     init_repo,
     starter_workflow,
 )
-from scruple.ci.plans import API_KEY_ENV, FREE
+from scruple.ci.plans import API_KEY_ENV
 from scruple.cli.main import main
 
 ROOT_ACTION = Path(__file__).resolve().parents[2] / "action.yml"
@@ -36,8 +37,8 @@ def test_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[st
 def test_init_writes_a_working_repo(tmp_path: Path) -> None:
     assert main(["ci", "init", "--dir", str(tmp_path), "--ref", "v1.2.3"]) == 0
     cfg = load_config(tmp_path / CONFIG_PATH)
-    assert cfg.gate.n_cases == FREE.max_cases_per_run
-    assert cfg.gate.canary_n_cases == FREE.max_cases_per_run
+    assert cfg.gate.n_cases == STARTER_CASES
+    assert cfg.gate.canary_n_cases == STARTER_CASES
     assert cfg.ci.fail_on_hold is False
     cand = load_candidate(cfg.resolve(cfg.candidate.file))
     assert cand.rule_id == "example-inr-contest"
@@ -92,16 +93,19 @@ def test_quickstart_shows_the_exact_workflow() -> None:
     assert "name: scrumple gate" + body in doc
 
 
-def test_starter_repo_runs_on_the_free_plan(
+def test_starter_repo_needs_a_key_then_runs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The ten-minute path: init, then run the gate with no key. On 200 synthetic cases
-    the example rule is HOLD (not enough evidence); the starter config does not fail
-    on HOLD."""
-    monkeypatch.delenv(API_KEY_ENV)
+    """The ten-minute path: init, then the gate: refused with no key, run with one. On
+    200 synthetic cases the example rule is HOLD (not enough evidence); the
+    starter config does not fail on HOLD."""
     init_repo(tmp_path)
     out = tmp_path / "card.json"
-    code = main(["ci", "run", "--config", str(tmp_path / CONFIG_PATH), "--out", str(out)])
+    argv = ["ci", "run", "--config", str(tmp_path / CONFIG_PATH), "--out", str(out)]
+    monkeypatch.delenv(API_KEY_ENV)
+    assert main(argv) == 2 and not out.exists()
+    assert "needs a paid plan" in capsys.readouterr().err
+    monkeypatch.setenv(API_KEY_ENV, "scr_startup_" + "0" * 16)
+    code = main(argv)
     card = json.loads(out.read_text())
     assert card["verdict"] in {"pass", "hold"} and code == 0
-    assert "Free plan, up to 200 cases a run." in capsys.readouterr().out

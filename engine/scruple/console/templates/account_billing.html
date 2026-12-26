@@ -9,9 +9,9 @@
 {% if message %}<div class="sec"><p class="flash" role="status"><b>DONE</b>{{ message }}</p></div>{% endif %}
 {% if problem %}<div class="sec"><p class="flash bad" role="alert"><b>REFUSED</b>{{ problem }}</p></div>{% endif %}
 <div class="sec" id="current">
-  <h2><span class="n">NOW</span>{{ account.plan.value | title }}</h2>
+  <h2><span class="n">NOW</span>{{ "No plan" if account.plan.value == "free" else account.plan.value | title }}</h2>
   <dl class="kv">
-    <dt>plan</dt><dd>{{ account.plan.value | title }}</dd>
+    <dt>plan</dt><dd>{{ "No plan" if account.plan.value == "free" else account.plan.value | title }}</dd>
     <dt>subscription</dt><dd>{{ billing.subscription_status or "none" }}</dd>
     <dt>design partner</dt><dd>{% if billing.design_partner %}yes: the {{ partner_coupon.name }} coupon is applied at checkout{% else %}no{% endif %}</dd>
   </dl>

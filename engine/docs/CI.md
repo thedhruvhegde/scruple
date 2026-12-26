@@ -6,7 +6,8 @@ scorecard, comments on the pull request and fails the check on block. All number
 come from the synthetic simulator; nothing here has been validated on real data.
 
 New here? [QUICKSTART_CI.md](QUICKSTART_CI.md) sets it up in ten minutes with the
-repository-root action (`uses: thedhruvhegde/scruple@<ref>`), and lists the free-plan limits.
+repository-root action (`uses: thedhruvhegde/scruple@<ref>`), and lists what each plan allows. `ci run` needs
+`SCRUMPLE_API_KEY` on a paid plan and exits 2 without one.
 
 ## The CLI
 

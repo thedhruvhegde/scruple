@@ -193,7 +193,7 @@ method version, parameters and the evidence references.
 Each rating is one `ratings` event (idempotency key `rating-<rating_id>`, so
 re-issuing the same rating is counted once): `scrumple rating run|from` report it for
 `$SCRUMPLE_API_KEY`'s account if one is set; `POST /v1/ratings` with `account` records
-it for that account (an account of the caller's tenant). Monthly allowances: Free 1,
+it for that account (an account of the caller's tenant). Monthly allowances:
 Startup 1, Growth 10, Enterprise by agreement. As with every meter, the allowance is
 never a hard stop: usage past it is recorded and reported as over (docs/ACCOUNTS.md).
 

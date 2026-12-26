@@ -21,7 +21,7 @@ reads it from the body, the usage routes from the `X-Scrumple-Key` header
 account key answers 401 with the same message.
 
 Abuse control: once authenticated, each account key has its own token bucket for
-`verify` and one for the usage routes (`KEY_LIMITS`; free-plan keys get the smaller
+`verify` and one for the usage routes (`KEY_LIMITS`; unsubscribed keys get the smaller
 ones); an empty bucket answers 429 with `Retry-After`. The buckets live in the gate's
 rate-limit backend (`scruple.auth.ratelimit`), shared through the database when the
 gate's limits are. Issuing a key past the tenant's free-key cap answers 409
@@ -69,7 +69,7 @@ AccountId = Annotated[str, Path(pattern=ACCOUNT_ID_PATTERN)]
 ACCOUNT_KEY_HEADER = "X-Scrumple-Key"
 SCHEME = "account-key"
 Route = Literal["verify", "usage"]
-# Per account key and route, after the key is authenticated: (free plan, paid plans).
+# Per account key and route, after the key is authenticated: (no subscription, paid plans).
 KEY_LIMITS: Final[dict[Route, tuple[Limit, Limit]]] = {
     "verify": (Limit(per_minute=30, burst=10), Limit(per_minute=300, burst=60)),
     "usage": (Limit(per_minute=120, burst=60), Limit(per_minute=1_200, burst=300)),
@@ -123,7 +123,7 @@ def accounts_router(
     def create_key(body: KeyCreateIn, principal: Admin) -> KeyCreated:
         """Issue a key for `account` (created on `plan` if new). The response holds the
         whole key in `secret`; it is not stored and cannot be shown again. A tenant
-        holds a bounded number of active free-plan keys (409 past it)."""
+        holds a bounded number of active unsubscribed keys (409 past it)."""
         try:
             key, account, secret = service.issue_key(
                 body.account,

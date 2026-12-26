@@ -10,7 +10,7 @@ the same way. Steps, each printed as PASS/FAIL with the time it took:
   1. GET /healthz is 200; GET /readyz is 200 with every check ok (each check printed).
   2. GET /version names a build (and matches --expect-commit when given).
   3. POST /v1/keys (admin key) issues a key for a new throwaway account
-     `smoke-<UTC time>-<random>` on the free plan.
+     `smoke-<UTC time>-<random>` with no subscription.
   4. POST /v1/keys/verify with that key: valid, same account and key id.
   5. POST /v1/usage: one `ci_cases` event (quantity 1); posting the same batch again
      is counted as a duplicate (idempotency).
@@ -20,7 +20,7 @@ the same way. Steps, each printed as PASS/FAIL with the time it took:
 With --cors-origin it also checks a browser preflight from that origin is allowed,
 and one from https://evil.example is not.
 
-It WRITES: one free account, one (revoked) key and one usage event per run. The
+It WRITES: one account, one (revoked) key and one usage event per run. The
 account has no Stripe customer, so nothing reaches Stripe. Keys are never printed:
 only key ids. Exit status: 0 all passed, 1 a check failed, 2 usage error.
 """

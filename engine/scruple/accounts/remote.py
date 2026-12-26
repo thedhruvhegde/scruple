@@ -19,9 +19,10 @@ change a plan. Then:
 - a fresh cache entry (under 24 hours) is used without a network call;
 - the service answering 401 means the key is not valid (`plan` None);
 - any other failure (no network, timeout, 5xx, a malformed or unverifiable answer)
-  falls back to the cached signed plan until it expires, else to the free plan.
-  Billing being down never stops a CI run or a payment check; it only means the free
-  limits apply.
+  falls back to the cached signed plan until it expires, else to Startup, the smallest
+  paid plan. Billing being down never stops a CI run or a payment check; it only means
+  the smallest paid limits apply. (The plan word inside the key is not used: a key
+  issued before an upgrade keeps its old prefix.)
 
 `SCRUMPLE_OFFLINE_KEYS=1` skips the network entirely: the plan is read from the key's
 shape (`offline_plan`), as the old local stub did. Tests and air-gapped runs use it.
@@ -295,7 +296,9 @@ class KeyVerifier:
                     f"{where}; using the plan verified at {sv.issued_at:%Y-%m-%d %H:%M} UTC "
                     f"(valid until {sv.expires_at:%Y-%m-%d})",
                 )
-            return KeyStatus(PlanName.FREE, "fallback", f"{where}; running on the free plan")
+            return KeyStatus(
+                PlanName.STARTUP, "fallback", f"{where}; using the Startup limits for this run"
+            )
         assert out.signature is not None  # verified above
         self.cache.put(key, out.signature, now)
         return _status(signed, "api")

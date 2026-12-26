@@ -1,8 +1,9 @@
-"""Self-serve signup: a team goes from an email address to a free API key.
+"""Self-serve signup: a team goes from an email address to an API key.
+The account starts with no subscription; the release gate runs once it has a paid plan.
 
     svc = SignupService(accounts, config, mailer)
     svc.signup("ana@acme.dev", "Acme", "2026-12-03", ip="203.0.113.7")   # emails a link
-    done = svc.activate(token_from_the_link)          # tenant + free account + first key
+    done = svc.activate(token_from_the_link)          # tenant + account + first key
     done.secret                                       # the key, returned this once
     svc.request_signin("ana@acme.dev", ip=...)        # emails a console sign-in link
     who = svc.signin(token_from_that_link)            # -> subject and tenant for a session
@@ -11,7 +12,7 @@ Signup reserves a tenant id and an account id (a slug of the organisation name p
 random suffix) and emails a verification link. Nothing is created in the tenant or
 account tables until the link is used: a signup nobody verifies leaves one `signups` row
 and nothing in the append-only account history. Verification, in one transaction,
-records the tenant (`TenantDirectory.create`), creates the account on the free plan and
+records the tenant (`TenantDirectory.create`), creates the account with no subscription and
 issues its first key (`AccountService.issue_key`), each audited in the new tenant's own
 chain with the signer's address as the actor.
 
@@ -273,7 +274,7 @@ class SignupService:
                 to=s.email,
                 subject="Confirm your Scrumple account",
                 text=(
-                    f"Someone (hopefully you) asked for a free Scrumple account for "
+                    f"Someone (hopefully you) asked for a Scrumple account for "
                     f"{s.org_name}.\n\nConfirm your address and get your API key:\n{url}\n\n"
                     f"The link works once and expires in {hours or 1} hour(s). If you did "
                     "not ask for this, ignore this email; nothing is created until the link "
@@ -377,7 +378,7 @@ class SignupService:
             self._send_verify(target, token)
 
     def activate(self, token: str) -> Activated:
-        """Use a verification token: create the tenant, the free account and its first
+        """Use a verification token: create the tenant, the account and its first
         key. `InvalidTokenError` for anything but an unused, unexpired verify token."""
         self._check_enabled()
         with self._conn.transaction():

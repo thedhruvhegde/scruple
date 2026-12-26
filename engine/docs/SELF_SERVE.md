@@ -1,13 +1,13 @@
-# Self-serve: from the website to a free API key, then an upgrade
+# Self-serve: from the website to an API key, then a paid plan
 
-A team goes from the website to a working free API key, and later to a paid plan,
+A team goes from the website to an API key, and then to a paid plan,
 without writing to anyone. Code: `scruple/selfserve/` (signup, mail, abuse controls,
 console pages), mounted by `scruple.api.app` with one call. Tables:
 `scruple/storage/signups.py` (migration 0020 on PostgreSQL).
 
 ## The funnel
 
-1. **Website form.** "Get a free API key" posts `{email, org_name,
+1. **Website form.** "Create an account" posts `{email, org_name,
    accepted_terms_version}` to `POST /v1/signup` (docs/SIGNUP_FORM.md has the form).
    The answer is always `202` with the same body, whether or not the address is known.
 2. **Verification email.** A single-use link to `/console/signup/verify?token=...`
@@ -15,7 +15,7 @@ console pages), mounted by `scruple.api.app` with one call. Tables:
    row in `signups`, and nothing in the append-only account tables.
 3. **Confirm.** The link opens a confirm page; its button (a POST with the console's
    CSRF token) creates, in one transaction: the tenant (`tenant.created`), the account
-   on the **free** plan, and its first API key, each audited in the new tenant's own
+   with no subscription, and its first API key (the release gate refuses it until step 5), each audited in the new tenant's own
    chain with the address as the actor, plus `selfserve.signup_verified` (terms version
    and email domain). The page shows the key **once** and signs the browser in to the
    console. API clients can verify with `POST /v1/signup/verify {"token": ...}` instead
@@ -25,7 +25,7 @@ console pages), mounted by `scruple.api.app` with one call. Tables:
    bars), `/console/account/keys` (create, list, revoke; a new key is shown once),
    `/console/account/billing`, `/console/account/quickstart` (`scrumple ci init`, the
    GitHub Action, the Guard kit, each with the key placeholder).
-5. **Upgrade.** On the billing page, "Upgrade to Startup" / "Upgrade to Growth" opens
+5. **Choose a plan.** On the billing page, "Upgrade to Startup" / "Upgrade to Growth" opens
    Stripe Checkout through the same code as `POST /v1/billing/checkout`
    (docs/BILLING.md). An account flagged as a design partner
    (`POST /v1/accounts/{id}/billing {"design_partner": true}`) gets the design-partner

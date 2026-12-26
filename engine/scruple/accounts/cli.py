@@ -22,7 +22,13 @@ import os
 import sys
 from typing import Any
 
+from scruple.accounts.plans import PlanName
+
 ADMIN_KEY_ENV = "SCRUMPLE_ADMIN_KEY"
+
+
+def _plan(plan: PlanName) -> str:
+    return "no subscription" if plan is PlanName.FREE else f"{plan.value} plan"
 
 
 def _client(base_url: str, api_key: str | None) -> Any:
@@ -68,7 +74,7 @@ def cmd_keys_create(args: argparse.Namespace) -> int:
     print(out.secret)
     print(
         f"created {out.key.key_id} for account {out.account.account_id} "
-        f"({out.account.plan.value} plan). This is the only time the key is shown; "
+        f"({_plan(out.account.plan)}). This is the only time the key is shown; "
         "store it in a secret manager.",
         file=sys.stderr,
     )
@@ -120,7 +126,7 @@ def cmd_keys_partner(args: argparse.Namespace) -> int:
         print(json.dumps(b.model_dump(mode="json"), sort_keys=True))
         return 0
     state = "is a design partner" if b.design_partner else "is not a design partner"
-    print(f"account {b.account_id} ({b.plan.value} plan) {state}")
+    print(f"account {b.account_id} ({_plan(b.plan)}) {state}")
     return 0
 
 
@@ -149,7 +155,7 @@ def cmd_usage(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(rep.model_dump(mode="json"), sort_keys=True))
         return 0
-    print(f"usage for account {rep.account_id} ({rep.plan.value} plan), {rep.month} (UTC)")
+    print(f"usage for account {rep.account_id} ({_plan(rep.plan)}), {rep.month} (UTC)")
     for u in rep.meters:
         inc = "unlimited" if u.included is None else f"{u.included:,}"
         left = "" if u.remaining is None else f", {u.remaining:,} left"
@@ -174,7 +180,7 @@ def _statement(args: argparse.Namespace, key: str) -> int:
     def usd(v: object) -> str:
         return "by agreement" if v is None else f"${v:,}"
 
-    print(f"statement for account {st.account_id} ({st.plan.value} plan), {st.month} (UTC)")
+    print(f"statement for account {st.account_id} ({_plan(st.plan)}), {st.month} (UTC)")
     print(f"  {'plan fee':13} {usd(st.base_fee_usd):>16}")
     for x in st.lines:
         inc = "unlimited" if x.included is None else f"{x.included:,}"

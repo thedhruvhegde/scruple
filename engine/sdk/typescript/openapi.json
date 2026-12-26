@@ -1897,7 +1897,7 @@
       },
       "KeyCreateIn": {
         "additionalProperties": false,
-        "description": "`POST /v1/keys`. A new `account` is created on the given `plan` (default free);\nfor an existing account, `plan` (if given) changes its plan.",
+        "description": "`POST /v1/keys`. A new `account` is created on the given `plan` (default: no subscription);\nfor an existing account, `plan` (if given) changes its plan.",
         "properties": {
           "account": {
             "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
@@ -6191,7 +6191,7 @@
         ]
       },
       "post": {
-        "description": "Issue a key for `account` (created on `plan` if new). The response holds the\nwhole key in `secret`; it is not stored and cannot be shown again. A tenant\nholds a bounded number of active free-plan keys (409 past it).",
+        "description": "Issue a key for `account` (created on `plan` if new). The response holds the\nwhole key in `secret`; it is not stored and cannot be shown again. A tenant\nholds a bounded number of active unsubscribed keys (409 past it).",
         "operationId": "create_key_v1_keys_post",
         "requestBody": {
           "content": {
@@ -6513,7 +6513,7 @@
     },
     "/v1/signup": {
       "post": {
-        "description": "Ask for a free account: a verification link is emailed to `email`. The same\nanswer whether or not the address already has an account.",
+        "description": "Ask for an account: a verification link is emailed to `email`. The same\nanswer whether or not the address already has an account.",
         "operationId": "signup_v1_signup_post",
         "requestBody": {
           "content": {
@@ -6590,7 +6590,7 @@
         ]
       },
       "post": {
-        "description": "Use a verification token: creates the account on the free plan and returns\nits first key in `secret`, once.",
+        "description": "Use a verification token: creates the account (no subscription yet) and returns\nits first key in `secret`, once.",
         "operationId": "verify_v1_signup_verify_post",
         "requestBody": {
           "content": {

@@ -1,6 +1,6 @@
 # Fixed-fee offers: payment-agent red-team pack and agent audit
 
-Two fixed-price engagements that sit between the free 48-hour agent report and a
+Two fixed-price engagements that sit between the free Scan and a
 subscription. Both run the Scrumple engine on synthetic cases; neither needs customer
 data. Each has one price, agreed before work starts, and one delivery date.
 
@@ -79,7 +79,7 @@ not models; they only show the pack separates the behaviours.
 
 ## 2. Agent audit: findings deck (2 weeks)
 
-The free agent report, turned into a written audit a risk or compliance reviewer can
+The agent report, turned into a written audit a risk or compliance reviewer can
 file.
 
 **Scope.** `scrumple audit --agent SPEC --out DIR` runs, with one seed:

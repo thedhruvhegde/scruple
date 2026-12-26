@@ -15,6 +15,7 @@ database and a fixed clock, so they are byte-identical across runs.
 Needs `uv`, `jq`, `pdftotext` (poppler) and, for section 7, the `claude` CLI.
 
 ```bash
+export SCRUMPLE_API_KEY=...      # a Growth key: `ci run` needs a paid plan
 make install
 make lint typecheck test         # about 2,950 tests, about 5.5 minutes
 rm -rf demo-output/pilot && mkdir -p demo-output/pilot

@@ -28,10 +28,14 @@ are unchanged.
 
 | Plan | List price | CI cases per run | Custom scenarios, partner history, evidence pack | `ci_cases`/month | `guard_checks`/month | `redteam_runs`, `audit_runs`/month | `ratings`/month |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| free | $0 | 200 | no | 10,000 | 10,000 | 0 | 1 |
+| none (stored as `free`) | no subscription | 0 | no | 0 | 10,000 | 0 | 0 |
 | startup | $2k/mo | 5,000 | no | 250,000 | 10,000 | 0 | 1 |
 | growth | $6k/mo | 100,000 | yes | 2,000,000 | 10,000 | 0 | 10 |
 | enterprise | from $120k/yr | 1,000,000 | yes | unlimited | unlimited | unlimited | unlimited |
+
+There is no free plan. A new or cancelled account has no subscription: its key is valid,
+but `scrumple ci run` refuses it (exit 2) until the account has a paid plan. The stored
+word for that state is still `free`, so old accounts, keys and audit entries keep reading.
 
 The monthly allowances are defaults set in code, not contract terms; a customer
 agreement governs. Prices are list prices from the pricing page, for copy and
@@ -69,12 +73,12 @@ managing tenant's audit chain (`accounts.*` events).
 
 Abuse controls:
 
-- **Free-key cap.** A tenant may hold at most 100 active keys on free-plan accounts
+- **Unsubscribed-key cap.** A tenant may hold at most 100 active keys on accounts with no subscription
   (`SCRUPLE_ACCOUNTS_MAX_FREE_KEYS`); `POST /v1/keys` past it answers 409. Revoking a
   key or upgrading an account frees a slot; paid accounts are not capped.
 - **Per-key rate limits.** After a key authenticates, it has its own token bucket on
   `POST /v1/keys/verify` and one shared by the usage routes (`GET`/`POST /v1/usage`,
-  `GET /v1/usage/statement`): free-plan keys 30 a minute (burst 10) on verify and 120 a
+  `GET /v1/usage/statement`): unsubscribed keys 30 a minute (burst 10) on verify and 120 a
   minute (burst 60) on usage; paid keys ten times that (`KEY_LIMITS` in
   `scruple/accounts/api.py`; bursts 60 and 300). An empty bucket answers 429 with
   `Retry-After`. The buckets live in the gate's rate-limit backend, so they are shared
@@ -122,7 +126,7 @@ Mounted on the gate API (`scrumple serve`).
 
 | Route | Auth | What |
 | --- | --- | --- |
-| `POST /v1/keys` | gate key with `admin` | `{"account", "plan"?, "name"?, "description"?}`: issue a key; the response's `secret` is shown once. A new account is created on `plan` (default free); for an existing one a different `plan` changes it. |
+| `POST /v1/keys` | gate key with `admin` | `{"account", "plan"?, "name"?, "description"?}`: issue a key; the response's `secret` is shown once. A new account is created on `plan` (default: no subscription); for an existing one a different `plan` changes it. |
 | `GET /v1/keys?account=` | `admin` | The caller's tenant's account keys, no secrets |
 | `DELETE /v1/keys/{key_id}` | `admin` | Revoke |
 | `POST /v1/keys/verify` | the account key, in the body `{"key"}` | Plan, plan limits, this month's usage and what remains, and `signature` (below) |
@@ -143,8 +147,8 @@ month, the plan's allowance, the overage, and a list-price estimate: `guard_chec
 with the catalogue's graduated Guard tiers (`guard_charge_usd`: 10,000 a month free,
 then $0.01, then $0.005 above 1,000,000), `ci_cases` unpriced (no overage list price
 yet), `redteam_runs` and `audit_runs` unpriced (fixed-fee engagements, invoiced
-separately); plus the plan fee from the catalogue (Startup $2,000, Growth $6,000, free
-$0) and the total. Enterprise is by agreement (no estimate). Free accounts have no
+separately); plus the plan fee from the catalogue (Startup $2,000, Growth $6,000,
+none without a subscription) and the total. Enterprise is by agreement (no estimate). Accounts without a subscription have no
 subscription: their overage is shown, not invoiced. It is an estimate; the Stripe
 invoice or the customer agreement is the bill.
 
@@ -196,11 +200,11 @@ Verification (`KeyVerifier`):
    The signed token itself is cached under a SHA-256 fingerprint of the key (never the
    key) and re-verified on every read, so editing the cache (to another plan, another
    account, another date) or copying another key's entry gets nothing.
-4. 401 from the API: the key is not valid; the cached entry is dropped; free plan, with
-   a note.
+4. 401 from the API: the key is not valid; the cached entry is dropped, and the gate
+   refuses to run.
 5. Anything else (no network, timeout, 5xx, a malformed or unverifiable answer): the
    cached signed plan until its signature expires (35 days after it was issued), else
-   the free plan, with a one-line note.
+   the Startup limits, with a one-line note.
 
 Never blocking:
 
@@ -285,7 +289,7 @@ schema is plain SQL like the rest of the engine (no ORM models).
   transaction, and a background thread (`MeteringWorker`, the account service's sink,
   woken by each ingest and every minute) sends them to Stripe's meters for the
   account's stored customer (`scruple.billing.outbox`; docs/BILLING.md, "Usage
-  reporting"). Free accounts have no customer and are skipped; `redteam_runs` and
+  reporting"). Accounts without a subscription have no customer and are skipped; `redteam_runs` and
   `audit_runs` are fixed fee and not metered. The same worker delivers usage alerts.
   Nothing it does can fail an ingest. `scrumple billing usage push` sends by hand;
   `scrumple billing usage reconcile --month YYYY-MM` finds usage that never reached
@@ -302,6 +306,6 @@ the service role insert and update on the first and insert only on the second.
   succeed; until then clients fall back as described above.
 - The production server must run with the private key whose public half is pinned in
   `scruple/accounts/verify_keys.json` (`SCRUPLE_KEYS_SIGNING_KEY`, from a secret
-  manager); with any other key, pinned clients fall back to the free plan.
+  manager); with any other key, pinned clients fall back to the Startup limits.
 - Usage alerts left pending by a restart are delivered after the next ingest (the
   worker starts with the first one, or at once when Stripe is configured).

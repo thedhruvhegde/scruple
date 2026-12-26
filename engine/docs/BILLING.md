@@ -1,6 +1,6 @@
 # Self-serve billing (Stripe)
 
-A team on the free tier can upgrade to Startup or Growth without a sales call, metered
+An account with no subscription can move to Startup or Growth without a sales call, metered
 usage (Guard checks; CI cases are recorded) is invoiced through Stripe, and fixed-fee
 offers are invoiced by an admin command. Everything talks to the Stripe REST API with
 `httpx` (no Stripe SDK). Test mode is the default everywhere: a live key is refused
@@ -176,12 +176,12 @@ replayed later is refused by the timestamp; replayed inside the window, by event
 |---|---|---|
 | `checkout.session.completed` (subscription mode) | the plan bought | active |
 | `customer.subscription.created` / `.updated` | from the base price's lookup key | the subscription's |
-| `customer.subscription.deleted` | free | canceled |
+| `customer.subscription.deleted` | none (`free`) | canceled |
 | `invoice.paid` | unchanged | active |
 | `invoice.payment_failed` | unchanged | past_due |
 
 A subscription that is `canceled`, `unpaid` or `incomplete_expired` puts the account on
-the free plan; `past_due` keeps the plan (Stripe's dunning runs first).
+no subscription; `past_due` keeps the plan (Stripe's dunning runs first).
 
 Each handled event becomes a `PlanChange` (account, plan, status, customer,
 subscription, event id and time) given to the `PlanSink`, which sets the account's
@@ -203,7 +203,7 @@ restart or a Stripe outage loses nothing and a resend never counts twice.
    `ci_cases` event ingested through `POST /v1/usage` gets a `pending` outbox row in
    the same database transaction as the usage row. Either both exist or neither.
 2. **Claim.** The sender claims unclaimed pending rows. Rows that will never be sent
-   are `skipped` with the reason: no Stripe customer (free tier), no Stripe meter
+   are `skipped` with the reason: no Stripe customer (no subscription), no Stripe meter
    (`redteam_runs`, `audit_runs`: fixed fee), quantity 0, or older than Stripe accepts
    (34 days; Stripe takes 35). The rest are grouped per (Stripe customer, meter, UTC
    hour); each group gets an `identifier`, a hash of its events' idempotency keys,

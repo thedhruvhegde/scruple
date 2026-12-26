@@ -28,6 +28,9 @@ from typing import Final
 
 
 class PlanName(StrEnum):
+    # No subscription (a new or cancelled account). Not a plan anyone can run on: there is
+    # no free plan. The stored and signed value stays "free" so that existing accounts, keys
+    # (`scr_free_...`) and audit entries keep reading.
     FREE = "free"
     STARTUP = "startup"
     GROWTH = "growth"
@@ -70,30 +73,30 @@ class PlanSpec:
 
     @property
     def title(self) -> str:
-        return self.name.value.title()
+        return "No plan" if self.name is PlanName.FREE else self.name.value.title()
 
 
 # Guard checks past the free allowance, at list price (pricing copy and estimates only).
 GUARD_PRICE_PER_CHECK_USD: Final = Decimal("0.01")
 GUARD_FREE_CHECKS_PER_MONTH: Final = 10_000
-# Agent ratings: a small allowance to try one on Free and Startup, a working allowance on
+# Agent ratings: one a month on Startup, a working allowance on
 # Growth, by agreement on Enterprise (docs/RATING.md). Not a hard stop, like every meter.
-RATINGS_FREE_PER_MONTH: Final = 1
+RATINGS_STARTUP_PER_MONTH: Final = 1
 RATINGS_GROWTH_PER_MONTH: Final = 10
 
 FREE: Final = PlanSpec(
     PlanName.FREE,
-    "$0",
-    200,
+    "no subscription",
+    0,  # `scrumple ci run` needs a paid plan (scruple.ci.plans.resolve_plan)
     False,
     False,
     False,
     {
-        Meter.CI_CASES: 10_000,
+        Meter.CI_CASES: 0,
         Meter.GUARD_CHECKS: GUARD_FREE_CHECKS_PER_MONTH,
         Meter.REDTEAM_RUNS: 0,
         Meter.AUDIT_RUNS: 0,
-        Meter.RATINGS: RATINGS_FREE_PER_MONTH,
+        Meter.RATINGS: 0,
     },
 )
 STARTUP: Final = PlanSpec(
@@ -108,7 +111,7 @@ STARTUP: Final = PlanSpec(
         Meter.GUARD_CHECKS: GUARD_FREE_CHECKS_PER_MONTH,
         Meter.REDTEAM_RUNS: 0,
         Meter.AUDIT_RUNS: 0,
-        Meter.RATINGS: RATINGS_FREE_PER_MONTH,
+        Meter.RATINGS: RATINGS_STARTUP_PER_MONTH,
     },
 )
 GROWTH: Final = PlanSpec(
@@ -156,8 +159,8 @@ __all__ = [
     "GUARD_FREE_CHECKS_PER_MONTH",
     "GUARD_PRICE_PER_CHECK_USD",
     "PLAN_TABLE",
-    "RATINGS_FREE_PER_MONTH",
     "RATINGS_GROWTH_PER_MONTH",
+    "RATINGS_STARTUP_PER_MONTH",
     "STARTUP",
     "Meter",
     "PlanName",

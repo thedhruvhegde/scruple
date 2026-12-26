@@ -71,7 +71,7 @@ def test_free_key_cap_per_tenant() -> None:
     )
     k1, _, _ = svc.issue_key("acct-a", "ops")
     svc.issue_key("acct-b", "ops")
-    with pytest.raises(FreeKeyLimitError, match="2 active free-plan keys"):
+    with pytest.raises(FreeKeyLimitError, match="2 active unsubscribed keys"):
         svc.issue_key("acct-c", "ops")
     svc.issue_key("paid", "ops", plan=PlanName.GROWTH)  # paid accounts are not capped
     svc.issue_key("paid", "ops")  # nor their extra keys
@@ -92,7 +92,7 @@ def test_free_key_cap_from_env_and_api(monkeypatch: pytest.MonkeyPatch) -> None:
     try:
         server.issue("acct-a", "free")
         r = server.http.post("/v1/keys", json={"account": "acct-b"}, headers=server.admin)
-        assert r.status_code == 409 and "free-plan keys" in r.json()["detail"]
+        assert r.status_code == 409 and "unsubscribed keys" in r.json()["detail"]
         server.issue("acct-c", "startup")
     finally:
         gen.close()

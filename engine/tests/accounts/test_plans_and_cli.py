@@ -30,7 +30,9 @@ def test_table_is_complete_and_ordered() -> None:
 
 
 def test_ci_and_guard_read_the_table() -> None:
-    for p in ci.Plan:
+    assert set(ci.PLANS) == set(ci.Plan) - {ci.Plan.FREE}  # no free plan for the gate
+    assert table.FREE.ci_max_cases_per_run == table.FREE.included(Meter.CI_CASES) == 0
+    for p in ci.PLANS:
         spec, lim = PLAN_TABLE[PlanName(p.value)], ci.PLANS[p]
         assert (lim.max_cases_per_run, lim.price) == (spec.ci_max_cases_per_run, spec.price)
         assert (lim.custom_profiles, lim.partner_history, lim.evidence_pack) == (
@@ -38,7 +40,7 @@ def test_ci_and_guard_read_the_table() -> None:
             spec.ci_partner_history,
             spec.ci_evidence_pack,
         )
-    assert guard.DEVELOPER.free_checks_per_month == table.FREE.included(Meter.GUARD_CHECKS)
+    assert guard.DEVELOPER.free_checks_per_month == table.GUARD_FREE_CHECKS_PER_MONTH
     assert guard.DEVELOPER.price_per_check_usd == table.GUARD_PRICE_PER_CHECK_USD
 
 

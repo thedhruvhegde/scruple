@@ -1,14 +1,14 @@
-"""Plan limits for `scrumple ci run`: free, startup, growth and enterprise.
+"""Plan limits for `scrumple ci run`: startup, growth and enterprise.
 
 The plan comes from `SCRUMPLE_API_KEY`. By default the key is verified with the
 Scrumple API (`scruple.accounts.remote.KeyVerifier`): a short timeout, a signed local
-cache for 24 hours, and a safe fallback (the cached plan, else the free plan) when the
-API cannot be reached, so billing being down never stops a run. With
+cache for 24 hours, and a safe fallback (the cached plan, else the Startup limits) when
+the API cannot be reached, so billing being down never stops a run. With
 `SCRUMPLE_OFFLINE_KEYS=1` nothing phones home and the plan is read from the key's
-shape (`local_key_stub` and the account key format). Without a key the run is on the
-free plan: at most `FREE.max_cases_per_run` held-out cases (and as many canary
-cases), on the public scenario set (the built-in default profile), synthetic cases
-only.
+shape (`local_key_stub` and the account key format). There is no free plan:
+without a key, with a key that is not valid, or with a key whose account has no
+subscription, `resolve_plan` raises `PlanRequiredError` and the command exits 2 before
+anything runs.
 
 The numbers come from the one plan table, `scruple.accounts.plans`.
 
@@ -38,7 +38,7 @@ PRICING_URL = "https://www.scrumple.org/pricing/"
 
 
 class Plan(StrEnum):
-    FREE = "free"
+    FREE = "free"  # no subscription; not a plan the gate runs on
     STARTUP = "startup"
     GROWTH = "growth"
     ENTERPRISE = "enterprise"
@@ -67,11 +67,10 @@ def _limits(spec: table.PlanSpec) -> PlanLimits:
     )
 
 
-FREE = _limits(table.FREE)
 STARTUP = _limits(table.STARTUP)
 GROWTH = _limits(table.GROWTH)
 ENTERPRISE = _limits(table.ENTERPRISE)
-PLANS: dict[Plan, PlanLimits] = {p.plan: p for p in (FREE, STARTUP, GROWTH, ENTERPRISE)}
+PLANS: dict[Plan, PlanLimits] = {p.plan: p for p in (STARTUP, GROWTH, ENTERPRISE)}
 
 UPGRADE_LINE = (
     f"Paid plans (annual commitment): Startup ({STARTUP.price}) runs up to "
@@ -99,16 +98,27 @@ def local_key_stub(key: str) -> Plan | None:
 @dataclass(frozen=True)
 class Entitlement:
     limits: PlanLimits
-    note: str = ""  # why the key was not used, if one was given
+    note: str = ""  # how the plan was decided when the API could not say
 
 
-INVALID_NOTE = f"{API_KEY_ENV} is not a valid key; running on the free plan"
+class PlanRequiredError(ValueError):
+    """The gate was asked to run without a key on a paid plan."""
+
+    def __init__(self, why: str) -> None:
+        super().__init__(f"{why}. The release gate needs a paid plan. {UPGRADE_LINE}")
+
+
+NO_KEY = f"{API_KEY_ENV} is not set"
+INVALID_KEY = f"{API_KEY_ENV} is not a valid key"
+NO_SUBSCRIPTION = f"the account of {API_KEY_ENV} has no subscription"
 
 
 def resolve_plan(
     env: Mapping[str, str] | None = None, validator: KeyValidator | None = None
 ) -> Entitlement:
-    """The plan for `$SCRUMPLE_API_KEY`. Never raises and never blocks for long.
+    """The plan for `$SCRUMPLE_API_KEY`. Never blocks for long. Raises
+    `PlanRequiredError` when there is no key, the key is not valid, or its account has no
+    subscription; an API that cannot be reached is none of these.
 
     `validator` replaces the default (the Scrumple API with cache and fallback, or the
     offline stub under `SCRUMPLE_OFFLINE_KEYS=1`). `env` is merged over the process
@@ -116,16 +126,22 @@ def resolve_plan(
     e = os.environ if env is None else env
     key = e.get(API_KEY_ENV, "").strip()
     if not key:
-        return Entitlement(FREE)
+        raise PlanRequiredError(NO_KEY)
     if validator is not None:
         plan = validator(key)
-        return Entitlement(FREE, INVALID_NOTE) if plan is None else Entitlement(PLANS[plan])
+        return _entitled(plan)
     from scruple.accounts.remote import KeyVerifier
 
     status = KeyVerifier(env={**os.environ, **e}).verify(key)
-    if status.plan is None:
-        return Entitlement(FREE, INVALID_NOTE)
-    return Entitlement(PLANS[Plan(status.plan.value)], status.note)
+    return _entitled(None if status.plan is None else Plan(status.plan.value), status.note)
+
+
+def _entitled(plan: Plan | None, note: str = "") -> Entitlement:
+    if plan is None:
+        raise PlanRequiredError(INVALID_KEY)
+    if plan is Plan.FREE:
+        raise PlanRequiredError(NO_SUBSCRIPTION)
+    return Entitlement(PLANS[plan], note)
 
 
 def report_ci_cases(cases: int, idempotency_key: str, env: Mapping[str, str] | None = None) -> bool:
@@ -190,10 +206,7 @@ def apply_plan(
 
 
 def plan_line(limits: PlanLimits, limited: tuple[str, ...]) -> str:
-    """One plain line for the run's output. Empty on a paid plan that cut nothing."""
-    if limits.plan is Plan.FREE:
-        did = f" ({'; '.join(limited)})" if limited else ""
-        return f"Free plan, up to {FREE.max_cases_per_run} cases a run{did}. {UPGRADE_LINE}"
+    """One plain line for the run's output. Empty when the plan cut nothing."""
     if limited:
         return f"{limits.plan.value.title()} plan: {'; '.join(limited)}. {UPGRADE_LINE}"
     return ""
@@ -202,7 +215,6 @@ def plan_line(limits: PlanLimits, limited: tuple[str, ...]) -> str:
 __all__ = [
     "API_KEY_ENV",
     "ENTERPRISE",
-    "FREE",
     "GROWTH",
     "PLANS",
     "PRICING_URL",
@@ -213,6 +225,7 @@ __all__ = [
     "KeyValidator",
     "Plan",
     "PlanLimits",
+    "PlanRequiredError",
     "apply_plan",
     "local_key_stub",
     "plan_line",

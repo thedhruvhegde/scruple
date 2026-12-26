@@ -21,9 +21,9 @@ inputs:
     default: gate
   api-key:
     description: >
-      Scrumple API key (pass a secret). Empty runs the free plan: up to 200 cases a
-      run on the public scenario set. Nothing is sent over the network.
-    required: false
+      Required. Scrumple API key on a paid plan (pass a secret). Without a valid key
+      the run stops with verdict ERROR.
+    required: true
     default: ""
   comment:
     description: Post or update a scorecard comment on the pull request ("true" or "false").

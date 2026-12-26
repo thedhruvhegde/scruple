@@ -15,7 +15,7 @@ from scruple.ci.summary import (
     summary_markdown,
 )
 from scruple.cli.main import main
-from tests.ci_support import BAD, cached_run, write_repo
+from tests.ci_support import BAD, TOML, cached_run, write_repo
 
 
 def test_release_words_and_score() -> None:
@@ -29,12 +29,12 @@ def test_release_words_and_score() -> None:
 
 def test_summary_is_a_markdown_table() -> None:
     card = cached_run("bad").scorecard
-    md = summary_markdown(card, "Free plan | line")
+    md = summary_markdown(card, "Startup plan | line")
     assert md.startswith("### Scrumple release gate\n")
     assert "| Verdict | **BLOCK** |" in md
     assert f"| Score | {score(card)} (" in md
     assert "synthetic" in md
-    assert "Free plan \\| line" in md  # pipes escaped
+    assert "Startup plan \\| line" in md  # pipes escaped
     assert summary_markdown(card) == summary_markdown(card)
 
 
@@ -53,12 +53,15 @@ def test_ci_run_appends_summary_in_github_actions(
 ) -> None:
     summary = tmp_path / "step_summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
-    monkeypatch.delenv(API_KEY_ENV)
-    cfg = write_repo(tmp_path / "repo", BAD)
+    monkeypatch.setenv(API_KEY_ENV, "scr_startup_" + "0" * 16)
+    toml = TOML.replace("n_cases = 2000", "n_cases = 5001")
+    cfg = write_repo(tmp_path / "repo", BAD, toml)
     assert main(["ci", "run", "--config", str(cfg), "--out", str(tmp_path / "c.json")]) == 1
     text = summary.read_text()
     assert "| Verdict | **BLOCK** |" in text
-    assert "Free plan" in text and "https://www.scrumple.org/pricing/" in text
+    assert (
+        "Startup plan: ran 5,000 of 5,001" in text and "https://www.scrumple.org/pricing/" in text
+    )
 
 
 def test_ci_run_writes_no_summary_outside_actions(

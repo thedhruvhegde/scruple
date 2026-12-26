@@ -16,6 +16,7 @@ import pytest
 import yaml
 
 from scruple.ci.config import load_config
+from scruple.ci.plans import STARTUP, resolve_plan
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github" / "workflows" / "action-selftest.yml"
@@ -60,6 +61,10 @@ def test_runs_the_root_action_in_report_mode(wf: dict[str, Any]) -> None:
     assert set(gate["with"]) <= set(action["inputs"])
     assert gate["with"]["mode"] == "report" and gate["with"]["comment"] == "false"
     assert gate["id"] == "gate"
+    # The gate needs a key: a stand-in, read offline by its shape.
+    env = {**wf["jobs"]["selftest"]["env"], "SCRUMPLE_API_KEY": gate["with"]["api-key"]}
+    assert env["SCRUMPLE_OFFLINE_KEYS"] == "1"
+    assert resolve_plan(env).limits is STARTUP
 
 
 def test_fixture_config_exists_and_loads(wf: dict[str, Any]) -> None:
@@ -68,7 +73,7 @@ def test_fixture_config_exists_and_loads(wf: dict[str, Any]) -> None:
     assert cfg_path.is_relative_to(REPO / "engine" / "tests" / "fixtures")
     cfg = load_config(cfg_path)
     assert cfg.resolve(cfg.candidate.file).is_file()
-    assert cfg.gate.n_cases <= 200  # within the free plan, fast in CI
+    assert cfg.gate.n_cases <= 200  # fast in CI
 
 
 def test_actions_are_pinned_to_shas(wf: dict[str, Any]) -> None:

@@ -10,12 +10,12 @@ import pytest
 from scruple.ci.config import load_config
 from scruple.ci.plans import (
     API_KEY_ENV,
-    FREE,
     GROWTH,
     PLANS,
     STARTUP,
     UPGRADE_LINE,
     Plan,
+    PlanRequiredError,
     apply_plan,
     local_key_stub,
     plan_line,
@@ -30,10 +30,9 @@ STARTUP_KEY = "scr_startup_" + "B1" * 8
 
 
 def test_plans_are_ordered_and_complete() -> None:
-    assert set(PLANS) == set(Plan)
-    assert FREE.max_cases_per_run == 200
-    assert FREE.max_cases_per_run < STARTUP.max_cases_per_run < GROWTH.max_cases_per_run
-    assert not (FREE.custom_profiles or FREE.partner_history or FREE.evidence_pack)
+    assert set(PLANS) == set(Plan) - {Plan.FREE}  # there is no free plan
+    assert 0 < STARTUP.max_cases_per_run < GROWTH.max_cases_per_run
+    assert not (STARTUP.custom_profiles or STARTUP.partner_history or STARTUP.evidence_pack)
     assert GROWTH.custom_profiles and GROWTH.partner_history and GROWTH.evidence_pack
     assert (STARTUP.price, GROWTH.price) == ("$2k/mo", "$6k/mo")
 
@@ -70,12 +69,23 @@ def test_local_key_stub(key: str, plan: Plan | None) -> None:
 
 
 def test_resolve_plan_from_env() -> None:
-    assert resolve_plan({}).limits is FREE
-    assert resolve_plan({API_KEY_ENV: "  "}).limits is FREE
     assert resolve_plan({API_KEY_ENV: GROWTH_KEY}).limits is GROWTH
     assert resolve_plan({API_KEY_ENV: STARTUP_KEY}).limits is STARTUP
-    bad = resolve_plan({API_KEY_ENV: "nope"})
-    assert bad.limits is FREE and "not a valid key" in bad.note and "nope" not in bad.note
+
+
+@pytest.mark.parametrize(
+    ("env", "why"),
+    [
+        ({}, "is not set"),
+        ({API_KEY_ENV: "  "}, "is not set"),
+        ({API_KEY_ENV: "nope"}, "is not a valid key"),
+        ({API_KEY_ENV: "scr_free_0123456789abcdef_" + "A" * 43}, "has no subscription"),
+    ],
+)
+def test_no_paid_plan_is_refused(env: dict[str, str], why: str) -> None:
+    with pytest.raises(PlanRequiredError, match=why) as e:
+        resolve_plan(env)
+    assert "https://www.scrumple.org/pricing/" in str(e.value) and "nope" not in str(e.value)
 
 
 def test_validator_is_pluggable() -> None:
@@ -89,12 +99,13 @@ def test_validator_is_pluggable() -> None:
     assert seen == ["anything"]
 
 
-def test_free_plan_clamps_cases_and_profile(tmp_path: Path) -> None:
-    cfg = load_config(write_repo(tmp_path, GOOD))  # n_cases 2000, canary default 4000
+def test_startup_plan_clamps_cases_and_profile(tmp_path: Path) -> None:
+    toml = TOML.replace("n_cases = 2000", "n_cases = 9000\ncanary_n_cases = 9000")
+    cfg = load_config(write_repo(tmp_path, GOOD, toml))
     custom = Profile(name="custom")
     cfg = cfg.model_copy(update={"gate": cfg.gate.model_copy(update={"profile": custom})})
-    a = apply_plan(cfg, FREE, history_requested=True, evidence_requested=True)
-    assert a.cfg.gate.n_cases == 200 and a.cfg.gate.canary_n_cases == 200
+    a = apply_plan(cfg, STARTUP, history_requested=True, evidence_requested=True)
+    assert a.cfg.gate.n_cases == a.cfg.gate.canary_n_cases == 5_000
     assert a.cfg.gate.profile == DEFAULT_PROFILE
     assert not a.run_history and not a.run_evidence
     assert len(a.limited) == 5
@@ -119,69 +130,44 @@ def test_startup_plan_caps_at_its_own_limit(tmp_path: Path) -> None:
     assert plan_line(STARTUP, a.limited).startswith("Startup plan: ran 5,000 of 9,000")
 
 
-def test_free_config_history_section_is_dropped(tmp_path: Path) -> None:
+def test_startup_config_history_section_is_dropped(tmp_path: Path) -> None:
     toml = TOML + '\n[history]\nfile = "cases.db"\n'
     cfg = load_config(write_repo(tmp_path, GOOD, toml))
-    a = apply_plan(cfg, FREE)
+    a = apply_plan(cfg, STARTUP)
     assert a.cfg.history is None and "skipped partner history" in a.limited
 
 
-def test_cli_free_run_caps_and_prints_one_upgrade_line(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("key", [None, "not-a-key"])
+def test_cli_without_a_plan_runs_nothing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    key: str | None,
 ) -> None:
-    monkeypatch.delenv(API_KEY_ENV)
+    if key is None:
+        monkeypatch.delenv(API_KEY_ENV)
+    else:
+        monkeypatch.setenv(API_KEY_ENV, key)
     cfg = write_repo(tmp_path, BAD)
     out = tmp_path / "card.json"
-    assert main(["ci", "run", "--config", str(cfg), "--out", str(out)]) == 1  # still blocks
-    lines = capsys.readouterr().out.splitlines()
-    plan_lines = [ln for ln in lines if "pricing" in ln]
+    assert main(["ci", "run", "--config", str(cfg), "--out", str(out)]) == 2
+    err = capsys.readouterr().err
+    assert "needs a paid plan" in err and "pricing" in err and "not-a-key" not in err
+    assert not out.exists()
+
+
+def test_cli_startup_run_skips_evidence_and_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv(API_KEY_ENV, STARTUP_KEY)
+    cfg = write_repo(tmp_path, BAD)
+    out, ev = tmp_path / "c.json", tmp_path / "evidence"
+    argv = ["ci", "run", "--config", str(cfg), "--out", str(out), "--evidence", str(ev)]
+    assert main(argv) == 1  # the bad rule still blocks
+    assert not ev.exists() and json.loads(out.read_text())["verdict"] == "block"
+    plan_lines = [ln for ln in capsys.readouterr().out.splitlines() if "pricing" in ln]
     assert len(plan_lines) == 1
-    assert plan_lines[0].startswith("Free plan, up to 200 cases a run (ran 200 of 2,000")
-    card = json.loads(out.read_text())
-    assert card["verdict"] == "block"
-    assert card["statistics"] is None or card["statistics"]["n_cases"] == 200
-
-
-def test_cli_free_run_is_deterministic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv(API_KEY_ENV)
-    cfg = write_repo(tmp_path, GOOD)
-    outs = [tmp_path / "a.json", tmp_path / "b.json"]
-    for o in outs:
-        main(["ci", "run", "--config", str(cfg), "--out", str(o)])
-    assert outs[0].read_bytes() == outs[1].read_bytes()
-
-
-def test_cli_free_run_skips_evidence(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.delenv(API_KEY_ENV)
-    cfg = write_repo(tmp_path, BAD)
-    ev = tmp_path / "evidence"
-    main(
-        [
-            "ci",
-            "run",
-            "--config",
-            str(cfg),
-            "--out",
-            str(tmp_path / "c.json"),
-            "--evidence",
-            str(ev),
-        ]
-    )
-    assert not ev.exists()
-    assert "skipped the evidence pack" in capsys.readouterr().out
-
-
-def test_cli_invalid_key_says_so_and_runs_free(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setenv(API_KEY_ENV, "not-a-key")
-    cfg = write_repo(tmp_path, BAD)
-    main(["ci", "run", "--config", str(cfg), "--out", str(tmp_path / "c.json")])
-    out = capsys.readouterr().out
-    assert "SCRUMPLE_API_KEY is not a valid key" in out and "not-a-key" not in out
-    assert "Free plan" in out
+    assert plan_lines[0].startswith("Startup plan: skipped the evidence pack")
 
 
 def test_cli_with_key_prints_no_plan_line(

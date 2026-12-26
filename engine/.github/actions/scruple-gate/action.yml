@@ -17,9 +17,9 @@ inputs:
     default: scruple-scorecard.json
   api-key:
     description: >
-      Scrumple API key (pass a secret). Empty runs the free plan (up to 200 cases a
-      run on the public scenario set). Checked offline; nothing is sent.
-    required: false
+      Required. Scrumple API key on a paid plan (pass a secret). Without a valid key
+      the run stops with exit code 2.
+    required: true
     default: ""
   python-version:
     description: Python version for scruple.

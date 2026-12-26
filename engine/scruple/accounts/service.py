@@ -25,7 +25,7 @@ a pending row in `account_usage_outbox` in the same transaction as the event
 (`scruple.billing.outbox`). After the commit, thresholds of the monthly allowance the
 batch crossed are recorded once each (`scruple.accounts.alerts`).
 
-Abuse control: a tenant may hold at most `max_free_keys` active keys on free-plan
+Abuse control: a tenant may hold at most `max_free_keys` active keys on unsubscribed
 accounts (`SCRUPLE_ACCOUNTS_MAX_FREE_KEYS`, default 100); issuing one more is refused
 (`FreeKeyLimitError`).
 
@@ -99,7 +99,7 @@ class UnknownAccountKeyError(AccountError, LookupError):
 
 
 class FreeKeyLimitError(AccountError):
-    """The tenant already holds the most active free-plan keys it may."""
+    """The tenant already holds the most active unsubscribed keys it may."""
 
 
 class InvalidAccountKeyError(Exception):
@@ -335,7 +335,7 @@ class AccountService:
         description: str = "",
     ) -> tuple[AccountKey, Account, SecretStr]:
         """A new key for `account_id`. A new account is created on `plan` (default
-        free); for an existing one, a `plan` that differs changes its plan."""
+        no subscription); for an existing one, a `plan` that differs changes its plan."""
         self._ensure()
         with self._conn.transaction():
             acct = self.get_account(account_id)
@@ -349,8 +349,8 @@ class AccountService:
                 acct = self.set_plan(account_id, plan, actor, tenant)
             if acct.plan is PlanName.FREE and self.free_keys(tenant) >= self.max_free_keys:
                 raise FreeKeyLimitError(
-                    f"tenant {tenant} already holds {self.max_free_keys} active free-plan "
-                    "keys; revoke one or upgrade an account"
+                    f"tenant {tenant} already holds {self.max_free_keys} active "
+                    "unsubscribed keys; revoke one or subscribe an account"
                 )
             key_id, secret, token = new_account_key(acct.plan)
             rec = AccountKeyRecord(
@@ -384,7 +384,7 @@ class AccountService:
         return rec.public(), acct, SecretStr(token)
 
     def free_keys(self, tenant: str) -> int:
-        """Active keys of the tenant's free-plan accounts."""
+        """Active keys of the tenant's accounts with no subscription."""
         if not self._exists():
             return 0
         rows = self._conn.query(

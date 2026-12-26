@@ -267,7 +267,7 @@ class UsageStatement(BaseModel):
 
 
 class KeyCreateIn(BaseModel):
-    """`POST /v1/keys`. A new `account` is created on the given `plan` (default free);
+    """`POST /v1/keys`. A new `account` is created on the given `plan` (default: no subscription);
     for an existing account, `plan` (if given) changes its plan."""
 
     model_config = ConfigDict(extra="forbid")

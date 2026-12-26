@@ -79,6 +79,7 @@ git -C audit-anchors config user.email "<P's ops email>"
 ### Dry run on synthetic data (S, before any partner data)
 
 ```bash
+export SCRUMPLE_API_KEY=...             # a Growth key: --history and --evidence need one
 mkdir -p dry && cd dry
 uv run scruple backtest synth --n 2000 --seed 7 --out history.json      # SYNTHETIC
 uv run scruple ingest stripe --in history.json --store synthetic.db \

@@ -30,9 +30,9 @@ settings.register_profile(
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "dev"))
 
 
-# `ci run` tests predate the free plan: run them on a (stub) growth key, and keep them
+# `ci run` needs a paid plan: run its tests on a (stub) growth key, and keep them
 # out of a real GitHub job summary. Set at import so module-scoped fixtures and
-# subprocess environments see it too; tests/test_ci_plans.py covers the free plan.
+# subprocess environments see it too; tests/test_ci_plans.py covers having no plan.
 os.environ["SCRUMPLE_API_KEY"] = "scr_growth_" + "0" * 16
 # No test talks to the Scrumple API: keys are read from their shape (the offline stub)
 # and no usage is reported. tests/accounts/ drive the API in process instead.

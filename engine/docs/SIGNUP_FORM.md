@@ -1,7 +1,6 @@
-# "Get a free API key": the website form (spec and snippet)
+# "Create an account": the website form (spec and snippet)
 
-A drop-in form for the static site (for example on `/pricing/` under the free plan,
-or on the home page). It posts to `POST /v1/signup` on the API host and shows the
+A drop-in form for the static site (for example on `/pricing/`). It posts to `POST /v1/signup` on the API host and shows the
 answer inline. Nothing here is live yet: the lead adds it to the site. The flow behind
 it is docs/SELF_SERVE.md.
 
@@ -43,10 +42,10 @@ Plain HTML, one small script, no dependencies. Class names follow the site's
 fallbacks so the block also works on its own.
 
 ```html
-<section class="free-key" aria-labelledby="free-key-h">
-  <h2 id="free-key-h">Get a free API key</h2>
-  <p>Free plan: 200 cases per CI run, 10,000 Guard checks a month. No card.</p>
-  <form id="free-key-form" data-api="https://api.scrumple.org" data-terms="2026-12-03" novalidate>
+<section class="signup" aria-labelledby="signup-h">
+  <h2 id="signup-h">Create an account</h2>
+  <p>You get an API key now. The release gate runs once the account is on a paid plan.</p>
+  <form id="signup-form" data-api="https://api.scrumple.org" data-terms="2026-12-03" novalidate>
     <label>Work email
       <input type="email" name="email" required maxlength="254" autocomplete="email">
     </label>
@@ -61,27 +60,27 @@ fallbacks so the block also works on its own.
       I accept the <a href="/terms/">terms</a> (3 December 2026).
     </label>
     <button class="btn" type="submit">Email me a key</button>
-    <p class="free-key-msg" role="status" aria-live="polite"></p>
+    <p class="signup-msg" role="status" aria-live="polite"></p>
   </form>
 </section>
 
 <style>
-  .free-key form { display: grid; gap: 12px; max-width: 420px; }
-  .free-key label { display: grid; gap: 6px; font-family: var(--f-mono, ui-monospace, monospace); font-size: 12px; color: var(--muted, #BFB7A3); }
-  .free-key label.terms { display: flex; gap: 8px; align-items: baseline; font-family: inherit; font-size: 14px; }
-  .free-key input[type="email"], .free-key input[type="text"] { font: inherit; font-size: 15px; color: var(--fg, #ECE6D6); background: var(--panel, #121511); border: 1px solid var(--rule-strong, #3A3F35); padding: 10px 12px; }
-  .free-key .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-  .free-key-msg { min-height: 1.5em; font-size: 14px; }
-  .free-key-msg.ok { color: var(--accent, #5DCB83); }
-  .free-key-msg.bad { color: var(--block-text, #EE9272); }
+  .signup form { display: grid; gap: 12px; max-width: 420px; }
+  .signup label { display: grid; gap: 6px; font-family: var(--f-mono, ui-monospace, monospace); font-size: 12px; color: var(--muted, #BFB7A3); }
+  .signup label.terms { display: flex; gap: 8px; align-items: baseline; font-family: inherit; font-size: 14px; }
+  .signup input[type="email"], .signup input[type="text"] { font: inherit; font-size: 15px; color: var(--fg, #ECE6D6); background: var(--panel, #121511); border: 1px solid var(--rule-strong, #3A3F35); padding: 10px 12px; }
+  .signup .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .signup-msg { min-height: 1.5em; font-size: 14px; }
+  .signup-msg.ok { color: var(--accent, #5DCB83); }
+  .signup-msg.bad { color: var(--block-text, #EE9272); }
 </style>
 
 <script>
 (() => {
-  const form = document.getElementById("free-key-form");
+  const form = document.getElementById("signup-form");
   if (!form) return;
-  const msg = form.querySelector(".free-key-msg");
-  const say = (text, ok) => { msg.textContent = text; msg.className = "free-key-msg " + (ok ? "ok" : "bad"); };
+  const msg = form.querySelector(".signup-msg");
+  const say = (text, ok) => { msg.textContent = text; msg.className = "signup-msg " + (ok ? "ok" : "bad"); };
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = new FormData(form);

@@ -1,6 +1,6 @@
 """Accounts, API keys, plans and usage metering (docs/ACCOUNTS.md).
 
-- `plans`: the one plan table (free, startup, growth, enterprise) that the CI gate and
+- `plans`: the one plan table (startup, growth, enterprise) that the CI gate and
   the Guard kit read their limits from;
 - `service`: accounts, keys (salted scrypt hashes) and idempotent monthly metering on
   the gate database, with a `UsageSink` seam for billing;

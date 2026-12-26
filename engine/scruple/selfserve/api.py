@@ -92,7 +92,7 @@ def signup_router(service: SignupService) -> APIRouter:
 
     @router.post("/signup", status_code=202, dependencies=[public()])
     def signup(body: SignupIn, request: Request) -> SignupAccepted:
-        """Ask for a free account: a verification link is emailed to `email`. The same
+        """Ask for an account: a verification link is emailed to `email`. The same
         answer whether or not the address already has an account."""
         try:
             service.signup(
@@ -115,7 +115,7 @@ def signup_router(service: SignupService) -> APIRouter:
 
     @router.post("/signup/verify", status_code=201, dependencies=[public()])
     def verify(body: TokenIn) -> SignupActivated:
-        """Use a verification token: creates the account on the free plan and returns
+        """Use a verification token: creates the account (no subscription yet) and returns
         its first key in `secret`, once."""
         try:
             done = service.activate(body.token)

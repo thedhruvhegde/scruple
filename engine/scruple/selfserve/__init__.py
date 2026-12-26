@@ -1,6 +1,6 @@
-"""Self-serve: from the website to a free API key, then an upgrade, with nobody in the loop.
+"""Self-serve: from the website to an API key, then a paid plan, with nobody in the loop.
 
-    POST /v1/signup -> email link -> /console/signup/verify -> account, free plan, first key
+    POST /v1/signup -> email link -> /console/signup/verify -> account, first key
     /console/signin (email link) -> /console/account: usage, keys, billing, quickstart
 
 See docs/SELF_SERVE.md. `install_self_serve` mounts both routers on the API app (one

@@ -192,9 +192,9 @@ locally `export SCRUMPLE_ADMIN_KEY=scr_...`. From then on manage account keys fr
 laptop:
 
 ```sh
-scrumple keys create --api --account acme --plan free     # prints the account key once
+scrumple keys create --api --account acme --plan startup  # prints the account key once
 scrumple keys list --api
-scrumple keys revoke --api scr_free_0123456789abcdef
+scrumple keys revoke --api scr_startup_0123456789abcdef
 ```
 
 ### 6. The smoke-test key and GitHub secrets (3 min)
@@ -225,11 +225,11 @@ python3 engine/scripts/smoke_api.py https://api.scrumple.org \
   --cors-origin https://www.scrumple.org     # with SCRUMPLE_ADMIN_KEY set
 ```
 
-It checks `/healthz` and `/readyz`, CORS, creates a throwaway free account
+It checks `/healthz` and `/readyz`, CORS, creates a throwaway account with no subscription
 (`smoke-...`) and key, verifies the key, posts one `ci_cases` usage event (and the same
 batch again, which must count as a duplicate), reads usage back, revokes the key and
-checks the key is then refused. Each run leaves one free account with a revoked key and
-one usage event; free accounts have no Stripe customer, so nothing reaches Stripe.
+checks the key is then refused. Each run leaves one such account with a revoked key and
+one usage event; it has no Stripe customer, so nothing reaches Stripe.
 Without `RENDER_DEPLOY_HOOK_URL` the deploy job stops with an error naming the secret
 (the image is still pushed).
 

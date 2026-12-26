@@ -121,7 +121,7 @@ def environment() -> Environment:
 
 
 GUARD_SNIPPET = """\
-# export SCRUMPLE_API_KEY=...   checks past the free allowance are metered to your account
+# export SCRUMPLE_API_KEY=...   checks past the monthly allowance are metered to your account
 from scruple.guard.kit import Guard
 
 guard = Guard(mandate, registry=merchants, key=user_key)  # docs/guard/QUICKSTART.md
@@ -310,7 +310,7 @@ def account_router(
                 request,
                 404,
                 "No account yet",
-                "This tenant manages no account. Sign up for a free API key, or ask an admin "
+                "This tenant manages no account. Sign up for an API key, or ask an admin "
                 "to issue one (POST /v1/keys).",
                 principal,
             )

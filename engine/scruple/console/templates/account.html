@@ -15,7 +15,8 @@
     <dt>partner history</dt><dd>{{ "yes" if spec.ci_partner_history else "no" }}</dd>
     <dt>evidence packs</dt><dd>{{ "yes" if spec.ci_evidence_pack else "no" }}</dd>
   </dl>
-  {% if account.plan.value in ("free", "startup") %}<p class="note">Need more? <a href="{{ P }}/account/billing?account={{ account.account_id }}">Upgrade on the billing page</a>.</p>{% endif %}
+  {% if account.plan.value == "free" %}<p class="note">The release gate needs a paid plan. <a href="{{ P }}/account/billing?account={{ account.account_id }}">Choose one on the billing page</a>.</p>
+  {% elif account.plan.value == "startup" %}<p class="note">Need more? <a href="{{ P }}/account/billing?account={{ account.account_id }}">Upgrade on the billing page</a>.</p>{% endif %}
 </div>
 <div class="sec" id="usage">
   <h2><span class="n">USAGE</span>{{ usage.month }}</h2>

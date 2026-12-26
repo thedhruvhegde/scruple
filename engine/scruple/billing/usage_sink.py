@@ -19,7 +19,7 @@ for one event, and flushes in the caller's thread when a batch is due.
 How usage reaches Stripe:
 
 - `record` drops an event it has seen (same `idempotency_key`), one for an account
-  with no Stripe customer (free tier), one whose meter has no Stripe meter in the
+  with no Stripe customer (no subscription), one whose meter has no Stripe meter in the
   catalogue (red-team and audit runs are fixed-fee), and one older than Stripe accepts
   (35 days; we stop at 34). Each drop is counted in `stats`, never raised.
 - Kept events are summed per (customer, meter, UTC hour), so a busy account sends one

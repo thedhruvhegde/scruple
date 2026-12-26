@@ -182,7 +182,7 @@ def test_client_refuses_an_answer_from_an_untrusted_server(server: Server, tmp_p
     env = {"SCRUMPLE_API_URL": "https://api.test", TRUST_ENV: jwks(signer("66" * 32, "x"))}
     v = KeyVerifier(env=env, client_factory=server.client, cache=KeyCache(tmp_path / "c.json"))
     s = v.verify(secret)
-    assert (s.plan, s.source) == (PlanName.FREE, "fallback")
+    assert (s.plan, s.source) == (PlanName.STARTUP, "fallback")
     assert "unverified signature: unknown_key" in s.note
     assert v.cache.get(secret) is None  # nothing unverified is cached
 
@@ -208,4 +208,4 @@ def test_cached_signed_plan_expires_offline(server: Server, tmp_path: Path) -> N
     assert (s.plan, s.source) == (PlanName.GROWTH, "stale-cache") and "valid until" in s.note
     clock.t = T0 + timedelta(days=36)  # past the signature's expiry
     s = down.verify(secret)
-    assert (s.plan, s.source) == (PlanName.FREE, "fallback")
+    assert (s.plan, s.source) == (PlanName.STARTUP, "fallback")

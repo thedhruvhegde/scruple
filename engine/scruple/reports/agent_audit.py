@@ -1,6 +1,6 @@
 """`scrumple audit --agent SPEC --out DIR`: the paid two-week agent audit's findings deck.
 
-It turns the free agent report into a written deliverable, in one command:
+It turns the agent report into a written deliverable, in one command:
 
 1. the agent report checks (`scruple.reports.agent_report.run_agent_report`: a seeded
    scenario bank across the engine's environments, graded by replay, with the release

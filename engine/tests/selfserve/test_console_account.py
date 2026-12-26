@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 import pytest
 from fastapi.testclient import TestClient
 
+from scruple.accounts.plans import PlanName
 from scruple.auth.deps import iter_routes, protection_of
 from scruple.billing.catalog import DESIGN_PARTNER_COUPON
 from scruple.ci.init import starter_workflow
@@ -72,15 +73,25 @@ def test_account_routes_declare_permissions(w: World) -> None:
 
 
 def test_overview_shows_plan_limits_and_usage_bars(w: World) -> None:
-    c, _, key = signed_up(w)
+    c, account_id, key = signed_up(w)
     _usage(c, key, 2_500)
     r = c.get("/console/account")
-    assert "Free ($0)" in r.text and "CI gate cases" in r.text
-    assert re.search(r'<progress class="use" value="2500" max="10000">', r.text)
-    assert "25.0%" in r.text
-    _usage(c, key, 9_000)  # past the allowance: metered, never blocked
+    assert (
+        "No plan (no subscription)" in r.text
+        and "needs a paid plan" in r.text
+        and "CI gate cases" in r.text
+    )
+    assert "not included; 2,500 metered" in r.text
+    acct = w.accounts.get_account(account_id)
+    assert acct is not None
+    w.accounts.set_plan(account_id, PlanName.STARTUP, "ops", acct.tenant)
     r = c.get("/console/account")
-    assert '<progress class="use over" value="10000" max="10000">' in r.text
+    assert "Startup ($2k/mo)" in r.text and "Need more?" in r.text
+    assert re.search(r'<progress class="use" value="2500" max="250000">', r.text)
+    assert "1.0%" in r.text
+    _usage(c, key, 249_000)  # past the allowance: metered, never blocked
+    r = c.get("/console/account")
+    assert '<progress class="use over" value="250000" max="250000">' in r.text
     assert "1,500 over" in r.text or "1500 over" in r.text
 
 

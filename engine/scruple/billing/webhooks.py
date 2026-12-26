@@ -18,12 +18,12 @@ Handled event types and what they mean for the account:
 |---|---|---|
 | `checkout.session.completed` (subscription mode) | the plan bought (`metadata.plan`) | active |
 | `customer.subscription.created` / `.updated` | the base price's lookup key | its status |
-| `customer.subscription.deleted` | free | canceled |
+| `customer.subscription.deleted` | none (`free`) | canceled |
 | `invoice.paid` | unchanged | active |
 | `invoice.payment_failed` | unchanged | past_due |
 
 A subscription whose status is `canceled`, `unpaid` or `incomplete_expired` puts the
-account on the free plan. The account is found from `metadata.account_id` (Checkout
+account with no subscription. The account is found from `metadata.account_id` (Checkout
 sets it on the session and the subscription; Stripe copies the subscription's onto
 its invoices), else `client_reference_id`. Any other event type, or an event without
 an account, is acknowledged (200, `handled: false`) so Stripe does not retry it.

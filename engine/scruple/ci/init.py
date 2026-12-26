@@ -14,7 +14,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from scruple.ci.config import CandidateFile
-from scruple.ci.plans import FREE
 from scruple.registry import Provenance
 from scruple.sim.library import GOOD_RULE
 
@@ -23,6 +22,7 @@ DEFAULT_REF = "main"
 CONFIG_PATH = "scruple.toml"
 CANDIDATE_PATH = "rules/candidate.json"
 WORKFLOW_PATH = ".github/workflows/scrumple-gate.yml"
+STARTER_CASES = 200  # a small, quick first run
 
 STARTER_TOML = f"""\
 # Scrumple release gate. Docs: engine/docs/QUICKSTART_CI.md in the Scrumple repository.
@@ -32,12 +32,13 @@ STARTER_TOML = f"""\
 file = "{CANDIDATE_PATH}"   # the rule your agent proposes: rule_id, spec, owner, provenance
 
 [gate]
-# The free plan runs up to {FREE.max_cases_per_run} cases; set SCRUMPLE_API_KEY to run more.
-n_cases = {FREE.max_cases_per_run}
-canary_n_cases = {FREE.max_cases_per_run}
+# A small, quick first run. Raise both (3000 is a good start) for enough evidence to RELEASE.
+# Needs SCRUMPLE_API_KEY on a paid plan; the plan sets the most cases a run may use.
+n_cases = {STARTER_CASES}
+canary_n_cases = {STARTER_CASES}
 
 [ci]
-# HOLD means "not enough evidence". On {FREE.max_cases_per_run} cases many real improvements
+# HOLD means "not enough evidence". On {STARTER_CASES} cases many real improvements
 # HOLD, so the starter fails the check on BLOCK only. Set true to fail on HOLD too.
 fail_on_hold = false
 scorecard = "scrumple-scorecard.json"
@@ -65,7 +66,7 @@ jobs:
         with:
           config: {CONFIG_PATH}
           mode: gate               # fails the job on BLOCK; "report" never fails it
-          api-key: ${{{{ secrets.SCRUMPLE_API_KEY }}}}   # optional: empty runs the free plan
+          api-key: ${{{{ secrets.SCRUMPLE_API_KEY }}}}   # required
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -126,6 +127,7 @@ __all__ = [
     "ACTION_REPO",
     "CANDIDATE_PATH",
     "CONFIG_PATH",
+    "STARTER_CASES",
     "STARTER_TOML",
     "WORKFLOW_PATH",
     "Planned",

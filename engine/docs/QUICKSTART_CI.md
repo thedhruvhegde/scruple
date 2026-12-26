@@ -2,9 +2,11 @@
 
 The Scrumple release gate replays the rule your agent proposes on synthetic held-out
 cases, checks it with the verifiers and reports **RELEASE**, **HOLD** or **BLOCK** on
-every pull request. It runs inside your GitHub Actions job: no account, no sales call,
-and nothing is sent to Scrumple. Every number it reports comes from the synthetic
-simulator.
+every pull request. It runs inside your GitHub Actions job and needs a Scrumple API key on
+a paid plan ([prices](https://www.scrumple.org/pricing/)). Your rule and its results stay
+in the job. Scrumple receives the key, the number of cases run, and a label for the run
+(the rule's id and version, and the GitHub run number). Every number
+it reports comes from the synthetic simulator.
 
 ## 1. Add the files (2 minutes)
 
@@ -20,7 +22,7 @@ scrumple ci init                # write it (existing files are kept; --force ove
 
 | File | What it is |
 |---|---|
-| `scruple.toml` | what to gate and how strictly; starts on the free plan's 200 cases |
+| `scruple.toml` | what to gate and how strictly; starts at 200 cases, a small first run |
 | `rules/candidate.json` | an example candidate rule from the synthetic library; replace it with your agent's |
 | `.github/workflows/scrumple-gate.yml` | runs the gate on every pull request |
 
@@ -48,7 +50,7 @@ jobs:
         with:
           config: scruple.toml
           mode: gate               # fails the job on BLOCK; "report" never fails it
-          api-key: ${{ secrets.SCRUMPLE_API_KEY }}   # optional: empty runs the free plan
+          api-key: ${{ secrets.SCRUMPLE_API_KEY }}   # required
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -74,14 +76,15 @@ default branch.
 | `config` | `scruple.toml` | path to the config |
 | `candidate` | empty | candidate rule JSON; empty uses the file named in the config |
 | `mode` | `gate` | `gate` fails the job on BLOCK (and on HOLD if `fail_on_hold = true`); `report` never fails on the verdict |
-| `api-key` | empty | Scrumple API key; empty runs the free plan |
+| `api-key` | none | required: a Scrumple API key on a paid plan |
 | `comment` | `true` | post or update the pull request comment |
 | `github-token` | `github.token` | token for the comment |
 | `scorecard` | `scrumple-scorecard.json` | where the JSON scorecard goes |
 | `python-version`, `install` | `3.12`, empty | empty `install` uses the engine shipped with the action |
 
-A run that cannot produce a scorecard (a bad config, a missing candidate) fails the job
-in both modes with verdict `ERROR`.
+A run that cannot produce a scorecard (a bad config, a missing candidate, no valid key)
+fails the job in both modes with verdict `ERROR`. GitHub does not pass secrets to pull
+requests from forks, so those runs have no key and end in `ERROR`.
 
 ### Outputs
 
@@ -92,32 +95,35 @@ in both modes with verdict `ERROR`.
 | `scorecard` | path to the JSON scorecard |
 | `exit-code` | exit code of `scrumple ci run`: 0 pass, 1 gate failed, 2 bad input |
 
-## Free plan and paid plans
+## Plans
 
-Without a key, `scrumple ci run` runs on the free plan:
+There is no free plan for the release gate. Without a key, with a key that is not valid,
+or with a key whose account has no subscription, `scrumple ci run` stops with exit code 2
+before anything runs, and says why.
 
-| | Free | Startup ($2k/mo) | Growth ($6k/mo) |
-|---|---|---|---|
-| Held-out and canary cases per run | 200 | 5,000 | 100,000 |
-| Scenario set | public (built-in) | public (built-in) | custom profiles |
-| Partner history (`--history`) | no | no | yes |
-| Evidence pack (`--evidence`) | no | no | yes |
+| | Startup ($2k/mo) | Growth ($6k/mo) |
+|---|---|---|
+| Held-out and canary cases per run | 5,000 | 100,000 |
+| Scenario set | public (built-in) | custom profiles |
+| Partner history (`--history`) | no | yes |
+| Evidence pack (`--evidence`) | no | yes |
 
 When the config asks for more than the plan allows, the run does the part it can (for
-example 200 of 3,000 cases, on the public scenario set) and says what it left out. On
-the free plan it prints one line:
+example 5,000 of 9,000 cases, on the public scenario set) and says what it left out in
+one line:
 
 ```
-Free plan, up to 200 cases a run. Paid plans (annual commitment): Startup ($2k/mo) runs up to 5,000 cases a run; Growth ($6k/mo) up to 100,000, with custom scenarios, partner history and evidence packs. https://www.scrumple.org/pricing/
+Startup plan: ran 5,000 of 9,000 held-out cases. Paid plans (annual commitment): Startup ($2k/mo) runs up to 5,000 cases a run; Growth ($6k/mo) up to 100,000, with custom scenarios, partner history and evidence packs. https://www.scrumple.org/pricing/
 ```
 
-What 200 cases means in practice: a clear regression still blocks (the library's bad
+What the starter's 200 cases mean in practice: a clear regression still blocks (the library's bad
 example rule is BLOCK on 200 synthetic cases), but a real improvement usually does not
 have enough evidence on 200 cases and comes back HOLD (the library's good example rule
 is HOLD on 200 cases and RELEASE on 3,000). That is why the starter config sets
-`fail_on_hold = false`. Plans and prices: https://www.scrumple.org/pricing/.
+`fail_on_hold = false`; raise `n_cases` and `canary_n_cases` to 3,000 when you want RELEASE
+to be reachable. Plans and prices: https://www.scrumple.org/pricing/.
 
-With a key, put it in a repository secret named `SCRUMPLE_API_KEY`; the action passes
+Put the key in a repository secret named `SCRUMPLE_API_KEY`; the action passes
 it to the engine as the `SCRUMPLE_API_KEY` environment variable (on GitLab, set it as
 a masked CI/CD variable). The limits live in one table, `scruple/accounts/plans.py`
 (read by `scruple/ci/plans.py`).
@@ -127,7 +133,7 @@ How keys are checked (docs/ACCOUNTS.md):
 - **Keys are verified with the Scrumple API** (`POST /v1/keys/verify` on
   `SCRUMPLE_API_URL`, default https://api.scrumple.org) with a 3-second timeout, and the
   answer is cached locally for 24 hours. If the API cannot be reached the run uses the
-  last verified plan, else the free plan; billing being down never fails a run.
+  last verified plan, else the Startup limits; billing being down never fails a run.
   `SCRUMPLE_OFFLINE_KEYS=1` keeps the old offline behaviour (the plan is read from the
   key's prefix and nothing is sent).
 - **The cap is per run; usage is metered per month.** After a run with an account key,

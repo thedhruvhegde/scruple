@@ -15,7 +15,7 @@ How usage reaches Stripe's meters, and why none is lost or counted twice:
    `pending` row in `account_usage_outbox` in the same transaction as the usage row
    itself. Either both exist or neither does.
 2. **Claim.** `push` claims unclaimed pending rows: rows that cannot be sent are
-   `skipped` with a reason (no Stripe customer: the free tier; no Stripe meter:
+   `skipped` with a reason (no Stripe customer: no subscription; no Stripe meter:
    `redteam_runs`, `audit_runs`; quantity 0; older than Stripe accepts, 34 days);
    the rest are grouped per (Stripe customer, meter, UTC hour) and each group gets
    an `identifier`, a hash of its rows' idempotency keys. A claimed row's identifier

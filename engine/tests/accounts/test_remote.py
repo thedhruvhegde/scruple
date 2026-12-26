@@ -65,7 +65,7 @@ def test_verify_online_then_cached_for_24_hours(server: Server, tmp_path: Path) 
     assert secret not in body and '"token"' in body  # keyed by a hash, never the key
 
 
-def test_network_failure_uses_the_cached_plan_else_free(server: Server, tmp_path: Path) -> None:
+def test_network_failure_uses_the_cached_plan_else_startup(server: Server, tmp_path: Path) -> None:
     secret = server.issue("acme", "startup")
     clock = Clock()
     cache = KeyCache(tmp_path / "cache.json")
@@ -86,7 +86,7 @@ def test_network_failure_uses_the_cached_plan_else_free(server: Server, tmp_path
         clock=clock,
     )
     s = nocache.verify(secret)
-    assert (s.plan, s.source) == (PlanName.FREE, "fallback") and "free plan" in s.note
+    assert (s.plan, s.source) == (PlanName.STARTUP, "fallback") and "Startup limits" in s.note
     assert not s.verified
 
 
@@ -153,7 +153,7 @@ def test_tampered_or_foreign_cache_entries_are_ignored(server: Server, tmp_path:
         clock=clock,
     )
     s = down.verify(a)  # b's enterprise answer is not a's, even with the network down
-    assert (s.plan, s.source) == (PlanName.FREE, "fallback")
+    assert (s.plan, s.source) == (PlanName.STARTUP, "fallback")
     (tmp_path / "cache.json").write_text("not json")
     assert cache.get(a) is None
 
@@ -230,8 +230,10 @@ def test_ci_resolve_plan_online(
     ent = ci_plans.resolve_plan({API_KEY_ENV: key})
     assert ent.limits is ci_plans.GROWTH and ent.note == ""
     # The stub's shapes are not keys online.
-    bad = ci_plans.resolve_plan({API_KEY_ENV: "scr_growth_" + "a" * 16})
-    assert bad.limits is ci_plans.FREE and "not a valid key" in bad.note
+    with pytest.raises(ci_plans.PlanRequiredError, match="not a valid key"):
+        ci_plans.resolve_plan({API_KEY_ENV: "scr_growth_" + "a" * 16})
+    with pytest.raises(ci_plans.PlanRequiredError, match="has no subscription"):
+        ci_plans.resolve_plan({API_KEY_ENV: server.issue("new", "free")})
     ent = ci_plans.resolve_plan({API_KEY_ENV: server.issue("big", "enterprise")})
     assert ent.limits is ci_plans.ENTERPRISE
 
@@ -242,9 +244,11 @@ def test_ci_resolve_plan_with_billing_down(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.delenv(OFFLINE_ENV, raising=False)
     monkeypatch.setenv("SCRUMPLE_KEY_CACHE", str(tmp_path / "cache.json"))
     monkeypatch.setattr(remote, "default_client_factory", failing_factory(httpx.ConnectError("x")))
-    key = "scr_growth_0123456789abcdef_" + "A" * 43
-    ent = ci_plans.resolve_plan({API_KEY_ENV: key})
-    assert ent.limits is ci_plans.FREE and "free plan" in ent.note
+    # A key issued before its account subscribed keeps the old prefix: an outage must not
+    # stop that customer's run.
+    for word in ("growth", "free"):
+        ent = ci_plans.resolve_plan({API_KEY_ENV: f"scr_{word}_0123456789abcdef_" + "A" * 43})
+        assert ent.limits is ci_plans.STARTUP and "Startup limits" in ent.note
 
 
 def test_ci_reports_cases(server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -28,7 +28,7 @@ train on it. evaluate on it. ship through it.
 
 ## gate your agent in ci
 
-the release gate is a github action at the root of this repo (`action.yml`), so it is used as `uses: thedhruvhegde/scruple@<ref>`. github resolves `owner/repo@ref` to the root `action.yml` and `owner/repo/path@ref` to an `action.yml` in that folder; the root is also the only place the marketplace reads. (a marketplace listing also needs a repo that holds just the action, with no workflow files, so listing it means mirroring `action.yml` and `engine/` to their own repo.) the older `engine/.github/actions/scruple-gate` still works. `scrumple ci init` writes the config and the workflow; ten-minute guide, free-plan limits and paid plans: [engine/docs/QUICKSTART_CI.md](engine/docs/QUICKSTART_CI.md).
+the release gate is a github action at the root of this repo (`action.yml`), so it is used as `uses: thedhruvhegde/scruple@<ref>`. github resolves `owner/repo@ref` to the root `action.yml` and `owner/repo/path@ref` to an `action.yml` in that folder; the root is also the only place the marketplace reads. (a marketplace listing also needs a repo that holds just the action, with no workflow files, so listing it means mirroring `action.yml` and `engine/` to their own repo.) the older `engine/.github/actions/scruple-gate` still works. `scrumple ci init` writes the config and the workflow; it needs an api key on a paid plan; there is no free plan for the gate. ten-minute guide and plans: [engine/docs/QUICKSTART_CI.md](engine/docs/QUICKSTART_CI.md).
 
 ## the site
 

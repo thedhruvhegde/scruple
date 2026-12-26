@@ -12,8 +12,8 @@ overage past it, and a list-price estimate:
 - `redteam_runs`, `audit_runs`: fixed-fee engagements invoiced on their own: not priced.
 
 The plan's own fee is the catalogue's monthly price (Startup $2,000, Growth $6,000;
-free $0). Enterprise is priced by agreement: no estimate. Free accounts have no
-Stripe subscription, so their Guard overage is shown at list price but not invoiced.
+$0 without a subscription). Enterprise is priced by agreement: no estimate. For an
+account with no subscription, Guard overage is shown at list price but not invoiced.
 Everything here is an estimate; the Stripe invoice, or the customer agreement, is the
 bill.
 """
@@ -96,7 +96,7 @@ def statement(service: AccountService, account_id: str, month: str | None = None
     )
     note = NOTE
     if report.plan is PlanName.FREE:
-        note += " Free accounts have no subscription: overage is shown, not invoiced."
+        note += " This account has no subscription: usage is shown, not invoiced."
     return UsageStatement(
         account_id=report.account_id,
         plan=report.plan,

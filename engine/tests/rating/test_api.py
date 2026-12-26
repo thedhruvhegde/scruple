@@ -116,7 +116,7 @@ def test_guard_records_in_the_body(api: Api, baselines: Baselines) -> None:
 
 
 def test_metering_on_an_account_of_the_tenant(api: Api, baselines: Baselines) -> None:
-    r = api.http.post("/v1/keys", json={"account": "acme", "plan": "free"}, headers=api.admin)
+    r = api.http.post("/v1/keys", json={"account": "acme", "plan": "startup"}, headers=api.admin)
     assert r.status_code == 201
     body = _body(baselines, "guarded", account="acme")
     out = api.http.post("/v1/ratings", json=body, headers=api.admin).json()
@@ -127,7 +127,7 @@ def test_metering_on_an_account_of_the_tenant(api: Api, baselines: Baselines) ->
     assert again["used"] == 1 and again["duplicate"]  # one event per rating id
     other = _body(baselines, "credulous", account="acme")
     m2 = api.http.post("/v1/ratings", json=other, headers=api.admin).json()["metering"]
-    assert m2["used"] == 2 and not m2["within"]  # past the free allowance: metered, not refused
+    assert m2["used"] == 2 and not m2["within"]  # past the allowance: metered, not refused
     # another tenant's admin cannot meter on acme
     r = api.http.post("/v1/ratings", json=body, headers=api.other_admin)
     assert r.status_code == 404

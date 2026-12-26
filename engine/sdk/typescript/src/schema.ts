@@ -661,7 +661,7 @@ export interface paths {
          * Create Key
          * @description Issue a key for `account` (created on `plan` if new). The response holds the
          *     whole key in `secret`; it is not stored and cannot be shown again. A tenant
-         *     holds a bounded number of active free-plan keys (409 past it).
+         *     holds a bounded number of active unsubscribed keys (409 past it).
          */
         post: operations["create_key_v1_keys_post"];
         delete?: never;
@@ -815,7 +815,7 @@ export interface paths {
         put?: never;
         /**
          * Signup
-         * @description Ask for a free account: a verification link is emailed to `email`. The same
+         * @description Ask for an account: a verification link is emailed to `email`. The same
          *     answer whether or not the address already has an account.
          */
         post: operations["signup_v1_signup_post"];
@@ -841,7 +841,7 @@ export interface paths {
         put?: never;
         /**
          * Verify
-         * @description Use a verification token: creates the account on the free plan and returns
+         * @description Use a verification token: creates the account (no subscription yet) and returns
          *     its first key in `secret`, once.
          */
         post: operations["verify_v1_signup_verify_post"];
@@ -1650,7 +1650,7 @@ export interface components {
         };
         /**
          * KeyCreateIn
-         * @description `POST /v1/keys`. A new `account` is created on the given `plan` (default free);
+         * @description `POST /v1/keys`. A new `account` is created on the given `plan` (default: no subscription);
          *     for an existing account, `plan` (if given) changes its plan.
          */
         KeyCreateIn: {
