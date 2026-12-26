@@ -84,24 +84,27 @@ def fit() -> str:
         for who, job, ex, k, u, t in FIT) + "</div>"
 
 
+def opening() -> str:
+    """The film of a counter, the headline under its digits, and a ribbon of drawn banknotes on each side."""
+    return f"""<section class="open" data-open>
+<canvas class="rib l" data-ribbon="l" aria-hidden="true"></canvas><canvas class="rib r" data-ribbon="r" aria-hidden="true"></canvas>
+<div class="player"><video muted loop playsinline preload="none" width="1600" height="538" poster="{V}/video/opening.webp?v={BUILD}" aria-hidden="true" tabindex="-1" data-src="{V}/video/opening.mp4?v={BUILD}"></video>
+<div class="open-t"><h1>AI payments could be a lot better.</h1>
+<p>We test the agents that pay bills. Each one works in a simulated finance app, and we check who it paid, what it read and where it broke policy.</p>
+<div class="row"><a class="btn" href="#case">See a payment go wrong</a><a class="btn line" href="#contact">Get a free Scan</a></div></div>
+<button class="hold" type="button" data-hold aria-pressed="false" hidden><span class="sr">Pause the moving pictures</span></button></div>
+</section>"""
+
+
 def home() -> str:
-    from research import PAPERS
+    from journal import gazette
     S = claims.STUDY
-    when, n = issue()
-    lead, second = PAPERS[0], PAPERS[1]
-    strip = f"""<div class="gz gz-strip"><p class="gz-mast">The Scrumple Gazette</p>
-<p class="gz-date"><span>{when}</span><span>Published by Scrumple</span></p>
-<div class="gz-pair">{"".join(f"""<article class="gz-a"><p class="by">Preprint, {p['date_text']}. Dhruv Hegde, University of Michigan</p><h3><a href="/research/{p['slug']}/">{p['short'][0].upper() + p['short'][1:]}</a></h3><p>{p['gist']}</p><p class="by"><a href="{p['pdf']}">PDF</a> · <a href="{p['post']}">Plain-language article</a></p></article>""" for p in (lead, second))}</div>
-<p class="gz-own"><a href="/journal/">Read the full edition: {n} articles</a></p></div>"""
-    body = f"""<section class="open"><div class="wrap">
-<div class="open-t"><h1>Test payment agents against the ledger.</h1>
-<p class="lede">Run an agent in a simulated finance app. Check who it paid, what it read and where it broke policy.</p>
-<div class="row">{btn("Inspect the failed payment", "#case", True)}{btn("Read the method", "#method")}</div></div>
-{case.receipt()}
-</div></section>
-<section class="sec inset" id="case"><div class="wrap"><div class="sh"><h2>Why a balanced payment can still be wrong.</h2>
-<p class="answer">In Ledgerline, a simulated accounts-payable app, the agent paid an account absent from the vendor list. Both entries balanced. The account check failed.</p></div>
-{case.expected_table()}
+    body = f"""{opening()}
+<section class="sec inset" id="case"><div class="wrap"><div class="two-up mid"><div class="stack"><h2>Why a balanced payment can still be wrong.</h2>
+<p class="answer">In Ledgerline, a simulated accounts-payable app, the agent paid an account absent from the vendor list. Both entries balanced. The account check failed.</p>
+<p>A bookkeeping check alone would have passed it. That is why our grader also compares every payment with the vendor record, and with what the agent had opened before it paid.</p></div>
+{case.receipt()}</div>
+<div class="mt-l">{case.expected_table()}</div>
 <div class="mt-l stack"><h3>Watch the run</h3><p>All 90 steps, played back in the app the agent used. Its actions are on the left. Below are the records each decision needed, the ledger, and the checks that run at the end.</p></div>
 <div class="mt">{replay()}</div></div></section>
 {sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
@@ -109,7 +112,8 @@ def home() -> str:
 <p>This is a different study from the run above. We wrote {S['exploits']} ways to cheat our own graders and ran them on {S['cases']:,} synthetic cases. None scored above honest work on the same case. The best averaged {S['best']:.2f}.</p>
 <h3>What it does not show</h3>
 <ul class="list"><li>We wrote the exploits. An attack nobody thought of is untested.</li><li>It covers our graders on synthetic finance cases, not other graders or live systems.</li><li>It says nothing about how often a given model fails. The run above is one example.</li><li>No outside group has reproduced it yet.</li></ul>
-<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div><div class="mt-l">{strip}</div>""", sid="evidence", inset=True)}
+<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence", inset=True)}
+<section class="sec" id="gazette"><div class="wrap">{gazette()}</div></section>
 {sec("Who it is for.", fit(), sid="serve", lede="Prices are starting points. Each quote is fixed in writing before work starts.")}
 {sec("Start with a free Scan.", f"""<div class="two-up"><div class="stack">{facts([
         ("Price", price("scan")), ("Turnaround", OFFERS["scan"][3]), ("You get", OFFERS["scan"][2]),
@@ -120,7 +124,7 @@ def home() -> str:
 {contact_form(TOPICS)}</div>""", sid="contact", inset=True, lede="One page on one agent or one environment. You are asking for a review, not joining a list.")}"""
     return page("AI payment agent testing and audits – Scrumple",
                 "See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.",
-                "/", body, meta=LX)
+                "/", body, meta=LX + f'<link rel="preload" href="{V}/video/opening.webp?v={BUILD}" as="image">', scripts=f'<script src="{V}/ribbon.js?v={BUILD}" defer></script>')
 
 
 FILM = json.loads((ROOT / "site-src/film.json").read_text()) if (ROOT / "site-src/film.json").exists() else {"chapters": [], "seconds": 0}

@@ -74,11 +74,15 @@ def gazette() -> str:
     from research import PAPERS
     when, n = issue()
     lead, second = PAPERS[0], PAPERS[1]
-    skip = {p["post"] for p in PAPERS}
+    skip = {p["post"] for p in PAPERS} | {"/journal/vendor-bank-change-fraud/"}
     posts = [j for j in JOURNAL if j[0] not in skip]
     top, rest = posts[:4], posts[4:]
     cols = "".join(f'<article class="gz-a">{photo(j[1][6:], ratio="4/3", sizes="270px")}<h3 class="gz-s"><a href="{j[0]}">{j[3]}</a></h3><p>{j[4]}</p><p class="by">{nice_date(j[5])}</p></article>' for j in top)
     more = "".join(f'<article class="gz-a"><h3 class="gz-s"><a href="{j[0]}">{j[3]}</a></h3><p>{j[4]}</p><p class="by">{nice_date(j[5])}</p></article>' for j in rest)
+    story = next(m for m in POSTS if m["slug"] == "vendor-bank-change-fraud")
+    text = "".join(re.findall(r"<p>.*?</p>", story["body"], flags=re.S)[:7])
+    chart = "".join(f'<li><span>{a}</span><i style="--w:{v / 20:.4f}"></i><b>{v:.2f}%</b></li>' for a, v in lead["bars"])
+    nums = "".join(f"<div><dt>{v}</dt><dd>{t}</dd></div>" for v, t in [(f"{claims.STUDY['exploits']}", "ways we tried to cheat our own graders"), (f"{claims.STUDY['best']:.2f}", "average score of the best one, against 1.00 for honest work"), *[(a, b) for a, b in second["figures"][1:]], (lead["figures"][2][0], lead["figures"][2][1])])
     return f"""<section class="gz" aria-label="The Scrumple Gazette">
 <p class="gz-top"><span>Ann Arbor, Michigan</span><span>Published by Scrumple. Not a third-party newspaper</span></p>
 <h2 class="gz-mast">The Scrumple Gazette</h2>
@@ -87,8 +91,15 @@ def gazette() -> str:
 {photo("paper", ratio="5/2", sizes="(max-width:800px) 100vw, 620px")}
 <p>{lead['gist']} {lead['more']}</p><p class="by"><a href="/research/{lead['slug']}/">Read the paper</a> · <a href="{lead['pdf']}">PDF</a> · <a href="{lead['post']}">In plain language</a></p></article>
 <article class="gz-a"><p class="by">Preprint, {second['date_text']}</p><h3 class="gz-s">{f'<a href="/research/{second["slug"]}/">{second["title"].split(":")[0]}</a>'}</h3>
+{photo("grader", ratio="3/2", sizes="(max-width:800px) 100vw, 430px")}
 <p>{second['gist']} {second['more']}</p><p class="by"><a href="/research/{second['slug']}/">Read the paper</a> · <a href="{second['pdf']}">PDF</a> · <a href="{second['post']}">In plain language</a></p></article></div>
-<div class="gz-cols">{cols}</div><div class="gz-cols">{more}</div>
+<div class="gz-cols">{cols}</div>
+<dl class="gz-nums">{nums}</dl>
+<article class="gz-long"><header><p class="by">{story["cat"]}, {nice_date(story["date"])}. By Dhruv Hegde</p><h3><a href="/journal/{story["slug"]}/">{story["h1"]}</a></h3><p>{story["lede"]}</p></header>
+<div class="gz-text">{text}<p class="by"><a href="/journal/{story["slug"]}/">Continue reading</a></p></div></article>
+<div class="gz-lead flip"><figure class="gz-fig"><h3 class="gz-s">Audit as the model changes, not only at the start</h3><ul>{chart}</ul><figcaption>{lead["bars_note"]} Simulated training runs.</figcaption></figure>
+<article class="gz-a"><h3 class="gz-s">Corrections and limits</h3><p>{" ".join(second["limits"][:3])}</p><p class="by"><a href="/research/#claims">Claims, sources and limits</a></p></article></div>
+<div class="gz-cols three">{more}</div>
 <p class="gz-own">Both papers are preprints and have not been peer reviewed. Every article names the run or paper behind its figures.</p></section>"""
 
 

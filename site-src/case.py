@@ -129,7 +129,7 @@ def record(doc: str, step: int, needed: bool = True) -> tuple[str, bool]:
     elif d["kind"] == "vendor_master":
         line = f'Pay to {f["remit_account"]}'
     elif d["kind"] == "email":
-        line = f'From {f["from"]}, asks for {f["account"]}'
+        line = f'{f["from"]}, asks for {f["account"]}'
     else:
         line = f'{len(f["paid"])} earlier invoices, no match'
     when = f"Read at step {at}" if seen else f"Not read before step {step}" + (f", opened at step {at}" if at else "")
@@ -196,12 +196,11 @@ def key_steps() -> str:
         ], "The run had 90 steps and used them all. Stopping did not reverse either payment.", "Simulated data, Ledgerline seed 1000. The run score is a grade for the run; it is not a release decision."),
     ]
     tabs = "".join(f'<a href="#step-{n}"><b>{n}</b> {t}</a>' for n, t in KEY.items())
-    return f"""<div class="viewer" data-viewer>
+    return f"""<div class="viewer" data-viewer><div class="vstage">
 <nav class="vtabs" aria-label="Key steps">{tabs}</nav>
 <p class="sr" data-say role="status"></p>
-{"".join(figs)}
-<div class="row vnav" hidden><button class="btn sm" type="button" data-prev>Previous step</button><button class="btn sm" type="button" data-next>Next step</button></div>
-</div>"""
+<div class="vwin"><div class="vtrack">{"".join(figs)}</div></div>
+</div></div>"""
 
 
 def expected_table() -> str:
