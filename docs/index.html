@@ -118,6 +118,7 @@
       - <span class="y">uses</span>: actions/checkout@v4
       - <span class="y">uses</span>: thedhruvhegde/scruple/integrations/github-action@main
         <span class="y">with</span>:
+          <span class="y">api-key</span>: ${{ secrets.SCRUMPLE_API_KEY }}
           <span class="y">agent</span>: https://your-agent.example.com/act</pre>
           </figure>
           <ul class="spec">

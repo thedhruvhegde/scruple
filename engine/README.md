@@ -17,7 +17,7 @@ make lint typecheck
 uv run scruple --help
 ```
 
-five deliverables, one command each (all synthetic; scripted agents need no keys; [docs/EVALUATING_AGENTS.md](docs/EVALUATING_AGENTS.md#getting-started-five-commands)):
+five deliverables, one command each (all synthetic; scripted agents need no model keys; the release gate needs a scrumple key on a paid plan; [docs/EVALUATING_AGENTS.md](docs/EVALUATING_AGENTS.md#getting-started-five-commands)):
 
 ```
 uv run scrumple report --agent scripted:honest --out out/report --lens          # agent report

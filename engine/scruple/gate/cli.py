@@ -3,10 +3,15 @@
     scrumple gate ci --candidate RUN --baseline RUN [--format text|json|github]
                      [--on-hold fail|pass] [--alpha A] [--max-fail F] [--tolerance T]
                      [--summary FILE] [--comment-out FILE] [--report DIR]
+    scrumple gate key                                  (is $SCRUMPLE_API_KEY good for it?)
     scrumple gate comment --body FILE --repo owner/name --pr N     (needs GITHUB_TOKEN)
 
 Exit codes of `gate ci`: 0 RELEASE (or HOLD with --on-hold pass), 1 BLOCK (or HOLD with
 --on-hold fail, the default), 2 bad input.
+
+`gate ci` needs `$SCRUMPLE_API_KEY` on a paid plan, like `scrumple ci run`
+(`scruple.ci.plans.resolve_plan`), and exits 2 without one. `gate key` makes the same
+check alone, so CI can stop before it pays for an agent run.
 """
 
 from __future__ import annotations
@@ -20,14 +25,33 @@ def cmd_gate(args: argparse.Namespace) -> int:
     match args.gate_cmd:
         case "ci":
             return _ci(args)
+        case "key":
+            return _key()
         case "comment":
             return _comment(args)
     raise AssertionError(args.gate_cmd)  # pragma: no cover
 
 
+def _key() -> int:
+    """Exit 0 with the plan's name, or raise `PlanRequiredError` (exit 2)."""
+    from scruple.ci.plans import resolve_plan
+
+    ent = resolve_plan()
+    print(f"scrumple gate: key accepted ({ent.limits.plan.value} plan)")
+    if ent.note:
+        print(ent.note)
+    return 0
+
+
 def _ci(args: argparse.Namespace) -> int:
+    import sys
+
+    from scruple.ci.plans import resolve_plan
     from scruple.gate.agent_ci import as_json, comment_markdown, decide, emit_github
 
+    ent = resolve_plan()
+    if ent.note:
+        print(ent.note, file=sys.stderr)  # stdout may be JSON
     salt = Path(args.salt).read_text().strip() if args.salt else None
     dec = decide(
         Path(args.candidate),
@@ -107,6 +131,7 @@ def add_gate_parser(sub: Any) -> None:
         "scrumple-gate-comment.md)",
     )
     c.add_argument("--report", default=None, help="also write the full suite report here")
+    gs.add_parser("key", help="check that $SCRUMPLE_API_KEY is on a paid plan; run nothing")
     m = gs.add_parser("comment", help="post or update the gate comment on a pull request")
     m.add_argument("--body", required=True, help="markdown written by `gate ci`")
     m.add_argument("--repo", required=True, help="owner/name")

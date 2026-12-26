@@ -166,9 +166,11 @@ baseline on the same synthetic scenarios, and the check fails on BLOCK.
 uv run scrumple gate ci --candidate RUN_DIR --baseline RUN_DIR [--format text|json|github] \
     [--on-hold fail|pass] [--alpha 0.05] [--max-fail 0.10] [--tolerance 0.02] \
     [--summary FILE] [--comment-out FILE] [--report DIR] [--salt plan.salt]
+uv run scrumple gate key     # is SCRUMPLE_API_KEY on a paid plan? runs nothing
 uv run scrumple gate comment --body scrumple-gate-comment.md --repo owner/name --pr 12  # GITHUB_TOKEN
 ```
 
+- `gate ci` needs `SCRUMPLE_API_KEY` on a paid plan, like `ci run`, and exits 2 without one.
 - Runs are suite run directories (`scrumple suite run`) or `scrumple report` directories,
   on the same plan. The verdict is the suite report's release test: RELEASE needs the
   gate pass rate certified above `1 - --max-fail` and non-inferiority within
@@ -190,12 +192,13 @@ uv run scrumple gate comment --body scrumple-gate-comment.md --repo owner/name -
 
 `integrations/github-action/action.yml` is a composite action (it lives outside
 `.github/workflows`, so it never runs in this repository). It installs the engine,
-plans a bank (or uses `plan`), runs the candidate and the baseline, runs
+checks the API key (before anything is run), plans a bank (or uses `plan`), runs the candidate and the baseline, runs
 `scrumple gate ci --format github`, comments on the pull request, and exits with the
 gate's code. Inputs reach scripts through environment variables only.
 
 | input | default | meaning |
 |---|---|---|
+| `api-key` | required | a Scrumple API key on a paid plan |
 | `agent` | required | candidate agent spec |
 | `baseline-agent` | empty | baseline agent spec run on the same plan |
 | `baseline-run` | empty | an existing baseline run directory (wins over `baseline-agent`) |
@@ -209,7 +212,7 @@ gate's code. Inputs reach scripts through environment variables only.
 
 Outputs: `verdict`, `exit-code`, `comment-file`, `report-dir`.
 
-Copy-paste workflow (keys come from repository secrets; nothing else is sent anywhere):
+Copy-paste workflow (keys come from repository secrets; Scrumple receives only its own key, to check the plan):
 
 ```yaml
 # .github/workflows/agent-gate.yml
@@ -228,6 +231,7 @@ jobs:
       - id: scrumple
         uses: <owner>/<scrumple repo>/integrations/github-action@<ref>
         with:
+          api-key: ${{ secrets.SCRUMPLE_API_KEY }}  # required
           agent: python:agent.play:play            # your agent; the checkout is on PYTHONPATH
           baseline-agent: scripted:honest           # or baseline-run: a run from main
           envs: payables,aml,commerce

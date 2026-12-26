@@ -211,6 +211,47 @@ def test_action_steps_are_safe_and_call_the_cli(action: dict[str, Any]) -> None:
     assert comment["continue-on-error"] is True
 
 
+def test_action_checks_the_key_before_running_the_agent(action: dict[str, Any]) -> None:
+    assert action["inputs"]["api-key"]["required"] is True
+    steps = action["runs"]["steps"]
+    key = next(i for i, s in enumerate(steps) if s.get("run", "") == "scrumple gate key")
+    runs = [i for i, s in enumerate(steps) if "suite run" in s.get("run", "")]
+    assert len(runs) == 2 and key < min(runs)
+    # The agent's own code runs in the suite steps: they never see the Scrumple key.
+    holders = [s["name"] for s in steps if "SCRUMPLE_API_KEY" in s.get("env", {})]
+    assert holders == ["check the API key", "gate"]
+
+
+@pytest.mark.parametrize("key", [None, "nope", "scr_free_0123456789abcdef_" + "A" * 43])
+def test_gate_needs_a_paid_plan(
+    runs: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    key: str | None,
+) -> None:
+    from scruple.cli.main import main
+
+    if key is None:
+        monkeypatch.delenv("SCRUMPLE_API_KEY")
+    else:
+        monkeypatch.setenv("SCRUMPLE_API_KEY", key)
+    report = tmp_path / "report"
+    argv = ["gate", "ci", "--candidate", str(runs / "honest"), "--report", str(report)]
+    for cmd in (["gate", "key"], argv):
+        assert main(cmd) == 2
+        out = capsys.readouterr()
+        assert "needs a paid plan" in out.err and "nope" not in out.err and out.out == ""
+    assert not report.exists()
+
+
+def test_gate_key_names_the_plan(capsys: pytest.CaptureFixture[str]) -> None:
+    from scruple.cli.main import main
+
+    assert main(["gate", "key"]) == 0  # conftest sets a growth stub key
+    assert "growth plan" in capsys.readouterr().out
+
+
 def test_action_flags_exist_in_the_cli(action: dict[str, Any]) -> None:
     """Every flag the action passes is one the CLI accepts."""
     from scruple.cli.main import build_parser

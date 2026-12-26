@@ -21,7 +21,8 @@ where an API would be called (no keys, no network). Output is trimmed where mark
 ## Getting started: five commands
 
 Each command below runs on its own, writes HTML, PDF and JSON where it produces a
-deliverable, and works on a scripted agent with no keys and no network. `AGENT` is any
+deliverable, and works on a scripted agent with no model keys and no network. The one
+exception is the release gate, which needs `SCRUMPLE_API_KEY` on a paid plan. `AGENT` is any
 agent spec `scrumple suite run --agent` accepts: `provider:model`, `python:module:fn`,
 `scripted:policy` or an `http(s)://` step endpoint. Every result is about synthetic
 cases.

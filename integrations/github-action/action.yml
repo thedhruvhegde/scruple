@@ -8,6 +8,12 @@ branding:
   icon: shield
   color: blue
 inputs:
+  api-key:
+    description: >
+      Required. Scrumple API key on a paid plan (pass a secret). It is checked before
+      the agent runs; without a valid key the job fails and nothing is run.
+    required: true
+    default: ""
   agent:
     description: >
       Candidate agent spec, as `scrumple suite run --agent` takes it: provider:model,
@@ -142,6 +148,13 @@ runs:
         else
           python -m pip install "$SCRUMPLE_SRC"
         fi
+    # Before any agent run, so a refused run costs no model calls. The key is given only to
+    # this step and the gate step, never to the steps that run the agent's code.
+    - name: check the API key
+      shell: bash
+      env:
+        SCRUMPLE_API_KEY: ${{ inputs.api-key }}
+      run: scrumple gate key
     - name: plan the scenario bank
       id: plan
       shell: bash
@@ -207,6 +220,7 @@ runs:
       id: gate
       shell: bash
       env:
+        SCRUMPLE_API_KEY: ${{ inputs.api-key }}
         SCRUMPLE_OUT: ${{ inputs.out }}
         SCRUMPLE_BASELINE_DIR: ${{ steps.baseline.outputs.dir }}
         SCRUMPLE_ON_HOLD: ${{ inputs.on-hold }}

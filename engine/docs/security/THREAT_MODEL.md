@@ -178,7 +178,7 @@ Legend: **M** = existing mitigation, **F-nn** = fixed in this pass (FINDINGS.md)
 | T | output injection: an input with a newline writes extra `key=value` lines to `$GITHUB_OUTPUT` (e.g. `exit-code=0`) | F-11 |
 | T5 | a third-party action re-tagged to malicious code | F-12: `actions/setup-python` pinned to a commit SHA |
 | T5 | a vulnerable or malicious PyPI dependency | M: `uv.lock` pins every version and hash; `scripts/security_check.sh` runs `pip-audit`; `scripts/sbom.sh` emits a CycloneDX SBOM |
-| T6 | PR code runs with secrets | A/doc: the action runs the candidate agent from the PR checkout (`PYTHONPATH=github.workspace`). Use it on `pull_request`, never `pull_request_target`; the token is only given to the comment step |
+| T6 | PR code runs with secrets | A/doc: the action runs the candidate agent from the PR checkout (`PYTHONPATH=github.workspace`). Use it on `pull_request`, never `pull_request_target`; the token is only given to the comment step, and the Scrumple key only to the key check and gate steps |
 
 ## 5. Residual risks (accepted)
 
