@@ -1,20 +1,20 @@
 # Scrumple
 
-> Scrumple tests AI agents that move money: ledger-graded audits, release checks, finance RL environments and app replicas. Founded by Dhruv Hegde.
+> See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.
 
 ## Research papers
 
-- [How Long Does a Clean Audit Last? · Dhruv Hegde](https://www.scrumple.org/research/how-long-does-a-clean-audit-last/): Full text and PDF. How much auditing keeps reward hacking from spreading as a reinforcement-learning policy drifts, with proofs and 90,000 simulated runs.
-- [Verifiers That Do Not Trust the Agent · Dhruv Hegde](https://www.scrumple.org/research/verifiers-that-do-not-trust-the-agent/): Full text and PDF. A release gate for AI agents that move money: ledger-anchored verifiers, anytime-valid tests, hacking bounds and four experiments.
+- [How Long Does a Clean Audit Last?](https://www.scrumple.org/research/how-long-does-a-clean-audit-last/): Full text and PDF. How much auditing keeps reward hacking from spreading as a reinforcement-learning policy drifts, with proofs and 90,000 simulated runs.
+- [Verifiers That Do Not Trust the Agent](https://www.scrumple.org/research/verifiers-that-do-not-trust-the-agent/): Full text and PDF. A release gate for AI agents that move money: ledger-anchored verifiers, anytime-valid tests, hacking bounds and four experiments.
 
 ## Products
 
-- [Scrumple Drills: finance RL environments and training tasks for AI agents](https://www.scrumple.org/drills/): Scrumple Drills are finance training tasks for AI agents: nine families from month-end close to insurance claims, generated from seeds and graded from the ledger.
-- [Scrumple Replicas: working copies of finance apps for computer-use agents](https://www.scrumple.org/replicas/): Scrumple Replicas are working copies of finance apps, starting with Ledgerline for accounts payable, where AI agents practise and every step is graded.
-- [Scrumple Audit: reward-hacking and agent audits for finance AI](https://www.scrumple.org/audit/): Scrumple Audit attacks RL environment graders with 135 known exploits, and runs finance AI agents through trap-laden cases, then reports every failure with its trace.
-- [Scrumple Gate: release checks for AI agents in CI](https://www.scrumple.org/gate/): Scrumple Gate runs each new AI agent version against the current one on the same finance cases and returns RELEASE, HOLD or BLOCK with reasons, from a GitHub Action.
-- [Pricing: audits, training tasks, replicas and release checks](https://www.scrumple.org/pricing/): Scrumple prices: a free Scan, Agent Audit from $5,000, Environment Audit $7,500, Drills Starter $12,000, Replicas Pilot $20,000 and Gate at $2,000 per agent a month.
-- [Ledgerline demo: work an accounts-payable run, or watch a model try](https://www.scrumple.org/demo/): Work a synthetic accounts-payable pay run in Ledgerline, or replay gpt-oss-120b working the same run, graded in your browser by Scrumple's ledger checks.
+- [Finance RL environments and training tasks](https://www.scrumple.org/drills/): Finance training tasks for AI agents: nine families graded from the ledger. See one full task record, its inputs, tools, grading, access and price.
+- [Working copies of finance apps for AI agents](https://www.scrumple.org/replicas/): Ledgerline and other working copies of finance apps where AI agents practise with simulated money. See the app, one task, the grading, access and price.
+- [Payment agent audit and sample report](https://www.scrumple.org/audit/): A one-time audit of a payment agent or its grader. Read a sample report, an exploit list by score, the fixed prices and what an audit cannot tell you.
+- [Release checks for payment agents](https://www.scrumple.org/gate/): Gate runs each new version of a payment agent against the current one on the same cases, in CI. See a sample BLOCK decision, the price and the limits.
+- [Pricing: audits, release checks, tasks and replicas](https://www.scrumple.org/pricing/): Every Scrumple price: a free one-page Scan in 48 hours, Agent Audit from $5,000, Environment Audit $7,500 per family, Drills, Replicas and Gate.
+- [Ledgerline demo: watch or work an accounts-payable run](https://www.scrumple.org/demo/): Replay every step of a payment agent’s run in Ledgerline, a simulated accounts-payable app, or work the same pay run yourself and see how it is graded.
 
 ## Journal
 
@@ -35,13 +35,13 @@
 ## Results and docs
 
 - [Results: real data, real models, simulated cases](https://www.scrumple.org/results/): Scrumple results: real CFPB complaints scored against real outcomes, and real Claude models replayed call by call on simulated disputes.
-- [Leaderboard](https://www.scrumple.org/leaderboard/): Scrumple’s finance-agent leaderboard: open and hosted models and scripted baselines on synthetic cases, each with its release verdict and source file.
-- [Get started · Scrumple docs](https://www.scrumple.org/docs/): How to get started with Scrumple: access, agent reports, evidence packs, the GitHub release gate, Guard certification and Lens monitoring.
-- [What's new · Scrumple changelog](https://www.scrumple.org/changelog/): What’s new at Scrumple: dated entries for the engine, the finance task families, Guard protocol tests, evidence packs and the release gate.
+- [Leaderboard: finance agents on synthetic cases](https://www.scrumple.org/leaderboard/): Scrumple’s finance-agent leaderboard: open and hosted models and scripted baselines on synthetic cases, each with its release verdict and source file.
+- [Docs: get started](https://www.scrumple.org/docs/): How to get started with Scrumple: access, agent reports, evidence packs, the GitHub release gate, Guard certification and Lens monitoring.
+- [Changelog](https://www.scrumple.org/changelog/): What’s new at Scrumple: dated entries for the engine, the finance task families, Guard protocol tests, evidence packs and the release gate.
 
 ## Company
 
-- [About Scrumple: the company, the founder and how to reach us](https://www.scrumple.org/company/): Scrumple is a software company that makes training tasks, finance app replicas, audits and release checks for AI agents that handle money. Founded by Dhruv Hegde.
-- [Dhruv Hegde: founder of Scrumple, University of Michigan](https://www.scrumple.org/people/dhruv-hegde/): Dhruv Hegde is the founder of Scrumple and a University of Michigan researcher working on verifiers, release gates and RL environments for AI agents that move money.
+- [About Scrumple: the company, the founder and contact](https://www.scrumple.org/company/): Scrumple makes audits, release checks, training tasks and finance app replicas for AI agents that handle money. Founded by Dhruv Hegde. Contact details inside.
+- [Dhruv Hegde, founder](https://www.scrumple.org/people/dhruv-hegde/): Dhruv Hegde founded Scrumple and studies at the University of Michigan: verifiers, release gates and RL environments for AI agents that move money.
 - [Security: data handling, audit trail and evidence](https://www.scrumple.org/security/): How Scrumple handles customer data: synthetic cases first, deployment in your environment, a hash-chained audit trail and evidence a bank can verify.
 - [Investor deck](https://www.scrumple.org/deck/): The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF.
