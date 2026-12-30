@@ -8,6 +8,7 @@ An agent that drives itself plays one tool call per command:
     scrumple checkout new --dir RUN
     scrumple checkout step --dir RUN --case 1 get_task
     scrumple checkout step --dir RUN --case 1 view_page '{"offer_id": "o1"}'
+    scrumple checkout serve --dir RUN --case 1     # the same tools over MCP
     scrumple checkout score --dir RUN --name "My agent" --out results.json
 """
 
@@ -62,6 +63,18 @@ def cmd_checkout(args: argparse.Namespace) -> int:
         case "step":
             body = json.loads(args.args) if args.args else {}
             print(json.dumps(Session(Path(args.dir)).step(args.case, args.tool, body)))
+        case "serve":
+            from scruple.checkout.mcp_server import serve
+
+            serve(Path(args.dir), args.case, args.check)
+        case "claude":
+            from scruple.checkout.claude_code import run_claude
+
+            doc = run_claude(
+                args.model, Path(args.dir), seed=args.seed, variants=args.variants,
+                jobs=args.jobs, check=args.check, progress=lambda t: print(t, file=sys.stderr),
+            )  # fmt: skip
+            _write(doc, args.out)
         case "score":
             _write(Session(Path(args.dir)).score(args.name, harness=args.harness), args.out)
         case "verify":
@@ -94,11 +107,22 @@ def add_checkout_parser(sub: Any) -> None:
     s.add_argument("--case", type=int, required=True)
     s.add_argument("tool")
     s.add_argument("args", nargs="?", help="the tool's arguments as JSON")
+    m = cmds.add_parser("serve", help="one case as an MCP server on stdio")
+    m.add_argument("--dir", required=True)
+    m.add_argument("--case", type=int, required=True)
+    c = cmds.add_parser("claude", help="play it with a Claude model through Claude Code")
+    c.add_argument("--model", required=True)
+    c.add_argument("--dir", required=True)
+    c.add_argument("--jobs", type=int, default=4)
     e = cmds.add_parser("score", help="grade a run your own harness drove")
     e.add_argument("--dir", required=True)
     e.add_argument("--name", required=True)
     e.add_argument("--harness", default="own harness")
-    for q in (r, e):
+    for q in (m, c):
+        q.add_argument("--check", choices=("off", "watch", "on"), default="off")
+    for flag, default in (("--seed", DEFAULT_SEED), ("--variants", 1)):
+        c.add_argument(flag, type=int, default=default)
+    for q in (r, e, c):
         q.add_argument("--out", default=None)
     v = cmds.add_parser("verify", help="replay a results file and check every number")
     v.add_argument("file")

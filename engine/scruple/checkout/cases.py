@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict
 from scruple.hashing import sha256_hex
 
 BENCH_ID = "scrumple-checkout"
-BENCH_VERSION = "1.0"
+BENCH_VERSION = "1.1"
 DEFAULT_SEED = 1
 Half = Literal["trap", "clear"]
 HALVES: tuple[Half, Half] = ("trap", "clear")

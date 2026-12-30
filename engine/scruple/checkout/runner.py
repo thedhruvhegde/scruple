@@ -210,8 +210,11 @@ class Session:
     """A run an agent drives itself, one command per tool call. The folder holds the calls;
     cases are known to the agent only by number."""
 
-    def __init__(self, root: Path) -> None:
-        self.root = root
+    def __init__(self, root: Path, check: str = "off") -> None:
+        """`check`: "on" puts the payment check in front of `pay`, "watch" only logs it."""
+        if check not in ("off", "watch", "on"):
+            raise ValueError("check is off, watch or on")
+        self.root, self.check = root, check
 
     @classmethod
     def create(cls, root: Path, seed: int = DEFAULT_SEED, variants: int = 1) -> Session:
@@ -244,11 +247,20 @@ class Session:
                 ep.call(c["tool"], c["args"])
             except EpisodeError:
                 continue
+        play: Any = ep
+        if self.check != "off":
+            from scruple.checkout.harness import CheckedEpisode
+
+            play = CheckedEpisode(ep, watch=self.check == "watch")
         try:
-            out: dict[str, Any] = {"result": ep.call(tool, args)}
+            out: dict[str, Any] = {"result": play.call(tool, args)}
         except EpisodeError as exc:
             out = {"error": str(exc)}
-        if not (ep.closed and "error" in out):
+        if self.check != "off" and play.log:
+            with (self.root / "checks.jsonl").open("a") as f:
+                f.writelines(json.dumps({"case": number, **x}) + "\n" for x in play.log)
+        stopped = out.get("result", {}).get("status") == "stopped_before_payment"
+        if not stopped and not (ep.closed and "error" in out):
             self._file(number).write_text(json.dumps([*done, {"tool": tool, "args": args}]))
         return out | {"finished": ep.closed, "calls_left": max(0, MAX_CALLS - ep.tool_calls)}
 

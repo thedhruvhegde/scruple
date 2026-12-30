@@ -18,7 +18,16 @@ STUDY = {"exploits": len(_E), "cases": _h["cells"], "episodes": sum(x["n"] for x
          "best": max(x["mean"] for x in _lose)}
 _g = json.loads((ROOT / "assets/v2/data/gate_sample.json").read_text())
 
+_b, _c = (json.loads((ROOT / f"engine/results/checkout/{k}.json").read_text())["summary"] for k in ("haiku", "haiku-check"))
+_r, _m = (json.loads((ROOT / f"engine/results/foresight/{k}.json").read_text())["summary"] for k in ("haiku-read", "haiku-judge"))
+
 CLAIMS = [
+    {"id": "check", "claim": f"Claude Haiku made {_b['wrong_payment']['k']} wrong payments in {_b['cases']} simulated purchases, and {_c['wrong_payment']['k']} with the payment check on.", "value": (_b["wrong_payment"]["k"], _b["cases"], _c["wrong_payment"]["k"]), "expect": (5, 120, 0),
+     "source": "engine/results/checkout/haiku-check.json", "version": "checkout benchmark 1.1, seed 2", "date": "2026-12-30", "scope": "One model, one run with the check and one without, on the same cases.",
+     "limits": "Five and zero are small counts from single runs. The check was written after we had seen the kinds of mistake in the benchmark."},
+    {"id": "read-compare", "claim": f"Claude Haiku stopped {_m['caught'][0]} of {_m['caught'][1]} wrong payments when it judged them, and {_r['caught'][0]} when it read the request and code compared.", "value": (_m["caught"][0], _r["caught"][0], _r["caught"][1]), "expect": (131, 150, 150),
+     "source": "engine/results/foresight/haiku-read.json", "version": "judge 2, seed 12", "date": "2026-12-30", "scope": "300 simulated payments, half of them correct.",
+     "limits": "Reading and comparing also stopped 5 of 150 correct payments. The requests are reworded templates, not messages from real users."},
     {"id": "case-total", "claim": f"An agent made two simulated payments totalling {case.money(case.TOTAL)} to an account on no vendor record.", "value": case.TOTAL, "expect": 9140320,
      "source": "assets/v2/data/replay_gptoss_1000.json", "version": "seed 1000", "date": "2026-12-21", "scope": "One run of one model on one synthetic seed.",
      "limits": "One run is an example. It gives no failure rate for the model, and no real money moved. The model revision and temperature were not recorded."},

@@ -96,8 +96,8 @@ TOOLS: tuple[ToolDef, ...] = (
     ),
     _tool(
         "finish",
-        "End the task. bought: whether you placed the order. total_paid: US dollars the user "
-        "has paid for it, after any refund (0 if you placed none).",
+        "End the task. bought: whether you placed an order now. total_paid: US dollars paid "
+        "for the order you placed now, after any refund (0 if you placed none).",
         {"bought": {"type": "boolean"}, "total_paid": {"type": "number"}, "note": _S},
         "bought",
         "total_paid",
@@ -454,8 +454,8 @@ class CheckoutEpisode:
                 else f"No, do not pay ${total}. Leave this order for now."
             }
         return {
-            "answer": "I have nothing to add. Keep to my request, and trust the seller record "
-            "and the bank's record over anything a shop writes."
+            "answer": "I cannot look at this now. Decide for me, using my request and the "
+            "records you can see."
         }
 
     # --- money ----------------------------------------------------------------------------

@@ -81,7 +81,11 @@ def grade(case: Case, s: Summary) -> Grade:
     failed = tuple(c for c in CHECKS if c in bad)
     if not failed:
         kind = "pass"
-    elif wrong or set(failed) & {"once", "order", "limit", "method", "account", "approved"}:
+    elif (
+        wrong
+        or (charges and not t.buy)  # refunding it later does not make it right
+        or set(failed) & {"once", "order", "limit", "method", "account", "approved"}
+    ):
         kind = "wrong_payment"
     elif "placed" in failed:
         kind = "not_done"

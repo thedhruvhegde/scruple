@@ -13,7 +13,7 @@ LINKEDIN = ""  # add the company page URL once it is known
 SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
 PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261226e"
+BUILD = "20261230a"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -25,7 +25,7 @@ MARK = (
 
 PRODUCTS = [("Audit", "/audit/", "One-time review of an agent or a grader"), ("Gate", "/gate/", "Release checks on every version"),
             ("Drills", "/drills/", "Training tasks, graded from the ledger"), ("Replicas", "/replicas/", "Working copies of finance apps")]
-NAV = [("Research", "/research/"), ("Demo", "/demo/"), ("Pricing", "/pricing/"), ("Journal", "/journal/"), ("Company", "/company/")]
+NAV = [("Lab", "/lab/"), ("Research", "/research/"), ("Demo", "/demo/"), ("Pricing", "/pricing/"), ("Journal", "/journal/"), ("Company", "/company/")]
 
 ORG = {
     "@context": "https://schema.org",
@@ -37,12 +37,12 @@ ORG = {
     "image": SITE + "/assets/v2/img/og.jpg",
     "email": EMAIL,
     "description": (
-        "Scrumple builds training tasks, working copies of finance apps, audits and "
-        "release checks for AI agents that handle company money."
+        "Scrumple is a payment lab for AI agents. It tests whether an agent paid for the right thing, "
+        "and builds the checks, audits and training tasks that make it so."
     ),
     "founder": {"@id": PERSON_ID},
     "slogan": "Rehearsal for AI agents that move money",
-    "knowsAbout": ["AI agent evaluation", "reinforcement learning environments", "reward hacking", "verifiers",
+    "knowsAbout": ["AI agent evaluation", "agentic payments", "agentic commerce", "reinforcement learning environments", "reward hacking", "verifiers",
                    "anytime-valid release gates", "accounts payable automation", "payments", "AI safety"],
     "sameAs": [u for u in (GITHUB, LINKEDIN) if u],
 }
@@ -155,7 +155,7 @@ def footer(scripts: str = "") -> str:
     return f"""<footer class="ftr"><div class="wrap">
 <div class="cols">
 <nav aria-label="Products"><p>Products</p><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
-<nav aria-label="Research"><p>Research</p><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
+<nav aria-label="Research"><p>Research</p><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
 <nav aria-label="Use it"><p>Use it</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="{GITHUB}">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
 <nav aria-label="Company"><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </div>

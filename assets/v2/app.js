@@ -87,6 +87,16 @@
     b.addEventListener("click", function(){ var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); h.innerHTML = on ? '<span class="st no">Failed</span>' : ok; r.textContent = on ? "0.00" : "0.92"; });
   });
 
+  /* the payment check on the lab page: every verdict is already in the page */
+  all("[data-try]", function(t){
+    var tabs = t.querySelectorAll("[data-case]"), panes = t.querySelectorAll("[data-pane]");
+    t.querySelector("[data-cases]").hidden = false;
+    tabs.forEach(function(b, i){ b.addEventListener("click", function(){
+      tabs.forEach(function(x, j){ x.setAttribute("aria-pressed", j === i); });
+      panes.forEach(function(p, j){ p.hidden = j !== i; });
+    }); });
+  });
+
   /* the replay and the app load only when asked for */
   function load(srcs){ return srcs.reduce(function(p, s){ return p.then(function(){ return new Promise(function(ok, no){ if(d.querySelector('script[src="' + s + '"]')) return ok(); var e = d.createElement("script"); e.src = s; e.onload = ok; e.onerror = function(){ e.remove(); no(new Error(s)); }; d.head.appendChild(e); }); }); }, Promise.resolve()); }
   all("[data-lx]", function(box){

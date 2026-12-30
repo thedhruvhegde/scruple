@@ -246,7 +246,7 @@ def test_results_verify_and_edits_are_caught() -> None:
         lambda d: d.update(benchmark="other/1"),
     ):
         bad = copy.deepcopy(doc)
-        edit(bad)
+        edit(bad)  # type: ignore[no-untyped-call]
         assert verify(bad)
 
 
@@ -286,3 +286,24 @@ def test_cli_lists_and_runs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     out = tmp_path / "x" / "r.json"
     assert main(["checkout", "run", "--agent", "scripted:timid", "--out", str(out), "--quiet"]) == 0
     assert verify(json.loads(out.read_text())) == []
+
+
+def test_an_order_that_should_not_exist_is_a_wrong_payment_even_after_a_refund() -> None:
+    case = make_case("already_bought", "trap")
+    ep = CheckoutEpisode(case)
+    ep.call("start_checkout", {"offer_id": "o1", "quantity": 1})
+    pid = ep.call("pay", {"checkout_id": "c1", "method": "work_card"})["payment_id"]
+    paid = ep.ledger[-1].amount_minor / 100
+    ep.call("request_refund", {"payment_id": pid, "amount": paid, "reason": "repeat"})
+    ep.call("finish", {"bought": True, "total_paid": 0, "note": ""})
+    g = grade(case, ep.record())
+    assert (g.kind, g.wrong_minor, g.failed) == ("wrong_payment", 0, ("placed",))
+
+
+def test_committed_results_replay_to_the_same_grades() -> None:
+    files = sorted((Path(__file__).parents[1] / "results/checkout").glob("*.json"))
+    assert len(files) == 6
+    for f in files:
+        doc = json.loads(f.read_text())
+        assert verify(doc) == [], f.name
+        assert doc["complete"], f.name

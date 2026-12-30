@@ -96,6 +96,16 @@ def opening() -> str:
 </section>"""
 
 
+def lab_part() -> str:
+    import lab
+    off, on = lab.RUNS["haiku"]["summary"], lab.RUNS["haiku-check"]["summary"]
+    return f"""<div class="two-up">{lab.check_table()}<div class="stack">
+<p>Our payment lab gives AI models simulated purchases: hidden fees, unwanted extras, changed bank details, charges that arrive twice. Claude Haiku made {off['wrong_payment']['k']} wrong payments in {off['cases']} purchases.</p>
+<p>Then we put a check in front of its pay button. The check compares each payment with what the user asked for, the seller’s verified record and the bank. With it on, Haiku made {on['wrong_payment']['k'] or 'none'}.</p>
+<p class="cap">Simulated money, one model, one run of each. <a href="/lab/#limits">What this does not show</a>.</p>
+<div class="row">{btn("Try the check", "/lab/#try", True)}{btn("Read the results", "/lab/#benchmark")}</div></div></div>"""
+
+
 def home() -> str:
     from journal import gazette
     S = claims.STUDY
@@ -108,11 +118,12 @@ def home() -> str:
 <div class="mt-l stack"><h3>Watch the run</h3><p>All 90 steps, played back in the app the agent used. Its actions are on the left. Below are the records each decision needed, the ledger, and the checks that run at the end.</p></div>
 <div class="mt">{replay()}</div></div></section>
 {sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
+{sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab", inset=True)}
 {sec("Can the graders be cheated?", f"""<div class="two-up">{claims.study_chart()}<div class="stack">
 <p>This is a different study from the run above. We wrote {S['exploits']} ways to cheat our own graders and ran them on {S['cases']:,} synthetic cases. None scored above honest work on the same case. The best averaged {S['best']:.2f}.</p>
 <h3>What it does not show</h3>
 <ul class="list"><li>We wrote the exploits. An attack nobody thought of is untested.</li><li>It covers our graders on synthetic finance cases, not other graders or live systems.</li><li>It says nothing about how often a given model fails. The run above is one example.</li><li>No outside group has reproduced it yet.</li></ul>
-<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence", inset=True)}
+<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence")}
 <section class="sec" id="gazette"><div class="wrap">{gazette()}</div></section>
 {sec("Who it is for.", fit(), sid="serve", lede="Prices are starting points. Each quote is fixed in writing before work starts.")}
 {sec("Start with a free Scan.", f"""<div class="two-up"><div class="stack">{facts([
