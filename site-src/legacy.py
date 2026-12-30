@@ -15,7 +15,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from layout import BUILD, EMAIL, SITE, V, btn, facts, intro, page, sec
+from layout import BUILD, EMAIL, SITE, V, btn, facts, intro, page, plate, sec
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -61,8 +61,8 @@ def _rename(h: str, names: dict[str, str]) -> str:
     return re.sub(r'class="([^"]*)"', sub, h)
 
 
-def _head(h1: str, lede: str, tb: list[tuple[str, str]], extra: str = "", acts: str = "") -> str:
-    return intro(h1, lede, acts, "<div class=stack>" + facts(tb) + extra + "</div>")
+def _head(h1: str, lede: str, tb: list[tuple[str, str]], extra: str = "", acts: str = "", card: tuple = ("docs", "Docs")) -> str:
+    return intro(h1, lede, acts, tb, plate(*card), extra)
 
 
 def _close(title: str, text: str, acts: str) -> str:
@@ -95,7 +95,7 @@ def docs() -> str:
         ("Status", f"{released} sections released, {beta} in beta"),
         ("Agent spec", "A model, an HTTP endpoint or a Python function"),
         ("Price", '<a href="/pricing/">See pricing</a>. Only the Scan is free'),
-    ], extra=f'<div class="panel" role="note"><p>{_links(notice)}</p></div>', acts=btn("Request access", "/company/#contact", True) + btn("Set up the release gate", "#ci"))
+    ], extra=f'<div class="panel" role="note"><p>{_links(notice)}</p></div>', acts=btn("Request access", "/company/#contact", True) + btn("Set up the release gate", "#ci"), card=("docs", "The engine", "Docs", "uv sync"))
     page_body = f"""{head}
 <div class="wrap doc">
 <nav aria-label="On this page"><p>On this page</p><ol>{toc_html}</ol></nav>
@@ -125,7 +125,7 @@ def changelog() -> str:
         ("Entries", f"{n} entries on {len(dates)} dates"),
         ("Range", f"{dates[-1][1]} to {dates[0][1]}"),
         ("Order", "Newest first"),
-    ], acts=btn("Get started", "/docs/") + btn("Results", "/results/"))
+    ], acts=btn("Get started", "/docs/") + btn("Results", "/results/"), card=("tests", "Changelog", "Newest first"))
     body = f"""{head}
 <section class="sec inset" aria-label="Changelog"><div class="wrap">
 <ol class="log" reversed>{log}</ol>
@@ -162,7 +162,7 @@ def leaderboard() -> str:
         "Model rows are real model behaviour on those cases; scripted baselines are synthetic policies and say so.",
         [("Entries", f"{c['entries']}, from {len(doc['sources'])} result files"),
          ("Cases", "Synthetic"), ("Release test", f"alpha {doc['release_test']['alpha']}, 90% gate pass")],
-        acts=btn("Model runs", "#models") + btn("Get listed", "#listed") + btn("The badge", "#badge"))
+        acts=btn("Model runs", "#models") + btn("Get listed", "#listed") + btn("The badge", "#badge"), card=("leaderboard", "Leaderboard", "Synthetic cases"))
     body = f"""{head}
 <section class="sec" aria-label="Summary"><div class="wrap two-up">
 <div class="stack">{_mark("summary", b["summary"])}</div>
@@ -281,7 +281,7 @@ def deck() -> str:
     body = (_head("The Scrumple pre-seed deck", "Training tasks, verifiers and release gates for AI agents that move money: what is built, the market, pricing, the plan and the raise.",
                   [("Raising", "$750k pre-seed on a post-money SAFE, $12.5M cap"), ("Built", "20 ledger-graded verifiers, 12 exploit suites, an agent API with 12 tools, an MCP server and a 31-page paper"),
                    ("Proof", "A scripted reward hacker caught on 94 of 94 fabricated episodes over 200 seeds"), ("Founder", "Dhruv Hegde, CS and Math, University of Michigan"), ("File", "17 slides, PDF, 1.4 MB, November 2026")],
-                  acts=dl + btn("Email the founder", f"mailto:{EMAIL}?subject=Scrumple%20deck"),
+                  card=("company", "Pre-seed deck", "17 slides"), acts=dl + btn("Email the founder", f"mailto:{EMAIL}?subject=Scrumple%20deck"),
                   extra='<p class="cap">Prices and the financial plan are hypotheses and a plan, not a forecast. Scrumple is pre-revenue. Current prices are on the <a href="/pricing/">pricing page</a>.</p>')
             + sec("Six of the seventeen slides", f'<ul class="slides">{thumbs}</ul>', sid="slides", inset=True, lede="Each opens the full PDF at that slide."))
     desc = "The Scrumple pre-seed deck: RL environments, verifiers and release gates for AI agents that move money. 17 slides, PDF."

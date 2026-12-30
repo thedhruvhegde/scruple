@@ -104,7 +104,7 @@ def gazette() -> str:
 
 
 def index() -> str:
-    body = f"""<header class="intro wrap"><div><h1>Journal</h1><p class="lede">How AI agents handle money in practice: runs, failures, grading and release checks. The <a href="/research/">papers</a> are the primary sources; these are the worked examples.</p></div></header>
+    body = f"""<header class="intro wrap"><h1>Journal</h1><p class="lede">How AI agents handle money in practice: runs, failures, grading and release checks. The <a href="/research/">papers</a> are the primary sources; these are the worked examples.</p></header>
 <div class="wrap end">{gazette()}</div>
 <section class="sec inset"><div class="wrap"><div class="sh"><h2>All articles</h2></div>{listing(JOURNAL)}</div></section>"""
     ld = {"@context": "https://schema.org", "@type": "Blog", "name": "Scrumple journal", "url": SITE + "/journal/", "blogPost": [{"@type": "BlogPosting", "headline": j[3], "url": SITE + j[0], "datePublished": j[5]} for j in JOURNAL]}

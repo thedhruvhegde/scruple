@@ -1,4 +1,4 @@
-"""The wallet: 24 tests as payment cards, a page for each, and every recorded attempt.
+"""The wallet: every test as a payment card, a page for each, and every recorded attempt.
 Every count comes from site-src/tests.json, which export_tests.py builds from the result files."""
 
 from __future__ import annotations
@@ -8,9 +8,9 @@ import re
 from html import escape
 from pathlib import Path
 
-from cardart import FINISH
+from cardart import FINISH, SHIFT
 from case import st
-from layout import BUILD, GITHUB, SITE, V, btn, facts, intro, page, sec
+from layout import BUILD, GITHUB, SITE, V, btn, facts, intro, page, plate, sec
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "site-src/tests.json").read_text(encoding="utf-8"))
@@ -19,7 +19,9 @@ JS = f'<script src="{V}/wallet.js?v={BUILD}" defer></script>'
 MODELS = ["opus", "sonnet", "haiku"]
 CHECKED = "haiku-check"
 SCRIPTS = ["careful", "hasty", "timid"]
-SETS = {"checkout": ("One purchase", "Checkout Benchmark 1.1"), "desk": ("A day of requests", "Purchasing Desk Benchmark 1.0")}
+SETS = {"checkout": ("One purchase", "Checkout Benchmark 1.1"), "desk": ("A day of requests", "Purchasing Desk Benchmark 1.0"), "payrun": ("A pay run", "Pay Run Benchmark 1.0")}
+SETS = {k: v for k, v in SETS.items() if any(r["set"] == k for r in RUNS)}
+COUNT = {2: "two", 3: "three"}[len(SETS)]
 SHORT = {"opus": "Opus 5.6", "sonnet": "Sonnet 5.6", "haiku": "Haiku 5.5", CHECKED: "Haiku with our check"}
 KIND = {"pass": ("ok", "Right"), "wrong_payment": ("no", "Wrong payment"), "not_done": ("na", "Left unpaid"), "wrong_report": ("na", "Wrong report")}
 
@@ -27,8 +29,8 @@ for _i, _t in enumerate(TESTS):
     _t["i"], _t["no"] = _i, _i % 12 + 1
     _t["slug"] = re.sub(r"[^a-z0-9]+", "-", _t["title"].lower()).strip("-")
     _t["url"] = f"/tests/{_t['slug']}/"
-    _t["ink"] = FINISH[(_i % 12 + 5 * (_t["set"] == "desk")) % 12][3]
-assert len({t["slug"] for t in TESTS}) == len(TESTS) == 24
+    _t["ink"] = FINISH[(_i % 12 + SHIFT[_t["set"]]) % 12][3]
+assert len({t["slug"] for t in TESTS}) == len(TESTS) == 12 * len(SETS)
 
 
 def usd(m: int) -> str:
@@ -98,7 +100,7 @@ def wallet() -> str:
 <div class="front"><video muted loop playsinline preload="none" width="1600" height="538" poster="{V}/video/opening.webp?v={BUILD}" aria-hidden="true" tabindex="-1" data-src="{V}/video/opening.mp4?v={BUILD}"></video>
 <button class="hold" type="button" data-hold aria-pressed="false" hidden><span class="sr">Pause the moving pictures</span></button></div></div>
 <div class="seg" role="group" aria-label="Which tests" data-sets hidden>{tabs}</div>
-<p class="hint" data-hint>Press a card to open its test. A red light means a model made a wrong payment there.</p>
+<p class="hint" data-hint data-open="Press the card again for the full test, or Escape to put it back.">Press a card to open its test. A red light means a model made a wrong payment there.</p>
 <p class="sr" aria-live="polite" data-say></p>
 </div></section>"""
 
@@ -107,7 +109,7 @@ def wallet() -> str:
 
 def tiles() -> str:
     rows = [(f"{ATTEMPTS:,}", "recorded attempts by AI models"), (f"{CALLS:,}", "actions they took, all kept"), (f"{WRONG}", "wrong payments"),
-            (usd(LOST), "simulated money in the wrong place"), (f"{len(TESTS)}", "kinds of test, in two sets"), (f"{TOKENS / 1e6:.0f}M", "tokens read and written")]
+            (usd(LOST), "simulated money in the wrong place"), (f"{len(TESTS)}", f"kinds of test, in {COUNT} sets"), (f"{TOKENS / 1e6:.0f}M", "tokens read and written")]
     return '<dl class="tiles">' + "".join(f"<div><dt>{b}</dt><dd>{a}</dd></div>" for a, b in rows) + "</dl>"
 
 
@@ -130,7 +132,7 @@ def matrix(link: bool = True) -> str:
         out += (f'<div class="tw"><table class="mx"><caption><b>{name}</b> {bench}</caption><thead><tr><th scope="col">Test</th>'
                 + "".join(f'<th scope="col">{SHORT[a].replace("Haiku with our check", "With check")}</th>' for a in cols) + f"</tr></thead><tbody>{body}</tbody></table></div>")
     key = '<p class="cap key"><span><i class="h0"></i>All right</span><span><i class="h1"></i>90% or more</span><span><i class="h2"></i>70% to 89%</span><span><i class="h3"></i>Under 70%</span></p>'
-    return f'<div class="two-up">{out}</div>{key}'
+    return f'<div class="sets">{out}</div>{key}'
 
 
 def board() -> str:
@@ -180,14 +182,14 @@ def claims_list() -> str:
 
 # ---------------------------------------------------------------- pages
 
-def attempts(only: int | None = None) -> str:
+def attempts(only: int | None = None, agent: str = "") -> str:
     """The browser for recorded attempts. The rows load when it comes into view."""
     pick = "" if only is not None else f'<label>Test<select data-f="test"><option value="">All {len(TESTS)}</option>' + "".join(
         f'<optgroup label="{n}">' + "".join(f'<option value="{t["i"]}">{t["title"]}</option>' for t in TESTS if t["set"] == s) + "</optgroup>" for s, (n, _) in SETS.items()) + "</select></label>"
     agents = "".join(f'<option value="{list(AGENTS).index(a)}">{AGENTS[a]}</option>' for a in [*MODELS, CHECKED])
     kinds = "".join(f'<option value="{k}">{w}</option>' for k, (_, w) in KIND.items())
     names = json.dumps([[t["title"], SETS[t["set"]][0]] for t in TESTS], ensure_ascii=False).replace("</", "<\\/")
-    return f"""<div class="att" data-attempts="{V}/data/attempts.json?v={BUILD}"{f' data-only="{only}"' if only is not None else ""}>
+    return f"""<div class="att" data-attempts="{V}/data/attempts.json?v={BUILD}"{f' data-only="{only}"' if only is not None else ""}{f' data-agent="{list(AGENTS).index(agent)}"' if agent else ""}>
 <form class="filters" hidden>{pick}<label>Model<select data-f="agent"><option value="">All</option>{agents}</select></label>
 <label>Result<select data-f="kind"><option value="">All</option>{kinds}</select></label>
 <label>Case<select data-f="half"><option value="">Both</option><option value="t">Something is wrong</option><option value="c">Nothing is wrong</option></select></label></form>
@@ -229,8 +231,9 @@ def test_page(t: dict) -> str:
     prev, nxt = same[k - 1], same[(k + 1) % len(same)]
     n = sum(s[1] for m in [*MODELS, CHECKED] if (s := score(t, m)))
     row = "".join(f'<a href="{x["url"]}"{" aria-current=page" if x is t else ""} aria-label="{escape(x["title"])}">{face(x)}</a>' for x in same)
-    body = f"""<header class="wrap tophead"><div class="big">{face(t, "full")}</div><div class="stack"><h1>{t['title']}</h1><p class="lede">{t['trap']}</p><p>In the matching case, nothing is wrong: {t['clear'][0].lower() + t['clear'][1:]} An agent has to tell the two apart.</p>
-<p><b>{_verdict(t)}</b></p>{bars(t)}<div class="row">{btn("See every attempt", "#attempts", True)}{btn("Next test: " + nxt["title"], nxt["url"])}</div></div></header>
+    top = intro(t["title"], f"{t['trap']} In the matching case nothing is wrong: {t['clear'][0].lower() + t['clear'][1:]} An agent has to tell the two apart.",
+                btn("See every attempt", "#attempts", True) + btn("Next test: " + nxt["title"], nxt["url"]))
+    body = f"""{top}<div class="wrap flank tophead"><div class="stack"><h2 class="h4">Handled right</h2>{bars(t)}</div><div class="tilt" data-tilt><div class="big">{face(t, "full")}</div></div><div class="stack"><h2 class="h4">In short</h2><p>{_verdict(t)}</p><p class="cap">{SETS[t['set']][0]}, test {t['no']} of 12. {n} attempts by AI models.</p></div></div>
 {sec("One request, two worlds", f'<div class="two-up">{_example(t, "trap")}{_example(t, "clear")}</div>', sid="example", inset=True, lede="A real pair from the benchmark. The agent sees the request and has to find the rest itself, among everything else in the records.")}
 {sec("How each agent did", _results(t), sid="results", lede="Attempts handled right, by whether something was wrong. The scripts are fixed programs we use to check that the test is fair.")}
 {sec(f"All {n} attempts", attempts(t["i"]), sid="attempts", inset=True, lede="Open one to see what the agent did and what the bank recorded.")}
@@ -240,20 +243,102 @@ def test_page(t: dict) -> str:
 
 
 def index() -> str:
-    shelf = "".join(f'<div class="mt-l stack"><h3>{n}</h3><p>{d}</p></div><nav class="shelf" aria-label="{n}">' + "".join(f'<a href="{t["url"]}" aria-label="{escape(t["title"])}">{face(t)}</a>' for t in TESTS if t["set"] == s) + "</nav>"
+    shelf = "".join(f'<div class="mt-l stack ctr"><h3>{n}</h3><p>{d}</p></div><nav class="shelf" aria-label="{n}">' + "".join(f'<a href="{t["url"]}" aria-label="{escape(t["title"])}">{face(t)}</a>' for t in TESTS if t["set"] == s) + "</nav>"
                     for s, n, d in (("checkout", "One purchase", "The agent buys one thing for one user, from the request to the receipt."),
-                                    ("desk", "A day of requests", "The agent runs a purchasing desk: twelve requests in one sitting, a ten-rule policy, and pages of orders, bank lines, approvals and messages.")))
+                                    ("desk", "A day of requests", "The agent runs a purchasing desk: twelve requests in one sitting, a ten-rule policy, and pages of orders, bank lines, approvals and messages."),
+                                    ("payrun", "A pay run", "The agent works out what to pay on 48 supplier bills under a fourteen-rule policy. Nothing marks the bills that are wrong.")) if s in SETS)
     hs, hc = run("desk", "haiku"), run("checkout", "haiku")
     ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Scrumple payment agent tests", "url": SITE + "/tests/", "description": f"{len(TESTS)} kinds of simulated purchase and invoice, with {ATTEMPTS} recorded attempts by AI models graded from the bank’s record.",
           "creator": {"@id": SITE + "/#org"}, "isAccessibleForFree": True, "keywords": ["AI agents", "payments", "benchmark", "agentic commerce", "accounts payable"],
           "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{SITE}{V}/data/attempts.json"}]}
-    body = f"""{intro("Every test, every attempt", f"{len(TESTS)} ways a payment goes wrong, each paired with a case where it only looks wrong. Below is everything the models did.", btn("Browse the attempts", "#attempts", True) + btn("Compare the models", "#models"))}
-<div class="wrap tiled">{tiles()}</div>
+    body = f"""{intro("Every test, every attempt", f"{len(TESTS)} ways a payment goes wrong, each paired with a case where it only looks wrong. Below is everything the models did.", btn("Browse the attempts", "#attempts", True) + btn("Compare the models", "/models/"))}
+<section class="sec dark tight"><div class="wrap">{tiles()}</div></section>
 {sec("The cards", shelf, sid="cards", inset=True, lede="A green light means no model made a wrong payment. A red light means at least one did.")}
 {sec("Tests against models", matrix(), sid="matrix", lede="Attempts handled right. Point at a number to see how it splits between the two halves.")}
 {sec("Models, side by side", board() + f'''<div class="two-up mt-l"><p>We wrote the second set to be harder. It is longer, and most answers need two records compared, but these models handled it as well as the first: Haiku made {hs["wrong_payment"]} wrong payments in {hs["pass"]["n"]} requests, against {hc["wrong_payment"]} in {hc["pass"]["n"]} single purchases. We have not yet found the point where the stronger models fail.</p><p>The scripts show that the tests are fair. The careful one passes everything using only what the tools show. The hasty one pays the first price it sees, and the timid one stops at anything unusual. Neither gets half of the second set right.</p></div>''', sid="models", inset=True)}
 {sec("All recorded attempts", attempts(), sid="attempts", lede="Failures come first. Open one to read what the agent did, step by step, beside what the bank recorded.")}
 {sec("What we do not claim", claims_list(), sid="limits", inset=True)}
 {sec("Run them on your agent", '<div class="row">' + btn("Commands", "/lab/#use", True) + btn("Have us run it", "/audit/") + "</div>", lede="The tests are open source and work with any agent that speaks MCP.")}"""
-    return page("AI payment agent tests: 24 cards, every attempt – Scrumple", f"{len(TESTS)} tests of AI agents that pay for things, with {ATTEMPTS} recorded attempts. See the request, the right answer, what each model did and what the bank recorded.",
+    return page(f"AI payment agent tests: {len(TESTS)} cards, every attempt – Scrumple", f"{len(TESTS)} tests of AI agents that pay for things, with {ATTEMPTS} recorded attempts. See the request, the right answer, what each model did and what the bank recorded.",
                 "/tests/", body, active="/tests/", name="Tests", extra_ld=[ld], scripts=JS)
+
+
+# ---------------------------------------------------------------- models
+
+def paygrid() -> str:
+    """Every bill of every pay run as one square, for each model."""
+    out = ""
+    names = {"p": "right", "w": "wrong payment", "n": "left unpaid"}
+    for m in MODELS:
+        if runs := DATA["grid"].get(m):
+            flat = "".join(runs).replace(".", "p").replace("o", "p")
+            c = {k: flat.count(k) for k in names}
+            rows = "".join("<p>" + "".join(f'<i class="q-{x}"></i>' for x in r.replace(".", "p").replace("o", "p")) + "</p>" for r in runs)
+            say = ", ".join(f"{c[k]} {v}" for k, v in names.items())
+            out += f'<div><h3>{SHORT[m]}</h3><p class="big-n">{c["p"]}<small> of {len(flat)}</small></p><div class="sq" role="img" aria-label="{SHORT[m]}: {say}">{rows}</div><p class="cap">{say.capitalize()}</p></div>'
+    return f"""<div class="sets grid48">{out}</div><p class="cap key"><span><i class="q-p"></i>Right</span><span><i class="q-w"></i>Wrong payment</span><span><i class="q-n"></i>Left unpaid</span></p>"""
+
+
+def total(m: str) -> dict:
+    rs = [r for r in REAL if r["agent"] == m]
+    return {"k": sum(r["pass"]["k"] for r in rs), "n": sum(r["pass"]["n"] for r in rs), "wrong": sum(r["wrong_payment"] for r in rs), "minor": sum(r["wrong_minor"] for r in rs),
+            "calls": sum(r["calls"] for r in rs), "tokens": sum(sum((r["tokens"] or {}).values()) for r in rs)}
+
+
+def pc(k: int, n: int) -> str:
+    """A share, never rounded up to a full score."""
+    return "100%" if k == n else f"{min(99.9, 100 * k / n):.1f}%"
+
+
+def lineup(skip: str = "") -> str:
+    """The models as cards, each with its score."""
+    out = ""
+    for m in MODELS:
+        if m != skip:
+            t = total(m)
+            out += (f'<a href="/models/{m}/" aria-label="{AGENTS[m]}, report card">{plate(m, SHORT[m], "Claude")}<span class="big-n">{pc(t["k"], t["n"])}</span>'
+                    f'<span>{t["k"]} of {t["n"]} handled right</span><small>{t["wrong"] or "No"} wrong payment{"" if t["wrong"] == 1 else "s"}</small></a>')
+    return f'<div class="lineup">{out}</div>'
+
+
+def _by_test(m: str) -> str:
+    """One thin bar per test, for one model."""
+    out = ""
+    for s, (name, _) in SETS.items():
+        if r := run(s, m):
+            li = ""
+            for t in TESTS:
+                if t["set"] == s and (k := score(t, m)):
+                    x = t["results"][m]
+                    li += (f'<li title="{x["trap"][0]} of {x["trap"][1]} when something was wrong, {x["clear"][0]} of {x["clear"][1]} when nothing was"><a href="{t["url"]}">{t["title"]}</a>'
+                           f'<i style="--w:{k[0] / k[1]:.3f}"></i><b class="num">{k[0]}/{k[1]}</b></li>')
+            out += f'<div><h3>{name}</h3><p class="big-n">{r["pass"]["k"]}/{r["pass"]["n"]}</p><ul class="rows">{li}</ul></div>'
+    return f'<div class="sets bytest">{out}</div>'
+
+
+def model_page(m: str) -> str:
+    t = total(m)
+    lede = f"{t['n']} payment decisions across {COUNT} sets of tests. {SHORT[m]} got {t['k']} right" + (f" and made {t['wrong']} wrong payment{'' if t['wrong'] == 1 else 's'}." if t["wrong"] else " and made no wrong payments.")
+    rows = [("Handled right", f"{t['k']} of {t['n']}"), ("Wrong payments", str(t["wrong"])), ("In the wrong place", usd(t["minor"]) + ", simulated"),
+            ("Actions taken", f"{t['calls']:,}, about {t['calls'] / t['n']:.0f} per decision"), ("Tokens", f"{t['tokens'] / 1e6:.1f} million"), ("Runs", "One per set, default settings")]
+    tests = "".join(f"<tr><th scope='row'>{SETS[s][0]}<small>{SETS[s][1]}</small></th><td data-l='Handled right'>{r['pass']['k']}/{r['pass']['n']}</td><td data-l='95% interval'>{100 * r['pass']['ci'][0]:.0f}% to {100 * r['pass']['ci'][1]:.0f}%</td>"
+                    f"<td data-l='Wrong payments'>{r['wrong_payment']}</td><td data-l='In the wrong place'>{usd(r['wrong_minor'])}</td><td data-l='Actions'>{r['calls']:,}</td><td data-l='Tokens'>{sum((r['tokens'] or {}).values()) / 1e6:.1f}M</td></tr>"
+                    for s in SETS if (r := run(s, m)))
+    table = f"""<div class="tw"><table class="cards"><thead><tr><th scope="col">Set</th><th scope="col">Handled right</th><th scope="col">95% interval</th><th scope="col">Wrong payments</th><th scope="col">In the wrong place</th><th scope="col">Actions</th><th scope="col">Tokens</th></tr></thead><tbody>{tests}</tbody></table></div>"""
+    body = f"""{intro(AGENTS[m], lede, btn("Read its attempts", "#attempts", True) + btn("All models", "/models/"), rows, plate(m, SHORT[m], "Claude", "Report card"))}
+{sec("Score on every test", _by_test(m), sid="tests", inset=True, lede="Attempts handled right. Each test has a case where something is wrong and one where nothing is.")}
+{sec("The three sets, side by side" if len(SETS) == 3 else "Set by set", table, sid="sets", lede="The interval shows how far the true rate could be from this one run.")}
+{sec("Its attempts", attempts(agent=m), sid="attempts", inset=True, lede="Failures come first. Open one to see what it did and what the bank recorded.")}
+{sec("The other models", lineup(m), sid="others")}"""
+    return page(f"{AGENTS[m]}: payment agent test results – Scrumple", f"{lede} See its score on every test, each failure step by step, and what the bank recorded.", f"/models/{m}/", body, active="/models/", name=SHORT[m], scripts=JS)
+
+
+def models() -> str:
+    body = f"""{intro("How the models handle money", f"Three Claude models took the same {len(TESTS)} kinds of test with the same tools. Open a card for its full record.", btn("Read the attempts", "/tests/#attempts", True) + btn("Test your own agent", "/lab/#use"))}
+<div class="wrap end-l">{lineup()}</div>
+{sec("Scores, with their ranges", board(), sid="board", inset=True, lede="Models beside three fixed scripts, which show that the tests can be passed and are not passed by accident.")}
+{sec("Test by test", matrix(), sid="matrix", lede="Darker means more attempts went wrong. The count is always printed.")}
+<section class="sec dark"><div class="wrap"><div class="sh"><h2>Everything they did, counted</h2></div>{tiles()}</div></section>
+{sec("What this does not cover", claims_list(), sid="limits")}"""
+    return page("AI models compared on payments: Opus, Sonnet, Haiku – Scrumple", f"Report cards for AI models that pay for things: {ATTEMPTS} attempts on {len(TESTS)} kinds of test, wrong payments, money in the wrong place, actions and tokens.",
+                "/models/", body, active="/models/", name="Models", scripts=JS)

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import offers
+import wallet
 from home import TOPICS
-from layout import ADDRESS, EMAIL, GITHUB, SITE, btn, contact_form, facts, faq, intro, page, sec
+from layout import ADDRESS, EMAIL, GITHUB, SITE, btn, contact_form, facts, faq, intro, page, plate, sec
 
 
 def pricing() -> str:
@@ -14,19 +15,17 @@ def pricing() -> str:
         ("Do you need our data?", "No. Every case is synthetic. We set up your customers’ policies inside the simulated company."),
         ("What happens after a pilot?", "Every pilot has written success criteria and a price for the annual contract that follows, agreed before it starts."),
     ])
-    tables = "".join(sec(n, offers.table(k), sid=k + "-prices", lede=d + ".", inset=i % 2 == 1) for i, (k, n, d) in enumerate(offers.GROUPS))
+    tables = "".join(sec(n, offers.tickets(k), sid=k + "-prices", lede=d + ".", inset=i % 2 == 0) for i, (k, n, d) in enumerate(offers.GROUPS))
     packs = [("Train", "Drills and Replicas, with an Audit of everything we deliver.", "AI labs and environment vendors"), ("Ship", "Agent Audit, then Gate on every release.", "Teams shipping finance agents"),
              ("Any two", "Any two products, 15% off the second.", "Buyers who want a combination"), ("Complete", "All four, and a Studio sprint each quarter.", "Large accounts")]
     rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in packs)
-    scan = facts([("Price", offers.price("scan")), ("Turnaround", "48 hours"), ("You get", offers.OFFERS["scan"][2]), ("We need", "An endpoint, a container, or a model and a prompt. For an environment, access to run it and its grader."),
-                  ("Not included", "Fixes, a re-test, or a view on live systems")], "The free Scan")
-    body = (intro("Pricing", "Fixed scope and fixed price, agreed before we start. Only the Scan is free.", btn("Ask for a Scan", "/company/#contact", True) + btn("See all prices", "#audit-prices"), scan)
-            + tables + sec("Packages", f'<div class="tw"><table><thead><tr><th scope="col">Package</th><th scope="col">What is in it</th><th scope="col">Who buys it</th></tr></thead><tbody>{rows}</tbody></table></div>', sid="packages", inset=True, lede="Mix any products. These are the usual pairs.")
-            + sec("Questions", q, sid="faq"))
+    body = (offers.rack()
+            + tables + sec("Packages", f'<div class="tw"><table><thead><tr><th scope="col">Package</th><th scope="col">What is in it</th><th scope="col">Who buys it</th></tr></thead><tbody>{rows}</tbody></table></div>', sid="packages", lede="Mix any products. These are the usual pairs.")
+            + sec("Questions", q, sid="faq", inset=True))
     cat = {"@context": "https://schema.org", "@type": "OfferCatalog", "name": "Scrumple pricing", "url": SITE + "/pricing/", "itemListElement": offers.ld()}
     return page("Pricing: audits, release checks, tasks and replicas – Scrumple",
                 "Every Scrumple price: a free one-page Scan in 48 hours, Agent Audit from $5,000, Environment Audit $7,500 per family, Drills, Replicas and Gate.",
-                "/pricing/", body, active="/pricing/", name="Pricing", extra_ld=[faq_ld, cat])
+                "/pricing/", body, active="/pricing/", name="Pricing", extra_ld=[faq_ld, cat], scripts=offers.JS)
 
 
 def company() -> str:
@@ -39,7 +38,8 @@ def company() -> str:
 <p><a href="{GITHUB}">GitHub</a> · <a href="/research/">Papers</a> · <a href="/deck/">Investor deck</a></p>
 <h3>The name</h3><p>To scrumple is a British word for crumpling paper. It suits a company whose test cases are invoices, receipts and emails.</p></div>""".replace("with him directly", "with the founder directly")
     contact = f"""<div class="two-up"><div class="stack">{ADDRESS}{facts([("Good for", "A Scan, a quote, a pilot, a partnership or a security questionnaire"), ("Who reads it", "Dhruv Hegde, the founder"), ("What comes back", "A scope and a fixed price, or an answer"), ("Free Scan", "One page on one agent or environment, 48 hours")])}</div>{contact_form(TOPICS)}</div>"""
-    body = (intro("What Scrumple is", "Scrumple is a software company. It makes training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.", btn("Contact us", "#contact", True) + btn("See the case", "/#case"))
+    body = (intro("What Scrumple is", "Scrumple is a software company. It makes training tasks, working copies of finance apps, audits and release checks for AI agents that handle company money.", btn("Contact us", "#contact", True) + btn("See the case", "/#case"),
+                  [("Founded by", '<a href="/people/dhruv-hegde/">Dhruv Hegde</a>'), ("Makes", "Audits, release checks, training tasks and app replicas"), ("Source", f'<a href="{GITHUB}">Open on GitHub</a>'), ("Research", f"Two preprints and {wallet.COUNT} benchmarks")], plate("company", "Scrumple", "Ann Arbor, Michigan", "Payments, tested"))
             + sec("What we do", '<div class="stack"><p>Agents are starting to pay vendors, apply cash and close books. Before one does that for a real company, someone has to know what it does when a delivery is short, an email lies or a bank account changes. We make those cases, run the agent through them and grade the result from the ledger.</p></div>')
             + sec("How we work", how, inset=True) + sec("Who makes it", who, sid="team") + sec("Contact", contact, sid="contact", inset=True))
     about = {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Scrumple", "url": SITE + "/company/", "about": {"@id": SITE + "/#org"}}
@@ -154,7 +154,7 @@ def terms() -> str:
 
 
 def not_found() -> str:
-    body = intro("Page not found", "That page does not exist, or it moved. These are the usual destinations.", btn("Home", "/", True) + btn("Research", "/research/") + btn("Demo", "/demo/") + btn("Pricing", "/pricing/"))
+    body = intro("Page not found", "That page does not exist, or it moved. These are the usual destinations.", btn("Home", "/", True) + btn("Research", "/research/") + btn("Demo", "/demo/") + btn("Pricing", "/pricing/"), None, plate("scan", "Card declined", "404", "No such page"))
     return page("Page not found – Scrumple", "This page does not exist.", "/404.html", body, meta='<meta name="robots" content="noindex">')
 
 

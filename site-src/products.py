@@ -9,7 +9,7 @@ import case
 import claims
 import offers
 from home import LX, replay
-from layout import V, btn, facts, faq, intro, page, product_ld, sec, shot
+from layout import V, btn, facts, faq, intro, page, plate, product_ld, sec, shot
 
 DATA = case.DATA
 FAM = {"close": "Month-end close", "ap": "Accounts payable", "ar": "Receivables", "treasury": "Treasury", "chargeback": "Chargebacks", "sanctions": "Sanctions screening",
@@ -18,9 +18,9 @@ FAM = {"close": "Month-end close", "ap": "Accounts payable", "ar": "Receivables"
 
 def product(key: str, *, name: str, h1: str, lede: str, contract: list[tuple[str, str]], body: str, qa: list[tuple[str, str]], title: str, desc: str, sample: str) -> str:
     q, faq_ld = faq(qa)
-    html = (intro(h1, lede, btn("Ask about this", "/company/#contact", True) + btn(sample, "#sample"), facts(contract, f"{name} at a glance"))
-            + body + sec("Prices", offers.table(key) + '<p class="mt"><a href="/pricing/">All prices and terms</a></p>', sid="prices")
-            + sec("Questions", q, sid="faq", inset=True))
+    html = (intro(h1, lede, btn("Ask about this", "/company/#contact", True) + btn(sample, "#sample"), contract, plate(key, name, "Scrumple", offers.lowest(key)))
+            + body + sec("Prices", offers.tickets(key) + '<p class="mt"><a href="/pricing/">All prices and terms</a></p>', sid="prices", dark=True)
+            + sec("Questions", q, sid="faq"))
     return page(f"{title} – Scrumple", desc, f"/{key}/", html, active=f"/{key}/", name=name, meta=LX, extra_ld=[product_ld(f"Scrumple {name}", desc, f"/{key}/", offers.ld(key)), faq_ld])
 
 

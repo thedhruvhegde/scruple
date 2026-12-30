@@ -11,8 +11,8 @@ def body(m) -> str:  # noqa: ANN001
     hold = m.HOLD
     top = m.intro("The payment lab", "An AI agent can finish a purchase and still pay the wrong account, the wrong amount, or twice. The lab measures how often that happens, and works on stopping the payment before it leaves.",
                   m.btn("Change a payment", "#try", True) + m.btn("Open the test cards", "/tests/"),
-                  m.facts([("Simulator", "Shops, wallets and a bank with an exact answer for every purchase"), ("Benchmark", "12 ways a purchase goes wrong, each paired with a case where nothing is wrong"),
-                           ("Payment check", "Compares a payment with the records before it is sent"), ("Record check", "Compares the bank’s charge with the agreed total afterwards"), ("Money", "Simulated. No real payment is made")]))
+                  [("Simulator", "Shops, wallets and a bank with an exact answer for every purchase"), ("Benchmark", "12 ways a purchase goes wrong, each paired with a case where nothing is wrong"),
+                           ("Payment check", "Compares a payment with the records before it is sent"), ("Record check", "Compares the bank’s charge with the agreed total afterwards"), ("Money", "Simulated. No real payment is made")], m.plate("lab", "Payment lab", "Simulated money"))
     judge = f"""<div class="two-up">{m.judge_chart()}<div class="stack">
 <p>There are two ways to put an AI model in front of a payment. It can look at everything and say yes or no. Or it can do one small job, turning the user’s words into a list of terms, and leave the comparison to code.</p>
 <p>Claude Haiku, a small model, stopped {J['haiku-judge']['caught'][0]} of {a} wrong payments when it judged them. It let through added warranties, cards the user had not allowed, and one-off orders that should have been monthly. When it only read the request and code did the comparing, all {J['haiku-read']['caught'][0]} were stopped.</p>

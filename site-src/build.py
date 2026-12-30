@@ -53,6 +53,9 @@ PAGES = {
 }
 PAGES["/lab/"] = (lab.lab, 0.9)
 PAGES["/tests/"] = (wallet.index, 0.9)
+PAGES["/models/"] = (wallet.models, 0.9)
+for _m in wallet.MODELS:
+    PAGES[f"/models/{_m}/"] = (lambda m=_m: wallet.model_page(m), 0.8)
 for _t in wallet.TESTS:
     PAGES[_t["url"]] = (lambda t=_t: wallet.test_page(t), 0.7)
 PAGES["/research/"] = (research.index, 0.9)
@@ -97,7 +100,7 @@ def llms(built: dict[str, str]) -> str:
     def row(u: str) -> str:
         t, d = (unescape(re.search(p, built[u], re.S)[1]) for p in (r"<title>(.*?)</title>", r'name="description" content="(.*?)"'))
         return f"- [{t.removesuffix(' – Scrumple')}]({SITE}{u}): {d}"
-    groups = [("Tests and payment lab", ["/tests/", "/lab/"] + [t["url"] for t in wallet.TESTS]), ("Research papers", [u for u in built if u.startswith("/research/") and u != "/research/"]),
+    groups = [("Tests and payment lab", ["/tests/", "/models/", "/lab/"] + [f"/models/{m}/" for m in wallet.MODELS] + [t["url"] for t in wallet.TESTS]), ("Research papers", [u for u in built if u.startswith("/research/") and u != "/research/"]),
               ("Products", ["/drills/", "/replicas/", "/audit/", "/gate/", "/pricing/", "/demo/"]),
               ("Journal", [j[0] for j in home.JOURNAL]),
               ("Results and docs", ["/results/", "/leaderboard/", "/docs/", "/changelog/"]),

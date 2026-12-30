@@ -6,6 +6,8 @@ import json
 import re
 from html import escape
 
+from cardart import ink
+
 SITE = "https://www.scrumple.org"
 EMAIL = "dhegde@umich.edu"
 GITHUB = "https://github.com/thedhruvhegde/scruple"
@@ -13,7 +15,7 @@ LINKEDIN = ""  # add the company page URL once it is known
 SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
 PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261230b"
+BUILD = "20261230c"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -25,7 +27,9 @@ MARK = (
 
 PRODUCTS = [("Audit", "/audit/", "One-time review of an agent or a grader"), ("Gate", "/gate/", "Release checks on every version"),
             ("Drills", "/drills/", "Training tasks, graded from the ledger"), ("Replicas", "/replicas/", "Working copies of finance apps")]
-NAV = [("Tests", "/tests/"), ("Lab", "/lab/"), ("Research", "/research/"), ("Demo", "/demo/"), ("Pricing", "/pricing/"), ("Journal", "/journal/"), ("Company", "/company/")]
+READ = [("Papers", "/research/", "Two preprints, in full"), ("Payment lab", "/lab/", "The check that runs before a payment"), ("Results", "/results/", "Public complaints and replayed models"),
+        ("Leaderboard", "/leaderboard/", "Models and scripts on finance tasks"), ("Journal", "/journal/", "The Scrumple Gazette")]
+NAV = [("Tests", "/tests/"), ("Models", "/models/"), ("Demo", "/demo/"), ("Pricing", "/pricing/"), ("Company", "/company/")]
 
 ORG = {
     "@context": "https://schema.org",
@@ -74,7 +78,7 @@ def ld(obj: dict) -> str:
     return '<script type="application/ld+json">' + json.dumps(obj, separators=(",", ":")) + "</script>"
 
 
-UP = {"tests": ("Tests", "/tests/"), "journal": ("Journal", "/journal/"), "research": ("Research", "/research/"), "people": ("Company", "/company/")}
+UP = {"tests": ("Tests", "/tests/"), "journal": ("Journal", "/journal/"), "research": ("Research", "/research/"), "people": ("Company", "/company/"), "models": ("Models", "/models/")}
 
 
 def trail(path: str, name: str) -> list[tuple[str, str]]:
@@ -140,13 +144,14 @@ def header(active: str = "") -> str:
     def a(name: str, href: str, note: str = "") -> str:
         return f'<a href="{href}"{" aria-current=page" if href == active else ""}>{name}{f"<small>{note}</small>" if note else ""}</a>'
     prods = "".join(a(*p) for p in PRODUCTS)
-    links = "".join(a(*n) for n in NAV)
+    links, read = "".join(a(*n) for n in NAV), "".join(a(*n) for n in READ)
+    at = " on" if active in [r[1] for r in READ] else ""
     on = " on" if active in [p[1] for p in PRODUCTS] else ""
     return f"""<header class="hdr"><div class="wrap">
 <a class="brand" href="/">{MARK}Scrumple</a>
-<nav class="navl" aria-label="Main"><details class="drop{on}"><summary>Products</summary><div class="pop">{prods}</div></details>{links}</nav>
+<nav class="navl" aria-label="Main"><details class="drop{on}"><summary>Products</summary><div class="pop">{prods}</div></details>{"".join(a(*n) for n in NAV[:2])}<details class="drop{at}"><summary>Research</summary><div class="pop">{read}</div></details>{"".join(a(*n) for n in NAV[2:])}</nav>
 <a class="btn go sm" href="/company/#contact">Partner with us</a>
-<details class="menu"><summary>Menu</summary><nav class="pop" aria-label="Menu"><p>Products</p>{prods}<p>More</p>{links}{a("Partner with us", "/company/#contact")}</nav></details>
+<details class="menu"><summary>Menu</summary><nav class="pop" aria-label="Menu"><p>Products</p>{prods}<p>Research</p>{read}<p>More</p>{links}{a("Partner with us", "/company/#contact")}</nav></details>
 </div></header>
 """
 
@@ -155,10 +160,11 @@ def footer(scripts: str = "") -> str:
     return f"""<footer class="ftr"><div class="wrap">
 <div class="cols">
 <nav aria-label="Products"><p>Products</p><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
-<nav aria-label="Research"><p>Research</p><a href="/tests/">Tests</a><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
+<nav aria-label="Research"><p>Research</p><a href="/tests/">Tests</a><a href="/models/">Models</a><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
 <nav aria-label="Use it"><p>Use it</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="{GITHUB}">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
 <nav aria-label="Company"><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </div>
+<p class="word" aria-hidden="true">Scrumple</p>
 <div class="base"><span class="brand">{MARK}Scrumple</span><span>© 2026 Scrumple</span><a href="mailto:{EMAIL}">{EMAIL}</a>{f'<a href="{LINKEDIN}">LinkedIn</a>' if LINKEDIN else ""}</div>
 </div></footer>
 <script src="{V}/app.js?v={BUILD}" defer></script>
@@ -191,17 +197,28 @@ def shot(name: str, alt: str, cap: str = "") -> str:
             f'{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>')
 
 
-def intro(h1: str, lede: str, acts: str = "", side: str = "", meta: str = "") -> str:
-    """The top of every page except home."""
-    return (f'<header class="intro wrap{" two" if side else ""}"><div>{meta}<h1>{h1}</h1><p class="lede">{lede}</p>{f"""<div class="row">{acts}</div>""" if acts else ""}</div>{side}</header>')
+def plate(key: str, title: str, small: str = "", foot: str = "", cls: str = "") -> str:
+    """A payment card lying on its side: the picture of a page, a product or a model."""
+    return (f'<span class="pl {ink(key)} {cls}" style="background-image:url({V}/cards/p-{key}.svg?v={BUILD})"><small>{small}</small><b>{title}</b>'
+            f'{f"<em>{foot}</em>" if foot else ""}</span>')
+
+
+def intro(h1: str, lede: str, acts: str = "", rows: list[tuple[str, str]] | None = None, card: str = "", under: str = "") -> str:
+    """The top of every page except home: headline, then a card with the page's facts on both sides of it."""
+    top = f'<header class="intro wrap"><h1>{h1}</h1><p class="lede">{lede}</p>{f"""<div class="row">{acts}</div>""" if acts else ""}</header>'
+    half = -(-len(rows or []) // 2)
+    side = (facts(rows[:half]), facts(rows[half:])) if rows else ("", "")
+    if card:
+        top += f'<div class="wrap flank{"" if rows else " solo"}">{side[0]}<div class="tilt" data-tilt>{card}</div>{side[1]}</div>'
+    return top + (f'<div class="wrap under">{under}</div>' if under else "")
 
 
 def facts(rows: list[tuple[str, str]], label: str = "") -> str:
     return f'<dl class="facts"{f""" aria-label="{label}" """ if label else ""}>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
 
 
-def sec(h2: str, html: str, *, sid: str = "", lede: str = "", inset: bool = False) -> str:
-    return (f'<section class="sec{" inset" if inset else ""}"{f""" id="{sid}" """ if sid else ""}><div class="wrap"><div class="sh"><h2>{h2}</h2>{f"<p>{lede}</p>" if lede else ""}</div>{html}</div></section>')
+def sec(h2: str, html: str, *, sid: str = "", lede: str = "", inset: bool = False, dark: bool = False) -> str:
+    return (f'<section class="sec{" inset" if inset else ""}{" dark" if dark else ""}"{f""" id="{sid}" """ if sid else ""}><div class="wrap"><div class="sh"><h2>{h2}</h2>{f"<p>{lede}</p>" if lede else ""}</div>{html}</div></section>')
 
 
 def btn(text: str, href: str, main: bool = False) -> str:

@@ -75,6 +75,7 @@
   /* the opening film: loads after the page, stops off screen, and has a pause button */
   all("[data-open]", function(o){
     var f = o.querySelector("video"), b = o.querySelector("[data-hold]"), on = !S.rm.matches && !(navigator.connection && navigator.connection.saveData), vis = true;
+    if(!f) return;
     function set(){ o.classList.toggle("paused", !on); b.setAttribute("aria-pressed", String(!on)); if(on && vis){ if(!f.src) f.src = f.dataset.src; f.play().catch(function(){}); } else f.pause(); o.dispatchEvent(new Event("motion")); }
     if(S.rm.matches) return;
     b.hidden = false; b.addEventListener("click", function(){ on = !on; set(); });
@@ -118,4 +119,10 @@
   });
 
   all(".chap a", function(a){ a.addEventListener("click", function(e){ var v = a.closest(".film").querySelector("video"); if(!v || !v.play) return; e.preventDefault(); var t = +a.dataset.t; function go(){ v.currentTime = t; v.play().catch(function(){}); } if(v.readyState) go(); else { v.addEventListener("loadedmetadata", go, {once:true}); v.load(); } }); });
+  /* the card in a page's head leans toward the pointer */
+  if(!S.rm.matches && matchMedia("(hover:hover)").matches) all("[data-tilt]", function(t){
+    var c = t.firstElementChild, id = 0, x = 0, y = 0;
+    function set(){ id = 0; c.style.setProperty("--ry", x * 14 + "deg"); c.style.setProperty("--rx", -y * 12 + "deg"); c.style.setProperty("--gx", 50 + x * 60 + "%"); }
+    addEventListener("pointermove", function(e){ var r = t.getBoundingClientRect(); if(r.bottom < 0) return; x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (innerWidth / 2))); y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (innerHeight / 2))); if(!id) id = requestAnimationFrame(set); }, {passive:true});
+  });
 })();

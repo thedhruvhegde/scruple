@@ -11,7 +11,7 @@ from html import escape
 from pathlib import Path
 
 from case import st
-from layout import GITHUB, SITE, btn, facts, intro, page, sec
+from layout import GITHUB, SITE, btn, facts, intro, page, plate, sec
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "engine/results"
@@ -144,4 +144,4 @@ def lab() -> str:
                 "/lab/", body(sys.modules[__name__]), active="/lab/", name="Payment lab", extra_ld=[ld])
 
 
-__all__ = ["bench_table", "btn", "facts", "intro", "judge_chart", "lab", "sec", "try_it"]
+__all__ = ["bench_table", "btn", "facts", "intro", "judge_chart", "lab", "plate", "sec", "try_it"]

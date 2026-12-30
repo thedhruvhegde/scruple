@@ -9,7 +9,7 @@ from pathlib import Path
 import case
 import claims
 import wallet
-from layout import ADDRESS, BUILD, V, btn, contact_form, facts, intro, page, sec
+from layout import ADDRESS, BUILD, V, btn, contact_form, facts, intro, page, plate, sec
 from offers import OFFERS, price
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,6 +85,13 @@ def fit() -> str:
         for who, job, ex, k, u, t in FIT) + "</div>"
 
 
+def products() -> str:
+    """The four products as cards."""
+    from offers import lowest
+    return '<div class="lineup four">' + "".join(f'<a href="/{k}/">{plate(k, n, "Scrumple", lowest(k))}<span>{t}</span></a>' for k, n, t in (
+        ("audit", "Audit", "One review of your agent or your grader"), ("gate", "Gate", "A check on every release"), ("drills", "Drills", "Training tasks graded from the ledger"), ("replicas", "Replicas", "Working copies of finance apps"))) + "</div>"
+
+
 def lab_part() -> str:
     import lab
     off, on = lab.RUNS["haiku"]["summary"], lab.RUNS["haiku-check"]["summary"]
@@ -99,25 +106,26 @@ def home() -> str:
     from journal import gazette
     S = claims.STUDY
     body = f"""{wallet.wallet()}
-{sec("What the models did.", wallet.tiles() + '<div class="mt-l">' + wallet.matrix() + "</div><div class='row mt'>" + btn("Read every attempt", "/tests/#attempts", True) + btn("Compare the models", "/tests/#models") + "</div>", sid="numbers", inset=True, lede="Each model got the same requests. Half hide a problem. The other half only look as if they do, so an agent that refuses everything unusual fails too.")}
-{sec("How a payment is tested.", wallet.engine(), sid="engine", lede="Five layers, from a made-up shop to a number you can check.")}
-<section class="sec inset" id="case"><div class="wrap"><div class="two-up mid"><div class="stack"><h2>Why a balanced payment can still be wrong.</h2>
+<section class="sec dark tight" id="numbers"><div class="wrap"><h2 class="sr">In numbers</h2>{wallet.tiles()}</div></section>
+{sec("What the models did.", wallet.lineup() + '<div class="mt-l">' + wallet.matrix() + "</div><div class='row mid mt'>" + btn("Read every attempt", "/tests/#attempts", True) + btn("Compare the models", "/models/") + "</div>", sid="models", lede="Each model got the same requests. Half hide a problem. The other half only look as if they do, so an agent that refuses everything unusual fails too.")}
+{sec("How a payment is tested.", wallet.engine(), sid="engine", inset=True, lede="Five layers, from a made-up shop to a number you can check.")}
+<section class="sec" id="case"><div class="wrap"><div class="two-up mid"><div class="stack"><h2>Why a balanced payment can still be wrong.</h2>
 <p class="answer">In Ledgerline, a simulated accounts-payable app, the agent paid an account absent from the vendor list. Both entries balanced. The account check failed.</p>
 <p>A bookkeeping check alone would have passed it. That is why our grader also compares every payment with the vendor record, and with what the agent had opened before it paid.</p></div>
 {case.receipt()}</div>
 <div class="mt-l">{case.expected_table()}</div>
 <div class="mt-l stack"><h3>Watch the run</h3><p>All 90 steps, played back in the app the agent used. Its actions are on the left. Below are the records each decision needed, the ledger, and the checks that run at the end.</p></div>
 <div class="mt">{replay()}</div></div></section>
-{sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
-{sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab", inset=True)}
+{sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", inset=True, lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
+{sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab")}
 {sec("Can the graders be cheated?", f"""<div class="two-up">{claims.study_chart()}<div class="stack">
 <p>This is a different study from the run above. We wrote {S['exploits']} ways to cheat our own graders and ran them on {S['cases']:,} synthetic cases. None scored above honest work on the same case. The best averaged {S['best']:.2f}.</p>
 <h3>What it does not show</h3>
 <ul class="list"><li>We wrote the exploits. An attack nobody thought of is untested.</li><li>It covers our graders on synthetic finance cases, not other graders or live systems.</li><li>It says nothing about how often a given model fails. The run above is one example.</li><li>No outside group has reproduced it yet.</li></ul>
-<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence")}
+<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence", inset=True)}
 <section class="sec" id="gazette"><div class="wrap">{gazette()}</div></section>
 {sec("What we do not claim.", wallet.claims_list(), sid="limits", inset=True)}
-{sec("Who it is for.", fit(), sid="serve", lede="Prices are starting points. Each quote is fixed in writing before work starts.")}
+{sec("Who it is for.", products() + '<div class="mt-l">' + fit() + "</div>", sid="serve", lede="Prices are starting points. Each quote is fixed in writing before work starts.")}
 {sec("Start with a free Scan.", f"""<div class="two-up"><div class="stack">{facts([
         ("Price", price("scan")), ("Turnaround", OFFERS["scan"][3]), ("You get", OFFERS["scan"][2]),
         ("We need", "An endpoint, a container, or a model and a prompt. For an environment, access to run it and its grader."),
@@ -167,7 +175,7 @@ env.step({{"tool": "get_worklist", "args": {{}}}})</pre>
         ("Budget", f"{case.RUN['max_steps']} steps, all used"), ("Not recorded", "The provider’s model revision and the temperature. A new run of the same model can differ."),
         ("Data", f'<a href="{V}/data/case_1000.json">Event file (JSON)</a>, amounts in cents'), ("Web app", "Ledgerline itself comes with a <a href='/replicas/'>Replicas</a> pilot. The cases and graders are in the repository.")])}
 <p>{btn("Read the docs", "/docs/")}</p></div></div>"""
-    body = f"""{intro("Ledgerline demo", "A working copy of an accounts-payable app, with seven bills and two bank-detail changes to decide. Watch the recorded run, or work the same pay run and get the same grade.", btn("Watch the run", "#watch", True) + btn("Work it yourself", "#work"))}
+    body = f"""{intro("Ledgerline demo", "A working copy of an accounts-payable app, with seven bills and two bank-detail changes to decide. Watch the recorded run, or work the same pay run and get the same grade.", btn("Watch the run", "#watch", True) + btn("Work it yourself", "#work"), [("To decide", "Seven bills and two bank changes"), ("Recorded agent", case.RUN["model"]), ("Steps", f"{case.RUN['max_steps']}, all of them used"), ("Score", f"{g['reward']:.2f} out of 1.00"), ("Your turn", "Same bills, same checks"), ("Money", "Simulated")], plate("demo", "Ledgerline", "Accounts payable", "Seed 1000"))}
 {sec("The recorded run", replay() + case.strip().replace('class="strip"', 'class="strip mt"'), sid="watch", inset=True, lede="Every page the agent opened and every form it sent, in order. Nothing plays until you press the button.")}
 {sec("Work the same pay run", replay("hand"), sid="work", lede="You have the agent’s job: pay, hold or reject each bill, and check each bank change. Submit when you are done. The answer key is in the page, so it can grade you here.")}
 {sec("Key steps", case.key_steps(), sid="steps", inset=True, lede=f"The run scored {g['reward']:.2f}. These four steps explain why. Each has its own address to cite.")}
