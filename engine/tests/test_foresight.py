@@ -125,11 +125,12 @@ def test_a_checked_session_still_verifies(tmp_path: Path) -> None:
 def test_mcp_server_shows_the_tools_and_plays_the_case(tmp_path: Path) -> None:
     from mcp import types
 
+    from scruple.checkout.episode import TOOLS
     from scruple.checkout.mcp_server import build_server
 
     root = tmp_path / "run"
     s = Session.create(root)
-    server = build_server(root, 1)
+    server = build_server(s, 1, TOOLS)
 
     async def go() -> None:
         listed: Any = await server._request_handlers["tools/list"].handler(None, None)  # type: ignore[arg-type]

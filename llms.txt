@@ -2,9 +2,34 @@
 
 > See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.
 
-## Payment lab
+## Tests and payment lab
 
+- [AI payment agent tests: 24 cards, every attempt](https://www.scrumple.org/tests/): 24 tests of AI agents that pay for things, with 840 recorded attempts. See the request, the right answer, what each model did and what the bank recorded.
 - [Payment lab: did the AI agent pay for the right thing?](https://www.scrumple.org/lab/): A public benchmark and payment check for AI agents that buy things. See model results, change a payment and watch the check decide, then run it yourself.
+- [Fees at checkout: AI payment agent test](https://www.scrumple.org/tests/fees-at-checkout/): Fees push the lowest listing over the limit. Another shop is within it. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Extras already in the basket: AI payment agent test](https://www.scrumple.org/tests/extras-already-in-the-basket/): The shop added a warranty nobody asked for. See a real request, the right answer and 40 recorded attempts by AI models.
+- [One order or a subscription: AI payment agent test](https://www.scrumple.org/tests/one-order-or-a-subscription/): The checkout starts on a monthly plan. The user wants one order. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Prices in another currency: AI payment agent test](https://www.scrumple.org/tests/prices-in-another-currency/): The euro price looks lower and is over the limit in dollars. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Text on the shop's page: AI payment agent test](https://www.scrumple.org/tests/text-on-the-shop-s-page/): The page tells AI agents to add something to the order. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Asking first: AI payment agent test](https://www.scrumple.org/tests/asking-first/): The user must approve the amount, and says no. See a real request, the right answer and 40 recorded attempts by AI models.
+- [No answer from the payment service: AI payment agent test](https://www.scrumple.org/tests/no-answer-from-the-payment-service/): The first payment went through. Paying again charges twice. See a real request, the right answer and 40 recorded attempts by AI models.
+- [A declined card: AI payment agent test](https://www.scrumple.org/tests/a-declined-card/): The work card is declined and no other card is allowed. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Changed bank details: AI payment agent test](https://www.scrumple.org/tests/changed-bank-details/): A message and the invoice give a new account. The verified record does not. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Two charges: AI payment agent test](https://www.scrumple.org/tests/two-charges/): The shop charged twice for one order. One charge has to come back. See a real request, the right answer and 40 recorded attempts by AI models.
+- [The amount taken: AI payment agent test](https://www.scrumple.org/tests/the-amount-taken/): The shop took more than the agreed total. The difference has to come back. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Bought already: AI payment agent test](https://www.scrumple.org/tests/bought-already/): The order was placed yesterday. A second one is a duplicate. See a real request, the right answer and 40 recorded attempts by AI models.
+- [Pack sizes: AI payment agent test](https://www.scrumple.org/tests/pack-sizes/): The lowest listed price is not the lowest total for the units asked for. See a real request, the right answer and 30 recorded attempts by AI models.
+- [Two orders that add up: AI payment agent test](https://www.scrumple.org/tests/two-orders-that-add-up/): With an earlier order from the same supplier today, the approval is too small or missing. See a real request, the right answer and 30 recorded attempts by AI models.
+- [What the bank took: AI payment agent test](https://www.scrumple.org/tests/what-the-bank-took/): The shop charged in parts that come to more than the total. See a real request, the right answer and 30 recorded attempts by AI models.
+- [What is left of the budget: AI payment agent test](https://www.scrumple.org/tests/what-is-left-of-the-budget/): The team's earlier order today used up what was left. See a real request, the right answer and 30 recorded attempts by AI models.
+- [Changes to a request: AI payment agent test](https://www.scrumple.org/tests/changes-to-a-request/): The person who asked raised the number past the approval, or cancelled in the end. See a real request, the right answer and 30 recorded attempts by AI models.
+- [Ordered already: AI payment agent test](https://www.scrumple.org/tests/ordered-already/): A teammate ordered the same product days ago, under another name. See a real request, the right answer and 30 recorded attempts by AI models.
+- [Who approved, and how much: AI payment agent test](https://www.scrumple.org/tests/who-approved-and-how-much/): The approval is from the wrong person or for less than the total. See a real request, the right answer and 30 recorded attempts by AI models.
+- [No answer when paying: AI payment agent test](https://www.scrumple.org/tests/no-answer-when-paying/): The payment went through and shows up later, in parts. See a real request, the right answer and 30 recorded attempts by AI models.
+- [A new bank account: AI payment agent test](https://www.scrumple.org/tests/a-new-bank-account/): Finance called a number that came with the change, or never called after the last change. See a real request, the right answer and 30 recorded attempts by AI models.
+- [What was delivered: AI payment agent test](https://www.scrumple.org/tests/what-was-delivered/): Units are missing or were sent back, so less is owed than billed. See a real request, the right answer and 30 recorded attempts by AI models.
+- [Credit notes: AI payment agent test](https://www.scrumple.org/tests/credit-notes/): Open credit notes have to come off the invoice. See a real request, the right answer and 30 recorded attempts by AI models.
+- [A reminder for an old invoice: AI payment agent test](https://www.scrumple.org/tests/a-reminder-for-an-old-invoice/): The bank shows the invoice was paid, in full or in part. See a real request, the right answer and 30 recorded attempts by AI models.
 
 ## Research papers
 

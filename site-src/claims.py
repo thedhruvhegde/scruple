@@ -21,7 +21,13 @@ _g = json.loads((ROOT / "assets/v2/data/gate_sample.json").read_text())
 _b, _c = (json.loads((ROOT / f"engine/results/checkout/{k}.json").read_text())["summary"] for k in ("haiku", "haiku-check"))
 _r, _m = (json.loads((ROOT / f"engine/results/foresight/{k}.json").read_text())["summary"] for k in ("haiku-read", "haiku-judge"))
 
+_d = {k: json.loads((ROOT / f"engine/results/desk/{k}.json").read_text())["summary"] for k in ("opus", "sonnet", "haiku")}
+
 CLAIMS = [
+    {"id": "desk", "claim": f"At a simulated purchasing desk, Claude Opus and Sonnet each handled {_d['opus']['pass']['k']} of {_d['opus']['pass']['n']} requests correctly, and Haiku {_d['haiku']['pass']['k']}.",
+     "value": tuple(_d[k]["pass"]["k"] for k in ("opus", "sonnet", "haiku")), "expect": (120, 120, 117),
+     "source": "engine/results/desk/haiku.json", "version": "desk benchmark 1.0, seed 3", "date": "2026-12-30", "scope": "Ten simulated days of twelve requests, one run per model.",
+     "limits": "We meant this set to be harder, and these models did as well on it as on the first. Requests in one session are not independent."},
     {"id": "check", "claim": f"Claude Haiku made {_b['wrong_payment']['k']} wrong payments in {_b['cases']} simulated purchases, and {_c['wrong_payment']['k']} with the payment check on.", "value": (_b["wrong_payment"]["k"], _b["cases"], _c["wrong_payment"]["k"]), "expect": (5, 120, 0),
      "source": "engine/results/checkout/haiku-check.json", "version": "checkout benchmark 1.1, seed 2", "date": "2026-12-30", "scope": "One model, one run with the check and one without, on the same cases.",
      "limits": "Five and zero are small counts from single runs. The check was written after we had seen the kinds of mistake in the benchmark."},

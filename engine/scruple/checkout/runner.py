@@ -225,8 +225,16 @@ class Session:
         (root / "run.json").write_text(json.dumps({"seed": seed, "variants": variants, "n": n}))
         return cls(root)
 
+    @property
+    def meta(self) -> dict[str, int]:
+        out: dict[str, int] = json.loads((self.root / "run.json").read_text())
+        return out
+
+    def numbers(self) -> range:
+        return range(1, self.meta["n"] + 1)
+
     def _case(self, number: int) -> Case:
-        meta = json.loads((self.root / "run.json").read_text())
+        meta = self.meta
         todo = cases(meta["seed"], meta["variants"])
         if not 1 <= number <= len(todo):
             raise ValueError(f"cases run from 1 to {len(todo)}")

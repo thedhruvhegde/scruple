@@ -302,7 +302,7 @@ def test_an_order_that_should_not_exist_is_a_wrong_payment_even_after_a_refund()
 
 def test_committed_results_replay_to_the_same_grades() -> None:
     files = sorted((Path(__file__).parents[1] / "results/checkout").glob("*.json"))
-    assert len(files) == 6
+    assert len(files) == 7
     for f in files:
         doc = json.loads(f.read_text())
         assert verify(doc) == [], f.name

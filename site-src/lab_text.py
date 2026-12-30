@@ -10,7 +10,7 @@ def body(m) -> str:  # noqa: ANN001
     a = J["haiku-read"]["caught"][1]
     hold = m.HOLD
     top = m.intro("The payment lab", "An AI agent can finish a purchase and still pay the wrong account, the wrong amount, or twice. The lab measures how often that happens, and works on stopping the payment before it leaves.",
-                  m.btn("Change a payment", "#try", True) + m.btn("See the results", "#benchmark"),
+                  m.btn("Change a payment", "#try", True) + m.btn("Open the test cards", "/tests/"),
                   m.facts([("Simulator", "Shops, wallets and a bank with an exact answer for every purchase"), ("Benchmark", "12 ways a purchase goes wrong, each paired with a case where nothing is wrong"),
                            ("Payment check", "Compares a payment with the records before it is sent"), ("Record check", "Compares the bank’s charge with the agreed total afterwards"), ("Money", "Simulated. No real payment is made")]))
     judge = f"""<div class="two-up">{m.judge_chart()}<div class="stack">
@@ -34,6 +34,7 @@ uv run scrumple checkout list</pre>
 <pre class="code">uv run scrumple checkout new --dir run --seed 7
 uv run scrumple checkout serve --dir run --case 1
 uv run scrumple checkout score --dir run --name me</pre>
+<p>For the second set, replace <code>checkout</code> with <code>desk</code> and <code>--case</code> with <code>--desk</code>.</p>
 <p>Use a seed of your own. Results keep every tool call, so anyone can replay a file with <code>scrumple checkout verify</code>.</p></div>
 <div class="stack"><h3>Put the check in front of a payment</h3>
 <pre class="code">from scruple.foresight.check import *
@@ -49,8 +50,8 @@ verdict.reasons  <span class="c"># ("The total is 241.90; the limit is 235.00",)
 <p>Start in watch-only mode: the check writes down what it would have done and changes nothing. It holds no money and needs no change of payment provider.</p>
 <p>{m.btn("Method and commands", m.CODE + "docs/CHECKOUT.md")}</p></div></div>"""
     limits = f"""<div class="two-up"><ul class="list"><li>Every shop, price, account and user is generated. Results on real purchases could differ.</li><li>The agents use the benchmark’s tools, not live websites.</li>
-<li>Strong models already pass short, tidy purchases: Sonnet passed all {n}. The next version needs longer and messier ones.</li><li>Only two models have been run, both made by Anthropic and run through Claude Code. Others need an API key we do not have yet.</li></ul>
-<ul class="list"><li>We wrote the benchmark and the check. The check was written after we had seen the challenges, so its score here shows that it works as designed, not that it catches everything.</li>
+<li>The stronger models pass nearly everything here. We wrote a longer second set, a day of twelve requests at a purchasing desk, and they passed that too. We have not found where they fail.</li><li>Only three models have been run, all made by Anthropic and run through Claude Code. Others need an API key we do not have yet.</li></ul>
+<ul class="list"><li>We wrote the benchmark and the check. The check was written after we had seen the challenges, so its score here shows that it works as designed, not that it catches everything. It does not cover the second set yet.</li>
 <li>We discarded one early run of each test after reading the answers, because the mistakes were ours. In one, the simulated user had in effect told an agent to leave an overcharge alone. In the other, our code read a reordered product name as a different product. We fixed both and ran every model again on new cases.</li><li>No outside group has reproduced these results yet.</li></ul></div>"""
     return f"""{top}
 {m.sec("Change one thing about a payment", m.try_it(), sid="try", inset=True, lede="A user asked for one label printer for at most $235, paid by bank transfer, and wants to approve anything above $150. Pick a change and see what the check does.")}

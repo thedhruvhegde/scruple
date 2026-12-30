@@ -66,13 +66,18 @@ def cmd_checkout(args: argparse.Namespace) -> int:
         case "serve":
             from scruple.checkout.mcp_server import serve
 
-            serve(Path(args.dir), args.case, args.check)
+            serve(Session(Path(args.dir), args.check), args.case, TOOLS)
         case "claude":
             from scruple.checkout.claude_code import run_claude
 
+            root = Path(args.dir)
+            new = not (root / "run.json").exists()
+            s = Session.create(root, args.seed, args.variants) if new else Session(root)
+            if (s.meta["seed"], s.meta["variants"]) != (args.seed, args.variants):
+                raise SystemExit(f"{root} holds a run with another seed or size")
             doc = run_claude(
-                args.model, Path(args.dir), seed=args.seed, variants=args.variants,
-                jobs=args.jobs, check=args.check, progress=lambda t: print(t, file=sys.stderr),
+                args.model, s, bench="checkout", task=TASK, jobs=args.jobs,
+                check=args.check, progress=lambda t: print(t, file=sys.stderr),
             )  # fmt: skip
             _write(doc, args.out)
         case "score":

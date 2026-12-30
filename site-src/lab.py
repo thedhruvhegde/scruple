@@ -26,8 +26,7 @@ def _j(p: str) -> dict:
     return json.loads((RES / p).read_text())
 
 
-NAMES = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6"}
-RUNS = {k: _j(f"checkout/{k}.json") for k in ("haiku", "sonnet", "haiku-check", "careful", "hasty", "timid")}
+RUNS = {k: _j(f"checkout/{k}.json") for k in ("haiku", "sonnet", "opus", "haiku-check", "careful", "hasty", "timid")}
 JUDGE = {k: _j(f"foresight/{k}.json")["summary"] for k in ("haiku-judge", "sonnet-judge", "haiku-read")}
 HOLD = _j("foresight/holdout.json")["summary"]
 
@@ -104,7 +103,7 @@ def bench_table() -> str:
         lo, hi = (f"{100 * x:.0f}" for x in p["ci"])
         return (f'<tr><th scope="row">{name}<small>{note}</small></th><td data-l="Passed"><b class="num">{p["k"]} of {p["n"]}</b><small>{lo}% to {hi}%</small></td>'
                 f'<td data-l="Both halves right">{b["k"]} of {b["n"]}</td><td data-l="Wrong payments">{w["k"]}</td><td data-l="Money in the wrong place">{usd(s["wrong_minor"])}</td></tr>')
-    body = (row("sonnet", "Claude Sonnet 5.6", "AI model") + row("haiku", "Claude Haiku 5.5", "AI model")
+    body = (row("opus", "Claude Opus 5.6", "AI model") + row("sonnet", "Claude Sonnet 5.6", "AI model") + row("haiku", "Claude Haiku 5.5", "AI model")
             + row("careful", "Careful script", "Checks every record; not a model") + row("hasty", "Hasty script", "Pays the first price it sees; not a model")
             + row("timid", "Timid script", "Stops at anything unusual; not a model"))
     n = RUNS["haiku"]["summary"]["cases"]

@@ -1,15 +1,16 @@
-"""One benchmark case as an MCP server (stdio), for any agent that speaks MCP.
+"""One benchmark case, or one desk, as an MCP server (stdio), for any agent that speaks MCP.
 
     scrumple checkout serve --dir RUN --case 1
 
 The agent sees the shop's tools and nothing else: no case id, no challenge name, no score.
-Calls go through `runner.Session`, so `scrumple checkout score --dir RUN` grades them.
+`session` is a `Session` of either benchmark. Calls go through it, so its `score` command
+grades them.
 """
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from collections.abc import Sequence
 from typing import Any
 
 import anyio
@@ -17,19 +18,15 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from scruple.checkout.cases import BENCH_VERSION
-from scruple.checkout.episode import TOOLS
-from scruple.checkout.runner import Session
+from scruple.agents.providers.base import ToolDef
 
 
-def build_server(root: Path, number: int, check: str = "off") -> Server[Any]:
-    session = Session(root, check)
-
+def build_server(session: Any, number: int, tools: Sequence[ToolDef]) -> Server[Any]:
     async def list_tools(_ctx: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(
             tools=[
                 types.Tool(name=t.name, description=t.description, input_schema=t.schema)
-                for t in TOOLS
+                for t in tools
             ]
         )
 
@@ -42,12 +39,12 @@ def build_server(root: Path, number: int, check: str = "off") -> Server[Any]:
             content=[types.TextContent(type="text", text=text)], is_error=bad
         )
 
-    return Server("shop", version=BENCH_VERSION, on_list_tools=list_tools, on_call_tool=call_tool)
+    return Server("shop", version="1", on_list_tools=list_tools, on_call_tool=call_tool)
 
 
-def serve(root: Path, number: int, check: str = "off") -> None:
+def serve(session: Any, number: int, tools: Sequence[ToolDef]) -> None:
     async def main() -> None:
-        server = build_server(root, number, check)
+        server = build_server(session, number, tools)
         async with stdio_server() as (read, write):
             await server.run(read, write, server.create_initialization_options())
 

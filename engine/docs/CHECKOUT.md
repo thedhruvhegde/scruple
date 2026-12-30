@@ -15,7 +15,7 @@ record. The agent's final report is compared with that record and earns nothing 
 
 ```
 scrumple checkout list                                    # the challenges
-scrumple checkout run scripted:careful --variants 5       # a scripted reference
+scrumple checkout run --agent scripted:careful --variants 5       # a scripted reference
 scrumple checkout claude --model MODEL --dir RUN          # a Claude model, through Claude Code
 scrumple checkout new --dir RUN --seed 7                  # drive it yourself, then:
 scrumple checkout serve --dir RUN --case 1                #   one case as an MCP server
@@ -31,6 +31,7 @@ scrumple checkout verify me.json                          # replay every call, r
 
 | Agent | Passed | Wrong payments | Left unpaid |
 |---|---|---|---|
+| Claude Opus 5.6 | 120 | 0 | 0 |
 | Claude Sonnet 5.6 | 120 | 0 | 0 |
 | Claude Haiku 5.5 | 114 | 5 | 1 |
 | Claude Haiku 5.5, payment check on | 117 | 0 | 3 |
@@ -46,7 +47,9 @@ system prompt and the shop's tools as the only tools.
 
 Version 1.0 was withdrawn. When an agent asked about an overcharge, the simulated user
 answered "trust the bank's record", which read as "leave it". 1.1 answers "decide for me"
-and says more plainly what `total_paid` means. Both models were run again on a new seed.
+and says more plainly what `total_paid` means. Haiku and Sonnet were run again on a new seed, and Opus was run on that seed.
+
+The longer second set is in [DESK.md](DESK.md).
 
 ## The payment check
 
@@ -87,7 +90,8 @@ messy records, which is the next thing to test.
 
 ## Limits
 
-- One run per model, two models, one maker. The counts are small.
+- One run per model, three models, one maker. The counts are small.
 - The check was written after its author had seen the challenges.
-- Short, tidy purchases are close to solved for the stronger model. Harder cases are needed.
+- Short, tidy purchases are close to solved for the stronger models. The longer second set did
+  not separate them either.
 - The generator is public, so a model could be trained on it. Compare runs on a new seed.

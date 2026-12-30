@@ -13,7 +13,7 @@ LINKEDIN = ""  # add the company page URL once it is known
 SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
 PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261230a"
+BUILD = "20261230b"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -25,7 +25,7 @@ MARK = (
 
 PRODUCTS = [("Audit", "/audit/", "One-time review of an agent or a grader"), ("Gate", "/gate/", "Release checks on every version"),
             ("Drills", "/drills/", "Training tasks, graded from the ledger"), ("Replicas", "/replicas/", "Working copies of finance apps")]
-NAV = [("Lab", "/lab/"), ("Research", "/research/"), ("Demo", "/demo/"), ("Pricing", "/pricing/"), ("Journal", "/journal/"), ("Company", "/company/")]
+NAV = [("Tests", "/tests/"), ("Lab", "/lab/"), ("Research", "/research/"), ("Demo", "/demo/"), ("Pricing", "/pricing/"), ("Journal", "/journal/"), ("Company", "/company/")]
 
 ORG = {
     "@context": "https://schema.org",
@@ -74,7 +74,7 @@ def ld(obj: dict) -> str:
     return '<script type="application/ld+json">' + json.dumps(obj, separators=(",", ":")) + "</script>"
 
 
-UP = {"journal": ("Journal", "/journal/"), "research": ("Research", "/research/"), "people": ("Company", "/company/")}
+UP = {"tests": ("Tests", "/tests/"), "journal": ("Journal", "/journal/"), "research": ("Research", "/research/"), "people": ("Company", "/company/")}
 
 
 def trail(path: str, name: str) -> list[tuple[str, str]]:
@@ -103,7 +103,7 @@ def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#F8FAF8">
+<meta name="theme-color" content="#FDFEFD">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="{og_type}">
@@ -155,7 +155,7 @@ def footer(scripts: str = "") -> str:
     return f"""<footer class="ftr"><div class="wrap">
 <div class="cols">
 <nav aria-label="Products"><p>Products</p><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
-<nav aria-label="Research"><p>Research</p><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
+<nav aria-label="Research"><p>Research</p><a href="/tests/">Tests</a><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
 <nav aria-label="Use it"><p>Use it</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="{GITHUB}">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
 <nav aria-label="Company"><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </div>

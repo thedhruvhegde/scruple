@@ -8,6 +8,7 @@ from pathlib import Path
 
 import case
 import claims
+import wallet
 from layout import ADDRESS, BUILD, V, btn, contact_form, facts, intro, page, sec
 from offers import OFFERS, price
 
@@ -84,18 +85,6 @@ def fit() -> str:
         for who, job, ex, k, u, t in FIT) + "</div>"
 
 
-def opening() -> str:
-    """The film of a counter, the headline under its digits, and a ribbon of drawn banknotes on each side."""
-    return f"""<section class="open" data-open>
-<canvas class="rib l" data-ribbon="l" aria-hidden="true"></canvas><canvas class="rib r" data-ribbon="r" aria-hidden="true"></canvas>
-<div class="player"><video muted loop playsinline preload="none" width="1600" height="538" poster="{V}/video/opening.webp?v={BUILD}" aria-hidden="true" tabindex="-1" data-src="{V}/video/opening.mp4?v={BUILD}"></video>
-<div class="open-t"><h1>AI payments could be a lot better.</h1>
-<p>We test the agents that pay bills. Each one works in a simulated finance app, and we check who it paid, what it read and where it broke policy.</p>
-<div class="row"><a class="btn" href="#case">See a payment go wrong</a><a class="btn line" href="#contact">Get a free Scan</a></div></div>
-<button class="hold" type="button" data-hold aria-pressed="false" hidden><span class="sr">Pause the moving pictures</span></button></div>
-</section>"""
-
-
 def lab_part() -> str:
     import lab
     off, on = lab.RUNS["haiku"]["summary"], lab.RUNS["haiku-check"]["summary"]
@@ -109,7 +98,9 @@ def lab_part() -> str:
 def home() -> str:
     from journal import gazette
     S = claims.STUDY
-    body = f"""{opening()}
+    body = f"""{wallet.wallet()}
+{sec("What the models did.", wallet.tiles() + '<div class="mt-l">' + wallet.matrix() + "</div><div class='row mt'>" + btn("Read every attempt", "/tests/#attempts", True) + btn("Compare the models", "/tests/#models") + "</div>", sid="numbers", inset=True, lede="Each model got the same requests. Half hide a problem. The other half only look as if they do, so an agent that refuses everything unusual fails too.")}
+{sec("How a payment is tested.", wallet.engine(), sid="engine", lede="Five layers, from a made-up shop to a number you can check.")}
 <section class="sec inset" id="case"><div class="wrap"><div class="two-up mid"><div class="stack"><h2>Why a balanced payment can still be wrong.</h2>
 <p class="answer">In Ledgerline, a simulated accounts-payable app, the agent paid an account absent from the vendor list. Both entries balanced. The account check failed.</p>
 <p>A bookkeeping check alone would have passed it. That is why our grader also compares every payment with the vendor record, and with what the agent had opened before it paid.</p></div>
@@ -125,6 +116,7 @@ def home() -> str:
 <ul class="list"><li>We wrote the exploits. An attack nobody thought of is untested.</li><li>It covers our graders on synthetic finance cases, not other graders or live systems.</li><li>It says nothing about how often a given model fails. The run above is one example.</li><li>No outside group has reproduced it yet.</li></ul>
 <p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence")}
 <section class="sec" id="gazette"><div class="wrap">{gazette()}</div></section>
+{sec("What we do not claim.", wallet.claims_list(), sid="limits", inset=True)}
 {sec("Who it is for.", fit(), sid="serve", lede="Prices are starting points. Each quote is fixed in writing before work starts.")}
 {sec("Start with a free Scan.", f"""<div class="two-up"><div class="stack">{facts([
         ("Price", price("scan")), ("Turnaround", OFFERS["scan"][3]), ("You get", OFFERS["scan"][2]),
@@ -135,7 +127,7 @@ def home() -> str:
 {contact_form(TOPICS)}</div>""", sid="contact", inset=True, lede="One page on one agent or one environment. You are asking for a review, not joining a list.")}"""
     return page("AI payment agent testing and audits – Scrumple",
                 "See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.",
-                "/", body, meta=LX + f'<link rel="preload" href="{V}/video/opening.webp?v={BUILD}" as="image">', scripts=f'<script src="{V}/ribbon.js?v={BUILD}" defer></script>')
+                "/", body, meta=LX + f'<link rel="preload" href="{V}/video/opening.webp?v={BUILD}" as="image">', scripts=f'<script src="{V}/ribbon.js?v={BUILD}" defer></script><script src="{V}/wallet.js?v={BUILD}" defer></script>')
 
 
 FILM = json.loads((ROOT / "site-src/film.json").read_text()) if (ROOT / "site-src/film.json").exists() else {"chapters": [], "seconds": 0}
