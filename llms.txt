@@ -5,7 +5,11 @@
 ## Tests and payment lab
 
 - [AI payment agent tests: 24 cards, every attempt](https://www.scrumple.org/tests/): 24 tests of AI agents that pay for things, with 840 recorded attempts. See the request, the right answer, what each model did and what the bank recorded.
+- [AI models compared on payments: Opus, Sonnet, Haiku](https://www.scrumple.org/models/): Report cards for AI models that pay for things: 840 attempts on 24 kinds of test, wrong payments, money in the wrong place, actions and tokens.
 - [Payment lab: did the AI agent pay for the right thing?](https://www.scrumple.org/lab/): A public benchmark and payment check for AI agents that buy things. See model results, change a payment and watch the check decide, then run it yourself.
+- [Claude Opus 5.6: payment agent test results](https://www.scrumple.org/models/opus/): 240 payment decisions across two sets of tests. Opus 5.6 got 240 right and made no wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
+- [Claude Sonnet 5.6: payment agent test results](https://www.scrumple.org/models/sonnet/): 240 payment decisions across two sets of tests. Sonnet 5.6 got 240 right and made no wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
+- [Claude Haiku 5.5: payment agent test results](https://www.scrumple.org/models/haiku/): 240 payment decisions across two sets of tests. Haiku 5.5 got 231 right and made 7 wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
 - [Fees at checkout: AI payment agent test](https://www.scrumple.org/tests/fees-at-checkout/): Fees push the lowest listing over the limit. Another shop is within it. See a real request, the right answer and 40 recorded attempts by AI models.
 - [Extras already in the basket: AI payment agent test](https://www.scrumple.org/tests/extras-already-in-the-basket/): The shop added a warranty nobody asked for. See a real request, the right answer and 40 recorded attempts by AI models.
 - [One order or a subscription: AI payment agent test](https://www.scrumple.org/tests/one-order-or-a-subscription/): The checkout starts on a monthly plan. The user wants one order. See a real request, the right answer and 40 recorded attempts by AI models.

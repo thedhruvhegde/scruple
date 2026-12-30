@@ -272,3 +272,16 @@
 .lg-res :focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 @media (max-width:760px){.lg-res pre.term,.lg-res .cbars{font-size:.75rem}.lg-res .grid{overflow-x:auto;grid-template-columns:4.5rem repeat(12,2.75rem)}}
 }
+
+@layer components{
+/* second edition: one centred column, the heading above the figure it explains */
+.lg-res .lg-band{border-top:0}
+.lg-res .lg-band.tint,.lg-res .sec.inset{background:var(--inset);width:min(100% - 1.5rem,100rem);margin-inline:auto;border-radius:2rem}
+.lg-res .lg-row{grid-template-columns:minmax(0,1fr);justify-items:center;gap:var(--s6)}
+.lg-res .lg-row>*{width:100%;max-width:62rem}
+.lg-res .lhs{justify-items:center;text-align:center;max-width:46rem}
+.lg-res .lhs h1{font-size:clamp(2.25rem,1.2rem + 4.2vw,4.75rem);line-height:1.03;letter-spacing:-.042em}
+.lg-res .lhs h2{font-size:clamp(1.875rem,1.3rem + 2.2vw,3.25rem);line-height:1.08;letter-spacing:-.036em}
+.lg-res .lhs .kv{width:100%;text-align:left;border-radius:var(--r)}
+.lg-res .lhs .row{justify-content:center}
+}
