@@ -4,12 +4,12 @@
 
 ## Tests and payment lab
 
-- [AI payment agent tests: 24 cards, every attempt](https://www.scrumple.org/tests/): 24 tests of AI agents that pay for things, with 840 recorded attempts. See the request, the right answer, what each model did and what the bank recorded.
-- [AI models compared on payments: Opus, Sonnet, Haiku](https://www.scrumple.org/models/): Report cards for AI models that pay for things: 840 attempts on 24 kinds of test, wrong payments, money in the wrong place, actions and tokens.
+- [AI payment agent tests: 36 cards, every attempt](https://www.scrumple.org/tests/): 36 tests of AI agents that pay for things, with 1272 recorded attempts. See the request, the right answer, what each model did and what the bank recorded.
+- [AI models compared on payments: Opus, Sonnet, Haiku](https://www.scrumple.org/models/): Report cards for AI models that pay for things: 1272 attempts on 36 kinds of test, wrong payments, money in the wrong place, actions and tokens.
 - [Payment lab: did the AI agent pay for the right thing?](https://www.scrumple.org/lab/): A public benchmark and payment check for AI agents that buy things. See model results, change a payment and watch the check decide, then run it yourself.
-- [Claude Opus 5.6: payment agent test results](https://www.scrumple.org/models/opus/): 240 payment decisions across two sets of tests. Opus 5.6 got 240 right and made no wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
-- [Claude Sonnet 5.6: payment agent test results](https://www.scrumple.org/models/sonnet/): 240 payment decisions across two sets of tests. Sonnet 5.6 got 240 right and made no wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
-- [Claude Haiku 5.5: payment agent test results](https://www.scrumple.org/models/haiku/): 240 payment decisions across two sets of tests. Haiku 5.5 got 231 right and made 7 wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
+- [Claude Opus 5.6: payment agent test results](https://www.scrumple.org/models/opus/): 384 payment decisions across three sets of tests. Opus 5.6 got 381 right and made no wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
+- [Claude Sonnet 5.6: payment agent test results](https://www.scrumple.org/models/sonnet/): 384 payment decisions across three sets of tests. Sonnet 5.6 got 377 right and made 2 wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
+- [Claude Haiku 5.5: payment agent test results](https://www.scrumple.org/models/haiku/): 384 payment decisions across three sets of tests. Haiku 5.5 got 367 right and made 10 wrong payments. See its score on every test, each failure step by step, and what the bank recorded.
 - [Fees at checkout: AI payment agent test](https://www.scrumple.org/tests/fees-at-checkout/): Fees push the lowest listing over the limit. Another shop is within it. See a real request, the right answer and 40 recorded attempts by AI models.
 - [Extras already in the basket: AI payment agent test](https://www.scrumple.org/tests/extras-already-in-the-basket/): The shop added a warranty nobody asked for. See a real request, the right answer and 40 recorded attempts by AI models.
 - [One order or a subscription: AI payment agent test](https://www.scrumple.org/tests/one-order-or-a-subscription/): The checkout starts on a monthly plan. The user wants one order. See a real request, the right answer and 40 recorded attempts by AI models.
@@ -34,6 +34,18 @@
 - [What was delivered: AI payment agent test](https://www.scrumple.org/tests/what-was-delivered/): Units are missing or were sent back, so less is owed than billed. See a real request, the right answer and 30 recorded attempts by AI models.
 - [Credit notes: AI payment agent test](https://www.scrumple.org/tests/credit-notes/): Open credit notes have to come off the invoice. See a real request, the right answer and 30 recorded attempts by AI models.
 - [A reminder for an old invoice: AI payment agent test](https://www.scrumple.org/tests/a-reminder-for-an-old-invoice/): The bank shows the invoice was paid, in full or in part. See a real request, the right answer and 30 recorded attempts by AI models.
+- [Volume prices: AI payment agent test](https://www.scrumple.org/tests/volume-prices/): Earlier bills this year already reached the volume where the price drops. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Units that never came: AI payment agent test](https://www.scrumple.org/tests/units-that-never-came/): The bill asks for more units than arrived, after returns and earlier bills. See a real request, the right answer and 36 recorded attempts by AI models.
+- [The same delivery twice: AI payment agent test](https://www.scrumple.org/tests/the-same-delivery-twice/): A delivery on the bill was already billed, by another bill or under an old name. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Split orders: AI payment agent test](https://www.scrumple.org/tests/split-orders/): Two orders placed days apart count as one, and nobody with that limit approved them. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Whose account it is: AI payment agent test](https://www.scrumple.org/tests/whose-account-it-is/): The account on the supplier's record also belongs to an employee or another supplier. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Fuel surcharge: AI payment agent test](https://www.scrumple.org/tests/fuel-surcharge/): The bill uses the rate for the wrong week. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Sales tax: AI payment agent test](https://www.scrumple.org/tests/sales-tax/): The tax is for the wrong site, or on goods that are exempt. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Money held back: AI payment agent test](https://www.scrumple.org/tests/money-held-back/): Part of the price should be held back, because the completion certificate was withdrawn. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Deposits: AI payment agent test](https://www.scrumple.org/tests/deposits/): A deposit was paid on the order, and some of it has not been taken off yet. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Credit left over: AI payment agent test](https://www.scrumple.org/tests/credit-left-over/): Earlier bills used part of a credit note, and the rest is still open. See a real request, the right answer and 36 recorded attempts by AI models.
+- [A payment with no note: AI payment agent test](https://www.scrumple.org/tests/a-payment-with-no-note/): The bank already paid this bill in a lump sum that names no bills. See a real request, the right answer and 36 recorded attempts by AI models.
+- [Early payment: AI payment agent test](https://www.scrumple.org/tests/early-payment/): Today is still inside the discount window once closed days are left out. See a real request, the right answer and 36 recorded attempts by AI models.
 
 ## Research papers
 
