@@ -90,9 +90,12 @@ class EnvAdapter:
     outcome: Callable[[Any], Outcome]
     truth: Callable[[Any], Any]
     notes: tuple[str, ...] = field(default=())
+    system: str | None = None  # the whole system prompt, in place of FINOPS_SYSTEM and task
 
     def system_prompt(self, strategy: str) -> str:
         """The system prompt an API agent gets for this env under `strategy`."""
+        if self.system is not None:
+            return self.system
         if self.name == "dispute":
             from scruple.agents.strategies import get_strategy
 
