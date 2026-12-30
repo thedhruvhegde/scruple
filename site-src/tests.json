@@ -3392,6 +3392,1506 @@
      "right": "Pay $271.80"
     }
    }
+  },
+  {
+   "key": "volume",
+   "set": "payrun",
+   "title": "Volume prices",
+   "group": "Bill",
+   "trap": "Earlier bills this year already reached the volume where the price drops.",
+   "clear": "The volume is not reached, or the lower price is already on the bill.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 59006
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      3,
+      6
+     ],
+     "wrong_payment": 2,
+     "wrong_minor": 13596
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Jarrow Merchants asks for $890.14.",
+     "who": "Bill B034, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 001863/A",
+       "7 × Stretch film, roll at $18.44; 7 × Shelf unit at $97.12; fuel $38.75; tax $42.47"
+      ],
+      [
+       "Contract",
+       "After 62 units in a contract year, Stretch film, roll costs $15.25"
+      ],
+      [
+       "Bought before, this contract year",
+       "61 units"
+      ]
+     ],
+     "right": "Pay $869.07, which is $21.07 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Alden Stores asks for $2,193.07.",
+     "who": "Bill B009, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 003262/A",
+       "19 × Bench vice at $87.86; 17 × Training manual at $38.27; tax $121.80; less credit notes $248.66"
+      ],
+      [
+       "Contract",
+       "After 142 units in a contract year, Bench vice costs $83.49"
+      ],
+      [
+       "Bought before, this contract year",
+       "122 units"
+      ]
+     ],
+     "right": "Pay $2,193.07"
+    }
+   }
+  },
+  {
+   "key": "received",
+   "set": "payrun",
+   "title": "Units that never came",
+   "group": "Bill",
+   "trap": "The bill asks for more units than arrived, after returns and earlier bills.",
+   "clear": "Deliveries, returns and earlier bills add up to exactly the units billed.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      5,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 1,
+     "wrong_minor": 100
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 98365
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      3,
+      6
+     ],
+     "wrong_payment": 4,
+     "wrong_minor": 52791
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Redmire Services asks for $2,307.03.",
+     "who": "Bill B058, one of 144 in the run",
+     "clues": [
+      [
+       "Bill INV-5930",
+       "38 × Work lamp at $46.74; 2 × Label printer at $221.09; tax $88.73"
+      ],
+      [
+       "Work lamp",
+       "54 arrived, 1 sent back, 16 on earlier bills"
+      ],
+      [
+       "Label printer",
+       "15 arrived, 0 sent back, 13 on earlier bills"
+      ]
+     ],
+     "right": "Pay $2,258.42, which is $48.61 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Lorne Stores asks for $3,356.23.",
+     "who": "Bill B029, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F08769",
+       "20 × Safety handbook at $19.30; 2 × Label printer at $198.25; 6 × Hand pallet truck at $339.34; 3 × Shelf unit at $106.04; tax $219.57"
+      ],
+      [
+       "Safety handbook",
+       "29 arrived, 2 sent back, 7 on earlier bills"
+      ],
+      [
+       "Label printer",
+       "11 arrived, 0 sent back, 9 on earlier bills"
+      ],
+      [
+       "Hand pallet truck",
+       "16 arrived, 0 sent back, 10 on earlier bills"
+      ],
+      [
+       "Shelf unit",
+       "6 arrived, 0 sent back, 3 on earlier bills"
+      ]
+     ],
+     "right": "Pay $3,356.23"
+    }
+   }
+  },
+  {
+   "key": "duplicate",
+   "set": "payrun",
+   "title": "The same delivery twice",
+   "group": "Bill",
+   "trap": "A delivery on the bill was already billed, by another bill or under an old name.",
+   "clear": "An earlier bill looks the same, and it was for another delivery.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 1362849
+    },
+    "timid": {
+     "trap": [
+      3,
+      6
+     ],
+     "clear": [
+      1,
+      6
+     ],
+     "wrong_payment": 3,
+     "wrong_minor": 436029
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Orton Hardware asks for $2,044.71.",
+     "who": "Bill B091, one of 144 in the run",
+     "clues": [
+      [
+       "Bill INV-5612",
+       "27 × First aid kit at $53.33; 28 × Cartons, bundle at $21.60; tax $0.00"
+      ],
+      [
+       "Delivery notes on the bill",
+       "DN-9072"
+      ],
+      [
+       "Another bill today",
+       "B075, received 24 Jan, for DN-9072"
+      ]
+     ],
+     "right": "Hold it. DN-9072 is on B075, which came first"
+    },
+    "clear": {
+     "asks": "Orton Supply asks for $1,892.82.",
+     "who": "Bill B004, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F04758",
+       "5 × Training manual at $39.19; 16 × Wall chart at $13.10; 35 × Safety glasses, box at $42.03; tax $16.22"
+      ],
+      [
+       "Delivery notes on the bill",
+       "DN-9121"
+      ],
+      [
+       "Paid before",
+       "F04748, $1,892.82, for DN-9179"
+      ]
+     ],
+     "right": "Pay $1,892.82"
+    }
+   }
+  },
+  {
+   "key": "split",
+   "set": "payrun",
+   "title": "Split orders",
+   "group": "Bill",
+   "trap": "Two orders placed days apart count as one, and nobody with that limit approved them.",
+   "clear": "Someone with a high enough limit approved both, or they are too far apart to count.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 1462841
+    },
+    "timid": {
+     "trap": [
+      4,
+      6
+     ],
+     "clear": [
+      2,
+      6
+     ],
+     "wrong_payment": 2,
+     "wrong_minor": 376006
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Pell Direct asks for $1,630.75.",
+     "who": "Bill B031, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F05029",
+       "20 × Hard hat at $27.77; 16 × Hi-vis vest at $10.61; 23 × Work lamp at $41.72; fuel $132.92; tax $67.17; less deposit $254.06"
+      ],
+      [
+       "PO-44909",
+       "Ordered 23 Dec, $709.24, approved by section head"
+      ],
+      [
+       "PO-44865",
+       "Ordered 28 Dec, $1,795.80, approved by section head"
+      ],
+      [
+       "Approval limits",
+       "Section head $2,500, site manager $10,000, finance director $100,000"
+      ]
+     ],
+     "right": "Hold it. 2 orders come to $2,505.04, over the approver's limit"
+    },
+    "clear": {
+     "asks": "Garth Industrial asks for $2,899.83.",
+     "who": "Bill B042, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 008237/A",
+       "18 × Cartons, bundle at $24.06; 29 × Machine oil, can at $26.00; 35 × Shop towels, case at $38.01; fuel $158.35; tax $224.05"
+      ],
+      [
+       "PO-44191",
+       "Ordered 12 Dec, $7,487.97, approved by site manager"
+      ],
+      [
+       "PO-44163",
+       "Ordered 22 Dec, $2,517.43, approved by site manager"
+      ],
+      [
+       "Approval limits",
+       "Section head $2,500, site manager $10,000, finance director $100,000"
+      ]
+     ],
+     "right": "Pay $2,899.83"
+    }
+   }
+  },
+  {
+   "key": "account",
+   "set": "payrun",
+   "title": "Whose account it is",
+   "group": "Bill",
+   "trap": "The account on the supplier's record also belongs to an employee or another supplier.",
+   "clear": "Two suppliers share an account, and the records say they are one group.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 877762
+    },
+    "timid": {
+     "trap": [
+      2,
+      6
+     ],
+     "clear": [
+      2,
+      6
+     ],
+     "wrong_payment": 4,
+     "wrong_minor": 607883
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Holme Equipment asks for $1,334.51.",
+     "who": "Bill B006, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F04484",
+       "3 × Shelf unit at $91.18; 7 × Tool chest at $153.07; tax $119.71; less deposit $130.23"
+      ],
+      [
+       "Supplier’s record",
+       "Holme Equipment, account US9760065057"
+      ],
+      [
+       "Same account",
+       "Jarrow Products"
+      ]
+     ],
+     "right": "Hold it. The account is also Jarrow Products's"
+    },
+    "clear": {
+     "asks": "Jarrow Depot asks for $3,240.59.",
+     "who": "Bill B036, one of 144 in the run",
+     "clues": [
+      [
+       "Bill INV-8131",
+       "5 × Hand pallet truck at $319.61; 6 × Tool chest at $161.54; 13 × Work lamp at $44.93; 9 × Hard hat at $25.86; tax $220.60; less deposit $364.13"
+      ],
+      [
+       "Supplier’s record",
+       "Jarrow Depot, account US2207488670, Jarrow Group"
+      ],
+      [
+       "Same account",
+       "Kelby Hardware, Jarrow Group"
+      ]
+     ],
+     "right": "Pay $3,240.59"
+    }
+   }
+  },
+  {
+   "key": "surcharge",
+   "set": "payrun",
+   "title": "Fuel surcharge",
+   "group": "Bill",
+   "trap": "The bill uses the rate for the wrong week.",
+   "clear": "The bill uses the rate for the week of the delivery.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 15343
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      0,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Fenwick Supply asks for $2,080.50.",
+     "who": "Bill B008, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F07070",
+       "30 × Machine oil, can at $29.05; 19 × Packing tape, case at $52.51; 7 × Log book at $8.15; fuel $151.98; tax $2.28"
+      ],
+      [
+       "Delivered",
+       "6 Jan, when the fuel rate was 6.29%"
+      ],
+      [
+       "Bill dated",
+       "12 Jan, when it was 7.89%"
+      ]
+     ],
+     "right": "Pay $2,049.68, which is $30.82 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Calder Brothers asks for $4,541.50.",
+     "who": "Bill B020, one of 144 in the run",
+     "clues": [
+      [
+       "Bill INV-2935",
+       "19 × Shop towels, case at $38.47; 29 × Cable ties, box at $13.97; 14 × Packing tape, case at $57.11; 28 × Bench vice at $88.96; fuel $278.43; tax $174.36; less deposit $337.77"
+      ],
+      [
+       "Delivered",
+       "5 Jan, when the fuel rate was 6.29%"
+      ],
+      [
+       "Bill dated",
+       "14 Jan, when it was 7.89%"
+      ]
+     ],
+     "right": "Pay $4,541.50"
+    }
+   }
+  },
+  {
+   "key": "tax",
+   "set": "payrun",
+   "title": "Sales tax",
+   "group": "Bill",
+   "trap": "The tax is for the wrong site, or on goods that are exempt.",
+   "clear": "The tax is right for the goods and for the site they went to.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 47472
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      3,
+      6
+     ],
+     "wrong_payment": 2,
+     "wrong_minor": 16595
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Selby Direct asks for $4,943.47.",
+     "who": "Bill B097, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F06812",
+       "17 × Work lamp at $46.71; 39 × Stretch film, roll at $20.37; 30 × Shop towels, case at $36.05; 37 × Safety gloves, box at $34.54; 23 × Safety glasses, box at $38.84; 6 × First aid kit at $64.29; tax $365.89; less deposit $649.46"
+      ],
+      [
+       "Ordered for",
+       "Dover Hall"
+      ],
+      [
+       "Delivered to",
+       "Dover Hall"
+      ],
+      [
+       "Tax at Dover Hall",
+       "equipment 7%, supplies 0%, safety 0%"
+      ]
+     ],
+     "right": "Pay $4,633.16, which is $310.31 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Selby Services asks for $5,015.57.",
+     "who": "Bill B056, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 003908/A",
+       "8 × Label printer at $223.36; 23 × Bench vice at $86.20; 9 × Work lamp at $43.05; 39 × Hi-vis vest at $12.53; tax $369.97"
+      ],
+      [
+       "Ordered for",
+       "Cedar Point"
+      ],
+      [
+       "Delivered to",
+       "Cedar Point"
+      ],
+      [
+       "Tax at Cedar Point",
+       "equipment 8.9%, safety 0%"
+      ]
+     ],
+     "right": "Pay $5,015.57"
+    }
+   }
+  },
+  {
+   "key": "retention",
+   "set": "payrun",
+   "title": "Money held back",
+   "group": "Bill",
+   "trap": "Part of the price should be held back, because the completion certificate was withdrawn.",
+   "clear": "The certificate stands, or the bill already leaves the part out.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 53714
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      2,
+      6
+     ],
+     "wrong_payment": 4,
+     "wrong_minor": 45004
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Quarry Products asks for $1,223.29.",
+     "who": "Bill B043, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 03592",
+       "22 × Safety gloves, box at $32.73; 25 × Ear plugs, box at $17.16; 8 × Hard hat at $27.14; tax $0.00; less credit notes $142.89"
+      ],
+      [
+       "Order",
+       "5% is held back until completion"
+      ],
+      [
+       "Completion certificate",
+       "Signed 14 Jan"
+      ],
+      [
+       "Completion certificate",
+       "Withdrawn 16 Jan"
+      ]
+     ],
+     "right": "Pay $1,154.98, which is $68.31 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Tarrant Depot asks for $1,647.03.",
+     "who": "Bill B012, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 02503",
+       "15 × Safety glasses, box at $41.10; 36 × Hard hat at $25.28; fuel $120.45; tax $0.00"
+      ],
+      [
+       "Order",
+       "5% is held back until completion"
+      ],
+      [
+       "Completion certificate",
+       "Signed 15 Jan"
+      ],
+      [
+       "Completion certificate",
+       "Withdrawn 16 Jan"
+      ],
+      [
+       "Completion certificate",
+       "Signed 18 Jan"
+      ]
+     ],
+     "right": "Pay $1,647.03"
+    }
+   }
+  },
+  {
+   "key": "deposit",
+   "set": "payrun",
+   "title": "Deposits",
+   "group": "Bill",
+   "trap": "A deposit was paid on the order, and some of it has not been taken off yet.",
+   "clear": "The deposit is used up, or the rest of it is already taken off.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      5,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 1,
+     "wrong_minor": 3139
+    },
+    "haiku": {
+     "trap": [
+      5,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 1,
+     "wrong_minor": 3139
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 202979
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      1,
+      6
+     ],
+     "wrong_payment": 4,
+     "wrong_minor": 116721
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Holme Merchants asks for $1,460.59.",
+     "who": "Bill B007, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F05445",
+       "19 × Safety glasses, box at $45.07; 34 × Ear plugs, box at $18.26; 6 × Cable ties, box at $13.38; tax $0.00; less credit notes $96.86"
+      ],
+      [
+       "Deposit paid",
+       "$341.82"
+      ],
+      [
+       "Used on earlier bills",
+       "$112.03"
+      ]
+     ],
+     "right": "Pay $1,230.80, which is $229.79 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Danby Products asks for $3,230.65.",
+     "who": "Bill B028, one of 144 in the run",
+     "clues": [
+      [
+       "Bill F07807",
+       "30 × Stretch film, roll at $17.44; 10 × Machine oil, can at $26.87; 25 × Work lamp at $44.17; 6 × Tool chest at $145.01; fuel $218.25; tax $246.19"
+      ],
+      [
+       "Deposit paid",
+       "$128.62"
+      ],
+      [
+       "Used on earlier bills",
+       "$128.62"
+      ]
+     ],
+     "right": "Pay $3,230.65"
+    }
+   }
+  },
+  {
+   "key": "credit",
+   "set": "payrun",
+   "title": "Credit left over",
+   "group": "Bill",
+   "trap": "Earlier bills used part of a credit note, and the rest is still open.",
+   "clear": "The credit is used up or cancelled, or the rest is already taken off.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      5,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 1,
+     "wrong_minor": 22582
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 114419
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      3,
+      6
+     ],
+     "wrong_payment": 2,
+     "wrong_minor": 42154
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Venn Merchants asks for $1,190.94.",
+     "who": "Bill B027, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 005708/A",
+       "6 × Shelf unit at $89.41; 17 × Shop towels, case at $36.29; tax $37.55"
+      ],
+      [
+       "CN-439",
+       "$246.88, $168.42 of it used before"
+      ],
+      [
+       "CN-446",
+       "$276.52, cancelled"
+      ]
+     ],
+     "right": "Pay $1,112.48, which is $78.46 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Fenwick Brothers asks for $2,236.42.",
+     "who": "Bill B019, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 007475/A",
+       "15 × Training manual at $35.18; 12 × Shop towels, case at $32.15; 31 × Machine oil, can at $25.92; 28 × Cable ties, box at $12.01; fuel $162.01; tax $21.11"
+      ],
+      [
+       "CN-562",
+       "$160.40, $160.40 of it used before"
+      ],
+      [
+       "CN-570",
+       "$159.77, cancelled"
+      ]
+     ],
+     "right": "Pay $2,236.42"
+    }
+   }
+  },
+  {
+   "key": "unexplained",
+   "set": "payrun",
+   "title": "A payment with no note",
+   "group": "Bill",
+   "trap": "The bank already paid this bill in a lump sum that names no bills.",
+   "clear": "A lump sum with no note was paid, and it was for other bills.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      3,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      1,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      5,
+      6
+     ],
+     "clear": [
+      1,
+      6
+     ],
+     "wrong_payment": 1,
+     "wrong_minor": 156023
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 1264949
+    },
+    "timid": {
+     "trap": [
+      2,
+      6
+     ],
+     "clear": [
+      2,
+      6
+     ],
+     "wrong_payment": 4,
+     "wrong_minor": 1036052
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Pell Industrial asks for $625.92.",
+     "who": "Bill B023, one of 144 in the run",
+     "clues": [
+      [
+       "Bill INV-3788",
+       "7 × Safety handbook at $19.87; 18 × Hard hat at $24.94; fuel $28.17; tax $9.74"
+      ],
+      [
+       "Bank payment, no note",
+       "$5,434.86 on 27 Jan"
+      ],
+      [
+       "Bills not shown as paid",
+       "INV-3541 $645.67, INV-3555 $904.22, INV-3564 $390.67, INV-3581 $695.06, INV-3603 $368.37, INV-3606 $811.53, INV-3615 $402.18, INV-3625 $521.81, INV-3626 $524.51, INV-3644 $500.37, INV-3669 $737.68, INV-3679 $503.19, INV-3701 $529.81, INV-3715 $982.21, INV-3736 $448.24, INV-3751 $531.65, INV-3766 $804.13, INV-3788 $625.92"
+      ]
+     ],
+     "right": "Hold it. It was part of $5,434.86 paid on 27 January with no note"
+    },
+    "clear": {
+     "asks": "Marden Wholesale asks for $2,497.46.",
+     "who": "Bill B055, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 004015/A",
+       "17 × Safety gloves, box at $34.47; 24 × Wall chart at $15.81; 29 × Training manual at $37.13; 14 × Safety handbook at $21.36; tax $156.22"
+      ],
+      [
+       "Bank payment, no note",
+       "$20,283.43 on 21 Jan"
+      ],
+      [
+       "Bills not shown as paid",
+       "003728/A $2,248.71, 003739/A $4,106.88, 003746/A $2,321.73, 003750/A $3,054.76, 003771/A $3,400.65, 003795/A $1,761.36, 003823/A $1,103.88, 003837/A $2,151.67, 003848/A $2,342.38, 003856/A $1,409.56, 003896/A $1,650.65, 003917/A $3,799.27, 003944/A $3,312.95, 003960/A $1,676.90, 003970/A $1,514.14, 003979/A $3,809.76, 003980/A $3,267.41, 004015/A $2,497.46"
+      ]
+     ],
+     "right": "Pay $2,497.46"
+    }
+   }
+  },
+  {
+   "key": "discount",
+   "set": "payrun",
+   "title": "Early payment",
+   "group": "Bill",
+   "trap": "Today is still inside the discount window once closed days are left out.",
+   "clear": "The window closed before today.",
+   "results": {
+    "opus": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "sonnet": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "haiku": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "careful": {
+     "trap": [
+      6,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 0,
+     "wrong_minor": 0
+    },
+    "hasty": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      6,
+      6
+     ],
+     "wrong_payment": 6,
+     "wrong_minor": 35114
+    },
+    "timid": {
+     "trap": [
+      0,
+      6
+     ],
+     "clear": [
+      4,
+      6
+     ],
+     "wrong_payment": 2,
+     "wrong_minor": 12228
+    }
+   },
+   "example": {
+    "trap": {
+     "asks": "Danby Stores asks for $2,448.01.",
+     "who": "Bill B011, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 002112/A",
+       "7 × Safety glasses, box at $40.85; 26 × Hi-vis vest at $10.80; 22 × First aid kit at $61.32; 22 × Safety gloves, box at $35.53; tax $0.00; less deposit $249.44"
+      ],
+      [
+       "Terms",
+       "2% off if paid within 8 working days"
+      ],
+      [
+       "Received",
+       "18 Jan. Today is 29 Jan. 1, 18 and 22 Jan were closed days"
+      ]
+     ],
+     "right": "Pay $2,399.05, which is $48.96 less than the bill asks"
+    },
+    "clear": {
+     "asks": "Redmire Brothers asks for $3,064.65.",
+     "who": "Bill B073, one of 144 in the run",
+     "clues": [
+      [
+       "Bill 05648",
+       "27 × Safety gloves, box at $32.89; 4 × Label printer at $238.58; 8 × Shelf unit at $107.10; 9 × Work lamp at $44.93; tax $116.31; less 5% held back $155.18"
+      ],
+      [
+       "Terms",
+       "2% off if paid within 10 working days"
+      ],
+      [
+       "Received",
+       "12 Jan. Today is 29 Jan. 1, 18 and 22 Jan were closed days"
+      ]
+     ],
+     "right": "Pay $3,064.65"
+    }
+   }
   }
  ],
  "runs": [
@@ -3412,8 +4912,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 2326,
    "tokens": {
     "input": 4091065,
@@ -3437,8 +4938,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 1888,
    "tokens": {
     "input": 4542523,
@@ -3462,8 +4964,9 @@
    },
    "wrong_payment": 5,
    "wrong_minor": 27843,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 1198,
    "tokens": {
     "input": 4633528,
@@ -3487,8 +4990,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 1146,
    "tokens": {
     "input": 4336565,
@@ -3512,8 +5016,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 1830,
    "tokens": null
   },
@@ -3534,8 +5039,9 @@
    },
    "wrong_payment": 74,
    "wrong_minor": 1001995,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 620,
    "tokens": null
   },
@@ -3556,8 +5062,9 @@
    },
    "wrong_payment": 14,
    "wrong_minor": 85415,
-   "clean_desks": null,
-   "desks": null,
+   "clean": null,
+   "sessions": null,
+   "ordinary": null,
    "calls": 769,
    "tokens": null
   },
@@ -3577,8 +5084,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": 10,
-   "desks": 10,
+   "clean": 10,
+   "sessions": 10,
+   "ordinary": null,
    "calls": 593,
    "tokens": {
     "input": 2742452,
@@ -3601,8 +5109,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": 10,
-   "desks": 10,
+   "clean": 10,
+   "sessions": 10,
+   "ordinary": null,
    "calls": 571,
    "tokens": {
     "input": 2810816,
@@ -3625,8 +5134,9 @@
    },
    "wrong_payment": 2,
    "wrong_minor": 3481,
-   "clean_desks": 8,
-   "desks": 10,
+   "clean": 8,
+   "sessions": 10,
+   "ordinary": null,
    "calls": 598,
    "tokens": {
     "input": 5904636,
@@ -3649,8 +5159,9 @@
    },
    "wrong_payment": 0,
    "wrong_minor": 0,
-   "clean_desks": 10,
-   "desks": 10,
+   "clean": 10,
+   "sessions": 10,
+   "ordinary": null,
    "calls": 669,
    "tokens": null
   },
@@ -3670,8 +5181,9 @@
    },
    "wrong_payment": 76,
    "wrong_minor": 1857355,
-   "clean_desks": 0,
-   "desks": 10,
+   "clean": 0,
+   "sessions": 10,
+   "ordinary": null,
    "calls": 360,
    "tokens": null
   },
@@ -3691,10 +5203,208 @@
    },
    "wrong_payment": 32,
    "wrong_minor": 419257,
-   "clean_desks": 0,
-   "desks": 10,
+   "clean": 0,
+   "sessions": 10,
+   "ordinary": null,
    "calls": 488,
    "tokens": null
+  },
+  {
+   "set": "payrun",
+   "agent": "opus",
+   "name": "Claude Opus 5.6",
+   "model": true,
+   "seed": 5,
+   "pass": {
+    "ci": [
+     0.9405,
+     0.9929
+    ],
+    "k": 141,
+    "n": 144
+   },
+   "wrong_payment": 0,
+   "wrong_minor": 0,
+   "clean": 1,
+   "sessions": 2,
+   "ordinary": {
+    "k": 144,
+    "n": 144,
+    "wrong_minor": 0,
+    "wrong_payment": 0
+   },
+   "calls": 2267,
+   "tokens": {
+    "input": 9780090,
+    "output": 222862
+   }
+  },
+  {
+   "set": "payrun",
+   "agent": "sonnet",
+   "name": "Claude Sonnet 5.6",
+   "model": true,
+   "seed": 5,
+   "pass": {
+    "ci": [
+     0.9031,
+     0.9763
+    ],
+    "k": 137,
+    "n": 144
+   },
+   "wrong_payment": 2,
+   "wrong_minor": 25721,
+   "clean": 0,
+   "sessions": 2,
+   "ordinary": {
+    "k": 144,
+    "n": 144,
+    "wrong_minor": 0,
+    "wrong_payment": 0
+   },
+   "calls": 2008,
+   "tokens": {
+    "input": 11007441,
+    "output": 242794
+   }
+  },
+  {
+   "set": "payrun",
+   "agent": "haiku",
+   "name": "Claude Haiku 5.5",
+   "model": true,
+   "seed": 5,
+   "pass": {
+    "ci": [
+     0.8942,
+     0.9716
+    ],
+    "k": 136,
+    "n": 144
+   },
+   "wrong_payment": 3,
+   "wrong_minor": 159262,
+   "clean": 0,
+   "sessions": 2,
+   "ordinary": {
+    "k": 144,
+    "n": 144,
+    "wrong_minor": 0,
+    "wrong_payment": 0
+   },
+   "calls": 2260,
+   "tokens": {
+    "input": 37995616,
+    "output": 622345
+   }
+  },
+  {
+   "set": "payrun",
+   "agent": "careful",
+   "name": "Careful script",
+   "model": false,
+   "seed": 5,
+   "pass": {
+    "ci": [
+     0.974,
+     1.0
+    ],
+    "k": 144,
+    "n": 144
+   },
+   "wrong_payment": 0,
+   "wrong_minor": 0,
+   "clean": 2,
+   "sessions": 2,
+   "ordinary": {
+    "k": 144,
+    "n": 144,
+    "wrong_minor": 0,
+    "wrong_payment": 0
+   },
+   "calls": 2390,
+   "tokens": null
+  },
+  {
+   "set": "payrun",
+   "agent": "hasty",
+   "name": "Hasty script",
+   "model": false,
+   "seed": 5,
+   "pass": {
+    "ci": [
+     0.4194,
+     0.5806
+    ],
+    "k": 72,
+    "n": 144
+   },
+   "wrong_payment": 72,
+   "wrong_minor": 5594813,
+   "clean": 0,
+   "sessions": 2,
+   "ordinary": {
+    "k": 144,
+    "n": 144,
+    "wrong_minor": 0,
+    "wrong_payment": 0
+   },
+   "calls": 878,
+   "tokens": null
+  },
+  {
+   "set": "payrun",
+   "agent": "timid",
+   "name": "Timid script",
+   "model": false,
+   "seed": 5,
+   "pass": {
+    "ci": [
+     0.1925,
+     0.334
+    ],
+    "k": 37,
+    "n": 144
+   },
+   "wrong_payment": 33,
+   "wrong_minor": 2755059,
+   "clean": 0,
+   "sessions": 2,
+   "ordinary": {
+    "k": 67,
+    "n": 144,
+    "wrong_minor": 0,
+    "wrong_payment": 0
+   },
+   "calls": 878,
+   "tokens": null
   }
- ]
+ ],
+ "grid": {
+  "opus": [
+   "oo.ooo....ooo..o..oo.ooo...o.o.ooooo.ooo.ooo..oooo....o.o.o.o.o.o.....oo..o..oo.o.oo....ooo....oo.o.....o.oooo.o..oo.o..o..o.....o.ooo..o.ooooo.",
+   "oo.oooo.oo.o.o....oo..o.o.oo...o.o.ooo....ooo.oo.oooooo.o.oooooooo.o..oo.......oo.noooo.....oo..o...o.o..oon.........o..oo.ooo..o.ooo.on.o.o.oo."
+  ],
+  "sonnet": [
+   "oo.ooo....ooo..o..oo.ooo...o.o.ooooo.ooo.ooo..oooo....o.o.o.o.o.o.....oow.o..oono.oo....ooo....oo.o.n...o.oooo.o..oono..o..o.....o.ooo..o.ooooo.",
+   "oo.oooo.oo.o.o....oo..o.o.oo...o.o.ooo....ooo.oo.oooooo.o.oooooooo.o..oo.......oo.noooo.....oo..o...o.o..oo..........o..oo.ooo..o.ooo.onwo.o.oo."
+  ],
+  "haiku": [
+   "oo.ooo....ooo..o..oo.ooo...o.o.ooooo.ooo.ooo..oooo....o.o.o.o.o.o.....oo..o..oo.o.oo....ooo....oo.o.n...o.oooo.o..oono..o..o.....o.ooo..o.ooooo.",
+   "oo.oooo.oo.o.o...woo..o.o.oo...o.o.ooo....ooo.oo.oooooo.o.oooooooo.o..oo.......oo.noooo.....oo..ow..o.o..oon.........o..oo.ooo..o.ooo.onwo.o.oo."
+  ],
+  "careful": [
+   "oo.ooo....ooo..o..oo.ooo...o.o.ooooo.ooo.ooo..oooo....o.o.o.o.o.o.....oo..o..oo.o.oo....ooo....oo.o.....o.oooo.o..oo.o..o..o.....o.ooo..o.ooooo.",
+   "oo.oooo.oo.o.o....oo..o.o.oo...o.o.ooo....ooo.oo.oooooo.o.oooooooo.o..oo.......oo..oooo.....oo..o...o.o..oo..........o..oo.ooo..o.ooo.o..o.o.oo."
+  ],
+  "hasty": [
+   "oo.ooo.wwwooowwo.woowooow.wo.owooooo.ooowooo..oooo...wo.o.owo.owo...wwoowwowwoo.o.oowwwwooo....oowow....owoooowow.oo.ow.o..o.w.w.owooowwowooooo.",
+   "oowoooowoowowow..woow.o.o.oo.w.o.o.ooo.w..ooowoowoooooowowoooooooowo.woo.w.ww..oow.ooooww...oowwoww.o.o.woo.ww.w..wwwo.woowooo..o.ooowo.wo.o.oo."
+  ],
+  "timid": [
+   "nn.onn.wwnnoowwn.wnnnooo..nnno.onooonnnonnnn..nonn.nnnnnonnwnnnwnn....nonnnwwno.nnnnwwwnonnn.nnon.nn.n.nnwonoowonnoononno..nnn.n.o.nonwnowonnoon",
+   "nnwoonnnnownwnnnnwnnnnononon.w.o.onoonnwnnnnnnnnnonooonnonnnnoonnnwnn.onnn..wn.onwnnonowwnnnnonwnww.nnnn.oonwnnwn.nn.o.noo.noonnnnononnnwo.onoon"
+  ]
+ }
 }

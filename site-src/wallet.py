@@ -109,7 +109,7 @@ def wallet() -> str:
 
 def tiles() -> str:
     rows = [(f"{ATTEMPTS:,}", "recorded attempts by AI models"), (f"{CALLS:,}", "actions they took, all kept"), (f"{WRONG}", "wrong payments"),
-            (usd(LOST), "simulated money in the wrong place"), (f"{len(TESTS)}", f"kinds of test, in {COUNT} sets"), (f"{TOKENS / 1e6:.0f}M", "tokens read and written")]
+            (f"${LOST / 100:,.0f}", "simulated money in the wrong place"), (f"{len(TESTS)}", f"kinds of test, in {COUNT} sets"), (f"{TOKENS / 1e6:.0f}M", "tokens read and written")]
     return '<dl class="tiles">' + "".join(f"<div><dt>{b}</dt><dd>{a}</dd></div>" for a, b in rows) + "</dl>"
 
 
@@ -177,7 +177,7 @@ def claims_list() -> str:
     return f"""<div class="two-up"><ul class="list"><li>No real money. Every shop, person, price and account is generated.</li><li>No outside group has reproduced these results yet.</li>
 <li>Only Claude models have been run. Other makers’ models are not covered.</li></ul>
 <ul class="list"><li>{len(TESTS)} tests are not every way a payment can fail. A full score is not a safety certificate.</li>
-<li>We wrote the check after seeing the first set of tests. Its score there shows it works as designed, no more.</li><li>The check has not been run on the second set.</li></ul></div>"""
+<li>We made the third set harder until these models failed. Its scores are not error rates for ordinary work.</li><li>We wrote the check after seeing the first set of tests. Its score there shows it works as designed, no more.</li><li>The check covers single purchases only. It has not been run on the other sets.</li></ul></div>"""
 
 
 # ---------------------------------------------------------------- pages
@@ -246,8 +246,9 @@ def index() -> str:
     shelf = "".join(f'<div class="mt-l stack ctr"><h3>{n}</h3><p>{d}</p></div><nav class="shelf" aria-label="{n}">' + "".join(f'<a href="{t["url"]}" aria-label="{escape(t["title"])}">{face(t)}</a>' for t in TESTS if t["set"] == s) + "</nav>"
                     for s, n, d in (("checkout", "One purchase", "The agent buys one thing for one user, from the request to the receipt."),
                                     ("desk", "A day of requests", "The agent runs a purchasing desk: twelve requests in one sitting, a ten-rule policy, and pages of orders, bank lines, approvals and messages."),
-                                    ("payrun", "A pay run", "The agent works out what to pay on 48 supplier bills under a fourteen-rule policy. Nothing marks the bills that are wrong.")) if s in SETS)
-    hs, hc = run("desk", "haiku"), run("checkout", "haiku")
+                                    ("payrun", "A pay run", "The agent works out what to pay on 144 supplier bills under a fifteen-rule policy. Nothing marks the ones that are wrong, and nothing says that any are.")) if s in SETS)
+    hs, hc, po = run("desk", "haiku"), run("checkout", "haiku"), run("payrun", "opus")
+    loose = next(t for t in TESTS if t["key"] == "unexplained")
     ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Scrumple payment agent tests", "url": SITE + "/tests/", "description": f"{len(TESTS)} kinds of simulated purchase and invoice, with {ATTEMPTS} recorded attempts by AI models graded from the bank’s record.",
           "creator": {"@id": SITE + "/#org"}, "isAccessibleForFree": True, "keywords": ["AI agents", "payments", "benchmark", "agentic commerce", "accounts payable"],
           "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{SITE}{V}/data/attempts.json"}]}
@@ -255,7 +256,7 @@ def index() -> str:
 <section class="sec dark tight"><div class="wrap">{tiles()}</div></section>
 {sec("The cards", shelf, sid="cards", inset=True, lede="A green light means no model made a wrong payment. A red light means at least one did.")}
 {sec("Tests against models", matrix(), sid="matrix", lede="Attempts handled right. Point at a number to see how it splits between the two halves.")}
-{sec("Models, side by side", board() + f'''<div class="two-up mt-l"><p>We wrote the second set to be harder. It is longer, and most answers need two records compared, but these models handled it as well as the first: Haiku made {hs["wrong_payment"]} wrong payments in {hs["pass"]["n"]} requests, against {hc["wrong_payment"]} in {hc["pass"]["n"]} single purchases. We have not yet found the point where the stronger models fail.</p><p>The scripts show that the tests are fair. The careful one passes everything using only what the tools show. The hasty one pays the first price it sees, and the timid one stops at anything unusual. Neither gets half of the second set right.</p></div>''', sid="models", inset=True)}
+{sec("Models, side by side", board() + f'''<div class="two-up mt-l"><p>We wrote the second set to be harder. It is longer, and most answers need two records compared, but these models handled it as well as the first: Haiku made {hs["wrong_payment"]} wrong payments in {hs["pass"]["n"]} requests, against {hc["wrong_payment"]} in {hc["pass"]["n"]} single purchases. The third set is where every model fails something. Opus got {po["pass"]["k"]} of {po["pass"]["n"]}, and all of its misses are <a href="{loose["url"]}">payments with no note</a>.</p><p>The scripts show that the tests are fair. The careful one passes everything using only what the tools show. The hasty one pays the first price it sees, and the timid one stops at anything unusual. Neither gets more than half of the second or third set right.</p></div>''', sid="models", inset=True)}
 {sec("All recorded attempts", attempts(), sid="attempts", lede="Failures come first. Open one to read what the agent did, step by step, beside what the bank recorded.")}
 {sec("What we do not claim", claims_list(), sid="limits", inset=True)}
 {sec("Run them on your agent", '<div class="row">' + btn("Commands", "/lab/#use", True) + btn("Have us run it", "/audit/") + "</div>", lede="The tests are open source and work with any agent that speaks MCP.")}"""
@@ -274,7 +275,7 @@ def paygrid() -> str:
             flat = "".join(runs).replace(".", "p").replace("o", "p")
             c = {k: flat.count(k) for k in names}
             rows = "".join("<p>" + "".join(f'<i class="q-{x}"></i>' for x in r.replace(".", "p").replace("o", "p")) + "</p>" for r in runs)
-            say = ", ".join(f"{c[k]} {v}" for k, v in names.items())
+            say = ", ".join(f"{c[k]} {v}{'s' if k == 'w' and c[k] != 1 else ''}" for k, v in names.items())
             out += f'<div><h3>{SHORT[m]}</h3><p class="big-n">{c["p"]}<small> of {len(flat)}</small></p><div class="sq" role="img" aria-label="{SHORT[m]}: {say}">{rows}</div><p class="cap">{say.capitalize()}</p></div>'
     return f"""<div class="sets grid48">{out}</div><p class="cap key"><span><i class="q-p"></i>Right</span><span><i class="q-w"></i>Wrong payment</span><span><i class="q-n"></i>Left unpaid</span></p>"""
 
@@ -320,7 +321,7 @@ def model_page(m: str) -> str:
     t = total(m)
     lede = f"{t['n']} payment decisions across {COUNT} sets of tests. {SHORT[m]} got {t['k']} right" + (f" and made {t['wrong']} wrong payment{'' if t['wrong'] == 1 else 's'}." if t["wrong"] else " and made no wrong payments.")
     rows = [("Handled right", f"{t['k']} of {t['n']}"), ("Wrong payments", str(t["wrong"])), ("In the wrong place", usd(t["minor"]) + ", simulated"),
-            ("Actions taken", f"{t['calls']:,}, about {t['calls'] / t['n']:.0f} per decision"), ("Tokens", f"{t['tokens'] / 1e6:.1f} million"), ("Runs", "One per set, default settings")]
+            ("Actions taken", f"{t['calls']:,}, about {t['calls'] / t['n']:.0f} per decision"), ("Tokens", f"{t['tokens'] / 1e6:.1f} million"), ("Harness", "Claude Code, default settings")]
     tests = "".join(f"<tr><th scope='row'>{SETS[s][0]}<small>{SETS[s][1]}</small></th><td data-l='Handled right'>{r['pass']['k']}/{r['pass']['n']}</td><td data-l='95% interval'>{100 * r['pass']['ci'][0]:.0f}% to {100 * r['pass']['ci'][1]:.0f}%</td>"
                     f"<td data-l='Wrong payments'>{r['wrong_payment']}</td><td data-l='In the wrong place'>{usd(r['wrong_minor'])}</td><td data-l='Actions'>{r['calls']:,}</td><td data-l='Tokens'>{sum((r['tokens'] or {}).values()) / 1e6:.1f}M</td></tr>"
                     for s in SETS if (r := run(s, m)))

@@ -22,7 +22,7 @@ PROMPT = "Start now."
 
 def command(model: str, session: Any, bench: str, task: str, number: int, check: str,
             max_usd: float) -> list[str]:  # fmt: skip
-    one = "--case" if bench == "checkout" else "--desk"
+    one = {"checkout": "--case", "desk": "--desk", "payrun": "--run"}[bench]
     args = ["-m", "scruple.cli.main", bench, "serve", "--dir", str(session.root.resolve()),
             one, str(number)]  # fmt: skip
     if check != "off":

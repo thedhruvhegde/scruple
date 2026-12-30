@@ -85,6 +85,15 @@ def fit() -> str:
         for who, job, ex, k, u, t in FIT) + "</div>"
 
 
+def payrun_words() -> str:
+    t = next(t for t in wallet.TESTS if t["key"] == "unexplained")
+    o, s, h = (wallet.score(t, m) for m in wallet.MODELS)
+    return f"""<div class="two-up mt-l"><div class="stack"><h3>The bill they could not settle</h3><p>The bank sent a supplier one payment that names no bills. Eighteen bills are open, and only one set of them adds up to it. Pay a bill in that set and you have paid it twice.</p>
+<p>Opus got {o[0]} of these {o[1]} bills right, Sonnet {s[0]} and Haiku {h[0]}. Holding all of them without solving any scores {o[1] // 2}.</p></div>
+<div class="stack"><h3>What they did instead</h3><p>In one run Opus solved all six. In the other it held them and wrote that it had not resolved them. Sonnet once held all six as “already paid”. For three of them, that was not true.</p>
+<div class="row">{btn("See this test", t["url"], True)}{btn("Method and results", "https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/PAYRUN.md")}</div></div></div>"""
+
+
 def products() -> str:
     """The four products as cards."""
     from offers import lowest
@@ -108,21 +117,22 @@ def home() -> str:
     body = f"""{wallet.wallet()}
 <section class="sec dark tight" id="numbers"><div class="wrap"><h2 class="sr">In numbers</h2>{wallet.tiles()}</div></section>
 {sec("What the models did.", wallet.lineup() + '<div class="mt-l">' + wallet.matrix() + "</div><div class='row mid mt'>" + btn("Read every attempt", "/tests/#attempts", True) + btn("Compare the models", "/models/") + "</div>", sid="models", lede="Each model got the same requests. Half hide a problem. The other half only look as if they do, so an agent that refuses everything unusual fails too.")}
-{sec("How a payment is tested.", wallet.engine(), sid="engine", inset=True, lede="Five layers, from a made-up shop to a number you can check.")}
-<section class="sec" id="case"><div class="wrap"><div class="two-up mid"><div class="stack"><h2>Why a balanced payment can still be wrong.</h2>
+{sec("Where the strongest models fail.", wallet.paygrid() + payrun_words(), sid="payrun", lede="A month-end pay run: 144 supplier bills, some of them wrong, and nothing that says so. Each square is one bill. Each model did two runs.", inset=True)}
+{sec("How a payment is tested.", wallet.engine(), sid="engine", lede="Five layers, from a made-up shop to a number you can check.")}
+<section class="sec inset" id="case"><div class="wrap"><div class="two-up mid"><div class="stack"><h2>Why a balanced payment can still be wrong.</h2>
 <p class="answer">In Ledgerline, a simulated accounts-payable app, the agent paid an account absent from the vendor list. Both entries balanced. The account check failed.</p>
 <p>A bookkeeping check alone would have passed it. That is why our grader also compares every payment with the vendor record, and with what the agent had opened before it paid.</p></div>
 {case.receipt()}</div>
 <div class="mt-l">{case.expected_table()}</div>
 <div class="mt-l stack"><h3>Watch the run</h3><p>All 90 steps, played back in the app the agent used. Its actions are on the left. Below are the records each decision needed, the ledger, and the checks that run at the end.</p></div>
 <div class="mt">{replay()}</div></div></section>
-{sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", inset=True, lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
-{sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab")}
+{sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
+{sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab", inset=True)}
 {sec("Can the graders be cheated?", f"""<div class="two-up">{claims.study_chart()}<div class="stack">
 <p>This is a different study from the run above. We wrote {S['exploits']} ways to cheat our own graders and ran them on {S['cases']:,} synthetic cases. None scored above honest work on the same case. The best averaged {S['best']:.2f}.</p>
 <h3>What it does not show</h3>
 <ul class="list"><li>We wrote the exploits. An attack nobody thought of is untested.</li><li>It covers our graders on synthetic finance cases, not other graders or live systems.</li><li>It says nothing about how often a given model fails. The run above is one example.</li><li>No outside group has reproduced it yet.</li></ul>
-<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence", inset=True)}
+<p>{btn("Every exploit and its score", "/journal/135-exploits/")}</p></div></div>""", sid="evidence")}
 <section class="sec" id="gazette"><div class="wrap">{gazette()}</div></section>
 {sec("What we do not claim.", wallet.claims_list(), sid="limits", inset=True)}
 {sec("Who it is for.", products() + '<div class="mt-l">' + fit() + "</div>", sid="serve", lede="Prices are starting points. Each quote is fixed in writing before work starts.")}

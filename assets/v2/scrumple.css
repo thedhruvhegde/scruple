@@ -226,6 +226,7 @@ tr:target>*,.ev:target>header h3{background:var(--pine-tint)}
 .front::after{content:"";position:absolute;inset:.5rem;border:1.5px dashed var(--stitch);border-radius:inherit;pointer-events:none}
 .seg{display:flex;width:fit-content;margin:var(--s5) auto 0;padding:.25rem;border-radius:var(--pill);background:var(--inset)}
 .seg button{min-height:2.75rem;padding:0 clamp(.75rem,3vw,1.125rem);border:0;border-radius:var(--pill);background:none;color:var(--ink);font-size:.9375rem;font-weight:600;white-space:nowrap}
+@media (max-width:30rem){.seg button{padding:0 clamp(.2rem,calc(4vw - .6rem),.5rem);font-size:clamp(.75rem,3.5vw,.875rem)}}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .front :focus-visible{outline-color:var(--film-ink)}
 .hold{position:absolute;z-index:1;right:.875rem;bottom:1.25rem;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--film) 70%,transparent);color:var(--film-ink)}
@@ -732,11 +733,15 @@ details>summary{min-height:2.75rem;align-content:center}
 .stack.ctr{justify-items:center;text-align:center}
 .log .state{white-space:nowrap}
 /* every bill in the pay runs, one square each */
+.grid48+.key{justify-content:center}
+.sets .mx thead th{white-space:normal}
+.sets .mx :is(th,td){padding-inline:.375rem}
+.sets .mx :is(th,td):first-child{padding-left:.75rem;width:52%}
 .grid48>div{display:grid;gap:var(--s3);justify-items:center;text-align:center}
 .big-n small{font-size:1rem;letter-spacing:0;font-weight:400}
 .sq{display:grid;gap:var(--s3);width:100%}
-.sq p{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
-.sq i{aspect-ratio:1;border-radius:3px}
+.sq p{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.sq i{aspect-ratio:1;border-radius:2px}
 .q-p{background:var(--pine)}.q-w{background:var(--failure)}.q-n{background:var(--h2);box-shadow:inset 0 0 0 1.5px var(--caution)}
 .sq .q-w{background:linear-gradient(45deg,transparent 43%,var(--panel) 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--panel) 43% 57%,transparent 57%),var(--failure)}
 }

@@ -40,8 +40,8 @@ Ten desks, 120 requests, seed 3, one run each, through Claude Code.
 | `timid` script | 38 | 32 | $4,192.57 | 0 of 10 |
 
 **It is longer than the first benchmark, but not harder for these models.** We meant it to be.
-Haiku passed 95% of single purchases and 97.5% of these requests. We have not found where the two
-larger models fail.
+Haiku passed 95% of single purchases and 97.5% of these requests. The [Pay Run
+Benchmark](PAYRUN.md) came next, and there all three models fail something.
 
 Haiku's mistakes: twice it did not get an overcharge back, and once it left a request unpaid
 because it thought two orders needed one approval when they did not.

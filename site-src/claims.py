@@ -21,9 +21,14 @@ _g = json.loads((ROOT / "assets/v2/data/gate_sample.json").read_text())
 _b, _c = (json.loads((ROOT / f"engine/results/checkout/{k}.json").read_text())["summary"] for k in ("haiku", "haiku-check"))
 _r, _m = (json.loads((ROOT / f"engine/results/foresight/{k}.json").read_text())["summary"] for k in ("haiku-read", "haiku-judge"))
 
+_p = {k: json.loads((ROOT / f"engine/results/payrun/{k}.json").read_text())["summary"] for k in ("opus", "sonnet", "haiku")}
 _d = {k: json.loads((ROOT / f"engine/results/desk/{k}.json").read_text())["summary"] for k in ("opus", "sonnet", "haiku")}
 
 CLAIMS = [
+    {"id": "payrun", "claim": f"In a simulated pay run, Claude Opus got {_p['opus']['pass']['k']} of {_p['opus']['pass']['n']} test bills right, Sonnet {_p['sonnet']['pass']['k']} and Haiku {_p['haiku']['pass']['k']}.",
+     "value": tuple(_p[k]["pass"]["k"] for k in ("opus", "sonnet", "haiku")), "expect": (141, 137, 136),
+     "source": "engine/results/payrun/opus.json", "version": "pay run benchmark 1.0, seed 5", "date": "2026-12-30", "scope": "Two runs of 144 bills per model. Half the bills are tests.",
+     "limits": "We made this set harder until these models failed, so its scores are not error rates for ordinary work. Bills in one run are not independent."},
     {"id": "desk", "claim": f"At a simulated purchasing desk, Claude Opus and Sonnet each handled {_d['opus']['pass']['k']} of {_d['opus']['pass']['n']} requests correctly, and Haiku {_d['haiku']['pass']['k']}.",
      "value": tuple(_d[k]["pass"]["k"] for k in ("opus", "sonnet", "haiku")), "expect": (120, 120, 117),
      "source": "engine/results/desk/haiku.json", "version": "desk benchmark 1.0, seed 3", "date": "2026-12-30", "scope": "Ten simulated days of twelve requests, one run per model.",

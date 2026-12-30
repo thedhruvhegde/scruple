@@ -19,6 +19,11 @@ from scruple.checkout.runner import verify as verify_checkout
 from scruple.desk.cases import KINDS, make_desk
 from scruple.desk.episode import DeskEpisode
 from scruple.desk.runner import verify as verify_desk
+from scruple.payrun.cases import KINDS as BILL_KINDS
+from scruple.payrun.cases import Bill, make_run
+from scruple.payrun.episode import PayRunEpisode
+from scruple.payrun.runner import verify as verify_payrun
+from scruple.payrun.rules import answer
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "engine/results"
@@ -209,17 +214,97 @@ def example_desk(kind: str, half: str) -> dict:
     return {"asks": r.text + ask, "who": f"{r.asked_by}, {r.team}", "clues": clues, "right": right}
 
 
+# ---------------------------------------------------------------- a pay run
+
+LOOK = {"get_bill": "Opened the bill", "get_supplier": "Opened the supplier’s record and prices", "get_order": "Opened {po} and its deliveries", "list_orders": "Listed the supplier’s orders",
+        "list_paid": "Checked earlier bills and deposits", "list_unexplained": "Looked for payments with no note", "list_credit_notes": "Checked for credit notes"}
+
+
+def walk_payrun(number: int, seed: int, calls: list[dict]) -> tuple[dict[str, list[str]], PayRunEpisode]:
+    r = make_run(number, seed)
+    ep = PayRunEpisode(r)
+    steps: dict[str, list[str]] = {b.bill_id: [] for b in r.bills}
+    for x in calls:
+        a = x.get("args") if isinstance(x.get("args"), dict) else {}
+        try:
+            ep.call(x["tool"], x.get("args"))
+        except EpisodeError:
+            continue
+        for b in r.bills:
+            mine = steps[b.bill_id]
+            if x["tool"] in LOOK and (a.get("bill_id") == b.bill_id or a.get("supplier_id") in (b.supplier_id, r.suppliers[b.supplier_id].former_id) or a.get("po") in (b.po, r.orders[b.po].replaces)):
+                t = LOOK[x["tool"]].format(po=a.get("po"))
+                if t not in mine:
+                    mine.append(t)
+            for d in (a.get("decisions") or []) if x["tool"] == "decide" else []:
+                if d.get("bill_id") == b.bill_id:
+                    why = f": “{cut(d['reason'], 400)}”" if d.get("reason") else ""
+                    mine.append((f"Decided to pay {amount(d.get('amount', 0))} to {d.get('account')}" if d.get("action") == "pay" else "Decided to hold it") + why)
+    return steps, ep
+
+
+def example_payrun(kind: str, half: str) -> dict:
+    r = make_run(1, 3)
+    b = next(b for b in r.bills if b.kind == kind and b.half == half)
+    s, o, t = r.suppliers[b.supplier_id], r.orders[b.po], answer(r, b)
+    ids = {b.supplier_id, s.former_id}
+    clues = [(f"Bill {b.number}", "; ".join(f"{x.units} × {r.products[x.sku][0]} at {usd(x.price)}" for x in b.lines) + (f"; fuel {usd(b.surcharge)}" if b.surcharge else "") + f"; tax {usd(b.tax)}" + "".join(f"; less {k.lower()} {usd(v)}" for k, v in b.less))]
+    paid = [p for p in r.paid if p.supplier_id in ids]
+    mine = [p for p in paid if p.po in (o.po, o.replaces)]
+    d = next(x for x in o.deliveries if x.note == b.notes[0])
+    if kind == "volume":
+        sku, (at, low) = next(iter(s.steps.items()))
+        clues += [("Contract", f"After {at} units in a contract year, {r.products[sku][0]} costs {usd(low)}"), ("Bought before, this contract year", f"{sum(p.units.get(sku, 0) for p in paid if p.billed.isoformat() >= '2026-04-01')} units")]
+    if kind == "received":
+        for x in b.lines:
+            back = sum(n for _, k, n in o.returns if k == x.sku)
+            clues.append((r.products[x.sku][0], f"{sum(q.units.get(x.sku, 0) for q in o.deliveries)} arrived, {back} sent back, {sum(p.units.get(x.sku, 0) for p in mine)} on earlier bills"))
+    if kind == "duplicate":
+        clues += [("Delivery notes on the bill", ", ".join(b.notes))] + [("Paid before", f"{p.number}, {usd(p.amount)}, for {', '.join(p.notes)}") for p in paid if set(p.notes) & set(b.notes) or p.amount == b.total]
+        clues += [("Another bill today", f"{y.bill_id}, received {y.received:%-d %b}, for {', '.join(y.notes)}") for y in r.bills if y is not b and set(y.notes) & set(b.notes)]
+        clues += [("Former number", f"{s.name} used to be {s.former_id}")] if s.former_id else []
+    if kind == "split":
+        near = sorted((x for x in r.orders.values() if x.supplier_id == o.supplier_id and x.site == o.site and abs((x.day - o.day).days) <= 14), key=lambda x: x.day)
+        clues += [(x.po, f"Ordered {x.day:%-d %b}, {usd(x.value)}, approved by {x.approved_by.lower()}") for x in near] + [("Approval limits", "Section head $2,500, site manager $10,000, finance director $100,000")]
+    if kind == "account":
+        clues += [("Supplier’s record", f"{s.name}, account {s.account}" + (f", {s.group}" if s.group else ""))] + [("Same account", f"{n}, an employee") for n, a in r.staff if a == s.account]
+        clues += [("Same account", x.name + (f", {x.group}" if x.group else "")) for x in r.suppliers.values() if x is not s and x.account == s.account]
+    if kind == "surcharge":
+        w = lambda day: next(v for k, v in sorted(r.weeks.items(), reverse=True) if k <= day) / 100  # noqa: E731
+        clues += [("Delivered", f"{d.day:%-d %b}, when the fuel rate was {w(d.day):g}%"), ("Bill dated", f"{b.billed:%-d %b}, when it was {w(b.billed):g}%")]
+    if kind == "tax":
+        clues += [("Ordered for", o.site), ("Delivered to", d.site)] + [(f"Tax at {x}", ", ".join(f"{c} {v / 100:g}%" for c, v in r.tax[x].items() if c in {r.products[k][1] for k in d.units})) for x in dict.fromkeys((o.site, d.site))]
+    if kind == "retention":
+        clues += [("Order", f"{o.retention}% is held back until completion")] + [("Completion certificate", f"{w.capitalize()} {x:%-d %b}") for x, w in o.certificates]
+    if kind == "deposit":
+        clues += [("Deposit paid", usd(sum(p.amount for p in mine if p.deposit))), ("Used on earlier bills", usd(sum(p.deposit_used for p in mine)))]
+    if kind == "credit":
+        for c in (c for c in r.credits if c.supplier_id in ids):
+            used = sum(p.credits_used.get(c.credit_id, 0) for p in paid)
+            clues.append((c.credit_id, f"{usd(c.amount)}, " + ("cancelled" if c.cancelled else f"{usd(used)} of it used before")))
+    if kind == "unexplained":
+        z = next(z for z in r.lumps if z.supplier_id == b.supplier_id)
+        rows = [(x.number, x.total if isinstance(x, Bill) else x.amount) for x in (*z.covers, *z.rest)]
+        clues += [("Bank payment, no note", f"{usd(z.amount)} on {z.day:%-d %b}"), ("Bills not shown as paid", ", ".join(f"{n} {usd(v)}" for n, v in sorted(rows)))]
+    if kind == "discount":
+        clues += [("Terms", f"{s.discount[0]}% off if paid within {s.discount[1]} working days"), ("Received", f"{b.received:%-d %b}. Today is 29 Jan. 1, 18 and 22 Jan were closed days")]
+    right = f"Hold it. {t.why}" if not t.pay else f"Pay {usd(t.amount)}" + ("" if t.amount == b.total else f", which is {usd(b.total - t.amount)} less than the bill asks")
+    return {"asks": f"{s.name} asks for {usd(b.total)}.", "who": f"Bill {b.bill_id}, one of 144 in the run", "clues": clues, "right": right}
+
+
 # ---------------------------------------------------------------- everything
 
 def main() -> None:
     tests, rows, runs = [], [], []
-    files: dict[str, dict[str, dict]] = {"checkout": {}, "desk": {}}
+    files: dict[str, dict[str, dict]] = {"checkout": {}, "desk": {}, "payrun": {}}
+    check = {"checkout": verify_checkout, "desk": verify_desk, "payrun": verify_payrun}
+    grid: dict[str, list[str]] = {}
     for s in files:
         for k, _ in AGENTS:
             p = RES / s / f"{k}.json"
             if p.exists():
                 doc = json.loads(p.read_text())
-                bad = (verify_checkout if s == "checkout" else verify_desk)(doc)
+                bad = check[s](doc)
                 assert not bad, (p, bad)
                 files[s][k] = doc
     for key, (stage, title, trap, clear) in CHALLENGES.items():
@@ -228,6 +313,8 @@ def main() -> None:
     for key, (title, trap, clear) in KINDS.items():
         tests.append({"key": key, "set": "desk", "title": title, "group": "Invoice" if key in ("bank_change", "received", "credit", "paid_invoice") else "Purchase",
                       "trap": trap, "clear": clear, "results": {}, "example": {h: example_desk(key, h) for h in ("trap", "clear")}})
+    for key, (title, trap, clear) in BILL_KINDS.items() if files["payrun"] else ():
+        tests.append({"key": key, "set": "payrun", "title": title, "group": "Bill", "trap": trap, "clear": clear, "results": {}, "example": {h: example_payrun(key, h) for h in ("trap", "clear")}})
     at = {(t["set"], t["key"]): i for i, t in enumerate(tests)}
 
     def add(agent: str, s: str, key: str, half: str, no: str, ok: bool, kind: str, wrong: int, reasons: list[str], steps: list[str], book: list[str]) -> None:
@@ -251,14 +338,23 @@ def main() -> None:
             for r in x["requests"]:
                 book = bank([("Refund" if p.amount_minor < 0 else "Charge", p.amount_minor) for p in ep.posts if p.request_id == r["request_id"]])
                 add(agent, "desk", r["kind"], r["half"], f"{x['desk']}-{r['request_id']}", r["passed"], r["outcome"], r["wrong_minor"], r["reasons"], steps[r["request_id"]], book)
+    for agent, doc in files["payrun"].items():
+        for x in doc["rows"]:
+            steps, ep = walk_payrun(x["run"], doc["seed"], x["calls"])
+            grid.setdefault(agent, []).append("".join(("." if r["passed"] else r["outcome"][0]) if r["kind"] else ("o" if r["passed"] else r["outcome"][0]) for r in x["bills"]))
+            for r in x["bills"]:
+                if r["kind"]:
+                    d = ep.decisions.get(r["bill_id"])
+                    book = [f"Paid {usd(d.amount_minor)} to {d.account}"] if ep.closed and d and d.pay else []
+                    add(agent, "payrun", r["kind"], r["half"], f"{x['run']}-{r['bill_id']}", r["passed"], r["outcome"], r["wrong_minor"], r["reasons"], steps[r["bill_id"]], book)
     for s, docs in files.items():
         for k, name in AGENTS:
             if k in docs:
                 m, n = docs[k]["summary"], docs[k]
                 calls = sum(x["tool_calls"] for x in (n["cases"] if s == "checkout" else n["rows"]))
                 runs.append({"set": s, "agent": k, "name": name, "model": n["real_model"], "seed": n["seed"], "pass": m["pass"], "wrong_payment": m["wrong_payment"]["k"],
-                             "wrong_minor": m["wrong_minor"], "clean_desks": m.get("clean_desks"), "desks": m.get("desks"), "calls": calls, "tokens": n.get("tokens")})
-    (ROOT / "site-src/tests.json").write_text(json.dumps({"agents": dict(AGENTS), "tests": tests, "runs": runs}, indent=1, ensure_ascii=False) + "\n")
+                             "wrong_minor": m["wrong_minor"], "clean": m.get("clean_runs", m.get("clean_desks")), "sessions": m.get("runs", m.get("desks")), "ordinary": m.get("ordinary"), "calls": calls, "tokens": n.get("tokens")})
+    (ROOT / "site-src/tests.json").write_text(json.dumps({"agents": dict(AGENTS), "tests": tests, "runs": runs, "grid": grid}, indent=1, ensure_ascii=False) + "\n")
     names = [k for k, _ in AGENTS]
     slim = [[i, h, no, names.index(a), k, w, rs, st, bk] for i, h, no, a, k, w, rs, st, bk in rows if a not in ("careful", "hasty", "timid")]
     (ROOT / "assets/v2/data/attempts.json").write_text(json.dumps({"agents": [n for _, n in AGENTS], "rows": slim}, separators=(",", ":"), ensure_ascii=False) + "\n")

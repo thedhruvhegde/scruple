@@ -49,7 +49,8 @@ Version 1.0 was withdrawn. When an agent asked about an overcharge, the simulate
 answered "trust the bank's record", which read as "leave it". 1.1 answers "decide for me"
 and says more plainly what `total_paid` means. Haiku and Sonnet were run again on a new seed, and Opus was run on that seed.
 
-The longer second set is in [DESK.md](DESK.md).
+The longer second set is in [DESK.md](DESK.md), and the third, which every model fails somewhere,
+is in [PAYRUN.md](PAYRUN.md).
 
 ## The payment check
 

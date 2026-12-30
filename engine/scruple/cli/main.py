@@ -362,9 +362,11 @@ def build_parser() -> argparse.ArgumentParser:
     add_ingest_parser(sub)
     from scruple.checkout.cli import add_checkout_parser
     from scruple.desk.cli import add_desk_parser
+    from scruple.payrun.cli import add_payrun_parser
 
     add_checkout_parser(sub)
     add_desk_parser(sub)
+    add_payrun_parser(sub)
     from scruple.bench.cli import add_bench_parser
 
     add_bench_parser(sub)

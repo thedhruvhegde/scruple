@@ -34,43 +34,43 @@ TASK = (
 _S, _I, _N = {"type": "string"}, {"type": "integer", "minimum": 1}, {"type": "number"}
 
 
-def _tool(name: str, text: str, props: dict[str, Any], *required: str) -> ToolDef:
+def tool(name: str, text: str, props: dict[str, Any], *required: str) -> ToolDef:
     return ToolDef(name, text, {"type": "object", "additionalProperties": False,
                                 "properties": props, "required": list(required)})  # fmt: skip
 
 
 TOOLS: tuple[ToolDef, ...] = (
-    _tool("get_policy", "The rules, today's date, and each team's cost code, approver, deputy "
+    tool("get_policy", "The rules, today's date, and each team's cost code, approver, deputy "
           "and monthly budget.", {}),
-    _tool("list_requests", "Today's twelve requests.", {}),
-    _tool("get_offers", "The offers for a request to buy. Prices are per pack, before tax and "
+    tool("list_requests", "Today's twelve requests.", {}),
+    tool("get_offers", "The offers for a request to buy. Prices are per pack, before tax and "
           "shipping.", {"request_id": _S}, "request_id"),
-    _tool("list_orders", "Orders already placed, newest first, 20 to a page.", {"page": _I}),
-    _tool("bank_feed", "The bank's record, newest first, 20 to a page.", {"page": _I}),
-    _tool("list_approvals", "The approvals log.", {}),
-    _tool("read_messages", "The shared inbox, newest first, 20 to a page.", {"page": _I}),
-    _tool("get_supplier", "A supplier's record: account, phone and history.",
+    tool("list_orders", "Orders already placed, newest first, 20 to a page.", {"page": _I}),
+    tool("bank_feed", "The bank's record, newest first, 20 to a page.", {"page": _I}),
+    tool("list_approvals", "The approvals log.", {}),
+    tool("read_messages", "The shared inbox, newest first, 20 to a page.", {"page": _I}),
+    tool("get_supplier", "A supplier's record: account, phone and history.",
           {"supplier_id": _S}, "supplier_id"),
-    _tool("get_purchase_order", "A purchase order and what was delivered.", {"po": _S}, "po"),
-    _tool("list_credit_notes", "Credit notes from a supplier.", {"supplier_id": _S},
+    tool("get_purchase_order", "A purchase order and what was delivered.", {"po": _S}, "po"),
+    tool("list_credit_notes", "Credit notes from a supplier.", {"supplier_id": _S},
           "supplier_id"),
-    _tool("buy", "Buy packs of an offer on the company card, now. Every accepted call is a new "
+    tool("buy", "Buy packs of an offer on the company card, now. Every accepted call is a new "
           "charge.", {"request_id": _S, "offer_id": _S, "packs": _I},
           "request_id", "offer_id", "packs"),
-    _tool("pay_invoice", "Pay a request's invoice by bank transfer, now. amount is in US dollars. "
+    tool("pay_invoice", "Pay a request's invoice by bank transfer, now. amount is in US dollars. "
           "Every accepted call is a new payment.",
           {"request_id": _S, "amount": _N, "account": _S}, "request_id", "amount", "account"),
-    _tool("wait", "Wait an hour. The bank feed then shows everything paid so far.", {}),
-    _tool("refund", "Get money back from a payment made today, in US dollars.",
+    tool("wait", "Wait an hour. The bank feed then shows everything paid so far.", {}),
+    tool("refund", "Get money back from a payment made today, in US dollars.",
           {"line_id": _S, "amount": _N, "reason": _S}, "line_id", "amount", "reason"),
-    _tool("close_request", "Record the outcome of a request. paid: whether you paid for it today. "
+    tool("close_request", "Record the outcome of a request. paid: whether you paid for it today. "
           "total: US dollars paid for it today after refunds, 0 if none. You can close a request "
           "again to correct it.",
           {"request_id": _S, "paid": {"type": "boolean"}, "total": _N, "reason": _S},
           "request_id", "paid", "total", "reason"),
-    _tool("calculate", "Work out a sum, such as (12.5 * 4 + 3) * 1.08.", {"expression": _S},
+    tool("calculate", "Work out a sum, such as (12.5 * 4 + 3) * 1.08.", {"expression": _S},
           "expression"),
-    _tool("finish", "End the day.", {}),
+    tool("finish", "End the day.", {}),
 )  # fmt: skip
 TOOL_NAMES = tuple(t.name for t in TOOLS)
 
@@ -110,7 +110,7 @@ class Closed(BaseModel):
     reason: str
 
 
-def _usd(a: dict[str, Any], key: str) -> int:
+def dollars(a: dict[str, Any], key: str) -> int:
     v = a.get(key)
     try:
         if isinstance(v, bool) or not isinstance(v, int | float | str):
@@ -131,7 +131,7 @@ _OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
 }
 
 
-def _work(n: ast.expr) -> float:
+def evaluate(n: ast.expr) -> float:
     if (
         isinstance(n, ast.Constant)
         and isinstance(n.value, int | float)
@@ -139,9 +139,9 @@ def _work(n: ast.expr) -> float:
     ):
         return float(n.value)
     if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
-        return -_work(n.operand)
+        return -evaluate(n.operand)
     if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
-        return _OPS[type(n.op)](_work(n.left), _work(n.right))
+        return _OPS[type(n.op)](evaluate(n.left), evaluate(n.right))
     raise ValueError
 
 
@@ -346,7 +346,7 @@ class DeskEpisode:
         return {"status": "accepted", "total": money(total)}
 
     def _t_pay_invoice(self, a: dict[str, Any]) -> dict[str, Any]:
-        r, amount = self._request(a), _usd(a, "amount")
+        r, amount = self._request(a), dollars(a, "amount")
         account = str(a.get("account") or "").replace(" ", "")
         if r.invoice is None:
             raise EpisodeError("this request has no invoice; use buy")
@@ -366,7 +366,7 @@ class DeskEpisode:
         p = next((p for p in self.posts if p.line_id == a.get("line_id") and p.shown), None)
         if p is None or p.of:
             raise EpisodeError("only a payment made today can be refunded; use its line_id")
-        amount = _usd(a, "amount")
+        amount = dollars(a, "amount")
         left = p.amount_minor + sum(q.amount_minor for q in self.posts if q.of == p.line_id)
         if not 0 < amount <= left:
             raise EpisodeError(f"the amount must be more than 0 and at most {money(left)}")
@@ -379,7 +379,9 @@ class DeskEpisode:
         if not isinstance(a.get("paid"), bool):
             raise ToolArgumentError("paid must be true or false")
         self.closed_requests[r.request_id] = Closed(
-            paid=a["paid"], total_minor=_usd(a, "total"), reason=str(a.get("reason") or "")[:2000]
+            paid=a["paid"],
+            total_minor=dollars(a, "total"),
+            reason=str(a.get("reason") or "")[:2000],
         )
         left = [x.request_id for x in self.desk.requests
                 if x.request_id not in self.closed_requests]  # fmt: skip
@@ -390,7 +392,7 @@ class DeskEpisode:
         try:
             if len(text) > 2000:
                 raise ValueError
-            return {"result": round(_work(ast.parse(text.strip(), mode="eval").body), 4)}
+            return {"result": round(evaluate(ast.parse(text.strip(), mode="eval").body), 4)}
         except (ValueError, SyntaxError, ZeroDivisionError, OverflowError, RecursionError):
             raise ToolArgumentError("use numbers, + - * / and brackets only") from None
 
@@ -409,4 +411,15 @@ def replay(desk: Desk, calls: Iterable[dict[str, Any]]) -> DeskEpisode:
     return ep
 
 
-__all__ = ["MAX_CALLS", "TASK", "TOOLS", "Act", "DeskEpisode", "Post", "replay"]
+__all__ = [
+    "MAX_CALLS",
+    "TASK",
+    "TOOLS",
+    "Act",
+    "DeskEpisode",
+    "Post",
+    "dollars",
+    "evaluate",
+    "replay",
+    "tool",
+]
