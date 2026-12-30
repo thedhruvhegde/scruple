@@ -333,6 +333,12 @@ main:has(.pin){overflow-x:clip}
 .grade .eq{overflow-x:auto;padding:var(--s2) 0}
 .score{display:flex;justify-content:space-between;gap:var(--s4)}
 .score b{font-size:1.625rem;margin-left:var(--s2)}
+/* the payment check: one row of changes, one verdict */
+.try{display:grid;gap:var(--s5)}
+.try [aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:var(--panel)}
+.try [data-pane]{display:grid;gap:var(--s4)}
+.ruling{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2) var(--s5);padding:var(--s4) var(--s5);background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);min-height:3.75rem}
+.ruling .st{font-size:1.125rem}
 @media (min-width:860px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s7)}}
 .bars{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:var(--s5);display:grid;gap:var(--s4)}
 .bars li{display:grid;grid-template-columns:11rem minmax(0,1fr) 2.5rem;gap:var(--s4);align-items:center;padding:var(--s2) 0;font-size:.9375rem;line-height:1.45}

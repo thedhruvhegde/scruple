@@ -2,6 +2,10 @@
 
 > See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.
 
+## Payment lab
+
+- [Payment lab: did the AI agent pay for the right thing?](https://www.scrumple.org/lab/): A public benchmark and payment check for AI agents that buy things. See model results, change a payment and watch the check decide, then run it yourself.
+
 ## Research papers
 
 - [How Long Does a Clean Audit Last?](https://www.scrumple.org/research/how-long-does-a-clean-audit-last/): Full text and PDF. How much auditing keeps reward hacking from spreading as a reinforcement-learning policy drifts, with proofs and 90,000 simulated runs.
