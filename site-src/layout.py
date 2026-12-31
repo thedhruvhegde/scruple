@@ -15,7 +15,7 @@ LINKEDIN = ""  # add the company page URL once it is known
 SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
 PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261230e"
+BUILD = "20261231a"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'

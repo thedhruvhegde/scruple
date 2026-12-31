@@ -1,4 +1,4 @@
-/* Scrumple: menus, copy buttons, email drafts, the sliding steps, the opening film and the grade example. Every page works without it. */
+/* Scrumple: menus, copy buttons, email drafts, the sliding steps and the grade example. Every page works without it. */
 (function(){
   "use strict";
   var S = window.Scrumple = window.Scrumple || {}, d = document;
@@ -70,16 +70,6 @@
     new ResizeObserver(function(){ if(pinned) top = v.getBoundingClientRect().top + scrollY - fit; }).observe(d.body);
     addEventListener("hashchange", function(){ var i = find(location.hash); if(i >= 0) show(i, true); });
     (d.fonts && d.fonts.ready || Promise.resolve()).then(again);
-  });
-
-  /* the opening film: loads after the page, stops off screen, and has a pause button */
-  all("[data-open]", function(o){
-    var f = o.querySelector("video"), b = o.querySelector("[data-hold]"), on = !S.rm.matches && !(navigator.connection && navigator.connection.saveData), vis = true;
-    if(!f) return;
-    function set(){ o.classList.toggle("paused", !on); b.setAttribute("aria-pressed", String(!on)); if(on && vis){ if(!f.src) f.src = f.dataset.src; f.play().catch(function(){}); } else f.pause(); o.dispatchEvent(new Event("motion")); }
-    if(S.rm.matches) return;
-    b.hidden = false; b.addEventListener("click", function(){ on = !on; set(); });
-    new IntersectionObserver(function(e){ vis = e[0].isIntersecting; set(); }).observe(o);
   });
 
   all("[data-grade]", function(g){

@@ -65,7 +65,7 @@ def rack() -> str:
     return f"""<section class="open rack" data-open><div class="stage" data-wallet style="--gaps:{len(OFFERS) - 1}">
 <div class="lead"><div class="open-t" data-lead><h1>Every price, on a card.</h1><p>Every price Scrumple has. Fixed scope and fixed price, agreed before we start. Only the Scan is free.</p>
 <div class="row"><a class="btn go" href="/company/#contact">Ask for a Scan</a><a class="btn" href="#audit-prices">See the list</a></div></div>{slips}</div>
-<div class="wallet"><div class="back" aria-hidden="true"></div><div class="deck" role="group" aria-label="Everything we sell">{cards}</div><div class="front plain" aria-hidden="true"><span>Scrumple</span></div></div>
+<div class="wallet"><div class="back" aria-hidden="true"></div><div class="deck" role="group" aria-label="Everything we sell">{cards}</div><div class="front" aria-hidden="true"><span>Scrumple</span></div></div>
 <p class="hint" data-hint data-open="Press the card again to find it in the list, or Escape to put it back.">Press a card to see what you get.</p><p class="sr" aria-live="polite" data-say></p></div></section>"""
 
 

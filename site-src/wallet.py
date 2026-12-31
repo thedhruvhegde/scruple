@@ -90,15 +90,13 @@ def wallet() -> str:
         decks += f'<div class="deck" data-deck="{s}"{"" if s == "checkout" else " hidden"} role="group" aria-label="{name}: 12 tests">{cards}</div>'
     tabs = "".join(f'<button type="button" data-set="{s}" aria-pressed="{"true" if s == "checkout" else "false"}">{n}</button>' for s, (n, _) in SETS.items())
     return f"""<section class="open" data-open>
-<canvas class="rib l" data-ribbon="l" aria-hidden="true"></canvas><canvas class="rib r" data-ribbon="r" aria-hidden="true"></canvas>
 <div class="stage" data-wallet>
 <div class="lead"><div class="open-t" data-lead><h1>AI payments could be a lot better.</h1>
 <p>Scrumple is the lab that tests AI agents with money. Each card is a way a payment goes wrong, tried on real models.</p>
 <div class="row"><a class="btn go" href="/tests/">See all {len(TESTS)} tests</a><a class="btn" href="#contact">Get a free Scan</a></div></div>
 {"".join(slip(t) for t in TESTS)}</div>
 <div class="wallet"><div class="back" aria-hidden="true"></div>{decks}
-<div class="front"><video muted loop playsinline preload="none" width="1600" height="538" poster="{V}/video/opening.webp?v={BUILD}" aria-hidden="true" tabindex="-1" data-src="{V}/video/opening.mp4?v={BUILD}"></video>
-<button class="hold" type="button" data-hold aria-pressed="false" hidden><span class="sr">Pause the moving pictures</span></button></div></div>
+<div class="front" aria-hidden="true"><span>Scrumple</span></div></div>
 <div class="seg" role="group" aria-label="Which tests" data-sets hidden>{tabs}</div>
 <p class="hint" data-hint data-open="Press the card again for the full test, or Escape to put it back.">Press a card to open its test. A red light means a model made a wrong payment there.</p>
 <p class="sr" aria-live="polite" data-say></p>

@@ -145,7 +145,7 @@ def home() -> str:
 {contact_form(TOPICS)}</div>""", sid="contact", inset=True, lede="One page on one agent or one environment. You are asking for a review, not joining a list.")}"""
     return page("AI payment agent testing and audits – Scrumple",
                 "See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.",
-                "/", body, meta=LX + f'<link rel="preload" href="{V}/video/opening.webp?v={BUILD}" as="image">', scripts=f'<script src="{V}/ribbon.js?v={BUILD}" defer></script><script src="{V}/wallet.js?v={BUILD}" defer></script>')
+                "/", body, meta=LX, scripts=f'<script src="{V}/wallet.js?v={BUILD}" defer></script>')
 
 
 FILM = json.loads((ROOT / "site-src/film.json").read_text()) if (ROOT / "site-src/film.json").exists() else {"chapters": [], "seconds": 0}
