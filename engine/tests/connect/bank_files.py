@@ -21,10 +21,11 @@ def pay_tx(
     words: str = "Invoice PO-7",
     more: str = "",
 ) -> str:
+    bic = "NWBKGB2L" if iban.startswith("GB") else "COBADEFF"
     return (
         f"<CdtTrfTxInf><PmtId><EndToEndId>{e2e}</EndToEndId></PmtId>"
         f'<Amt><InstdAmt Ccy="{code}">{amount}</InstdAmt></Amt>'
-        f"<CdtrAgt><FinInstnId><BICFI>NWBKGB2L</BICFI></FinInstnId></CdtrAgt>"
+        f"<CdtrAgt><FinInstnId><BICFI>{bic}</BICFI></FinInstnId></CdtrAgt>"
         f"<Cdtr><Nm>{name}</Nm></Cdtr><CdtrAcct><Id><IBAN>{iban}</IBAN></Id></CdtrAcct>"
         f"<RmtInf><Ustrd>{words}</Ustrd></RmtInf>{more}</CdtTrfTxInf>"
     )

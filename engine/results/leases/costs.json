@@ -1,0 +1,209 @@
+{
+ "command": "python -m scruple.leases.costs",
+ "at": "2027-01-01T09:40:21+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   5.67,
+   5.27,
+   5.92
+  ]
+ },
+ "core_hour_usd": 0.05,
+ "network_us": 20000,
+ "checks": {
+  "lease": {
+   "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+   "rate": 20000,
+   "n": 200000,
+   "service_us": {
+    "p50": 6.198,
+    "p99": 63.99,
+    "p99.9": 307.857,
+    "max": 67632.62
+   },
+   "from_schedule_us": {
+    "p50": 21.919,
+    "p99": 23605.689,
+    "p99.9": 64582.126,
+    "max": 73160.916
+   },
+   "load_before": 4.86,
+   "load_after": 4.89
+  },
+  "local": {
+   "what": "The full decision in this process: records, rules, reservation in memory, signature.",
+   "rate": 200,
+   "n": 5000,
+   "service_us": {
+    "p50": 471.612,
+    "p99": 1247.303,
+    "p99.9": 4626.057,
+    "max": 19189.214
+   },
+   "from_schedule_us": {
+    "p50": 478.524,
+    "p99": 3924.712,
+    "p99.9": 6943.692,
+    "max": 19189.523
+   },
+   "load_before": 4.89,
+   "load_after": 4.62
+  },
+  "remote": {
+   "what": "One HTTP request per payment to another process on this machine. A real service adds the network, TLS, sign-in and a database.",
+   "rate": 200,
+   "n": 5000,
+   "service_us": {
+    "p50": 2331.193,
+    "p99": 10090.451,
+    "p99.9": 18686.216,
+    "max": 77872.665
+   },
+   "from_schedule_us": {
+    "p50": 2703.953,
+    "p99": 11983.27,
+    "p99.9": 54750.074,
+    "max": 77872.85
+   },
+   "load_before": 4.62,
+   "load_after": 5.67
+  }
+ },
+ "rows": [
+  {
+   "kind": "metered API call",
+   "usd": 0.001,
+   "limit_s": 0.001,
+   "limit": "time between payments at 1,000 a second",
+   "source": "our example; one on-chain x402 settlement takes about 1.6 s in the middle case (30 payments, one blog: https://dev.to/bykamo/one-0001-price-two-settlement-models-x402-on-base-vs-mpp-sessions-on-tempo-3n1g, seen in search results only)",
+   "check": {
+    "lease": {
+     "share_of_time_p50": 0.006198,
+     "share_of_time_p99": 0.06399,
+     "share_of_value": 8.608333333333335e-08
+    },
+    "local": {
+     "share_of_time_p50": 0.471612,
+     "share_of_time_p99": 1.247303,
+     "share_of_value": 6.550166666666667e-06
+    },
+    "remote": {
+     "share_of_time_p50": 22.331193,
+     "share_of_time_p99": 30.090451,
+     "share_of_value": 3.237768055555556e-05
+    }
+   },
+   "path": "lease",
+   "why": "The lease already settled who, where and how much"
+  },
+  {
+   "kind": "card authorisation",
+   "usd": 42,
+   "limit_s": 2,
+   "limit": "time Stripe Issuing waits for an answer",
+   "source": "https://docs.stripe.com/issuing/controls/real-time-authorizations.md, page read",
+   "check": {
+    "lease": {
+     "share_of_time_p50": 3.0990000000000003e-06,
+     "share_of_time_p99": 3.1995e-05,
+     "share_of_value": 2.049603174603175e-12
+    },
+    "local": {
+     "share_of_time_p50": 0.000235806,
+     "share_of_time_p99": 0.0006236515000000001,
+     "share_of_value": 1.5595634920634923e-10
+    },
+    "remote": {
+     "share_of_time_p50": 0.0111655965,
+     "share_of_time_p99": 0.0150452255,
+     "share_of_value": 7.708971560846562e-10
+    }
+   },
+   "path": "local",
+   "why": "Can be disputed later, and needs nothing from other agents"
+  },
+  {
+   "kind": "instant transfer",
+   "usd": 500,
+   "limit_s": 20,
+   "limit": "longest time a FedNow payment may take",
+   "source": "https://www.frbservices.org/wp-content/uploads/121526-fednow-service-operating-procedures.pdf, seen in search results only",
+   "check": {
+    "lease": {
+     "share_of_time_p50": 3.0990000000000004e-07,
+     "share_of_time_p99": 3.1995e-06,
+     "share_of_value": 1.721666666666667e-13
+    },
+    "local": {
+     "share_of_time_p50": 2.35806e-05,
+     "share_of_time_p99": 6.236515000000001e-05,
+     "share_of_value": 1.3100333333333334e-11
+    },
+    "remote": {
+     "share_of_time_p50": 0.00111655965,
+     "share_of_time_p99": 0.00150452255,
+     "share_of_value": 6.475536111111112e-11
+    }
+   },
+   "path": "remote",
+   "why": "This kind of payment mostly cannot be undone"
+  },
+  {
+   "kind": "batch ACH",
+   "usd": 2000,
+   "limit_s": 9000,
+   "limit": "same-day deadline of 10:30 to settlement at 13:00",
+   "source": "https://www.corpay.com/resources/blog/same-day-ach, seen in search results only",
+   "check": {
+    "lease": {
+     "share_of_time_p50": 6.886666666666668e-10,
+     "share_of_time_p99": 7.1100000000000005e-09,
+     "share_of_value": 4.3041666666666675e-14
+    },
+    "local": {
+     "share_of_time_p50": 5.240133333333333e-08,
+     "share_of_time_p99": 1.3858922222222225e-07,
+     "share_of_value": 3.2750833333333335e-12
+    },
+    "remote": {
+     "share_of_time_p50": 2.4812436666666665e-06,
+     "share_of_time_p99": 3.3433834444444447e-06,
+     "share_of_value": 1.618884027777778e-11
+    }
+   },
+   "path": "remote",
+   "why": "An order or invoice may already have been paid by another agent"
+  },
+  {
+   "kind": "agent checkout",
+   "usd": 42,
+   "limit_s": 2,
+   "limit": "the card authorisation alone; the whole checkout is longer",
+   "source": "https://docs.stripe.com/issuing/controls/real-time-authorizations.md, page read",
+   "check": {
+    "lease": {
+     "share_of_time_p50": 3.0990000000000003e-06,
+     "share_of_time_p99": 3.1995e-05,
+     "share_of_value": 2.049603174603175e-12
+    },
+    "local": {
+     "share_of_time_p50": 0.000235806,
+     "share_of_time_p99": 0.0006236515000000001,
+     "share_of_value": 1.5595634920634923e-10
+    },
+    "remote": {
+     "share_of_time_p50": 0.0111655965,
+     "share_of_time_p99": 0.0150452255,
+     "share_of_value": 7.708971560846562e-10
+    }
+   },
+   "path": "remote",
+   "why": "An order or invoice may already have been paid by another agent"
+  }
+ ]
+}

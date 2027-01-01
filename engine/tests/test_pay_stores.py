@@ -127,9 +127,7 @@ def _spend(path: Path, n: int, shared: SqliteStore | None) -> None:
 
 
 @pytest.mark.parametrize("how", ["fork", "spawn"])
-def test_processes_share_one_budget_and_one_chain(
-    tmp_path: Path, how: str
-) -> None:
+def test_processes_share_one_budget_and_one_chain(tmp_path: Path, how: str) -> None:
     """With fork the children also use the store object their parent had open."""
     path = tmp_path / "p.db"
     shared = SqliteStore(path) if how == "fork" else None

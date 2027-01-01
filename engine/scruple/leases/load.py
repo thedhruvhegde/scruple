@@ -17,18 +17,17 @@ import http.client
 import json
 import multiprocessing
 import os
-import platform
 import select
 import shutil
 import socket
 import sqlite3
 import subprocess
-import sys
 import tempfile
 import threading
 import time
 from array import array
 from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -41,8 +40,8 @@ from ..pay import Intent, Mandate, MemoryStore, Scrumple, Signer, Term
 from ..pay.canon import plain
 from ..pay.lease import LeaseAuthority, LocalSpender, Ticket
 from ..pay.log import Batch, Batcher, FileSink
+from .record import RESULTS, save
 
-RESULTS = Path(__file__).parents[2] / "results" / "leases" / "load.json"
 Call = Callable[[int], bool]  # pay number i; True if approved
 ns = time.perf_counter_ns
 DAY = 86_400_000
@@ -64,10 +63,10 @@ def drive(calls: Sequence[Call], n: int, rate: int) -> tuple[array[int], ...]:
     """Make n payments, one thread per call, due `rate` a second (0: as fast as possible).
     Returns due, start and end in nanoseconds, and whether each was approved."""
     due, start, end, ok = (array("q", bytes(8 * n)) for _ in range(4))
-    pause = select.poll()
     t0, turn = ns() + 5_000_000, iter(range(n))
 
     def work(call: Call) -> None:
+        pause = select.poll()
         for i in turn:
             at = t0 + i * 1_000_000_000 // rate if rate else ns()
             while (wait := at - ns()) > 0:
@@ -81,12 +80,11 @@ def drive(calls: Sequence[Call], n: int, rate: int) -> tuple[array[int], ...]:
             ok[i] = call(i)
             end[i] = ns()
 
-    threads = [threading.Thread(target=work, args=(c,)) for c in calls[1:]]
-    for t in threads:
-        t.start()
-    work(calls[0])
-    for t in threads:
-        t.join()
+    with ThreadPoolExecutor(len(calls)) as pool:
+        others = [pool.submit(work, c) for c in calls[1:]]
+        work(calls[0])
+        for other in others:
+            other.result()  # raises what went wrong in that thread
     return due, start, end, ok
 
 
@@ -123,9 +121,13 @@ def lease(where: Path, rate: int) -> Iterator[Case]:
     two seconds of payments, and each batch is forced to disk."""
     holder, issuer = Signer(), Signer()
     authority = LeaseAuthority(MemoryStore(), issuer, facts=[Records()])
-    terms = dict(holder_key=holder.public, payees={"api.example": "0xabc"}, scale=4)
     first = authority.grant(
-        mandate(), limit_minor=max(1, 2 * (rate or 200_000) // 10_000), per_payment=1, **terms
+        mandate(),
+        holder_key=holder.public,
+        payees={"api.example": "0xabc"},
+        scale=4,
+        limit_minor=max(1, 2 * (rate or 200_000) // 10_000),
+        per_payment=1,
     )
     file, landed = FileSink(where / "lease.log"), []
 
@@ -401,24 +403,21 @@ def measure(name: str, where: Path, n: int | None = None) -> dict[str, Any]:
     }
 
 
-def machine() -> dict[str, Any]:
-    cpu = next((x.split(":")[1].strip() for x in Path("/proc/cpuinfo").read_text().splitlines()
-                if x.startswith("model name")), platform.machine())  # fmt: skip
-    return {"cpu": cpu, "cores": os.cpu_count(), "system": platform.platform(),
-            "python": sys.version.split()[0], "sqlite": sqlite3.sqlite_version,
-            "cryptography": version("cryptography"), "psycopg": version("psycopg")}  # fmt: skip
-
-
 def main(argv: Sequence[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     p.add_argument("cases", nargs="*", help=f"from: overspend, {', '.join(CASES)}")
-    p.add_argument("--out", type=Path, default=RESULTS)
+    p.add_argument("--out", type=Path, default=RESULTS, help="folder for load.json")
     p.add_argument("--dir", type=Path, help="where the log and database files go")
     p.add_argument("-n", type=int, help="payments per case, for a quick look")
     a = p.parse_args(argv)
-    got = json.loads(a.out.read_text()) if a.out.exists() else {"cases": {}}
-    got |= {"command": "python -m scruple.leases.load", "machine": machine(),
-            "seed": "none: arrivals are evenly spaced and every payment is alike"}  # fmt: skip
+    old = a.out / "load.json"
+    got = json.loads(old.read_text()) if old.exists() else {"cases": {}}
+    got = {k: got[k] for k in ("cases", "overspend") if k in got} | {
+        "command": "python -m scruple.leases.load",
+        "seed": "none: arrivals are evenly spaced and every payment is alike",
+        "sqlite": sqlite3.sqlite_version,
+        "psycopg": version("psycopg"),
+    }
     for name in a.cases or ["overspend", *CASES]:
         if name == "overspend":
             got["overspend"] = overspends()
@@ -428,8 +427,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                 run = measure(name, Path(where), a.n)
             got["cases"].setdefault(name, []).append(run)
             print(name, json.dumps({k: v for k, v in run.items() if k != "what"}), flush=True)
-        a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(json.dumps(got, indent=1) + "\n")
+        save("load", got, a.out)
 
 
 if __name__ == "__main__":

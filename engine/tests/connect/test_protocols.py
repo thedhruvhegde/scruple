@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from scruple.connect import ConnectError, Reading, Readings, mpp, purchase, stripe, ucp, x402
+from scruple.connect import ConnectError, Reading, Readings, mpp, stripe, ucp, x402
 from scruple.pay import Mandate, Outcome, Scrumple
 from tests.connect import fuzz_protocols
 from tests.connect.purchase import (
@@ -25,6 +25,7 @@ from tests.connect.purchase import (
     Case,
     challenge,
     edited,
+    purchase,
     read,
 )
 
@@ -135,6 +136,10 @@ def test_ucp_parts_of_a_bundle_are_not_charged_twice() -> None:
     part = ucp.EXAMPLE["line_items"][0] | {"id": "li_2", "parent_id": "li_1"}
     msg = ucp.EXAMPLE | {"line_items": [*ucp.EXAMPLE["line_items"], part]}
     assert purchase(ucp.read(msg, ASK).intent) == purchase(ucp.read(ucp.EXAMPLE, ASK).intent)
+    assert "1 parts of a bundle" in ucp.read(msg, ASK).notes[-1]
+    for parent in ("nothing", "li_2", ["li_1"]):
+        msg["line_items"][1] = part | {"parent_id": parent}
+        assert refusal(ucp.read, msg, ASK) == "bad_field"
 
 
 @pytest.mark.parametrize(
@@ -275,8 +280,9 @@ def test_x402_smaller_than_a_cent_needs_a_mandate_that_counts_that_finely() -> N
     assert verdict(x402.read(msg, ask, assets=x402.USDC)) == "stop"  # a mandate in cents
 
 
-def settled(**changes: Any) -> Outcome:
-    i = x402.read(x402.EXAMPLE, ASK, assets=x402.USDC).intent
+def settled(scheme: str = "exact", **changes: Any) -> Outcome:
+    offer = edited(x402.EXAMPLE, "accepts.0.scheme", scheme)
+    i = x402.read(offer, ASK, assets=x402.USDC).intent
     msg = {"success": True, "transaction": "0xabc", "network": "eip155:84532"} | changes
     return x402.read_settlement(msg, i, assets=x402.USDC)
 
@@ -284,15 +290,22 @@ def settled(**changes: Any) -> Outcome:
 def test_x402_settlement() -> None:
     o = settled()
     assert (o.status, o.amount_minor, o.code) == ("succeeded", 4200, "amount_not_stated")
-    o = settled(amount="41999999")
-    assert (o.amount_minor, o.code, o.raw) == (4200, "rounded_up", {"amount": "41999999"})
-    assert settled(amount="43000000").amount_minor == 4300
+    assert settled(amount="42000000").code is None
     for reason in ("settlement_pending", "insufficient_funds"):
         o = settled(success=False, errorReason=reason)
         assert (o.status, o.code) == ("unknown", reason)
     assert settled(success=False, errorReason="<b>").code == "failed"
     assert refusal(settled, network="eip155:8453") == "wrong_payment"
     assert refusal(settled, success="true") == "wrong_payment"
+
+
+def test_x402_a_seller_cannot_free_budget_by_saying_it_took_less() -> None:
+    """What was signed can still be used in full, whatever the seller says."""
+    for scheme in ("exact", "upto"):
+        assert refusal(settled, scheme, amount="42000001") == "wrong_amount"
+    assert refusal(settled, amount="1") == "wrong_amount"
+    o = settled("upto", amount="1")
+    assert (o.amount_minor, o.code, o.raw) == (4200, "amount_claimed", {"amount": "1"})
 
 
 def test_x402_payment_identifier() -> None:
@@ -334,7 +347,7 @@ def test_webhook_signature() -> None:
     check(body, f"t={t},v1={'0' * 64},v1={good}", secret, NOW)
     check(body, f"t={t},v1={good}", secret, NOW + 300_000)
     for header in (f"t={t},v0={good}", f"v1={good}", f"t={t},t={t},v1={good}", "", f"t=x,v1={good}",
-                   f"t={t},v1=\u00e9"):  # fmt: skip
+                   f"t={t},v1=\u00e9", f"t={t},v1=\ud800"):  # fmt: skip
         assert refusal(check, body, header, secret, NOW) == "bad_signature"
     assert refusal(check, body + b" ", f"t={t},v1={good}", secret, NOW) == "bad_signature"
     assert refusal(check, body, f"t={t},v1={good}", "", NOW) == "bad_signature"

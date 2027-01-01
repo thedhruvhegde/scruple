@@ -10,29 +10,36 @@ import hashlib
 import hmac
 import json
 import re
+import unicodedata
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from ..pay.canon import card_number
+from ..pay.decide import places
 from .model import ConnectError, rescale
 
 MAX_BYTES = 256 * 1024
 MAX_DEPTH = 24
-_PLACES = {
-    0: "BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF",
-    2: "AED ARS AUD BGN BRL CAD CHF CNY COP CZK DKK EGP EUR GBP HKD HUF IDR ILS INR KES "
-    "MAD MXN MYR NGN NOK NZD PEN PHP PLN QAR RON SAR SEK SGD THB TRY TWD UAH USD ZAR",
-    3: "BHD IQD JOD KWD LYD OMR TND",
-}
-_EXPONENT = {code: n for n, codes in _PLACES.items() for code in codes.split()}
+_CURRENCIES = (  # the ones we can read an amount in
+    "BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF "
+    "AED ARS AUD BGN BRL CAD CHF CNY COP CZK DKK EGP EUR GBP HKD HUF IDR ILS INR KES "
+    "MAD MXN MYR NGN NOK NZD PEN PHP PLN QAR RON SAR SEK SGD THB TRY TWD UAH USD ZAR "
+    "BHD IQD JOD KWD LYD OMR TND"
+)
 _MAJOR = re.compile(r"(0|[1-9][0-9]{0,17})(?:\.([0-9]{1,18}))?")
 _DIGITS = re.compile(r"0|[1-9][0-9]{0,77}")
 _TIME = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})"
 )
 _URL = re.compile(r"https://([a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?)(?:[/?#].*)?", re.I | re.S)
-_DIGIT_RUN = re.compile(r"(?<![0-9A-Za-z])[0-9](?:[ -]?[0-9]){12,}(?![0-9A-Za-z])")
+_DIGIT_RUN = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9]){12,}(?![0-9])")
+_HIDDEN = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
+_DASH = re.compile("[\u2010-\u2015\u2212]")
+# other marks between groups of four, as cards are printed; dates have shorter groups
+_GAP = re.compile(r"(?<=[0-9]{4})[\s./-]{1,3}(?=[0-9]{3})")
+_IBAN = re.compile(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}")
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -101,24 +108,36 @@ def screen(value: Any, *, skip: frozenset[str] = frozenset()) -> None:
 
 
 def has_card_number(text: str) -> bool:
-    """Looks at every stretch of neighbouring groups, so "invoice 7 4242 4242 4242 4242" is
-    caught too. Like the core, only numbers that start with 2 to 6, as payment cards do."""
+    """Whether a card number is written here in a usual way. Looks at every stretch of
+    neighbouring groups, so "invoice 7 4242 4242 4242 4242" is caught too. Long numbers inside
+    an id of mixed letters and digits, or in an IBAN, are left alone. This catches accidents:
+    someone who wants to hide a number, in words for example, can."""
+    if len(text) < 13 or sum(c.isdigit() for c in text) < 13:
+        return False
+    text = _DASH.sub("-", _HIDDEN.sub("", unicodedata.normalize("NFKC", text)))
+    text = _GAP.sub(" ", text)
     for run in _DIGIT_RUN.finditer(text):
+        before = re.split("[^0-9A-Za-z]", text[max(run.start() - 64, 0) : run.start()])[-1]
+        after = re.split("[^0-9A-Za-z]", text[run.end() : run.end() + 64])[0]
+        if re.search("[0-9]", before + after) or is_iban(before + run.group() + after):
+            continue
         groups = re.split("[ -]", run.group())
-        for i, first in enumerate(groups):
+        for i in range(len(groups)):
             digits = ""
-            for group in groups[i:] if first[0] in "23456" else ():
+            for group in groups[i:]:
                 digits += group
                 if len(digits) > 19:
                     break
-                if len(digits) > 12 and _luhn(digits):
+                if card_number(digits):
                     return True
     return False
 
 
-def _luhn(digits: str) -> bool:
-    twice = (int(d) * 2 for d in digits[-2::-2])
-    return (sum(map(int, digits[-1::-2])) + sum(n - 9 if n > 9 else n for n in twice)) % 10 == 0
+def is_iban(number: str) -> bool:
+    number = re.sub(r"[\s-]", "", number)
+    if not _IBAN.fullmatch(number):
+        return False
+    return int("".join(str(int(c, 36)) for c in number[4:] + number[:4])) % 97 == 1
 
 
 def text(obj: Mapping[str, Any], key: str, *, limit: int = 512) -> str:
@@ -186,7 +205,7 @@ def currency(raw: object) -> str:
     """Three letters we know the decimal places of. Wire formats that use lower case are
     fine. An unknown code is refused, because its amounts could not be read safely."""
     code = raw.upper() if isinstance(raw, str) and len(raw) == 3 else ""
-    if code not in _EXPONENT:
+    if not code.isalpha() or code not in _CURRENCIES:
         raise ConnectError("currency", "The currency is missing or not one we can read")
     return code
 
@@ -204,15 +223,7 @@ def major(raw: object, code: str) -> int:
     if m is None:
         raise ConnectError("amount", "The amount must be written like 42.00")
     fraction = m.group(2) or ""
-    return rescale(int(m.group(1) + fraction), len(fraction), _EXPONENT[currency(code)])
-
-
-def atomic(raw: object, decimals: int, code: str) -> int:
-    """A token amount in its smallest unit, as a digit string, to minor units, exactly.
-    0.0012 USDC is not a whole number of cents, so it is refused and never rounded."""
-    if not 0 <= decimals <= 36:
-        raise ConnectError("amount", "The token's decimal places are out of range")
-    return rescale(digits(raw), decimals, _EXPONENT[currency(code)])
+    return rescale(int(m.group(1) + fraction), len(fraction), places(currency(code)))
 
 
 def digits(raw: object) -> int:
@@ -224,11 +235,13 @@ def digits(raw: object) -> int:
 
 def account_ref(raw: str, key: bytes) -> str:
     """A name for a bank account that is stable for one payer and does not reveal it. Keyed,
-    because account numbers are short enough to guess from a plain hash."""
+    because account numbers are short enough to guess from a plain hash. `raw` may start with
+    the account's bank and a colon. A short number is not shown at all, not even its end."""
     if len(key) < 16:
         raise ConnectError("weak_key", "The account key must be at least 16 bytes")
     clean = re.sub(r"[\s-]", "", raw).upper()
     if not clean:
         raise ConnectError("bad_field", "The account is empty")
     tag = base64.b32encode(hmac.digest(key, clean.encode(), hashlib.sha256)[:15]).decode().lower()
-    return f"ba_{tag}_{clean[-4:] if len(clean) > 6 else 'x'}"
+    number = clean.rpartition(":")[2]
+    return f"ba_{tag}_{number[-4:] if len(number) > 6 else 'x'}"

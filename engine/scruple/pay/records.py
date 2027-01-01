@@ -511,7 +511,7 @@ class _Sum:
             more = (o.total_minor - (listed or 0)) if o.total_minor is not None else (
                 extra + sum(x.tax_minor + x.other_minor for x in first))  # fmt: skip
             room = came + more
-        if came is None and any(kept[k] < n for k, n in ordered.items()):
+        if not bill.lines and came is None and any(kept[k] < n for k, n in ordered.items()):
             self.ask(f"Order {o.id} did not come in full, and has no price for each thing")
         if room is None:
             return net

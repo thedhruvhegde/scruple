@@ -7,6 +7,9 @@ The way into an accounts payable team's existing flow, with no change at the ban
     results = [pay.pay(p.reading.intent) for p in payments]      # pay has rail=FileRail()
     send_to_bank(write_approved(data, to_send(results), ask, key=key, now=now))
 
+Everything in a payment goes to the bank as it came. So a field that could send the money
+elsewhere, and that we do not check, is refused by name and the file with it.
+
 A decision lasts ten minutes, so write the file straight after the checks.
 """
 
@@ -15,6 +18,7 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -24,7 +28,7 @@ from ...pay import BankEntry, Decision, Outcome, digest
 from ...pay.decide import places
 from ...pay.model import Status
 from ..model import Ask, ConnectError, Reading, intent_for, rescale
-from ..wire import currency, major, screen
+from ..wire import currency, is_iban, major, screen
 from .common import (
     FilePayment,
     bank_label,
@@ -45,6 +49,24 @@ _COUNTS = ("NbOfTxs", "CtrlSum")
 _NUMBERS = frozenset({
     "IBAN", "Id", "MmbId", "InstdAmt", "NbOfTxs", "CtrlSum", "MsgId", "PmtInfId", "InstrId", "UETR",
 })  # fmt: skip
+# What a payment may hold. The rest (another route, a stand-in for the account, a word to the
+# bank) could change where the money goes or how much of it.
+_ALLOWED = {
+    "PmtInf": "PmtInfId PmtMtd BtchBookg NbOfTxs CtrlSum PmtTpInf ReqdExctnDt Dbtr DbtrAcct "
+              "DbtrAgt UltmtDbtr ChrgBr CdtTrfTxInf",
+    "CdtTrfTxInf": "PmtId PmtTpInf Amt ChrgBr UltmtDbtr CdtrAgt Cdtr CdtrAcct UltmtCdtr Purp "
+                   "RgltryRptg RmtInf",
+    "CdtrAcct": "Id Tp Ccy Nm",
+    "CdtrAgt": "FinInstnId BrnchId",
+    "FinInstnId": "BICFI BIC ClrSysMmbId LEI Nm PstlAdr",
+}  # fmt: skip
+_FIELDS = {tag: frozenset(names.split()) for tag, names in _ALLOWED.items()}
+# countries and territories that use another country's IBANs
+_SHARED = {
+    "GB": ("GG", "IM", "JE"),
+    "FI": ("AX",),
+    "FR": ("BL", "GF", "GP", "MF", "MQ", "NC", "PF", "PM", "RE", "TF", "WF", "YT"),
+}
 _RAIL = {"SEPA": "sepa", "NURG": "ach"}  # anything else is treated as a wire, the strictest
 _STATUS: dict[str, Status] = {
     "ACSC": "succeeded", "ACCC": "succeeded", "RJCT": "failed", "CANC": "failed",
@@ -112,8 +134,29 @@ def _account(party: Element, account: str, agent: str, key: bytes) -> str:
 
 def _bank(e: Element, agent: str) -> str:
     """The national bank code when there is one, because other formats carry that, or the BIC."""
-    names = (f"{agent}/FinInstnId/{x}" for x in ("ClrSysMmbId/MmbId", "BICFI", "BIC"))
-    return next(filter(None, (_text(e, x) for x in names)), "")
+    return next(filter(None, _banks(e, agent)), "")
+
+
+def _banks(e: Element, agent: str) -> tuple[str, ...]:
+    names = ("ClrSysMmbId/MmbId", "BICFI", "BIC")
+    return tuple(_text(e, f"{agent}/FinInstnId/{x}") for x in names)
+
+
+def _check_bank(tx: Element) -> None:
+    """A bank other than the IBAN's own is refused: we cannot know which one will be used. It
+    shows when the country differs, or when the IBAN spells the bank's code out. Two banks of
+    one country can look alike here."""
+    iban = re.sub(r"[\s-]", "", _text(tx, "CdtrAcct/Id/IBAN")).upper()
+    if not is_iban(iban):
+        return
+    code, *bics = _banks(tx, "CdtrAgt")
+    spelled, country = iban[4:8] if iban[4:8].isalpha() else "", iban[:2]
+    homes = (country, *_SHARED.get(country, ()))
+    if code not in iban or any(
+        b[:4] != spelled if spelled else b[4:6] not in homes for b in bics if b
+    ):
+        raise ConnectError("bad_account", "The bank named is not the bank of the IBAN",
+                           "Ask the supplier, on a number you know, which is right")  # fmt: skip
 
 
 def _remittance(e: Element) -> tuple[str, str | None]:
@@ -163,48 +206,78 @@ def _open(data: bytes) -> tuple[str, Element, Element]:
     return namespace, root, _need(root, "CstmrCdtTrfInitn")
 
 
+def _known_fields(e: Element) -> None:
+    for x in e.iter():
+        for child in x if x.tag in _FIELDS else ():
+            if child.tag not in _FIELDS[x.tag]:
+                name = child.tag if re.fullmatch("[A-Za-z0-9]{1,40}", child.tag) else "a field"
+                raise ConnectError("unsupported", f"{x.tag} holds {name}, which we cannot check",
+                                   "Take it out, or send this payment another way")  # fmt: skip
+
+
+@dataclass(frozen=True)
+class _Batch:
+    """What the payments of one batch share, read once."""
+
+    ids: dict[str, str]
+    shape: list[Any]  # of the batch and the file around it, for the digest
+    account: str
+    levels: list[str | None]
+
+
 def _payments(body: Element, ask: Ask, key: bytes) -> Iterator[tuple[Element, FilePayment]]:
     header = _need(body, "GrpHdr")
+    message = _text(header, "MsgId")
+    # the same file made again a minute later is not another set of payments
+    top = _shape(header, ("MsgId", "CreDtTm", *_COUNTS))
     for b, batch in enumerate(body.findall("PmtInf"), 1):
-        common = _shape(batch, ("CdtTrfTxInf", *_COUNTS))
+        with place(f"batch {b}"):
+            if _text(batch, "PmtMtd") != "TRF":
+                raise ConnectError("unsupported", "Only credit transfers can be checked")
+            _known_fields(batch)
+            shared = _Batch(
+                {"batch": _text(batch, "PmtInfId"), "message": message},
+                [top, _shape(batch, ("CdtTrfTxInf", *_COUNTS))],
+                _account(batch, "DbtrAcct", "DbtrAgt", key),
+                _levels(batch),
+            )
         for n, tx in enumerate(batch.findall("CdtTrfTxInf"), 1):
             at = f"batch {b}, payment {n}"
             with place(at):
-                if _text(batch, "PmtMtd") != "TRF":
-                    raise ConnectError("unsupported", "Only credit transfers can be checked")
-                ids = {
-                    "end_to_end": _text(tx, "PmtId/EndToEndId"),
-                    "batch": _text(batch, "PmtInfId"),
-                    "message": _text(header, "MsgId"),
-                }
-                yield tx, FilePayment(at, _payment(batch, tx, ids, common, ask, key))
+                yield tx, FilePayment(at, _payment(shared, tx, ask, key))
 
 
-def _payment(
-    batch: Element, tx: Element, ids: dict[str, str], common: list[Any], ask: Ask, key: bytes
-) -> Reading:
+def _levels(e: Element) -> list[str | None]:
+    return [x.text for x in e.findall("PmtTpInf/SvcLvl/Cd")]
+
+
+def _payment(batch: _Batch, tx: Element, ask: Ask, key: bytes) -> Reading:
+    ids = {"end_to_end": _text(tx, "PmtId/EndToEndId"), **batch.ids}
     if len(_need(tx, "Amt")) != 1:
         raise ConnectError("amount", "The file gives one payment two amounts")
     amount, code = _money(_need(tx, "Amt/InstdAmt"))
+    _check_bank(tx)
     words, invoice = _remittance(tx)
     given = ids["end_to_end"] if ids["end_to_end"] != "NOTPROVIDED" else ""
-    levels = [x.text for e in (tx, batch) for x in e.findall("PmtTpInf/SvcLvl/Cd")]
-    behind = _text(tx, "UltmtCdtr/Nm")
+    levels = _levels(tx) + batch.levels
+    payee = free_text(_text(_need(tx, "Cdtr"), "Nm")) or "unnamed"
+    if _one(tx, "UltmtCdtr") is not None:
+        # a name of its own, which no supplier record has until a person adds it
+        payee = f"{payee} for {free_text(_text(tx, 'UltmtCdtr/Nm')) or 'someone unnamed'}"
     intent = intent_for(
         ask,
         amount_minor=amount,
         currency=code,
-        payee=free_text(_text(_need(tx, "Cdtr"), "Nm")) or "unnamed",
+        payee=payee,
         rail=_RAIL.get(levels[0] or "", "wire") if levels else "wire",
         account=_account(tx, "CdtrAcct", "CdtrAgt", key),
-        method=_account(batch, "DbtrAcct", "DbtrAgt", key),
+        method=batch.account,
         reference=invoice or given or None,
         purpose=words,
         # a yes is for this instruction exactly, down to the fields nobody compares
-        facts={"instruction": digest([common, _shape(tx)])},
+        facts={"instruction": digest([batch.shape, _shape(tx)])},
     )
-    notes = ("The money is meant for someone other than the account holder",) if behind else ()
-    return Reading("iso20022", "pain.001", intent, ids=ids, notes=notes)
+    return Reading("iso20022", "pain.001", intent, ids=ids)
 
 
 def _read(
@@ -230,7 +303,9 @@ def _read(
 
 
 def read_pain001(data: bytes, ask: Ask, *, key: bytes) -> tuple[FilePayment, ...]:
-    """Every payment in the file, or a refusal of the whole file."""
+    """Every payment in the file, or a refusal of the whole file. A payment made for someone
+    behind the account holder has the payee "Holder for Other", so that `Ask.payees` or your
+    records must know that pair."""
     return tuple(p for _, p in _read(data, ask, key)[2])
 
 
@@ -246,8 +321,9 @@ def write_approved(
     """The same file with only the approved payments in it. `decisions` is keyed by intent id.
 
     The payments are read again from `data`, so a file changed after the decision loses its
-    approvals. The message id is kept, which lets a bank refuse the same file sent twice: give
-    a new `message_id` when a payment from it is approved later and sent on its own."""
+    approvals. Write each approval into one file only: this function remembers nothing. The
+    message id is kept, which lets a bank refuse the same file sent twice: give a new
+    `message_id` only for payments that are in no earlier file, as `to_send` finds them."""
     namespace, root, found = _read(data, ask, key)
 
     def approved(p: FilePayment) -> bool:
@@ -266,9 +342,7 @@ def write_approved(
     kept = {id(e) for e, _ in keep}
     body, header = root[0], _need(root[0], "GrpHdr")
     for batch in body.findall("PmtInf"):
-        for tx in batch.findall("CdtTrfTxInf"):
-            if id(tx) not in kept:
-                batch.remove(tx)
+        batch[:] = [x for x in batch if x.tag != "CdtTrfTxInf" or id(x) in kept]
         if batch.find("CdtTrfTxInf") is None:
             body.remove(batch)
         else:
@@ -297,17 +371,32 @@ def _recount(e: Element, payments: list[Element] | None = None) -> None:
 # ---- pain.002 and pacs.002 ----
 
 
+def _by_name(sent: Iterable[FilePayment]) -> dict[str, FilePayment]:
+    """Payments by EndToEndId, where that names exactly one of them."""
+    found: dict[str, list[FilePayment]] = {}
+    for p in sent:
+        found.setdefault(p.reading.ids["end_to_end"], []).append(p)
+    return {k: ps[0] for k, ps in found.items() if k not in ("", "NOTPROVIDED") and len(ps) == 1}
+
+
 def read_pacs002(data: bytes, sent: Iterable[FilePayment] = ()) -> tuple[Outcome, ...]:
     """What the bank says became of payments, ready for `Scrumple.settle`.
 
     `sent` is `read_pain001` of the file that went to the bank. It turns the bank's ids into
-    ours, and spreads a status given once for a whole file or batch. A payment the bank names
-    and `sent` does not have keeps the bank's id, and `settle` refuses it: look into it."""
+    ours, and spreads a status given once for a whole file or batch. Only payments of the file
+    the bank names are matched, by an EndToEndId that no other payment in it has.
+
+    Any other payment gets the id `bank:` and what the bank calls it, and `settle` refuses it:
+    look into it. A wrong match would free the budget of a payment that was made."""
     _, _, root = _document(data, "pain.002", "pacs.002")
-    body, known = root[0], tuple(sent)
+    body = root[0]
     at = moment(_text(body, "GrpHdr/CreDtTm"))
-    by_id = {p.reading.ids["end_to_end"]: p for p in known}
+    files = {_text(g, "OrgnlMsgId") for g in body.findall("OrgnlGrpInfAndSts")}
+    file = files.pop() if len(files) == 1 else ""
+    known = [p for p in sent if file and p.reading.ids["message"] == file]
+    by_name = _by_name(known)
     out: dict[str, Outcome] = {}
+    unmatched: set[str] = set()  # batches with an answer we could not place
 
     def say(e: Element, code: str, name: str, p: FilePayment | None) -> None:
         status: Status = _STATUS.get(code, "unknown")
@@ -325,18 +414,30 @@ def read_pacs002(data: bytes, sent: Iterable[FilePayment] = ()) -> tuple[Outcome
         if out.setdefault(o.intent, o) != o:
             raise ConnectError("conflict", "The file gives one payment two different answers")
 
-    for e in body.iter("TxInfAndSts"):
-        name = _text(e, "OrgnlEndToEndId")
-        say(e, _text(e, "TxSts"), free_text(name) or "unnamed", by_id.get(name))
-    for e in body.findall("OrgnlPmtInfAndSts"):
-        for p in known:
-            i = p.reading.intent.id
-            if p.reading.ids["batch"] == _text(e, "OrgnlPmtInfId") and i not in out:
+    batches = [(b, _text(b, "OrgnlPmtInfId")) for b in body.findall("OrgnlPmtInfAndSts")]
+    count = 0
+    for where, batch in [(body, ""), *batches]:
+        for e in where.findall("TxInfAndSts"):
+            count += 1
+            name = _text(e, "OrgnlEndToEndId")
+            p = by_name.get(name)
+            if p and (batch not in ("", p.reading.ids["batch"])
+                      or _text(e, "OrgnlGrpInf/OrgnlMsgId") not in ("", file)):  # fmt: skip
+                p = None
+            if p is None:
+                unmatched.add(batch)
+            if name in ("", "NOTPROVIDED"):
+                name = f"payment {count} in the report"
+            say(e, _text(e, "TxSts"), "bank:" + free_text(name), p)
+    # one answer for many, for the payments without their own. Not where one of them has an
+    # answer of its own that we could not place: it might be any of them
+    for e, batch in batches:
+        for p in known if batch and batch not in unmatched and "" not in unmatched else ():
+            if p.reading.ids["batch"] == batch and p.reading.intent.id not in out:
                 say(e, _text(e, "PmtInfSts"), "", p)
-    for e in body.findall("OrgnlGrpInfAndSts"):
+    for e in body.findall("OrgnlGrpInfAndSts") if not unmatched else ():
         for p in known:
-            i = p.reading.intent.id
-            if p.reading.ids["message"] == _text(e, "OrgnlMsgId") and i not in out:
+            if p.reading.intent.id not in out:
                 say(e, _text(e, "GrpSts"), "", p)
     return tuple(out.values())
 
@@ -352,13 +453,14 @@ def read_camt(
     payees: Mapping[str, str] | None = None,
 ) -> tuple[BankEntry, ...]:
     """Every booked or pending entry, for `reconcile`. `sent` as in `read_pacs002`, so entries
-    carry our payment ids. `payees` maps the names banks print to your own ids.
+    carry our payment ids where the EndToEndId names one payment. `payees` maps the names
+    banks print to your own ids.
 
     Entries marked as information only are left out, because no money moved. A batch becomes
     one entry for each payment when their amounts add up, and stays one entry when not."""
     _, _, root = _document(data, "camt.053", "camt.054")
     made = moment(_text(root[0], "GrpHdr/CreDtTm"))
-    ours = {p.reading.ids["end_to_end"]: p.reading.intent.id for p in sent}
+    ours = {name: p.reading.intent.id for name, p in _by_name(sent).items()}
     out: list[tuple[str, BankEntry]] = []
     for s in [*root[0].findall("Stmt"), *root[0].findall("Ntfctn")]:
         own = _text(s, "Acct/Id/IBAN") or _text(s, "Acct/Id/Othr/Id")

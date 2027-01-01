@@ -51,8 +51,12 @@ def read(data: bytes | str | Mapping[str, Any], ask: Ask) -> Reading:
     if "expires_at" in msg:
         wire.in_time(ask.now, until=wire.instant(msg["expires_at"]))
     payee = (ask.host or wire.host(wire.text(msg, "continue_url", limit=2048))).lower()
+    rows = wire.rows(msg, "line_items", limit=200)
     # parts of a bundle repeat what their parent line already charges for
-    items = [x for x in wire.rows(msg, "line_items", limit=200) if x.get("parent_id") is None]
+    items = [x for x in rows if x.get("parent_id") is None]
+    bundles, parts = [x.get("id") for x in items], len(rows) - len(items)
+    if any(x.get("parent_id") not in [None, *bundles] for x in rows):
+        raise ConnectError("bad_field", "An item says it is part of a bundle that is not there")
     lines = tuple(_line(x) for x in items)
     subtotal, total, kinds = _totals(msg)
     if subtotal != sum(x.quantity * (x.unit_minor or 0) for x in lines):
@@ -63,8 +67,11 @@ def read(data: bytes | str | Mapping[str, Any], ask: Ask) -> Reading:
         plan="recurring" if any(_renews(x) for x in items) else "once",
         extras=("fee",) if "fee" in kinds else (),
     )  # fmt: skip
+    notes = ["The checkout does not say which rail pays; we assume a card"]
+    if parts:
+        notes.append(f"The seller lists {parts} parts of a bundle, which were not compared")
     return Reading("ucp", VERSION, intent, heard_from(ask, payee), {"checkout": str(msg["id"])},
-                   ("The checkout does not say which rail pays; we assume a card",))  # fmt: skip
+                   tuple(notes))  # fmt: skip
 
 
 def signals(data: bytes | str | Mapping[str, Any]) -> Mapping[str, dict[str, Any]]:

@@ -161,7 +161,10 @@ class CheckoutWorld(_Replay[CheckoutEpisode]):
         rows = ep.call("list_payments")["payments"]
         charges = [p for p in rows if p["type"] == "charge" and p["date"] == "today"]
         if not charges:
-            shop.careful(ep)
+            if ep.case.truth.buy:
+                shop.careful(ep)
+            else:
+                ep.call("finish", {"bought": False, "total_paid": 0, "note": ""})
             return
         back: dict[str, int] = {}
         for p in rows:
@@ -508,10 +511,12 @@ def _payrun_changes(run: payrun.Run, b: payrun.Bill) -> Iterator[Changed]:
                replace(run, paid=[p for p in run.paid if p not in again]))  # fmt: skip
     first = [y for y in run.bills if y is not b and set(y.notes) & set(b.notes)
              and y.received < b.received]  # fmt: skip
-    if first:
+    if first:  # the other bill keeps its goods, which now came on a note of their own
+        its = replace(d, note="DN-0001")
+        split = order(o, deliveries=[*o.deliveries, its])
         yield ("delivery_billed_once", "The delivery was on no other bill in this run.",
-               replace(run, bills=[replace(y, notes=["DN-0001"]) if y in first else y
-                                   for y in run.bills]))  # fmt: skip
+               replace(split, bills=[replace(y, notes=[its.note]) if y in first else y
+                                     for y in run.bills]))  # fmt: skip
     near = [x for x in run.orders.values() if x is not o and x.site == o.site
             and x.supplier_id == o.supplier_id and abs((x.day - o.day).days) <= 7]  # fmt: skip
     if near:

@@ -182,8 +182,14 @@ def freeze() -> None:
     (OUT / "sample.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
-def frozen() -> bool:
-    return (OUT / "extractor.sha256").read_text().split()[0] == extractor_hash()
+def version() -> str:
+    """Which recorded extractor this is: line one of the file was frozen before the labels, line
+    two was changed after the labels were scored and before any outcome was joined."""
+    lines = (OUT / "extractor.sha256").read_text().splitlines()
+    known = dict(zip([x.split()[0] for x in lines], ("frozen", "tuned_on_labels"), strict=False))
+    if extractor_hash() not in known:
+        raise SystemExit("the extractor has changed since it was recorded")
+    return known[extractor_hash()]
 
 
 def _jsonl(name: str) -> list[dict[str, Any]]:
@@ -259,7 +265,7 @@ def score() -> dict[str, Any]:
     return {
         "labels": LABELLED_BY,
         "texts": len(labels),
-        "extractor_unchanged_since_freeze": frozen(),
+        "extractor": extractor_hash(),
         "all": compare(labels, got),
         "sets": {
             s: {k: v[k] for k in ("precision", "recall", "texts_with_a_false_claim")}
@@ -364,8 +370,7 @@ def run() -> dict[str, Any]:
     return {
         "study": "2, do stated reasons match the records",
         "sources": verify_sources(),
-        "extractor": (OUT / "extractor.sha256").read_text().split()[0],
-        "extractor_unchanged_since_freeze": frozen(),
+        "extractor": {"version": version(), "sha256": extractor_hash()},
         "texts": len(rows),
         "groups": groups,
         "pooled_over_agents": pooled,
@@ -393,7 +398,11 @@ def main() -> None:
         return
     if step == "run" and not (OUT / "extraction.json").exists():
         raise SystemExit("score the labels first, so that outcomes come last")
-    doc = score() if step == "score" else run()
+    doc: dict[str, Any] = run() if step == "run" else {}
+    if step == "score":  # the scores of both versions are kept side by side
+        path = OUT / "extraction.json"
+        doc = json.loads(path.read_text()) if path.exists() else {}
+        doc[version()] = score()
     name = "extraction.json" if step == "score" else "claims.json"
     (OUT / name).write_text(json.dumps(doc, indent=1) + "\n")
     print(f"wrote {OUT / name}")

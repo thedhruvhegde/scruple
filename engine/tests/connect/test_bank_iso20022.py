@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from scruple.connect import Ask, ConnectError, intent_for, purchase
+from scruple.connect import Ask, ConnectError, intent_for
 from scruple.connect.bank import (
     FileRail,
     destination,
@@ -37,6 +37,7 @@ from .bank_files import (
     pay_tx,
     status,
 )
+from .purchase import purchase
 
 
 def code(f: Callable[..., Any], *args: Any, **kw: Any) -> str:

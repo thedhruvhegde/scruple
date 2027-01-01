@@ -13,7 +13,7 @@ from scruple.guard.mandate import CartLine, IntentItem
 from scruple.guard.protocols import ENCODERS, VerifyContext
 from scruple.guard.protocols.intent import Intent as Order
 from scruple.guard.protocols.intent import merchant
-from scruple.pay import Intent, Line, Mandate, Term
+from scruple.pay import Intent, Line, Mandate, Term, digest
 
 NOW = 1_798_761_600_000  # 1 January 2027
 SHOP = "shop.example"
@@ -37,6 +37,12 @@ class Case:
     unit: int = 2100
     seller: str = SHOP
     expired: bool = False
+
+
+def purchase(i: Intent) -> str:
+    """What is being bought, whatever carries it: no rail, account or method."""
+    return digest([i.id, i.agent, i.mandate, i.amount_minor, i.currency, i.payee, i.reference,
+                   i.lines, i.plan, sorted(i.extras), i.scale])  # fmt: skip
 
 
 class Accounts:
@@ -148,16 +154,9 @@ def _issuing(case: Case, ask: Ask, _: Mandate) -> Reading:
     return issuing.read_stripe(msg, ask)
 
 
-def _card(case: Case, ask: Ask, _: Mandate) -> Reading:
-    msg = issuing.CARD_EXAMPLE | {"amount_minor": cents(case)}
-    if case.seller != SHOP:
-        msg["merchant"] = "9999999999"
-    return issuing.read_card(msg, ask)
-
-
 READERS: dict[str, Callable[[Case, Ask, Mandate], Reading]] = {
     "ucp": _ucp, "mpp": _mpp, "x402 v2": _x402, "stripe token": _spt,
-    "stripe issuing": _issuing, "card": _card,
+    "stripe issuing": _issuing,
     **{f"{p} (bridge)": bridged(p) for p in
        ("ap2", "mastercard", "visa", "acp", "x402", "kyapay")},
 }  # fmt: skip

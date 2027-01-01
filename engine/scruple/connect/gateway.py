@@ -2,20 +2,29 @@
 
     upstream = Upstream("https://api.psp.example", ("Authorization", "Bearer sk_..."),
                         reads=("/v1/invoices", "/v1/invoices/{id}"))
-    scrumple = Scrumple(mandate, facts=[records])
+    scrumple = Scrumple(mandate, facts=[records], store=SqliteStore("payments.db"),
+                        signer=Signer(key), on_result=show_held_payments_to_a_person)
     ask = lambda call: Ask(mandate.agent, mandate.id, time.time_ns() // 1_000_000)
     gateway = Gateway(scrumple, upstream, ask, token)
     serve(gateway, 8790).serve_forever()
 
 The agent sends its payment to the gateway with `token`. The gateway reads it into an
 `Intent`, asks `Scrumple`, and sends on only what was approved, as a body written again from
-the intent. So the API gets exactly what was judged, in whatever words the agent used. Any
-call that is not listed is refused.
+the intent. So the API gets exactly what was judged, in whatever words the agent used. The
+agent's free text (`memo`) is shown to the person who approves and is not sent on, because no
+check covers it. Any call that is not listed is refused, and so is any query string.
+
+Keep the store and the signing key on disk, as above. Without `store` the budget and the list
+of paid debts are forgotten on every restart, and the agent can spend them again.
+
+A held payment reaches `on_result`. After a person has looked, call
+`scrumple.approve(result, by="maria")`, and the agent's next try goes through.
 
 This is a boundary only if the agent cannot read the gateway's memory or reach the API some
 other way with its own key. The payer runs it, as another process under another user. It speaks
-plain HTTP on 127.0.0.1 and does not encrypt. An upstream that holds its own key can always
-leak it in a disguise; replies that hold it plainly, escaped or in base64 are withheld."""
+plain HTTP on 127.0.0.1 and does not encrypt. Replies that hold the API's key as it is,
+escaped, URL-quoted or as the base64 of the key alone are withheld. An API that wants to leak
+its own key can always find another disguise."""
 
 from __future__ import annotations
 
@@ -29,21 +38,32 @@ import re
 import threading
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import quote, urlsplit
 
-from ..pay import Intent, Outcome, PayError, RemoteScrumple, Result, Scrumple, canonical
+from ..pay import (
+    Intent,
+    Outcome,
+    PayError,
+    RemoteScrumple,
+    Result,
+    Scrumple,
+    canonical,
+    parse,
+    plain,
+)
 from . import wire
-from .model import Ask, ConnectError, Reader, Reading, Readings, intent_for
+from .model import Ask, ConnectError, Reader, Reading, Readings, intent_for, next_try
 
 MAX_REPLY = 1024 * 1024
 _ID = "[A-Za-z0-9_-]{1,64}"
 _KEY = re.compile(r"[A-Za-z0-9_.:-]{1,200}")
 _LOOPBACK = ("127.0.0.1", "::1", "localhost")
 # Answers after which the money may or may not have moved. A redirect is never followed.
-_UNCLEAR = (408, 409, 425, 429)
+# 409 and 422 are how an API says that it has already seen this key.
+_UNCLEAR = (408, 409, 422, 425, 429)
 _log = logging.getLogger("scrumple.gateway")
 
 
@@ -68,7 +88,8 @@ Send = Callable[[str, Call, float], Reply]  # raises OSError when there is no us
 @dataclass(frozen=True)
 class Route:
     """The API's payment call. `write` makes the body from the judged intent alone, so what
-    it leaves out never reaches the API and cannot slip past the decision. `outcome` reads
+    it leaves out never reaches the API and cannot slip past the decision. Leave out
+    `intent.purpose`: an approval does not cover it. `outcome` reads
     a reply to either call. `status` is a GET path that finds a payment by our key, in place
     of `{id}`. It must answer 404 only when there is no such payment. Without it, a payment
     that timed out stays unknown until someone calls `Scrumple.settle`."""
@@ -103,12 +124,12 @@ def read_payment(data: bytes, ask: Ask) -> Reading:
 
 
 def write_payment(i: Intent) -> bytes:
-    """The same body again. An API that knows payees or accounts by other names than the
-    payer's records needs its own writer."""
+    """The same body again, without the memo. An API that knows payees or accounts by other names
+    than the payer's records needs its own writer."""
     body = {
         "payee": i.payee, "amount_minor": i.amount_minor, "currency": i.currency,
         "rail": i.rail, "method": i.method, "account": i.account, "reference": i.reference,
-        "checkout": i.facts.get("checkout"), "memo": i.purpose or None,
+        "checkout": i.facts.get("checkout"),
         "plan": None if i.plan == "once" else i.plan,
     }  # fmt: skip
     return canonical({k: v for k, v in body.items() if v is not None})
@@ -161,7 +182,8 @@ class Upstream:
 
 class Gateway:
     """It makes itself the rail of the `Scrumple` it is given: there is one payment loop, in
-    `Scrumple.pay`. Approve a held payment on that same `Scrumple`. `ask` gets the agent's
+    `Scrumple.pay`. So each gateway needs a `Scrumple` of its own, and two that share a budget
+    share the store. Approve a held payment on that same `Scrumple`. `ask` gets the agent's
     call, which the agent controls: take the mandate and the time from your own side, never
     from the call."""
 
@@ -175,6 +197,9 @@ class Gateway:
         token: str,
         send: Send | None = None,
     ) -> None:
+        if scrumple.rail is not None:
+            raise ConnectError("rail_taken", "This Scrumple already pays another way",
+                               "Make a second one with the same store")  # fmt: skip
         name, value = upstream.credential
         url = urlsplit(upstream.base)
         if url.scheme != "https" and not (url.scheme == "http" and url.hostname in _LOOPBACK):
@@ -211,17 +236,25 @@ class Gateway:
                 status = (
                     409 if e.code == "intent_reused" else 402 if e.code[:6] == "state_" else 400
                 )
-                return _say(status, e.code, str(e), fix=getattr(e, "fix", ""))
+                fix = getattr(e, "fix", "")
+                if e.code == "intent_reused":
+                    fix = ("Send the payment exactly as it was sent first. To pay another debt, "
+                           "give its own reference")  # fmt: skip
+                return _say(status, e.code, str(e), fix=fix)
             _log.error("the payment was sent, but recording it failed: %s", e.code)
         except Exception as e:  # its text may hold the agent's input or a key
             _log.error("the gateway failed: %s", type(e).__name__)
             if not self._here.sent:
-                return _say(500, "gateway_error", "The gateway failed. This call paid nothing")
+                return _say(500, "gateway_error", "The gateway failed. This call sent nothing, and "
+                            "we cannot say whether this was paid before",
+                            fix="Send the same payment again. Do not make a new one")  # fmt: skip
         return _unknown()
 
     def _handle(self, call: Call) -> Reply:
         given = {k.lower(): v for k, v in call.headers.items()}.get("authorization", "")
-        if not hmac.compare_digest(given.encode(), f"Bearer {self._token}".encode()):
+        if not hmac.compare_digest(
+            given.encode(errors="replace"), f"Bearer {self._token}".encode()
+        ):
             return _say(401, "bad_token", "The gateway does not know this token")
         if call.method == "POST" and call.path == self._up.pay.path:
             return self._pay(call)
@@ -248,6 +281,8 @@ class Gateway:
         if reading.terms and not isinstance(self._scrumple, Scrumple):
             raise ConnectError("terms_not_sent", "The message sets limits that the service "
                                "would not see", "Use a local Scrumple")  # fmt: skip
+        if isinstance(self._scrumple, Scrumple):
+            reading = replace(reading, intent=next_try(self._scrumple.store, reading.intent))
         intent = self._readings.add(reading)
         if not _KEY.fullmatch(intent.id):  # it becomes a header and part of a path
             raise ConnectError("bad_id", "The payment's id has characters we cannot send")
@@ -285,7 +320,14 @@ class Gateway:
     def pay(self, intent: Intent) -> Outcome:
         body = self._up.pay.write(intent)
         self._here.sent = True
-        return self._heard(self._call("POST", self._up.pay.path, body, intent.id), intent.id)
+        out = self._heard(self._call("POST", self._up.pay.path, body, intent.id), intent.id)
+        if out.status == "failed" and self._up.pay.status:
+            # this try was refused, but an earlier one may have arrived late
+            reply, seen = self._here.reply, self.status(intent.id)
+            if seen is not None and seen.status != "failed":
+                return seen
+            self._here.reply = reply
+        return out
 
     def status(self, intent_id: str) -> Outcome | None:
         unknown = Outcome(intent_id, "unknown")
@@ -306,7 +348,8 @@ class Gateway:
         if 300 <= reply.status < 400 or reply.status >= 500 or reply.status in _UNCLEAR:
             raise ConnectionError("the payment API gave no clear answer")
         try:
-            out = self._up.pay.outcome(reply, key)
+            # through `parse`, because a field of the wrong type would fail later, when we sign
+            out = parse(Outcome, plain(self._up.pay.outcome(reply, key)))
         except Exception:  # a reply we cannot read says nothing about the money
             raise ConnectionError("the payment API's answer could not be read") from None
         self._here.reply = reply
@@ -360,10 +403,20 @@ def _http(base: str, call: Call, timeout: float) -> Reply:
     url, end = urlsplit(base), time.monotonic() + timeout
     kind = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
     conn = kind(url.hostname or "", url.port, timeout=timeout)
-    cut = threading.Timer(timeout, _hang_up, [conn])
-    cut.daemon = True
+    done, live = threading.Event(), list[Any]()
+
+    def hang_up() -> None:
+        """Again and again, because there may be no socket yet: a name can be slow to look up."""
+        wait = timeout
+        while not done.wait(wait):
+            wait = 0.05
+            with contextlib.suppress(OSError, AttributeError):
+                (live[0] if live else conn.sock).shutdown(2)
+
+    threading.Thread(target=hang_up, daemon=True).start()
     try:
-        cut.start()
+        conn.connect()
+        live.append(conn.sock)  # `conn` lets go of it once the answer starts
         conn.request(call.method, url.path.rstrip("/") + call.path, call.body or None,
                      dict(call.headers))  # fmt: skip
         got = conn.getresponse()
@@ -376,13 +429,8 @@ def _http(base: str, call: Call, timeout: float) -> Reply:
     except http.client.HTTPException as e:
         raise ConnectionError(type(e).__name__) from None
     finally:
-        cut.cancel()
+        done.set()
         conn.close()
-
-
-def _hang_up(conn: http.client.HTTPConnection) -> None:
-    with contextlib.suppress(OSError, AttributeError):  # not connected, or already closed
-        conn.sock.shutdown(2)
 
 
 def serve(gateway: Gateway, port: int = 0) -> ThreadingHTTPServer:

@@ -422,6 +422,8 @@ uv run scruple ingest verify --store cases.db [--k 10] [--json]
   `api_version: 1`. Headers: `Scruple-Signature: t=<unix>,v1=<hex>[,v1=<hex>]` where
   `v1 = hex(HMAC-SHA256(secret, "<t>.<raw body>"))`, plus `Scruple-Event-Id`,
   `Scruple-Event-Type`, `Scruple-Delivery-Id`, `Scruple-Attempt`.
+  Every delivery also carries the Standard Webhooks headers (`webhook-id`,
+  `webhook-timestamp`, `webhook-signature`), which any library of that standard can check.
 - Retries: one `webhook_deliver` job per (endpoint, event). Network errors, 408, 429
   and 5xx are retried with the job queue's exponential backoff (2 s doubling, capped at
   300 s) for up to 8 attempts; any other status, a URL that now fails the address

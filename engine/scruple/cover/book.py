@@ -188,7 +188,10 @@ def simulate(spec: BookSpec, years: int = 10_000, seed: int = 0) -> BookResult:
 
 
 def loads(spec: BookSpec, years: int = 10_000, seed: int = 0) -> Loads:
-    """The two loads a price takes from the book: run it with and without the shared fault."""
+    """The two loads a price takes from the book: run it with and without the shared fault.
+
+    Caps that are often reached make both look small, because cover has run out by then. Use
+    terms whose version and book caps are rarely reached (see `ran_out` in the `caps` results)."""
     alone = simulate(replace(spec, shock=replace(spec.shock, chance=0.0)), years, seed)
     book = simulate(spec, years, seed)
     if alone.mean == 0:

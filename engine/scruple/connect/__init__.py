@@ -5,8 +5,8 @@ light package too. The one exception is `guard_bridge`, which needs the full eng
 never imported from here."""
 
 from ..pay import BankEntry
-from .model import Ask, ConnectError, Reader, Reading, Readings, intent_for, purchase
+from .model import Ask, ConnectError, Reader, Reading, Readings, intent_for
 
 __all__ = [
-    "Ask", "BankEntry", "ConnectError", "Reader", "Reading", "Readings", "intent_for", "purchase",
+    "Ask", "BankEntry", "ConnectError", "Reader", "Reading", "Readings", "intent_for",
 ]  # fmt: skip

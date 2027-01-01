@@ -7,25 +7,12 @@ your own system: never from a file a supplier or an agent sent."""
 from __future__ import annotations
 
 from collections.abc import Mapping
-from types import MappingProxyType
 
 from ..pay import Account, Invoice, Paid, Payee
 from ..pay.records import How
 from .bank.common import bank_label, free_text, place
 from .bank.table import Dates, Decimal, account, day, money, need, rows
 from .model import ConnectError
-
-# Headers read in the system's own public documentation, and where. Other systems: pass your
-# own mapping. Not run against a real export.
-PRESETS: Mapping[str, Mapping[str, str]] = MappingProxyType({
-    # CSV export from Stripe, itemized balance report (balance_change_from_activity.itemized.7)
-    # https://docs.stripe.com/reports/report-types/balance, read 2027-01-01. Money into the
-    # Stripe balance is positive, so `bank.table.read` takes this with its default sign.
-    "stripe_balance": MappingProxyType({
-        "date": "created", "amount": "net", "currency": "currency",
-        "bank_ref": "balance_transaction_id", "text": "description",
-    }),
-})  # fmt: skip
 
 _SUPPLIER = ("id", "name", "account", "bank", "verified_at")
 _INVOICE = ("id", "payee", "currency", "total", "line_amount", "tax", "order", "issued", "due")

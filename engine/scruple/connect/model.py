@@ -12,7 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from threading import Lock
 
-from ..pay import Intent, Line, PayError, Term, digest
+from ..pay import Intent, Line, PayError, Store, Term, digest
 from ..pay.decide import places
 
 MAX_MINOR = 10**15  # ten trillion dollars: above this it is an attack or a unit mistake
@@ -47,7 +47,10 @@ class Ask:
 @dataclass(frozen=True, slots=True)
 class Reading:
     """One message, understood. `ids` holds the protocol's own handles to echo back. `notes`
-    lists, in plain words, what the message could not tell us."""
+    lists, in plain words, what the message could not tell us.
+
+    When the message set limits or raised an objection, the intent carries the fact `reading`,
+    so that `Readings` can tell a payment whose terms were lost from one that had none."""
 
     protocol: str
     version: str
@@ -55,6 +58,11 @@ class Reading:
     terms: tuple[Term, ...] = ()
     ids: Mapping[str, str] = field(default_factory=dict)
     notes: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.terms:
+            facts = {**self.intent.facts, "reading": self.protocol}
+            object.__setattr__(self, "intent", replace(self.intent, facts=facts))
 
 
 def rescale(n: int, have: int, want: int) -> int:
@@ -74,7 +82,10 @@ Reader = Callable[[bytes, Ask], Reading]
 
 class Readings:
     """A `Facts` source that hands each reading's terms back for exactly the payment they
-    were read with. `Scrumple` refuses owner terms from a caller, so they arrive this way."""
+    were read with. `Scrumple` refuses owner terms from a caller, so they arrive this way.
+
+    It remembers the last `limit` readings, in this process only. A payment whose terms it no
+    longer has is held: read the message again and `add` it."""
 
     def __init__(self, limit: int = 10_000) -> None:
         self._limit, self._lock = limit, Lock()
@@ -82,14 +93,20 @@ class Readings:
 
     def add(self, reading: Reading) -> Intent:
         with self._lock:
-            self._terms[digest(reading.intent.bound())] = reading.terms
+            key = digest(reading.intent.bound())
+            self._terms[key] = reading.terms
+            self._terms.move_to_end(key)
             while len(self._terms) > self._limit:
                 self._terms.popitem(last=False)
         return reading.intent
 
     def terms(self, intent: Intent) -> tuple[Term, ...]:
         with self._lock:
-            return self._terms.get(digest(intent.bound()), ())
+            found = self._terms.get(digest(intent.bound()))
+        if found is None and "reading" in intent.facts:
+            return (Term("records", "deny", True, "record", "readings",
+                         "We no longer have the limits this payment's message set"),)  # fmt: skip
+        return found or ()
 
 
 def intent_for(
@@ -152,10 +169,14 @@ def heard_from(ask: Ask, claimed: str) -> tuple[Term, ...]:
     return ()
 
 
-def purchase(intent: Intent) -> str:
-    """The digest of what is being bought, whatever carries it. Two protocols describing one
-    purchase give the same value. It leaves out the rail, account and method, so it is for
-    comparing messages: approvals and receipts bind `digest(intent.bound())`, which has them."""
-    i = intent
-    return digest([i.id, i.agent, i.mandate, i.amount_minor, i.currency, i.payee, i.reference,
-                   i.lines, i.plan, sorted(i.extras), i.scale])  # fmt: skip
+def next_try(store: Store, intent: Intent) -> Intent:
+    """An id stays tied to the details it was first used with, because the rail remembers it
+    too. When that payment failed or was voided, one with other details (another card, a new
+    authorization) takes the next id, `pay_x.2`. The debt keeps its reference, so once it is
+    paid no id can pay it again."""
+    first, n, bound = intent.id, 1, digest(intent.bound())
+    while (old := store.get(intent.id)) and old.state == "released" and old.digest != bound:
+        n += 1
+        intent = replace(intent, id=f"{first}.{n}")
+        bound = digest(intent.bound())
+    return intent

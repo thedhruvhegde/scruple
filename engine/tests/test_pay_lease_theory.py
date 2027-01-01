@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 
 from scruple.leases import costs, million, model_check, sizing
 from scruple.leases.model_check import CLONED, LIFE, ROLLING, RULES, Setup, search
-from scruple.pay import Intent, Line, Mandate, MemoryStore, Signer, Term
+from scruple.pay import Intent, Line, Mandate, MemoryStore, PayError, Signer, Term
 from scruple.pay.lease import Lease, LeaseAuthority, LocalSpender, Ticket
 from scruple.pay.lease_plan import covers, lease_size, path_for
 
@@ -106,6 +106,11 @@ def test_the_formula_is_close_to_the_best_size_tried(kind: sizing.Kind) -> None:
     assert r["cost"] == pytest.approx(r["cost_predicted"], rel=0.05)
 
 
+def test_the_size_report_has_every_setting(capsys: pytest.CaptureFixture[str]) -> None:
+    r = sizing.report(1_000)
+    assert len(r["rows"]) == 24 == len(capsys.readouterr().out.splitlines())
+
+
 # --- path ---------------------------------------------------------------------------------
 
 
@@ -156,6 +161,25 @@ def test_covers_agrees_with_what_the_holder_would_approve(change: dict[str, Any]
     s = LocalSpender(lease, holder, authority_key=authority.public, now=lambda: 1_000)
     i = replace(API, **change)
     assert covers(lease, i) is isinstance(s.spend_intent(i), Ticket)
+
+
+def test_the_cost_report_covers_every_kind_and_never_shows_a_cost_as_nothing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def fake(case: str, where: Path, n: int) -> dict[str, Any]:
+        us = {"p50": 5.0, "p99": 50.0, "p99.9": 90.0, "max": 100.0}
+        return {"what": case, "rate": 1, "n": n, "service_us": us, "from_schedule_us": us,
+                "load_before": 0, "load_after": 0}  # fmt: skip
+
+    monkeypatch.setattr(costs, "measure", fake)
+    result = costs.report()
+    costs.show(result)
+    metered = result["rows"][0]["check"]
+    assert metered["lease"]["share_of_time_p50"] == pytest.approx(0.005)
+    assert metered["remote"]["share_of_time_p50"] == pytest.approx(20.005)  # with the network
+    printed = capsys.readouterr().out
+    assert all(k.name in printed for k in costs.KINDS) and " 0%" not in printed
+    assert costs.share(0.0000000123) == "0.0000012%"
 
 
 # --- model check --------------------------------------------------------------------------
@@ -231,3 +255,33 @@ def test_the_run_goes_on_from_where_it_stopped(tmp_path: Path) -> None:
         assert million.main(go, tmp_path) == 0
     r = json.loads(done.read_text())
     assert r["tally"]["approved"] >= 300 and r["broken"] == [] and r["worlds"] >= 1
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="LeaseAuthority._settle dates a settled lease now; it must be now + rail_ms",
+)
+def test_a_late_charge_never_shares_a_period_with_the_next_lease() -> None:
+    """Found by the model check. 100 is approved at 0 s and reaches the rail 29 s later. At
+    60.001 s it is still in the last 60 s of money moved, so no room may be given back."""
+    now = [1_000_000]
+    m = replace(mandate(), total_minor=100, per_payment_minor=100, period_ms=60_000)
+    authority, holder = Signer(), Signer()
+    clerk = LeaseAuthority(
+        MemoryStore(), authority, facts=[Vendors()], now=lambda: now[0], rail_ms=30_000
+    )
+
+    def grant() -> Lease:
+        return clerk.grant(m, holder_key=holder.public, payees={"api.example": "0xabc"},
+                           limit_minor=100, per_payment=100)  # fmt: skip
+
+    s = LocalSpender(
+        grant(), holder, authority_key=authority.public, source=clerk, now=lambda: now[0]
+    )
+    assert isinstance(s.spend("api.example", 100, "a"), Ticket)
+    s.close()
+    now[0] += 60_001
+    with pytest.raises(PayError, match="does not have room"):
+        grant()
+    now[0] += 30_000
+    assert grant().limit_minor == 100

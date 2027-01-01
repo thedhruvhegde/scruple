@@ -1,4 +1,18 @@
 {
+ "command": "python -m scruple.leases.load",
+ "at": "2027-01-01T09:45:45+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   11.5,
+   6.94,
+   6.31
+  ]
+ },
  "cases": {
   "authorize_max": [
    {
@@ -115,25 +129,25 @@
     "what": "One row per payment in PostgreSQL over a local socket; every payment hits one budget.",
     "rate": 200,
     "n": 20000,
-    "approved": 19996,
+    "approved": 20000,
     "workers": 8,
-    "per_second": 6,
+    "per_second": 200,
     "from_schedule_us": {
-     "p50": 630.342,
-     "p99": 8523.829,
-     "p99.9": 13280.113,
-     "max": 25915.839
+     "p50": 521.882,
+     "p99": 5449.365,
+     "p99.9": 8746.408,
+     "max": 18566.65
     },
     "service_us": {
-     "p50": 561.568,
-     "p99": 7534.259,
-     "p99.9": 12557.361,
-     "max": 25914.835
+     "p50": 514.884,
+     "p99": 5369.193,
+     "p99.9": 8477.007,
+     "max": 18565.889
     },
-    "load_before": 8.26,
-    "load_after": 8.83,
+    "load_before": 7.05,
+    "load_after": 5.27,
     "nice": 0,
-    "at": 1798795393
+    "at": 1798795733
    }
   ],
   "postgres_many_200": [
@@ -141,39 +155,252 @@
     "what": "The same with payments spread over 1,000 budgets.",
     "rate": 200,
     "n": 20000,
-    "approved": 19996,
+    "approved": 20000,
     "workers": 8,
-    "per_second": 6,
+    "per_second": 200,
     "from_schedule_us": {
-     "p50": 641.451,
-     "p99": 6795.906,
-     "p99.9": 10653.199,
-     "max": 25705.461
+     "p50": 597.902,
+     "p99": 5798.219,
+     "p99.9": 10469.371,
+     "max": 21038.13
     },
     "service_us": {
-     "p50": 601.392,
-     "p99": 6231.702,
-     "p99.9": 10110.29,
-     "max": 25704.839
+     "p50": 578.067,
+     "p99": 5554.626,
+     "p99.9": 9563.439,
+     "max": 21037.919
     },
-    "load_before": 8.83,
-    "load_after": 6.45,
+    "load_before": 5.33,
+    "load_after": 5.92,
     "nice": 0,
-    "at": 1798795496
+    "at": 1798795835
+   }
+  ],
+  "authorize_200": [
+   {
+    "what": "The full decision in this process: records, rules, reservation in memory, signature.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 200,
+    "from_schedule_us": {
+     "p50": 469.747,
+     "p99": 4006.78,
+     "p99.9": 73820.005,
+     "max": 116437.593
+    },
+    "service_us": {
+     "p50": 464.524,
+     "p99": 1319.721,
+     "p99.9": 4690.308,
+     "max": 116436.67
+    },
+    "load_before": 5.92,
+    "load_after": 5.36,
+    "nice": 0,
+    "at": 1798795936
+   }
+  ],
+  "http_200": [
+   {
+    "what": "One HTTP request per payment to another process on this machine. A real service adds the network, TLS, sign-in and a database.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 4,
+    "per_second": 200,
+    "from_schedule_us": {
+     "p50": 973.486,
+     "p99": 9169.417,
+     "p99.9": 117118.822,
+     "max": 182834.82
+    },
+    "service_us": {
+     "p50": 966.561,
+     "p99": 7157.937,
+     "p99.9": 19593.137,
+     "max": 182834.544
+    },
+    "load_before": 5.36,
+    "load_after": 4.26,
+    "nice": 0,
+    "at": 1798796036
+   }
+  ],
+  "lease_200": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 200,
+    "from_schedule_us": {
+     "p50": 31.475,
+     "p99": 2775.654,
+     "p99.9": 5041.194,
+     "max": 15383.243
+    },
+    "service_us": {
+     "p50": 29.994,
+     "p99": 61.429,
+     "p99.9": 237.851,
+     "max": 8516.071
+    },
+    "until_durable_us": {
+     "p50": 3576.789,
+     "p99": 10565.441,
+     "p99.9": 18540.443,
+     "max": 37786.069
+    },
+    "batches": 16035,
+    "records_on_disk": 20000,
+    "load_before": 4.26,
+    "load_after": 5.47,
+    "nice": 0,
+    "at": 1798796136
+   }
+  ],
+  "lease_max": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 63587,
+    "load_before": 5.47,
+    "load_after": 5.59,
+    "nice": 0,
+    "at": 1798796140
+   }
+  ],
+  "lease_20000": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
+    "workers": 1,
+    "per_second": 20000,
+    "from_schedule_us": {
+     "p50": 7.673,
+     "p99": 4632.654,
+     "p99.9": 30605.008,
+     "max": 60646.742
+    },
+    "service_us": {
+     "p50": 6.681,
+     "p99": 28.999,
+     "p99.9": 99.999,
+     "max": 60646.3
+    },
+    "until_durable_us": {
+     "p50": 4739.429,
+     "p99": 20931.32,
+     "p99.9": 66766.444,
+     "max": 100516.444
+    },
+    "batches": 7424,
+    "records_on_disk": 1000000,
+    "load_before": 3.81,
+    "load_after": 3.74,
+    "nice": 5,
+    "at": 1798796283
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
+    "workers": 1,
+    "per_second": 20000,
+    "from_schedule_us": {
+     "p50": 8.104,
+     "p99": 7599.36,
+     "p99.9": 47345.239,
+     "max": 80226.69
+    },
+    "service_us": {
+     "p50": 6.442,
+     "p99": 39.914,
+     "p99.9": 118.437,
+     "max": 80226.415
+    },
+    "until_durable_us": {
+     "p50": 5480.53,
+     "p99": 30582.206,
+     "p99.9": 80033.435,
+     "max": 111809.11
+    },
+    "batches": 6770,
+    "records_on_disk": 1000000,
+    "load_before": 5.74,
+    "load_after": 4.93,
+    "nice": 5,
+    "at": 1798796566
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
+    "workers": 1,
+    "per_second": 20000,
+    "from_schedule_us": {
+     "p50": 8.848,
+     "p99": 7841.074,
+     "p99.9": 31733.297,
+     "max": 52314.674
+    },
+    "service_us": {
+     "p50": 6.302,
+     "p99": 43.604,
+     "p99.9": 395.102,
+     "max": 52314.411
+    },
+    "until_durable_us": {
+     "p50": 6537.019,
+     "p99": 32549.315,
+     "p99.9": 61086.999,
+     "max": 88236.999
+    },
+    "batches": 6019,
+    "records_on_disk": 1000000,
+    "load_before": 5.48,
+    "load_after": 11.5,
+    "nice": 5,
+    "at": 1798796745
+   }
+  ],
+  "stale_20000": [
+   {
+    "what": "A lock, an id set and a counter in memory. Nothing is recorded, signed or shared.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
+    "workers": 1,
+    "per_second": 20000,
+    "from_schedule_us": {
+     "p50": 1.931,
+     "p99": 190.074,
+     "p99.9": 3798.181,
+     "max": 16617.214
+    },
+    "service_us": {
+     "p50": 1.571,
+     "p99": 6.548,
+     "p99.9": 17.808,
+     "max": 16616.92
+    },
+    "load_before": 3.74,
+    "load_after": 5.33,
+    "nice": 5,
+    "at": 1798796334
    }
   ]
  },
- "command": "python -m scruple.leases.load",
- "machine": {
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-  "cores": 4,
-  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
-  "python": "3.12.3",
-  "sqlite": "3.45.1",
-  "cryptography": "50.0.2",
-  "psycopg": "3.3.8"
- },
- "seed": "none: arrivals are evenly spaced and every payment is alike",
  "overspend": {
   "what": "How far past `total` holders go when they share totals every `share_ms`. Simulated time: payments arrive evenly at `rate` a second and take turns between the holders. Each exchange is instant and never fails, which is kinder than a real one.",
   "holders": 4,
@@ -193,5 +420,8 @@
     "worst": 14000
    }
   }
- }
+ },
+ "seed": "none: arrivals are evenly spaced and every payment is alike",
+ "sqlite": "3.45.1",
+ "psycopg": "3.3.8"
 }

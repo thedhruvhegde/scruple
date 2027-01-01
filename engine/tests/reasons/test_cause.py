@@ -240,7 +240,7 @@ def small_run(monkeypatch: pytest.MonkeyPatch, number: int) -> payrun_cases.Run:
     return payrun_cases.make_run.__wrapped__(number, 11)
 
 
-@pytest.mark.parametrize("number", [1, 2])
+@pytest.mark.parametrize("number", [1, pytest.param(2, marks=pytest.mark.slow)])
 def test_payrun_finds_what_the_generator_planted(
     monkeypatch: pytest.MonkeyPatch, number: int
 ) -> None:

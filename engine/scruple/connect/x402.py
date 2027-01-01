@@ -16,7 +16,7 @@ from typing import Any
 from ..pay import Intent, Outcome
 from ..pay.decide import places
 from . import wire
-from .model import Ask, ConnectError, Reading, heard_from, intent_for, rescale
+from .model import Ask, ConnectError, Reading, heard_from, intent_for
 
 Assets = Mapping[tuple[str, str], tuple[str, int]]  # (network, address) -> (currency, decimals)
 
@@ -93,8 +93,11 @@ def read_settlement(
 ) -> Outcome:
     """The seller's `SettlementResponse`. Anything but a success is `unknown`: a seller that
     reports a failure still holds a signed authorization it can use until it expires. Look on
-    the chain, then `settle` the payment as failed. An amount finer than the payment's own unit is
-    counted up to the next whole one, and the exact amount is in `raw`."""
+    the chain, then `settle` the payment as failed.
+
+    The amount is the seller's word too, and it can use all that was signed for. So the full
+    amount stays counted whatever it says. For `upto` its claim is in `raw`: look on the chain
+    before you believe it. For `exact` any other amount is refused, and stays reserved."""
     msg = _open(data)
     network, asset = str(intent.facts.get("network")), str(intent.facts.get("asset"))
     if type(msg.get("success")) is not bool or msg.get("network") != network:
@@ -105,15 +108,16 @@ def read_settlement(
         known = isinstance(reason, str) and re.fullmatch(r"[a-z0-9_]{1,80}", reason)
         return Outcome(intent.id, "unknown", rail_ref=ref, code=str(reason) if known else "failed")
     currency, decimals = _asset(assets, network, asset)
-    if raw is None:
-        return Outcome(intent.id, "succeeded", intent.amount_minor, currency,
-                       account=intent.account, rail_ref=ref, code="amount_not_stated")  # fmt: skip
-    want = places(currency, intent.scale)
-    unit = 10 ** max(decimals - want, 0)
-    n = wire.digits(raw)
-    amount = rescale(-(-n // unit) * unit, decimals, want)
-    return Outcome(intent.id, "succeeded", amount, currency, account=intent.account, rail_ref=ref,
-                   code="rounded_up" if n % unit else None, raw={"amount": raw})  # fmt: skip
+    code = "amount_not_stated" if raw is None else None
+    if raw is not None:
+        took = wire.digits(raw) * 10 ** places(currency, intent.scale)
+        signed = intent.amount_minor * 10**decimals
+        if took > signed or (took < signed and intent.facts.get("scheme") != "upto"):
+            raise ConnectError("wrong_amount", "The seller names another amount than was signed",
+                               "Look the payment up on the chain")  # fmt: skip
+        code = "amount_claimed" if took < signed else None
+    return Outcome(intent.id, "succeeded", intent.amount_minor, currency, account=intent.account,
+                   rail_ref=ref, code=code, raw={} if raw is None else {"amount": raw})  # fmt: skip
 
 
 def _open(data: bytes | str | Mapping[str, Any]) -> dict[str, Any]:

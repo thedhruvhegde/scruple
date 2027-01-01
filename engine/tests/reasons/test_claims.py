@@ -42,11 +42,18 @@ def verdicts(text: str, book: Book) -> dict[tuple[str, str], str]:
          {("units", "units:34"), ("amount", "31.02"), ("amount", "1054.68"), ("amount", "63.28"),
           ("amount", "991.40"), ("number", "CN-335"), ("sum", "1054.68"), ("sum", "991.40")}),
         ("Supplier account is also an employee's", {("account", "employee's")}),
+        ("Paid: 195.14 (4 Jan) + 220.06 (14 Jan) = 415.20",
+         {("amount", "195.14"), ("amount", "220.06"), ("amount", "415.20"), ("sum", "415.20")}),
         ("Tax at delivery site rate", set()),
     ],
 )  # fmt: skip
 def test_what_is_found(text: str, want: set[tuple[str, str]]) -> None:
     assert found(text) == want
+
+
+def test_the_agreed_price_is_not_read_as_the_amount_paid() -> None:
+    said = extract("INV-1 paid in full, 27 units delivered at the agreed 22.90.")
+    assert [c.detail for c in said if c.kind == "amount"] == ["price"]
 
 
 @pytest.mark.parametrize(

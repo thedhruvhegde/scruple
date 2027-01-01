@@ -73,7 +73,7 @@ def verify_signature(
     if not secret or len(times) != 1 or not re.fullmatch(r"[0-9]{1,12}", times[0]):
         raise bad
     want = hmac.digest(secret.encode(), times[0].encode() + b"." + body, hashlib.sha256).hex()
-    given = [v.encode() for k, _, v in parts if k == "v1"]
+    given = [v.encode(errors="replace") for k, _, v in parts if k == "v1"]
     if not any([hmac.compare_digest(v, want.encode()) for v in given]):
         raise bad
     if abs(now - int(times[0]) * 1000) > tolerance_ms:

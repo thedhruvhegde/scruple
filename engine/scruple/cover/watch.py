@@ -119,7 +119,7 @@ class Watch:
                 whose = "this customer" if kind == "customer" else "everyone on this agent version"
                 found.append(Reason(f"loss_alarm_{kind}", (
                     f"New cover is stopped for {whose}: {alarm.losses} of {alarm.payments:,} "
-                    "payments were lost. Bad luck alone would rarely do this at the rate we accept. "
+                    "payments were lost. At the rate we accept, bad luck rarely does this. "
                     "A named person has to look and reopen it.")))  # fmt: skip
         return tuple(found)
 

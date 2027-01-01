@@ -219,7 +219,7 @@ def read_jws(token: str, jwk: Mapping[str, str], *, audience: str, now: int) -> 
     """The claims, once the signature, type, audience and times are right. A refusal is also a
     valid token, so then compare `decision`, `mode`, `amount`, `currency` and `payee` with the
     payment in hand, and take each `jti` once. `amount` is in units of 10 to the minus `scale`."""
-    parts = token.split(".") if len(token) <= 64 * 1024 else []
+    parts = token.split(".") if len(token) <= 64 * 1024 and token.isascii() else []
     if len(parts) != 3:
         raise ConnectError("bad_token", "The signed token is not well formed")
     want = {"alg": _alg(jwk), "typ": TYPE, "kid": _kid(jwk)}

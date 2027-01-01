@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 
 from ...pay import BankEntry, Decision, Intent, Outcome, PayError, Result, digest
 from ..model import ConnectError, Reading
-from ..wire import account_ref, has_card_number, screen
+from ..wire import account_ref, has_card_number, is_iban, screen
 
 MAX_BYTES = 20_000_000
 MAX_ROWS = 200_000
@@ -44,8 +44,14 @@ class FileRail:
     A payment seen before comes back with the code `already_sent`, and `to_send` leaves it out
     of the next file. `sent` is where that is remembered: pass a mapping you keep on disk to
     remember it across restarts. Without one, a payment reserved before a restart is `unknown`,
-    because this rail cannot tell. If a file never reached the bank, settle its payments as
-    failed."""
+    because this rail cannot tell.
+
+    Tell it the bank's answers too, or a payment the bank refused can never be sent again:
+
+        for answer in read_pacs002(report, sent):
+            pay.settle(rail.hear(answer))
+
+    If a file never reached the bank, do the same with a `failed` outcome for each payment."""
 
     name = "bank_file"
 
@@ -57,6 +63,10 @@ class FileRail:
         o = Outcome(intent.id, "pending", intent.amount_minor, intent.currency, intent.account)
         self._sent[intent.id] = replace(o, code="already_sent")
         return o
+
+    def hear(self, answer: Outcome) -> Outcome:
+        self._sent[answer.intent] = replace(answer, code=answer.code or "already_sent")
+        return answer
 
     def status(self, intent_id: str) -> Outcome | None:
         seen = self._sent.get(intent_id)
@@ -87,12 +97,10 @@ def destination(account: str, key: bytes, bank: str = "") -> str:
     Any other number means nothing without the bank, and the same number at another bank is
     another account, so the bank is part of the reference."""
     number, bank = (re.sub(r"[\s-]", "", x).upper() for x in (account, bank))
-    if _IBAN.fullmatch(number):
-        digits = "".join(str(int(c, 36)) for c in number[4:] + number[:4])
-        if int(digits) % 97 == 1:
-            return account_ref(number, key)
-        if not bank:
-            raise ConnectError("bad_account", "The IBAN has a wrong check digit")
+    if is_iban(number):
+        return account_ref(number, key)
+    if _IBAN.fullmatch(number) and not bank:
+        raise ConnectError("bad_account", "The IBAN has a wrong check digit")
     if not bank:
         raise ConnectError("bad_account", "An account number without its bank is not enough",
                            "Give the IBAN, or the bank's routing number or BIC too")  # fmt: skip

@@ -110,6 +110,72 @@
    "review_30_days_se": 0.006135
   }
  ],
+ "steady_rates_as_shipped": [
+  {
+   "stream": "one_version",
+   "rate": 0.001,
+   "runs": 500,
+   "alarm_in_a_year": 0.098,
+   "alarm_in_a_year_se": 0.013296,
+   "days_median": null
+  },
+  {
+   "stream": "one_version",
+   "rate": 0.002,
+   "runs": 500,
+   "alarm_in_a_year": 1.0,
+   "alarm_in_a_year_se": 0.0,
+   "days_median": 2.1761
+  },
+  {
+   "stream": "one_version",
+   "rate": 0.005,
+   "runs": 500,
+   "alarm_in_a_year": 1.0,
+   "alarm_in_a_year_se": 0.0,
+   "days_median": 0.32905
+  },
+  {
+   "stream": "one_version",
+   "rate": 0.01,
+   "runs": 500,
+   "alarm_in_a_year": 1.0,
+   "alarm_in_a_year_se": 0.0,
+   "days_median": 0.13395
+  },
+  {
+   "stream": "one_customer",
+   "rate": 0.001,
+   "runs": 500,
+   "alarm_in_a_year": 0.006,
+   "alarm_in_a_year_se": 0.0034537,
+   "days_median": null
+  },
+  {
+   "stream": "one_customer",
+   "rate": 0.002,
+   "runs": 500,
+   "alarm_in_a_year": 0.524,
+   "alarm_in_a_year_se": 0.022335,
+   "days_median": 352.76
+  },
+  {
+   "stream": "one_customer",
+   "rate": 0.005,
+   "runs": 500,
+   "alarm_in_a_year": 1.0,
+   "alarm_in_a_year_se": 0.0,
+   "days_median": 33.169
+  },
+  {
+   "stream": "one_customer",
+   "rate": 0.01,
+   "runs": 500,
+   "alarm_in_a_year": 1.0,
+   "alarm_in_a_year_se": 0.0,
+   "days_median": 12.355
+  }
+ ],
  "races": [
   {
    "stream": "one_version",

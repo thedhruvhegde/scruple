@@ -113,7 +113,7 @@ def test_the_stripe_preset_reads_the_documented_columns() -> None:
             b"txn_1,2027-01-04 10:00:00,2027-01-06,usd,42.00,1.52,40.48,charge,ch_1,Order 7\n"
             b"txn_2,2027-01-04 11:00:00,2027-01-06,usd,-42.00,0.00,-42.00,refund,re_1,Order 7\n"
             )  # fmt: skip
-    a, b = table.read(data, books.PRESETS["stripe_balance"], key=KEY, currency="USD", dates="ymd")
+    a, b = table.read(data, table.STRIPE_BALANCE, key=KEY, currency="USD", dates="ymd")
     assert (a.amount_minor, a.currency, a.rail_ref, a.at) == (-4048, "USD", "txn_1", DAY)
     assert b.amount_minor == 4200
 

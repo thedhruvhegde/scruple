@@ -11,7 +11,11 @@ limits are pressed all the time.
 
 After every event the money the rail has moved is compared with the bound that applies. The
 rail's tally is kept apart from the store's. One thread does everything: overlap between
-threads, and a real `fork`, are tested in `tests/test_pay_lease.py`."""
+threads, and a real `fork`, are tested in `tests/test_pay_lease.py`.
+
+No broken promise here is not proof that there is none. This run did not notice that a lease
+settled too early in a rolling period, which the model check found: that needs a slow charge,
+a full budget and a closing in the right order. `tests/test_pay_lease_theory.py` replays it."""
 
 from __future__ import annotations
 
@@ -109,12 +113,13 @@ class World:
             "clone": rng.choice((0, 0, 0, 0.002)),
             "revoke": rng.choice((0, 0, 0.0005)),
             "restart": rng.choice((0, 0, 0.0005)),
-            "early reclaim": 0.002, "pause": 0.001,
+            "early reclaim": 0.002, "pause": 0.001, "rail changes speed": 0.005,
         }  # fmt: skip
         self.share = rng.randint(1, 20)
         self.ttl = rng.choice((1_000, 5_000, 30_000))
-        self.gap = rng.choice((1, 4, 10, 40))
+        self.gap = rng.choice((0.1, 1, 10, 40))  # ms between requests
         self.wanted = rng.randint(1, 3)
+        self.delay = 0, RAIL  # ms until a charge lands
         # what really happened
         self.issued: dict[str, Issued] = {}
         self.holders: list[LocalSpender] = []
@@ -236,7 +241,7 @@ class World:
         if rng.random() < 0.01:
             self.tally["charge never reached the rail"] += 1
         else:
-            heapq.heappush(self.coming, (self.at + rng.randint(0, RAIL), id, amount, t.lease))
+            heapq.heappush(self.coming, (self.at + rng.randint(*self.delay), id, amount, t.lease))
 
     def clone(self) -> None:
         """Copy a holder as a machine snapshot would, with everything it knows."""
@@ -285,7 +290,7 @@ class World:
 
     def step(self) -> None:
         rng = self.rng
-        self.wait(rng.randint(0, 2 * self.gap))
+        self.wait(int(2 * self.gap * rng.random() + rng.random()))
         for name, chance in self.faults.items():
             if rng.random() >= chance:
                 continue
@@ -310,6 +315,8 @@ class World:
                 self.restart()
             elif name == "early reclaim":
                 self.reclaim(early=True)
+            elif name == "rail changes speed":
+                self.delay = rng.choice(((0, 50), (0, RAIL), (RAIL - 200, RAIL)))
             elif name == "pause":
                 self.wait(rng.randint(0, 2 * self.ttl))
         if rng.random() < 0.01:
@@ -367,13 +374,15 @@ def held(h: LocalSpender) -> list[Lease]:
 def play(seed: int, steps: int = 4_000, authority: type[LeaseAuthority] = LeaseAuthority) -> World:
     w = World(seed, authority)
     w.join()
-    last = 0  # when something was last approved
-    for n in range(steps):
+    idle = 0  # requests since one was last approved
+    for _ in range(steps):
         before = w.tally["approved"]
         w.step()
-        last = n if w.tally["approved"] > before else last
-        if w.broken or n - last > 400:
+        idle = 0 if w.tally["approved"] > before else idle + 1
+        if w.broken or idle > 400:
             break
+        if idle % 50 == 49:  # nothing to spend: come back when something may have changed
+            w.wait(w.rng.randint(0, w.period or w.ttl))
     if not w.broken:
         w.end()
     return w

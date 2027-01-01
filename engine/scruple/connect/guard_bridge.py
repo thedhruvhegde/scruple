@@ -147,13 +147,19 @@ def read(protocol: str, payload: Any, ctx: VerifyContext, ask: Ask, mandate: Man
         if check.outcome != "allow":
             object_to("approval", "The protocol asks for a person to confirm this payment")
 
+    # an ACP message is signed by the agent's side alone, so a name in it is only a claim
+    from_seller = ask.host is not None and _known_as(ask, ask.host) == intent.payee
+    if protocol == "acp" and not from_seller:
+        object_to("approval", "The message names a seller, and nobody confirmed who sent it")
+
     for key in p.replay_keys:
         mark = f"{key}|{intent.id}"
         t, until = ask.now / 1000, max(ask.now, _ms(end) if end else 0) / 1000 + 86_400
         if not ctx.nonces.consume((key, mark), until, t) and not ctx.nonces.seen(mark, t):
             raise ConnectError("replayed", "This message was already used for another payment",
                                "Ask the agent to sign a new one")  # fmt: skip
-    return Reading(protocol, n.version, intent, tuple(terms), {"authorization": c.ref}, _notes(n))
+    return Reading(protocol, n.version, intent, tuple(terms), {"authorization": c.ref},
+                   _notes(n, from_seller))  # fmt: skip
 
 
 def _check_mandate(c: Constraints, m: Mandate, ask: Ask) -> None:
@@ -173,8 +179,12 @@ def _uses(c: Constraints) -> int | None:
     return again.max_occurrences if again else None
 
 
-def _notes(n: Normalised) -> tuple[str, ...]:
+def _notes(n: Normalised, from_seller: bool) -> tuple[str, ...]:
     out = []
+    if not from_seller:
+        out.append("The site that sent this message is not one you know as this seller's")
+    if n.meta.get("mode") == "immediate":
+        out.append("The message does not say which agent it was signed for")
     if not n.payment.lines:
         out.append("The message has no list of items")
     if n.protocol == "kyapay":

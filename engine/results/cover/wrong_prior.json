@@ -1,0 +1,250 @@
+{
+ "experiment": "wrong_prior",
+ "simulated": true,
+ "notice": "Simulated. Not an offer of cover.",
+ "seed": 20270101,
+ "scale": 1.0,
+ "spec": {
+  "terms": {
+   "currency": "USD",
+   "coinsurance_bp": 2000,
+   "deductible_minor": 0,
+   "payment_limit_minor": 100000,
+   "customer_cap_minor": 1000000,
+   "version_cap_minor": 1000000000000,
+   "book_cap_minor": 1000000000000,
+   "period_ms": 31536000000,
+   "claim_window_ms": 10368000000,
+   "report_lag_ms": 0
+  },
+  "customers": 50,
+  "payments": 20000,
+  "mu": 4.0,
+  "sigma": 1.2,
+  "rate": 0.0005,
+  "rate_shape": 1.0,
+  "shock": {
+   "chance": 0.2,
+   "multiple": 20.0,
+   "days": 14.0,
+   "stop_after_days": null
+  },
+  "versions": 1,
+  "joins": 1.0,
+  "noise": 0.0
+ },
+ "fixed_price": {
+  "a_third": {
+   "premium": 80469.0,
+   "premium_bp": 7.174,
+   "capital": 48523.0,
+   "loss_ratio": 0.20399,
+   "ruin": 0.0,
+   "ruin_se": 0.0,
+   "years": 20000,
+   "mean": 16415.0,
+   "mean_se": 37.193,
+   "var995": 33948.0,
+   "var995_se": 258.4,
+   "tvar99": 34507.0,
+   "tvar99_se": 185.35,
+   "unreported": 0.0
+  },
+  "right": {
+   "premium": 80469.0,
+   "premium_bp": 7.174,
+   "capital": 48523.0,
+   "loss_ratio": 0.61076,
+   "ruin": 0.0009,
+   "ruin_se": 0.00021204,
+   "years": 20000,
+   "mean": 49147.0,
+   "mean_se": 103.64,
+   "var995": 96619.0,
+   "var995_se": 542.75,
+   "tvar99": 97989.0,
+   "tvar99_se": 513.88,
+   "unreported": 0.0
+  },
+  "three_times": {
+   "premium": 80469.0,
+   "premium_bp": 7.174,
+   "capital": 48523.0,
+   "loss_ratio": 1.737,
+   "ruin": 0.91085,
+   "ruin_se": 0.002015,
+   "years": 20000,
+   "mean": 139770.0,
+   "mean_se": 240.32,
+   "var995": 243330.0,
+   "var995_se": 1036.7,
+   "tvar99": 246040.0,
+   "tvar99_se": 937.15,
+   "unreported": 0.0
+  }
+ },
+ "learning": {
+  "customers": 300,
+  "payments_per_year": 20000,
+  "priors": [
+   {
+    "peril": "duplicate",
+    "rate": 0.0002,
+    "worth": 500,
+    "loss_share_bp": 5000,
+    "source": "Judgement. No loss record for agent payments exists. Often noticed and returned, so half is taken as lost"
+   },
+   {
+    "peril": "wrong_amount",
+    "rate": 0.0003,
+    "worth": 500,
+    "loss_share_bp": 3000,
+    "source": "Judgement. No loss record for agent payments exists. Only the excess is lost"
+   },
+   {
+    "peril": "wrong_payee",
+    "rate": 0.0002,
+    "worth": 500,
+    "loss_share_bp": 10000,
+    "source": "Judgement. No loss record for agent payments exists. Taken as never recovered"
+   },
+   {
+    "peril": "over_mandate",
+    "rate": 0.0001,
+    "worth": 500,
+    "loss_share_bp": 3000,
+    "source": "Judgement. No loss record for agent payments exists. Only the excess is lost"
+   },
+   {
+    "peril": "attack_diverted",
+    "rate": 0.0002,
+    "worth": 500,
+    "loss_share_bp": 10000,
+    "source": "Judgement. No loss record for agent payments exists. Taken as never recovered"
+   }
+  ],
+  "rows": [
+   {
+    "prior_is_off_by": "a_third",
+    "true_over_prior": 0.33333,
+    "delay_days": 0.0,
+    "first_500": {
+     "price_bp": 18.958,
+     "loss_ratio": 0.087203,
+     "loss_ratio_se": 0.0010866
+    },
+    "500_to_5000": {
+     "price_bp": 8.4819,
+     "loss_ratio": 0.19491,
+     "loss_ratio_se": 0.0053829
+    },
+    "5000_to_20000": {
+     "price_bp": 5.081,
+     "loss_ratio": 0.32537,
+     "loss_ratio_se": 0.0071462
+    }
+   },
+   {
+    "prior_is_off_by": "a_third",
+    "true_over_prior": 0.33333,
+    "delay_days": 30.0,
+    "first_500": {
+     "price_bp": 17.806,
+     "loss_ratio": 0.092846,
+     "loss_ratio_se": 0.00026579
+    },
+    "500_to_5000": {
+     "price_bp": 6.4604,
+     "loss_ratio": 0.2559,
+     "loss_ratio_se": 0.0059654
+    },
+    "5000_to_20000": {
+     "price_bp": 4.492,
+     "loss_ratio": 0.36804,
+     "loss_ratio_se": 0.0084155
+    }
+   },
+   {
+    "prior_is_off_by": "right",
+    "true_over_prior": 1.0,
+    "delay_days": 0.0,
+    "first_500": {
+     "price_bp": 20.593,
+     "loss_ratio": 0.24084,
+     "loss_ratio_se": 0.0042698
+    },
+    "500_to_5000": {
+     "price_bp": 14.933,
+     "loss_ratio": 0.33213,
+     "loss_ratio_se": 0.0085852
+    },
+    "5000_to_20000": {
+     "price_bp": 12.26,
+     "loss_ratio": 0.40453,
+     "loss_ratio_se": 0.005889
+    }
+   },
+   {
+    "prior_is_off_by": "right",
+    "true_over_prior": 1.0,
+    "delay_days": 30.0,
+    "first_500": {
+     "price_bp": 17.966,
+     "loss_ratio": 0.27606,
+     "loss_ratio_se": 0.0016902
+    },
+    "500_to_5000": {
+     "price_bp": 9.8539,
+     "loss_ratio": 0.50331,
+     "loss_ratio_se": 0.012525
+    },
+    "5000_to_20000": {
+     "price_bp": 10.657,
+     "loss_ratio": 0.46539,
+     "loss_ratio_se": 0.0071062
+    }
+   },
+   {
+    "prior_is_off_by": "three_times",
+    "true_over_prior": 3.0,
+    "delay_days": 0.0,
+    "first_500": {
+     "price_bp": 27.686,
+     "loss_ratio": 0.53741,
+     "loss_ratio_se": 0.014411
+    },
+    "500_to_5000": {
+     "price_bp": 34.859,
+     "loss_ratio": 0.42683,
+     "loss_ratio_se": 0.0082429
+    },
+    "5000_to_20000": {
+     "price_bp": 32.818,
+     "loss_ratio": 0.45338,
+     "loss_ratio_se": 0.0044888
+    }
+   },
+   {
+    "prior_is_off_by": "three_times",
+    "true_over_prior": 3.0,
+    "delay_days": 30.0,
+    "first_500": {
+     "price_bp": 18.597,
+     "loss_ratio": 0.80005,
+     "loss_ratio_se": 0.009681
+    },
+    "500_to_5000": {
+     "price_bp": 20.224,
+     "loss_ratio": 0.73569,
+     "loss_ratio_se": 0.015687
+    },
+    "5000_to_20000": {
+     "price_bp": 28.309,
+     "loss_ratio": 0.52558,
+     "loss_ratio_se": 0.0055318
+    }
+   }
+  ],
+  "comment": "loss_ratio is the expected covered loss at the true rate over the price, with no shared faults. At the right prior it sits below 1 - expense because of the loads. With a 30 day reporting delay, payments count as clean at once and losses only when reported."
+ }
+}

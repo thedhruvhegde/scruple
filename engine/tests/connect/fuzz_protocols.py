@@ -93,7 +93,6 @@ def targets() -> dict[str, Callable[[random.Random], object]]:
         ),
         "stripe token": lambda r: stripe.read_shared_token(mutate(r, stripe.EXAMPLE), ASK),
         "stripe issuing": lambda r: issuing.read_stripe(mutate(r, issuing.EXAMPLE), ASK),
-        "card": lambda r: issuing.read_card(mutate(r, issuing.CARD_EXAMPLE), ASK),
         **{f"{name} (bridge)": bridge(name) for name in BRIDGED},
     }
 

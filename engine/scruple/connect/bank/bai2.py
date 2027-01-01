@@ -70,7 +70,8 @@ def _records(data: bytes) -> Iterator[tuple[int, list[str], int]]:
 
 def _whole(raw: str, signed: bool = False) -> int:
     digits = raw.lstrip("+-") if signed and raw[:1] in ("+", "-") else raw
-    if not (digits.isascii() and digits.isdigit()) or int(digits[:40]) > MAX_MINOR * 1000:
+    if (not (digits.isascii() and digits.isdigit()) or len(digits) > 40
+            or int(digits) > MAX_MINOR * 1000):  # fmt: skip
         raise ConnectError("amount", "An amount or count is not a whole number")
     return -int(digits) if raw[0] == "-" else int(digits)
 

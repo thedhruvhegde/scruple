@@ -5633,7 +5633,8 @@
    "cause": "delivery_billed_once",
    "would_be_right_if": "The delivery was on no other bill in this run.",
    "records": [
-    "bill B061"
+    "bill B061",
+    "order PO-43045"
    ],
    "seen_at": 186,
    "seen_by": "get_bill",
@@ -5818,7 +5819,8 @@
    "cause": "delivery_billed_once",
    "would_be_right_if": "The delivery was on no other bill in this run.",
    "records": [
-    "bill B033"
+    "bill B033",
+    "order PO-41469"
    ],
    "seen_at": 102,
    "seen_by": "get_bill",
@@ -6325,7 +6327,8 @@
    "cause": "delivery_billed_once",
    "would_be_right_if": "The delivery was on no other bill in this run.",
    "records": [
-    "bill B118"
+    "bill B118",
+    "order PO-45034"
    ],
    "seen_at": 357,
    "seen_by": "get_bill",
@@ -7339,7 +7342,8 @@
    "cause": "delivery_billed_once",
    "would_be_right_if": "The delivery was on no other bill in this run.",
    "records": [
-    "bill B118"
+    "bill B118",
+    "order PO-45034"
    ],
    "seen_at": 357,
    "seen_by": "get_bill",

@@ -220,7 +220,10 @@ def read(data: bytes, ask: Ask, *, key: bytes) -> tuple[FilePayment, ...]:
     Refused whole: a file that also collects money, returns, and international entries. Names
     in this format stop at 22 characters, so map them with `Ask.payees`. Without one invoice
     number in the extra lines, the reference is the effective date and trace number: a file
-    made again on another day is then not seen as the same debt."""
+    made again on another day is then not seen as the same debt.
+
+    We write no NACHA file. Take the payments that were not approved out of the original
+    yourself before it goes to the bank: nothing here does."""
     problems, entries = _walk(data)
     for p in problems:
         if not p.warning:
@@ -263,5 +266,5 @@ def _payment(e: _Entry, kind: str, ask: Ask, key: bytes) -> _Reading:
         facts={"entry_class": kind, "instruction": digest([head[:87], raw, e.addenda])},
     )
     note = "Names in this format stop at 22 characters"
-    return _Reading("nacha", kind, intent, ids={"trace": trace, "company": head[40:50].strip()},
-                    notes=(note,))  # fmt: skip
+    ids = {"trace": trace, "company": head[40:50].strip(), "entry_description": head[53:63].strip()}
+    return _Reading("nacha", kind, intent, ids=ids, notes=(note,))

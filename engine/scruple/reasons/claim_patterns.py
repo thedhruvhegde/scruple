@@ -121,7 +121,7 @@ def _called(s: str, start: int, end: int) -> str:
     before = s[max(0, start - 60) : start]
     if re.match(r"(?: (?:item|lamp|EUR|USD))? ?(?:\+|plus\b)", after) or re.search(
         r"\b(?:units?|kept|delivered|PO-\d+|price|rolls|singles)(?: on PO-\d+| \d{4}-\d\d-\d\d)?"
-        r" (?:price )?(?:at )?$",
+        r" (?:price )?(?:at )?(?:the agreed )?$",
         before,
     ):
         return "price"
@@ -191,7 +191,7 @@ _STEP = re.compile(rf"(\+| - |plus|less|minus| x )\s*(?:[a-zA-Z][\w-]* |CN-\d+ )
 def _sums(s: str) -> Iterator[Said]:
     """`a + b = c`, `c (a + b)` and `a plus b, total c`, compared by their own arithmetic."""
     s = s.replace("2-year warranty", "warranty")
-    s = re.sub(r" ?\((?:on )?\d{4}-\d\d-\d\d\)", "", s)
+    s = re.sub(r" ?\((?:on )?(?:\d{4}-\d\d-\d\d|\d\d? [A-Z][a-z]{2})\)", "", s)  # dates
     for m in _CHAIN.finditer(s):
         value = float(m[1].replace(",", ""))
         for op, n in _STEP.findall(m[2]):

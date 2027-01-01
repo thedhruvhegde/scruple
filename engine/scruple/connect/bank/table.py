@@ -9,6 +9,7 @@ import csv
 import io
 import re
 from collections.abc import Iterable, Iterator, Mapping
+from types import MappingProxyType
 from typing import Literal
 
 from ...pay import BankEntry
@@ -32,6 +33,12 @@ FIELDS = (
     "date", "amount", "debit", "credit", "currency", "reference", "bank_ref", "payee", "account",
     "bank", "own_account", "text",
 )  # fmt: skip
+# CSV export from Stripe, itemized balance report (balance_change_from_activity.itemized.7).
+# https://docs.stripe.com/reports/report-types/balance, read 2027-01-01. Not run on a real one.
+STRIPE_BALANCE: Mapping[str, str] = MappingProxyType({
+    "date": "created", "amount": "net", "currency": "currency",
+    "bank_ref": "balance_transaction_id", "text": "description",
+})  # fmt: skip
 _DATE = re.compile(r"([0-9]{1,4})[-/.]([0-9]{1,2})[-/.]([0-9]{1,4})(?:[T ][0-9:.]{4,15}Z?)?")
 _AMOUNT = re.compile(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?")
 

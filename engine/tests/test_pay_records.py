@@ -343,3 +343,19 @@ def test_a_shop_order_is_checked_against_the_order_alone() -> None:
         c.pay(replace(LAMP, amount_minor=1))
     i: Intent = replace(LAMP, id="j2", amount_minor=25_000)
     assert pays(Book([S1], [one], now=lambda: NOW)).pay(i).decision.verdict == "stop"
+
+
+def test_orders_that_do_not_price_each_thing() -> None:
+    bare = replace(PO, lines=(Line("lamp", 10),))
+    some = [replace(DN, lines=(Line("lamp", 4),))]
+    assert ask(book(orders=[bare])).approved
+    assert ask(book(orders=[replace(PO, lines=())])).approved
+    short = ask(book(orders=[bare], goods=some))
+    assert short.suggested_minor == 21_600  # the bill's own price, for the four that came
+    lump = [replace(INV, lines=())]
+    d = ask(book(orders=[bare], goods=some, invoices=lump))
+    assert d.verdict == "hold" and "did not come in full" in says(d)
+    unpriced = [replace(INV, lines=(Line("lamp", 10),))]
+    assert ask(book(orders=[bare], goods=some, invoices=unpriced)).verdict == "stop"
+    d = ask(book(orders=[replace(bare, total_minor=None)], invoices=unpriced))
+    assert d.verdict == "hold" and "does not say what it costs" in says(d)

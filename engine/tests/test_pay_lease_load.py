@@ -33,7 +33,7 @@ def test_a_stall_counts_against_the_payments_behind_it(monkeypatch: pytest.Monke
         return True
 
     monkeypatch.setattr(load, "ns", tick)
-    monkeypatch.setattr(load.time, "sleep", lambda s: None)
+    monkeypatch.setattr("time.sleep", lambda s: None)
     due, start, end, ok = load.drive([call], 10, 100_000)
     assert sum(ok) == 10
     assert [b - a for a, b in pairwise(due)] == [10_000] * 9
@@ -41,6 +41,17 @@ def test_a_stall_counts_against_the_payments_behind_it(monkeypatch: pytest.Monke
     assert max(late[:3]) < 10_000
     assert min(late[3:]) > 900_000
     assert sorted(e - s for s, e in zip(start, end, strict=True))[-2] < 10_000
+
+
+def test_many_workers_share_one_schedule_and_report_their_errors() -> None:
+    *_, ok = load.drive([lambda i: True] * 8, 400, 4_000)
+    assert sum(ok) == 400
+
+    def broken(i: int) -> bool:
+        raise OSError("connection lost")
+
+    with pytest.raises(OSError, match="connection lost"):
+        load.drive([lambda i: True, broken], 200, 4_000)
 
 
 @pytest.mark.parametrize("name", ["lease_20000", "lease_max", "authorize_200", "sqlite_max",
@@ -72,10 +83,10 @@ def test_stale_totals_overspend_and_one_holder_does_not() -> None:
 
 
 def test_results_add_up_in_one_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    out = tmp_path / "r" / "load.json"
+    out = tmp_path / "r"
     for _ in range(2):
         load.main(["stale_max", "-n", "50", "--out", str(out), "--dir", str(tmp_path)])
-    got = json.loads(out.read_text())
+    got = json.loads((out / "load.json").read_text())
     assert [x["n"] for x in got["cases"]["stale_max"]] == [50, 50]
     assert got["machine"]["cores"]
     assert capsys.readouterr().out.count("stale_max") == 2
