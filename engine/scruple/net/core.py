@@ -133,9 +133,8 @@ class Core:
                 doc = old
             spend = tx.get(intent.id)
             unsent = spend is not None and spend.state == "held" and not doc.body.get("outcome")
-            sent = told or bool(doc.body.get("sent"))  # a released one may have left all the same
-            fresh = doc.state == "approved" and not sent and unsent
-            if doc is old and not told and unsent and doc.state == "approved":
+            fresh = doc.state == "approved" and not told and unsent
+            if fresh and doc is old:
                 doc = self._keep(tx, doc.state, {**doc.body, "told": True}, now)
             return {**self._answer(tx, doc, now), "status": doc.state, "fresh": fresh,
                     "replayed": replayed}  # fmt: skip
@@ -254,6 +253,8 @@ class Core:
             # what the mandate counts for this payment: held, spent, released or none
             "budget": spend.state if spend else "none",
         }
+        if body.get("sent"):
+            out["released_before"] = True
         if a.state == "held":
             out["hold"] = self._hold(tx, need(tx, "hold", body["hold"]), now)
         if body.get("outcome"):

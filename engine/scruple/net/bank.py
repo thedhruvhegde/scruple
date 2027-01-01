@@ -77,7 +77,7 @@ class Bank(Core):
                                "it expires")  # fmt: skip
             tx.release(id)
             self._withdraw(tx, a.body["key"], who.subject, now)
-            # `sent`: the agent was told yes once, so it must ask the rail before it sends again
+            # `sent`: the agent was told yes once, so a client that can should ask the rail first
             body = {**a.body, "told": False, "sent": bool(a.body.get("told") or a.body.get("sent")),
                     "released": {"by": who.subject, "note": note}}  # fmt: skip
             a = self._keep(tx, a.state, body, now)

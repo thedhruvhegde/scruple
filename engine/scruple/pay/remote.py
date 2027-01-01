@@ -143,7 +143,9 @@ class RemoteScrumple(AtRail):
             return self._unasked(intent, str(e)), {}
         if self.unsent:
             self._flush()
-        return Result(intent, d, receipt, fresh=a.get("fresh") is True), a
+        # after a release the service says `fresh`, but the first try may have moved the money
+        fresh = a.get("fresh") is True and not a.get("released_before")
+        return Result(intent, d, receipt, fresh=fresh), a
 
     def _unasked(self, intent: Intent, why: str) -> Result:
         now, key = self.now(), digest(intent.bound())
