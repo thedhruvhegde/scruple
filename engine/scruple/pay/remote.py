@@ -115,6 +115,8 @@ class RemoteScrumple(AtRail):
             if seen is not None and seen.status not in ("failed", "voided"):
                 text = f"The rail says {seen.status}, so it cannot be voided"
                 raise PayError("already_sent", text)
+            if seen is not None:  # the rail's word, which counts for more than ours
+                return self.settle(Outcome(intent_id, "voided", at=self.now()))
             return _settled(self._send(f"/{quote(intent_id, safe='')}/void", {}))
 
     def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:

@@ -39,14 +39,16 @@ from .facts import every, link, linked, unexplained
 from .model import Body, Caller, Doc, Tx
 
 MOVED = ("succeeded", "authorized")
+REACHED = (*MOVED, "pending", "refunded")  # the bank had it, whatever it knows today
 WAIT_MS = 5 * DAY_MS  # how long a bank may take to show a payment
 PAGE = 100  # how much housekeeping one transaction does
 SKEW_MS = 30_000  # how late a payment provider may still accept a receipt (`check.check`)
 
 
 class Bank(Core):
-    def outcome(self, who: Caller, id: str, o: Outcome) -> dict[str, Any]:
-        """What the rail said, as the agent tells it. Signed into the chain with `said_by`."""
+    def outcome(self, who: Caller, id: str, o: Outcome, *, unsent: bool = False) -> dict[str, Any]:
+        """What the rail said, as the agent tells it. Signed into the chain with `said_by`.
+        `unsent`: the agent says so itself, and no rail did."""
         refuse_cards(o)
         if o.intent != id:
             raise PayError("id_mismatch", "The outcome names a different payment")
@@ -56,11 +58,14 @@ class Bank(Core):
             a = need(tx, "authorization", id)
             if a.body["by"] != who.subject:
                 raise PayError("wrong_agent", "Another agent asked for this payment")
+            if unsent and (a.body.get("outcome") or {}).get("status") in REACHED:
+                raise PayError("already_sent", "We were told that the rail had this payment. Say "
+                               "what became of it instead")  # fmt: skip
             return self._told(tx, a, replace(o, raw={}), "agent", who.subject)
 
     def void(self, who: Caller, id: str) -> dict[str, Any]:
         """The agent says it never sent the payment. The budget waits for a `release`."""
-        return self.outcome(who, id, Outcome(id, "voided", at=self.now()))
+        return self.outcome(who, id, Outcome(id, "voided", at=self.now()), unsent=True)
 
     def release(self, who: Caller, id: str, note: str = "") -> dict[str, Any]:
         """A person has checked that no money moved, and gives the budget back. Refused while

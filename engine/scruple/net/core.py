@@ -35,7 +35,7 @@ from .model import Body, Caller, Db, Doc, Kind, Tx
 
 SAYABLE = frozenset({"payee", "message", "agent"})
 MAX_NAME = 100
-MAY_HAVE_MOVED = frozenset({"succeeded", "authorized", "pending", "refunded", "unknown"})
+MAY_HAVE_MOVED = frozenset({"succeeded", "authorized", "pending", "refunded"})
 
 
 def refuse_cards(*said: Any) -> None:
