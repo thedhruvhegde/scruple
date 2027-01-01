@@ -91,9 +91,10 @@ def deliver(
     sleep: Callable[[float], None] = time.sleep,
     say: Callable[[str], None] = print,
 ) -> bool:
-    """Each receipt once, in order, with two more tries if the handler does not answer 2xx."""
-    good = True
-    for r in receipts:
+    """Each receipt once, in order, with two more tries if the handler does not answer 2xx.
+    Stops at the first that reaches nobody."""
+    good, all = True, list(receipts)
+    for n, r in enumerate(all):
         made, id = event(r, int(now())), f"msg_{r.digest[:24]}"
         body = json.dumps(made).encode()
         for wait in (1, 3, 0):
@@ -108,4 +109,7 @@ def deliver(
         good = good and ok
         said = f"{status or 'no answer'}{'' if ok else '  gave up'}"
         say(f"{made['type']:<24} {r.digest[:12]}  {said}")
+        if not status:
+            say(f"Nobody answers at {url}, so {len(all) - n} receipt(s) were not sent.")
+            break
     return good

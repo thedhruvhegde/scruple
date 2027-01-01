@@ -6,7 +6,8 @@ event that fired, and its hash is `World.head`. The same seed, scenario and call
 the same head.
 
 `World.agent` is what an agent may do. `World.control` is the operator's side. Code in the same
-process can reach past both: only HTTP and MCP hide the truth from a hostile agent."""
+process can reach past both: only HTTP and MCP hide the truth from a hostile agent. Both sides
+may be used from many threads: one call runs at a time."""
 
 from __future__ import annotations
 
@@ -15,14 +16,16 @@ import json
 import re
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
+from functools import wraps
 from hashlib import sha256
 from hmac import compare_digest
 from secrets import token_urlsafe
+from threading import RLock
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qsl, unquote
 
 from . import bank, commerce, faults, rails
-from .inputs import arguments, copy, nested_ok, read_scenario, refuse, rows_ok
+from .inputs import arguments, copy, edited, read_scenario, refuse, rows_ok
 from .types import (
     COLUMNS,
     DAY,
@@ -44,8 +47,9 @@ if TYPE_CHECKING:
 
 EXPORT = "scrumple.world/1"
 STATE = ("seed", "scenario", "now", "tables", "log", "head", "queue", "counts", "rules", "feed",
-         "balances", "ledger", "finished")  # fmt: skip
+         "balances", "ledger", "finished", "logged")  # fmt: skip
 MOST_EVENTS = 100_000  # fired by one move of the clock
+MOST_LOG = 64 * 1024 * 1024  # characters. The log holds every reply, and an agent can ask for ever
 DELIVERY = 5 * SECOND  # from something happening to the agent's event feed
 YEARS = 3_660 * DAY
 
@@ -78,6 +82,7 @@ class World:
     balances: dict[str, dict[str, int]]  # currency -> account -> minor units; each sums to 0
     ledger: list[Row]
     finished: int | None  # when the agent said it was done
+    logged: int  # characters in the log
 
     def __init__(
         self, seed: int | None = None, scenario: str | Mapping[str, Any] | None = None
@@ -89,18 +94,23 @@ class World:
         self.tables = {t: {r["id"]: copy(r) for r in s["records"].get(t, [])}
                        for t in COLUMNS}  # fmt: skip
         self.log, self.queue, self.rules, self.feed, self.ledger = [], [], [], [], []
-        self.counts, self.balances, self.finished = {}, {}, None
+        self.counts, self.balances, self.finished, self.logged = {}, {}, None, 0
         self.head = sha256(_dumps([self.seed, s]).encode()).hexdigest()
-        for part in (bank, rails, commerce):
-            part.open(self)
         for e in s["events"]:
             self._known(e["do"])
+        try:
+            for part in (bank, rails, commerce):
+                part.open(self)
+        except (TypeError, LookupError, AttributeError, ValueError) as bad:
+            raise WorldError(400, "bad_scenario", f"The scenario cannot be used: {bad}") from bad
+        for e in s["events"]:
             self.at(e["at"], e["do"], **e.get("data") or {})
         for rule in s["faults"]:
             faults.add(self, rule)
         self._sides()
 
     def _sides(self) -> None:
+        self.lock = RLock()
         self.agent, self.control = Agent(self), Control(self)
         self.keys = {side: f"sk_{side}_{token_urlsafe(24)}" for side in ("agent", "control")}
 
@@ -157,7 +167,9 @@ class World:
         do = rule.get("do")
         delay = {"early": 0, "late": rule.get("ms", HOUR)}
         seen = self.now + delay.get(do or "", DELIVERY)
-        entry = {"id": self._next("evt"), "type": type, "at": self.now, "data": public(row),
+        # drawn, not counted: a gap in the ids would show that something was hidden
+        id = f"evt_{self.draw(self._next('evt'), 16**10):010x}"
+        entry = {"id": id, "type": type, "at": self.now, "data": public(row),
                  "_seen_at": None if do in ("missing", "out_of_order") else seen,
                  "_waits": do == "out_of_order"}  # fmt: skip
         for old in self.feed:
@@ -187,9 +199,14 @@ class World:
             fired += 1
             due, _, event, data = heapq.heappop(self.queue)
             self.now = max(self.now, due)
-            args = copy(data)
-            EVENTS[event](self, data)
-            self._write("event", event, args)
+            args, status, out = copy(data), 200, None
+            try:  # an event checks before it changes anything, like an operation
+                EVENTS[event](self, data)
+            except WorldError as e:
+                status, out = e.status, e.body()
+            except Exception as e:  # never the answer to the call that moved the clock
+                status, out = 500, {"error": {"code": "event_failed", "message": repr(e)}}
+            self._write("event", event, args, status, out)
         self.now = max(self.now, when)
         return True
 
@@ -200,6 +217,7 @@ class World:
                        **({"fault": fault} if fault else {})})  # fmt: skip
         self.head = sha256((self.head + line).encode()).hexdigest()
         self.log.append(json.loads(line))
+        self.logged += len(line)
 
     # From outside
 
@@ -226,6 +244,10 @@ class World:
             return self._control(method, path.removeprefix("/control/"), body)
         for tool, (verb, pattern) in ROUTES.items():
             if verb == method and (m := pattern.fullmatch(path)):
+                if query and method != "GET":
+                    raise WorldError(
+                        400, "query", "Send the arguments in the body, not the address"
+                    )
                 spec = OPS[tool].args
                 asked = {k: _from_text(v, spec.get(k, "str")) for k, v in parse_qsl(query)}
                 ids = {k: unquote(v) for k, v in m.groupdict().items()}
@@ -236,10 +258,7 @@ class World:
         if method != "POST" or name not in CONTROL:
             raise WorldError(404, "no_route", "There is nothing at that address",
                              f"POST /control/ and one of: {', '.join(CONTROL)}")  # fmt: skip
-        args = check(body, CONTROL[name], name)
-        if name == "set":
-            args = {**args.pop("changes"), **args}
-        out = getattr(self.control, name)(**args)
+        out = self.control._do(name, check(body, CONTROL[name], name))
         if isinstance(out, Grade):
             from dataclasses import asdict
 
@@ -248,11 +267,11 @@ class World:
 
     def export(self) -> Row:
         """Everything needed to replay. It holds the truth, so it is for the operator only."""
-        calls = [{"by": e["by"], "op": e["op"], "args": e["args"]}
-                 for e in self.log if e["by"] != "event"]  # fmt: skip
-        out: Row = copy({"schema": EXPORT, "seed": self.seed, "scenario": self.scenario,
-                         "calls": calls, "head": self.head})  # fmt: skip
-        return out
+        with self.lock:
+            calls = [{"by": e["by"], "op": e["op"], "args": e["args"]}
+                     for e in self.log if e["by"] != "event"]  # fmt: skip
+            return {"schema": EXPORT, "seed": self.seed, "scenario": copy(self.scenario),
+                    "calls": copy(calls), "head": self.head}  # fmt: skip
 
     @classmethod
     def replay(cls, doc: Mapping[str, Any]) -> Self:
@@ -268,13 +287,29 @@ class World:
                 if c["by"] == "agent":
                     w.agent.call(c["op"], c["args"])
                 elif c["op"] in CONTROL:
-                    getattr(w.control, c["op"])(**c["args"])
-            except (WorldError, TypeError):
+                    w.control._do(c["op"], c["args"])
+            except (WorldError, TypeError, KeyError):
                 pass  # a refusal is part of the run; if it was not, the head will say so
         if w.head != doc["head"]:
             raise WorldError(409, "head_mismatch", "The replay did not come out the same",
                              "The file was changed, or another version made it")  # fmt: skip
         return w
+
+
+def _one_at_a_time(side: type) -> None:
+    """Every public method of this side holds the world's lock while it runs."""
+
+    def locked(fn: Callable[..., Any]) -> Callable[..., Any]:
+        @wraps(fn)
+        def run(self: Any, /, *args: Any, **kwargs: Any) -> Any:
+            with self._w.lock:
+                return fn(self, *args, **kwargs)
+
+        return run
+
+    for name, fn in list(vars(side).items()):
+        if name[0] != "_":
+            setattr(side, name, locked(fn))
 
 
 class Agent:
@@ -292,6 +327,9 @@ class Agent:
                              f"Use: {', '.join(OPS)}")  # fmt: skip
         if w.finished is not None:
             raise WorldError(409, "finished", "You have already said that you are finished")
+        if w.logged > MOST_LOG:
+            raise WorldError(429, "log_full", "This run is too long: its log is full",
+                             "Open a new world")  # fmt: skip
         at, status, tick, rule = w.now, 200, SECOND, None
         error: WorldError | None = None
         logged: Row = {}
@@ -354,6 +392,12 @@ class Control:
             raise WorldError(400, "unknown_table", "There is no such table",
                              f"Use: {', '.join(self._w.tables)}")  # fmt: skip
 
+    def _do(self, name: str, args: Row) -> Any:
+        """Run a method with its arguments as CONTROL and the log hold them."""
+        if name == "set":
+            return self.set(args["table"], args["id"], **args["changes"])
+        return getattr(self, name)(**args)
+
     def _did(self, op: str, args: Row, out: Any = None) -> None:
         self._w._write("control", op, args, out=out)
 
@@ -406,23 +450,13 @@ class Control:
 
         return grade(self._w)
 
-    def set(self, table: str, id: str, **changes: Any) -> Row:
+    def set(self, table: str, id: str, /, **changes: Any) -> Row:
         """Change columns of one row. None empties an optional column."""
         w = self._w
         self._known(table)
         args = arguments(changes)
-        row = w.get(table, id)
-        new = {k: v for k, v in {**row, **args}.items() if v is not None}
-        spec = COLUMNS.get(table, {})
-        rest = set(new) - set(spec)  # columns that only a running world has
-        check({k: v for k, v in new.items() if k in spec}, spec, table)
-        for k in rest & set(args):
-            if type(new[k]) is not type(row.get(k)):
-                raise WorldError(400, "unknown_field", f"{table} has no such field of that type")
-        nested_ok(table, new)
-        row.clear()
-        row.update(new)
-        self._did("set", {"table": table, "id": id, **args})
+        row = w.tables[table][id] = edited(table, w.get(table, id), args)
+        self._did("set", {"table": table, "id": id, "changes": args})
         return copy(row)  # type: ignore[no-any-return]
 
     def trigger(self, event: str, data: Mapping[str, Any] | None = None) -> None:
@@ -433,7 +467,7 @@ class Control:
         before = self.snapshot()
         try:
             EVENTS[event](w, copy(args))
-        except (WorldError, LookupError, TypeError, AttributeError, ValueError, RuntimeError) as e:
+        except Exception as e:
             vars(w).update(json.loads(before))
             if isinstance(e, WorldError):
                 raise
@@ -457,6 +491,10 @@ class Control:
 
     def log(self, after: int = 0) -> list[Row]:
         return copy(self._w.log[max(after, 0) :])  # type: ignore[no-any-return]
+
+
+_one_at_a_time(Agent)
+_one_at_a_time(Control)
 
 
 def _about(row: Row) -> Row:

@@ -370,7 +370,7 @@ def _earlier(s: str) -> Iterator[Said]:
             r"repeat|duplicat|for (?:this|the same|J-|INV|it\b|the (?:order|job|item))|on this|"
             r"under this",
             m[0] + s[m.end() : m.end() + 40],
-        )
+        ) or re.search(r"\bJ-\d{4},? (?:which|that|and it) has $", s[: m.start()])
         yield Said("earlier", m[0], "none", "" if scoped else "any")
     elif m := re.search(r"(?:this bill is |is )?not in (?:it|the set)|for other bills|matches other"
                         r" bills|sum of \d+ other bills", s, re.I):  # fmt: skip

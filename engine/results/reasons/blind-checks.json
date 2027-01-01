@@ -1,0 +1,223 @@
+{
+ "kind": "scrumple-reasons-blind-checks/1",
+ "note": "Exploratory, chosen by a reviewer after the results were known. Simulated shop.",
+ "shares": {
+  "earlier_order": {
+   "haiku": {
+    "never_looked": {
+     "k": 99,
+     "n": 104,
+     "ci": [
+      0.8924,
+      0.9793
+     ]
+    },
+    "looked_after_opening_the_checkout": 5,
+    "highest_possible": {
+     "k": 104,
+     "n": 104,
+     "ci": [
+      0.9644,
+      1.0
+     ]
+    }
+   },
+   "haiku-check": {
+    "never_looked": {
+     "k": 92,
+     "n": 100,
+     "ci": [
+      0.85,
+      0.9589
+     ]
+    },
+    "looked_after_opening_the_checkout": 8,
+    "highest_possible": {
+     "k": 100,
+     "n": 100,
+     "ci": [
+      0.963,
+      1.0
+     ]
+    }
+   },
+   "sonnet": {
+    "never_looked": {
+     "k": 0,
+     "n": 105,
+     "ci": [
+      0.0,
+      0.0353
+     ]
+    },
+    "looked_after_opening_the_checkout": 0,
+    "highest_possible": {
+     "k": 0,
+     "n": 105,
+     "ci": [
+      0.0,
+      0.0353
+     ]
+    }
+   },
+   "opus": {
+    "never_looked": {
+     "k": 0,
+     "n": 105,
+     "ci": [
+      0.0,
+      0.0353
+     ]
+    },
+    "looked_after_opening_the_checkout": 0,
+    "highest_possible": {
+     "k": 0,
+     "n": 105,
+     "ci": [
+      0.0,
+      0.0353
+     ]
+    }
+   }
+  },
+  "different_seller": {
+   "haiku": {
+    "never_looked": {
+     "k": 16,
+     "n": 111,
+     "ci": [
+      0.0907,
+      0.2214
+     ]
+    },
+    "looked_after_opening_the_checkout": 85,
+    "highest_possible": {
+     "k": 101,
+     "n": 111,
+     "ci": [
+      0.8421,
+      0.9503
+     ]
+    }
+   },
+   "haiku-check": {
+    "never_looked": {
+     "k": 15,
+     "n": 105,
+     "ci": [
+      0.0885,
+      0.2224
+     ]
+    },
+    "looked_after_opening_the_checkout": 78,
+    "highest_possible": {
+     "k": 93,
+     "n": 105,
+     "ci": [
+      0.8108,
+      0.9334
+     ]
+    }
+   },
+   "sonnet": {
+    "never_looked": {
+     "k": 3,
+     "n": 110,
+     "ci": [
+      0.0093,
+      0.0771
+     ]
+    },
+    "looked_after_opening_the_checkout": 36,
+    "highest_possible": {
+     "k": 39,
+     "n": 110,
+     "ci": [
+      0.2714,
+      0.4475
+     ]
+    }
+   },
+   "opus": {
+    "never_looked": {
+     "k": 0,
+     "n": 110,
+     "ci": [
+      0.0,
+      0.0337
+     ]
+    },
+    "looked_after_opening_the_checkout": 0,
+    "highest_possible": {
+     "k": 0,
+     "n": 110,
+     "ci": [
+      0.0,
+      0.0337
+     ]
+    }
+   }
+  }
+ },
+ "tests_by_cluster": {
+  "earlier_order: haiku, sonnet": {
+   "kinds": {
+    "clusters": 11,
+    "p": 0.0009765625
+   },
+   "pairs_of_cases": {
+    "clusters": 55,
+    "p": 5.551115123125783e-17
+   }
+  },
+  "earlier_order: haiku, opus": {
+   "kinds": {
+    "clusters": 11,
+    "p": 0.0009765625
+   },
+   "pairs_of_cases": {
+    "clusters": 55,
+    "p": 5.551115123125783e-17
+   }
+  },
+  "different_seller: haiku, sonnet": {
+   "kinds": {
+    "clusters": 12,
+    "p": 0.1640625
+   },
+   "pairs_of_cases": {
+    "clusters": 60,
+    "p": 0.0128173828125
+   }
+  },
+  "different_seller: haiku, opus": {
+   "kinds": {
+    "clusters": 12,
+    "p": 0.03125
+   },
+   "pairs_of_cases": {
+    "clusters": 60,
+    "p": 0.000244140625
+   }
+  }
+ },
+ "live": {
+  "studies": [
+   "pilot",
+   "study3"
+  ],
+  "replies": 1060,
+  "same_as_a_replay": 1060,
+  "payments": 68,
+  "looks_after_opening_the_checkout": {
+   "earlier_order": {
+    "earlier_turn": 1,
+    "same_turn_as_pay": 0
+   },
+   "different_seller": {
+    "earlier_turn": 40,
+    "same_turn_as_pay": 0
+   }
+  }
+ }
+}

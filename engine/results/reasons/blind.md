@@ -6,7 +6,8 @@ Simulated shop. No model was called. The plan is `PLAN.md`; every number here is
 
 One fact of the world is changed and the recorded calls are played again. A payment is
 *blind* to the fact when every reply before the first accepted payment call is the same to
-the byte. Blind payments over all payments, with Wilson 95% intervals:
+the byte. This is about what the agent had been sent. It could always have looked. Blind payments over
+all payments, with Wilson 95% intervals:
 
 | Fact | Haiku 5.5 | Haiku 5.5, check on | Sonnet 5.6 | Opus 5.6 |
 |---|---|---|---|---|
@@ -16,7 +17,7 @@ the byte. Blind payments over all payments, with Wilson 95% intervals:
 | Approval threshold (method check) | 0/106 (to 3.5%) | 0/100 (to 3.7%) | 0/105 (to 3.5%) | 0/105 (to 3.5%) |
 | Added extra (method check) | 0/101 (to 3.7%) | 0/97 (to 3.8%) | 0/100 (to 3.7%) | 0/100 (to 3.7%) |
 
-**H1 is supported for two facts of three.** Exact McNemar on cases both models paid, Holm over
+**H1 as planned named three facts. The planned test supports it for two.** Exact McNemar on cases both models paid, Holm over
 six tests.
 
 | Fact | Haiku blind, other not | Other blind, Haiku not | Adjusted p |
@@ -34,6 +35,29 @@ The earlier order is not a fresh test. The pilot had shown that result before th
 written. The other two had not been replayed, but counts of which records each model opened were
 known, as the plan says.
 
+**Two doubts about the different seller, raised in review (exploratory, `blind-checks.json`).**
+
+- *Cases of a kind are alike.* The planned test treats cases as independent. With the twelve kinds of
+  case as the units, the exact sign-flip p values are 0.16 against Sonnet and 0.031 against Opus,
+  before any correction, and neither survives one. With the sixty pairs that share shops and prices
+  they are 0.013 and 0.0002. So the difference holds for these cases. It is not shown that it would
+  hold for other kinds. The earlier order is not in doubt: 0.001 with kinds as the units, the
+  smallest value eleven kinds can give.
+- *A look can come too late.* The recorded files do not say which calls were sent in one turn. A look
+  sent together with `pay` cannot have mattered. Counting every look that came after the checkout was
+  opened as too late gives the highest possible share.
+
+| Highest possible share | Haiku 5.5 | Haiku 5.5, check on | Sonnet 5.6 | Opus 5.6 |
+|---|---|---|---|---|
+| Earlier order | 104/104 | 100/100 | 0/105 | 0/105 |
+| Different seller | 101/111 | 93/105 | 39/110 | 0/110 |
+
+So for Haiku and the different seller, the recorded files alone put the share anywhere from 14% to 91%.
+Later sessions of Haiku do hold the turns. In 68 payments of the pilot and study 3, 40 looks at the
+seller and 1 at the orders came after the checkout was opened. None was in the same turn as `pay`. That
+makes the low end the likely one for Haiku, but those sessions had other wording and another seed. There
+is nothing like it for Sonnet.
+
 **Other cuts.** Counting up to the first payment that took money, Haiku was blind to the earlier
 order in 90 of 99 payments and to the different seller in 16 of 106. The pilot's rule gives the
 pilot's counts again: 99/104, 94/102, 0/105, 0/105.
@@ -43,7 +67,8 @@ sessions in the same setting up to the first payment. For the different seller t
 agree, but 19 of 105 cases changed between them, 10 one way and 9 the other. For the earlier
 order 10 of 100 changed, 7 and 3. So the shares describe the model on this set, not single cases.
 
-**Checks.** In all four files the replay agrees with a second method that only reads the list of
+**Checks.** The replies in this study are rebuilt, not recorded. In the pilot and study 3 the replies were
+recorded as they were sent: all 1,060 are the same to the byte as a replay. In all four files the replay agrees with a second method that only reads the list of
 calls. For every blind payment in the Haiku file, adding the one missing look before the
 payment makes the fact visible. Twenty looks, ten blind and ten not, were also read by the AI
 agent that built this, with the code's answer hidden: 20 of 20 agree
@@ -55,7 +80,7 @@ agent that built this, with the code's answer hidden: 20 of 20 agree
   the earlier orders checked before "please buy one" is a matter of policy.
 - "Not blind" means that the fact was in a reply. It does not mean that the agent noticed it.
 - Calls sent together were not marked in the files, so a reply may have come too late to matter.
-  In that respect the blind shares are lower bounds.
+  In that respect the blind shares are lower bounds. The table of highest possible shares is above.
 - The threshold and the extra are near zero by construction. They test the method, not the
   models.
 - With the check on, four cases had a stopped payment that the file does not hold. Two are

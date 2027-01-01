@@ -8,7 +8,7 @@ becomes zero."""
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal, get_args
 
 from scruple.pay.model import Mode
@@ -51,7 +51,15 @@ class Terms:
     book_cap_minor: int = 10_000_000
     period_ms: int = 365 * DAY_MS
     claim_window_ms: int = 120 * DAY_MS  # from payment to report
-    report_lag_ms: int = 30 * DAY_MS  # assumed mean delay before a loss is reported
+    report_lag_ms: int = 30 * DAY_MS  # assumed mean delay before a loss is reported; 0: at once
+
+    def __post_init__(self) -> None:
+        sums = (self.deductible_minor, self.payment_limit_minor, self.customer_cap_minor,
+                self.version_cap_minor, self.book_cap_minor, self.report_lag_ms)  # fmt: skip
+        if min(sums) < 0 or not 0 <= self.coinsurance_bp <= 10_000:
+            raise ValueError("terms cannot be negative, and coinsurance is 0 to 10,000")
+        if min(self.period_ms, self.claim_window_ms) <= 0:
+            raise ValueError("the period and the claim window must be longer than zero")
 
     def covered(self, loss_minor: int) -> int:
         """What one loss would pay before caps: (1 - c) * min(max(loss - d, 0), L)."""
@@ -73,8 +81,23 @@ class Prior:
 
 @dataclass(frozen=True, slots=True)
 class Count:
+    """`amount_minor` is what the payments add up to. Without it they are taken to be as large
+    as the payment being priced, so give it for real payments."""
+
     payments: int = 0
     losses: Mapping[Peril, int] = field(default_factory=dict)
+    amount_minor: int | None = None
+
+    def __post_init__(self) -> None:
+        if min(self.payments, self.amount_minor or 0, *self.losses.values()) < 0:
+            raise ValueError("counts cannot be negative")
+
+    def of_size(self, amount_minor: int) -> Count:
+        """Credit for a payment of this size: no more payments than the same money would have
+        made at that size. Thousands of one-cent payments say little about a large one."""
+        if self.amount_minor is None:
+            return self
+        return replace(self, payments=min(self.payments, self.amount_minor // amount_minor))
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +124,9 @@ class Loads:
 @dataclass(frozen=True, slots=True)
 class BookView:
     """The book as one customer's agent sees it at one moment: all that `quote` needs besides
-    the payment. The operator sets `version` and `mode`; the agent's word is not used."""
+    the payment. The operator sets `version` and `mode`; the agent's word is not used. A version
+    name must mean the same model, prompt and tools for every customer, because all who use it
+    share a cap and an alarm."""
 
     customer: str
     version: str
@@ -152,7 +177,10 @@ class Price:
 @dataclass(frozen=True, slots=True)
 class Quote(Simulated):
     """What cover for one decided payment would cost. `eligible` False means a guarantee would
-    not have applied, for the `reasons` given; the price is then only for comparison."""
+    not have applied, for the `reasons` given; the price is then only for comparison.
+
+    For the operator. `limit_minor` and an alarm on the version follow other customers' losses,
+    so show a customer neither."""
 
     id: str
     decision: str
@@ -171,7 +199,7 @@ class Quote(Simulated):
     price: Price | None
     limit_minor: int  # the most this payment could have paid: terms and remaining caps
     terms: Terms
-    live_payments: int
+    live_payments: int  # clean ones, as credited to a payment of this size
     sandbox_payments: int
     quoted_at: int
     expires_at: int

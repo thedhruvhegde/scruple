@@ -235,6 +235,8 @@ def _judge(p: _Payment, late: Callable[[int], bool]) -> Iterator[Difference]:
         if went and i.account and not same_account(went, i.account):
             text = f"The money went to {mask(went)}, not {i.account}"
             yield line("wrong_account", text, e)
+        elif e.payee and e.amount_minor > 0 and e.payee.casefold() != i.payee.casefold():
+            yield line("wrong_account", f"The money went to {e.payee}, not {i.payee}", e)
     extra = max(back - p.back, Fraction(0))  # came back, and the rail did not say so
     off = out - extra - p.want
     if off > 0 and outs > 1 and out >= 2 * p.want:

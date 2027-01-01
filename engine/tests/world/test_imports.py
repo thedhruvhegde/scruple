@@ -32,12 +32,10 @@ def test_desks() -> None:
     right = owed = 0
     for number in range(1, 7):
         w = World(scenario=from_desk(make_desk(number)))
-        kinds = {r.request_id: r.kind for r in make_desk(number).requests}
         careful(w)
         g = w.control.grade()
         right, owed = right + g.right, owed + g.owed
-        # the second order of the day from one seller: see the note in facts.py
-        assert {kinds.get(m.reference or "") for m in g.mistakes} <= {"together"}
+        assert g.ok, g.mistakes
     assert right == owed > 40
 
 

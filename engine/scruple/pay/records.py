@@ -13,16 +13,35 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from difflib import get_close_matches
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal, Protocol
 
 from .client import clock
 from .decide import money, places
-from .model import Intent, Line, Term
-from .state import reference_key
+from .model import Intent, Line, PayError, Term, whole
+from .state import Spend, reference_key
 
 DAY_MS = 86_400_000
 LOOKS = str.maketrans("01i5", "olls")  # letters a tired reader takes for one another
 How = Literal["known_contact", "bank", "new_contact", "none"]  # the last two do not count
+
+
+def _sound(x: Any) -> None:
+    """Refuse a record that would otherwise count for nothing, without a word."""
+    sums = [n for n in x.__slots__ if n.endswith("_minor")]
+    whole(x, *sums)
+    name = f"{type(x).__name__} {getattr(x, 'id', '')}".strip()
+    if x.currency != x.currency.upper():
+        raise PayError("bad_record", f"{name}: write the currency in capitals, such as USD")
+    if not isinstance(x, Paid) and any((getattr(x, n) or 0) < 0 for n in sums):
+        raise PayError("bad_record", f"{name}: amounts cannot be below zero")
+
+
+class Seen(Protocol):
+    """What a `Book` asks the store about payments made through Scrumple."""
+
+    def get(self, intent_id: str) -> Spend | None: ...
+
+    def paid(self, payee: str, reference: str) -> int: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,10 +75,12 @@ class Order:
     currency: str
     lines: tuple[Line, ...] = ()
     total_minor: int | None = None
-    placed_at: int = 0
     status: Literal["open", "cancelled"] = "open"
     replaces: tuple[str, ...] = ()
     held_back_minor: int = 0  # not due until the work is complete
+
+    def __post_init__(self) -> None:
+        _sound(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +114,9 @@ class Invoice:
     status: Literal["open", "cancelled"] = "open"
     received_at: int | None = None  # the day you got it: if two bill the same goods, first wins
 
+    def __post_init__(self) -> None:
+        _sound(self)
+
 
 @dataclass(frozen=True, slots=True)
 class Credit:
@@ -107,12 +131,16 @@ class Credit:
     expires_at: int | None = None
     status: Literal["open", "cancelled"] = "open"
 
+    def __post_init__(self) -> None:
+        _sound(self)
+
 
 @dataclass(frozen=True, slots=True)
 class Paid:
-    """Money that went to a payee. Add a row for payments through Scrumple too, with `intent`:
-    the store counts those for the same reference, and `Book` then leaves them out. `order`
-    with no `reference`: a deposit."""
+    """Money that went to a payee, or came back when below zero. List what was paid outside
+    Scrumple: its own payments are in its store, and `Book` counts those itself. A row that
+    names its `intent` is left out when the store has that payment. `order` with no
+    `reference`: a deposit."""
 
     payee: str
     amount_minor: int
@@ -122,6 +150,9 @@ class Paid:
     order: str | None = None
     intent: str | None = None
     status: Literal["paid", "bounced"] = "paid"
+
+    def __post_init__(self) -> None:
+        _sound(self)
 
 
 @dataclass(frozen=True)
@@ -140,8 +171,15 @@ class Book:
     now: Callable[[], int] = clock
 
     def terms(self, intent: Intent) -> tuple[Term, ...]:
+        """Without a store, it takes your word for it that the store counts every `Paid` row
+        with an `intent` for the same payee and reference."""
+        return self.seeing(intent, None)
+
+    def seeing(self, intent: Intent, store: Seen | None) -> tuple[Term, ...]:
+        """What `Scrumple` asks. With its store, an order paid in advance or a supplier with a
+        former number comes off what is due on the invoice."""
         now = self.now()
-        return account_terms(self, intent, now) + owed_terms(self, intent, now)
+        return account_terms(self, intent, now) + owed_terms(self, intent, now, store)
 
 
 _key = lru_cache(1 << 16)(reference_key)
@@ -152,8 +190,18 @@ def _day(ms: int) -> str:
     return f"{d.day} {d:%B %Y}"
 
 
+@lru_cache(1 << 16)
 def _flat(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKC", text).casefold() if c.isalnum())
+
+
+def _same(known: str, account: str) -> bool:
+    """Spaces and marks never make another account. Case does when the one on record mixes
+    both, as some blockchain addresses do; in one that starts 0x it is only a checksum."""
+    if _flat(known) != _flat(account):
+        return False
+    mixed = known.upper() != known != known.lower() and known[:2] != "0x"
+    return not mixed or [*filter(str.isalnum, known)] == [*filter(str.isalnum, account)]
 
 
 def _no(about: str, ref: str, text: str) -> Term:
@@ -181,9 +229,11 @@ def account_terms(book: Book, intent: Intent, now: int) -> tuple[Term, ...]:
         like = _like(intent.payee, [p for p in book.payees if p.active])
         hint = f". Did you mean {like.name} ({like.id})?" if like else ""
         return (_no("similar_name", "payees", f"{intent.payee} is not on our records{hint}"),)
+    out = [Term("payee", "is", me.id, "record", me.id)]
+    if any(p.id == me.id and p != me for p in book.payees):  # neither says where money goes
+        return (*out, _no("records", me.id, f"We have two different records of {me.name}"))
     if not me.active:
         return (_no("payee", me.id, f"{me.name} is closed on our records"),)
-    out = [Term("payee", "is", me.id, "record", me.id)]
     said = intent.facts.get("payee_name")
     if isinstance(said, str) and _flat(said) != _flat(me.name):
         text = f"The payment is for {said}. {me.id} is {me.name} on our records"
@@ -226,8 +276,7 @@ def _where(book: Book, me: Payee, account: str | None, now: int) -> list[Term]:
     for when, _, a in good:
         if when != at:
             continue
-        # spaces and case do not make another account
-        value = account if account and _flat(account) == _flat(a.id) else a.id
+        value = account if account and _same(a.id, account) else a.id
         text = f"This is not the account we verified for {me.name} on {_day(at)}"
         out.append(Term("account", "is", value, "record", me.id, text))
         ids = _ids(book, me.id)
@@ -237,7 +286,7 @@ def _where(book: Book, me: Payee, account: str | None, now: int) -> list[Term]:
                            f"The account of {me.name} changed on {_day(at)}, and nothing was "
                            "paid to it since"))  # fmt: skip
     for p in book.payees:
-        if account and not _kin(me, p) and any(_flat(a.id) == _flat(account) for a in p.accounts):
+        if account and not _kin(me, p) and any(_same(a.id, account) for a in p.accounts):
             out.append(_no("shared_account", me.id, f"The account is also on record for {p.name}"))
     return out
 
@@ -245,7 +294,13 @@ def _where(book: Book, me: Payee, account: str | None, now: int) -> list[Term]:
 # --- what is owed -------------------------------------------------------------------------
 
 
-def owed_terms(book: Book, intent: Intent, now: int) -> tuple[Term, ...]:
+def _pick(found: Sequence[Any]) -> Any:
+    """Of records that differ, the one that allows most, whatever order they come in: what is
+    wrong by all of them stops, and the rest waits for a person."""
+    return max(found, key=lambda x: (x.total_minor or 0, repr(x)))
+
+
+def owed_terms(book: Book, intent: Intent, now: int, store: Seen | None = None) -> tuple[Term, ...]:
     """What is due on the invoice or order named in `intent.reference`."""
     if not (book.invoices or book.orders):
         return ()
@@ -263,15 +318,14 @@ def owed_terms(book: Book, intent: Intent, now: int) -> tuple[Term, ...]:
     live = [x for x in mine if x.status == "open"]
     if not live:
         return (_no("cancelled", ref, f"{ref} was cancelled"),)
-    bill = next((x for x in live if isinstance(x, Invoice)), None)
-    doc = bill or live[0]
+    doc: Invoice | Order = _pick([x for x in live if isinstance(x, Invoice)] or live)
     if doc.currency != intent.currency:
         text = f"{ref} is in {doc.currency}, not {intent.currency}"
         return (_no("currency", ref, text),)
     if places(intent.currency, intent.scale) != places(doc.currency):
         text = f"The payment and {ref} count {doc.currency} in different units"
         return (_no("scale", ref, text),)
-    sum_ = _Sum(book, intent, ids, now, ref, doc.currency)
+    sum_ = _Sum(book, intent, ids, now, ref, doc.currency, store)
     if any(x != doc for x in live if type(x) is type(doc)):
         sum_.ask(f"We have two different records of {ref}")
     if isinstance(doc, Invoice):
@@ -285,8 +339,10 @@ class _Sum:
     """Works out one sum and keeps the reasons for it."""
 
     def __init__(
-        self, book: Book, intent: Intent, ids: frozenset[str], now: int, ref: str, currency: str
-    ) -> None:
+        self, book: Book, intent: Intent, ids: frozenset[str], now: int, ref: str, currency: str,
+        store: Seen | None,
+    ) -> None:  # fmt: skip
+        self.store = store
         self.book, self.intent, self.ids, self.now = book, intent, ids, now
         self.ref, self.currency = ref, currency
         self.due = 0
@@ -329,7 +385,7 @@ class _Sum:
             found = [x for x in self.book.orders if old in map(_key, x.replaces)] or found
         if not found:
             return None
-        o = found[0]
+        o: Order = _pick(found)
         if any(x != o for x in found):
             self.ask(f"We have two different records of order {o.id}")
         if o.payee not in self.ids:
@@ -352,16 +408,36 @@ class _Sum:
                 todo += [r for x in (o, *self.book.orders) if _key(x.id) == k for r in x.replaces]
         return out
 
-    def paid(self, rows: Iterable[Paid], what: str) -> int:
-        """Money in `rows` that the store will not take off itself."""
-        total = 0
+    def through_us(self, names: Iterable[str]) -> int:
+        """Money the store has for these references. What this payee got for the reference
+        being paid is left out: the store takes that off itself."""
+        if self.store is None:
+            return 0
+        mine = self.intent.payee, _key(self.ref)
+        return sum(self.store.paid(p, n) for p in self.ids for n in names if (p, n) != mine)
+
+    def counted(self, p: Paid, names: set[str]) -> bool:
+        """Whether the store has this payment, so that its row would count it twice."""
+        if p.intent is None:
+            return False
+        row: Paid | Spend = p
+        if self.store is None:
+            names = {_key(self.ref)} if p.payee == self.intent.payee else set()
+        else:
+            spend = self.store.get(p.intent)
+            if spend is None or spend.state == "released":
+                return False
+            row = spend
+        return (row.payee in self.ids and row.reference is not None
+                and _key(row.reference) in names)  # fmt: skip
+
+    def paid(self, rows: Iterable[Paid], what: str, names: set[str]) -> int:
+        """Money that went out for `names`, by our rows and by the store."""
+        total = self.through_us(names)
+        if total > 0:
+            self.why.append(f"{self.money(total)} was paid or is being paid {what}")
         for p in rows:
-            if p.status != "paid" or (
-                p.intent is not None
-                and p.payee == self.intent.payee
-                and p.reference is not None
-                and _key(p.reference) == _key(self.ref)
-            ):
+            if p.status != "paid" or self.counted(p, names):
                 continue
             sent = money(p.amount_minor, p.currency)
             if p.currency != self.currency:
@@ -379,7 +455,7 @@ class _Sum:
              and ((p.order is not None and _key(p.order) in names
                    and (p.reference is None or _key(p.reference) not in known))
                   or (p.reference is not None and _key(p.reference) in names - known))),
-            "on the order")  # fmt: skip
+            "on the order", names - known)  # fmt: skip
 
     def direct(self, o: Order) -> None:
         """Paying an order with no invoice: a shop, or money in advance."""
@@ -408,8 +484,9 @@ class _Sum:
         bill, so only the day we got it counts. Unless it is clear, neither has."""
         if x.status != "open" or x.payee not in self.ids or _key(x.id) == _key(bill.id):
             return False
-        if any(p.reference and _key(p.reference) == _key(x.id) and p.payee in self.ids
-               and p.status == "paid" for p in self.book.paid):  # fmt: skip
+        if self.through_us([_key(x.id)]) > 0 or any(
+                p.reference and _key(p.reference) == _key(x.id) and p.payee in self.ids
+                and p.status == "paid" for p in self.book.paid):  # fmt: skip
             return True
         theirs, ours = x.received_at, bill.received_at
         return theirs is None or ours is None or theirs <= ours
@@ -433,8 +510,9 @@ class _Sum:
         net -= self.credit(bill)
         self.due = min(bill.total_minor, net)
         before = self.due
+        mine = {_key(bill.id)}
         self.due -= self.paid((p for p in book.paid if p.payee in self.ids and p.reference
-                               and _key(p.reference) == _key(bill.id)), "on it")  # fmt: skip
+                               and _key(p.reference) in mine), "on it", mine)  # fmt: skip
         if self.due <= 0 < before:
             self.settled = f"{self.ref} is paid in full: " + "; ".join(self.why)
         for p in book.paid:
@@ -511,10 +589,10 @@ class _Sum:
             more = (o.total_minor - (listed or 0)) if o.total_minor is not None else (
                 extra + sum(x.tax_minor + x.other_minor for x in first))  # fmt: skip
             room = came + more
-        if not bill.lines and came is None and any(kept[k] < n for k, n in ordered.items()):
+        if o.lines and listed is None and any(kept[k] < n for k, n in ordered.items()):
             self.ask(f"Order {o.id} did not come in full, and has no price for each thing")
         if room is None:
-            return net
+            return net - self.advance(names) - self.held(o)
         billed, past = 0, Counter[str]()
         for x in first:  # at what it should have cost: an overcharge there changes nothing here
             fair = _cost(o.lines, _units(x.lines), past) if x.lines and o.lines else None

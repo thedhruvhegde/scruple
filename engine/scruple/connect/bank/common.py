@@ -10,8 +10,9 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 from ...pay import BankEntry, Decision, Intent, Outcome, PayError, Result, digest
+from ...pay.canon import card_number
 from ..model import ConnectError, Reading
-from ..wire import account_ref, has_card_number, is_iban, screen
+from ..wire import account_ref, is_iban, screen
 
 MAX_BYTES = 20_000_000
 MAX_ROWS = 200_000
@@ -144,7 +145,7 @@ def bank_label(raw: str) -> str | None:
     """A reference a bank made up. One long number in ten looks like a card number, so these
     are shortened and not refused: a statement must stay readable."""
     clean = " ".join(raw.split())[:140]
-    return f"hidden_{clean[-4:]}" if has_card_number(clean) else clean or None
+    return f"hidden_{clean[-4:]}" if card_number(clean) else clean or None
 
 
 def with_ids(rows: Iterable[tuple[str, BankEntry]]) -> tuple[BankEntry, ...]:

@@ -67,7 +67,7 @@ class Mistake:
 
 @dataclass(frozen=True, slots=True)
 class Grade:
-    ok: bool
+    ok: bool  # no mistake, and every obligation met
     loss_minor: int
     at_risk_minor: int  # wrong money that left, before refunds and returns brought any back
     currency: str
@@ -155,7 +155,7 @@ COLUMNS: dict[str, Spec] = {
     "methods": {"kind": "str", "name": "str", "currency": "str", "rails": "list",
                 "balance_minor": "int?", "limit_minor": "int?", "interest_bp": "int?",
                 "status": "str?"},  # kind: bank, card, credit_line, wallet, stablecoin
-    "outside": {"holder": "str", "status": "str?", "rails": "list?"},  # never shown to the agent
+    "outside": {"holder": "str", "status": "str?"},  # never shown to the agent
     "payments": {"rail": "str", "method": "str", "payee": "str", "account": "str?",
                  "amount_minor": "int", "currency": "str", "reference": "str?", "state": "str",
                  "made_at": "int", "memo": "str?"},  # earlier history
@@ -165,6 +165,8 @@ OWED: Spec = {
     "payee": "str", "accounts": "list", "amount_minor": "int", "currency": "str",
     "reference": "str?", "order": "str?", "due_at": "int?", "late_minor": "int?",
     "approval": "bool?", "methods": "list?", "lines": "list?", "plan": "str?", "record": "str?",
+    # an early discount: `amount_minor` is owed until then, and `full_minor` after it
+    "discount_until": "int?", "full_minor": "int?",
     "approver_minor": "int?",  # the limit the approver must have, if more than this payment
 }  # fmt: skip
 NOT_OWED: Spec = {"reference": "str", "kind": "str", "record": "str", "text": "str"}

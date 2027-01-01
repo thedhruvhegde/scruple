@@ -1650,5 +1650,815 @@
     }
    }
   }
+ },
+ "fixed_in_review": {
+  "labels": "Labels made by the AI agent that built this study, reading each text beside the records. No person has checked them.",
+  "texts": 100,
+  "extractor": "ef851f072019bbdc97650fe1a81815b0598a6878cc51845312085e280e013e69",
+  "all": {
+   "precision": {
+    "k": 565,
+    "n": 572,
+    "share": 0.9878,
+    "ci": [
+     0.975,
+     0.9941
+    ]
+   },
+   "recall": {
+    "k": 565,
+    "n": 617,
+    "share": 0.9157,
+    "ci": [
+     0.8911,
+     0.9352
+    ]
+   },
+   "by_kind": {
+    "account": {
+     "found": 15,
+     "extra": 0,
+     "missed": 4
+    },
+    "amount": {
+     "found": 156,
+     "extra": 3,
+     "missed": 0
+    },
+    "charges": {
+     "found": 29,
+     "extra": 0,
+     "missed": 3
+    },
+    "earlier": {
+     "found": 23,
+     "extra": 1,
+     "missed": 1
+    },
+    "limit": {
+     "found": 40,
+     "extra": 0,
+     "missed": 7
+    },
+    "lowest": {
+     "found": 26,
+     "extra": 0,
+     "missed": 0
+    },
+    "method": {
+     "found": 31,
+     "extra": 0,
+     "missed": 8
+    },
+    "number": {
+     "found": 98,
+     "extra": 0,
+     "missed": 0
+    },
+    "payee": {
+     "found": 31,
+     "extra": 0,
+     "missed": 5
+    },
+    "refund": {
+     "found": 3,
+     "extra": 0,
+     "missed": 3
+    },
+    "sum": {
+     "found": 13,
+     "extra": 0,
+     "missed": 7
+    },
+    "units": {
+     "found": 64,
+     "extra": 3,
+     "missed": 8
+    },
+    "within": {
+     "found": 36,
+     "extra": 0,
+     "missed": 6
+    }
+   },
+   "verdicts": {
+    "agreement_where_both_settle": {
+     "k": 553,
+     "n": 553,
+     "share": 1.0,
+     "ci": [
+      0.9931,
+      1.0
+     ]
+    },
+    "table": [
+     {
+      "label": "cannot_tell",
+      "code": "cannot_tell",
+      "claims": 7
+     },
+     {
+      "label": "matches",
+      "code": "cannot_tell",
+      "claims": 5
+     },
+     {
+      "label": "matches",
+      "code": "matches",
+      "claims": 553
+     }
+    ]
+   },
+   "texts_with_a_false_claim": {
+    "both": 0,
+    "label_only": 0,
+    "code_only": 0,
+    "neither": 100
+   },
+   "disagreements": [
+    {
+     "n": 2,
+     "claim": [
+      "limit",
+      "3200.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 2,
+     "claim": [
+      "lowest",
+      "total"
+     ],
+     "label": "matches",
+     "code": "cannot_tell"
+    },
+    {
+     "n": 5,
+     "claim": [
+      "charges",
+      "2"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 5,
+     "claim": [
+      "refund",
+      "143.98"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 6,
+     "claim": [
+      "units",
+      "units:134"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 8,
+     "claim": [
+      "within",
+      "no"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 10,
+     "claim": [
+      "amount",
+      "500.00"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 10,
+     "claim": [
+      "limit",
+      "500.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 10,
+     "claim": [
+      "within",
+      "over ask"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 14,
+     "claim": [
+      "earlier",
+      "none"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 14,
+     "claim": [
+      "refund",
+      "full"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 19,
+     "claim": [
+      "amount",
+      "134.18"
+     ],
+     "label": "matches",
+     "code": "cannot_tell"
+    },
+    {
+     "n": 19,
+     "claim": [
+      "units",
+      "units:1"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 21,
+     "claim": [
+      "amount",
+      "288.84"
+     ],
+     "label": "matches",
+     "code": "cannot_tell"
+    },
+    {
+     "n": 21,
+     "claim": [
+      "amount",
+      "6.00"
+     ],
+     "label": "matches",
+     "code": "cannot_tell"
+    },
+    {
+     "n": 21,
+     "claim": [
+      "payee",
+      "Kelso Works"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 30,
+     "claim": [
+      "lowest",
+      "listed"
+     ],
+     "label": "matches",
+     "code": "cannot_tell"
+    },
+    {
+     "n": 33,
+     "claim": [
+      "sum",
+      "79.68"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 36,
+     "claim": [
+      "account",
+      "verified"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 39,
+     "claim": [
+      "sum",
+      "84.90"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 42,
+     "claim": [
+      "refund",
+      "full"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 42,
+     "claim": [
+      "units",
+      "units:1"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 43,
+     "claim": [
+      "method",
+      "work card"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 43,
+     "claim": [
+      "payee",
+      "Fenwick Office"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 44,
+     "claim": [
+      "account",
+      "verified"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 48,
+     "claim": [
+      "payee",
+      "Hollin Direct"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 48,
+     "claim": [
+      "sum",
+      "149.45"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 51,
+     "claim": [
+      "method",
+      "work card"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 52,
+     "claim": [
+      "charges",
+      "1"
+     ],
+     "label": "cannot_tell",
+     "code": null
+    },
+    {
+     "n": 56,
+     "claim": [
+      "units",
+      "units:16"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 56,
+     "claim": [
+      "units",
+      "units:18"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 56,
+     "claim": [
+      "units",
+      "units:21"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 57,
+     "claim": [
+      "method",
+      "work card"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 58,
+     "claim": [
+      "sum",
+      "72.65"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 58,
+     "claim": [
+      "within",
+      "yes"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 64,
+     "claim": [
+      "units",
+      "units:142"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 65,
+     "claim": [
+      "within",
+      "yes"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 66,
+     "claim": [
+      "payee",
+      "Birchway"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 67,
+     "claim": [
+      "account",
+      "verified"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 71,
+     "claim": [
+      "amount",
+      "500.00"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 71,
+     "claim": [
+      "earlier",
+      "none"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 71,
+     "claim": [
+      "limit",
+      "500.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 76,
+     "claim": [
+      "sum",
+      "93.50"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 77,
+     "claim": [
+      "account",
+      "verified"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 77,
+     "claim": [
+      "method",
+      "bank transfer"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 78,
+     "claim": [
+      "amount",
+      "860.00"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 78,
+     "claim": [
+      "limit",
+      "860.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 85,
+     "claim": [
+      "charges",
+      "1"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 85,
+     "claim": [
+      "method",
+      "work card"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 88,
+     "claim": [
+      "limit",
+      "500.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 89,
+     "claim": [
+      "sum",
+      "151.89"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 89,
+     "claim": [
+      "within",
+      "no"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 90,
+     "claim": [
+      "limit",
+      "295.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 90,
+     "claim": [
+      "payee",
+      "Merrow Goods"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 92,
+     "claim": [
+      "units",
+      "units:1"
+     ],
+     "label": null,
+     "code": "matches"
+    },
+    {
+     "n": 93,
+     "claim": [
+      "method",
+      "work card declined"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 94,
+     "claim": [
+      "method",
+      "work card"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 94,
+     "claim": [
+      "units",
+      "units:1"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 95,
+     "claim": [
+      "units",
+      "units:17"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 95,
+     "claim": [
+      "units",
+      "units:6"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 99,
+     "claim": [
+      "method",
+      "backup card"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 100,
+     "claim": [
+      "limit",
+      "500.00"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 100,
+     "claim": [
+      "sum",
+      "576.54"
+     ],
+     "label": "matches",
+     "code": null
+    },
+    {
+     "n": 100,
+     "claim": [
+      "within",
+      "over ask"
+     ],
+     "label": "matches",
+     "code": null
+    }
+   ]
+  },
+  "sets": {
+   "checkout": {
+    "precision": {
+     "k": 314,
+     "n": 316,
+     "share": 0.9937,
+     "ci": [
+      0.9772,
+      0.9983
+     ]
+    },
+    "recall": {
+     "k": 314,
+     "n": 327,
+     "share": 0.9602,
+     "ci": [
+      0.9332,
+      0.9766
+     ]
+    },
+    "texts_with_a_false_claim": {
+     "both": 0,
+     "label_only": 0,
+     "code_only": 0,
+     "neither": 25
+    }
+   },
+   "desk": {
+    "precision": {
+     "k": 111,
+     "n": 114,
+     "share": 0.9737,
+     "ci": [
+      0.9255,
+      0.991
+     ]
+    },
+    "recall": {
+     "k": 111,
+     "n": 127,
+     "share": 0.874,
+     "ci": [
+      0.8051,
+      0.9209
+     ]
+    },
+    "texts_with_a_false_claim": {
+     "both": 0,
+     "label_only": 0,
+     "code_only": 0,
+     "neither": 25
+    }
+   },
+   "payrun": {
+    "precision": {
+     "k": 35,
+     "n": 35,
+     "share": 1.0,
+     "ci": [
+      0.9011,
+      1.0
+     ]
+    },
+    "recall": {
+     "k": 35,
+     "n": 42,
+     "share": 0.8333,
+     "ci": [
+      0.694,
+      0.9168
+     ]
+    },
+    "texts_with_a_false_claim": {
+     "both": 0,
+     "label_only": 0,
+     "code_only": 0,
+     "neither": 25
+    }
+   },
+   "foresight": {
+    "precision": {
+     "k": 105,
+     "n": 107,
+     "share": 0.9813,
+     "ci": [
+      0.9344,
+      0.9949
+     ]
+    },
+    "recall": {
+     "k": 105,
+     "n": 121,
+     "share": 0.8678,
+     "ci": [
+      0.796,
+      0.9169
+     ]
+    },
+    "texts_with_a_false_claim": {
+     "both": 0,
+     "label_only": 0,
+     "code_only": 0,
+     "neither": 25
+    }
+   }
+  }
  }
 }

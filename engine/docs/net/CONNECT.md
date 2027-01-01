@@ -53,13 +53,61 @@ result = pay.authorize(readings.add(reading))
 print(result.decision.verdict)  # approve
 ```
 
-`readings.add` keeps what the message said, so that `Scrumple` can weigh it. `authorize` sets the
+`readings.add` keeps what the message said, so that `Scrumple` can weigh it. Pass on the intent it
+returns. It remembers 10,000 messages, in this process only: a payment whose limits it has forgotten
+is held, and after a restart you read the message again. `authorize` sets the
 money aside: call `pay.settle(outcome)` afterwards, or `pay.void(intent_id)` if you never paid. With
 a rail, call `pay.pay` instead and both steps are done for you.
 
 A message that cannot be read exactly raises `ConnectError`, with a `code`, a plain message and
 often a `fix`. Nothing in it was acted on. `reading.notes` lists what the message could not tell
 us. What a seller says about itself never confirms a payment: your records do that.
+
+## Other messages
+
+Every reader gives the same `Reading`, and the rest is as above.
+
+```python
+from scruple.connect import issuing, mpp, stripe, x402
+from scruple.pay import Line
+
+# MPP: the value of a WWW-Authenticate header
+header = mpp.EXAMPLE.replace("2027-01-01T00:05", "2099-01-01T00:05")
+print(mpp.read(header, ask).intent.amount_minor)  # 4200
+
+# x402: the PaymentRequired message. List the tokens you accept and what each is worth.
+coin = x402.read(x402.EXAMPLE, ask, assets=x402.USDC)
+print(coin.intent.account)  # 0x209693bc6afc0c5328ba36faf03c514ef312287c
+
+# A Stripe shared token: check the request that would create it. Sellers have a Stripe profile id.
+limits = {**stripe.EXAMPLE["usage_limits"], "expires_at": now // 1000 + 300}
+known = Ask("buyer", "office", now, reference="PO-7", lines=(Line("chair-oak", 2),),
+            payees={"profile_test_shop": "shop.example", "1234567890": "shop.example"})
+spt = stripe.read_shared_token({**stripe.EXAMPLE, "usage_limits": limits}, known)
+print(spt.intent.payee)  # shop.example
+
+# A card you issue: answer Stripe's question in time. Sellers have a card network id.
+cards = Scrumple(mandate, facts=[Orders()], signer=Signer(key))
+print(issuing.answer(cards, issuing.read_stripe(issuing.EXAMPLE, known))["approved"])  # True
+```
+
+A card network or a Stripe token does not say what is bought. `lines` is what the agent says it is
+buying. Your order can disagree with that and stop the payment. It is never proof of what the shop
+will charge for.
+
+An x402 seller reports what it took. We do not believe a smaller amount than was signed: the full
+amount stays counted until you look on the chain.
+
+For issued cards:
+
+- Check the event with `stripe.verify_signature` first, and answer no when reading it raises
+  `ConnectError`. A shop that asks for more on an authorization it already has is refused that way.
+- A hold is answered no, because the network does not wait. If you gave the debt a name in
+  `Ask.reference`, a person can `approve` the held result, and the shop's next try for the same
+  amount goes through, once. Without a name, a held card payment can never be made: raise the limit.
+- `answer` gives the payment's id in `metadata` as `scrumple_payment`. Settle with that id.
+- At most 32 slow checks wait at once for each `Scrumple`. The next is answered no. These, errors
+  and late answers are logged to `scrumple.issuing`.
 
 ## Send the receipt back
 
@@ -108,7 +156,40 @@ Two rules keep these from causing a second payment:
 never sees the payment API's key. The gateway reads each payment, asks Scrumple, and sends on only
 what was approved, written again from what was judged. This is stronger than a library inside the
 agent's own process, which a hostile agent can go around. It is a boundary only if the agent cannot
-read the gateway's memory and has no key of its own. The module's docstring shows how to start it.
+read the gateway's memory and has no key of its own.
+
+```python
+from scruple.connect.gateway import Gateway, Upstream, serve
+from scruple.pay import SqliteStore
+
+held = []  # show these to a person, who calls guarded.approve(result, by="their name")
+guarded = Scrumple(
+    mandate, facts=[Orders()], signer=Signer(key), store=SqliteStore("payments.db"),
+    on_result=lambda r: held.append(r) if r.decision.verdict == "hold" else None,
+)
+upstream = Upstream(
+    "https://api.psp.example", ("Authorization", "Bearer your-real-key-goes-here"),
+    reads=("/v1/invoices", "/v1/invoices/{id}"),
+)
+gateway = Gateway(
+    guarded, upstream, lambda call: Ask("buyer", "office", time.time_ns() // 1_000_000),
+    token="a-long-random-token-for-the-agent",
+)
+server = serve(gateway)  # then server.serve_forever()
+```
+
+- **Keep the store and the signing key on disk.** Without `store`, every restart forgets what was
+  spent, and the agent can spend the whole budget again.
+- The agent posts `payee`, `amount_minor`, `currency`, `rail` and `reference` to `/v1/payments`, and
+  may add `method`, `account`, `checkout`, `plan` and `memo`. The memo is for the person who
+  approves. It is not sent on, because no check covers it.
+- It answers 200 for a payment that was made, 202 for a held one, 402 for a stopped or declined one,
+  and 504 when nobody knows. After 202 and 504 the agent sends the same payment again.
+- The paths in `reads` must match exactly. A query string is refused.
+- One gateway has one payment call, and a `Scrumple` of its own. Two that share a budget share the
+  store.
+- The payment call fits our simulated world. A real provider needs its own `Route`. Nothing was
+  tested against a live one.
 
 ## Check a bank file before it goes to the bank
 
@@ -118,21 +199,67 @@ answers. The new file holds only the approved payments, with its counts and tota
 ```python
 from pathlib import Path
 
-from scruple.connect.bank import FileRail, read_pain001, write_approved
+from scruple.connect import books
+from scruple.connect.bank import (
+    FileRail, read_camt, read_pacs002, read_pain001, to_send, write_approved,
+)
+from scruple.pay import Book, Goods, Order, reconcile
 
 account_key = b"sixteen bytes or more"  # one secret for your records and your files
+
+# Your records, exported from your own accounting system. Never use a file a supplier sent.
+suppliers = books.suppliers(
+    Path("suppliers.csv").read_bytes(),
+    {"id": "No", "name": "Name", "account": "IBAN", "verified_at": "Checked"},
+    key=account_key, how="known_contact",  # how your people check an account
+)
+invoices = books.invoices(
+    Path("invoices.csv").read_bytes(),
+    {"id": "No", "payee": "Supplier", "total": "Total", "issued": "Date", "order": "Order"},
+    currency="USD", dates="ymd",
+)
+book = Book(
+    payees=suppliers, invoices=invoices,
+    orders=[Order("ORD-1", "V-1", "USD", total_minor=4200)], goods=[Goods("G-1", "ORD-1", ())],
+)
+
+# The file has suppliers' names, and your records have ids. This connects the two.
+names = Ask("buyer", "office", now, payees={p.name: p.id for p in suppliers})
+rail = FileRail()
+file_pay = Scrumple(mandate, rail=rail, facts=[book], signer=Signer(key))
 data = Path("payments.xml").read_bytes()  # a pain.001 from your accounting system
-file_pay = Scrumple(mandate, rail=FileRail(), facts=[], signer=Signer(key))
-payments = read_pain001(data, ask=Ask("buyer", "office", now), key=account_key)
+payments = read_pain001(data, names, key=account_key)
 results = [file_pay.pay(p.reading.intent) for p in payments]
-new = {r.intent.id: r.decision for r in results if r.outcome and r.outcome.code is None}
-if new:
-    approved = write_approved(data, new, Ask("buyer", "office", now), key=account_key, now=now)
+print([r.decision.verdict for r in results])  # ['approve']
+if new := to_send(results):  # approved, and in no file yet
+    approved = write_approved(data, new, names, key=account_key,
+                              now=time.time_ns() // 1_000_000)
+
+# Later: the bank's answer, and then its statement.
+sent = read_pain001(approved, names, key=account_key)
+for answer in read_pacs002(Path("status.xml").read_bytes(), sent):
+    if answer.intent.startswith("bank:"):
+        print("The bank names a payment we cannot place", answer.intent)
+    else:
+        file_pay.settle(rail.hear(answer))
+entries = read_camt(Path("statement.xml").read_bytes(), key=account_key, sent=sent,
+                    payees=names.payees)
+print(reconcile(file_pay.receipts, entries))  # ()
 ```
 
-With no records in `facts`, every payment in this example is held: nobody has confirmed the supplier
-or the account. Load your suppliers and invoices with `connect.books` and pass them in a `pay.Book`.
-The same `account_key` must be used for both, or no account will match.
+A decision lasts ten minutes, so write the file straight after the checks, and write each approval
+into one file only. `FileRail()` and a `Scrumple` without a store forget everything on a restart. In
+real use pass both a place on disk. Without records in `facts`, every payment is held.
+
+- A `pain.001` field that could send the money elsewhere and that we do not check, such as an
+  intermediary bank or an instruction to the supplier's bank, is refused by name, with the file.
+- A bank that is plainly not the IBAN's own is refused. Two banks of one country can look alike, and
+  for an account without an IBAN we compare the national bank code and not a BIC beside it.
+- A payment for someone behind the account holder is read as "Holder for Other".
+- `reconcile` compares the name the bank prints with the payee. Map every spelling your bank uses to
+  your own id in `payees`, or it reports `wrong_account`.
+- **We write no NACHA file.** `nacha.read` tells you what would be held or stopped, and the original
+  file still has those payments in it. Take them out before it goes to the bank.
 
 ## Rule packs
 
@@ -149,8 +276,8 @@ def given(intent):
     return {}
 
 
-pay = Scrumple(mandate, facts=[Orders(), PackFacts(PACK, given)])
-print(pay.authorize(reading.intent).decision.verdict)  # hold
+pay = Scrumple(mandate, facts=[Orders(), readings, PackFacts(PACK, given)])
+print(pay.authorize(readings.add(reading)).decision.verdict)  # hold
 ```
 
 Each module's docstring lists the fields it reads. Missing consent holds a payment, and a person
@@ -224,16 +351,15 @@ system.
 
 | Format | What works | What is modelled or left out |
 |---|---|---|
-| AP2 0.2, Verifiable Intent, Visa (`guard_bridge`) | Signatures checked with keys you trust. Signed limits become limits of the payer | Full engine only. The Visa payment container is our guess, because its fields are not public |
-| ACP, KYAPay (`guard_bridge`) | Signatures and fields checked. Limits can stop a payment and never confirm one | Full engine only. These limits come from the agent's side |
+| AP2 0.2, Verifiable Intent, Visa (`guard_bridge`) | Signatures checked with keys you trust. Signed limits become limits of the payer | Full engine only. A note, and no hold, when `Ask.host` is not a site you know as the seller's. A message that names an account is held until your records confirm it. The Visa payment container is our guess, because its fields are not public |
+| ACP, KYAPay (`guard_bridge`) | Signatures and fields checked. Limits can stop a payment and never confirm one | Full engine only. These limits come from the agent's side. An ACP payment is held unless `Ask.host` is a site you know as the seller's |
 | UCP 2026-08-25 (`ucp`) | A checkout that is ready to pay. Signals from others are listed, not verified | The checkout is unsigned, and an AP2 signature inside it is not checked. We assume a card pays |
 | MPP (`mpp`) | One-time charges by `card` and `stripe`, and the receipt | Sessions, subscriptions and on-chain methods are refused |
 | x402 v2 (`x402`) | `exact` and `upto`, judged at the most the seller can take | EVM networks only. The wallet's signature is not checked. Other schemes are refused |
 | Stripe shared payment tokens (`stripe`) | The request that would create one, and webhook signatures | A preview API. We checked no token that Stripe issued |
-| Stripe Issuing (`issuing`) | The real-time request, answered in 1.5 seconds by default | A hold is answered as a no. An approval is not a cap: a shop can capture more |
-| Any other card issuer (`issuing`) | One plain JSON shape | The shape is our own, so you write the mapping |
+| Stripe Issuing (`issuing`) | The real-time request, answered in 1.5 seconds by default | A hold is answered as a no, and so is a request to raise an earlier amount. An approval is not a cap: a shop can capture more |
 | ISO 20022 `pain.001`, `pain.002`, `pacs.002`, `camt.053`, `camt.054` (`bank`) | Read. `pain.001` is also written again with approved payments only | Banks add rules of their own, which we do not know. XML signatures are not read |
-| NACHA files (`bank.nacha`) | Layout checked, and credits read | Files with debits, returns or international entries are refused. Nacha's own rules are not checked |
+| NACHA files (`bank.nacha`) | Layout checked, and credits read. Not written | Files with debits, returns or international entries are refused. Nacha's own rules are not checked |
 | BAI2 (`bank.bai2`) | Statement entries, with every total checked | The format does not name the other party |
 | CSV statements and lists (`bank.table`, `books`) | Any export, by column mapping | One ready mapping, for the CSV export from Stripe's balance report. It was made from public documents and not run on a real export |
 | UCP signal (`outbound`) | Written and read | UCP lets any third party add a signed entry. The name, the payload and the signing rule are ours |
@@ -241,7 +367,8 @@ system.
 | x402 `payment-identifier`, MPP `Payment-Receipt` (`outbound`) | Written | Neither is signed by us |
 
 Amounts are exact or refused, never rounded. Set the same `scale` on the mandate and the `Ask` to
-count parts of a cent. Card numbers are refused in every field where one could be read.
+count parts of a cent. Card numbers written in a usual way are refused in every field where one could
+be read. That catches accidents. Someone who wants to hide a number, in words for example, can.
 
 ## Sources
 

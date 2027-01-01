@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from . import bank
-from .railrules import CODES, FAILED, PAID, RAILS
+from .railrules import CODES, PAID, RAILS
 from .types import Row, WorldError, public
 
 if TYPE_CHECKING:
@@ -25,6 +25,12 @@ def new_row(w: World, **given: Any) -> Row:
 def cost_of(w: World, p: Row, amount_minor: int) -> int:
     """An amount of the payment in the currency of the account that pays it."""
     return bank.convert(w, amount_minor, p["currency"], w.get("methods", p["method"])["currency"])
+
+
+def part_cost(w: World, p: Row, before: int, amount_minor: int) -> int:
+    """What a part adds to the cost of the parts before it, so that rounding each part neither
+    makes nor loses money."""
+    return cost_of(w, p, before + amount_minor) - cost_of(w, p, before)
 
 
 def home_value(w: World, p: Row, cost: int) -> int:
@@ -52,8 +58,6 @@ def go(w: World, p: Row, state: str, code: str | None = None) -> None:
     w.emit(f"payment.{state}", p)
     if state in PAID:
         w.hook("payment.paid", p)
-    elif state in FAILED:
-        w.hook("payment.failed", p)
 
 
 def set_windows(p: Row, paid_at: int) -> None:
@@ -76,9 +80,9 @@ def fault_at(w: World, on: str, p: Row) -> Row:
 
 
 def send_out(w: World, p: Row, amount_minor: int) -> None:
-    cost = cost_of(w, p, amount_minor)
+    cost = part_cost(w, p, p["taken_minor"], amount_minor)
     p["taken_minor"] += amount_minor
-    p["debit_minor"] += home_value(w, p, cost)
+    p["debit_minor"] = home_value(w, p, cost_of(w, p, p["taken_minor"]))
     bank.debit(w, p["method"], cost, _other(p), p["id"], statement_text(w, p))
 
 
@@ -87,10 +91,9 @@ def bring_back(w: World, p: Row, amount_minor: int | None = None) -> bool:
     left = p["taken_minor"] - p["refunded_minor"]
     amount = left if amount_minor is None else min(amount_minor, left)
     if amount > 0:
-        cost = cost_of(w, p, amount)
+        cost = part_cost(w, p, p["refunded_minor"], amount)
         p["refunded_minor"] += amount
-        rest = p["debit_minor"] - p["back_minor"]
-        p["back_minor"] += rest if amount == left else min(home_value(w, p, cost), rest)
+        p["back_minor"] = home_value(w, p, cost_of(w, p, p["refunded_minor"]))
         bank.credit(w, p["method"], cost, _other(p), p["id"], statement_text(w, p))
     return bool(amount >= left)
 

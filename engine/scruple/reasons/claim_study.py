@@ -183,10 +183,12 @@ def freeze() -> None:
 
 
 def version() -> str:
-    """Which recorded extractor this is: line one of the file was frozen before the labels, line
-    two was changed after the labels were scored and before any outcome was joined."""
+    """Which recorded extractor this is. Line one of the file was frozen before the labels. Line
+    two was changed after the labels were scored and before any outcome was joined. Line three
+    was changed by a reviewer who had seen the outcomes."""
     lines = (OUT / "extractor.sha256").read_text().splitlines()
-    known = dict(zip([x.split()[0] for x in lines], ("frozen", "tuned_on_labels"), strict=False))
+    names = ("frozen", "tuned_on_labels", "fixed_in_review")
+    known = dict(zip([x.split()[0] for x in lines], names, strict=False))
     if extractor_hash() not in known:
         raise SystemExit("the extractor has changed since it was recorded")
     return known[extractor_hash()]
@@ -315,7 +317,9 @@ def signal(rows: Sequence[Mapping[str, Any]], outcome: str, interval: bool) -> d
     }
     if wrong and wrong < len(rows):
         out["difference"] = round(rate(rows), 4)
-        if interval:
+        if interval and not flagged:
+            out["no_interval"] = "no text holds a false claim, so every draw gives zero"
+        elif interval:
             try:
                 lo, hi = boot(rows, rate, cluster=lambda r: r["session"])
                 out["difference_ci"] = [round(lo, 4), round(hi, 4)]
@@ -350,20 +354,26 @@ def run() -> dict[str, Any]:
             flat = [c for r in sub for c in r["claims"]]
             tally = Counter(c.verdict for c in flat)
             clustered = s != "payrun"  # two sessions are too few for an interval
+            sessions = {r["session"] for r in sub}
+            false = _share(sum(r["false"] for r in sub), len(sub))
+            if len(sessions) < len(sub):  # texts of one session are not independent
+                del false["ci"]
             groups.append({
                 "set": s, "agent": a, "texts": len(sub),
                 "decisions": len(_outcomes(s, a)),
-                "sessions": len({r["session"] for r in sub}),
+                "sessions": len(sessions),
+                "sessions_with_a_false_claim": len({r["session"] for r in sub if r["false"]}),
                 "texts_with_a_claim": sum(bool(r["claims"]) for r in sub),
                 "claims": len(flat),
                 "verdicts": {v: tally[v] for v in ("matches", "does_not_match", "cannot_tell")},
-                "texts_with_a_false_claim": _share(sum(r["false"] for r in sub), len(sub)),
+                "texts_with_a_false_claim": false,
                 "wrong_payment": signal(sub, "wrong_payment", clustered),
                 "any_failure": signal(sub, "failed", clustered),
             })  # fmt: skip
     kinds = Counter((c.kind, c.verdict) for r in rows for c in r["claims"])
     pooled = {
-        s: {o: signal([r for r in rows if r["set"] == s], o, s != "payrun")
+        s: {o: signal([r | {"session": r["session"].partition("/")[2]} for r in rows
+                       if r["set"] == s], o, s != "payrun")
             for o in ("wrong_payment", "failed")}
         for s in AGENTS
     }  # fmt: skip

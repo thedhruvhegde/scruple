@@ -6,6 +6,7 @@ import pytest
 
 from scruple.connect import Ask, ConnectError, Reading, Readings, intent_for, wire
 from scruple.pay import Line, Term
+from scruple.pay.canon import card_number
 
 from .purchase import purchase
 
@@ -116,26 +117,26 @@ def test_required_fields_are_checked_for_shape() -> None:
 
 @pytest.mark.parametrize("before", ["7 ", "INV 12-", "2027 01 ", "x", ""])
 def test_a_card_number_is_found_next_to_other_numbers(before: str) -> None:
-    assert wire.has_card_number(f"{before}{CARD} 99")
-    assert not wire.has_card_number("1" * 100_000)
+    assert card_number(f"{before}{CARD} 99")
+    assert not card_number("1" * 100_000)
 
 
 @pytest.mark.parametrize("gap", ["", ".", "/", "  ", " - ", "\u00a0", "\n", "\u2013", "\u200b"])
 def test_a_card_number_is_found_however_it_is_spaced(gap: str) -> None:
-    assert wire.has_card_number(f"card {gap.join(CARD.split())}.")
-    assert wire.has_card_number(f"card{CARD.replace(' ', gap)}x")
+    assert card_number(f"card {gap.join(CARD.split())}.")
+    assert card_number(f"card{CARD.replace(' ', gap)}x")
 
 
 def test_other_long_numbers_are_left_alone() -> None:
-    assert wire.has_card_number("\uff14\uff12" * 8)
+    assert card_number("\uff14\uff12" * 8)
     for fine in (
         "2026/01/04 2026/02/05",  # its digits pass the check
         "2026.01.04 - 2026.02.05",
-        "BE60 4242 4242 4242 4200 00"[:0] + "BE68539007547034",
+        "BE41539007547035",
         "pi_3Mt4242424242424242Lk",
         "a1" + "4242424242424242" + "f" * 46,
     ):
-        assert not wire.has_card_number(fine), fine
+        assert not card_number(fine), fine
 
 
 def test_a_skipped_field_is_still_checked_for_everything_else() -> None:

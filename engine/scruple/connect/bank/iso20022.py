@@ -432,13 +432,15 @@ def read_pacs002(data: bytes, sent: Iterable[FilePayment] = ()) -> tuple[Outcome
     # one answer for many, for the payments without their own. Not where one of them has an
     # answer of its own that we could not place: it might be any of them
     for e, batch in batches:
-        for p in known if batch and batch not in unmatched and "" not in unmatched else ():
+        word = _text(e, "PmtInfSts") if not {"", batch} & unmatched else ""
+        for p in known if word else ():
             if p.reading.ids["batch"] == batch and p.reading.intent.id not in out:
-                say(e, _text(e, "PmtInfSts"), "", p)
-    for e in body.findall("OrgnlGrpInfAndSts") if not unmatched else ():
-        for p in known:
+                say(e, word, "", p)
+    for e in body.findall("OrgnlGrpInfAndSts"):
+        word = _text(e, "GrpSts") if not unmatched else ""
+        for p in known if word else ():
             if p.reading.intent.id not in out:
-                say(e, _text(e, "GrpSts"), "", p)
+                say(e, word, "", p)
     return tuple(out.values())
 
 

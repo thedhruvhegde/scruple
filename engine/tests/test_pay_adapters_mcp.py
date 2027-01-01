@@ -7,7 +7,7 @@ import json
 import os
 import subprocess
 import sys
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -134,16 +134,22 @@ class TestOldProxy(Conformance):
     harness = OldProxy()
 
 
-def test_everything_else_passes_through_and_a_wrong_name_is_reported(
+def test_other_tools_pass_only_when_every_named_tool_is_there(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    async def main() -> None:
-        async with connected({"pay_invoce": gate()}, lambda **_: "sent") as c:
+    async def look(name: str) -> tuple[str, str]:
+        async with connected({name: gate()}, lambda **_: "sent") as c:
+            before = text(await c.call_tool("look", {"x": 1}))
             assert [t.name for t in (await c.list_tools()).tools] == ["pay_invoice", "look"]
-            assert text(await c.call_tool("look", {"x": 1})) == '{"x": 1}'
+            return before, text(await c.call_tool("look", {"x": 1}))
 
-    asyncio.run(asyncio.wait_for(main(), 20))
-    assert "no tool named 'pay_invoce'" in caplog.text
+    before, after = asyncio.run(asyncio.wait_for(look("pay_invoice"), 20))
+    assert "list of tools first" in before
+    assert after == '{"x": 1}'
+    assert caplog.text == ""
+    _, after = asyncio.run(asyncio.wait_for(look("pay_invoce"), 20))
+    assert "no tool named pay_invoce" in after
+    assert "'pay_invoice' sounds like a payment and is not in the config" in caplog.text
 
 
 def test_an_error_answer_is_unknown() -> None:
@@ -233,9 +239,14 @@ def test_a_list_of_messages_or_junk_does_not_reach_the_server() -> None:
     async def check(w: Wire, g: Gate) -> None:
         w.client([pay()])
         w.a.put_nowait(b"junk\n")
-        for _ in range(2):
+        w.a.put_nowait(b"[" * 100_000 + b"\n")
+        for n in (None, 1.5, True, [1]):  # an answer to these could not find its call
+            w.client({**pay(), "id": n})
+        for _ in range(7):
             assert (await w.at_client())["error"]["code"] == -32600
-        w.client({**pay(), "id": None})  # could not be answered
+        w.client({"jsonrpc": "2.0", "method": "notifications/cancelled",
+                  "params": {"requestId": [1]}})  # fmt: skip
+        assert (await w.at_server())["method"] == "notifications/cancelled"
         w.client({"jsonrpc": "2.0", "method": "ping"})
         assert (await w.at_server())["method"] == "ping"
 
@@ -274,6 +285,22 @@ def test_a_server_that_asks_a_question_first_is_paid_through_once() -> None:
         w.server({"jsonrpc": "2.0", "id": sent["id"], "result": {"content": []}})
         assert (await w.at_client())["id"] == 2
         assert spends(g) == "succeeded"
+
+    wired(check)
+
+
+def test_a_payment_that_was_only_queued_is_unknown_and_never_queued_twice() -> None:
+    async def check(w: Wire, g: Gate) -> None:
+        w.client(pay(1, task={"ttl": 60_000}))
+        assert "Nothing was paid" in (await w.at_client())["result"]["content"][0]["text"]
+        w.client(pay(2))  # the server queues it without being asked to
+        task = {"task": {"taskId": "t1", "status": "working"}}
+        w.server({"jsonrpc": "2.0", "id": (await w.at_server())["id"], "result": task})
+        assert "Do not pay again" in (await w.at_client())["result"]["content"][0]["text"]
+        assert spends(g) == "unknown"
+        w.client(pay(3))
+        assert "Do not pay again" in (await w.at_client())["result"]["content"][0]["text"]
+        assert w.c.empty()
 
     wired(check)
 
@@ -337,6 +364,13 @@ FIELDS = {"amount": "amount_cents", "payee": "supplier", "account": "account",
           "reference": "invoice_id", "rail": "ach"}  # fmt: skip
 
 
+@pytest.fixture(autouse=True)
+def no_old_setup() -> Iterator[None]:
+    """Each test has a project of its own, and Python keeps the first `scrumple_setup`."""
+    yield
+    sys.modules.pop("scrumple_setup", None)
+
+
 def project(at: Path, **change: Any) -> str:
     (at / "scrumple_setup.py").write_text(SETUP)
     config = at / "scrumple.json"
@@ -381,3 +415,5 @@ def test_a_bad_config_says_what_to_write(tmp_path: Path, change: dict[str, Any])
     with pytest.raises(PayError) as e:
         mcp.gates(project(tmp_path, **change))
     assert e.value.code == "bad_config"
+    with pytest.raises(PayError, match="cannot be read"):
+        mcp.gates(str(tmp_path / "none.json"))

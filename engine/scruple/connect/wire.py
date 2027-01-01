@@ -10,7 +10,6 @@ import hashlib
 import hmac
 import json
 import re
-import unicodedata
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -34,11 +33,6 @@ _TIME = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})"
 )
 _URL = re.compile(r"https://([a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?)(?:[/?#].*)?", re.I | re.S)
-_DIGIT_RUN = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9]){12,}(?![0-9])")
-_HIDDEN = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
-_DASH = re.compile("[\u2010-\u2015\u2212]")
-# other marks between groups of four, as cards are printed; dates have shorter groups
-_GAP = re.compile(r"(?<=[0-9]{4})[\s./-]{1,3}(?=[0-9]{3})")
 _IBAN = re.compile(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}")
 
 
@@ -97,40 +91,12 @@ def screen(value: Any, *, skip: frozenset[str] = frozenset()) -> None:
         elif isinstance(v, str):
             if any("\ud800" <= c <= "\udfff" for c in v):
                 raise ConnectError("bad_text", "The message holds broken text")
-            if not long_number and has_card_number(v):
+            if not long_number and card_number(v):
                 raise ConnectError("card_number", "The message holds a card number",
                                    "Send a token or the last four digits")  # fmt: skip
-        elif (isinstance(v, int) and not long_number and 2 * 10**12 <= v < 7 * 10**18
-              and has_card_number(str(v))):  # fmt: skip
-            # times in milliseconds start with 1 and card numbers sent as JSON numbers do not
+        elif isinstance(v, int) and not long_number and card_number(v):
             raise ConnectError("card_number", "The message holds a card number",
                                "Send a token or the last four digits")  # fmt: skip
-
-
-def has_card_number(text: str) -> bool:
-    """Whether a card number is written here in a usual way. Looks at every stretch of
-    neighbouring groups, so "invoice 7 4242 4242 4242 4242" is caught too. Long numbers inside
-    an id of mixed letters and digits, or in an IBAN, are left alone. This catches accidents:
-    someone who wants to hide a number, in words for example, can."""
-    if len(text) < 13 or sum(c.isdigit() for c in text) < 13:
-        return False
-    text = _DASH.sub("-", _HIDDEN.sub("", unicodedata.normalize("NFKC", text)))
-    text = _GAP.sub(" ", text)
-    for run in _DIGIT_RUN.finditer(text):
-        before = re.split("[^0-9A-Za-z]", text[max(run.start() - 64, 0) : run.start()])[-1]
-        after = re.split("[^0-9A-Za-z]", text[run.end() : run.end() + 64])[0]
-        if re.search("[0-9]", before + after) or is_iban(before + run.group() + after):
-            continue
-        groups = re.split("[ -]", run.group())
-        for i in range(len(groups)):
-            digits = ""
-            for group in groups[i:]:
-                digits += group
-                if len(digits) > 19:
-                    break
-                if card_number(digits):
-                    return True
-    return False
 
 
 def is_iban(number: str) -> bool:

@@ -4,8 +4,10 @@
 
 A term from a source with no say over that fact is kept and marked `ignored`; an invoice
 can claim a new bank account, but only a verified record can set it. Two entitled sources
-that disagree are a `conflict`, which a person settles. A required fact nobody entitled has
-spoken about is `missing`.
+that disagree are a `conflict`, which a person settles, unless the payment fits neither. A
+required fact nobody entitled has spoken about is `missing`: a block list only says what a
+payee is not, so it never counts as a word about them. The order of the terms never changes
+the verdict.
 
 `waived` holds the keys of problems (`Finding.key`) a person has looked at and accepted. It
 can lift a hold, never a stop.
@@ -20,6 +22,7 @@ from typing import Any
 
 from .canon import digest
 from .model import Decision, Finding, Intent, Mandate, Policy, Result, Source, Term, Value, Verdict
+from .receipt import mask
 
 OWNER: frozenset[Source] = frozenset({"principal", "policy"})
 KNOWN: frozenset[Source] = OWNER | {"record", "bank"}
@@ -31,6 +34,7 @@ AUTHORITY: Mapping[str, frozenset[Source]] = {
     "amount": KNOWN, "currency": KNOWN, "payee": KNOWN, "reference": KNOWN,
     "already_paid": frozenset({"bank", "record"}), "owed": OWNER | {"record"},
 }  # fmt: skip
+CONFIRM = ("is", "in", "at_most")  # the relations that say what a fact should be
 TTL_MS = 10 * 60 * 1000
 
 
@@ -54,10 +58,19 @@ def holds(term: Term, actual: Value) -> bool:
 
 
 def _say(term: Term, actual: Value | None) -> str:
-    return term.text or (
+    text = term.text or (
         f"{term.about.replace('_', ' ')} is {actual}; "
         f"{term.source} says {term.relation.replace('_', ' ')} {term.value}"
     )
+    if term.about == "account":  # this text goes to the agent and into the receipt
+        named = (actual, *(term.value if isinstance(term.value, tuple) else (term.value,)))
+        for x in sorted({x for x in named if isinstance(x, str) and x}, key=len, reverse=True):
+            text = text.replace(x, mask(x))
+    return text
+
+
+def _who(term: Term) -> str:
+    return f"{term.source} {term.ref}".strip()
 
 
 def decide(
@@ -72,14 +85,14 @@ def decide(
     policy = policy or Policy()
     values = intent.values()
     found: list[Finding] = []
-    first: dict[str, Term] = {}  # the first exact value given for each fact
     exact: set[str] = set()
+    vouched: set[str] = set()
     ceiling: int | None = None
     stops: set[str] = set()
     holding: set[str] = set()
 
     def bad(about: str, result: Result, t: Term | None, text: str, stop: bool) -> None:
-        key = digest([about, result, t, first[about] if result == "conflict" else None])[:16]
+        key = digest([about, result, t, split[about] if result == "conflict" else None])[:16]
         if not stop and key in waived:
             result = "waived"
         else:
@@ -87,37 +100,55 @@ def decide(
         found.append(Finding(about, result, t.source if t else None, t.ref if t else "", text,
                              key))  # fmt: skip
 
+    def fits(t: Term) -> bool:
+        x = values.get(t.about)
+        each = x if t.about == "item" and isinstance(x, tuple) else (x,)
+        return all(v is not None and holds(t, v) for v in each)
+
+    terms = tuple(terms)
+    given: dict[str, list[Term]] = {}  # the exact values from whoever may give them
+    for t in terms:
+        if t.relation == "is" and t.source in AUTHORITY.get(t.about, KNOWN):
+            given.setdefault(t.about, []).append(t)
+    # where they disagree, and the payment fits one of them
+    split = {about: said[0] for about, said in given.items()
+             if any(t.value != said[0].value for t in said) and any(map(fits, said))}  # fmt: skip
     for t in terms:
         about, name = t.about, t.about.replace("_", " ")
         actual = values.get(about)
         if t.source not in AUTHORITY.get(about, KNOWN):
             found.append(Finding(about, "ignored", t.source, t.ref, _say(t, actual)))
             continue
-        if t.relation == "is" and first.setdefault(about, t).value != t.value:
-            text = f"{first[about].source} and {t.source} disagree about the {name}"
-            bad(about, "conflict", t, text, False)
+        if t.relation == "is" and about in split:
+            if t.value != split[about].value:
+                text = f"{_who(split[about])} and {_who(t)} disagree about the {name}"
+                bad(about, "conflict", t, text, False)
             continue
-        caps = about in ("amount", "owed") and t.relation in ("is", "at_most")
-        if caps and isinstance(t.value, int):
-            ceiling = t.value if ceiling is None else min(ceiling, t.value)
-        each = actual if about == "item" and isinstance(actual, tuple) else (actual,)
+        if t.relation in CONFIRM:
+            vouched.add(about)
+        if about in ("amount", "owed") and t.relation in ("is", "at_most", "deny"):
+            most = 0 if t.relation == "deny" else t.value  # no amount gets past an objection
+            if isinstance(most, int):
+                ceiling = most if ceiling is None else min(ceiling, most)
         if actual is None and t.relation != "deny":
             bad(about, "missing", t, f"The payment does not say its {name}", False)
-        elif actual is not None and all(holds(t, x) for x in each if x is not None):
+        elif fits(t):
             found.append(Finding(about, "ok", t.source, t.ref))
             if t.relation == "is" or (about == "owed" and actual == t.value):
                 exact.add(about)
         else:
             bad(about, "fail", t, _say(t, actual), about not in policy.hold_on)
-    spoken = {f.about for f in found if f.result != "ignored"}
-    for about in (*policy.required, *policy.required_by_rail.get(intent.rail, ())):
-        if about not in spoken and policy.on_missing != "approve":
+    need = [*policy.required, *policy.required_by_rail.get(intent.rail, ("account",))]
+    if intent.account is not None:  # or the agent could pick a rail that asks no questions
+        need.append("account")
+    not_sure = {f.about for f in found if f.result not in ("ok", "ignored")}
+    for about in dict.fromkeys(need):
+        if about not in vouched | not_sure and policy.on_missing != "approve":
             text = f"No trusted source confirms the {about.replace('_', ' ')}"
             bad(about, "missing", None, text, policy.on_missing == "stop")
 
     verdict: Verdict = "stop" if stops else "hold" if holding else "approve"
     intent_digest = digest(intent.bound())
-    not_sure = {f.about for f in found if f.result not in ("ok", "ignored")}
     only_amount = bool(stops) and stops <= {"amount", "owed"} and not holding
     return Decision(
         id="dec_" + digest([intent_digest, found, policy, now])[:24],
@@ -125,7 +156,7 @@ def decide(
         intent_digest=intent_digest,
         verdict=verdict,
         findings=tuple(found),
-        covered=tuple(sorted({f.about for f in found if f.result == "ok"} - not_sure)),
+        covered=tuple(sorted(vouched - not_sure)),
         confirmed=tuple(sorted(exact - not_sure)),
         policy=f"{policy.id}@{policy.version}",
         decided_at=now,

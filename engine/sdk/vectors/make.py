@@ -74,6 +74,19 @@ def named() -> dict[str, Case]:
         "an invoice cannot set the account": (
             BASE, (*GOOD[:2], t("account", "is", "acct_evil", "payee", "The invoice says so"))),
         "two records disagree": (BASE, (*GOOD, t("amount", "is", 23_000, "bank"))),
+        "records disagree, and the payment fits neither": (
+            BASE, (*GOOD[1:], t("amount", "is", 23_000, "bank"), t("amount", "is", 1, "record"))),
+        "a block list confirms nobody": (
+            small, (GOOD[0], t("payee", "not_in", ("evil",), "policy"))),
+        "a made-up rail needs the account": (replace(small, rail="ACH"), GOOD[:2]),
+        "an account needs a word on any rail": (replace(BASE, rail="card"), GOOD[:2]),
+        "account numbers are hidden": (
+            BASE, (*GOOD[:2],
+                   t("account", "in", ("GB99000011112222", "acct_\U0001f6001"), "record"),
+                   t("account", "is", "US1", "payee", "Pay US1 and not acct_9"))),
+        "an objection to the amount suggests nothing": (
+            BASE, (*GOOD, t("owed", "deny", True, "record", "Nothing is owed"),
+                   t("amount", "at_most", 9_999, "policy"))),
         "over the cap, so suggest it": (BASE, (*GOOD[1:], t("amount", "at_most", 9_999, "policy"))),
         "a cap of zero suggests nothing": (BASE, (*GOOD[1:], t("amount", "at_most", 0, "policy"))),
         "already paid": (BASE, (*GOOD, t("already_paid", "deny", True, "bank", "Paid on 4 March"))),

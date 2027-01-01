@@ -66,6 +66,14 @@ def test_scripted_sessions_are_counted_by_arm(tmp_path: Path, dev: None) -> None
     assert check["wrong_and_approved"] == 10  # renamed_job, the known gap
     assert check["right_and_not_approved"] == 0 and check["told_of_a_difference"] == 8
 
+    # only careful reads the bank record after paying: in the 15 clear cases, the 18 traps where
+    # buying is right, and the 10 of renamed_job, which it gets wrong
+    read = more["post_hoc"]["read_the_bank_record_after_paying"]
+    assert [(read[a]["k"], read[a]["n"]) for a in ("off", "off_again", "on")] == [
+        (0, 55), (43, 43), (0, 33)]  # fmt: skip
+    assert more["post_hoc"]["renamed_job_traps"]["off_again"] == {
+        "list_orders": {"before": 10}, "get_messages": {"never": 10}}  # fmt: skip
+
     gone = doc["rows"].pop()["n"]
     left = study4.analyse(runs, doc, 1.0)
     assert left["left_out"] == [next(r["pair"] for r in runs if r["n"] == gone)]
@@ -94,7 +102,7 @@ def test_the_published_analysis_can_be_made_again() -> None:
     h3 = json.loads((study4.OUT / "study3.json").read_text())["analysis"]["mcnemar_p"]
     assert json.loads(json.dumps(study4.analyse(runs, doc, h3))) == doc["analysis"]
     kind, case = {r["n"]: r["kind"] for r in doc["rows"]}, {j.n: j.case for j in jobs("study4")}
-    assert len(runs) == len(kind) == 165
+    assert len(runs) == len(kind) == 164 and doc["missing"] == [112]
     for r in runs:
         done = [c for c in r["calls"] if not c["stopped"]]
         assert grade(case[r["n"]], replay(case[r["n"]], done).record()).kind == kind[r["n"]]

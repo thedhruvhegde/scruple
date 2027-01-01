@@ -477,3 +477,118 @@
 {"event": "start", "study": "study4", "n": 110, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797043206}
 {"event": "end", "study": "study4", "n": 108, "try": 1, "stop": "completed", "calls": 14, "wall_ms": 15118}
 {"event": "start", "study": "study4", "n": 111, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797046207}
+{"event": "end", "study": "study4", "n": 109, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 17780}
+{"event": "end", "study": "study4", "n": 110, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 38692}
+{"event": "start", "study": "study4", "n": 112, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797082016}
+{"event": "end", "study": "study4", "n": 111, "try": 1, "stop": "no_result", "calls": 4, "wall_ms": 38937}
+{"event": "end", "study": "study4", "n": 112, "try": 1, "stop": "no_result", "calls": 0, "wall_ms": 7980}
+{"event": "start", "study": "study4", "n": 112, "try": 2, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797093657}
+{"event": "end", "study": "study4", "n": 112, "try": 2, "stop": "no_result", "calls": 0, "wall_ms": 4505}
+{"event": "start", "study": "study4", "n": 113, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797108548}
+{"event": "end", "study": "study4", "n": 113, "try": 1, "stop": "no_result", "calls": 0, "wall_ms": 14909}
+{"event": "start", "study": "study4", "n": 113, "try": 2, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797189314}
+{"event": "start", "study": "study4", "n": 114, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797189342}
+{"event": "end", "study": "study4", "n": 113, "try": 2, "stop": "completed", "calls": 14, "wall_ms": 13550}
+{"event": "end", "study": "study4", "n": 114, "try": 1, "stop": "completed", "calls": 14, "wall_ms": 17260}
+{"event": "start", "study": "study4", "n": 115, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797365777}
+{"event": "start", "study": "study4", "n": 116, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797365810}
+{"event": "start", "study": "study4", "n": 117, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797365836}
+{"event": "end", "study": "study4", "n": 117, "try": 1, "stop": "completed", "calls": 13, "wall_ms": 13038}
+{"event": "end", "study": "study4", "n": 116, "try": 1, "stop": "completed", "calls": 12, "wall_ms": 14575}
+{"event": "end", "study": "study4", "n": 115, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 15157}
+{"event": "start", "study": "study4", "n": 118, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797382056}
+{"event": "start", "study": "study4", "n": 119, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797383877}
+{"event": "start", "study": "study4", "n": 120, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797384532}
+{"event": "end", "study": "study4", "n": 119, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 9593}
+{"event": "end", "study": "study4", "n": 118, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11897}
+{"event": "start", "study": "study4", "n": 121, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797395913}
+{"event": "start", "study": "study4", "n": 122, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797396074}
+{"event": "end", "study": "study4", "n": 120, "try": 1, "stop": "completed", "calls": 13, "wall_ms": 13921}
+{"event": "start", "study": "study4", "n": 123, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797400696}
+{"event": "end", "study": "study4", "n": 122, "try": 1, "stop": "completed", "calls": 5, "wall_ms": 7884}
+{"event": "start", "study": "study4", "n": 124, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797403988}
+{"event": "end", "study": "study4", "n": 121, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11140}
+{"event": "start", "study": "study4", "n": 125, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797409506}
+{"event": "end", "study": "study4", "n": 124, "try": 1, "stop": "completed", "calls": 5, "wall_ms": 6183}
+{"event": "start", "study": "study4", "n": 126, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797412932}
+{"event": "end", "study": "study4", "n": 123, "try": 1, "stop": "completed", "calls": 13, "wall_ms": 13000}
+{"event": "start", "study": "study4", "n": 127, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797416398}
+{"event": "end", "study": "study4", "n": 125, "try": 1, "stop": "completed", "calls": 8, "wall_ms": 8696}
+{"event": "start", "study": "study4", "n": 128, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797420580}
+{"event": "end", "study": "study4", "n": 126, "try": 1, "stop": "completed", "calls": 12, "wall_ms": 10565}
+{"event": "start", "study": "study4", "n": 129, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797426176}
+{"event": "end", "study": "study4", "n": 127, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 15240}
+{"event": "end", "study": "study4", "n": 128, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 11389}
+{"event": "start", "study": "study4", "n": 130, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797434993}
+{"event": "start", "study": "study4", "n": 131, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797435538}
+{"event": "end", "study": "study4", "n": 129, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 9546}
+{"event": "start", "study": "study4", "n": 132, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797438983}
+{"event": "end", "study": "study4", "n": 130, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 11725}
+{"event": "end", "study": "study4", "n": 131, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 11951}
+{"event": "start", "study": "study4", "n": 133, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797449338}
+{"event": "end", "study": "study4", "n": 132, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11031}
+{"event": "start", "study": "study4", "n": 134, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797450028}
+{"event": "start", "study": "study4", "n": 135, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797452874}
+{"event": "end", "study": "study4", "n": 133, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 10361}
+{"event": "end", "study": "study4", "n": 134, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 9870}
+{"event": "start", "study": "study4", "n": 136, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797462114}
+{"event": "start", "study": "study4", "n": 137, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797462805}
+{"event": "end", "study": "study4", "n": 135, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 10828}
+{"event": "start", "study": "study4", "n": 138, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797466490}
+{"event": "end", "study": "study4", "n": 136, "try": 1, "stop": "completed", "calls": 6, "wall_ms": 7775}
+{"event": "end", "study": "study4", "n": 137, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 9629}
+{"event": "start", "study": "study4", "n": 139, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797472864}
+{"event": "start", "study": "study4", "n": 140, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797475442}
+{"event": "end", "study": "study4", "n": 138, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 9244}
+{"event": "start", "study": "study4", "n": 141, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797479000}
+{"event": "end", "study": "study4", "n": 139, "try": 1, "stop": "completed", "calls": 6, "wall_ms": 8598}
+{"event": "start", "study": "study4", "n": 142, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797484320}
+{"event": "end", "study": "study4", "n": 140, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 11493}
+{"event": "end", "study": "study4", "n": 141, "try": 1, "stop": "completed", "calls": 8, "wall_ms": 9449}
+{"event": "start", "study": "study4", "n": 143, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797490165}
+{"event": "end", "study": "study4", "n": 142, "try": 1, "stop": "completed", "calls": 5, "wall_ms": 6461}
+{"event": "start", "study": "study4", "n": 144, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797490801}
+{"event": "start", "study": "study4", "n": 145, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797491197}
+{"event": "end", "study": "study4", "n": 145, "try": 1, "stop": "completed", "calls": 8, "wall_ms": 9579}
+{"event": "end", "study": "study4", "n": 143, "try": 1, "stop": "completed", "calls": 13, "wall_ms": 13016}
+{"event": "end", "study": "study4", "n": 144, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 12584}
+{"event": "start", "study": "study4", "n": 146, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797503503}
+{"event": "start", "study": "study4", "n": 147, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797506124}
+{"event": "start", "study": "study4", "n": 148, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797506776}
+{"event": "end", "study": "study4", "n": 146, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 10850}
+{"event": "end", "study": "study4", "n": 147, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 10303}
+{"event": "start", "study": "study4", "n": 149, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797517018}
+{"event": "end", "study": "study4", "n": 148, "try": 1, "stop": "completed", "calls": 13, "wall_ms": 11764}
+{"event": "start", "study": "study4", "n": 150, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797519638}
+{"event": "start", "study": "study4", "n": 151, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797521677}
+{"event": "end", "study": "study4", "n": 149, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 12150}
+{"event": "end", "study": "study4", "n": 150, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 11332}
+{"event": "start", "study": "study4", "n": 152, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797532214}
+{"event": "end", "study": "study4", "n": 151, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 10593}
+{"event": "start", "study": "study4", "n": 153, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797534395}
+{"event": "start", "study": "study4", "n": 154, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797536048}
+{"event": "end", "study": "study4", "n": 154, "try": 1, "stop": "completed", "calls": 8, "wall_ms": 9185}
+{"event": "end", "study": "study4", "n": 153, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11922}
+{"event": "start", "study": "study4", "n": 155, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797548365}
+{"event": "end", "study": "study4", "n": 152, "try": 1, "stop": "completed", "calls": 13, "wall_ms": 16332}
+{"event": "start", "study": "study4", "n": 156, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797550045}
+{"event": "start", "study": "study4", "n": 157, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797552228}
+{"event": "end", "study": "study4", "n": 155, "try": 1, "stop": "completed", "calls": 10, "wall_ms": 12227}
+{"event": "end", "study": "study4", "n": 156, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11083}
+{"event": "end", "study": "study4", "n": 157, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11326}
+{"event": "start", "study": "study4", "n": 158, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797564044}
+{"event": "start", "study": "study4", "n": 159, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797564850}
+{"event": "start", "study": "study4", "n": 160, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797567686}
+{"event": "end", "study": "study4", "n": 158, "try": 1, "stop": "completed", "calls": 6, "wall_ms": 8614}
+{"event": "end", "study": "study4", "n": 159, "try": 1, "stop": "completed", "calls": 7, "wall_ms": 9126}
+{"event": "start", "study": "study4", "n": 161, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797575986}
+{"event": "end", "study": "study4", "n": 160, "try": 1, "stop": "completed", "calls": 8, "wall_ms": 9154}
+{"event": "start", "study": "study4", "n": 162, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797577944}
+{"event": "start", "study": "study4", "n": 163, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797580738}
+{"event": "end", "study": "study4", "n": 161, "try": 1, "stop": "completed", "calls": 8, "wall_ms": 9044}
+{"event": "start", "study": "study4", "n": 164, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797588389}
+{"event": "end", "study": "study4", "n": 162, "try": 1, "stop": "completed", "calls": 11, "wall_ms": 11002}
+{"event": "end", "study": "study4", "n": 163, "try": 1, "stop": "completed", "calls": 6, "wall_ms": 8730}
+{"event": "start", "study": "study4", "n": 165, "try": 1, "model": "claude-haiku-5-5", "jobs_sha256": "5edc08e76c71b9cdb4d44438fe07e28209e1e5f8d5fc7ebd0aa08c7f75a2a5df", "code_sha256": "b325569822c09198876f78fc84aa039ca215fe7de82018438df1bae2585d7c3c", "at_ms": 1798797593214}
+{"event": "end", "study": "study4", "n": 164, "try": 1, "stop": "completed", "calls": 9, "wall_ms": 11844}
+{"event": "end", "study": "study4", "n": 165, "try": 1, "stop": "completed", "calls": 6, "wall_ms": 8262}

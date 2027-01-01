@@ -78,6 +78,12 @@ def test_invoice_lines_are_added_up_by_supplier() -> None:
     assert (b.payee, b.total_minor, b.due_at, b.order) == ("V-2", 500, None, None)
 
 
+def test_a_discount_line_comes_off_the_invoice() -> None:
+    data = BILLS.replace(b"12.00,1.00", b"-12.00,-1.00")
+    a, _ = books.invoices(data, {**BILL, "line_amount": "Amount"}, currency="USD", dates="mdy")
+    assert (a.total_minor, a.tax_minor) == (1800, 0)
+
+
 def test_an_invoice_list_we_might_misread_is_refused() -> None:
     def go(data: bytes, **columns: str) -> str:
         return code(books.invoices, data, {**BILL, **columns}, currency="USD", dates="mdy")

@@ -11,6 +11,7 @@ from hypothesis import strategies as st
 
 from scruple.connect import ConnectError
 from scruple.connect.bank import bai2, common, destination, nacha, read_pain001, table
+from scruple.connect.packs.nacha_entry import PACK
 
 from .bank_files import (
     ASK,
@@ -70,6 +71,22 @@ def test_one_purchase_reads_the_same_from_an_ach_file_and_an_xml_file() -> None:
     b = read_pain001(PAIN, ASK, key=KEY)[0].reading.intent
     assert (a.id, a.payee, a.reference, a.amount_minor) == (b.id, b.payee, b.reference, 4200)
     assert a.rail == "ach" and a.account == destination("0012345678", KEY, ROUTING)
+
+
+def test_the_nacha_pack_runs_on_what_the_reader_gives() -> None:
+    def verdict(kind: str) -> str:
+        (p,) = nacha.read(ach(ach_entry(addenda="Invoice PO-7"), kind=kind), ASK, key=KEY)
+        about: dict[str, str | bool] = {
+            "entry_class": p.reading.version,
+            "direction": "credit",
+            "wages": True,
+        }
+        given = {**p.reading.ids, **about}
+        found = [t for c in PACK.clauses for t in c.check(p.reading.intent, given)]
+        return found[0].text if found else "fine"
+
+    assert verdict("CCD") == "fine"
+    assert "describe a payment for wages as PAYROLL" in verdict("PPD")  # it says SUPPLIERS
 
 
 @pytest.mark.parametrize(
@@ -204,6 +221,7 @@ def test_bai2_funds_types_and_returns() -> None:
     ("data", "want"),
     [
         (BAI2.replace(b"4200", b"4300"), "control_total"),
+        (BAI2.replace(b"475,4200", b"475," + b"0" * 5000 + b"4200"), "amount"),
         (BAI2.replace(b"88,INVOICE PO-7\n", b""), "control_total"),
         (b"\n".join(BAI2.split(b"\n")[:-2]), "order"),
         (BAI2 + BAI2, "order"),

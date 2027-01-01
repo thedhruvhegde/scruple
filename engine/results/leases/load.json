@@ -1,6 +1,6 @@
 {
  "command": "python -m scruple.leases.load",
- "at": "2027-01-01T09:45:45+00:00",
+ "at": "2027-01-01T09:55:35+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,9 +8,9 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   11.5,
-   6.94,
-   6.31
+   6.0,
+   9.86,
+   8.68
   ]
  },
  "cases": {
@@ -26,6 +26,30 @@
     "load_after": 9.51,
     "nice": 0,
     "at": 1798795157
+   },
+   {
+    "what": "The full decision in this process: records, rules, reservation in memory, signature.",
+    "rate": 0,
+    "n": 10000,
+    "approved": 10000,
+    "workers": 1,
+    "per_second": 2535,
+    "load_before": 5.95,
+    "load_after": 6.03,
+    "nice": 0,
+    "at": 1798797293
+   },
+   {
+    "what": "The full decision in this process: records, rules, reservation in memory, signature.",
+    "rate": 0,
+    "n": 10000,
+    "approved": 10000,
+    "workers": 1,
+    "per_second": 4331,
+    "load_before": 6.29,
+    "load_after": 6.29,
+    "nice": 0,
+    "at": 1798797318
    }
   ],
   "sqlite_max": [
@@ -40,6 +64,30 @@
     "load_after": 9.63,
     "nice": 0,
     "at": 1798795162
+   },
+   {
+    "what": "One row per payment and one running total, in SQLite, synced on every commit.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 7352,
+    "load_before": 6.03,
+    "load_after": 6.11,
+    "nice": 0,
+    "at": 1798797296
+   },
+   {
+    "what": "One row per payment and one running total, in SQLite, synced on every commit.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 8561,
+    "load_before": 6.29,
+    "load_after": 6.1,
+    "nice": 0,
+    "at": 1798797321
    }
   ],
   "postgres_one_max": [
@@ -54,6 +102,30 @@
     "load_after": 11.1,
     "nice": 0,
     "at": 1798795173
+   },
+   {
+    "what": "One row per payment in PostgreSQL over a local socket; every payment hits one budget.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 8,
+    "per_second": 3392,
+    "load_before": 6.11,
+    "load_after": 6.26,
+    "nice": 0,
+    "at": 1798797303
+   },
+   {
+    "what": "One row per payment in PostgreSQL over a local socket; every payment hits one budget.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 8,
+    "per_second": 4277,
+    "load_before": 6.1,
+    "load_after": 6.02,
+    "nice": 0,
+    "at": 1798797326
    }
   ],
   "postgres_many_max": [
@@ -68,6 +140,30 @@
     "load_after": 11.42,
     "nice": 0,
     "at": 1798795180
+   },
+   {
+    "what": "The same with payments spread over 1,000 budgets.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 8,
+    "per_second": 4703,
+    "load_before": 6.26,
+    "load_after": 6.08,
+    "nice": 0,
+    "at": 1798797308
+   },
+   {
+    "what": "The same with payments spread over 1,000 budgets.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 8,
+    "per_second": 6392,
+    "load_before": 6.02,
+    "load_after": 6.17,
+    "nice": 0,
+    "at": 1798797331
    }
   ],
   "http_max": [
@@ -82,6 +178,30 @@
     "load_after": 12.88,
     "nice": 0,
     "at": 1798795188
+   },
+   {
+    "what": "One HTTP request per payment to another process on this machine. A real service adds the network, TLS, sign-in and a database.",
+    "rate": 0,
+    "n": 4000,
+    "approved": 4000,
+    "workers": 4,
+    "per_second": 1145,
+    "load_before": 6.08,
+    "load_after": 6.31,
+    "nice": 0,
+    "at": 1798797312
+   },
+   {
+    "what": "One HTTP request per payment to another process on this machine. A real service adds the network, TLS, sign-in and a database.",
+    "rate": 0,
+    "n": 4000,
+    "approved": 4000,
+    "workers": 4,
+    "per_second": 1383,
+    "load_before": 6.17,
+    "load_after": 6.17,
+    "nice": 0,
+    "at": 1798797334
    }
   ],
   "stale_max": [
@@ -96,6 +216,30 @@
     "load_after": 12.88,
     "nice": 0,
     "at": 1798795190
+   },
+   {
+    "what": "A lock, an id set and a counter in memory. Nothing is recorded, signed or shared.",
+    "rate": 0,
+    "n": 500000,
+    "approved": 500000,
+    "workers": 1,
+    "per_second": 630430,
+    "load_before": 6.31,
+    "load_after": 6.31,
+    "nice": 0,
+    "at": 1798797313
+   },
+   {
+    "what": "A lock, an id set and a counter in memory. Nothing is recorded, signed or shared.",
+    "rate": 0,
+    "n": 500000,
+    "approved": 500000,
+    "workers": 1,
+    "per_second": 1067329,
+    "load_before": 6.0,
+    "load_after": 6.0,
+    "nice": 0,
+    "at": 1798797334
    }
   ],
   "sqlite_200": [
@@ -274,6 +418,30 @@
     "load_after": 5.59,
     "nice": 0,
     "at": 1798796140
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 61391,
+    "load_before": 5.95,
+    "load_after": 5.95,
+    "nice": 0,
+    "at": 1798797288
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 113902,
+    "load_before": 6.31,
+    "load_after": 6.29,
+    "nice": 0,
+    "at": 1798797315
    }
   ],
   "lease_20000": [

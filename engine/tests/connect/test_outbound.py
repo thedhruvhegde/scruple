@@ -166,7 +166,11 @@ def test_attacks_on_the_token() -> None:
     assert code(lambda: public_jwk(strong)) == "key"
 
 
-@given(st.text(max_size=200) | st.from_regex(r"[A-Za-z0-9_-]{2,40}\.[\w-]{2,40}\.[\w-]{2,90}"))
+@given(
+    st.text(st.characters(), max_size=200)
+    | st.text("\ud800a.", max_size=9)
+    | st.from_regex(r"[A-Za-z0-9_-]{2,40}\.[\w-]{2,40}\.[\w-]{2,90}")
+)
 def test_rubbish_is_always_a_plain_refusal(text: str) -> None:
     for key in KEYS:
         with pytest.raises(ConnectError):

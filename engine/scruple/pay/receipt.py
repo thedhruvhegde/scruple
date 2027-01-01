@@ -20,7 +20,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from .canon import canonical, digest, encode, plain
+from .canon import canonical, card_number, digest, encode, plain
 from .model import Decision, Difference, Intent, Mode, Outcome, PayError
 
 SCHEMA = "scrumple.receipt/1"
@@ -135,22 +135,26 @@ def outcome_body(
 ) -> dict[str, Any]:
     """What the rail said, chained after the decision it belongs to (`decision` is the digest
     of that receipt). The rail's raw answer stays out: it can hold anything."""
-    shown = plain(o) | ({"account": mask(o.account)} if o.account else {})
+    shown = plain(replace(o, raw={}))
     del shown["raw"]
+    for name in ("account", "rail_ref", "code"):
+        if (said := shown.get(name)) and (name == "account" or card_number(said)):
+            shown[name] = mask(said)
     return {"schema": OUTCOME, "tenant": tenant, "seq": seq, "prev": prev,
             "intent": {"id": o.intent}, "decision": decision, "outcome": shown,
             "differences": plain(tuple(found))}  # fmt: skip
 
 
 def verify(receipt: Receipt | Mapping[str, Any], public: str) -> bool:
-    r = receipt if isinstance(receipt, Receipt) else Receipt(
-        receipt["body"], receipt["kid"], receipt["signature"])  # fmt: skip
-    if r.kid != thumbprint(public):
-        return False
+    """False for anything that is not a receipt signed by this key, whatever it holds."""
     try:
+        r = receipt if isinstance(receipt, Receipt) else Receipt(
+            receipt["body"], receipt["kid"], receipt["signature"])  # fmt: skip
+        if r.kid != thumbprint(public):
+            return False
         key = Ed25519PublicKey.from_public_bytes(_unb64(public))
         key.verify(_unb64(r.signature), canonical(r.body))
-    except (InvalidSignature, ValueError, TypeError):
+    except (InvalidSignature, ValueError, TypeError, KeyError, AttributeError):
         return False
     return True
 

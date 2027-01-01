@@ -486,3 +486,63 @@ def test_hundreds_of_equal_payments_for_one_reference_are_matched_one_to_one() -
     lines = [line(100, None, f"b{n}", reference="TOP-UP") for n in range(401)]
     assert check(c, *lines[:400]) == []
     assert check(c, *lines) == [("charged_twice", 100)]
+
+
+def test_any_raw_answer_is_kept_out_of_the_receipt() -> None:
+    c, rail = client()
+    rail.script = [Outcome("p1", "succeeded", 10_000, "USD", IBAN, raw={"fee": 0.3, "x": object()})]
+    r = c.pay(pay())
+    assert r.paid and r.settled is not None and "raw" not in r.settled.body["outcome"]
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [{"status": "ok"}, "paid", Outcome("p1", "succeeded", "10000", "USD"),  # type: ignore[arg-type]
+     Outcome("p1", "done", 10_000, "USD")],  # type: ignore[arg-type]
+)  # fmt: skip
+def test_an_answer_we_cannot_read_is_unknown(wrong: Any) -> None:
+    c, rail = client()
+    rail.script, rail.blind = [wrong], True
+    r = c.pay(pay())
+    assert r.outcome is not None and r.outcome.status == "unknown" and not r.paid
+    spend = c.store.get("p1")
+    assert spend is not None and spend.state == "held"
+
+
+def test_a_rail_that_later_says_less_does_not_hide_the_payment() -> None:
+    c, rail = client()
+    c.pay(pay())
+    rail.state["p1"] = Outcome("p1", "succeeded", 3_000, "USD", IBAN)
+    r = c.pay(pay())
+    assert r.paid and [d.kind for d in r.differences] == ["less_than_approved"]
+    spend = c.store.get("p1")
+    assert spend is not None and spend.amount_minor == 10_000  # what was counted stays counted
+    with pytest.raises(PayError):
+        c.settle(rail.state["p1"])
+
+
+def test_a_callback_that_fails_does_not_hide_the_payment() -> None:
+    def boom(_: Any) -> None:
+        raise RuntimeError
+
+    c, _ = client(on_result=boom)
+    assert c.pay(pay()).paid
+
+
+def test_a_refund_answer_that_is_not_the_total_is_not_believed() -> None:
+    c, rail = client()
+    c.pay(pay())
+    assert c.refund("p1", 4_000).status == "refunded"
+    rail.script = [Outcome("p1", "refunded", 4_000, "USD")]  # only this refund, not both
+    assert c.refund("p1", 4_000).status == "unknown"
+    assert c.refund("p1", 4_000).amount_minor == 8_000  # the same key, so no third refund
+    assert len(rail.keys) == 2
+
+
+def test_money_that_went_to_somebody_else_is_found() -> None:
+    c, _ = client()
+    c.pay(pay())
+    line = BankEntry("b1", 10_000, "USD", NOW, intent="p1", payee="Evil Corp")
+    (d,) = reconcile(c.receipts, [line], now=NOW)
+    assert d.kind == "wrong_account" and "Evil Corp" in d.text
+    assert reconcile(c.receipts, [replace(line, payee="S1")], now=NOW) == ()

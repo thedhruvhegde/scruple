@@ -14,8 +14,11 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from scruple.connect import ConnectError, guard_bridge, issuing, mpp, stripe, ucp, x402
-from tests.connect.purchase import ASK, MANDATE, context, order, payload
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from scruple.connect import ConnectError, guard_bridge, issuing, mpp, outbound, stripe, ucp, x402
+from scruple.pay import Scrumple
+from tests.connect.purchase import ASK, MANDATE, NOW, context, order, payload
 
 HOSTILE: tuple[Any, ...] = (
     None, True, False, 0, -1, 1, 2**63, 10**40, 1.5, float("nan"), "", " ", "0", "-1", "1e9",
@@ -75,6 +78,9 @@ def targets() -> dict[str, Callable[[random.Random], object]]:
     spec = order()
     intent = x402.read(x402.EXAMPLE, ASK, assets=x402.USDC).intent
     paid = {"success": True, "transaction": "0xab", "network": "eip155:84532", "amount": "42000000"}
+    key = Ed25519PrivateKey.from_private_bytes(b"k" * 32)
+    receipt = Scrumple(MANDATE, now=lambda: NOW).authorize(intent).receipt
+    token = outbound.jws(receipt, key, issuer="i", audience="a", now=NOW)
     signal = {"signals": {"com.example.attestation": {"kid": "k", "sig": "s"}}}
 
     def bridge(name: str) -> Callable[[random.Random], object]:
@@ -92,6 +98,12 @@ def targets() -> dict[str, Callable[[random.Random], object]]:
             mutate(r, paid), intent, assets=x402.USDC
         ),
         "stripe token": lambda r: stripe.read_shared_token(mutate(r, stripe.EXAMPLE), ASK),
+        "stripe signature": lambda r: stripe.verify_signature(
+            b"{}", scramble(r, f"t={NOW // 1000},v1={'0' * 64}"), "whsec_test", NOW
+        ),
+        "signed token": lambda r: outbound.read_jws(
+            scramble(r, token), outbound.public_jwk(key), audience="a", now=NOW
+        ),
         "stripe issuing": lambda r: issuing.read_stripe(mutate(r, issuing.EXAMPLE), ASK),
         **{f"{name} (bridge)": bridge(name) for name in BRIDGED},
     }

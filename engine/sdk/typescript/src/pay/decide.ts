@@ -32,6 +32,8 @@ const COMPUTED = new Set([
   "method", "purpose", "reference", "lines", "item", "quantity", "plan", "extras", "category",
   "made_at", "owed",
 ]); // prettier-ignore
+/** The relations that say what a fact should be. A block list only says what it is not. */
+const CONFIRM = ["is", "in", "at_most"];
 const TTL_MS = 10 * 60 * 1000;
 
 const INTENT = {
@@ -43,9 +45,12 @@ const POLICY: Required<Policy> = {
   id: "default",
   version: 1,
   required: ["amount", "payee"],
-  required_by_rail: Object.fromEntries(
-    ["ach", "rtp", "fednow", "wire", "sepa", "stablecoin"].map((rail) => [rail, ["account"]]),
-  ),
+  required_by_rail: {
+    ...Object.fromEntries(
+      ["ach", "rtp", "fednow", "wire", "sepa", "stablecoin"].map((rail) => [rail, ["account"]]),
+    ),
+    card: [], wallet: [], credit_line: [],
+  }, // prettier-ignore
   hold_on: [
     "approval", "payments", "reference", "records",
     "account_change", "similar_name", "shared_account",
@@ -179,12 +184,26 @@ function repr(s: string): string {
 
 const words = (name: string): string => name.replaceAll("_", " ");
 
-function say(t: Term, actual: Value | undefined): string {
-  return (
-    t.text ||
-    `${words(t.about)} is ${show(actual)}; ${t.source} says ${words(t.relation)} ${show(t.value)}`
-  );
+/** Enough of an account number to recognise it, not enough to use it. */
+function mask(account: string): string {
+  const signs = Array.from(account);
+  return signs.length > 6 ? `****${signs.slice(-4).join("")}` : "****";
 }
+
+function say(t: Term, actual: Value | undefined): string {
+  const text =
+    t.text ||
+    `${words(t.about)} is ${show(actual)}; ${t.source} says ${words(t.relation)} ${show(t.value)}`;
+  if (t.about !== "account") return text;
+  const named = [actual, ...(isList(t.value) ? t.value : [t.value])];
+  const size = (x: string): number => Array.from(x).length;
+  return [...new Set(named)]
+    .filter((x): x is string => typeof x === "string" && x !== "")
+    .sort((a, b) => size(b) - size(a))
+    .reduce((said, x) => said.replaceAll(x, () => mask(x)), text);
+}
+
+const who = (t: Term): string => `${t.source} ${t.ref}`.trim();
 
 /** Compare a payment with what is known about it. Reads no clock and no network.
  * `waived` holds the `key` of each problem a person has accepted: it lifts a hold, never a
@@ -200,7 +219,7 @@ export async function decide(
   const waived = new Set(options.waived);
   const facts = values(intent);
   const findings: Finding[] = [];
-  const first = new Map<string, Term>(); // the first exact value given for each fact
+  const vouched = new Set<string>();
   const exact = new Set<string>();
   const stops = new Set<string>();
   const holding = new Set<string>();
@@ -213,59 +232,75 @@ export async function decide(
   const bad = async (
     about: string, result: FindingResult, t: Term | undefined, text: string, stop: boolean,
   ): Promise<void> => { // prettier-ignore
-    const other = result === "conflict" ? first.get(about) : null;
+    const other = result === "conflict" ? split.get(about) : null;
     const key = (await digest([about, result, t ?? null, other])).slice(0, 16);
     const lifted = !stop && waived.has(key);
     if (!lifted) (stop ? stops : holding).add(about);
     note(about, lifted ? "waived" : result, t, text, key);
   };
 
-  for (const raw of terms) {
-    const t = fill("term", raw, TERM, ["about", "relation", "value", "source"]);
+  const fits = (t: Term): boolean => {
+    const x = facts.get(t.about);
+    if (x === undefined) return false;
+    return (t.about === "item" && isList(x) ? x : [x]).every((v) => holds(t, v));
+  };
+  const may = (t: Term): boolean => (AUTHORITY.get(t.about) ?? KNOWN).includes(t.source);
+
+  const all = Array.from(terms, (raw) =>
+    fill("term", raw, TERM, ["about", "relation", "value", "source"]),
+  );
+  // where those who may give the exact value disagree, and the payment fits one of them
+  const split = new Map<string, Term>();
+  for (const { about } of all) {
+    const said = all.filter((t) => t.about === about && t.relation === "is" && may(t));
+    if (said.some((t) => !same(t.value, said[0]!.value)) && said.some(fits)) {
+      split.set(about, said[0]!);
+    }
+  }
+  for (const t of all) {
     const { about, relation, value } = t;
     const actual = facts.get(about);
-    if (!(AUTHORITY.get(about) ?? KNOWN).includes(t.source)) {
+    if (!may(t)) {
       note(about, "ignored", t, say(t, actual));
       continue;
     }
-    if (relation === "is") {
-      const earlier = first.get(about) ?? t;
-      first.set(about, earlier);
-      if (!same(earlier.value, value)) {
-        const text = `${earlier.source} and ${t.source} disagree about the ${words(about)}`;
+    const other = relation === "is" ? split.get(about) : undefined;
+    if (other !== undefined) {
+      if (!same(other.value, value)) {
+        const text = `${who(other)} and ${who(t)} disagree about the ${words(about)}`;
         await bad(about, "conflict", t, text, false);
-        continue;
       }
+      continue;
     }
-    const caps = about === "amount" || about === "owed";
-    if (caps && (relation === "is" || relation === "at_most") && isInt(value)) {
-      if (ceiling === undefined || value < ceiling) ceiling = value;
+    if (CONFIRM.includes(relation)) vouched.add(about);
+    if ((about === "amount" || about === "owed") && ["is", "at_most", "deny"].includes(relation)) {
+      const most = relation === "deny" ? 0 : value; // no amount gets past an objection
+      if (isInt(most) && (ceiling === undefined || most < ceiling)) ceiling = most;
     }
     if (actual === undefined && relation !== "deny") {
       await bad(about, "missing", t, `The payment does not say its ${words(about)}`, false);
-    } else if (
-      actual !== undefined &&
-      (about === "item" && isList(actual) ? actual : [actual]).every((x) => holds(t, x))
-    ) {
+    } else if (fits(t)) {
       note(about, "ok", t);
-      if (relation === "is" || (about === "owed" && same(actual, value))) exact.add(about);
+      if (relation === "is" || (about === "owed" && same(actual!, value))) exact.add(about);
     } else {
       await bad(about, "fail", t, say(t, actual), !policy.hold_on.includes(about));
     }
   }
 
-  const spoken = new Set(findings.filter((f) => f.result !== "ignored").map((f) => f.about));
+  const clear = ["ok", "ignored"];
+  const notSure = new Set(findings.filter((f) => !clear.includes(f.result)).map((f) => f.about));
   const byRail = policy.required_by_rail;
-  const onRail = Object.hasOwn(byRail, intent.rail) ? byRail[intent.rail]! : [];
-  for (const about of [...policy.required, ...onRail]) {
-    if (spoken.has(about) || policy.on_missing === "approve") continue;
+  const onRail = Object.hasOwn(byRail, intent.rail) ? byRail[intent.rail]! : ["account"];
+  // a payment that names an account needs a word about it, or the agent could pick a rail that
+  // asks no questions
+  const named = intent.account === undefined ? [] : ["account"];
+  for (const about of new Set([...policy.required, ...onRail, ...named])) {
+    if (vouched.has(about) || notSure.has(about) || policy.on_missing === "approve") continue;
     const text = `No trusted source confirms the ${words(about)}`;
     await bad(about, "missing", undefined, text, policy.on_missing === "stop");
   }
 
   const intent_digest = await intentDigest(intent);
-  const clear = ["ok", "ignored"];
-  const notSure = new Set(findings.filter((f) => !clear.includes(f.result)).map((f) => f.about));
   const sure = (names: Iterable<string>): string[] =>
     [...new Set(names)].filter((n) => !notSure.has(n)).sort(byCodePoint);
   const onlyAmount =
@@ -276,7 +311,7 @@ export async function decide(
     intent_digest,
     verdict: stops.size > 0 ? "stop" : holding.size > 0 ? "hold" : "approve",
     findings,
-    covered: sure(findings.filter((f) => f.result === "ok").map((f) => f.about)),
+    covered: sure(vouched),
     confirmed: sure(exact),
     policy: `${policy.id}@${policy.version}`,
     decided_at: now,

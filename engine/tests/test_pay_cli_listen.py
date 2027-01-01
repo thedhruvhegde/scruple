@@ -93,6 +93,10 @@ def test_it_tries_again_then_says_so(hook: tuple[str, type[Hook]]) -> None:
     assert "302  gave up" in said[0]
     assert len(server.got) == 5
     assert listen.post("http://127.0.0.1:1/hook", {}, b"") == 0
+    said.clear()
+    many, nobody = history().receipts, "http://127.0.0.1:1/hook"
+    assert not listen.deliver(many, nobody, KEY, sleep=waits.append, say=said.append)
+    assert "3 receipt(s) were not sent" in said[-1]
 
 
 @pytest.mark.parametrize("url", ["localhost:3000", "file:///etc/passwd", "http://"])

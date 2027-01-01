@@ -1,13 +1,10 @@
 """Whole stories through the public interface: records, a durable store, a rail that loses
-answers, a person, a restart and the bank's own list. Tests marked `xfail` are open bugs that
-the tester found: see `strict`, which fails the run once one is fixed and the mark is stale."""
+answers, a person, a restart and the bank's own list."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
-
-import pytest
 
 from scruple.pay import (
     Account,
@@ -52,18 +49,8 @@ PART = Intent("part-1", "buyer", "m1", 30_000, "USD", "s1", "US00111122223333", 
               reference="INV-1")  # fmt: skip
 
 
-class Bank(Rail):
-    """A rail whose raw answer holds no floats, which today's core needs: see T4 below."""
-
-    def pay(self, i: Intent) -> Outcome:
-        try:
-            return replace(super().pay(i), raw={})
-        finally:
-            self.paid[i.id] = replace(self.paid[i.id], raw={})
-
-
 def test_an_invoice_from_first_part_to_bank_statement_across_restarts(tmp_path: Path) -> None:
-    rail = Bank(lose=True)  # every answer is lost, and the money always moves
+    rail = Rail(lose=True)  # every answer is lost, and the money always moves
 
     def start() -> Scrumple:
         return Scrumple(M, rail, [BOOK], store=SqliteStore(tmp_path / "p.db", "acme"),
@@ -94,9 +81,8 @@ def test_an_invoice_from_first_part_to_bank_statement_across_restarts(tmp_path: 
     assert [(d.kind, d.ref) for d in reconcile(c.receipts, bank, now=NOW)] == [("no_receipt", "b3")]
 
 
-@pytest.mark.xfail(strict=True, reason="A-findings T1: paying an order, then its invoice")
 def test_an_order_paid_directly_is_not_paid_again_by_its_invoice() -> None:
-    store, rail, m = MemoryStore(), Bank(), replace(M, ask_over_minor=None)
+    store, rail, m = MemoryStore(), Rail(), replace(M, ask_over_minor=None)
     before = replace(BOOK, goods=(), invoices=())
     order = replace(PART, id="order", amount_minor=80_000, reference="PO-1")
     assert Scrumple(m, rail, [before], store=store, now=lambda: NOW).pay(order).paid
@@ -104,7 +90,6 @@ def test_an_order_paid_directly_is_not_paid_again_by_its_invoice() -> None:
     assert not Scrumple(m, rail, [BOOK], store=store, now=lambda: NOW).pay(bill).paid
 
 
-@pytest.mark.xfail(strict=True, reason="A-findings T2: the remote client trusts a forgetful rail")
 def test_a_rail_that_forgot_a_payment_is_not_paid_again(service: Service) -> None:
     rail = Rail()
     c = client(service, rail)
@@ -115,19 +100,19 @@ def test_a_rail_that_forgot_a_payment_is_not_paid_again(service: Service) -> Non
     assert rail.calls == 1
 
 
-@pytest.mark.xfail(strict=True, reason="A-findings T3: an expired correction revives the old word")
 def test_a_corrected_statement_stays_corrected() -> None:
     bank, clock = Signer.from_seed(b"bank"), [NOW]
     speaker = Speaker(bank.public, "record", ("account",), payees=("s1",))
-    box = Inbox(Trust((speaker,)), now=lambda: clock[0])
+    box = Inbox(Trust((speaker,), "acme"), now=lambda: clock[0])
     who = Subject("payee", "s1")
-    box.add(sign(bank, who, [Term("account", "is", "OLD", "bank")], now=NOW, ttl_ms=30 * DAY))
-    box.add(sign(bank, who, [Term("account", "is", "NEW", "bank")], now=NOW + 1, ttl_ms=DAY))
+    box.add(sign(bank, who, [Term("account", "is", "OLD", "bank")], now=NOW, ttl_ms=30 * DAY,
+                 audience="acme"))  # fmt: skip
+    box.add(sign(bank, who, [Term("account", "is", "NEW", "bank")], now=NOW + 1, ttl_ms=DAY,
+                 audience="acme"))  # fmt: skip
     clock[0] += 2 * DAY
     assert all(t.value != "OLD" for t in box.terms(PART))
 
 
-@pytest.mark.xfail(strict=True, reason="A-findings T4: a float in the provider's raw answer")
 def test_any_raw_answer_from_a_provider_is_accepted() -> None:
     r = Scrumple(M, Rail(), [BOOK], now=lambda: NOW).pay(PART)  # its raw answer has a float
     assert r.paid and r.settled is not None

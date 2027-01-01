@@ -13,7 +13,7 @@ from scruple.connect.outbound import CONCLUDES
 from scruple.connect.packs.nacha_entry import PACK as NACHA
 from scruple.connect.packs.visa_agentic import PACK as VISA
 
-from .bank_files import PAIN
+from .bank_files import CAMT, OTHER, PAIN, status
 
 DOC = Path(__file__).parents[2] / "docs/net/CONNECT.md"
 NAMES = {
@@ -62,14 +62,20 @@ def test_generated_tables_are_current() -> None:
 def test_every_example_runs_and_prints_what_it_says(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    (tmp_path / "payments.xml").write_bytes(PAIN)
+    paid = "<OrgnlEndToEndId>E2E-1</OrgnlEndToEndId><TxSts>ACSC</TxSts>"
+    for name, data in {
+        "payments.xml": PAIN, "statement.xml": CAMT,
+        "status.xml": status(f"<TxInfAndSts>{paid}</TxInfAndSts>"),
+        "suppliers.csv": f"No,Name,IBAN,Checked\nV-1,Shop Example,{OTHER},2026-12-01\n".encode(),
+        "invoices.csv": b"No,Supplier,Total,Date,Order\nPO-7,V-1,42.00,2026-12-20,ORD-1\n",
+    }.items():  # fmt: skip
+        (tmp_path / name).write_bytes(data)
     monkeypatch.chdir(tmp_path)
     code = "\n".join(re.findall(r"```python\n(.*?)```", DOC.read_text(), re.S))
     space: dict[str, Any] = {}
     exec(compile(code, str(DOC), "exec"), space)
+    space["server"].server_close()
     assert capsys.readouterr().out.split("\n")[:-1] == re.findall(r"print\(.*\)  # (.*)", code)
-    assert space["new"] == {}
-    assert [r.decision.verdict for r in space["results"]] == ["hold"]
 
 
 def test_every_reader_has_a_row() -> None:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import threading
+import unicodedata
 from bisect import bisect_left
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -22,7 +23,8 @@ from .receipt import GENESIS, Receipt
 
 Held = Literal["held", "spent", "released"]
 NONE: frozenset[str] = frozenset()
-TOTALS = frozenset({"amount", "payments", "already_paid"})  # the facts `spending_terms` speaks to
+# the facts `spending_terms` speaks to
+TOTALS = frozenset({"amount", "payments", "already_paid", "approval"})
 NEVER, FOREVER = -(2**62), 2**62
 SCALE = "The payment and the mandate count in different units"
 
@@ -106,8 +108,10 @@ class Store(Protocol):
 
 
 def reference_key(reference: str) -> str:
-    """INV-1, inv 1 and INV1 are one invoice. 1-11 and 11-1 are not."""
-    s = re.sub(r"(?<=\d)[\W_]+(?=\d)", "-", reference.casefold())
+    """INV-1, inv 1, INV1 and the same in full-width letters are one invoice. 1-11 and 11-1
+    are not, and INV-01 is not INV-1."""
+    s = unicodedata.normalize("NFKC", reference).casefold()
+    s = re.sub(r"(?<=\d)[\W_]+(?=\d)", "-", s)
     return re.sub(r"[^\w-]|_|(?<!\d)-|-(?!\d)", "", s) or reference
 
 
@@ -122,6 +126,10 @@ def spending_terms(
     ref = f"spending under {m.id}"
     out = [Term("amount", "at_most", max(m.total_minor - spent, 0), "bank", ref,
                 "The mandate's total does not have room for this payment")]  # fmt: skip
+    ask, line = m.ask_over_minor, money(m.ask_over_minor or 0, m.currency, m.scale)
+    if ask is not None and intent.amount_minor > ask:
+        out.append(Term("approval", "deny", True, "principal", m.id,
+                        f"Payments over {line} need a person"))  # fmt: skip
     if m.max_payments is not None and count >= m.max_payments:
         text = f"The mandate allows {m.max_payments} payments in this period"
         out.append(Term("payments", "deny", True, "bank", ref, text))
@@ -129,6 +137,9 @@ def spending_terms(
         left = money(owed - paid, intent.currency, intent.scale)
         text = f"Only {left} of {intent.reference} is left to pay"
         out.append(Term("amount", "at_most", owed - paid, "bank", ref, text))
+        if ask is not None and intent.amount_minor <= ask < intent.amount_minor + paid:
+            text = f"{intent.reference} now comes to over {line} in all, which needs a person"
+            out.append(Term("approval", "deny", True, "principal", m.id, text))
     elif paid > 0:
         text = "paid or is being paid" if owed is None else "paid in full"
         out.append(Term("already_paid", "deny", True, "bank", ref,
@@ -296,6 +307,11 @@ class MemoryStore:
     def approval(self, intent_digest: str) -> Approval | None:
         with self._lock:
             return self._yes.get(intent_digest)
+
+    def paid(self, payee: str, reference: str) -> int:
+        """What this payee got or is getting for this reference, less what came back."""
+        with self._lock:
+            return self._paid.get((payee, reference_key(reference)), 0)
 
     def append(self, make: Callable[[int, str], Receipt]) -> Receipt:
         with self._lock:

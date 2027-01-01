@@ -83,9 +83,39 @@ def test_clean_live_payments_lower_the_price_and_a_loss_raises_it() -> None:
 
 
 def test_the_sandbox_counts_for_a_tenth() -> None:
-    assert posterior(DEFAULT_PRIORS[0], clean(sandbox=10_000)) == posterior(
-        DEFAULT_PRIORS[0], clean(live=1_000)
+    assert posterior(DEFAULT_PRIORS[0], clean(sandbox=1_000)) == posterior(
+        DEFAULT_PRIORS[0], clean(live=100)
     )
+
+
+def test_sandbox_runs_never_count_for_more_than_the_prior() -> None:
+    """They cost nothing to make, so any number of them may at most double the worth."""
+    for prior in DEFAULT_PRIORS:
+        most = posterior(prior, clean(live=500))
+        assert posterior(prior, clean(sandbox=10**7)) == pytest.approx(most)
+    bad = Evidence(sandbox=Count(10**7, {"duplicate": 10**5}))  # 1% lost, half believed
+    assert posterior(DEFAULT_PRIORS[0], bad)[0] == pytest.approx((2e-4 + 1e-2) / 2)
+
+
+def test_tiny_payments_do_not_make_a_large_one_cheap() -> None:
+    tiny = Evidence(Count(3_000, amount_minor=6_000), older=Count(3_000, amount_minor=6_000))
+    view = replace(VIEW, evidence=tiny)
+    assert total(view, 125_000) == total(amount=125_000)
+    assert total(view, 2) < total(amount=2)
+    q = quote(decided(PAID), PAID, replace(VIEW, evidence=Evidence(
+        Count(3_000, amount_minor=150_000))), NOW)  # fmt: skip
+    assert q.live_payments == 3
+
+
+def test_counts_and_terms_that_make_no_sense_are_refused() -> None:
+    with pytest.raises(ValueError, match="negative"):
+        Count(-6_000)
+    with pytest.raises(ValueError, match="negative"):
+        Count(1, {"duplicate": -1})
+    for wrong in ({"coinsurance_bp": -5_000}, {"coinsurance_bp": 12_000}, {"deductible_minor": -1},
+                  {"report_lag_ms": -1}, {"claim_window_ms": 0}):  # fmt: skip
+        with pytest.raises(ValueError, match=r"terms cannot|longer than zero"):
+            Terms(**wrong)
 
 
 def test_a_new_agent_version_loses_most_of_its_credit_and_none_of_its_losses() -> None:

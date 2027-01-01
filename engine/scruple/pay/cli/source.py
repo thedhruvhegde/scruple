@@ -9,6 +9,8 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..adapters.fields import READS, sounds_like_paying, words
+
 SKIP = {"node_modules", "venv", "env", "build", "dist", "site-packages", "__pycache__", "tests",
         "test"}  # fmt: skip
 NOT_TOOLS = ("test_", "scrumple_setup")
@@ -18,11 +20,7 @@ FRAMEWORKS = {
     "langchain_core": "LangChain", "crewai": "CrewAI", "claude_agent_sdk": "Claude Agent SDK",
     "pydantic_ai": "Pydantic AI", "google.adk": "Google ADK", "mcp": "MCP", "fastmcp": "MCP",
 }  # fmt: skip
-PAYS = {"pay", "payment", "payout", "charge", "transfer", "purchase", "buy", "wire", "remit",
-        "disburse", "topup", "subscribe"}  # fmt: skip
-READS = {"get", "list", "find", "check", "is", "has", "calc", "calculate", "format", "parse",
-         "validate", "verify", "record", "log", "show", "fetch", "search", "refund", "cancel",
-         "approve", "test"}  # fmt: skip
+GUARDS = {"guard", "guard_text", "guard_tool"}
 # the word in an argument's name that says what it holds; earlier words win
 WORDS: Mapping[str, tuple[str, ...]] = {
     "amount": ("amount", "cents", "pence", "total", "price", "cost", "sum", "value"),
@@ -41,9 +39,17 @@ RAIL_WORDS = (("wire", r"\bwire"), ("sepa", r"\bsepa\b|\biban\b"), ("ach", r"\ba
 # provider calls that move money, as they look in code
 PROVIDER = re.compile(
     r"(PaymentIntent|payment_intents|Charge|charges|Transfer|transfers|Payout|payouts|"
-    r"payments|transactions|orders)\.(create|confirm|capture|send|sale|authorize)$"
-    r"|(^|\.)(send_payment|create_payment|make_payment|create_transfer|create_payout)$"
+    r"Refund|refunds|payments|transactions|orders)"
+    r"\.(create|confirm|capture|send|sale|authorize|refund)$"
+    r"|(^|\.)(send_payment|create_payment|make_payment|create_transfer|create_payout"
+    r"|create_refund)$"
 )
+# the same over plain HTTP: a provider's address, and a path that says money moves
+ADDRESS = re.compile(
+    r"https?://[\w.-]*\b(stripe|paypal|adyen|squareup|wise|transferwise|mercury|brexapis|increase|"
+    r"moderntreasury|column|dwolla|plaid|razorpay|gocardless|checkout|braintreegateway)\.com/"
+    r"\S*(payment|payout|transfer|charge|refund|transaction|order|sale|capture)", re.IGNORECASE
+)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +64,7 @@ class Found:
     dict_tool: bool  # the Claude Agent SDK's shape: one dict of arguments
     fields: Mapping[str, str] = field(default_factory=dict)  # as `Fields` takes them
     problem: str = ""  # why it cannot be wrapped for you
+    unchecked: tuple[str, ...] = ()  # arguments no field names
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,25 +123,19 @@ def _imports(tree: ast.Module) -> Iterator[str]:
             yield from (f"{node.module}.{a.name}" for a in node.names)
 
 
-def words(name: str) -> list[str]:
-    return [w.lower() for w in re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", name)]
-
-
 Def = ast.FunctionDef | ast.AsyncFunctionDef
 
 
 def tools(m: Module) -> list[Found]:
     """Functions whose name says they pay, or that call a provider that does."""
     out = []
-    later = {n.targets[0].id for n in m.tree.body
-             if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-             and "guard" in ast.unparse(n.value)}  # fmt: skip
+    later = {n.targets[0].id for n in m.tree.body if isinstance(n, ast.Assign)
+             and isinstance(n.targets[0], ast.Name) and _guards(n.value)}  # fmt: skip
     for fn, depth in _functions(m.tree, 0):
-        name = words(fn.name)
         calls = any(True for _ in _provider(fn))
-        if not (calls or PAYS & set(name)) or (READS & set(name[:1])):
+        reads = words(fn.name)[:1] and words(fn.name)[0] in READS
+        if reads or not (calls or sounds_like_paying(fn.name)):
             continue
-        marks = [ast.unparse(d) for d in fn.decorator_list]
         args = _dict_args(fn) if "Claude Agent SDK" in m.frameworks else None
         names = args if args is not None else _params(fn)
         source = ast.get_source_segment(m.text.removeprefix("\ufeff"), fn) or ""
@@ -147,9 +148,19 @@ def tools(m: Module) -> list[Found]:
         elif missing := {"amount", "payee"} - set(found):
             problem = f"no argument looks like the {' or the '.join(sorted(missing))}"
         out.append(Found(m.file, fn.name, fn.lineno, fn.end_lineno or fn.lineno,
-                         any("guard" in d for d in marks) or fn.name in later,
-                         args is not None, found, problem))  # fmt: skip
+                         any(map(_guards, fn.decorator_list)) or fn.name in later,
+                         args is not None, found, problem,
+                         tuple(n for n in names if n not in found.values())))  # fmt: skip
     return out
+
+
+def _guards(x: ast.AST) -> bool:
+    """Whether this is a call of ours, and not of something else with "guard" in its name."""
+    while isinstance(x, ast.Call):
+        if ast.unparse(x.func).split(".")[-1] in GUARDS:
+            return True
+        x = x.func
+    return False
 
 
 def _functions(node: ast.AST, depth: int) -> Iterator[tuple[Def, int]]:
@@ -204,8 +215,12 @@ def _fields(params: Mapping[str, str], source: str) -> dict[str, str]:
 
 def _provider(node: ast.AST) -> Iterator[ast.Call]:
     for n in ast.walk(node):
-        if isinstance(n, ast.Call) and PROVIDER.search(ast.unparse(n.func)):
-            yield n
+        if isinstance(n, ast.Call):
+            name = ast.unparse(n.func)
+            sends = name.split(".")[-1].lower() not in ("get", "head")
+            if PROVIDER.search(name) or (sends and any(
+                    ADDRESS.search(ast.unparse(a)) for a in (*n.args, *n.keywords))):  # fmt: skip
+                yield n
 
 
 def provider_calls(m: Module) -> list[Call]:

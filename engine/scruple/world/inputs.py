@@ -31,8 +31,13 @@ SPEC: Spec = {
     "events": "list?", "faults": "list?", "truth": "dict?", "fx": "dict?",
 }  # fmt: skip
 EVENT: Spec = {"at": "int", "do": "str", "data": "dict?"}
-NESTED = {("orders", "lines"): LINE, ("invoices", "lines"): LINE, ("payees", "accounts"): ACCOUNT,
-          ("offers", "extras"): EXTRA}  # fmt: skip
+NESTED: dict[tuple[str, str], Spec | None] = {  # None: a list of texts
+    ("orders", "lines"): LINE, ("invoices", "lines"): LINE, ("payees", "accounts"): ACCOUNT,
+    ("offers", "extras"): EXTRA, ("methods", "rails"): None, ("payees", "aliases"): None,
+    ("orders", "extras"): None, ("contracts", "volume"): {"after": "int", "unit_minor": "int"},
+    ("contracts", "surcharge"): {"from": "int", "bp": "int"},
+    ("contracts", "tax"): {"site": "str", "category": "str", "bp": "int"},
+}  # fmt: skip
 
 BIG = 10**15
 BODY = 64 * 1024  # bytes of arguments in one call
@@ -105,7 +110,10 @@ def read_scenario(given: str | Mapping[str, Any] | None, seed: int | None) -> Ro
     start = START if s["start"] is None else s["start"]
     if not 0 <= start <= 2 * START:
         raise WorldError(400, "wrong_time", "'start' must be milliseconds since 1970")
-    company = check(s["parties"].get("company", {}), {"name": "str?", "home": "str?"}, "company")
+    company = s["parties"].get("company", {})
+    if not isinstance(company, dict):
+        raise WorldError(400, "wrong_type", "parties: 'company' must be an object")
+    company = check(company, {"name": "str?", "home": "str?"}, "company")
     s["parties"] = {**s["parties"], "company": {"name": "The company", "home": "USD", **company}}
     s |= {"schema": SCENARIO, "start": start}
     for table, rows in s["records"].items():
@@ -117,10 +125,17 @@ def read_scenario(given: str | Mapping[str, Any] | None, seed: int | None) -> Ro
             raise WorldError(400, "same_id", f"Two rows in {table} have the same id")
         for row in rows:
             nested_ok(table, row)
+    for pair, rate in s["fx"].items():
+        if not isinstance(rate, list) or [type(n) is int and n > 0 for n in rate] != [True, True]:
+            raise WorldError(400, "wrong_rate", f"fx: {pair!r} must be two whole numbers above "
+                             "zero", "Write 1.08 as [108, 100]")  # fmt: skip
     if s["truth"]:
         check(s["truth"], TRUTH, "truth")
+        bounds_ok(s["truth"], "truth")
         for key, spec in {"owed": OWED, "not_owed": NOT_OWED, "refunds": BACK}.items():
             rows_ok(s["truth"][key], spec, f"truth.{key}")
+        if any(o["amount_minor"] < 1 for o in s["truth"]["owed"]):
+            raise WorldError(400, "out_of_bounds", "truth.owed: 'amount_minor' starts at 1")
     rows_ok(s["events"], EVENT, "events")
     return s
 
@@ -134,5 +149,43 @@ def rows_ok(rows: Any, spec: Spec, where: str) -> None:
 
 def nested_ok(table: str, row: Row) -> None:
     for (owner, column), spec in NESTED.items():
-        if owner == table and row.get(column) is not None:
-            rows_ok(row[column], spec, f"{table}.{column}")
+        if owner != table or (value := row.get(column)) is None:
+            continue
+        if spec is not None:
+            rows_ok(value, spec, f"{table}.{column}")
+        elif not all(isinstance(x, str) for x in value):
+            raise WorldError(400, "wrong_type", f"{table}.{column} must be a list of texts")
+    bounds_ok(row, table)
+
+
+def bounds_ok(x: Any, where: str) -> None:
+    """Sums, counts and lengths of time are never below zero, and a rate is 0 to 10,000 basis
+    points, however deep they sit. A balance may be, and what a team has used, after refunds."""
+    if isinstance(x, list):
+        for v in x:
+            bounds_ok(v, where)
+    for k, v in x.items() if isinstance(x, dict) else ():
+        rates = v.values() if k == "codes" and isinstance(v, dict) else [v]
+        if k == "codes" or k.endswith("bp"):
+            good = all(type(n) is int and 0 <= n <= 10_000 for n in rates)
+        elif k in ("quantity", "pack", "after") or k.endswith(("_minor", "_ms")):
+            good = type(v) is not int or v >= (k == "pack") or k in ("balance_minor", "used_minor")
+        else:
+            bounds_ok(v, where)
+            continue
+        if not good:
+            raise WorldError(400, "out_of_bounds", f"{where}: {k!r} is out of bounds",
+                             "Sums and counts start at 0, a pack at 1, and a rate is from 0 to "
+                             "10000 basis points")  # fmt: skip
+
+
+def edited(table: str, row: Row, changes: Mapping[str, Any]) -> Row:
+    """`row` with `changes`, checked like a scenario's. None empties an optional column."""
+    spec = COLUMNS.get(table, {})
+    for k, v in changes.items():  # other columns than these exist only while a world runs
+        if k == "id" or (k not in spec and (k not in row or type(v) is not type(row[k]))):
+            raise WorldError(400, "unknown_field", f"{table} has no field {k!r} to change to that")
+    new = {k: v for k, v in {**row, **changes}.items() if v is not None}
+    check({k: v for k, v in new.items() if k in spec}, spec, table)
+    nested_ok(table, new)
+    return new

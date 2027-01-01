@@ -39,7 +39,7 @@ def up(here: Path) -> Iterator[subprocess.Popen[str]]:
     p.send_signal(signal.SIGTERM)
     p.stdout.close()
     assert p.wait(10) == 0
-    assert not SAVED.exists()
+    assert not SAVED.parent.exists()
 
 
 def saved() -> dict[str, Any]:
@@ -50,6 +50,7 @@ def saved() -> dict[str, Any]:
 @pytest.mark.usefixtures("up")
 def test_a_whole_session(capsys: pytest.CaptureFixture[str]) -> None:
     assert SAVED.stat().st_mode & 0o777 == 0o600
+    assert (SAVED.parent / ".gitignore").read_text() == "*\n"
     first = saved()
 
     assert main(["new", "changed_bank_details", "--seed", "4"]) == 0
@@ -61,6 +62,8 @@ def test_a_whole_session(capsys: pytest.CaptureFixture[str]) -> None:
     w.agent.call("list_invoices")
     assert main(["fault", '{"on": "invoices.get", "do": "error_before"}']) == 0
     assert main(["trigger", "bank.interest", "--data", '{"not": "used"}']) in (0, 2)
+    assert main(["grade"]) == 1
+    assert capsys.readouterr().out.splitlines()[-1].startswith("Not finished: 0 of 1 met")
     assert main(["advance", "--days", "60"]) == 0
     assert "UTC" in capsys.readouterr().out
     assert main(["log"]) == 0
@@ -73,6 +76,7 @@ def test_a_whole_session(capsys: pytest.CaptureFixture[str]) -> None:
     assert json.loads(capsys.readouterr().out)["loss_minor"] > 0
 
     assert main(["export", "run.json"]) == 0
+    assert Path("run.json").stat().st_mode & 0o777 == 0o600  # it holds the answers
     capsys.readouterr()
     assert main(["replay", "run.json"]) == 1  # the same result, and it is still wrong
     assert text in capsys.readouterr().out
@@ -113,6 +117,12 @@ def test_the_list_of_scenarios(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["scenarios"]) == 0
     out = capsys.readouterr().out
     assert "changed_bank_details" in out and "gen:" in out
+
+
+def test_a_reader_may_stop_reading_early() -> None:
+    command = f"{sys.executable} -m scruple.world.cli scenarios | head -n 1"
+    p = subprocess.run(command, shell=True, cwd=ROOT, capture_output=True, text=True, check=True)
+    assert (len(p.stdout.splitlines()), p.stderr) == (1, "")
 
 
 GUIDE = (ROOT / "docs/world/WORLD.md").read_text()

@@ -37,7 +37,7 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
             return None
         if ctx.tool_call_approved:
             return accept(gate, args, approver, ctx)
-        if (held := gate.held(args)) is not None:
+        if (held := gate.ask(args)) is not None:
             raise ApprovalRequired(metadata={"reason": held.text})
         return None
 

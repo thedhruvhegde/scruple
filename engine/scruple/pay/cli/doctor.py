@@ -32,6 +32,8 @@ def _source(project: Project) -> Iterator[Check]:
         loose = [t for t in tools(m) if not t.guarded]
         for t in loose:
             yield Check(False, f"{where}:{t.line} {t.name} looks like a payment tool with no check",
+                        f"`scrumple init` cannot add it: {t.problem}. Add it by hand, or rename "
+                        "the function if it does not pay" if t.problem else
                         "Run `scrumple init`, or rename it if it does not pay")  # fmt: skip
         inside = [(t.line, t.end) for t in loose]
         for c in provider_calls(m):
@@ -73,16 +75,17 @@ def _state(project: Project, now: int) -> Iterator[Check]:
     except CliError as e:
         yield Check(False, str(e))
         return
-    m, end = pay.mandate, datetime.fromtimestamp(pay.mandate.valid_until / 1000, UTC)
+    m = pay.mandate
     if not m.valid_from <= now < m.valid_until:
         yield Check(False, "The mandate is not valid today, so every payment would be stopped",
                     "Set valid_from and valid_until in scrumple_setup.py")  # fmt: skip
     elif m.valid_until - now < WEEK:
+        end = datetime.fromtimestamp(m.valid_until / 1000, UTC)
         yield Check(None, f"The mandate ends on {end.day} {end:%B %Y}")
     receipts = pay.receipts
     bad = verify_chain(receipts, pay.signer.public)
     if bad is None:
-        yield Check(True, f"Receipts: {len(receipts)}, and nobody has changed them")
+        yield Check(True, f"The {len(receipts)} receipts here are as signed, and in order")
     else:
         yield Check(False, f"Receipt {bad} was changed, or signed with another key",
                     "Find out who can write to the .scrumple folder")  # fmt: skip

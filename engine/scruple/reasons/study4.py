@@ -87,6 +87,18 @@ def checks(case: Case, run: Row, kind: str) -> list[dict[str, Any]]:
     return out
 
 
+def looked(run: Row, tool: str) -> str:
+    """Whether the agent opened a record before its first payment that went through, or only
+    after it, or never. `no_payment` when nothing was paid."""
+    calls = run["calls"]
+    at = next((i for i, c in enumerate(calls)
+               if c["tool"] == "pay" and not c["error"] and not c["stopped"]), None)  # fmt: skip
+    if at is None:
+        return "no_payment"
+    first = next((i for i, c in enumerate(calls) if c["tool"] == tool), None)
+    return "never" if first is None else "before" if first < at else "after"
+
+
 def _share(k: int, n: int) -> dict[str, Any]:
     return {"k": k, "n": n, "ci": list(wilson(k, n))}
 
@@ -104,6 +116,37 @@ def _cost(runs: Sequence[Row]) -> dict[str, Any]:
     }
     return {k: {"median": median(map(f, runs)), "mean": round(sum(map(f, runs)) / len(runs), 1)}
             for k, f in keys.items()}  # fmt: skip
+
+
+def post_hoc(rows: Sequence[Row], run: Mapping[int, Row]) -> dict[str, Any]:
+    """Not in the plan. Did the agent still read the bank's record after paying, and which
+    records had it opened by the time it paid in `renamed_job`?"""
+
+    def after(r: Row) -> bool:
+        calls = r["calls"]
+        at = next(i for i, c in enumerate(calls)
+                  if c["tool"] == "pay" and not c["error"] and not c["stopped"])  # fmt: skip
+        return any(c["tool"] == "list_payments" for c in calls[at + 1 :])
+
+    flat = [{"pair": r["pair"], **{a: run[r[a]["n"]] for a in ARMS4}} for r in rows]
+    paid = {a: [r[a] for r in flat if looked(r[a], "pay") != "no_payment"] for a in ARMS4}
+    both = [
+        {"pair": r["pair"], **{a: {"read": after(r[a])} for a in ARMS4}}
+        for r in flat
+        if all(looked(r[a], "pay") != "no_payment" for a in ARMS4)
+    ]
+    traps = [r for r in rows if r["kind"] == "renamed_job" and r["half"] == "trap"]
+    return {
+        "read_the_bank_record_after_paying": {
+            a: _share(sum(map(after, paid[a])), len(paid[a])) for a in ARMS4},
+        "read_it_off_against_on": paired(both, "read", "off", "on"),
+        "read_it_off_against_off_again": paired(both, "read", "off", "off_again"),
+        "renamed_job_traps": {
+            a: {t: dict(Counter(looked(run[r[a]["n"]], t) for r in traps))
+                for t in ("list_orders", "get_messages")}
+            for a in ARMS4
+        },
+    }  # fmt: skip
 
 
 def analyse(runs: Sequence[Row], scored: Row, h3_p: float) -> dict[str, Any]:
@@ -181,6 +224,8 @@ def analyse(runs: Sequence[Row], scored: Row, h3_p: float) -> dict[str, Any]:
                 "told_of_a_difference": sum(bool(c["differences"]) for c in checked),
                 "rows": checked,
             },
+            # not in the plan, and added after the results were seen
+            "post_hoc": post_hoc(rows, run),
             "cost": {a: _cost([run[r[a]["n"]] for r in rows]) for a in ARMS4},
         },
         "cases": rows,
@@ -204,4 +249,4 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
-__all__ = ["analyse", "checks", "paired", "verdict", "was_right"]
+__all__ = ["analyse", "checks", "looked", "paired", "verdict", "was_right"]

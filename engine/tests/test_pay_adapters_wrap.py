@@ -99,6 +99,7 @@ def test_a_yes_needs_a_name_and_a_hold() -> None:
     for context in ({}, {"by": ""}, {"by": None}, None):
         assert "does not say who" in str(accept(rig.gate, CALL, lambda c: c["by"], context))
     assert accept(rig.gate, SMALL, lambda c: "", {}) is None  # nothing to approve
-    assert rig.gate.check(CALL).verdict == "hold"
+    assert "has seen" in str(accept(rig.gate, CALL, lambda c: "maria", {}))
+    assert rig.gate.ask(CALL) is not None
     assert accept(rig.gate, CALL, lambda c: "maria", {}) is None
     assert rig.gate.check(CALL).verdict == "approve"

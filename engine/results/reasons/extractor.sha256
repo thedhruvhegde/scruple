@@ -1,2 +1,3 @@
 bf37e78fbeb543dd51e47345ef9f3dc21dfadb44cba9eb6c9fd823ae433a90b6  claims.py + claim_patterns.py + claim_books.py
 d4b1232e4cee66fea3109190f3cc124dcc52771a52dffb77d743fde8d58ec251  the same files, changed after the labels were scored
+ef851f072019bbdc97650fe1a81815b0598a6878cc51845312085e280e013e69  the same files, one scope error fixed in review, after the outcomes were known

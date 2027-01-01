@@ -23,9 +23,10 @@ from typing import Any
 from urllib.parse import quote, urlsplit
 
 from .canon import canonical, card_number, digest, parse, plain
-from .client import Result, clock, differences
+from .client import AtRail, Result, Turns, clock, differences
 from .model import Decision, Finding, Intent, Mandate, Mode, Outcome, PayError, Rail, Term
 from .receipt import GENESIS, Receipt, body_for
+from .state import Held
 
 MAX_REPLY = 1_048_576
 STATUS = {"approve": "approved", "hold": "held", "stop": "stopped"}
@@ -34,7 +35,7 @@ log = logging.getLogger("scrumple")
 
 
 @dataclass
-class RemoteScrumple:
+class RemoteScrumple(AtRail):
     """In enforce mode a service that cannot be reached means hold, never approve. Such a
     hold has a receipt without a signature, which never verifies.
 
@@ -56,8 +57,10 @@ class RemoteScrumple:
     on_result: Callable[[Result], None] | None = None
     wait: Callable[[float], None] = time.sleep
     unsent: dict[str, Outcome] = field(default_factory=dict, repr=False)
+    _turns: Turns = field(default_factory=Turns, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         try:
             at = urlsplit(self.url)
             _ = at.port  # reading a port that is not a number raises
@@ -78,26 +81,18 @@ class RemoteScrumple:
     def pay(self, intent: Intent) -> Result:
         if self.rail is None:
             raise PayError("no_rail", "Give RemoteScrumple a rail to pay with")
-        rail = self.rail
-        r, a = self._ask(intent)
-        allowed = r.decision.approved or self.mode == "watch"
-        # an earlier try may have paid, and the caller has to know, whatever the answer is now
-        seen = a.get("fresh") is not True and (allowed or a.get("budget") in ("held", "spent"))
-        o = self._status(intent.id) if seen else None
-        if allowed and (o is None or o.status == "failed"):
-            o = self._hear(intent.id, lambda: rail.pay(intent))
-            if o is None or o.status == "unknown":
-                now = self._status(intent.id)
-                o = now or o or Outcome(intent.id, "unknown", at=self.now())
-        if o is None:
-            return self._done(r)
-        try:
-            settled = self.settle(o)
-        except PayError:
-            settled = None  # the money has moved, so the caller needs the outcome all the same
-        return self._done(
-            replace(r, outcome=o, differences=differences(intent, o), settled=settled), again=True
-        )
+        with self._turns.take(intent.id):
+            r, a = self._ask(intent)
+            known = _last_word(intent, a)
+            o = self._at_most_once(intent, allowed=r.decision.approved or self.mode == "watch",
+                           fresh=r.fresh, state=_budget(a), told=lambda: known)  # fmt: skip
+            if o is not None:
+                try:
+                    settled = _settled(a) if o is known else self.settle(o)
+                except PayError:
+                    settled = None  # the money has moved, so the caller needs the outcome anyway
+                r = replace(r, outcome=o, differences=differences(intent, o), settled=settled)
+        return self._done(r, again=r.outcome is not None)
 
     def settle(self, o: Outcome) -> Receipt:
         """Tell the service what the rail said. If it cannot be reached this raises, keeps
@@ -114,10 +109,12 @@ class RemoteScrumple:
     def void(self, intent_id: str) -> Receipt:
         """Say that an approved payment was never sent. The service records it and keeps the
         budget until the bank feed or a person agrees: this key is the agent's."""
-        seen = self._status(intent_id) if self.rail is not None else None
-        if seen is not None and seen.status not in ("failed", "voided"):
-            raise PayError("already_sent", f"The rail says {seen.status}, so it cannot be voided")
-        return _settled(self._send(f"/{quote(intent_id, safe='')}/void", {}))
+        with self._turns.take(intent_id):
+            seen = self._status(intent_id) if self.rail is not None else None
+            if seen is not None and seen.status not in ("failed", "voided"):
+                text = f"The rail says {seen.status}, so it cannot be voided"
+                raise PayError("already_sent", text)
+            return _settled(self._send(f"/{quote(intent_id, safe='')}/void", {}))
 
     def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:
         raise PayError("not_allowed", "The agent's key cannot approve; use the approval page")
@@ -145,7 +142,7 @@ class RemoteScrumple:
             return self._unasked(intent, str(e)), {}
         if self.unsent:
             self._flush()
-        return Result(intent, d, receipt), a
+        return Result(intent, d, receipt, fresh=a.get("fresh") is True), a
 
     def _unasked(self, intent: Intent, why: str) -> Result:
         now, key = self.now(), digest(intent.bound())
@@ -209,24 +206,6 @@ class RemoteScrumple:
         finally:
             line.close()
 
-    def _status(self, intent_id: str) -> Outcome | None:
-        assert self.rail is not None
-        rail = self.rail
-        return self._hear(intent_id, lambda: rail.status(intent_id))
-
-    def _hear(self, intent_id: str, ask: Callable[[], Outcome | None]) -> Outcome | None:
-        """The rail's answer, under our id. Any exception means we do not know."""
-        try:
-            o = ask()
-        except Exception as e:
-            return Outcome(intent_id, "unknown", code=type(e).__name__, at=self.now())
-        return o if o is None or o.intent == intent_id else replace(o, intent=intent_id)
-
-    def _done(self, r: Result, again: bool = False) -> Result:
-        if self.on_result is not None and (again or not r.decision.approved):
-            self.on_result(r)
-        return r
-
 
 @cache
 def _tls() -> ssl.SSLContext:
@@ -264,3 +243,19 @@ def _settled(answer: dict[str, Any]) -> Receipt:
         return parse(Receipt, answer["settled"])
     except (KeyError, PayError):
         raise PayError("bad_reply", "The answer holds no outcome receipt") from None
+
+
+def _budget(answer: dict[str, Any]) -> Held | None:
+    return said if (said := answer.get("budget")) in ("held", "spent") else None
+
+
+def _last_word(i: Intent, answer: dict[str, Any]) -> Outcome | None:
+    """What the service last heard, if it was that the payment had reached the rail."""
+    spent = _budget(answer) == "spent"
+    try:
+        o = parse(Outcome, answer["outcome"])
+        if o.status in (("succeeded", "refunded") if spent else ("authorized", "pending")):
+            return o
+    except (KeyError, PayError):
+        pass
+    return Outcome(i.id, "succeeded", i.amount_minor, i.currency) if spent else None

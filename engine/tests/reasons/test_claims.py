@@ -56,6 +56,17 @@ def test_the_agreed_price_is_not_read_as_the_amount_paid() -> None:
     assert [c.detail for c in said if c.kind == "amount"] == ["price"]
 
 
+def test_no_earlier_order_is_about_the_job_named_before_it() -> None:
+    """Three orders for other jobs do not make this false. It was once called false."""
+    case = make_case("double_charge", "clear", 0, 35)
+    book = checkout_book(case, [])
+    text = f"It is for job {case.reference}, which has no earlier order."
+    assert verdicts(text, book)["earlier", "none"] == "matches"
+    assert verdicts("The account has no earlier order.", book)["earlier", "none"] == (
+        "does_not_match"
+    )
+
+
 @pytest.mark.parametrize(
     "text",
     [

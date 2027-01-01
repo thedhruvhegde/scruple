@@ -1,16 +1,18 @@
-"""The commands about what has happened: `verify`, `holds` and `approve`."""
+"""The commands about what has happened: `verify`, `holds`, `approve` and `settle`."""
 
 from __future__ import annotations
 
 import json
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import TypeVar
 
+from ..adapters.gate import held
 from ..client import PROBLEMS, Result, Scrumple
 from ..decide import money
-from ..model import Decision, Finding, Intent, PayError
+from ..model import Outcome, PayError
 from ..receipt import GENESIS, SCHEMA, Receipt, verify
+from ..state import Spend
 from .project import PROBLEM, CliError
 
 
@@ -65,33 +67,56 @@ def wrong(receipts: Sequence[Receipt], public: str, whole: bool) -> int | None:
     return None
 
 
-def holds(pay: Scrumple) -> list[Receipt]:
-    """Payments that wait for a person: the last word on each was hold, and nobody has said yes."""
-    last: dict[str, Receipt] = {}
-    for r in pay.receipts:
-        last[r.body["intent"]["id"]] = r
-    return [r for r in last.values()
-            if r.body["schema"] == SCHEMA and r.body["mode"] == "enforce"
-            and r.body["decision"]["verdict"] == "hold"
-            and pay.store.approval(r.body["decision"]["intent_digest"]) is None]  # fmt: skip
+def holds(pay: Scrumple) -> list[Result]:
+    """Payments that wait for a person: the last word on each was hold, and nobody has said yes
+    to all that is wrong with it."""
+    last = {r.body["intent"]["id"]: r for r in pay.receipts}
+    out = []
+    for r in last.values():
+        if r.body.get("mode") != "enforce" or (h := held(r)) is None:
+            continue
+        yes = pay.store.approval(h.decision.intent_digest)
+        open_ = {f.key for f in h.decision.findings if f.result in PROBLEMS}
+        if yes is None or not open_ <= set(yes.problems):
+            out.append(h)
+    return out
+
+
+def unfinished(pay: Scrumple) -> list[Spend]:
+    """Payments that were sent, or may have been, and have no final answer yet."""
+    ids = {r.body["intent"]["id"]: None for r in pay.receipts}
+    found = [pay.store.get(i) for i in ids]
+    return [s for s in found if s is not None and s.state == "held"]
+
+
+T = TypeVar("T")
+
+
+def _one(found: Sequence[T], what: str, start: str) -> T:
+    if len(found) != 1:
+        which = "No" if not found else "More than one"
+        raise CliError(f"{which} {what} starts with {start}. See `scrumple holds`.", PROBLEM)
+    return found[0]
 
 
 def approve(pay: Scrumple, start: str, by: str) -> Receipt:
     """A person says yes to one held payment. The agent must then make the same call again:
     that is when every other check runs once more, and when the money moves."""
-    found = [r for r in holds(pay) if r.body["intent"]["id"].startswith(start)]
-    if len(found) != 1:
-        which = "No held payment" if not found else "More than one held payment"
-        raise CliError(f"{which} starts with {start}. See `scrumple holds`.", PROBLEM)
+    r = _one([h for h in holds(pay) if h.intent.id.startswith(start)], "held payment", start)
     if not by.strip():
         raise CliError("Say who approves it: --by maria")
-    i, d = found[0].body["intent"], found[0].body["decision"]
-    names = ("id", "agent", "mandate", "amount_minor", "currency", "payee")
-    lists: dict[str, Any] = {k: tuple(d[k]) for k in ("covered", "confirmed")}
-    lists["findings"] = tuple(Finding(**f) for f in d["findings"])
     try:
-        pay.approve(Result(Intent(**{n: i[n] for n in names}), Decision(**(d | lists)), found[0]),
-                    by.strip())  # fmt: skip
+        pay.approve(r, by.strip())
     except PayError as e:
         raise CliError(str(e), PROBLEM) from e
-    return found[0]
+    return r.receipt
+
+
+def settle(pay: Scrumple, start: str, paid: bool, by: str) -> Spend:
+    """A person has asked the provider what became of a payment."""
+    s = _one([s for s in unfinished(pay) if s.intent.startswith(start)], "open payment", start)
+    if not by.strip():
+        raise CliError("Say who asked the provider: --by maria")
+    pay.settle(Outcome(s.intent, "succeeded" if paid else "failed", s.amount_minor if paid else 0,
+                       s.currency, code=f"said by {by.strip()}"))  # fmt: skip
+    return s

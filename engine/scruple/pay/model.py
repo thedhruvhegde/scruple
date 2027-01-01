@@ -49,6 +49,14 @@ COMPUTED = frozenset({
 })  # fmt: skip
 
 
+def whole(x: object, *names: str) -> None:
+    """Refuse amounts given as text, True or a fraction, before anything is compared."""
+    for name in names:
+        if type(v := getattr(x, name)) is not int and v is not None:
+            raise PayError("bad_amount", f"{name} must be a whole number of the smallest unit, "
+                                         "such as 80000 for 800.00 USD")  # fmt: skip
+
+
 @dataclass(frozen=True, slots=True)
 class Line:
     """One thing being paid for."""
@@ -59,6 +67,7 @@ class Line:
     text: str = ""
 
     def __post_init__(self) -> None:
+        whole(self, "quantity", "unit_minor")
         if self.quantity < 1:
             raise PayError("bad_line", "Each line needs a quantity of at least 1")
 
@@ -88,6 +97,7 @@ class Intent:
     scale: int | None = None  # decimals in `amount_minor`; None: the currency's usual ones
 
     def __post_init__(self) -> None:
+        whole(self, "amount_minor")
         if said := COMPUTED & set(self.facts):
             names = ", ".join(sorted(said))
             raise PayError("reserved_fact", f"Set {names} on the payment itself, not in facts")
@@ -178,18 +188,27 @@ class Mandate:
     version: int = 1
     scale: int | None = None  # decimals in every amount here; a payment must use the same
 
+    def __post_init__(self) -> None:
+        names = ("per_payment_minor", "total_minor", "ask_over_minor", "max_payments")
+        whole(self, *names)
+        if any((getattr(self, n) or 0) < 0 for n in names):
+            raise PayError("bad_limit", "A limit cannot be below zero")
+
 
 @dataclass(frozen=True, slots=True)
 class Policy:
     """How strictly to read the comparison. `required`: facts that need a word from someone
-    entitled to give it. `hold_on`: facts where a mismatch asks a person, not stops."""
+    entitled to give it. A rail not named in `required_by_rail` needs the account, and so does
+    any payment that names an account. `hold_on`: facts where a mismatch asks a person, and
+    does not stop the payment."""
 
     id: str = "default"
     version: int = 1
     required: tuple[str, ...] = ("amount", "payee")
     required_by_rail: Mapping[str, tuple[str, ...]] = field(
         default_factory=lambda: {
-            r: ("account",) for r in ("ach", "rtp", "fednow", "wire", "sepa", "stablecoin")
+            **{r: ("account",) for r in ("ach", "rtp", "fednow", "wire", "sepa", "stablecoin")},
+            **{r: () for r in ("card", "wallet", "credit_line")},
         }
     )
     hold_on: tuple[str, ...] = (
@@ -201,8 +220,9 @@ class Policy:
 
 @dataclass(frozen=True, slots=True)
 class Decision:
-    """The answer for one intent. `covered` lists the facts someone entitled confirmed:
-    nothing outside it was checked, and nothing outside it can be guaranteed."""
+    """The answer for one intent. `covered` lists the facts that fit what someone entitled
+    said, if only a limit or a list. `confirmed` lists those with an exact value. Nothing
+    outside `covered` was checked."""
 
     id: str
     intent: str
@@ -277,7 +297,9 @@ class BankEntry:
 
 @runtime_checkable
 class Facts(Protocol):
-    """Where terms come from: a vendor master, an order system, a bank feed, a shop."""
+    """Where terms come from: a vendor master, an order system, a bank feed, a shop. A source
+    that also has `seeing(intent, store)` is asked that instead, so that it can take off what
+    was already paid under another name (`Book` does)."""
 
     def terms(self, intent: Intent) -> tuple[Term, ...]: ...
 
@@ -286,7 +308,8 @@ class Facts(Protocol):
 class Rail(Protocol):
     """Something that moves money. `pay` must be idempotent on `intent.id`, and `status`
     must answer for an intent whose `pay` call timed out: None only when the rail is sure it
-    has no such payment, an `unknown` outcome when it cannot tell. `refund` is idempotent on
+    has no such payment, an `unknown` outcome when it cannot tell. An answer that is not a sound
+    `Outcome` counts as `unknown`. `refund` is idempotent on
     `key` and answers `refunded` with the total returned so far."""
 
     name: str

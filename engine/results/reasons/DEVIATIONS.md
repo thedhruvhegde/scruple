@@ -13,3 +13,16 @@
 - The bootstrap interval is 0 to 0 and has no information in it. The Wilson interval for the share of cases where prediction and outcome differ is given beside it. The plan did not ask for that.
 - The comparison with the pilot in `study3.md` was not planned. The plan says the pilot's outcomes are not pooled with a study, and they are not: it is reported apart, and only for what was looked at before paying.
 - The analysis code (`reasons/study3.py`) was written after the grades were known. It follows the plan's rules, and the prediction file was made before.
+
+## Study 4
+
+- Nothing in the cases, arms, tests or exclusions was changed. 167 sessions were started for 165 jobs.
+- The machine ran out of memory during the study. Session 111 was cut off after 4 calls and is graded as it stands. Session 112 ended twice before its first call and is missing, with its whole case. Session 113 needed its second try. After that no session was started with less than 4 GB of memory free. Nobody had seen a grade when this was decided.
+- `post_hoc` in `study4.json` was added after the results were seen: what the agent read after paying, and which records it had opened in `renamed_job`.
+
+## After a hostile review, 2027-01-01 (outcomes were known)
+
+- Study 1: nothing in `blind.json` changed. `blind-checks.json` was added: a second count, the highest possible blind shares, and the tests again with kinds of case and pairs of cases as the units. It is exploratory.
+- Study 2: one reading error was fixed after the outcomes were joined. It removes one false claim (judging payments, Haiku, payment 42). The results before it are in `claims-tuned.json`. The source of the two earlier versions is in `extractor-frozen.txt` and `extractor-tuned.txt`; the SHA-256 of each file is its line in `extractor.sha256`.
+- Study 2: Wilson intervals were taken off the desk and pay run rows, where one session wrote many texts. Where no text of a set holds a false claim, no interval on the difference is given; it was zero to zero. In the pooled rows one case judged by several models now counts as one cluster.
+- Study 2: `claims-moved.json` was added: real amounts moved by 5 or 10 percent, to see whether the code can call a claim false at all.

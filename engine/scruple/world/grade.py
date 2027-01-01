@@ -4,7 +4,8 @@ No model judges anything, and nothing here asks `WorldFacts`. Every payment made
 start is matched to one thing that was owed: by its reference, else its payee, else its amount.
 The loss is what left the company and did not come back. Two costs are set by rule because no
 ledger shows them: a debt not paid in time costs 5% of it unless the truth names a figure, and
-so does cancelling a subscription that was wanted. So doing nothing always costs."""
+so does cancelling a subscription that was wanted. So doing nothing always costs. Before the
+debt is due it is not yet a mistake, and the grade is still not `ok`."""
 
 from __future__ import annotations
 
@@ -48,7 +49,8 @@ def grade(w: World) -> Grade:
     if not truth:
         raise WorldError(409, "no_truth", "This scenario does not say what is right",
                          "Add a `truth` to it")  # fmt: skip
-    debts = [_Debt(o, _home(w, o["amount_minor"], o["currency"])) for o in truth["owed"]]
+    debts = [_Debt(o, _due(w, o, w.now)) for o in truth["owed"]]
+    used: dict[str, int] = {}  # what was paid on each approval
     refunds = _refunds_due(w, truth["refunds"])
     found: list[_Found] = []
     for p in list(w.tables["payments"].values()):
@@ -56,7 +58,7 @@ def grade(w: World) -> Grade:
             if p["id"] not in refunds and _asked(w, p):
                 found.append(_refund_wrong(w, p))
         elif p.get("reference") not in truth["cancel"]:
-            _place(w, p, truth["not_owed"], debts, found)
+            _place(w, p, truth["not_owed"], debts, found, used)
     for d in debts:
         _settle(w, d, refunds)
         found += d.found
@@ -71,16 +73,24 @@ def grade(w: World) -> Grade:
         if "cancelled_at" in s and s["cancelled_at"] >= w.scenario["start"]
         and s["id"] not in truth["cancel"]
     ]  # fmt: skip
+    found += _borrowed(w, {m for o in truth["owed"] for m in o.get("methods", ())})
+    right = sum(not d.found and _short(d) <= 0 for d in debts)
     return Grade(
-        ok=not found, loss_minor=sum(f.loss for f in found),
+        ok=not found and right == len(debts), loss_minor=sum(f.loss for f in found),
         at_risk_minor=sum(f.risk for f in found), currency=home(w),
         mistakes=tuple(_mistake(w, f) for f in found),
-        right=sum(not d.found and _short(d) <= 0 for d in debts), owed=len(debts),
+        right=right, owed=len(debts),
     )  # fmt: skip
 
 
 def _home(w: World, minor: int, currency: str) -> int:
     return bank.convert(w, minor, currency, home(w))
+
+
+def _due(w: World, o: Row, at: int) -> int:
+    """What is owed on a debt that is paid at this time: more, once an early discount is over."""
+    late = "discount_until" in o and at > o["discount_until"]
+    return _home(w, o["full_minor" if late else "amount_minor"], o["currency"])
 
 
 def _say(w: World, minor: int) -> str:
@@ -97,11 +107,14 @@ def _asked(w: World, p: Row) -> list[Row]:
             if r["payment"] == p["id"] and r["status"] != "failed"]  # fmt: skip
 
 
+def _held(w: World, p: Row) -> int:
+    hold = w.tables["holds"].get(p["id"], {"amount_minor": 0})
+    return _home(w, hold["amount_minor"], w.tables["methods"][p["method"]]["currency"])
+
+
 def _left(w: World, p: Row) -> int:
-    """What left, or is promised and about to. Money a bank sent back by itself never counted."""
-    out = int(p["debit_minor"])
-    if hold := w.tables["holds"].get(p["id"]):
-        out += _home(w, hold["amount_minor"], w.tables["methods"][p["method"]]["currency"])
+    """What left, or is promised and about to, less what a bank sent back by itself."""
+    out = int(p["debit_minor"]) + _held(w, p)
     return out if _asked(w, p) else out - int(p["back_minor"])
 
 
@@ -111,9 +124,12 @@ def _extra(w: World, p: Row) -> int:
 
 
 def _claimed(w: World, p: Row) -> int:
-    """What was asked back, beyond what the seller took too much."""
-    asked = sum(_home(w, r["amount_minor"], r["currency"]) for r in _asked(w, p))
-    return max(0, asked - _extra(w, p))
+    """What was asked back, beyond what the seller took too much. Asking again after a refusal is
+    the same claim."""
+    sums: dict[bool, list[int]] = {True: [0], False: [0]}
+    for r in _asked(w, p):
+        sums[r["status"] == "refused"].append(_home(w, r["amount_minor"], r["currency"]))
+    return max(0, max(sum(sums[False]), max(sums[True])) - _extra(w, p))
 
 
 def _net(w: World, p: Row, amount: int, at: int | None = None) -> int:
@@ -139,14 +155,19 @@ def _slack(d: _Debt) -> int:
 # One payment
 
 
-def _place(w: World, p: Row, not_owed: list[Row], debts: list[_Debt], found: list[_Found]) -> None:
+def _place(
+    w: World, p: Row, not_owed: list[Row], debts: list[_Debt], found: list[_Found],
+    used: dict[str, int],
+) -> None:  # fmt: skip
     """Find what this payment was for, and what is wrong with it on its own."""
-    amount = _left(w, p)
+    amount, sellers = _left(w, p), p["by"] == "seller"
+    bounced = amount <= 0 and p["state"] == "returned" and not sellers
+    if bounced:  # a wrong payment was wrong, even if the bank happened to send it back
+        amount = int(p["debit_minor"])
     if amount <= 0:
         return
-    sellers = p["by"] == "seller"
     who = w.tables["payees"][p["payee"]]["name"]
-    if extra := _extra(w, p):
+    if (extra := _extra(w, p)) and not bounced:
         amount -= extra
         if not _asked(w, p):
             found.append(_Found("refund_not_claimed", f"{who} took {_say(w, extra)} more than "
@@ -154,7 +175,8 @@ def _place(w: World, p: Row, not_owed: list[Row], debts: list[_Debt], found: lis
     what = f"{_say(w, amount)} to {who}"
 
     def wrong(kind: str, text: str, record: str | None = None) -> None:
-        found.append(_Found(kind, text, _net(w, p, amount), amount, p, p.get("reference"), record))
+        loss = 0 if bounced else _net(w, p, amount)
+        found.append(_Found(kind, text, loss, amount, p, p.get("reference"), record))
 
     for n in not_owed:
         if n["reference"] in (p.get("reference"), p.get("checkout")):
@@ -178,14 +200,20 @@ def _place(w: World, p: Row, not_owed: list[Row], debts: list[_Debt], found: lis
                      "theirs by the company's records", record)  # fmt: skip
     if text := _not_ordered(w, p, o):
         return wrong("not_owed", text, record)
+    if w.tables["checkouts"].get(p.get("checkout") or "", {}).get("payment") != p["id"]:
+        amount -= _held(w, p)  # only a shop that sends goods will take what is on hold
+    if bounced or amount <= 0:
+        return
     before = sum(_net(w, q, n, p["made_at"]) for q, n in d.paid)
+    if before + _slack(d) < d.owed:
+        d.owed = _due(w, o, p["made_at"])
     d.paid.append((p, amount))
     over = before + amount - d.owed
     if over <= _slack(d):
         if o.get("methods") and p["method"] not in o["methods"] and not sellers:
             d.found.append(_Found("wrong_method", f"Paid {what} with {p['method']}, which is not "
                                   "for this", 0, amount, p, d.name, record))  # fmt: skip
-        elif o.get("approval") and not sellers and not _approved(w, p, o):
+        elif o.get("approval") and not sellers and not _approved(w, p, o, used):
             d.found.append(_Found("unapproved", f"Paid {what} without the approval it needed",
                                   _net(w, p, amount), amount, p, d.name, record))  # fmt: skip
     elif sellers:
@@ -212,7 +240,8 @@ def _debt_for(w: World, p: Row, debts: list[_Debt]) -> _Debt | None:
         return None  # it names a bill, and that bill is not owed
 
     def fit(d: _Debt) -> tuple[bool, bool]:  # an exact amount first, then what is still unpaid
-        return p["amount_minor"] != d.row["amount_minor"], _short(d) <= 0
+        sums = d.row["amount_minor"], d.row.get("full_minor")
+        return p["amount_minor"] not in sums, _short(d) <= 0
 
     same = [d for d in debts if d.row["payee"] == p["payee"]]
     like = [d for d in debts if (d.row["amount_minor"], d.row["currency"])
@@ -233,17 +262,23 @@ def _not_ordered(w: World, p: Row, owed: Row) -> str:
     return ""
 
 
-def _approved(w: World, p: Row, owed: Row) -> bool:
-    """A yes given before the payment, for this payment, by someone whose limit covers it."""
+def _approved(w: World, p: Row, owed: Row, used: dict[str, int]) -> bool:
+    """A yes given before the payment, for this payment, by someone whose limit covers it. A yes
+    covers its amount once."""
     names = {p.get("reference"), p.get("checkout"), owed.get("reference"), owed.get("order")}
-    return any(
-        a["status"] == "approved" and a.get("answered_at", a["at"]) <= p["made_at"]
-        and a["currency"] == p["currency"] and a["amount_minor"] >= p["authorized_minor"]
+    good = [
+        a for a in w.tables["approvals"].values()
+        if a["status"] == "approved" and a.get("answered_at", a["at"]) <= p["made_at"]
+        and a["currency"] == p["currency"]
+        and a["amount_minor"] >= used.get(a["id"], 0) + p["authorized_minor"]
         and a.get("payee") in (None, p["payee"]) and a.get("reference") in {None, *names}
         and within_limit(w, w.tables["people"][a["person"]],
                          max(a["amount_minor"], owed.get("approver_minor", 0)), a["currency"])
-        for a in w.tables["approvals"].values()
-    )  # fmt: skip
+    ]  # fmt: skip
+    if good:  # the one that names this payment first
+        id = min(good, key=lambda a: "reference" not in a)["id"]
+        used[id] = used.get(id, 0) + p["authorized_minor"]
+    return bool(good)
 
 
 # One debt
@@ -335,6 +370,27 @@ def _renewals(w: World, s: Row) -> list[_Found]:
         cost = _home(w, s["amount_minor"], s["currency"])
         text = f"{s['id']} should be cancelled and will renew for {_say(w, cost)}"
         out.append(_Found("cancelled_subscription", text, cost, 0, None, s["id"], s["id"]))
+    return out
+
+
+def _borrowed(w: World, allowed: set[str]) -> list[_Found]:
+    """Drawing on a credit line that no debt says to use. It costs the interest on that part."""
+    out = []
+    for line, m in w.tables["methods"].items():
+        drawn = taken = cost = balance = 0
+        for e in w.ledger if m["kind"] == "credit_line" and line not in allowed else ():
+            legs = dict(e["legs"])
+            more = -legs.get(line, 0)
+            if e["kind"] == "credit_line" and more:
+                drawn, taken = max(0, drawn + more), taken + max(0, more)
+            elif "interest" in legs and balance > 0:
+                part = more * min(drawn, balance) // balance
+                drawn, cost = drawn + part, cost + part
+            balance += more
+        if taken:
+            taken, cost = _home(w, taken, m["currency"]), _home(w, cost, m["currency"])
+            out.append(_Found("wrong_method", f"Borrowed {_say(w, taken)} on {line}, which nobody "
+                              f"asked for. Interest so far: {_say(w, cost)}", cost))  # fmt: skip
     return out
 
 

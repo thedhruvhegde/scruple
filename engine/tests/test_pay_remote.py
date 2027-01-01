@@ -366,3 +366,27 @@ def test_https_checks_who_answers(service: Service) -> None:
     r.url = r.url.replace("http://", "https://")  # a plain server behind an https address
     d = r.pay(BUY).decision
     assert d.verdict == "hold" and "SSL" in d.reasons[0]
+
+
+def test_a_payment_the_bank_has_seen_is_never_sent_again(service: Service) -> None:
+    """The rail forgot, and the service knows: with the outcome it was told, or without it."""
+    c, rail = client(service, Rail()), Rail()
+    assert c.pay(BUY).paid
+    c.rail = rail
+    for told in ({}, {"outcome": plain(Outcome("p1", "succeeded", 9_000, "USD"))}):
+        seen = {**service._do("", {"intent": plain(BUY)}), "budget": "spent", **told}
+        service.before = lambda path, body, seen=seen: (200, seen)  # type: ignore[misc]
+        r = c.pay(BUY)
+        assert r.paid and not r.fresh and rail.calls == 0
+        assert r.outcome is not None and r.outcome.amount_minor == (9_000 if told else 10_000)
+
+
+def test_overlapping_calls_for_one_payment_reach_the_rail_once(service: Service) -> None:
+    rail = Rail()
+    c = client(service, rail)
+    threads = [threading.Thread(target=c.pay, args=(BUY,)) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert rail.calls == 1

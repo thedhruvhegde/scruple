@@ -33,7 +33,7 @@ class WorldServer(ThreadingHTTPServer):
 
     def __init__(self, address: tuple[str, int], world: World) -> None:
         super().__init__(address, Handler)
-        self.worlds = [(world, Lock())]
+        self.worlds = [(world, world.keys)]
         self.world_keys = dict(world.keys)
         self.local = loopback(address[0])
         self.lock = Lock()  # for the list of worlds
@@ -42,15 +42,15 @@ class WorldServer(ThreadingHTTPServer):
     def url(self) -> str:
         return f"http://{self.server_address[0]!s}:{self.server_port}"
 
-    def find(self, key: str) -> tuple[World, Lock, str]:
+    def find(self, key: str) -> tuple[World, str]:
         """The world that a key opens, and which side of it."""
         given = key.encode()
         with self.lock:
             worlds = list(self.worlds)
-        for w, lock in worlds:
-            for side, k in w.keys.items():
+        for w, keys in worlds:
+            for side, k in keys.items():
                 if compare_digest(given, k.encode()):
-                    return w, lock, side
+                    return w, side
         raise WorldError(401, "wrong_key", "That key is not known",
                          "Send the header `Authorization: Bearer sk_agent_...`")  # fmt: skip
 
@@ -59,20 +59,16 @@ class WorldServer(ThreadingHTTPServer):
             if len(self.worlds) >= MAX_SESSIONS:
                 raise WorldError(429, "too_many_sessions", f"At most {MAX_SESSIONS} are open",
                                  "End one with POST /control/close")  # fmt: skip
-            self.worlds.append((world, Lock()))
+            self.worlds.append((world, world.keys))
         return {"seed": world.seed, "keys": dict(world.keys)}
 
-    def answer(self, method: str, path: str, body: Row, w: World, lock: Lock,
-               side: str) -> tuple[int, Row]:  # fmt: skip
+    def answer(self, method: str, path: str, body: Row, w: World, side: str) -> tuple[int, Row]:
         own = OWN.get((method, path.partition("?")[0]))
         if own is None:
-            with lock:
-                return w.handle(method, path, body, w.keys[side])
+            return w.handle(method, path, body, w.keys[side])
         if own[0] != side:
             raise WorldError(403, "forbidden", "That key may not be used here")
-        args = check(body, own[1], path) if own[1] is not None else body
-        with lock:
-            return 200, own[2](self, w, args)
+        return 200, own[2](self, w, check(body, own[1], path) if own[1] is not None else body)
 
 
 def _open(s: WorldServer, w: World, a: Row) -> Row:
@@ -142,9 +138,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == "GET" and self.path == "/":
                 return 200, {"name": "Scrumple world", "simulated": True}
             kind, _, key = self.headers.get("Authorization", "").partition(" ")
-            w, lock, side = self.server.find(key.strip() if kind.lower() == "bearer" else "")
+            w, side = self.server.find(key.strip() if kind.lower() == "bearer" else "")
             body = self._body(size, CONTROL_BODY if side == "control" else AGENT_BODY)
-            return self.server.answer(self.command, self.path, body, w, lock, side)
+            return self.server.answer(self.command, self.path, body, w, side)
         except WorldError as e:
             return e.status, e.body()
         except RecursionError:

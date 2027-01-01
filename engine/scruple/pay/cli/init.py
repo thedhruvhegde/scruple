@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import difflib
 import hashlib
+import io
 import json
 import time
 from collections.abc import Sequence
@@ -86,7 +87,8 @@ def plan(folder: Path, only: Sequence[str] = ()) -> dict[str, Any]:
         _support(files, folder, root, [named[id(t)] for _, t in ready])
     return {
         "frameworks": sorted({f for m in modules for f in m.frameworks}),
-        "tools": [{"target": named[id(t)], "guarded": t.guarded, "fields": dict(t.fields)}
+        "tools": [{"target": named[id(t)], "guarded": t.guarded, "fields": dict(t.fields),
+                   "unchecked": list(t.unchecked)}
                   for _, t in ready],
         "needs_you": skipped,
         "unread": unread,
@@ -136,7 +138,7 @@ def _support(
 def _wrap(m: Module, found: Sequence[Found], as_text: bool) -> str:
     """The module with the check in front of each tool. Lines it does not add stay as they
     were, down to the line endings."""
-    lines = m.text.splitlines(keepends=True)
+    lines = list(io.StringIO(m.text, newline=""))  # where Python ends a line, and nowhere else
     end = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
     for t in sorted(found, key=lambda t: -t.line):
         given = ", ".join(f'{k}="{v}"' for k, v in t.fields.items())
@@ -169,7 +171,13 @@ def _wrap(m: Module, found: Sequence[Found], as_text: bool) -> str:
     if new and lines[at].strip() and not lines[at].startswith(("import ", "from ")):
         new += [end, end]
     lines[at:at] = new
-    return "".join(lines)
+    made = "".join(lines)
+    try:
+        ast.parse(made.removeprefix("\ufeff"))
+    except SyntaxError as e:
+        raise CliError(f"{m.file.name} cannot be changed for you. Nothing was written. Add the "
+                       "decorator by hand", PROBLEM) from e  # fmt: skip
+    return made
 
 
 def _import_line(tree: ast.Module, before: int) -> int:

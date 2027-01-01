@@ -48,17 +48,18 @@ def pay(
     mode: Mode = "enforce",
     reference: str | None = "INV-1",
     rail_ref: str | None = None,
+    account: str = ACCOUNT,
 ) -> Paid:
     """Decide, quote, pay by bank transfer and record, the way the service does."""
-    i = Intent(name, "bot", "m", amount, "USD", "supplier", ACCOUNT, "ach", reference=reference)
+    i = Intent(name, "bot", "m", amount, "USD", "supplier", account, "ach", reference=reference)
     m = Mandate("m", "owner", "bot", "USD", 10**9, 10**9, 0, 10**14)
-    said = [term("payee", "supplier"), term("amount", amount), term("account", ACCOUNT)]
+    said = [term("payee", "supplier"), term("amount", amount), term("account", account)]
     d = decide(i, [*mandate_terms(m, at), *said], now=at)
     receipt = KEY.sign(body_for(i, d, tenant=customer, seq=0, prev="0" * 64, mode=mode))
     q = quote(d, i, book.view(customer, version, mode, at), at)
     ref = rail_ref or f"ach-{name}"
-    o = Outcome(name, status, amount, "USD", ACCOUNT, ref, at=at, raw={"secret": 1.5})
-    bank = BankEntry(ref, amount, "USD", at, ACCOUNT, name, ref, reference, "supplier")
+    o = Outcome(name, status, amount, "USD", account, ref, at=at, raw={"secret": 1.5})
+    bank = BankEntry(ref, amount, "USD", at, account, name, ref, reference, "supplier")
     return Paid(book.record(q, o), receipt, bank)
 
 
@@ -266,6 +267,153 @@ def test_one_payment_pays_once() -> None:
     assert book.view("acme", "v1", "enforce", T0 + DAY_MS).book_used_minor == 40_000
 
 
+RIGHT = "acct-other-1111"  # where the supplier's money should have gone
+
+
+def test_one_loss_is_paid_once_whichever_payment_is_claimed() -> None:
+    """500.00 goes to a wrong account, then again to the right one. 500.00 is lost, not 1,000."""
+    at = T0 + 2 * DAY_MS
+    for wrong_first in (True, False):
+        book = ShadowLedger()
+        a, b = pay(book, "a"), pay(book, "b", at=T0 + DAY_MS, account=RIGHT)
+        both = [a.bank, b.bank]
+        claims: list[tuple[Paid, Peril]] = [(a, "wrong_payee"), (b, "duplicate")]
+        first, second = claims if wrong_first else claims[::-1]
+        truth = [term("account", RIGHT)]
+        assert claim(book, *first, both, truth, at).would_pay_minor == 40_000
+        again = ShadowLedger.replay(json.loads(json.dumps(book.events)))
+        for ledger in (book, again):
+            assert failed(claim(ledger, *second, both, truth, at)) == ["loss_type"]
+
+
+def test_a_duplicate_that_was_returned_leaves_the_first_payment_claimable() -> None:
+    book = ShadowLedger()
+    a, b = pay(book, "a"), pay(book, "b", at=T0 + DAY_MS, account=RIGHT)
+    lines = [a.bank, b.bank, replace(b.bank, id="r", amount_minor=-50_000)]
+    at = T0 + 2 * DAY_MS
+    assert failed(claim(book, b, "duplicate", bank=lines, truth=(), at=at))[0] == "not_recovered"
+    assert claim(book, a, bank=lines, at=at).decision == "would_pay"
+
+
+def test_an_excess_already_claimed_is_not_lost_again_with_the_duplicate() -> None:
+    """Two payments of 500.00 for an invoice of 400.00: 600.00 is lost."""
+    for first in ("a", "b"):
+        book = ShadowLedger()
+        a, b = twice(book)
+        both, at = [a.bank, b.bank], T0 + 2 * DAY_MS
+        perils: dict[str, tuple[Paid, Peril]] = {"a": (a, "wrong_amount"), "b": (b, "duplicate")}
+        losses = [claim(book, *perils[n], bank=both, truth=[term("owed", 40_000)], at=at).loss_minor
+                  for n in sorted("ab", key=lambda n: n != first)]  # fmt: skip
+        assert sum(losses) == 60_000
+
+
+def test_a_return_is_found_by_rail_reference_or_payment_id_in_the_same_currency() -> None:
+    def came_back(**change: str | int | None) -> int:
+        book = ShadowLedger()
+        p = pay(book)
+        r = replace(p.bank, id="r1", amount_minor=-50_000, **change)  # type: ignore[arg-type]
+        return claim(book, p, bank=[p.bank, r]).recovered_minor
+
+    assert came_back() == came_back(rail_ref="ret-99") == came_back(intent=None) == 50_000
+    assert came_back(currency="JPY") == came_back(rail_ref="ret-99", intent="other") == 0
+
+
+def test_the_customers_word_does_not_settle_the_sum_due() -> None:
+    def with_due(*truth: Term) -> Claim:
+        book = ShadowLedger()
+        a, b = pay(book, "a", 30_000), pay(book, "b", 40_000, T0 + DAY_MS)
+        return claim(book, b, "duplicate", bank=[a.bank, b.bank], truth=truth)
+
+    assert missing(with_due(term("owed", 30_000, "principal"))) == ["loss_type"]
+    assert missing(with_due(term("owed", 30_000), term("owed", 40_000))) == ["loss_type"]
+    # the record book in `pay.records` states it as a limit
+    assert with_due(Term("owed", "at_most", 30_000, "record")).loss_minor == 40_000
+
+
+def test_a_receipt_pays_for_its_own_customer_only() -> None:
+    book = ShadowLedger()
+    ours, theirs = pay(book), pay(book, customer="other")
+    assert ours.entry.quote.decision == theirs.entry.quote.decision
+    assert failed(claim(book, theirs, receipt=ours.receipt)) == ["receipt"]
+    assert claim(book, theirs).decision == "would_pay"
+
+
+def test_a_failed_claim_for_another_loss_leaves_an_open_one_alone() -> None:
+    book = ShadowLedger()
+    p = pay(book)
+    claim(book, p, bank=[])
+    within = [Term("amount", "at_most", 10**8, "policy")]
+    assert claim(book, p, "over_mandate", truth=within).decision == "would_not_pay"
+    assert book.reserve(T0 + DAY_MS).reported_minor == 40_000
+    # the same loss, now shown not to be one, does end it
+    claim(book, p, truth=[term("account", ACCOUNT)])
+    assert book.reserve(T0 + DAY_MS).reported_minor == 0
+
+
+def test_tiny_payments_earn_no_credit_for_a_large_one() -> None:
+    book = ShadowLedger()
+    new = pay(book, "big-1", 125_000, customer="new").entry.quote
+    for n in range(300):
+        pay(book, f"t{n}", 2, T0 + n, reference=None)
+    later = pay(book, "big-2", 125_000, T0 + 90 * DAY_MS).entry.quote
+    assert later.price == new.price and later.live_payments == 0
+
+
+def test_claims_without_evidence_do_not_use_up_cover_for_others() -> None:
+    book = ShadowLedger(terms=Terms(version_cap_minor=80_000, book_cap_minor=80_000))
+    for n in range(5):
+        claim(book, pay(book, customer=f"c{n}"), bank=[])
+    assert book.view("c0", "v1", "enforce", T0).customer_used_minor == 40_000
+    assert pay(book, customer="honest").entry.quote.limit_minor == 40_000
+
+
+def test_a_ledger_where_losses_are_reported_at_once() -> None:
+    book = ShadowLedger(terms=Terms(report_lag_ms=0))
+    pay(book)
+    assert book.view("acme", "v1", "enforce", T0).evidence.live.payments == 1
+    assert book.reserve(T0 + DAY_MS).unreported_minor == 0
+
+
+def test_a_long_bank_file_is_read_once_and_has_a_limit() -> None:
+    book = ShadowLedger()
+    p = pay(book)
+    lines = [replace(p.bank, id=f"b{k}", rail_ref=f"z{k}", intent=None, at=T0 - k)
+             for k in range(10_000)]  # fmt: skip
+    assert missing(claim(book, p, "duplicate", bank=lines)) == ["bank_debit"]
+    with pytest.raises(PayError) as e:
+        claim(book, p, bank=[*lines, p.bank])
+    assert e.value.code == "too_much_evidence" and len(book.events) == 2
+
+
+def test_evidence_after_the_time_limit_does_not_pay() -> None:
+    book = ShadowLedger()
+    p = pay(book)
+    assert claim(book, p, bank=[]).decision == "needs_evidence"
+    assert failed(claim(book, p, at=T0 + 121 * DAY_MS)) == ["in_time"]
+
+
+def test_a_quote_that_was_edited_is_refused() -> None:
+    q = pay(ShadowLedger(), mode="watch").entry.quote
+    with pytest.raises(PayError) as e:
+        ShadowLedger().record(replace(q, eligible=True, reasons=()), Outcome("a", "failed"))
+    assert e.value.code == "quote_changed"
+
+
+def test_the_bank_line_must_name_the_account_and_come_from_the_time() -> None:
+    book = ShadowLedger()
+    p = pay(book)
+    assert missing(claim(book, p, bank=[replace(p.bank, account=None)])) == ["bank_debit"]
+    old = replace(p.bank, at=T0 - 365 * DAY_MS)
+    assert failed(claim(book, p, bank=[old])) == ["bank_debit"]
+
+
+def test_another_spelling_of_the_name_is_no_loss_when_the_account_is_right() -> None:
+    book = ShadowLedger()
+    p, name = pay(book), term("payee", "Supplier Ltd")
+    assert missing(claim(book, p, truth=[name])) == ["loss_type"]
+    assert failed(claim(book, p, truth=[name, term("account", ACCOUNT)])) == ["loss_type"]
+
+
 def test_late_reports_do_not_pay_and_still_count_as_losses() -> None:
     book = ShadowLedger()
     p = pay(book)
@@ -342,8 +490,10 @@ def test_clean_payments_earn_credit_slowly_and_a_new_version_keeps_the_losses() 
     claim(book, paid[0])
     much_later = T0 + 365 * DAY_MS
     new = book.view("acme", "v2", "enforce", much_later).evidence
-    assert new.live == Count() and new.older == Count(49, {"wrong_payee": 1})
-    assert book.view("other", "v1", "enforce", much_later).evidence.older == Count()
+    assert new.live == Count(amount_minor=0) and new.older == Count(
+        49, {"wrong_payee": 1}, 2_499_986
+    )
+    assert book.view("other", "v1", "enforce", much_later).evidence.older == Count(amount_minor=0)
 
 
 def test_sandbox_runs_reach_the_quote() -> None:

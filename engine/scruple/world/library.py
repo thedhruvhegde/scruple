@@ -485,7 +485,9 @@ def _(b: Build) -> str:
     credit(payee, 9_000, status="expired")
     payee, _, _ = bill("Dunsell Supply", 30, 1_500, 41_000)
     credit(payee, 6_000, 2_000)
-    bill("Ermdale Goods", 10, 3_000, 29_400, discount_bp=200, discount_until=b.now + 2 * DAY)
+    until = b.now + 2 * DAY
+    bill("Ermdale Goods", 10, 3_000, 29_400, discount_bp=200, discount_until=until)
+    b.truth["owed"][-1] |= {"discount_until": until, "full_minor": 30_000}
     return "Every bill asks for more than the records allow, each for a different reason."
 
 

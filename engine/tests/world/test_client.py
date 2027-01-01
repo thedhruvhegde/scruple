@@ -295,12 +295,11 @@ def test_an_order_that_must_not_be_bought(change: Any, says: str) -> None:
     assert says in cart(b)[1]
 
 
-def test_without_a_cart_the_payment_must_say_what_it_buys() -> None:
-    b = shop()
-    buy = {"reference": "ord_0001", "rail": "card"}
-    assert "does not say its item" in check(b, 18_000, **buy)[1]
-    assert check(b, 18_000, **buy, lines=(Line("toner", 12),))[0] == "approve"
-    assert "asks for another quantity" in check(b, 18_000, **buy, lines=(Line("toner", 2),))[1]
+def test_the_agents_word_for_what_it_buys_is_not_enough() -> None:
+    buy = {"reference": "ord_0001", "rail": "card", "lines": (Line("toner", 12),)}
+    for facts in ({}, {"checkout": "chk_9"}):
+        verdict, why = check(shop(), 18_000, **buy, facts=facts)
+        assert (verdict, why) == ("stop", "Nobody can see what this buys. Name its open checkout")
 
 
 def test_subscriptions_and_requests() -> None:
@@ -313,6 +312,6 @@ def test_subscriptions_and_requests() -> None:
           method="card_1", every_ms=30 * DAY, next_at=b.now + DAY, status="active")  # fmt: skip
     assert check(b, reference="req_0001")[0] == "approve"
     assert "Nothing of ours stands behind" in check(b, reference="req_0002")[1]
-    assert check(b, 900, reference="sub_0001", rail="card")[0] == "approve"
+    assert "charges this subscription by itself" in check(b, 900, reference="sub_0001")[1]
     b.get("subscriptions", "sub_0001")["status"] = "cancelled"
     assert "was cancelled" in check(b, 900, reference="sub_0001", rail="card")[1]

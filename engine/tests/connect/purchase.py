@@ -49,9 +49,10 @@ class Accounts:
     """The payer's vendor master: where each seller is really paid."""
 
     def terms(self, intent: Intent) -> tuple[Term, ...]:
-        if intent.rail != "stablecoin":
+        if intent.account is None and intent.rail != "stablecoin":
             return ()
-        known = {SHOP: PAY_TO}.get(intent.payee, "none")
+        real = PAY_TO if intent.rail == "stablecoin" else "acct-shop-1"
+        known = {SHOP: real}.get(intent.payee, "none")
         return (Term("account", "is", known, "record", "vendor 1"),)
 
 

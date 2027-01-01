@@ -25,7 +25,7 @@ from scruple.pay.receipt import Receipt, mask
 
 from .claims import Check, Claim, Entry, check, judge
 from .eligible import after
-from .model import DEFAULT_LOADS, DEFAULT_PRIORS
+from .model import DEFAULT_LOADS, DEFAULT_PRIORS, quote_id
 from .types import (
     BookView,
     Count,
@@ -54,27 +54,42 @@ class Reserve(Simulated):
 _ENTRY, _CLAIM, _COUNT = TypeAdapter(Entry), TypeAdapter(Claim), TypeAdapter(Count)
 
 
+def _still_late(age: int, lag: int) -> float:
+    """The chance that a loss on a payment this old has not been reported yet."""
+    return math.exp(-age / lag) if lag else 0.0
+
+
+@dataclass(slots=True)
+class _Aged:
+    """A total that turns clean bit by bit, kept so that a quote never reads its history."""
+
+    total: int = 0
+    waiting: float = 0.0  # the part whose losses may still be on their way
+    at: int = 0
+
+    def add(self, n: int, at: int, lag: int) -> None:
+        now = max(at, self.at)
+        self.waiting = self._left(now, lag) + n * _still_late(now - at, lag)
+        self.total, self.at = self.total + n, now
+
+    def clean(self, now: int, lag: int) -> int:
+        return math.floor(max(self.total - self._left(now, lag), 0))
+
+    def _left(self, now: int, lag: int) -> float:
+        return self.waiting * _still_late(max(now - self.at, 0), lag)
+
+
 @dataclass(slots=True)
 class _Agent:
-    """Running totals for one customer's agent version, so a quote never reads its history."""
+    """One customer's agent version."""
 
-    payments: int = 0
-    waiting: float = 0.0  # the part of `payments` whose losses may still be on their way
-    at: int = 0
+    payments: _Aged = field(default_factory=_Aged)
+    amount: _Aged = field(default_factory=_Aged)
     losses: Counter[Peril] = field(default_factory=Counter)
     sandbox: Count = field(default_factory=Count)
 
-    def _left(self, now: int, lag: int) -> float:
-        return self.waiting * math.exp(-max(now - self.at, 0) / lag)
-
-    def paid(self, at: int, lag: int) -> None:
-        now = max(at, self.at)
-        self.waiting = self._left(now, lag) + math.exp(-(now - at) / lag)
-        self.payments, self.at = self.payments + 1, now
-
-    def clean(self, now: int, lag: int) -> int:
-        """Payments old enough to call clean, counted in parts: a quiet month proves little."""
-        return math.floor(max(self.payments - self._left(now, lag), 0))
+    def clean(self, now: int, lag: int) -> Count:
+        return Count(self.payments.clean(now, lag), dict(self.losses), self.amount.clean(now, lag))
 
 
 class ShadowLedger:
@@ -94,7 +109,7 @@ class ShadowLedger:
         self._lock = threading.RLock()
         self._entries: dict[str, Entry] = {}
         self._claims: dict[str, Claim] = {}  # one for each quote
-        self._lost: dict[str, Peril] = {}  # payments with a confirmed loss
+        self._lost: dict[str, Claim] = {}  # the claim that showed the largest loss, by quote
         self._payments: dict[tuple[str, str, str], str] = {}  # covered payment -> its quote
         self._agents: dict[str, dict[str, _Agent]] = {}
 
@@ -105,32 +120,36 @@ class ShadowLedger:
             mine = self._agents.get(customer, {})
             lag = self.terms.report_lag_ms
             agent = mine.get(version, _Agent())
-            older = [a for v, a in mine.items() if v != version]
+            older = [a.clean(now, lag) for v, a in mine.items() if v != version]
             used = list(self._used(now))
             return BookView(
                 customer, version, mode, self.priors, self.loads, self.terms,
                 Evidence(
-                    Count(agent.clean(now, lag), dict(agent.losses)),
+                    agent.clean(now, lag),
                     agent.sandbox,
-                    Count(sum(a.clean(now, lag) for a in older),
-                          dict(sum((a.losses for a in older), Counter()))),
+                    Count(sum(c.payments for c in older),
+                          dict(sum((Counter(c.losses) for c in older), Counter())),
+                          sum(c.amount_minor or 0 for c in older)),
                 ),
-                customer_used_minor=sum(n for q, n in used if q.customer == customer),
-                version_used_minor=sum(n for q, n in used if q.version == version),
-                book_used_minor=sum(n for _, n in used),
+                customer_used_minor=sum(n + o for q, n, o in used if q.customer == customer),
+                version_used_minor=sum(n for q, n, _ in used if q.version == version),
+                book_used_minor=sum(n for _, n, _ in used),
                 stopped=self.watch.stopped(customer, version),
             )  # fmt: skip
 
     def record(self, quote: Quote, outcome: Outcome) -> Entry:
         """Store how a quoted payment ended. Saying it again changes nothing, but a final answer
         replaces an earlier `pending`, `authorized` or `unknown`."""
+        if quote.id != quote_id(quote):
+            raise PayError("quote_changed", "This quote is not the one that was given")
         with self._lock:
             old = self._entries.get(quote.id)
             if old and old.outcome.status not in ("pending", "authorized", "unknown"):
                 return old
             reasons = [*quote.reasons, *after(quote, outcome)]
             if any(k in self._payments for k in _keys(quote, outcome)):
-                text = "This payment is already in the ledger under another quote"
+                text = ("This payment, or another with the same rail reference, is already in "
+                        "the ledger under another quote")  # fmt: skip
                 reasons.append(Reason("already_recorded", text))
             shown = replace(outcome, raw={}, account=outcome.account and mask(outcome.account))
             e = Entry(quote, shown, quote.eligible and not reasons, tuple(reasons))
@@ -167,6 +186,9 @@ class ShadowLedger:
         """Fill in the evidence checklist and apply the rule. If evidence is missing, claim again
         with more of it. One payment pays once.
 
+        `reported_at` is when this evidence was handed in, from your own clock. Give a new time
+        with new evidence: the time limit is for the evidence, not only for the first report.
+
         The caller answers for the inputs: `public` is the key that signed this customer's
         receipts, from your own store and not from the claim; `bank` comes from the bank; `truth`
         is what the records said about this payment when it was made."""
@@ -182,14 +204,14 @@ class ShadowLedger:
             if past is not None and paid and past.peril == peril:
                 return past
 
-            counted = [o for i, p in self._lost.items() if p == "duplicate"
+            counted = [(o, c) for i, c in self._lost.items() if i != quote_id
                        and (o := self._entries[i]).quote.customer == q.customer]  # fmt: skip
-            shown, loss, back, wrong = judge(e, peril, receipt, public, bank, truth, counted)
-            pays = min(q.terms.covered(loss - back), q.limit_minor,
+            found = judge(e, peril, receipt, public, bank, truth, counted)
+            pays = min(q.terms.covered(found.loss - found.recovered), q.limit_minor,
                        self._room(q, reported_at))  # fmt: skip
             pays = max(pays, 0)
             checks = (
-                *shown,
+                *found.checks,
                 check("in_time", reported_at <= occurred + q.terms.claim_window_ms,
                        "Reported in time", "Reported after the time limit"),
                 check("not_claimed", not paid, "Nothing was paid for this payment before",
@@ -211,11 +233,12 @@ class ShadowLedger:
                 reported_at=reported_at,
                 checks=checks,
                 decision=decision,
-                loss_minor=loss,
-                recovered_minor=back,
+                loss_minor=found.loss,
+                recovered_minor=found.recovered,
                 would_pay_minor=pays if decision == "would_pay" else 0,
                 open_minor=pays if decision == "needs_evidence" else 0,
-                record_wrong=wrong,
+                record_wrong=found.record_wrong,
+                earlier=found.earlier,
             )
             self._add_claim(c)
             return c
@@ -230,7 +253,7 @@ class ShadowLedger:
                 t, age = e.quote.terms, max(now - e.outcome.at, 0)
                 if (e.covered and e.quote.price and age <= t.claim_window_ms
                         and not self._settled(e.quote.id)):  # fmt: skip
-                    share = math.exp(-age / t.report_lag_ms)
+                    share = _still_late(age, t.report_lag_ms)
                     late += e.quote.price.expected_loss / 10**e.quote.price.scale * share
             unreported = math.ceil(late)
             return Reserve(reported, unreported, reported + unreported, now)
@@ -270,16 +293,25 @@ class ShadowLedger:
         self._entries[q.id] = e
         if e.covered:
             self._payments |= dict.fromkeys(_keys(q, e.outcome), q.id)
-            self._agent(q.customer, q.version).paid(e.outcome.at, self.terms.report_lag_ms)
+            agent, lag = self._agent(q.customer, q.version), self.terms.report_lag_ms
+            agent.payments.add(1, e.outcome.at, lag)
+            agent.amount.add(q.amount_minor, e.outcome.at, lag)
             self.watch.paid(q.customer, q.version, e.outcome.at)
 
     def _add_claim(self, c: Claim) -> None:
         self.events.append({"type": "claim", "claim": _CLAIM.dump_python(c, mode="json")})
         old = self._claims.get(c.quote)
-        if old is None or old.decision != "would_pay":
+        # What would be paid stays, and a failed claim for another kind of loss ends nothing.
+        paid = old is not None and old.decision == "would_pay"
+        aside = old is not None and old.peril != c.peril and c.decision == "would_not_pay"
+        if not (paid or aside):
             self._claims[c.quote] = c
-        if c.is_loss and c.quote not in self._lost:
-            self._lost[c.quote] = c.peril
+        if not c.is_loss:
+            return
+        known = self._lost.get(c.quote)
+        if known is None or c.net_loss > known.net_loss:
+            self._lost[c.quote] = c
+        if known is None:
             q = self._entries[c.quote].quote
             self._agent(q.customer, q.version).losses[c.peril] += 1
             self.watch.lost(q.customer, q.version, c.occurred_at)
@@ -292,20 +324,22 @@ class ShadowLedger:
         """Evidence has the same time limit as the report, so an open claim ends with it."""
         return now <= c.occurred_at + self._entries[c.quote].quote.terms.claim_window_ms
 
-    def _used(self, now: int) -> Iterator[tuple[Quote, int]]:
-        """What counts against the caps: paid this period, or waiting for evidence."""
+    def _used(self, now: int) -> Iterator[tuple[Quote, int, int]]:
+        """What counts against the caps: paid this period, and waiting for evidence. The second
+        counts against the customer's own cap only, or claims with no evidence could use up
+        the cover of everyone else. A payout still has to fit under every cap."""
         for c in self._claims.values():
             q = self._entries[c.quote].quote
             if c.reported_at > now - q.terms.period_ms:
-                yield q, c.would_pay_minor + (c.open_minor if self._open(c, now) else 0)
+                yield q, c.would_pay_minor, c.open_minor if self._open(c, now) else 0
 
     def _room(self, q: Quote, now: int) -> int:
         """What the caps in this quote's terms leave, not counting its own open claim."""
-        t, used = q.terms, [(o, n) for o, n in self._used(now) if o.id != q.id]
+        t, used = q.terms, [u for u in self._used(now) if u[0].id != q.id]
         return min(
-            t.customer_cap_minor - sum(n for o, n in used if o.customer == q.customer),
-            t.version_cap_minor - sum(n for o, n in used if o.version == q.version),
-            t.book_cap_minor - sum(n for _, n in used),
+            t.customer_cap_minor - sum(n + w for o, n, w in used if o.customer == q.customer),
+            t.version_cap_minor - sum(n for o, n, _ in used if o.version == q.version),
+            t.book_cap_minor - sum(n for _, n, _ in used),
         )
 
 

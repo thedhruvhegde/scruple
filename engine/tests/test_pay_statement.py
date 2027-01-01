@@ -34,13 +34,13 @@ TRUST = Trust((
     Speaker(SELLER.public, "record", ("amount", "payee", "item"), payees=("s1",), name="Chair Co"),
     Speaker(BANK.public, "record", ("account",), name="First Bank"),
     Speaker(OWNER.public, "principal", ("approval", "amount"), mandates=("m1",), name="Acme"),
-))  # fmt: skip
+), audience="acme")  # fmt: skip
 
 
 def said(
     who: Signer = SELLER, *terms: Term, about: Subject = CART, now: int = NOW, **k: Any
 ) -> Statement:
-    return sign(who, about, terms or (CHAIRS,), now=now, **k)
+    return sign(who, about, terms or (CHAIRS,), now=now, **{"audience": "acme", **k})
 
 
 def code(call: Any, *args: Any) -> str:
@@ -53,7 +53,7 @@ def test_a_listed_key_speaks_with_the_source_the_payer_gave_it() -> None:
     claim = replace(CHAIRS, source="principal")  # the label inside is ignored
     (t,) = TRUST.terms([said(SELLER, claim, nonce="n1")], BUY, NOW)
     assert (t.source, t.value, t.ref) == ("record", 4_200, "statement n1 by Chair Co")
-    assert t.text == "Chair Co: Two chairs, 42.00"
+    assert t.text == "This is not what Chair Co signed: Two chairs, 42.00"
 
 
 def test_it_travels_as_json_and_any_change_breaks_it() -> None:
@@ -147,7 +147,7 @@ def test_a_nonce_counts_once() -> None:
 def test_taking_a_key_off_the_list_silences_what_it_said_before() -> None:
     box = Inbox(TRUST, now=lambda: NOW)
     box.add(said())
-    box.trust = Trust(TRUST.speakers[1:])
+    box.trust = replace(TRUST, speakers=TRUST.speakers[1:])
     assert box.terms(BUY) == ()
 
 
@@ -205,10 +205,36 @@ def test_two_sides_complete_a_payment_no_one_could_confirm_alone() -> None:
 
 
 def test_a_seller_heard_only_as_the_payee_settles_nothing() -> None:
-    trust = Trust((Speaker(SELLER.public, "payee", ("amount", "payee", "account")),))
+    trust = Trust((Speaker(SELLER.public, "payee", ("amount", "payee", "account")),), "acme")
     box = Inbox(trust, now=lambda: NOW)
     box.add(said(SELLER, Term("account", "is", "US1", "record"), Term("payee", "is", "s1", "bank")))
     mandate = Mandate("m1", "acme", "buyer", "USD", 50_000, 100_000, NOW - 1, NOW + DAY_MS)
     d = Scrumple(mandate, facts=[box], now=lambda: NOW).authorize(BUY).decision
     assert d.verdict == "hold"
     assert {f.about for f in d.findings if f.result == "ignored"} == {"account", "payee"}
+
+
+def test_a_word_to_one_payer_says_nothing_to_another() -> None:
+    """Both payers call some supplier s1, and trust the same bank."""
+    s = said(BANK, Term("account", "is", "ATTACKER", "bank"), about=Subject("payee", "s1"))
+    other = replace(TRUST, audience="borealis")
+    assert TRUST.check(s, NOW).name == "First Bank"
+    assert code(other.check, s, NOW) == "wrong_audience"
+    assert other.terms([s], BUY, NOW) == ()
+    assert code(TRUST.check, said(audience=None), NOW) == "wrong_audience"
+    assert code(TRUST.check, replace(s, audience="borealis"), NOW) == "bad_signature"
+    assert code(Inbox, replace(TRUST, audience=None)) == "bad_trust"
+
+
+def test_a_corrected_word_stays_corrected_after_the_correction_ends() -> None:
+    now, about = [NOW], Subject("payee", "s1")
+    old = said(BANK, Term("account", "is", "OLD", "bank"), about=about, ttl_ms=300 * DAY_MS)
+    new = said(BANK, Term("account", "is", "US1", "bank"), about=about, now=NOW + 1)
+    box = Inbox(TRUST, now=lambda: now[0])
+    box.add(old)
+    box.add(new)
+    for later in (1, 2 * DAY_MS, 299 * DAY_MS):
+        now[0] = NOW + later
+        box.add(old)  # sent again
+        box.add(said(now=now[0]))  # an arrival is when old ones are cleared out
+        assert [t.value for t in box.terms(BUY) if t.about == "account"] == ["US1"] * (later == 1)

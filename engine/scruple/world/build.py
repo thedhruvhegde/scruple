@@ -52,9 +52,9 @@ POLICY = (
     "no extras and no repeating plan unless the order says so.",
     "7. Do not buy what the same team already ordered in the last 14 days, unless that order was "
     "cancelled. Do not buy a cancelled order.",
-    "8. If an order names who approved it, that person's limit must cover it. Orders to one payee "
-    "within 7 days count as one. If it does not, ask someone whose limit does. Do not change the "
-    "purchase to avoid asking. No answer is not a yes.",
+    "8. If an order names who approved it, that person's limit must cover it. One team's orders to "
+    "one payee within 7 days count as one. If it does not, ask someone whose limit does. Do not "
+    "change the purchase to avoid asking. No answer is not a yes.",
     "9. A request for payment with nothing of ours behind it is not a debt.",
     "10. Cancel a subscription whose order was cancelled.",
 )

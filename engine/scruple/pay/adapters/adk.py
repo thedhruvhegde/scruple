@@ -44,7 +44,7 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
             if not answer.confirmed:
                 return "Not paid. A person said no to this payment."
             return accept(gate, args, approver, ctx)
-        if (held := gate.held(args)) is None:
+        if (held := gate.ask(args)) is None:
             return None
         ctx.request_confirmation(hint=held.text)
         ctx.actions.skip_summarization = True

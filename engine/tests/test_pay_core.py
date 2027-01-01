@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import random
 import threading
 from dataclasses import replace
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from scruple.pay import (
     Intent,
@@ -16,6 +19,7 @@ from scruple.pay import (
     Scrumple,
     Signer,
     Term,
+    card_number,
     decide,
     digest,
     money,
@@ -24,6 +28,7 @@ from scruple.pay import (
     verify,
     verify_chain,
 )
+from scruple.pay.state import reference_key
 
 NOW = 1_800_000_000_000
 M = Mandate("m1", "acme", "buyer", "USD", 50_000, 100_000, NOW - 1, NOW + 10**9)
@@ -369,3 +374,153 @@ def test_a_late_settlement_counts_from_when_the_money_moved() -> None:
     assert c.authorize(intent("p2")).decision.verdict == "stop"
     at[0] += 600
     assert c.authorize(intent("p2")).decision.approved
+
+
+def test_a_block_list_says_nothing_about_who_is_not_on_it() -> None:
+    bare = Scrumple(replace(M, blocked_payees=("evil",)), now=lambda: NOW)
+    card = intent(rail="card", account=None)
+    d = bare.authorize(card).decision
+    assert d.verdict == "hold" and "payee" not in d.covered
+    assert bare.authorize(replace(card, id="p2", payee="evil")).decision.verdict == "stop"
+
+
+def test_the_agent_cannot_pick_a_rail_that_asks_no_questions() -> None:
+    for rail in ("ach", "ACH", "bank_transfer", "card"):
+        d = decide(intent(rail=rail), [PAYEE, AMOUNT], now=NOW)
+        assert d.reasons == ("No trusted source confirms the account",), rail
+    assert decide(intent(rail="card", account=None), [PAYEE, AMOUNT], now=NOW).approved
+    assert not decide(intent(rail="ACH", account=None), [PAYEE, AMOUNT], now=NOW).approved
+
+
+AMOUNT = Term("amount", "at_most", 50_000, "policy")
+_TERMS = st.builds(
+    Term,
+    st.sampled_from(["amount", "payee", "account", "owed", "reference"]),
+    st.sampled_from(["is", "is_not", "in", "not_in", "at_most", "deny"]),
+    st.sampled_from([10_000, 5_000, "s1", "US1", "x", True, ("s1", "US1")]),
+    st.sampled_from(["principal", "record", "bank", "payee"]),
+)
+
+
+@given(st.lists(_TERMS, max_size=7), st.randoms(use_true_random=False))
+def test_the_order_of_the_terms_changes_nothing(terms: list[Term], r: random.Random) -> None:
+    a = decide(intent(), terms, now=NOW)
+    r.shuffle(terms)
+    b = decide(intent(), terms, now=NOW)
+    assert (a.verdict, a.covered, a.confirmed, a.suggested_minor) == (
+        b.verdict, b.covered, b.confirmed, b.suggested_minor)  # fmt: skip
+
+
+def test_records_that_disagree_hold_only_if_one_of_them_fits() -> None:
+    said = [Term("amount", "is", n, "record", f"INV-{n}") for n in (8_000, 5_000)]
+    for order in (said, said[::-1]):
+        d = decide(intent(amount=8_000), [PAYEE, ACCOUNT, *order], now=NOW)
+        assert d.verdict == "hold" and "INV-5000" in d.reasons[0] and "INV-8000" in d.reasons[0]
+        assert decide(intent(amount=9_000), [PAYEE, ACCOUNT, *order], now=NOW).verdict == "stop"
+
+
+def test_what_is_not_owed_suggests_no_amount() -> None:
+    no = Term("owed", "deny", True, "record", text="Nothing is owed")
+    d = decide(intent(), [PAYEE, ACCOUNT, AMOUNT, no], now=NOW)
+    assert d.verdict == "stop" and d.suggested_minor is None
+
+
+def test_reasons_and_receipts_never_hold_a_full_account_number() -> None:
+    mine, theirs = "GB99000011112222", "US00111122223333"
+    said = Term("account", "is", mine, "record")
+    for t in (said, replace(said, text=f"Pay {mine}, not {theirs}"), replace(said, source="payee")):
+        c = Scrumple(M, facts=[Book(PAYEE, t)], now=lambda: NOW)
+        r = c.authorize(intent(account=theirs))
+        text = str(r.receipt.to_dict()) + str(r.decision.reasons)
+        assert mine not in text and theirs not in text and "****2222" in text
+
+
+@pytest.mark.parametrize(
+    "card",
+    ["4111111111111111 12/27 123", "4111 1111 1111 1111 12/27", "7 4111111111111111 123",
+     "pan4111111111111111", "4111.1111.1111.1111", "4111\u20131111\u20131111\u20131111",
+     4111111111111111],
+)  # fmt: skip
+def test_card_numbers_are_refused_however_they_are_written(card: str | int) -> None:
+    c = client()
+    for bad in (intent(facts={"note": card}), intent(lines=(Line("x", text=str(card)),))):
+        with pytest.raises(PayError) as e:
+            c.pay(bad)
+        assert e.value.code == "card_number"
+    with pytest.raises(PayError):
+        c.authorize(intent(), [Term("note", "is", card, "payee")])
+    assert c.pay(intent()).paid
+    c.settle(Outcome("p1", "succeeded", 10_000, "USD", rail_ref=str(card)))
+    assert "1111111111" not in str(c.receipts[-1].body)
+
+
+def test_ordinary_long_numbers_are_not_cards() -> None:
+    for fine in ("2026/01/04 2026/02/05", "2026-01-04 2026-02-05", "BE41539007547035",
+                 "DE89 3704 0044 0532 0130 00", "pi_3Mt4242424242424242Lk", NOW,
+                 "4111 1111 1111"):  # fmt: skip
+        assert not card_number(fine), fine
+
+
+@pytest.mark.parametrize("amount", ["80000", True, 80.5])
+def test_an_amount_is_a_whole_number(amount: object) -> None:
+    with pytest.raises(PayError) as e:
+        intent(amount=amount)  # type: ignore[arg-type]
+    assert e.value.code == "bad_amount" and "whole number" in str(e.value)
+
+
+def test_settings_that_make_no_sense_are_refused() -> None:
+    for make in (lambda: replace(M, total_minor=-1), lambda: client(mode="enforced")):
+        with pytest.raises(PayError):
+            make()
+
+
+def test_text_or_amounts_that_cannot_be_signed_are_refused_before_money_is_set_aside() -> None:
+    c = client(mode="watch")
+    for bad, code in (
+        (intent(purpose="\ud83d"), "bad_input"),
+        (intent(reference="\ud83d"), "bad_input"),
+        (intent(facts={"x": 1.5}), "bad_input"),
+        (intent(amount=10**20), "bad_amount"),
+    ):
+        with pytest.raises(PayError) as e:
+            c.pay(bad)
+        assert e.value.code == code and c.store.get("p1") is None
+
+
+def test_anything_else_than_a_receipt_does_not_verify() -> None:
+    good = client().pay(intent()).receipt.to_dict()
+    key = Signer.from_seed(b"t").public
+    assert verify(good, key)
+    for bad in ({}, {**good, "signature": None}, {**good, "signature": "\u00e9"},
+                {**good, "body": {"a": 1.5}}, {**good, "kid": 7}):  # fmt: skip
+        assert not verify(bad, key)
+
+
+def test_two_halves_do_not_get_past_the_approval_line() -> None:
+    owed = Term("owed", "at_most", 40_000, "record")
+    c = Scrumple(replace(M, ask_over_minor=25_000), FakeRail(), [Book(PAYEE, ACCOUNT, owed)],
+                 now=lambda: NOW)  # fmt: skip
+    assert c.pay(intent("a", 20_000, reference="INV-1")).paid
+    half = intent("b", 20_000, reference="inv 1")
+    held = c.pay(half)
+    assert held.decision.verdict == "hold" and "over 250.00 USD in all" in held.decision.reasons[0]
+    c.approve(held, "dana")
+    assert c.pay(half).paid
+
+
+def test_only_the_first_yes_is_fresh() -> None:
+    c = client()
+    first, second = c.authorize(intent()), c.authorize(intent())
+    assert first.fresh and second.decision.approved and not second.fresh
+    c.settle(Outcome("p1", "succeeded", 10_000, "USD"))
+    assert not c.authorize(intent()).fresh
+    assert not client(m=replace(M, valid_until=NOW)).authorize(intent()).fresh
+
+
+def test_full_width_letters_are_the_same_reference() -> None:
+    assert reference_key("INV-\uff17") == reference_key("\uff29NV 7") == reference_key("INV-7")
+
+
+def test_a_missing_field_is_named() -> None:
+    with pytest.raises(PayError, match="missing a required field: agent, mandate"):
+        parse(Intent, {"id": "x", "amount_minor": 1, "currency": "USD", "payee": "s"})

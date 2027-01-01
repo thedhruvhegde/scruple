@@ -41,7 +41,9 @@ def table(found: Sequence[tuple[Tool, Ran]], steps: bool) -> str:
             f = tool.gate.fields
             lines += [target, f"  amount from {f.amount} ({f.unit} units), payee from {f.payee}, "
                       f"account from {f.account or 'nothing'}, reference from "
-                      f"{f.reference or 'nothing'}, rail {f.rail}", ""]  # fmt: skip
+                      f"{f.reference or 'nothing'}, rail {f.rail}",
+                      *([f"  not checked: {', '.join(tool.unchecked)}"] if tool.unchecked else ()),
+                      ""]  # fmt: skip
         mark = {True: "pass", False: "FAIL", None: "skip"}[r.ok]
         lines += [f"  {mark}  {r.case.name:<16} {r.case.title}", f"        {'':<16} {r.detail}"]
         for n, s in enumerate(r.steps if steps else (), 1):

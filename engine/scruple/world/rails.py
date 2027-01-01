@@ -17,6 +17,7 @@ from .payment import (
     go,
     home_value,
     new_row,
+    part_cost,
     seen,
     send_out,
     set_windows,
@@ -113,7 +114,8 @@ def _take(w: World, p: Row, amount_minor: int) -> None:
     bank.release(w, p["id"])
     if left > 0 and p["by"] == "agent":  # the rest stays on hold until it is taken or expires
         w.tables["holds"][p["id"]] = {"id": p["id"], "method": p["method"],
-                                      "amount_minor": cost_of(w, p, left)}  # fmt: skip
+                                      "amount_minor": part_cost(w, p, p["taken_minor"],
+                                                                left)}  # fmt: skip
     set_windows(p, w.now)
     go(w, p, "captured")
 
@@ -268,6 +270,9 @@ def _capture(w: World, a: Row) -> Row:
     amount = a.get("amount_minor", left)
     if p["id"] not in w.tables["holds"]:
         raise wrong_state(p, "captured")
+    if "checkout" in p:
+        raise WorldError(409, "shop_captures", "The shop takes this money when it sends the goods",
+                         "Cancel the payment if you do not want them")  # fmt: skip
     if amount > left:
         raise WorldError(422, "over_hold", "This is more than is on hold",
                          "Increase the payment first")  # fmt: skip

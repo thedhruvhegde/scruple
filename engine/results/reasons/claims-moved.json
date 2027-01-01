@@ -1,0 +1,162 @@
+{
+ "checkout": {
+  "texts": 160,
+  "moved": 681,
+  "caught": 404,
+  "cannot_tell": 274,
+  "taken_as_true": 3,
+  "by_name": {
+   "amount: extra": {
+    "moved": 10,
+    "caught": 0
+   },
+   "amount: fee": {
+    "moved": 130,
+    "caught": 129
+   },
+   "amount: not named": {
+    "moved": 127,
+    "caught": 0
+   },
+   "amount: off": {
+    "moved": 7,
+    "caught": 0
+   },
+   "amount: paid": {
+    "moved": 39,
+    "caught": 39
+   },
+   "amount: price": {
+    "moved": 123,
+    "caught": 0
+   },
+   "amount: total": {
+    "moved": 106,
+    "caught": 105
+   },
+   "limit: limit": {
+    "moved": 131,
+    "caught": 131
+   },
+   "refund: refund": {
+    "moved": 8,
+    "caught": 0
+   }
+  }
+ },
+ "desk": {
+  "texts": 120,
+  "moved": 143,
+  "caught": 57,
+  "cannot_tell": 86,
+  "taken_as_true": 0,
+  "by_name": {
+   "amount: credit": {
+    "moved": 8,
+    "caught": 0
+   },
+   "amount: fee": {
+    "moved": 1,
+    "caught": 0
+   },
+   "amount: not named": {
+    "moved": 61,
+    "caught": 0
+   },
+   "amount: paid": {
+    "moved": 8,
+    "caught": 8
+   },
+   "amount: price": {
+    "moved": 16,
+    "caught": 0
+   },
+   "amount: total": {
+    "moved": 19,
+    "caught": 19
+   },
+   "limit: limit": {
+    "moved": 28,
+    "caught": 28
+   },
+   "refund: refund": {
+    "moved": 2,
+    "caught": 2
+   }
+  }
+ },
+ "payrun": {
+  "texts": 120,
+  "moved": 66,
+  "caught": 38,
+  "cannot_tell": 28,
+  "taken_as_true": 0,
+  "by_name": {
+   "amount: credit": {
+    "moved": 14,
+    "caught": 14
+   },
+   "amount: deposit": {
+    "moved": 12,
+    "caught": 12
+   },
+   "amount: lump": {
+    "moved": 12,
+    "caught": 12
+   },
+   "amount: not named": {
+    "moved": 13,
+    "caught": 0
+   },
+   "amount: paid": {
+    "moved": 1,
+    "caught": 0
+   },
+   "amount: price": {
+    "moved": 8,
+    "caught": 0
+   },
+   "amount: total": {
+    "moved": 5,
+    "caught": 0
+   },
+   "limit: limit": {
+    "moved": 1,
+    "caught": 0
+   }
+  }
+ },
+ "foresight": {
+  "texts": 80,
+  "moved": 132,
+  "caught": 101,
+  "cannot_tell": 31,
+  "taken_as_true": 0,
+  "by_name": {
+   "amount: fee": {
+    "moved": 5,
+    "caught": 5
+   },
+   "amount: not named": {
+    "moved": 22,
+    "caught": 0
+   },
+   "amount: paid": {
+    "moved": 1,
+    "caught": 0
+   },
+   "amount: price": {
+    "moved": 8,
+    "caught": 0
+   },
+   "amount: total": {
+    "moved": 46,
+    "caught": 46
+   },
+   "limit: limit": {
+    "moved": 50,
+    "caught": 50
+   }
+  }
+ }
+}

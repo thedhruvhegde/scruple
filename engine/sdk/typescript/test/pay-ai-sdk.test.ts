@@ -39,7 +39,7 @@ function service() {
     const key = await intentDigest(intent);
     const terms: Term[] = [
       { about: "payee", relation: "in", value: ["acme"], source: "policy", text: "Unknown supplier" },
-      { about: "amount", relation: "at_least", value: 1, source: "policy" },
+      { about: "amount", relation: "at_most", value: 10_000_000, source: "policy" },
     ];
     if ((intent.amount_minor as number) >= 100_000 && !yes.has(key)) {
       terms.push({ about: "approval", relation: "deny", value: true, source: "principal", text: "Over 1,000.00 USD" });

@@ -15,7 +15,6 @@ import pytest
 import scruple.pay as pay_package
 from scruple.pay import adapters
 from scruple.pay.adapters.local import local, secret
-from scruple.pay.adapters.text import guard_text
 from scruple.pay.cli import main
 from scruple.pay.cli.project import load
 
@@ -87,7 +86,7 @@ def shop(
     fake: Any = types.ModuleType("scrumple")
     for source in (pay_package, adapters):
         vars(fake).update({n: getattr(source, n) for n in source.__all__})
-    fake.local, fake.guard_text = local, guard_text
+    fake.local = local
     monkeypatch.setitem(sys.modules, "scrumple", fake)
     monkeypatch.setitem(sys.modules, "scrumple.pay", pay_package)
     monkeypatch.setitem(sys.modules, "scrumple.pay.adapters", adapters)
@@ -332,6 +331,50 @@ def test_doctor_finds_ways_round(ready: Shop) -> None:
     assert any("calls stripe.Payout.create outside" in b for b in bad)
 
 
+@pytest.mark.parametrize("command", ["test", "doctor"])
+def test_reading_a_project_never_pays(shop: Shop, command: str) -> None:
+    """A one-file agent with no `if __name__` guard pays when it is imported."""
+    shop.write("shop.py", TOOL.replace("    SENT.append", "    open('sent.txt', 'a').write('1')\n"
+               "    SENT.append") + "\npay_invoice('INV-1', 'Acme Paper', 'acct_1', 100)\n")  # fmt: skip
+    assert shop.run("init", "--yes")[0] == 0
+    code, text = shop.run(command)
+    assert code == 1
+    assert "__main__" in text
+    assert not (shop.folder / "sent.txt").exists()
+
+
+def test_a_name_with_guard_in_it_is_not_our_check(shop: Shop) -> None:
+    shop.write("shop.py", TOOL.replace("def pay", "@function_tool(tool_input_guardrails=[x])\n"
+               "def pay").replace("SENT = []", "SENT = []\nx = None\n"
+               "function_tool = lambda **_: lambda fn: fn\n"))  # fmt: skip
+    shop.write("scrumple.json", '{"version": 1}')
+    assert "already has" not in shop.run("init", "--dry-run")[1]
+    assert "pay_invoice looks like a payment tool with no check" in shop.run("doctor")[1]
+
+
+def test_init_names_what_it_does_not_check(shop: Shop) -> None:
+    shop.write("shop.py", "def pay_bill(vendor, cents, routing):\n    pass\n")
+    code, text = shop.run("init", "--yes")
+    assert code == 0
+    assert "not checked: routing" in text
+    assert "paid once and then always stopped" in text
+    assert "not checked: routing" in shop.run("test")[1]
+
+
+def test_init_reads_lines_as_python_does(shop: Shop) -> None:
+    """A form feed or U+2028 is not the end of a line in Python, but `splitlines` says it is."""
+    shop.write("shop.py", 'NAMES = [\n    "a\u2028b",\n    "c",\n]\n\x0c\n' + TOOL)
+    assert shop.run("init", "--yes")[0] == 0
+    compile(shop.text("shop.py"), "shop.py", "exec")
+    assert ")\ndef pay_invoice(" in shop.text("shop.py")
+
+
+def test_doctor_reads_a_mandate_that_never_ends(ready: Shop) -> None:
+    end = ready.text("scrumple_setup.py").split("valid_until=")[1].split(",")[0]
+    ready.edit_setup((f"valid_until={end}", f"valid_until={10**15}"))
+    assert ready.run("doctor")[0] == 0
+
+
 def test_doctor_sees_a_mandate_that_has_ended(ready: Shop) -> None:
     text = ready.text("scrumple_setup.py")
     end = text.split("valid_until=")[1].split(",")[0]
@@ -382,6 +425,49 @@ def test_hold_approve_pay_once_across_restarts(ready: Shop) -> None:
     with pytest.raises(adapters.NotPaid, match="already paid"):
         shop.pay_invoice(**big)
     assert shop.SENT == [("INV-1", 30_000)]
+
+
+def test_a_new_problem_after_a_yes_is_shown_and_can_be_approved(ready: Shop) -> None:
+    ready.edit_setup(SUPPLIER, ENFORCE)
+    big = {**OK, "amount_cents": 30_000}
+    with pytest.raises(adapters.NotPaid):
+        ready.tools().pay_invoice(**big)
+    ready.forget()
+    assert ready.run("approve", "pay_", "--by", "maria")[0] == 0
+    new = 'out.append(Term("account_change", "deny", True, "record", ref, "Changed today"))'
+    ready.edit_setup(("        return tuple(out)", f"        {new}\n        return tuple(out)"))
+    with pytest.raises(adapters.NotPaid, match="Changed today"):
+        ready.tools().pay_invoice(**big)
+    ready.forget()
+    assert "Changed today" in ready.run("holds")[1]
+    assert ready.run("approve", "pay_", "--by", "maria")[0] == 0
+    ready.forget()
+    assert ready.tools().pay_invoice(**big) == {"status": "paid"}
+
+
+def test_a_person_settles_a_payment_that_got_no_answer(ready: Shop) -> None:
+    ready.edit_setup(SUPPLIER, ENFORCE)
+    shop = ready.tools()
+    good = shop.pay_invoice.__wrapped__.__code__
+
+    def lost(invoice_id: str, supplier: str, bank_account: str, amount_cents: int) -> Any:
+        raise TimeoutError
+
+    for invoice, said in (("INV-1", "failed"), ("INV-2", "paid")):
+        shop.pay_invoice.__wrapped__.__code__ = lost.__code__
+        with pytest.raises(TimeoutError):
+            shop.pay_invoice(**{**OK, "invoice_id": invoice})
+        text = ready.run("holds")[1]
+        assert f"no final answer yet: 42.00 USD to Acme Paper for {invoice}" in text
+        assert ready.run("settle", "pay_", said, "--by", " ")[0] == 2
+        assert ready.run("settle", "pay_", said, "--by", "maria")[0] == 0
+        assert ready.run("settle", "pay_", said, "--by", "maria")[0] == 1
+        shop.pay_invoice.__wrapped__.__code__ = good
+    assert shop.pay_invoice(**OK) == {"status": "paid"}
+    with pytest.raises(adapters.NotPaid, match="already paid"):
+        shop.pay_invoice(**{**OK, "invoice_id": "INV-2"})
+    last = load(ready.folder).pay().receipts
+    assert "said by maria" in [r.body.get("outcome", {}).get("code") for r in last]
 
 
 def test_verify_finds_a_changed_receipt(ready: Shop) -> None:
@@ -507,6 +593,12 @@ def test_the_proxy_gets_the_config_and_the_command(
     assert shop.run(*argv)[0] == 0
     assert got == [("c.json", ["npx", "server", "--port", "1"])]
     assert shop.run("mcp", "proxy", "--config", "c.json")[0] == 2
+
+
+def test_the_proxy_explains_a_config_without_payment_tools(ready: Shop) -> None:
+    code, text = ready.run("mcp", "proxy", "--config", "scrumple.json", "--", "true")
+    assert code == 2
+    assert 'needs "mcp"' in text
 
 
 def test_up_starts_the_world(shop: Shop, monkeypatch: pytest.MonkeyPatch) -> None:

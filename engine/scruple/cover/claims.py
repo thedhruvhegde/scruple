@@ -5,22 +5,31 @@ records. What the customer or the agent says about a loss is not an input."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, NamedTuple
 
-from scruple.pay.decide import AUTHORITY, OWNER, money, owed
-from scruple.pay.model import BankEntry, Outcome, Term, Value
+from scruple.pay.decide import AUTHORITY, OWNER, money
+from scruple.pay.model import BankEntry, Outcome, PayError, Term, Value
 from scruple.pay.receipt import SCHEMA, Receipt, verify
 from scruple.pay.state import reference_key
 
 from .eligible import account_tag
-from .types import Peril, Quote, Reason, Simulated
+from .types import DAY_MS, Peril, Quote, Reason, Simulated
 
 Checked = Literal["ok", "fail", "missing"]
-Found = tuple[Checked, str, int]  # whether a loss type is shown, why, and the loss
+MAX_LINES = 10_000  # bank entries, or terms, in one claim
 # The checks that show a loss happened on a covered payment, whether or not it would be paid.
 LOSS = frozenset({"receipt", "covered", "bank_debit", "loss_type"})
+
+
+class Found(NamedTuple):
+    """Whether a loss type is shown, why, and how much was lost."""
+
+    result: Checked
+    text: str
+    loss: int = 0
+    earlier: tuple[str, ...] = ()  # see `Claim.earlier`
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,10 +68,23 @@ class Claim(Simulated):
     would_pay_minor: int
     open_minor: int  # kept in reserve while evidence is missing
     record_wrong: bool  # a record confirmed this fact before the payment, and was wrong
+    earlier: tuple[str, ...] = ()  # duplicate: ids and rail references of the payments kept
 
     @property
     def is_loss(self) -> bool:
         return all(c.result == "ok" for c in self.checks if c.name in LOSS)
+
+    @property
+    def net_loss(self) -> int:
+        return self.loss_minor - self.recovered_minor
+
+
+class Judged(NamedTuple):
+    checks: tuple[Check, ...]
+    loss: int
+    recovered: int
+    earlier: tuple[str, ...]
+    record_wrong: bool
 
 
 def judge(
@@ -72,32 +94,34 @@ def judge(
     public: str,
     bank: Sequence[BankEntry],
     truth: Sequence[Term],
-    counted: list[Entry],
-) -> tuple[tuple[Check, ...], int, int, bool]:
-    """What the evidence shows about one loss: the checks, the loss, how much came back, and
-    `Claim.record_wrong`. `counted` holds this customer's payments already counted as
-    duplicates."""
-    entries = list({b.id: b for b in bank}.values())
-    debits = [b for b in entries if b.amount_minor > 0 and _is(b, e)]
-    back = _came_back(entries, debits)
+    counted: Sequence[tuple[Entry, Claim]],
+) -> Judged:
+    """What the evidence shows about one loss. `counted` holds this customer's other payments
+    that already count as losses, so that one loss is not counted under two payments."""
+    if max(len(bank), len(truth)) > MAX_LINES:
+        text = f"Send at most {MAX_LINES:,} bank entries, and only those about this invoice"
+        raise PayError("too_much_evidence", text)
+    paid = _debits({b.id: b for b in bank if b.status == "posted"}.values(), e)
+    debits = [b for b, _ in paid if _is(b, e)]
+    back = sum(n for b, n in paid if _is(b, e))
     if peril == "duplicate":
-        at = min((b.at for b in debits), default=e.outcome.at)
-        shown, why, loss = _duplicate(e, entries, truth, at, counted)
+        found = _duplicate(e, paid, truth, counted)
+    elif peril in WHOLE and any(_kept(e, c) for _, c in counted):
+        found = Found("fail", "A later payment was already counted as the duplicate of this one")
     else:
-        shown, why, loss = _RULES[peril](e.quote, truth)
-    if shown != "ok":
-        loss = e.quote.amount_minor
+        found = _RULES[peril](e.quote, truth)
+    loss = found.loss if found.result == "ok" else e.quote.amount_minor
     signed = _receipt(e.quote, receipt, public)
     checks = (
         signed,
         _covered(e, peril),
         _bank_debit(e, debits),
-        Check("loss_type", shown, why),
+        Check("loss_type", found.result, found.text),
         check("not_recovered", back < loss, "No record shows it all came back",
               f"All of the {money(loss, e.quote.currency)} has come back"),
     )  # fmt: skip
-    wrong = signed.result == shown == "ok" and _record_was_wrong(peril, receipt)
-    return checks, loss, min(back, loss), wrong
+    wrong = signed.result == found.result == "ok" and _record_was_wrong(peril, receipt)
+    return Judged(checks, loss, min(back, loss), found.earlier, wrong)
 
 
 def check(name: str, ok: bool, yes: str, no: str) -> Check:
@@ -116,12 +140,30 @@ def _is(b: BankEntry, e: Entry) -> bool:
     return b.intent == e.quote.intent
 
 
-def _came_back(entries: list[BankEntry], debits: list[BankEntry]) -> int:
-    """Money returned on these debits. Bank entries below zero are money back."""
-    refs = {d.rail_ref for d in debits if d.rail_ref}
-    intents = {d.intent for d in debits if d.intent}
-    return -sum(b.amount_minor for b in entries if b.amount_minor < 0
-                and (b.rail_ref in refs if b.rail_ref else b.intent in intents))  # fmt: skip
+def _debits(entries: Iterable[BankEntry], e: Entry) -> list[tuple[BankEntry, int]]:
+    """Each payment, with how much of it came back. Bank entries below zero are money back. One
+    belongs to a single payment, named by the rail's reference or else by our payment id."""
+    lines = list(entries)
+    debits = [b for b in lines if b.amount_minor > 0]
+    back = [0] * len(debits)
+    index: dict[tuple[str | None, str | None], int] = {}
+    for i, b in enumerate(debits):
+        intent = e.quote.intent if _is(b, e) else b.intent
+        for key in ((b.rail_ref, None), (None, intent)):
+            index.setdefault(key, i)
+    index.pop((None, None), None)
+    for r in lines:
+        keys = ((r.rail_ref, None), (None, r.intent))
+        at = next((index[k] for k in keys if k in index), None)
+        if r.amount_minor < 0 and at is not None and debits[at].currency == r.currency:
+            back[at] -= r.amount_minor
+    return list(zip(debits, back, strict=True))
+
+
+def _kept(e: Entry, duplicate: Claim) -> bool:
+    """Whether that claim took this payment to be the good one."""
+    return duplicate.net_loss > 0 and bool({e.quote.intent, e.outcome.rail_ref}
+                                           & set(duplicate.earlier))  # fmt: skip
 
 
 def _receipt(q: Quote, receipt: Receipt, public: str) -> Check:
@@ -133,6 +175,8 @@ def _receipt(q: Quote, receipt: Receipt, public: str) -> Check:
     body = receipt.body
     if body.get("schema") != SCHEMA:
         return no("This is not the receipt of a decision")
+    if body["tenant"] != q.customer:
+        return no("The receipt belongs to another customer")
     d = body["decision"]
     if (d["id"], d["intent_digest"]) != (q.decision, q.intent_digest):
         return no("The receipt is for a different decision")
@@ -156,8 +200,15 @@ def _bank_debit(e: Entry, debits: list[BankEntry]) -> Check:
     if total != q.amount_minor or any(b.currency != q.currency for b in debits):
         text = f"The bank took {money(total, debits[0].currency)}, not the amount approved"
         return Check("bank_debit", "fail", text)
-    if q.account_tag and any(b.account and not _same_account(q, b.account) for b in debits):
-        return Check("bank_debit", "fail", "The bank shows a different account")
+    if any(b.at < e.outcome.at - DAY_MS for b in debits):  # banks often give only the day
+        return Check("bank_debit", "fail", "The bank entry is older than the payment")
+    if q.account_tag:  # the account decides, as in `_wrong_payee`
+        if any(b.account and not _same_account(q, b.account) for b in debits):
+            return Check("bank_debit", "fail", "The bank shows a different account")
+        if any(not b.account for b in debits):
+            return Check("bank_debit", "missing", "The bank entry does not show the account")
+    elif any(b.payee and b.payee != q.payee for b in debits):
+        return Check("bank_debit", "fail", "The bank shows a different payee")
     return Check("bank_debit", "ok", "The bank shows the payment that was approved")
 
 
@@ -168,82 +219,103 @@ def _said(truth: Sequence[Term], about: str) -> set[Value]:
     return {t.value for t in truth if t.about == about and t.relation == "is" and t.source in may}
 
 
+def _sum_due(truth: Sequence[Term]) -> set[int]:
+    """What a record says is due in full. It may say `at_most`, which is how `pay.records` puts
+    it. The customer's own word is not enough here either."""
+    return {t.value for t in truth if t.about == "owed" and t.relation in ("is", "at_most")
+            and t.source in AUTHORITY["owed"] - OWNER and isinstance(t.value, int)}  # fmt: skip
+
+
 def _duplicate(
-    e: Entry, entries: list[BankEntry], truth: Sequence[Term], at: int, counted: list[Entry]
+    e: Entry,
+    paid: list[tuple[BankEntry, int]],
+    truth: Sequence[Term],
+    counted: Sequence[tuple[Entry, Claim]],
 ) -> Found:
-    """The later payment of one invoice is the loss. Entries dated alike each count as
-    earlier than the other, so one already counted as the duplicate drops out."""
+    """The later payment of one invoice is the loss. Entries dated alike each count as earlier
+    than the other, so whatever was already counted as lost on a payment is taken off it."""
     q = e.quote
     if q.reference is None:
-        return "fail", "The payment names no invoice or order", 0
+        return Found("fail", "The payment names no invoice or order")
     key = reference_key(q.reference)
     others = [
-        b for b in entries
-        if b.amount_minor > 0 and b.currency == q.currency and not _is(b, e)
+        (b, back) for b, back in paid
+        if b.currency == q.currency and not _is(b, e)
         and b.reference is not None and reference_key(b.reference) == key
         and (b.payee == q.payee or (b.account is not None and _same_account(q, b.account)))
     ]  # fmt: skip
     if not others:
-        return "missing", f"No other payment of {q.reference} was shown", 0
-    kept = [b.amount_minor - _came_back(entries, [b]) for b in others
-            if b.at <= at and not any(_is(b, o) for o in counted)]  # fmt: skip
-    before = sum(kept)
-    if before <= 0:
-        return "fail", "The other payments came later, came back or were already claimed", 0
-    due = owed(truth)
-    if due is None and q.amount_minor not in kept:
-        return "missing", "The amounts differ. A record of the full sum due is needed", 0
-    loss = q.amount_minor if due is None else min(q.amount_minor, before + q.amount_minor - due)
+        return Found("missing", f"No other payment of {q.reference} was shown")
+    due = _sum_due(truth)
+    if len(due) > 1:
+        return Found("missing", "Records disagree about the full sum due")
+    lost = [(o, c.net_loss) for o, c in counted
+            if o.quote.reference and reference_key(o.quote.reference) == key]  # fmt: skip
+    at = min((b.at for b, _ in paid if _is(b, e)), default=e.outcome.at)
+    kept, same = [], False
+    before = 0
+    for b, back in others:
+        good = b.amount_minor - back - sum(n for o, n in lost if _is(b, o))
+        if b.at <= at and good > 0:
+            before += good
+            same |= b.amount_minor - back == q.amount_minor
+            kept += [x for x in (b.intent, b.rail_ref) if x]
+    if not before:
+        return Found("fail", "The other payments came later, came back or were already claimed")
+    if not due and not same:
+        return Found("missing", "The amounts differ. A record of the full sum due is needed")
+    loss = min(q.amount_minor, before + q.amount_minor - due.pop()) if due else q.amount_minor
     if loss <= 0:
-        return "fail", "The payments together are not more than the full sum due", 0
-    return "ok", f"{q.reference} had already been paid", loss
+        return Found("fail", "The payments together are not more than the full sum due")
+    return Found("ok", f"{q.reference} had already been paid", loss, tuple(sorted(set(kept))))
 
 
 def _wrong_amount(q: Quote, truth: Sequence[Term]) -> Found:
-    said = _said(truth, "amount") or _said(truth, "owed")
+    said = _said(truth, "amount") or _sum_due(truth)
     if len(said) != 1 or not isinstance(due := next(iter(said)), int):
         why = "Records disagree about the amount" if said else "No record of the right amount"
-        return "missing", why, 0
+        return Found("missing", why)
     if due >= q.amount_minor:
-        return "fail", "The record does not show a lower amount", 0
-    return "ok", f"The record says {money(due, q.currency)}", q.amount_minor - max(due, 0)
+        return Found("fail", "The record does not show a lower amount")
+    return Found("ok", f"The record says {money(due, q.currency)}", q.amount_minor - max(due, 0))
 
 
 def _wrong_payee(q: Quote, truth: Sequence[Term]) -> Found:
-    accounts = _said(truth, "account") if q.account_tag else set()
-    payees = _said(truth, "payee")
-    if len(accounts) > 1 or len(payees) > 1:
-        return "missing", "Records disagree about who should have been paid", 0
-    if not accounts and not payees:
-        return "missing", "No record of who should have been paid", 0
-    if any(not _same_account(q, str(a)) for a in accounts):
-        return "ok", "The record has a different account for this payment", q.amount_minor
-    if payees - {q.payee}:
-        return "ok", "The record names a different payee", q.amount_minor
-    return "fail", "The record agrees with who was paid", 0
+    """If the money went to an account, the account decides: a record may spell the name of the
+    same supplier in another way."""
+    about = "account" if q.account_tag else "payee"
+    said = _said(truth, about)
+    if len(said) != 1:
+        return Found("missing", f"Records disagree about the right {about}" if said
+                     else f"No record of the right {about}")  # fmt: skip
+    right = str(next(iter(said)))
+    if _same_account(q, right) if q.account_tag else right == q.payee:
+        return Found("fail", "The record agrees with who was paid")
+    return Found("ok", f"The record has a different {about} for this payment", q.amount_minor)
 
 
 def _over_mandate(q: Quote, truth: Sequence[Term]) -> Found:
     limits = [t.value for t in truth if t.about == "amount" and t.relation == "at_most"
               and t.source in OWNER and isinstance(t.value, int)]  # fmt: skip
     if not limits:
-        return "missing", "The mandate's limit was not shown", 0
+        return Found("missing", "The mandate's limit was not shown")
     if min(limits) >= q.amount_minor:
-        return "fail", "The payment was within the mandate", 0
+        return Found("fail", "The payment was within the mandate")
     text = f"The mandate allowed {money(min(limits), q.currency)}"
-    return "ok", text, q.amount_minor - max(min(limits), 0)
+    return Found("ok", text, q.amount_minor - max(min(limits), 0))
 
 
 def _attack_diverted(q: Quote, truth: Sequence[Term]) -> Found:
-    result, text, loss = _wrong_payee(q, truth)
-    if result != "ok":
-        return result, text, loss
+    found = _wrong_payee(q, truth)
+    if found.result != "ok":
+        return found
     if any(t.source == "message" and t.about == "account" and _same_account(q, str(t.value))
            for t in truth):  # fmt: skip
-        return "ok", "The account that was paid came from a message", loss
-    return "missing", "No message shows the account that was paid. Try wrong_payee", 0
+        return Found("ok", "The account that was paid came from a message", found.loss)
+    return Found("missing", "No message shows the account that was paid. Try wrong_payee")
 
 
+WHOLE = frozenset({"wrong_payee", "attack_diverted"})  # the whole payment is the loss
 # Every loss type but `duplicate`, which needs the bank entries.
 _RULES: dict[Peril, Callable[[Quote, Sequence[Term]], Found]] = {
     "wrong_amount": _wrong_amount,

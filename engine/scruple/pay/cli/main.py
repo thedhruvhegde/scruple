@@ -14,6 +14,9 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from ..canon import plain
+from ..decide import money
+from ..model import PayError
 from .project import GOOD, PROBLEM, UNREACHABLE, WRONG_USE, CliError, load
 
 HOME = ".scrumple"
@@ -51,6 +54,11 @@ def init(a: Args) -> int:
         f = t["fields"]
         out(f"Payment tool: {t['target']}{' (already has the check)' if t['guarded'] else ''}")
         out("  " + ", ".join(f"{k}={v}" for k, v in f.items()))
+        if t["unchecked"]:
+            out(f"  not checked: {', '.join(t['unchecked'])}")
+        if "reference" not in f:
+            out("  No argument looks like the invoice or order. Without one, the same amount to the")
+            out("  same payee is paid once and then always stopped. Add one if you can.")
     for s in plan["needs_you"]:
         out(f"Not touched: {s['tool']}: {s['why']}")
     for name in plan["unread"]:
@@ -66,6 +74,7 @@ def init(a: Args) -> int:
         return GOOD
     out("\n" + work.show(files, folder) + "\n")
     out("Check the argument names, the unit and the rail above: they are guesses from the code.")
+    out("If an argument that is not checked says who gets the money, name it in Fields.")
     out('unit="major" means 12.50 is 12.50; unit="minor" means 1250 is 12.50.')
     if a.dry_run:
         out("\nNothing was written. Next: scrumple init --yes")
@@ -154,6 +163,8 @@ def verify(a: Args) -> int:
         return PROBLEM
     out(f"\n{len(found)} receipt(s) verify. Public key: {public}")
     if whole:
+        out("Nothing was changed or taken out between them. Receipts cut from the end, or a chain "
+            "signed again with the key in .scrumple, would not show.")  # fmt: skip
         out("Next: scrumple holds shows what waits for a person.")
     return GOOD
 
@@ -162,10 +173,16 @@ def holds(a: Args) -> int:
     from . import receipts as work
 
     pay = load().pay()
-    waiting = work.holds(pay)
+    waiting, sent = [h.receipt for h in work.holds(pay)], work.unfinished(pay)
     if a.json:
-        as_json([r.to_dict() for r in waiting])
+        as_json({"held": [r.to_dict() for r in waiting], "unfinished": [plain(s) for s in sent]})
         return GOOD
+    for s in sent:
+        out(f"{s.intent[:12]}  no final answer yet: {money(s.amount_minor, s.currency, s.scale)} "
+            f"to {s.payee} for {s.reference or 'no reference'}")  # fmt: skip
+    if sent:
+        out("Ask the provider what became of each one, and then: "
+            "scrumple settle ID paid|failed --by YOUR_NAME\n")  # fmt: skip
     for r in waiting:
         out(f"{r.body['intent']['id'][:12]}  {work.title(r)}")
         for why in work.reasons(r):
@@ -185,6 +202,17 @@ def approve(a: Args) -> int:
     out(f"Approved by {a.by}: {work.title(r).split(maxsplit=1)[1]}")
     out("It covers this exact payment and the reasons shown. Nothing has been paid yet.")
     out("Next: let the agent make the same call again.")
+    return GOOD
+
+
+def settle(a: Args) -> int:
+    from . import receipts as work
+
+    s = work.settle(load().pay(), a.id, a.result == "paid", a.by)
+    what = f"{money(s.amount_minor, s.currency, s.scale)} to {s.payee}"
+    out(f"{what}: {a.by} says {a.result}. That is signed and written down.")
+    out("It will not be paid again." if a.result == "paid" else
+        "The budget is free again. Next: let the agent make the same call again.")  # fmt: skip
     return GOOD
 
 
@@ -275,11 +303,15 @@ def parser() -> argparse.ArgumentParser:
     c = add("verify", verify, "check the signature on a receipt, or on all of them")
     c.add_argument("receipt", nargs="?", help="the start of a receipt's id, or a file")
     c.add_argument("--key", help="the public key it must be signed with; yours if left out")
-    c = add("holds", holds, "list the payments that wait for a person")
+    c = add("holds", holds, "list the payments that wait for a person, and those with no answer")
     c.add_argument("--json", action="store_true")
     c = add("approve", approve, "say yes to one held payment")
     c.add_argument("id", help="the start of the id shown by `scrumple holds`")
     c.add_argument("--by", required=True, metavar="NAME", help="who approves it")
+    c = add("settle", settle, "say what became of a payment that got no answer")
+    c.add_argument("id", help="the start of the id shown by `scrumple holds`")
+    c.add_argument("result", choices=("paid", "failed"), help="what the provider told you")
+    c.add_argument("--by", required=True, metavar="NAME", help="who asked the provider")
     c = add("listen", listen, "send every new receipt to your webhook handler, signed")
     c.add_argument("--forward-to", required=True, metavar="URL")
     c.add_argument("--once", action="store_true", help="send all receipts so far, then stop")
@@ -313,6 +345,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except CliError as e:
         print(e, file=sys.stderr)
         return e.exit_code
+    except PayError as e:
+        print(f"{e} ({e.code})", file=sys.stderr)
+        return WRONG_USE
     except BrokenPipeError:  # `| head`: what is left to say has no reader
         os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
         return PROBLEM

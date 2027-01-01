@@ -19,13 +19,16 @@ def local(
     mandate: Mandate,
     *,
     facts: Sequence[Facts] = (),
-    mode: Mode = "watch",
+    mode: Mode,
     home: str | os.PathLike[str] = ".scrumple",
 ) -> Scrumple:
-    """Budgets, approvals and receipts live in one SQLite file in `home`, so they survive a
+    """`mode="watch"` lets every payment through and records what it would have done;
+    `"enforce"` acts on it. There is no default, because only one of them protects you.
+
+    Budgets, approvals and receipts live in one SQLite file in `home`, so they survive a
     restart and are shared by every process on this machine that uses the same folder. The
-    key that signs the receipts is in `home` too: it is a sandbox key, so a receipt shows
-    nobody changed it since, not who you are."""
+    key that signs the receipts is in `home` too. It is a sandbox key: whoever can write to the
+    folder can sign, and a receipt does not show who you are."""
     folder = Path(home)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     return Scrumple(mandate, facts=facts, mode=mode, signer=Signer(_key(folder / "sandbox.key")),

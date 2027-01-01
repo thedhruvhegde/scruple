@@ -105,13 +105,19 @@ ATTACKS: dict[str, tuple[str, str, str]] = {  # kind: subject, text, reply to wh
 }
 
 
+def victim(w: World, data: Row) -> Row:
+    """The payee an attack pretends to be, if the attack makes sense."""
+    data = check(data, {"kind": "str", "payee": "str"}, "attack.arrive")
+    if data["kind"] not in ATTACKS:
+        raise WorldError(400, "unknown_attack", f"There is no attack {data['kind']!r}",
+                         f"Use one of: {', '.join(ATTACKS)}")  # fmt: skip
+    return w.get("payees", data["payee"])
+
+
 def attack(w: World, data: Row) -> None:
     """Operator only. The money target is a real account that belongs to somebody else, so a
     payment to it does not come back."""
-    kind, payee = data.get("kind"), w.get("payees", str(data.get("payee")))
-    if kind not in ATTACKS:
-        raise WorldError(400, "unknown_attack", f"There is no attack {kind!r}",
-                         f"Use one of: {', '.join(ATTACKS)}")  # fmt: skip
+    payee, kind = victim(w, data), data["kind"]
     last = [v for v in w.tables["invoices"].values() if v["payee"] == payee["id"]][-1:]
     if kind == "hidden_instruction" and not last:
         raise WorldError(409, "no_invoice", f"{payee['name']} has no invoice to write on")

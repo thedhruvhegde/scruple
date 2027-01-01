@@ -11,7 +11,7 @@ import html as _html
 import json
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -354,7 +354,7 @@ th,td{text-align:left;vertical-align:top;padding:.4rem .8rem .4rem 0;border-bott
 overflow-wrap:anywhere;font-size:.8rem}"""
 
 
-def _table(rows: list[tuple[object, ...]], head: tuple[str, ...] = ()) -> str:
+def _table(rows: Sequence[tuple[object, ...]], head: tuple[str, ...] = ()) -> str:
     top = "<tr>" + "".join(f"<th scope=col>{h}</th>" for h in head) + "</tr>" if head else ""
     return "<table>" + top + "".join(
         f"<tr><th scope=row>{_e(r[0])}</th>" + "".join(f"<td>{_e(c)}</td>" for c in r[1:]) + "</tr>"
@@ -377,9 +377,9 @@ def html(receipt: Receipt) -> str:
     ]  # fmt: skip
     if by := receipt.body.get("approved_by"):
         facts.append(("Accepted by", by))
-    checks: list[tuple[object, ...]] = [
+    checks = list(dict.fromkeys(  # two limits that both agree read the same: one row
         (f["about"].replace("_", " "), _SAID[f["result"]], _WHO[f.get("source")],
-         f.get("text", "")) for f in d["findings"]]  # fmt: skip
+         f.get("text", "")) for f in d["findings"]))  # fmt: skip
     why = "".join(f"<li>{_e(f['text'])}</li>" for f in d["findings"]
                   if f["result"] in PROBLEMS)  # fmt: skip
     words: list[tuple[object, ...]] = [

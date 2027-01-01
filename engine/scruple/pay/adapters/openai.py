@@ -60,7 +60,9 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
         asked = tool.needs_approval
         if callable(asked):
             asked = await asked(ctx, args, call_id)
-        return bool(asked) or gate.held(args) is not None
+        # the SDK asks this again on resume, when the question must stay as it was
+        answered = ctx.is_tool_approved(tool.name, call_id) is not None
+        return bool(asked) or (gate.held if answered else gate.ask)(args) is not None
 
     inner = function_tool(
         wrap(gate, fn, context=ToolContext[Any],

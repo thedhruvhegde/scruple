@@ -401,15 +401,6 @@ def alarm_race(scale: float) -> Row:
                     })  # fmt: skip
         print(f"  {stream} done", flush=True)
 
-    years = int(20_000 * scale)
-    book = []
-    for r in races:
-        if r["stream"] == "one_version" and r["method"] in ("restarts_as_shipped",
-                                                            "review_30_days"):  # fmt: skip
-            s = Shock(multiple=r["multiple"], stop_after_days=r["days_mean"])
-            book.append(_row(simulate(replace(NOTE, shock=s), years, SEED), **asdict(s),
-                             method=r["method"], delay=r["delay"],
-                             delay_days=r["delay_days"]))  # fmt: skip
     return {
         "settings": {"p0": p0, "p1": p1, "alpha": alpha, "block": BLOCK,
                      "payments_per_day": flow, "fault_lasts_days_unless_stopped": bad_days,
@@ -418,7 +409,6 @@ def alarm_race(scale: float) -> Row:
         "false_alarms_in_a_year_at_p0": false_alarms,
         "steady_rates_as_shipped": steady,
         "races": races,
-        "book_if_stopped_after_the_mean_time": book,
         "comment": "one_score, restarts and cusum each get the whole 1% for one stream; cusum's "
                    "level is the simulated 99% point of a clean year with no delay, so it "
                    "carries no bound beyond that. Runs where a method raised an alarm before "

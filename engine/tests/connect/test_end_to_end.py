@@ -32,7 +32,18 @@ from scruple.pay import (
     reconcile,
 )
 from tests.connect import bank_files as files
-from tests.connect.purchase import ASK, MANDATE, NAMES, NOW, READERS, SHOP, Case, edited, purchase, read
+from tests.connect.purchase import (
+    ASK,
+    MANDATE,
+    NAMES,
+    NOW,
+    READERS,
+    SHOP,
+    Case,
+    edited,
+    purchase,
+    read,
+)
 
 DAY = 86_400_000
 
@@ -154,7 +165,8 @@ def test_a_payment_run_from_the_accounting_system_to_the_bank_statement() -> Non
 
     def line(k: int, amount: str) -> str:
         entry = files.ntry(amount, details=files.detail(f"E{k}"), ref=f"BANK-{k}")
-        return entry.replace('"USD"', '"EUR"').replace(files.OTHER, _iban(k))
+        return entry.replace('"USD"', '"EUR"').replace(files.OTHER, _iban(k)).replace(
+            "Shop Example", shops[k])  # fmt: skip
 
     def found(*entries: str) -> list[str]:
         booked = read_camt(files.camt(*entries), key=key, sent=sent, payees=ask.payees)

@@ -9,13 +9,15 @@ acts on the verdict. The sandbox and production use the same class with a differ
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
+from typing import get_args
 
-from .canon import card_number, digest, parse
+from .canon import BIG, card_number, digest, parse, plain
 from .decide import OWNER, decide, mandate_terms, money, owed, places
 from .model import (
     Decision,
@@ -32,9 +34,10 @@ from .model import (
     Term,
 )
 from .receipt import OUTCOME, SCHEMA, Receipt, Signer, body_for, mask, outcome_body
-from .state import SCALE, TOTALS, Approval, MemoryStore, Spend, Store
+from .state import SCALE, TOTALS, Approval, Held, MemoryStore, Spend, Store
 
 PROBLEMS = ("fail", "conflict", "missing")
+log = logging.getLogger("scrumple")
 
 
 def clock() -> int:
@@ -43,7 +46,11 @@ def clock() -> int:
 
 @dataclass(frozen=True, slots=True)
 class Result:
-    """What happened to one payment: the decision, its receipt, and the rail's answer."""
+    """What happened to one payment: the decision, its receipt, and the rail's answer.
+
+    `fresh`: this call set the money aside, so nobody has sent it yet. If you send money
+    yourself after `authorize`, send it only when this is true. When it is false an earlier
+    call had this payment first: ask your bank what became of it."""
 
     intent: Intent
     decision: Decision
@@ -51,14 +58,94 @@ class Result:
     outcome: Outcome | None = None
     differences: tuple[Difference, ...] = ()  # what the rail did that was not decided
     settled: Receipt | None = None  # the second receipt, for the outcome
+    fresh: bool = False
 
     @property
     def paid(self) -> bool:
         return self.outcome is not None and self.outcome.status in ("succeeded", "authorized")
 
 
+class Turns:
+    """One call at a time for each payment, within this process."""
+
+    def __init__(self) -> None:
+        self._busy, self._turn = set[str](), threading.Condition()
+
+    @contextmanager
+    def take(self, intent_id: str) -> Iterator[None]:
+        with self._turn:
+            self._turn.wait_for(lambda: intent_id not in self._busy)
+            self._busy.add(intent_id)
+        try:
+            yield
+        finally:
+            with self._turn:
+                self._busy.discard(intent_id)
+                self._turn.notify_all()
+
+
+class AtRail:
+    """Paying through a rail at most once. `Scrumple` and `RemoteScrumple` share it."""
+
+    rail: Rail | None
+    mode: Mode
+    now: Callable[[], int]
+    on_result: Callable[[Result], None] | None
+
+    def __post_init__(self) -> None:
+        if self.mode not in get_args(Mode):
+            raise PayError("bad_mode", "The mode is watch or enforce")
+
+    def _at_most_once(
+        self, i: Intent, *, allowed: bool, fresh: bool, state: Held | None,
+        told: Callable[[], Outcome | None],
+    ) -> Outcome | None:  # fmt: skip
+        """What became of this payment, sent now if it is `allowed` and nobody has sent it.
+        `state` is what the budget holds for it, and `told` gives the last word we have."""
+        assert self.rail is not None
+        rail, o = self.rail, None
+        if (allowed or state) and not fresh:
+            # a rail forgets idempotency keys in time, so a retry asks before it pays
+            o = self._status(i.id)
+            lost = o is None or o.status in ("failed", "voided", "unknown")
+            if state and (o is None or (lost and state == "spent")):
+                o = told() or o  # the rail has forgotten it, and we have not
+        if allowed and (o is None or o.status == "failed"):
+            o = self._hear(i.id, lambda: rail.pay(i)) or Outcome(i.id, "unknown", at=self.now())
+            if o.status == "unknown":
+                # the money may have moved: ask, and keep the budget until someone knows
+                later = self._status(i.id)
+                o = later if later is not None and later.status != "unknown" else o
+        return o
+
+    def _hear(self, intent_id: str, ask: Callable[[], Outcome | None]) -> Outcome | None:
+        """The rail's answer, under our id. After any exception, or an answer that is not a
+        sound `Outcome`, we do not know."""
+        try:
+            if (o := ask()) is None:
+                return None
+            o = replace(o, intent=intent_id)
+            parse(Outcome, plain(replace(o, raw={})))
+            return o
+        except Exception as e:
+            return Outcome(intent_id, "unknown", code=type(e).__name__, at=self.now())
+
+    def _status(self, intent_id: str) -> Outcome | None:
+        assert self.rail is not None
+        rail = self.rail
+        return self._hear(intent_id, lambda: rail.status(intent_id))
+
+    def _done(self, r: Result, again: bool = False) -> Result:
+        if self.on_result is not None and (again or not r.decision.approved):
+            try:
+                self.on_result(r)
+            except Exception:  # the money may have moved, and the caller has to hear that
+                log.exception("on_result failed for payment %s", r.intent.id)
+        return r
+
+
 @dataclass
-class Scrumple:
+class Scrumple(AtRail):
     mandate: Mandate
     rail: Rail | None = None
     facts: Sequence[Facts] = ()
@@ -69,10 +156,7 @@ class Scrumple:
     tenant: str = "local"
     now: Callable[[], int] = clock
     on_result: Callable[[Result], None] | None = None
-    _busy: set[str] = field(default_factory=set, init=False, repr=False, compare=False)
-    _turn: threading.Condition = field(
-        default_factory=threading.Condition, init=False, repr=False, compare=False
-    )
+    _turns: Turns = field(default_factory=Turns, init=False, repr=False, compare=False)
 
     @property
     def receipts(self) -> list[Receipt]:
@@ -83,7 +167,8 @@ class Scrumple:
         m, said = self.mandate, list(extra)
         for source in self.facts:
             try:
-                said.extend(source.terms(intent))
+                see = getattr(source, "seeing", None)
+                said.extend(see(intent, self.store) if see else source.terms(intent))
             except Exception as e:
                 name = type(source).__name__
                 said.append(Term("records", "deny", True, "record", name,
@@ -94,14 +179,12 @@ class Scrumple:
                             "The payment names a different mandate"))  # fmt: skip
         if places(intent.currency, intent.scale) != places(m.currency, m.scale):
             out.append(Term("scale", "deny", True, "policy", m.id, SCALE))
-        if m.ask_over_minor is not None and intent.amount_minor > m.ask_over_minor:
-            text = f"Payments over {money(m.ask_over_minor, m.currency, m.scale)} need a person"
-            out.append(Term("approval", "deny", True, "principal", m.id, text))
         return (*out, *said)
 
     def authorize(self, intent: Intent, terms: Iterable[Term] = ()) -> Result:
-        """Decide, set the money aside and sign, without paying. Afterwards call `settle` with
-        what the rail said, or `void` if you never paid: until then the budget stays reserved.
+        """Decide, set the money aside and sign, without paying. Send the money only if the
+        result is approved and `fresh`. Afterwards call `settle` with what the rail said, or
+        `void` if you never paid: until then the budget stays reserved.
 
         Extra `terms` may come from the caller's own records. They must not come from the
         agent: it has no say over its own limits."""
@@ -110,9 +193,16 @@ class Scrumple:
     def _check(self, intent: Intent, extra: tuple[Term, ...] = ()) -> tuple[Result, Spend | None]:
         if any(t.source in OWNER for t in extra):
             raise PayError("terms_source", "Pass the owner's rules in the mandate or a Facts")
-        if card_number(intent):
+        if card_number((intent, extra)):
             raise PayError("card_number", "Never send a card number; use the rail's reference")
-        key, spend = digest(intent.bound()), None
+        if intent.amount_minor > BIG:
+            raise PayError("bad_amount", "The amount is too large; use a scale with fewer decimals")
+        try:
+            key, spend = digest(intent.bound()), None
+            intent.purpose.encode()  # the one text the receipt holds and the digest does not
+        except (TypeError, ValueError):
+            text = "The payment holds a fraction or broken text, which cannot be signed"
+            raise PayError("bad_input", text) from None
         yes = self.store.approval(key)
         waived = frozenset(yes.problems if yes else ())
         for _ in range(5):
@@ -143,7 +233,7 @@ class Scrumple:
         receipt = self.store.append(lambda seq, prev: self.signer.sign(body_for(
             intent, d, tenant=self.tenant, seq=seq, prev=prev, mode=self.mode,
             approved_by=by)))  # fmt: skip
-        return Result(intent, d, receipt), spend
+        return Result(intent, d, receipt, fresh=spend is not None and spend.fresh), spend
 
     def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:
         """A person has looked and accepted. Applies to this exact payment and these exact
@@ -170,33 +260,25 @@ class Scrumple:
         same payment: a retry asks the rail first."""
         if self.rail is None:
             raise PayError("no_rail", "Give Scrumple a rail to pay with")
-        rail = self.rail
-        with self._alone(intent.id):
+        with self._turns.take(intent.id):
             r, spend = self._check(intent)
             allowed = r.decision.approved or self.mode == "watch"
             if not allowed:  # an earlier try may have paid, and the caller has to know
                 old = self.store.get(intent.id)
                 if old and old.state != "released" and old.digest == r.decision.intent_digest:
-                    spend = replace(old, fresh=False)
-            o = None
-            if (allowed or spend) and not (spend and spend.fresh):
-                # a rail forgets idempotency keys in time, so a retry asks before it pays
-                o = self._status(intent.id)
-                lost = o is None or o.status in ("failed", "voided", "unknown")
-                if spend and (o is None or (lost and spend.state == "spent")):
-                    o = self._told(spend) or o  # the rail has forgotten it, and we have not
-            if allowed and (o is None or o.status == "failed"):
-                o = self._hear(intent.id, lambda: rail.pay(intent)) or Outcome(
-                    intent.id, "unknown", at=self.now())  # fmt: skip
-                if o.status == "unknown":
-                    # the money may have moved: ask, and keep the reservation until someone knows
-                    later = self._status(intent.id)
-                    o = later if later is not None and later.status != "unknown" else o
+                    spend = old
+            o = self._at_most_once(intent, allowed=allowed, fresh=r.fresh,
+                           state=spend.state if spend else None,
+                           told=lambda: self._told(spend) if spend else None)  # fmt: skip
             if o is not None:
                 found = differences(intent, o)
                 if spend is not None:
-                    self._move(o, spend)
-                r = Result(intent, r.decision, r.receipt, o, found, self._record(o, found))
+                    try:
+                        self._move(o, spend)
+                    except PayError as e:  # the rail went back on its word: `found` shows it
+                        if e.code != "already_settled":
+                            raise
+                r = replace(r, outcome=o, differences=found, settled=self._record(o, found))
         return self._done(r, again=r.outcome is not None)
 
     def settle(self, o: Outcome) -> Receipt:
@@ -216,7 +298,7 @@ class Scrumple:
         rail is asked first, and a `pay` running in this process is waited for. Another process
         that is sending it right now cannot be seen: its budget is free until that `pay`
         returns. Without a rail this trusts the caller, and `reconcile` finds a lie."""
-        with self._alone(intent_id):
+        with self._turns.take(intent_id):
             seen = self._status(intent_id) if self.rail is not None else None
             if seen is not None and seen.status not in ("failed", "voided"):
                 text = f"The rail says {seen.status}, so it cannot be voided"
@@ -228,7 +310,7 @@ class Scrumple:
     def refund(self, intent_id: str, amount_minor: int | None = None) -> Outcome:
         """Ask the rail to return money: all that is left, or part. The budget gets it back
         once the rail says `refunded`. Repeating a refund that timed out is safe."""
-        with self._alone(intent_id):
+        with self._turns.take(intent_id):
             s, rail = self.store.get(intent_id), self.rail
             if rail is None or s is None or s.state != "spent":
                 raise PayError("nothing_to_refund", "We know of no money sent for this payment")
@@ -240,37 +322,11 @@ class Scrumple:
             # the key names this refund by what had come back before it, so a retry repeats it
             key = f"{intent_id}:refund:{s.refunded_minor}"
             o = self._hear(intent_id, lambda: rail.refund(intent_id, amount, key))
-            if o is None:
-                return Outcome(intent_id, "unknown", at=self.now())
-            if o.status == "refunded":
+            if o is not None and o.status == "refunded":
+                if o.amount_minor < s.refunded_minor + amount:  # not the total: see `Rail`
+                    return Outcome(intent_id, "unknown", code="refund_total", at=self.now())
                 self.settle(o)
-            return o
-
-    @contextmanager
-    def _alone(self, intent_id: str) -> Iterator[None]:
-        """One call at a time for one payment, so `void` never runs inside its `pay`."""
-        with self._turn:
-            self._turn.wait_for(lambda: intent_id not in self._busy)
-            self._busy.add(intent_id)
-        try:
-            yield
-        finally:
-            with self._turn:
-                self._busy.discard(intent_id)
-                self._turn.notify_all()
-
-    def _hear(self, intent_id: str, ask: Callable[[], Outcome | None]) -> Outcome | None:
-        """The rail's answer, under our id. Any exception means we do not know."""
-        try:
-            o = ask()
-        except Exception as e:
-            return Outcome(intent_id, "unknown", code=type(e).__name__, at=self.now())
-        return o if o is None or o.intent == intent_id else replace(o, intent=intent_id)
-
-    def _status(self, intent_id: str) -> Outcome | None:
-        assert self.rail is not None
-        rail = self.rail
-        return self._hear(intent_id, lambda: rail.status(intent_id))
+            return o or Outcome(intent_id, "unknown", at=self.now())
 
     def _told(self, s: Spend) -> Outcome | None:
         """What we last heard, if it was that the payment had reached the rail."""
@@ -315,11 +371,6 @@ class Scrumple:
             if {**last.body["outcome"], "at": o.at} == shown["outcome"]:
                 return last
         return self.store.append(make)
-
-    def _done(self, r: Result, again: bool = False) -> Result:
-        if self.on_result is not None and (again or not r.decision.approved):
-            self.on_result(r)
-        return r
 
 
 def differences(approved: Intent | Spend, o: Outcome) -> tuple[Difference, ...]:

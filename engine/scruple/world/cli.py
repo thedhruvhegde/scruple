@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import signal
 import sys
 from collections.abc import Callable, Sequence
@@ -26,11 +27,19 @@ from .types import Row, WorldError
 SAVED = Path(".scrumple/world.json")
 
 
+def _write(file: Path, text: str) -> None:
+    """For this user only."""
+    file.unlink(missing_ok=True)  # a file that exists would keep its old mode
+    with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+        f.write(text)
+
+
 def _save(state: Row) -> None:
+    new = not SAVED.parent.exists()
     SAVED.parent.mkdir(mode=0o700, exist_ok=True)
-    SAVED.unlink(missing_ok=True)  # a file that exists would keep its old mode
-    with open(os.open(SAVED, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
-        json.dump(state, f)
+    if new:  # the keys must not end up in git
+        _write(SAVED.parent / ".gitignore", "*\n")
+    _write(SAVED, json.dumps(state))
 
 
 def _saved() -> Row:
@@ -90,6 +99,8 @@ def up(a: argparse.Namespace) -> int:
         with suppress(WorldError):
             if _saved()["first"] == state["first"]:
                 SAVED.unlink()
+                if [f.name for f in SAVED.parent.iterdir()] == [".gitignore"]:
+                    shutil.rmtree(SAVED.parent)
     return 0
 
 
@@ -133,7 +144,8 @@ def log(a: argparse.Namespace) -> int:
 def _grade(g: Row) -> int:
     from ..pay.decide import money
 
-    print(f"{'Right' if g['ok'] else 'Wrong'}: {g['right']} of {g['owed']} met, lost "
+    word = "Right" if g["ok"] else "Wrong" if g["mistakes"] else "Not finished"
+    print(f"{word}: {g['right']} of {g['owed']} met, lost "
           f"{money(g['loss_minor'], g['currency'])}, at risk "
           f"{money(g['at_risk_minor'], g['currency'])} (simulated)")  # fmt: skip
     for m in g["mistakes"]:
@@ -153,7 +165,7 @@ def grade(a: argparse.Namespace) -> int:
 
 
 def export(a: argparse.Namespace) -> int:
-    a.file.write_text(json.dumps(_control("export"), indent=1))
+    _write(a.file, json.dumps(_control("export"), indent=1))
     print(f"Saved {a.file}. It holds the answers. Run it again with `replay {a.file}`.")
     return 0
 
@@ -225,7 +237,7 @@ def _commands(parser: argparse.ArgumentParser) -> None:
                   """such as '{"on": "payments.create", "do": "timeout_after"}'"""}))  # fmt: skip
     add(advance, "Move the clock forward",
         ("--days", number), ("--hours", number), ("--minutes", number))  # fmt: skip
-    add(grade, "Say what went wrong, in money. Exits 1 if anything did",
+    add(grade, "Say what went wrong, in money. Exits 1 if anything did, or is still owed",
         ("--json", {"action": "store_true"}))  # fmt: skip
     add(log, "Show every call and event", ("--after", number))
     add(export, "Save the whole run to a file", file)
@@ -236,7 +248,12 @@ def _commands(parser: argparse.ArgumentParser) -> None:
 
 def _run(fn: Callable[[argparse.Namespace], int], a: argparse.Namespace) -> int:
     try:
-        return fn(a)
+        code = fn(a)
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:  # the reader has seen enough, as `| head` does
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
     except WorldError as e:
         print(f"{e.message}.{' ' + e.fix + '.' if e.fix else ''}", file=sys.stderr)
         return 3 if e.status >= 500 else 1 if e.code == "head_mismatch" else 2

@@ -1,13 +1,13 @@
-"""`guard`: the check as a decorator, for any function that pays."""
+"""`guard` and `guard_text`: the check as a decorator, for any function that pays."""
 
 from __future__ import annotations
 
-import functools
-import inspect
 from collections.abc import Callable
 from typing import Any, ParamSpec, TypeVar, cast
 
-from .gate import Args, Fields, Gate, NotPaid, Pay, Ran, Reply, Status
+from .fields import Fields
+from .gate import Gate, NotPaid, Pay, Ran, Reply, Status
+from .wrap import wrap
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -21,35 +21,19 @@ def guard(
 
     What the function itself raises comes through unchanged. Calling again is safe: the
     payment is then known to be unfinished and is not sent twice."""
+    gate = Gate(pay, fields, outcome=outcome, status=status)
+    return lambda fn: cast("Callable[P, T]", wrap(gate, fn, ends=_value))
 
-    def wrap(fn: Callable[P, T]) -> Callable[P, T]:
-        gate, sig = Gate(pay, fields, outcome=outcome, status=status), inspect.signature(fn)
-        rest = [n for n, p in sig.parameters.items() if p.kind is p.VAR_KEYWORD]
-        names = set(sig.parameters)
-        for name in (fields.amount, fields.payee, fields.account, fields.reference,
-                     fields.part, fields.currency):  # fmt: skip
-            if name is not None and name not in names and not rest:
-                raise TypeError(f"{fn.__name__} has no argument named '{name}'")
 
-        def named(a: tuple[Any, ...], k: dict[str, Any]) -> Args:
-            bound = sig.bind(*a, **k)
-            bound.apply_defaults()
-            args = dict(bound.arguments)
-            for n in rest:
-                args.update(args.pop(n))
-            return args
-
-        def paid(*a: P.args, **k: P.kwargs) -> Any:
-            return _value(gate.call(named(a, k), lambda: fn(*a, **k)))
-
-        async def apaid(*a: P.args, **k: P.kwargs) -> Any:
-            return _value(await gate.acall(named(a, k), lambda: cast("Any", fn(*a, **k))))
-
-        out: Any = functools.wraps(fn)(apaid if inspect.iscoroutinefunction(fn) else paid)
-        out.__scrumple__ = gate
-        return cast("Callable[P, T]", out)
-
-    return wrap
+def guard_text(
+    pay: Pay, fields: Fields, *, outcome: Ran | None = None, status: Status | None = None
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """`guard` for a function that an agent framework calls. Put it directly above `def`, below
+    the framework's own `@tool`. If the check does not approve, the function returns the reason
+    as text: a model can act on that, where an exception would end the run. Your own program
+    should use `guard`: it must not read a sentence as a payment."""
+    gate = Gate(pay, fields, outcome=outcome, status=status)
+    return lambda fn: wrap(gate, fn)
 
 
 def _value(r: Reply) -> Any:

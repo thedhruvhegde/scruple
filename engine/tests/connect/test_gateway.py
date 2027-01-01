@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,7 +14,16 @@ import pytest
 from scruple.connect import Ask, ConnectError, gateway
 from scruple.connect.gateway import Call, Gateway, Reply, Upstream
 from scruple.connect.model import Reading
-from scruple.pay import Mandate, PayError, RemoteScrumple, Result, Scrumple, Term, verify
+from scruple.pay import (
+    Mandate,
+    PayError,
+    RemoteScrumple,
+    Result,
+    Scrumple,
+    SqliteStore,
+    Term,
+    verify,
+)
 
 from .fake_psp import KEY, FakePSP
 
@@ -24,6 +34,9 @@ GOOD: dict[str, Any] = {
     "payee": "shop.example", "amount_minor": 4200, "currency": "USD", "rail": "card",
     "reference": "INV-7", "memo": "two chairs",
 }  # fmt: skip
+
+# the memo stays here: no check covers it, so it must not reach whoever is paid
+SENT = {k: v for k, v in GOOD.items() if k != "memo"}
 
 
 class Setup:
@@ -63,7 +76,7 @@ def test_an_approved_payment_is_sent_with_the_real_key_and_a_receipt_comes_back(
     assert (status, body["state"], body["amount_minor"]) == (200, "captured", 4200)
     [call] = s.psp.calls
     assert call.headers["Authorization"] == f"Bearer {KEY}"
-    assert json.loads(call.body) == GOOD
+    assert json.loads(call.body) == SENT
     receipt = s.scrumple.receipts[0]
     assert s.last.headers["scrumple-receipt"] == receipt.digest
     assert s.last.headers["scrumple-verdict"] == "approve"
@@ -140,7 +153,8 @@ def test_every_field_an_agent_may_send_is_judged_or_free_text() -> None:
     full = {**GOOD, "method": "m", "account": "ba_x", "checkout": "co_1", "plan": "monthly"}
     assert set(full) == set(gateway.FIELDS)
     intent = gateway.read_payment(json.dumps(full).encode(), Ask("a", "m", NOW)).intent
-    assert json.loads(gateway.write_payment(intent)) == full
+    assert json.loads(gateway.write_payment(intent)) == {
+        k: v for k, v in full.items() if k != "memo"}  # fmt: skip
     for name in set(full) - {"memo"}:
         other = {**full, name: 1 if name == "amount_minor" else "EUR"}
         changed = gateway.read_payment(json.dumps(other).encode(), Ask("a", "m", NOW)).intent
@@ -155,8 +169,45 @@ def test_every_field_an_agent_may_send_is_judged_or_free_text() -> None:
 def test_unsafe_settings_are_refused(base: str, token: str) -> None:
     up = Upstream(base, ("Authorization", f"Bearer {KEY}"))
     with pytest.raises(ConnectError):
-        Gateway(Setup().scrumple, up, lambda _: Ask("a", "m", NOW), token)
+        Gateway(Scrumple(Setup().scrumple.mandate), up, lambda _: Ask("a", "m", NOW), token)
     assert KEY not in repr(up)
+
+
+def test_a_scrumple_that_already_pays_another_way_is_refused(s: Setup) -> None:
+    """A second gateway would take over its rail, and the first would pay at the wrong API."""
+    up = Upstream("https://b.example", ("Authorization", f"Bearer {KEY}"))
+    with pytest.raises(ConnectError) as e:
+        Gateway(s.scrumple, up, lambda _: Ask("a", "m", NOW), TOKEN)
+    assert e.value.code == "rail_taken"
+    assert s.pay()[0] == 200
+
+
+def test_the_budget_lasts_through_a_restart_when_the_store_is_on_disk(tmp_path: Path) -> None:
+    psp, got = FakePSP(), []
+    for day in range(3):
+        m = Setup().scrumple.mandate
+        scrumple = Scrumple(m, store=SqliteStore(tmp_path / "payments.db"), now=lambda: NOW)
+        up = Upstream(BASE, ("Authorization", f"Bearer {KEY}"))
+        gw = Gateway(scrumple, up, lambda _: Ask("agent-1", "m-1", NOW), TOKEN, psp.send)
+        body = json.dumps({**GOOD, "reference": f"INV-{day}"}).encode()
+        got.append(gw.handle(Call("POST", "/v1/payments",
+                                  {"authorization": f"Bearer {TOKEN}"}, body)).status)  # fmt: skip
+    assert got == [200, 200, 402]
+
+
+def test_after_a_definite_no_the_payment_can_be_corrected(s: Setup) -> None:
+    assert s.pay(method="empty")[0] == 402
+    assert s.pay(method="other")[0] == 200
+    # and then it is paid, whatever the method
+    assert [s.pay(method=m)[0] for m in ("empty", "other", "third")] == [402, 200, 409]
+    assert [p["state"] for p in s.psp.payments.values()] == ["declined", "captured"]
+
+
+def test_a_used_id_says_what_to_do(s: Setup) -> None:
+    s.pay()
+    status, body = s.pay(amount_minor=4300)
+    assert (status, body["code"]) == (409, "intent_reused")
+    assert "its own reference" in body["fix"]
 
 
 def test_the_gateway_does_not_refund(s: Setup) -> None:

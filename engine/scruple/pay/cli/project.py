@@ -33,6 +33,11 @@ class Tool:
     gate: Gate
     params: dict[str, inspect.Parameter] | None  # None: the tool takes one dict of arguments
 
+    @property
+    def unchecked(self) -> list[str]:
+        """Arguments that no field names."""
+        return [n for n in self.params or () if n not in self.gate.fields.names]
+
 
 @dataclass(frozen=True, slots=True)
 class Project:
@@ -44,10 +49,15 @@ class Project:
         sys.dont_write_bytecode = True  # our look at the project leaves nothing behind in it
         if str(self.root) not in sys.path:
             sys.path.insert(0, str(self.root))
+        from ..adapters.gate import Gate
+
+        Gate.closed = True  # a module that pays when it is imported must not pay now
         try:
             return importlib.import_module(module)
         except Exception as e:
             raise CliError(f"Could not import {module}: {type(e).__name__}: {e}", PROBLEM) from e
+        finally:
+            Gate.closed = False
 
     def pay(self) -> Scrumple:
         found = getattr(self._load(SETUP), "pay", None)

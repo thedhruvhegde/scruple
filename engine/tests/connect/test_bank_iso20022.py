@@ -10,6 +10,7 @@ from scruple.connect import Ask, ConnectError, intent_for
 from scruple.connect.bank import (
     FileRail,
     destination,
+    iso20022,
     read_camt,
     read_pacs002,
     read_pain001,
@@ -185,6 +186,74 @@ def test_a_file_we_cannot_trust_is_refused_whole(name: str) -> None:
     refused(*BAD[name])
 
 
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "<IntrmyAgt1><FinInstnId><BICFI>THIEFXX1</BICFI></FinInstnId></IntrmyAgt1>",
+        "<InstrForCdtrAgt><InstrInf>credit account 999 instead</InstrInf></InstrForCdtrAgt>",
+        "<XchgRateInf><XchgRate>9.9</XchgRate></XchgRateInf>",
+        "<CdtrAgtAcct><Id><Othr><Id>999</Id></Othr></Id></CdtrAgtAcct>",
+        "<Anything/>",
+    ],
+)
+def test_a_field_that_could_move_the_money_elsewhere_is_refused(extra: str) -> None:
+    refused(pain(batch([pay_tx(more=extra)])), "unsupported")
+    refused(PAIN.replace(b"<Dbtr>", extra.encode() + b"<Dbtr>"), "unsupported")
+
+
+def test_another_address_or_bank_for_the_account_is_refused() -> None:
+    proxy = b"</Id><Prxy><Id>thief@pay.example</Id></Prxy></CdtrAcct>"
+    refused(PAIN.replace(b"</Id></CdtrAcct>", proxy), "unsupported")
+    refused(PAIN.replace(b"NWBKGB2L", b"THIEGB2L"), "bad_account")
+    refused(
+        PAIN.replace(
+            b"</BICFI></FinInstnId></CdtrAgt>",
+            b"</BICFI><ClrSysMmbId><MmbId>999999</MmbId></ClrSysMmbId></FinInstnId></CdtrAgt>",
+        ),
+        "bad_account",
+    )
+    german = pain(batch([pay_tx(iban=IBAN)]))
+    assert read_pain001(german, ASK, key=KEY)
+    refused(
+        german.replace(
+            b"<BICFI>COBADEFF</BICFI></FinInstnId></CdtrAgt><Cdtr>",
+            b"<BICFI>THIEFXX1</BICFI></FinInstnId></CdtrAgt><Cdtr>",
+        ),
+        "bad_account",
+    )
+
+
+def test_someone_behind_the_account_holder_is_part_of_who_is_paid() -> None:
+    data = pain(batch([pay_tx(more="<UltmtCdtr><Nm>Thief Ltd</Nm></UltmtCdtr>")]))
+    (p,) = read_pain001(data, ASK, key=KEY)
+    assert p.reading.intent.payee == "Shop Example for Thief Ltd"
+    nameless = data.replace(b"<Nm>Thief Ltd</Nm>", b"")
+    assert read_pain001(nameless, ASK, key=KEY)[0].reading.intent.payee.endswith("someone unnamed")
+
+
+def test_reading_a_batch_looks_at_each_payment_a_fixed_number_of_times(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Time grew with the square of the batch: 20,000 payments took 88 seconds."""
+    seen, accounts = 0, list[str]()
+    shape = iso20022._shape
+
+    def account(party: Any, *_: str | bytes) -> str:
+        accounts.append(party.tag)
+        return "a"
+
+    def counted(e: Any, skip: tuple[str, ...] = ()) -> list[Any]:
+        nonlocal seen
+        seen += e.tag == "Dbtr"
+        return shape(e, skip)
+
+    monkeypatch.setattr(iso20022, "_shape", counted)
+    monkeypatch.setattr(iso20022, "_account", account)
+    txs = [pay_tx(f"E{n}", "1.00", words=f"INV-{n}") for n in range(50)]
+    assert len(read_pain001(pain(batch(txs), count=50, total="50.00"), ASK, key=KEY)) == 50
+    assert seen == 1 and accounts.count("PmtInf") == 1
+
+
 def test_a_mistyped_iban_is_never_read_as_the_right_account() -> None:
     (p,) = read_pain001(BAD["bad IBAN"][0], ASK, key=KEY)
     assert p.reading.intent.account != destination(OTHER, KEY)
@@ -224,12 +293,15 @@ def test_a_decision_is_good_only_for_what_it_was_made_for() -> None:
     refuses(PAIN, ok, d.expires_at)
     refuses(PAIN, ok, NOW - 1)
     for old, new in (  # an edit of any kind after the decision, even to a field nobody compares
-        ("42.00", "43.00"), (OTHER, IBAN), ("Shop Example", "Shop Exampel"),
+        ("42.00", "43.00"), (OTHER, "GB02NWBK60161331926820"), ("Shop Example", "Shop Exampel"),
+        ("<Nm>Our Company</Nm></InitgPty>", "<Nm>Someone</Nm></InitgPty><FwdgAgt/>"),
         ("NWBKGB2L", "NWBKGB3L"), ("2027-01-04", "2027-01-05"), ("TRF</PmtMtd>",
         "TRF</PmtMtd><ChrgBr>DEBT</ChrgBr>"),
     ):  # fmt: skip
         assert old in PAIN.decode()
         refuses(PAIN.decode().replace(old, new).encode(), ok)
+    later = PAIN.replace(b"T09:00:00", b"T09:01:00").replace(b"MSG-1", b"MSG-2")
+    assert write_approved(later, ok, ASK, key=KEY, now=NOW)  # the same file, exported again
 
 
 def test_a_payment_approved_later_goes_in_a_file_with_a_new_id() -> None:
@@ -304,7 +376,7 @@ def test_a_status_for_the_whole_file_or_batch_reaches_each_payment() -> None:
 
 def test_what_the_bank_leaves_open_is_unknown() -> None:
     (o,) = read_pacs002(status(tx_status("ACSC")))  # paid, and nobody says how much
-    assert (o.intent, o.status) == ("E2E-1", "unknown")
+    assert (o.intent, o.status) == ("bank:E2E-1", "unknown")
     amount = '<OrgnlTxRef><IntrBkSttlmAmt Ccy="USD">41.00</IntrBkSttlmAmt></OrgnlTxRef>'
     pacs = status(tx_status("ACSC", more=amount), "pacs.002.001.12", "FIToFIPmtStsRpt")
     (o,) = read_pacs002(pacs, read_pain001(PAIN, ASK, key=KEY))
@@ -313,6 +385,48 @@ def test_what_the_bank_leaves_open_is_unknown() -> None:
     assert o.status == "unknown"
     two = tx_status("ACSC") + tx_status("RJCT")
     assert code(read_pacs002, status(two)) == "conflict"
+
+
+def two_without_a_name() -> bytes:
+    txs = [pay_tx("NOTPROVIDED", words=f"Invoice INV-{n}") for n in (1, 2)]
+    return pain(batch([*txs, pay_tx("E2E-3", words="Invoice INV-3")]), count=3, total="126.00")
+
+
+def test_an_answer_is_never_given_to_a_payment_it_may_not_be_for() -> None:
+    pay, sent = scrumple(), read_pain001(two_without_a_name(), ASK, key=KEY)
+    decide(pay, two_without_a_name())
+    ours = {p.reading.intent.id for p in sent}
+    some = tx_status("RJCT", "NOTPROVIDED")
+    for report in (
+        some,
+        tx_status("RJCT", ""),
+        some.replace("<TxInf", "<PmtInfSts>ACSC</PmtInfSts><TxInf", 1),  # which two were paid?
+        tx_status("RJCT", "E2E-3").replace("B-1", "OLD"),
+        "<TxInfAndSts><OrgnlGrpInf><OrgnlMsgId>OLD</OrgnlMsgId></OrgnlGrpInf>"
+        "<OrgnlEndToEndId>E2E-3</OrgnlEndToEndId><TxSts>RJCT</TxSts></TxInfAndSts>",
+    ):
+        (o,) = read_pacs002(status(report, group="<GrpSts>ACSC</GrpSts>"), sent)
+        assert o.intent.startswith("bank:") and o.intent not in ours
+        with pytest.raises(PayError, match="Nothing was reserved"):
+            pay.settle(o)
+    other = status(tx_status("RJCT", "E2E-3")).replace(b"MSG-1", b"LAST-YEAR")
+    assert [o.intent for o in read_pacs002(other, sent)] == ["bank:E2E-3"]
+    (o,) = read_pacs002(status(tx_status("RJCT", "E2E-3")), sent)
+    assert o.intent == sent[2].reading.intent.id
+    two = tx_status("RJCT", "NOTPROVIDED") + tx_status("ACSC", "NOTPROVIDED")
+    assert len(read_pacs002(status(two), sent)) == 2  # not a conflict: they are two payments
+    (e,) = read_camt(camt(ntry("7.00", details=detail("NOTPROVIDED"))), key=KEY, sent=sent)
+    assert e.intent is None
+
+
+def test_a_payment_the_bank_refused_can_be_sent_again() -> None:
+    rail = FileRail()
+    pay, sent = scrumple(rail=rail), read_pain001(PAIN, ASK, key=KEY)
+    decide(pay, PAIN)
+    for word, again in (("ACSP", 0), ("RJCT", 1), ("ACSC", 0), ("ACSC", 0)):
+        for o in read_pacs002(status(tx_status(word)), sent):
+            pay.settle(rail.hear(o))
+        assert len(decide(pay, PAIN)) == again, word
 
 
 # ---- statements ----

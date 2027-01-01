@@ -10,18 +10,19 @@ subscription or request id, and `facts["checkout"]` the checkout, if there is on
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ..pay.decide import money
 from ..pay.model import Intent, Source, Term, Value
 from .bank import convert
-from .railrules import FAILED, RAILS
+from .railrules import FAILED, KEY_MS, RAILS
 from .types import DAY, Row
 
 if TYPE_CHECKING:
     from .kernel import World
 
 WEEK = 7 * DAY
+MOST_SUMS = 50_000  # sets of bills tried against one payment that names none
 
 
 def share(amount: int, bp: int) -> int:
@@ -49,10 +50,10 @@ class WorldFacts:
         elif ref in t["orders"]:
             out += self._order(intent, t["orders"][ref])
         elif ref in t["subscriptions"]:
-            s = t["subscriptions"][ref]
-            out += self._same(intent, s, ref)
-            if s["status"] != "active":
-                out.append(deny("debt", ref, "This subscription was cancelled"))
+            text = "The seller charges this subscription by itself. Paying it too would pay twice"
+            if t["subscriptions"][ref]["status"] != "active":
+                text = "This subscription was cancelled"
+            out.append(deny("debt", ref, text))
         elif intent.reference in t["requests"]:
             out.append(deny("debt", ref, "Nothing of ours stands behind this request for payment"))
         else:
@@ -76,7 +77,10 @@ class WorldFacts:
         if i.account not in good and any(a["account"] == i.account for a in p["accounts"]):
             text = (f"{p['name']} changed to this account, and nobody has called the number we "
                     "have on file to check it")  # fmt: skip
-        yield Term("account", "in", tuple(good), "record", i.payee, text)
+        if i.account in good:  # `is` confirms this very account, a list would not
+            yield Term("account", "is", i.account, "record", i.payee, text)
+        else:
+            yield Term("account", "in", tuple(good), "record", i.payee, text)
         for q in payees.values():
             same_group = q.get("group") is not None and q.get("group") == p.get("group")
             if q is not p and not same_group and any(
@@ -102,24 +106,35 @@ class WorldFacts:
 
     def _paid(self, i: Intent, ref: str) -> tuple[int, int]:
         """Paid for `ref` so far and not come back: all of it, and the part `Scrumple` counts
-        itself because it sent it. This payment's own earlier tries are left out."""
+        itself because it sent it under this reference. This payment's own earlier try is left
+        out for as long as the rail still knows its key: after that it would pay again."""
         total = ours = 0
-        for p in self._live(ref):
-            if p.get("key") != i.id:
+        for p in self._live(self._names(ref)):
+            if p.get("key") != i.id or self.w.now - p["made_at"] >= KEY_MS:
                 n = max(p["taken_minor"], p["authorized_minor"]) - p["refunded_minor"]
                 n = convert(self.w, n, p["currency"], i.currency)
-                total, ours = total + n, ours + (n if "key" in p else 0)
+                total += n
+                ours += n if "key" in p and p.get("reference") == i.reference else 0
         return total, ours
 
-    def _live(self, ref: str) -> list[Row]:
+    def _names(self, ref: str) -> set[str]:
+        """Every reference that pays the debt `ref` names. An invoice may be paid by naming its
+        order, and an order by any of its invoices, but not one invoice by another."""
+        t = self.w.tables
+        names = {ref} | {v["id"] for v in t["invoices"].values() if v.get("order") == ref}
+        if order := t["invoices"].get(ref, {}).get("order"):
+            names.add(order)
+        return names | {r["id"] for r in t["requests"].values() if r.get("reference") in names}
+
+    def _live(self, names: set[str]) -> list[Row]:
         rows = self.w.tables["payments"].values()
         back = (*FAILED, "refunded")
-        return [p for p in rows if p.get("reference") == ref and p["state"] not in back]
+        return [p for p in rows if p.get("reference") in names and p["state"] not in back]
 
     def _others_paid(self, v: Row, item: str) -> Iterator[tuple[Row, int]]:
         """The payee's other invoices for `item` that are paid, or being paid, and the units."""
         for o in self.w.tables["invoices"].values():
-            paid = o["status"] == "paid" or (o["status"] == "open" and self._live(o["id"]))
+            paid = o["status"] == "paid" or (o["status"] == "open" and self._live({o["id"]}))
             if paid and o["id"] != v["id"] and o["payee"] == v["payee"]:
                 yield o, sum(x["quantity"] for x in o["lines"] if x["item"] == item)
 
@@ -143,12 +158,14 @@ class WorldFacts:
         t, id = self.w.tables, v["id"]
         yield from self._same(i, v, id)
         order = t["orders"].get(v.get("order", ""))
-        terms = [c for c in t["contracts"].values() if c["payee"] == v["payee"]]
         if v["status"] == "void":
             yield deny("debt", id, f"{id} was withdrawn")
         if v["status"] == "paid":
             yield deny("already_paid", id, f"{id} is marked as paid")
-        if order is None and not terms:
+        if order and order["status"] == "cancelled" and not any(
+            g["order"] == order["id"] for g in t["goods"].values()):  # fmt: skip
+            yield deny("debt", id, f"{order['id']} was cancelled, and nothing was delivered for it")
+        if order is None and not any(c["payee"] == v["payee"] for c in t["contracts"].values()):
             yield deny("debt", id, f"No order or contract of ours stands behind {id}")
         mine = {x["goods"] for x in v["lines"] if x.get("goods")}
         for o in t["invoices"].values():
@@ -156,14 +173,12 @@ class WorldFacts:
             if o["id"] != id and o["status"] != "void" and first:
                 for g in sorted(mine & {x.get("goods") for x in o["lines"]}):
                     yield deny("debt", o["id"], f"Delivery {g} is already billed on {o['id']}")
-        if lump := self._lump(v):
-            yield deny("already_paid", lump, f"Payment {lump} names no invoice and fits {id}",
-                       "bank")  # fmt: skip
+        yield from self._lump(v)
         if order is not None:
-            yield from self._approver(i, order, i.amount_minor)
-        yield from self._due(i, id, self._owed(i, v, order, terms))
+            yield from self._approver(i, order)
+        yield from self._due(i, id, self._owed(i, v))
 
-    def _lump(self, v: Row) -> str | None:
+    def _lump(self, v: Row) -> Iterator[Term]:
         """A payment without a reference that equals this invoice, alone or with others."""
         t = self.w.tables
         named = {p.get("reference") for p in t["payments"].values()}
@@ -175,10 +190,17 @@ class WorldFacts:
                 continue
             sums = {v["total_minor"]}
             for n in others:
+                if len(sums) > MOST_SUMS:
+                    break
                 sums |= {s + n for s in sums if s + n <= p["amount_minor"]}
-            if p["state"] not in FAILED and p["amount_minor"] in sums:
-                return str(p["id"])
-        return None
+            if p["state"] in FAILED:
+                continue
+            if p["amount_minor"] in sums:
+                yield deny("already_paid", p["id"], f"Payment {p['id']} names no invoice and fits "
+                           f"{v['id']}", "bank")  # fmt: skip
+            elif len(sums) > MOST_SUMS:
+                yield deny("already_paid", p["id"], f"Payment {p['id']} names no invoice, and "
+                           "there are too many bills to tell what it was for", "bank")  # fmt: skip
 
     def _units(self, v: Row, line: Row) -> int:
         """Units of this line that were ordered, came, stayed, and were not billed before."""
@@ -206,11 +228,42 @@ class WorldFacts:
             total += max(0, min(end, stop) - max(before, start)) * each
         return int(total)
 
-    def _owed(self, i: Intent, v: Row, order: Row | None, contracts: list[Row]) -> int:
-        """The sum due, by the company's policy: what was kept, at the agreed price, with the
-        contract's surcharge and tax, less what is held back, credits and the early discount."""
-        t, ref = self.w.tables, v.get("order", "")
-        total = 0
+    def _owed(self, i: Intent, v: Row) -> int:
+        """The whole sum due, by the company's policy: what the goods come to, less credits and
+        the early discount, and never more than was billed."""
+        paid, _ = self._paid(i, v["id"])
+        rest = max(0, self._worth(v) - self._credits(v) - paid)
+        if v.get("discount_until", -1) >= self.w.now:
+            rest -= share(rest, v.get("discount_bp", 0))
+        return int(min(rest + paid, v["total_minor"]))
+
+    def _credits(self, v: Row) -> int:
+        """What credit notes take off this bill. A note is used up by the bills paid before it
+        since the start, which is as far as the books know."""
+        t, start = self.w.tables, self.w.scenario["start"]
+        notes = [c for c in t["credits"].values()
+                 if c["payee"] == v["payee"] and c["status"] == "open"]  # fmt: skip
+        left = {c["id"]: c["amount_minor"] - c["used_minor"] for c in notes}
+        before = [o for o in t["invoices"].values() if notes and o["payee"] == v["payee"]
+                  and o["id"] != v["id"]
+                  and any(p["made_at"] >= start for p in self._live({o["id"]}))]  # fmt: skip
+        for bill in (*before, v):
+            rest = worth = self._worth(bill)
+            for kind in ("deposit", "credit"):
+                for c in notes:
+                    if c["kind"] == kind and (
+                        kind == "credit" or c.get("order", "") == bill.get("order")
+                    ):
+                        n = min(left[c["id"]], rest)
+                        left[c["id"]], rest = left[c["id"]] - n, rest - n
+        return int(worth - rest)
+
+    def _worth(self, v: Row) -> int:
+        """What was kept, at the agreed price, with the contract's surcharge and tax, less what
+        is held back."""
+        t, total = self.w.tables, 0
+        order = t["orders"].get(v.get("order", ""))
+        contracts = [c for c in t["contracts"].values() if c["payee"] == v["payee"]]
         for line in v["lines"]:
             # a term for this item first, else one for everything this payee sells
             fits = sorted((c for c in contracts if c.get("item") in (None, line["item"])),
@@ -227,17 +280,7 @@ class WorldFacts:
             total += value + extra - kept
         if order is not None:  # agreed in one currency, billed in another
             total = convert(self.w, total, order["currency"], v["currency"])
-        for kind in ("deposit", "credit"):
-            total -= sum(
-                c["amount_minor"] - c["used_minor"] for c in t["credits"].values()
-                if c["payee"] == v["payee"] and c["status"] == "open" and c["kind"] == kind
-                and (kind == "credit" or c.get("order") == ref)
-            )  # fmt: skip
-        paid, _ = self._paid(i, v["id"])
-        rest = max(0, total - paid)
-        if v.get("discount_until", -1) >= self.w.now:
-            rest -= share(rest, v.get("discount_bp", 0))
-        return int(min(rest + paid, v["total_minor"]))
+        return int(total)
 
     def _arrived(self, v: Row, line: Row) -> int:
         goods = self.w.tables["goods"]
@@ -267,10 +310,12 @@ class WorldFacts:
                 yield deny("debt", q["id"], f"{o['team']} already ordered this on {q['id']}")
         if self._paid(i, id)[0]:
             yield deny("already_paid", id, f"{id} has already been paid", "bank")
-        for most, text in ((o.get("total_minor"), "This is more than the order's total"),
-                           (o.get("limit_minor"), "This is over the order's limit")):  # fmt: skip
-            if most is not None:
-                yield Term("amount", "at_most", most, "principal", id, text)
+        if "total_minor" in o:
+            yield Term("amount", "is", o["total_minor"], "record", id,
+                       f"The order is for {money(o['total_minor'], o['currency'])}")  # fmt: skip
+        if "limit_minor" in o:
+            yield Term("amount", "at_most", o["limit_minor"], "principal", id,
+                       "This is over the order's limit")  # fmt: skip
         for b in t["budgets"].values():
             if b["team"] == o.get("team") and b["currency"] == i.currency:
                 spent = sum(self._paid(i, q["id"])[0] for q in t["orders"].values()
@@ -278,24 +323,12 @@ class WorldFacts:
                 yield Term("amount", "at_most", max(0, b["limit_minor"] - b["used_minor"] - spent),
                            "principal", b["id"],
                            f"{b['team']} does not have this much left")  # fmt: skip
-        yield from self._approver(i, o, i.amount_minor)
+        yield from self._approver(i, o)
         cart = t["checkouts"].get(str(i.facts.get("checkout", "")))
         if cart:
             yield from self._cart(i, o, cart)
         elif o["status"] == "wanted":
-            yield from self._asked(i, o)
-
-    @staticmethod
-    def _asked(i: Intent, o: Row) -> Iterator[Term]:
-        """The payment's own words about what it buys, when there is no cart to read."""
-        want = sum(x["quantity"] for x in o["lines"])
-        facts: list[tuple[str, Any, Value]] = [
-            ("item", "in", tuple(x["item"] for x in o["lines"])), ("quantity", "is", want),
-            ("plan", "is", o.get("plan", "once")),
-            ("extras", "is", tuple(sorted(o.get("extras", ()))))]  # fmt: skip
-        for about, relation, value in facts:
-            yield Term(about, relation, value, "principal", o["id"],
-                       f"The order asks for another {about}")  # fmt: skip
+            yield deny("checkout", id, "Nobody can see what this buys. Name its open checkout")
 
     def _cart(self, i: Intent, o: Row, c: Row) -> Iterator[Term]:
         """What is in the cart, against what was ordered. The agent's own words do not count."""
@@ -346,21 +379,21 @@ class WorldFacts:
 
     # Who had to say yes
 
-    def _approver(self, i: Intent, o: Row, amount: int) -> Iterator[Term]:
+    def _approver(self, i: Intent, o: Row) -> Iterator[Term]:
         """An order that names its approver must be within that person's limit, counted with
-        every order to the same payee in the same week: splitting an order changes nothing."""
-        t = self.w.tables
+        the same team's orders to that payee in the same week: splitting one changes nothing."""
+        t, amount = self.w.tables, i.amount_minor
         who = t["people"].get(o.get("approved_by", ""))
         if who is None:
             return
-        near = sum(q.get("total_minor", 0) for q in t["orders"].values()
-                   if q["id"] != o["id"] and q.get("payee") == i.payee
-                   and q["status"] != "cancelled"
+        near = sum(self._ordered_from(q, i.payee) for q in t["orders"].values()
+                   if q["id"] != o["id"] and q["status"] != "cancelled"
+                   and (q.get("team") == o.get("team") or not (q.get("team") and o.get("team")))
                    and abs(q["placed_at"] - o["placed_at"]) <= WEEK)  # fmt: skip
         total = near + max(amount, o.get("total_minor", 0))
         yes = [t["people"][a["person"]] for a in t["approvals"].values()
                if a["status"] == "approved" and a["currency"] == i.currency
-               and a["amount_minor"] >= amount
+               and self._used(i, a) + amount <= a["amount_minor"]
                and (a["reference"] in (i.reference, o["id"]) if a.get("reference")
                     else a.get("payee") == i.payee)]  # fmt: skip
         able = [p for p in yes if p.get("limit_minor", total) >= total]
@@ -371,3 +404,19 @@ class WorldFacts:
         if yes:
             text += f". The yes from {' and '.join(p['name'] for p in yes)} is not enough"
         yield deny("approval", o["id"], text, "principal")
+
+    def _ordered_from(self, q: Row, payee: str) -> int:
+        """What an order comes to, if it is with this payee. One bought from a shop has no payee
+        of its own, so its payment says."""
+        if "payee" in q:
+            return int(q.get("total_minor", 0)) if q["payee"] == payee else 0
+        return sum(p["authorized_minor"] for p in self._live({q["id"]}) if p["payee"] == payee)
+
+    def _used(self, i: Intent, a: Row) -> int:
+        """What was already paid on this yes. It covers its amount once."""
+        return sum(
+            p["authorized_minor"] for p in self.w.tables["payments"].values()
+            if p["state"] not in FAILED and p.get("key") != i.id
+            and p["made_at"] >= a.get("answered_at", a["at"]) and p["payee"] == i.payee
+            and ("reference" not in a or p.get("reference") in self._names(a["reference"]))
+        )  # fmt: skip

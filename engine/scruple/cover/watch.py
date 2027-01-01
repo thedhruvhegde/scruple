@@ -19,7 +19,9 @@ restarted it stops far sooner. CUSUM is quicker, most of all when reports come 6
 but its false alarm rate is only what a simulation shows and has no bound. With such late
 reports a 30 day review can also beat this alarm, at many times the false alarms.
 
-There is one stream per customer and one per agent version, and they share `alpha`."""
+There is one stream per customer and one per agent version, and they share `alpha`. The i-th
+stream gets a share that falls with i, so many made-up customers make the alarm slower for
+those who come later. That is the price of a bound over streams nobody counted in advance."""
 
 from __future__ import annotations
 
@@ -78,7 +80,6 @@ class Watch:
             raise ValueError("a watch needs 0 < p0 < p1 < 1 and alpha between 0 and 1")
         self.p0, self.p1, self.alpha = p0, p1, alpha
         self.alarms: dict[str, Alarm] = {}
-        self.reopened: list[tuple[str, str, int]] = []  # stream, by whom, when
         self._streams: dict[str, _Stream] = {}
         self._opened: dict[str, int] = {"customer": 0, "version": 0}
 
@@ -116,16 +117,20 @@ class Watch:
         found = []
         for kind, name in _names(customer, version):
             if alarm := self.alarms.get(name):
-                whose = "this customer" if kind == "customer" else "everyone on this agent version"
+                # The version's counts belong to other customers too, so they stay in `alarms`.
+                why = (
+                    "everyone on this agent version: too many payments were lost"
+                    if kind == "version"
+                    else f"this customer: {alarm.losses} of {alarm.payments:,} payments were lost"
+                )
                 found.append(Reason(f"loss_alarm_{kind}", (
-                    f"New cover is stopped for {whose}: {alarm.losses} of {alarm.payments:,} "
-                    "payments were lost. At the rate we accept, bad luck rarely does this. "
-                    "A named person has to look and reopen it.")))  # fmt: skip
+                    f"New cover is stopped for {why}. At the rate we accept, bad luck rarely "
+                    "does this. A named person has to look and reopen it.")))  # fmt: skip
         return tuple(found)
 
     def reopen(self, stream: str, by: str, at: int) -> None:
-        """Start cover again, with a fresh score. Only a named person should do this, and the
-        name is kept. Losses on payments made up to `at` no longer count towards an alarm."""
+        """Start cover again, with a fresh score. Only a named person should do this; the ledger
+        keeps the name. Losses on payments made up to `at` no longer count towards an alarm."""
         if stream not in self.alarms:
             raise ValueError(f"{stream} has no alarm to clear")
         if not by.strip():
@@ -134,7 +139,6 @@ class Watch:
         del self.alarms[stream]
         kind: Kind = "customer" if stream.startswith("customer:") else "version"
         self._open(kind, stream, max(at, old.newest))
-        self.reopened.append((stream, by, at))
 
     def _open(self, kind: Kind, name: str, after: int = _BEFORE) -> _Stream:
         """Half of alpha goes to customers and half to versions; the i-th stream of a kind gets

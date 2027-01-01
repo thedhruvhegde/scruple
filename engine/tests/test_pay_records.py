@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 
 import pytest
@@ -17,6 +18,7 @@ from scruple.pay import (
     Invoice,
     Line,
     Mandate,
+    MemoryStore,
     Order,
     Paid,
     Payee,
@@ -351,7 +353,12 @@ def test_orders_that_do_not_price_each_thing() -> None:
     assert ask(book(orders=[bare])).approved
     assert ask(book(orders=[replace(PO, lines=())])).approved
     short = ask(book(orders=[bare], goods=some))
-    assert short.suggested_minor == 21_600  # the bill's own price, for the four that came
+    # the bill's own price, for the four that came; and nobody agreed to that price
+    assert short.verdict == "stop" and "Only 216.00 USD is due" in says(short)
+    five = [replace(INV, lines=(Line("lamp", 5, 10_000),))]  # half of it, at the price of all
+    half = [replace(DN, lines=(Line("lamp", 5),))]
+    d = ask(book(orders=[bare], goods=half, invoices=five))
+    assert d.verdict == "hold" and "did not come in full" in says(d)
     lump = [replace(INV, lines=())]
     d = ask(book(orders=[bare], goods=some, invoices=lump))
     assert d.verdict == "hold" and "did not come in full" in says(d)
@@ -359,3 +366,88 @@ def test_orders_that_do_not_price_each_thing() -> None:
     assert ask(book(orders=[bare], goods=some, invoices=unpriced)).verdict == "stop"
     d = ask(book(orders=[replace(bare, total_minor=None)], invoices=unpriced))
     assert d.verdict == "hold" and "does not say what it costs" in says(d)
+
+
+def test_an_order_paid_in_advance_comes_off_its_invoice_without_a_row() -> None:
+    now = [book(invoices=[])]
+
+    class Ours:
+        def seeing(self, i: Intent, store: MemoryStore) -> object:
+            return now[0].seeing(i, store)
+
+        def terms(self, i: Intent) -> object:
+            raise AssertionError("the store was not passed on")
+
+    c = pays(Ours())  # type: ignore[arg-type]
+    assert c.pay(replace(BILL, id="dep", amount_minor=10_000, reference="PO-1")).paid
+    now[0] = BOOK
+    d = c.pay(BILL).decision
+    assert d.verdict == "stop" and "100.00 USD was paid or is being paid on the order" in says(d)
+    assert c.pay(replace(BILL, id="rest", amount_minor=44_000)).paid
+    c.refund("dep")
+    assert c.pay(replace(BILL, id="again", amount_minor=10_000)).paid
+
+
+def test_a_row_the_store_has_never_heard_of_counts() -> None:
+    """A new store, after a restart without `SqliteStore`, does not wipe our own records."""
+    row = paid(54_000, reference="INV-1", intent="long ago")
+    assert ask(book(paid=[row])).verdict == "stop"
+    assert all(t.relation != "deny" for t in book(paid=[row]).terms(BILL))  # no store: trusted
+
+
+def test_a_supplier_with_a_new_number_is_not_paid_again() -> None:
+    c = pays(BOOK)
+    assert c.pay(BILL).paid
+    c.facts = [book(payees=[replace(S1, id="s9", former_ids=("s1",))])]
+    again = c.pay(replace(BILL, id="p2", payee="s9")).decision
+    assert again.verdict == "stop" and "INV-1 is paid in full" in says(again)
+
+
+def test_two_bills_for_the_same_goods_when_scrumple_paid_the_first() -> None:
+    late = replace(INV, id="INV-2", goods=(), received_at=None)
+    c = pays(BOOK)
+    assert c.pay(BILL).paid
+    c.facts = [book(invoices=[replace(INV, received_at=None), late])]
+    assert c.pay(replace(BILL, id="p2", reference="INV-2")).decision.verdict == "stop"
+
+
+def test_two_records_of_one_thing_give_the_same_answer_in_any_order() -> None:
+    moved = replace(S1, accounts=(Account("US200", 2, "known_contact"),))
+    dear = replace(INV, total_minor=90_000, lines=())
+    for two in ([S1, moved], [moved, S1]):
+        d = ask(book(payees=two))
+        assert d.verdict == "hold" and "two different records of Birchway" in says(d)
+    for bills in ([INV, dear], [dear, INV]):
+        assert ask(book(invoices=bills, orders=[replace(PO, total_minor=90_000)])).verdict == "hold"
+        assert ask(book(invoices=bills), amount_minor=90_001).verdict == "stop"
+
+
+def test_an_account_whose_case_matters() -> None:
+    sol, eth = "7VfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs", "0xAbCdEf0123456789"
+    firm = replace(S1, accounts=(Account(sol, 1, "bank"),))
+    coin = {"rail": "stablecoin"}
+    assert ask(book(payees=[firm]), account=sol, **coin).approved
+    for rail in ("stablecoin", "ach"):
+        assert ask(book(payees=[firm]), account=sol.lower(), rail=rail).verdict == "stop"
+    firm = replace(S1, accounts=(Account(eth, 1, "bank"),))
+    assert ask(book(payees=[firm]), account=eth.lower(), **coin).approved
+    firm = replace(S1, accounts=(Account("DE89 3704 0044", 1, "bank"),))
+    assert ask(book(payees=[firm]), account="de8937040044").approved
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: replace(CN, currency="usd"),
+        lambda: replace(CN, amount_minor=-5),
+        lambda: replace(INV, total_minor=80.5),  # type: ignore[arg-type]
+        lambda: replace(PO, held_back_minor=-1),
+        lambda: replace(paid(1), amount_minor="1"),  # type: ignore[arg-type]
+        lambda: Line("lamp", 1, 2.5),  # type: ignore[arg-type]
+    ],
+)
+def test_a_record_that_would_count_for_nothing_is_refused(make: Callable[[], object]) -> None:
+    with pytest.raises(PayError) as e:
+        make()
+    assert e.value.code in ("bad_record", "bad_amount")
+    assert paid(-5).amount_minor == -5  # money that came back

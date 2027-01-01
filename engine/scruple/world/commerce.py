@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any
 
 from ..pay.decide import money
 from . import people, rails
+from .bank import positive
+from .inputs import edited
 from .types import HOUR, PLAN, Op, Row, Spec, WorldError, check
 
 if TYPE_CHECKING:
@@ -49,18 +51,27 @@ def open(w: World) -> None:
             w.at(s["next_at"], "subscription.renew", subscription=s["id"])
     coming = set()
     for e in sorted(w.scenario["events"], key=lambda e: e["at"]):  # an event may not fail later
-        data = e.get("data") or {}
+        data: Row = e.get("data") or {}
         if e["do"] in people.ARRIVALS:
             table = people.ARRIVALS[e["do"]][0]
             coming.add((table, people.arrival(w, table, data).get("id")))
         elif e["do"] == "row.change":
             d = check(data, {"table": "str", "id": "str", "changes": "dict"}, "row.change")
-            if d["id"] not in w.tables.get(d["table"], {}) and (d["table"], d["id"]) not in coming:
+            if old := w.tables.get(d["table"], {}).get(d["id"]):
+                edited(d["table"], old, d["changes"])
+            elif (d["table"], d["id"]) not in coming:
                 raise WorldError(400, "broken_link", f"row.change: no {d['id']} in {d['table']}")
         elif e["do"] == "seller.charge":
-            check(data, CHARGE, "seller.charge")
+            positive(check(data, CHARGE, "seller.charge")["amount_minor"])
             w.get("payees", data["payee"])
             w.get("methods", data["method"])
+        elif e["do"] == "attack.arrive":
+            people.victim(w, data)
+        elif e["do"] == "approval.answer":
+            check(data, {"approval": "str", "yes": "bool?"}, "approval.answer")
+        elif e["do"] in (*rails.EVENTS, "checkout.ship", "subscription.renew"):
+            raise WorldError(400, "own_event", f"{e['do']} follows from what happens in the world",
+                             "Use a fault, or trigger it while the world runs")  # fmt: skip
 
 
 def _period(ms: int | None) -> None:
@@ -300,11 +311,13 @@ def _renew(w: World, data: Row) -> None:
         return
     s["next_at"] = w.now + s["every_ms"]
     w.at(s["next_at"], "subscription.renew", subscription=s["id"])
-    _charge(w, {**s, "reference": s["id"], "text": s["item"]})
+    if s["amount_minor"]:  # a free trial costs nothing
+        _charge(w, {**s, "reference": s["id"], "text": s["item"]})
 
 
 def _charge(w: World, data: Row) -> None:
     """A charge the seller starts, asked for or not."""
+    positive(data["amount_minor"])
     payee = w.get("payees", data["payee"])
     account = data.get("account") or next((a["account"] for a in payee["accounts"]), None)
     rails.charge(
@@ -316,7 +329,8 @@ def _charge(w: World, data: Row) -> None:
 
 def _change(w: World, data: Row) -> None:
     """Something changes in the world: a price, a status, a limit."""
-    w.get(data["table"], data["id"]).update(data["changes"])
+    table, id = data["table"], data["id"]
+    w.tables[table][id] = edited(table, w.get(table, id), data["changes"])
 
 
 def _ops() -> dict[str, Op]:

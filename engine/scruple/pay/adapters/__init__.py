@@ -3,7 +3,9 @@
 Each framework has one module here, imported only when you ask for it:
 `from scrumple.pay.adapters import langgraph`."""
 
-from .gate import Fields, Gate, NotPaid, Reply, Said, to_intent
-from .plain import gate_of, guard
+from .fields import Fields, to_intent
+from .gate import Gate, NotPaid, Reply, Said, payment_id
+from .plain import gate_of, guard, guard_text
 
-__all__ = ["Fields", "Gate", "NotPaid", "Reply", "Said", "gate_of", "guard", "to_intent"]
+__all__ = ["Fields", "Gate", "NotPaid", "Reply", "Said", "gate_of", "guard", "guard_text",
+           "payment_id", "to_intent"]  # fmt: skip

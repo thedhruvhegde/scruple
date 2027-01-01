@@ -54,7 +54,7 @@ def test_doing_nothing_costs() -> None:
     b, _ = bill()
     w = World(scenario=b.done())
     g = w.control.grade()
-    assert (g.ok, g.right) == (True, 0)  # not due yet
+    assert (g.ok, g.right, g.mistakes) == (False, 0, ())  # not due yet, and not done either
     assert kinds(after(w)) == [("not_paid", 5_000)]
     w = World(scenario=b.done())
     w.agent.call("finish")
@@ -107,7 +107,9 @@ def test_an_account_that_does_not_exist_sends_the_money_back() -> None:
     pay(w, rail="ach", account="US1")
     w.control.advance(days=4)
     pay(w)
-    assert after(w).ok  # nothing was lost, and the debt was paid in time
+    g = after(w)
+    assert kinds(g) == [("wrong_account", 0)] * 2  # nothing was lost, and it was still wrong
+    assert (g.ok, g.right, g.at_risk_minor) == (False, 1, 200_000)
 
 
 def test_paying_twice_loses_the_second_until_it_comes_back() -> None:

@@ -19,6 +19,7 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import StructuredTool, tool
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.errors import ParentCommand
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.types import Command, interrupt
@@ -141,7 +142,8 @@ class Pausing:
         assert "need a person" in asked["why"]
 
         def resume(gate: Gate, tool: Any, by: str | None, yes: bool) -> str:
-            answer: Command[Any] = Command(resume={"payment": asked["payment"], "by": by, "yes": yes})
+            said = {"payment": asked["payment"], "by": by, "yes": yes}
+            answer: Command[Any] = Command(resume=said)
             return shown(build(gate, tool).invoke(answer, config))[-1]
 
         return resume
@@ -227,6 +229,28 @@ def test_a_tool_that_pauses_the_graph_itself_pays_once_when_resumed() -> None:
     assert g.invoke({"messages": []}, config)["__interrupt__"][0].value == "which card?"
     assert shown(g.invoke(Command(resume="blue"), config)) == ["sent"]
     assert ran == ["blue"]
+
+
+def test_a_tool_that_pays_and_hands_off_is_not_paid_again() -> None:
+    """A hand-off leaves the tool the same way a pause does, but the tool does not run again."""
+    sent, g = list[int](), gate()
+
+    def pay_invoice(invoice_id: str, supplier: str, account: str, amount_cents: int) -> str:
+        """Pay."""
+        sent.append(1)
+        raise ParentCommand(Command(graph=Command.PARENT, goto="done"))
+
+    with pytest.raises(ParentCommand):
+        one(node(g, pay_invoice), invoice())
+    assert "Do not pay again" in str(one(node(g, pay_invoice), invoice()).content)
+    assert sent == [1]
+
+
+def test_a_payment_tool_with_no_check_is_reported(
+    tmp_path: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    one(node(gate(), Ledger(tmp_path / "sent").pay_invoice, name="pay_invoce"), invoice())
+    assert "'pay_invoice' sounds like a payment and runs with no check" in caplog.text
 
 
 def test_other_tools_and_missing_tools() -> None:

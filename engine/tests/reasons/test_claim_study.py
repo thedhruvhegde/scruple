@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from scruple.hashing import sha256_hex
 from scruple.reasons import claim_study as cs
 from scruple.reasons.claims import Claim
 
@@ -26,6 +27,12 @@ def test_the_published_numbers_come_from_this_extractor() -> None:
     doc = json.loads((cs.OUT / "claims.json").read_text())
     assert doc["extractor"] == {"version": cs.version(), "sha256": cs.extractor_hash()}
     assert doc["texts"] == len(cs.every_text()) == sum(g["texts"] for g in doc["groups"])
+
+
+def test_the_earlier_versions_are_published() -> None:
+    lines = (cs.OUT / "extractor.sha256").read_text().splitlines()
+    for name, line in zip(("frozen", "tuned"), lines, strict=False):
+        assert sha256_hex((cs.OUT / f"extractor-{name}.txt").read_text()) == line.split()[0]
 
 
 def test_a_changed_extractor_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -70,6 +77,9 @@ def test_signal_gives_a_difference_only_when_there_is_one_to_give() -> None:
     assert out["difference_ci"] == [1.0, 1.0]
     assert "difference_ci" not in cs.signal(mixed, "bad", interval=False)
     assert "difference" not in cs.signal(rows((True, False)), "bad", interval=True)
+    clean = cs.signal(rows((False, True), (False, False)), "bad", interval=True)
+    assert "difference_ci" not in clean  # zero to zero says nothing
+    assert clean["no_interval"].startswith("no text holds")
     thin = rows((True, True), *[(False, False)] * 20)
     assert "undefined" in cs.signal(thin, "bad", interval=True)["no_interval"]
 

@@ -19,8 +19,12 @@ Resume = Callable[[Gate, Tool, str | None, bool], str]
 
 
 class Records:
+    later = False  # the account changed while the run waited for a person
+
     def terms(self, _: Intent) -> tuple[Term, ...]:
+        new = Term("account_change", "deny", True, "record", "vendor master", "Changed just now")
         return (
+            *((new,) if self.later else ()),
             Term("payee", "is", "s1", "record", "vendor master", "Not a known supplier"),
             Term("account", "is", "US1", "record", "vendor master", "Not the verified account"),
         )
@@ -32,13 +36,14 @@ class Rig:
     def __init__(self, mode: Any = "enforce") -> None:
         self.store, self.signer, self.mode = MemoryStore(), Signer(), mode
         self.paid: list[str] = []
+        self.records = Records()
         self.gate = self.restart()
 
     def restart(self) -> Gate:
         """What a new process would build over the same store."""
         m = Mandate("m1", "acme", "buyer", "USD", 90_000, 200_000, NOW - 1, NOW + 10**9,
                     ask_over_minor=50_000)  # fmt: skip
-        pay = Scrumple(m, facts=[Records()], store=self.store, signer=self.signer,
+        pay = Scrumple(m, facts=[self.records], store=self.store, signer=self.signer,
                        mode=self.mode, now=lambda: NOW)  # fmt: skip
         return Gate(pay, Fields("amount_cents", "supplier", "account", "invoice_id", rail="ach"))
 
@@ -85,6 +90,15 @@ class NativePause:
         assert resume is not None
         assert "own payment" in resume(rig.gate, rig.pay_invoice, "buyer", True)
         assert rig.paid == []
+
+    def test_a_yes_does_not_cover_a_problem_nobody_was_shown(self) -> None:
+        rig = Rig()
+        resume = self.start(rig)
+        assert resume is not None
+        rig.records.later = True
+        seen = resume(rig.restart(), rig.pay_invoice, "maria", True)
+        assert rig.paid == []
+        assert "Changed just now" in seen or "as it is now" in seen
 
     def test_a_no_pays_nothing(self) -> None:
         rig = Rig()

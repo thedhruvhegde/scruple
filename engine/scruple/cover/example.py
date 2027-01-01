@@ -63,7 +63,8 @@ class Bank:
 def checker(agent: str, bank: Bank, signer: Signer) -> Scrumple:
     mandate = Mandate(f"m-{agent}", CUSTOMER, agent, "USD", 100_000, 500_000, START,
                       START + 365 * DAY_MS)  # fmt: skip
-    return Scrumple(mandate, bank, [Records()], signer=signer, now=lambda: bank.now)
+    return Scrumple(mandate, bank, [Records()], signer=signer, tenant=CUSTOMER,
+                    now=lambda: bank.now)  # fmt: skip
 
 
 def run() -> tuple[ShadowLedger, list[Entry], list[Claim]]:

@@ -45,6 +45,7 @@ class Statement:
     nonce: str
     signature: str = ""
     schema: str = SCHEMA
+    audience: str | None = None  # the payer it is for, by the name they gave the signer
 
     @property
     def body(self) -> dict[str, Any]:
@@ -91,15 +92,18 @@ def sign(
     terms: Iterable[Term],
     *,
     now: int,
+    audience: str | None = None,
     ttl_ms: int = DAY_MS,
     nonce: str | None = None,
 ) -> Statement:
-    """To correct a statement, sign a new one about the same subject: the later word of one
-    key on one fact replaces its earlier word."""
+    """Always name the `audience`, the payer you say this to. Payment and payee ids are each
+    payer's own, so without it your word to one payer could be replayed to another, about
+    somebody else. To correct a statement, sign a new one about the same subject: the later
+    word of one key on one fact replaces its earlier word."""
     if not 0 < ttl_ms <= MAX_LIFE_MS:
         raise PayError("too_long", "A statement may last up to 400 days")
     s = Statement(signer.kid, subject, tuple(terms), now, now + ttl_ms,
-                  nonce or secrets.token_hex(16))  # fmt: skip
+                  nonce or secrets.token_hex(16), audience=audience)  # fmt: skip
     return replace(_sound(s), signature=signer.sign(s.body).signature)
 
 
@@ -124,9 +128,12 @@ class Speaker:
 
 @dataclass(frozen=True, slots=True)
 class Trust:
-    """Every key a payer listens to. Each key has one entry and so one source."""
+    """Every key a payer listens to. Each key has one entry and so one source. `audience` is
+    the payer's own name: a statement signed for anyone else, or for nobody, is refused. Payee
+    and payment ids are each payer's own, so always set it (`Inbox` insists)."""
 
     speakers: tuple[Speaker, ...] = ()
+    audience: str | None = None
 
     def __post_init__(self) -> None:
         if len({s.public for s in self.speakers}) != len(self.speakers):
@@ -144,20 +151,23 @@ class Trust:
         if speaker is None:
             raise PayError("untrusted", "This key is not on the trust list")
         signed = {"body": s.body, "kid": s.issuer, "signature": s.signature}
-        if s.schema != SCHEMA or not verify(signed, speaker.public):
+        if not verify(signed, speaker.public):
             raise PayError("bad_signature", "The signature does not fit this statement")
+        if s.audience != self.audience:
+            raise PayError("wrong_audience", "The statement was not signed for this payer")
         if s.issued_at > now + SKEW_MS:
             raise PayError("not_yet_valid", "The statement is dated in the future")
-        if now >= s.expires_at:
-            raise PayError("expired", "The statement has expired; ask for a new one")
         if s.expires_at - s.issued_at > MAX_LIFE_MS:
             raise PayError("too_long", "A statement may last up to 400 days")
+        if now >= s.expires_at:  # last, because `terms` still learns from one that has expired
+            raise PayError("expired", "The statement has expired; ask for a new one")
         return speaker
 
     def terms(self, statements: Iterable[Statement], intent: Intent, now: int) -> tuple[Term, ...]:
         """The terms that bear on this payment, each with the source the payer gave its key.
         Statements that fail `check` are left out, never raised: one bad one from a stranger
-        must not stop a payment. Of two words from one key on one fact, the later counts."""
+        must not stop a payment. Of two words from one key on one fact, the later counts, and
+        once it has expired neither does: the earlier one was wrong."""
         about = {"intent": intent.id, "payee": intent.payee, "mandate": intent.mandate}
         heard: list[tuple[Speaker, Statement]] = []
         latest: dict[tuple[str, Subject, str], int] = {}
@@ -165,14 +175,17 @@ class Trust:
             if about[s.subject.kind] != s.subject.id:
                 continue
             try:
-                who = self.check(s, now)
-            except PayError:
-                continue
+                live, who = True, self.check(s, now)
+            except PayError as e:
+                if e.code != "expired":
+                    continue
+                live, who = False, self.check(s, s.issued_at)
             if (who.payees and intent.payee not in who.payees) or (
                 who.mandates and intent.mandate not in who.mandates
             ):
                 continue
-            heard.append((who, s))
+            if live:
+                heard.append((who, s))
             for t in s.terms:
                 key = (s.issuer, s.subject, t.about)
                 latest[key] = max(latest.get(key, 0), s.issued_at)
@@ -188,24 +201,33 @@ def _spoken(t: Term, who: Speaker, s: Statement) -> Term:
     """Their words, marked as theirs: a person or an agent reads `text`."""
     name = who.name or s.issuer[:12]
     return replace(t, source=who.source, ref=f"statement {s.nonce} by {name}",
-                   text=f"{name}: {t.text}" if t.text else "")  # fmt: skip
+                   text=f"This is not what {name} signed: {t.text}" if t.text else "")  # fmt: skip
 
 
 @dataclass
 class Inbox:
     """Statements received so far, as a `Facts` source. A nonce is accepted once per key;
-    the same statement again changes nothing. Kept in memory and dropped once expired."""
+    the same statement again changes nothing. Each is kept past its end, until no earlier one
+    that it corrected could still be in date.
+
+    It is all in memory. After a restart, add every statement you have again: an old one on
+    its own would count although it was corrected."""
 
     trust: Trust
     now: Callable[[], int] = clock
     _seen: dict[tuple[str, str], Statement] = field(default_factory=dict, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
+    def __post_init__(self) -> None:
+        if not self.trust.audience:
+            raise PayError("bad_trust", "Say who the statements are for: Trust(..., audience=...)")
+
     def add(self, s: Statement) -> Speaker:
         now = self.now()
         speaker = self.trust.check(s, now)
         with self._lock:
-            self._seen = {k: x for k, x in self._seen.items() if now < x.expires_at}
+            kept = self._seen.items()
+            self._seen = {k: x for k, x in kept if now < x.issued_at + MAX_LIFE_MS}
             if self._seen.setdefault((s.issuer, s.nonce), s).body != s.body:
                 raise PayError("nonce_reused", "This key used this nonce for another statement")
         return speaker

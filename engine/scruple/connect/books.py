@@ -7,6 +7,7 @@ your own system: never from a file a supplier or an agent sent."""
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 from ..pay import Account, Invoice, Paid, Payee
 from ..pay.records import How
@@ -59,36 +60,30 @@ def invoices(
     as the supplier list. Credit notes are refused: they belong in `pay.Credit`."""
     if ("total" in columns) == ("line_amount" in columns):
         raise ConnectError("bad_mapping", "Map total or line_amount, and not both")
-    found: dict[tuple[str, str], Invoice] = {}
+    field = "total" if "total" in columns else "line_amount"
+    found: dict[tuple[str, str], tuple[Invoice, int, int]] = {}
     for line, row in rows(data, columns, _INVOICE):
         with place(f"line {line}"):
             code = (row.get("currency") or currency).upper()
-            field = "total" if "total" in columns else "line_amount"
             amount = money(need(row, field), code, decimal)
             tax = money(row.get("tax") or "0", code, decimal)
-            new = Invoice(
-                _id(need(row, "id")), _id(need(row, "payee")), code, amount, tax_minor=tax,
+            bill = Invoice(
+                _id(need(row, "id")), _id(need(row, "payee")), code, 0,
                 order=_id(row["order"]) if row.get("order") else None,
                 issued_at=day(row["issued"], dates) if row.get("issued") else 0,
                 due_at=day(row["due"], dates) if row.get("due") else None,
             )  # fmt: skip
-            where = (new.payee, new.id)
-            found[where] = _add(found[where], new, field) if where in found else new
-    if any(i.total_minor < 0 for i in found.values()):
+            first, so_far, taxed = found.setdefault((bill.payee, bill.id), (bill, 0, 0))
+            if first != bill:
+                raise ConnectError("same_id_twice", "Two lines of one invoice do not agree")
+            if first is not bill and field == "total":
+                raise ConnectError("same_id_twice", "The invoice is in the file twice",
+                                   "Map line_amount when the file has one row a line")  # fmt: skip
+            found[bill.payee, bill.id] = first, so_far + amount, taxed + tax
+    if any(total < 0 or tax < 0 for _, total, tax in found.values()):
         raise ConnectError("credit_note", "An invoice total is below zero",
                            "Take credit notes out and import them as pay.Credit")  # fmt: skip
-    return tuple(found.values())
-
-
-def _add(a: Invoice, b: Invoice, field: str) -> Invoice:
-    if field == "total":
-        raise ConnectError("same_id_twice", "The invoice is in the file twice",
-                           "Map line_amount when the file has one row a line")  # fmt: skip
-    if (a.currency, a.order, a.issued_at, a.due_at) != (b.currency, b.order, b.issued_at, b.due_at):
-        raise ConnectError("same_id_twice", "Two lines of one invoice do not agree")
-    return Invoice(a.id, a.payee, a.currency, a.total_minor + b.total_minor,
-                   tax_minor=a.tax_minor + b.tax_minor, order=a.order, issued_at=a.issued_at,
-                   due_at=a.due_at)  # fmt: skip
+    return tuple(replace(b, total_minor=total, tax_minor=tax) for b, total, tax in found.values())
 
 
 def payments(

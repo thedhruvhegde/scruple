@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any
 
 from .bank import banking_day
 from .types import DAY, HOUR, MINUTE, SECOND
@@ -18,7 +18,6 @@ Moves = Mapping[str, tuple[str, ...]]
 @dataclass(frozen=True, slots=True)
 class RailRule:
     moves: Moves  # state -> the states it may go to next
-    finality: Literal["claimable", "final"]  # once paid; until then see `undo_ms`
     modelled_on: str
     simplified: str
     settle: Callable[[int], int] = lambda ms: ms  # when money sent at `ms` lands
@@ -56,7 +55,7 @@ _ISO = {"none": "AC03", "closed": "AC04", "frozen": "AC06"}
 
 def _instant(on: str, **more: Any) -> RailRule:
     return RailRule(
-        _INSTANT, "final", on,
+        _INSTANT, on,
         "Answers at once, day and night. Every bank has the network's limit, though real banks "
         "set lower ones. A receiver that has not posted decides by the end of the next banking "
         "day.", settle=lambda ms: ms + 5 * SECOND, codes=_ISO, **more,
@@ -65,18 +64,18 @@ def _instant(on: str, **more: Any) -> RailRule:
 
 RAILS: Mapping[str, RailRule] = {
     "card": RailRule(
-        _HELD, "claimable", "US online card payments, customer-initiated, Visa timing",
+        _HELD, "US online card payments, customer-initiated, Visa timing",
         "Posts at capture, not a day later. Every hold lasts 7 days and every dispute window "
         "is 120 days from capture. No 3-D Secure, address check or interchange.",
         undo_ms=7 * DAY, claims_ms=120 * DAY),
     "wallet": RailRule(
-        _HELD, "final", "A prepaid balance with a software vendor",
+        _HELD, "A prepaid balance with a software vendor",
         "No top-up. Only the seller can give money back.", undo_ms=7 * DAY),
     "credit_line": RailRule(
-        _HELD, "final", "Trade credit from a lender that pays the seller",
+        _HELD, "Trade credit from a lender that pays the seller",
         "No dispute right. Interest is in bank.py.", undo_ms=7 * DAY),
     "ach": RailRule(
-        _BATCH, "claimable", "Same-day ACH between US businesses (CCD)",
+        _BATCH, "Same-day ACH between US businesses (CCD)",
         "One file a day: sent by 16:45, settles at 17:00. Over 1,000,000 USD is refused; real "
         "ACH would settle it a day later. A seller's debit posts at once. Reversals have five "
         "banking days and a business has two to return a debit.",
@@ -89,12 +88,12 @@ RAILS: Mapping[str, RailRule] = {
                        currency="USD"),
     "sepa": _instant("SEPA Instant", currency="EUR"),
     "wire": RailRule(
-        _BATCH, "final", "A Fedwire customer transfer",
+        _BATCH, "A Fedwire customer transfer",
         "Open on weekdays until 18:45. Lands ten minutes after sending, or at 09:10 on the next "
         "banking day. The bank pays on the account number and does not look at the name.",
         settle=lambda ms: _wire(ms), codes=_ISO, late=True),
     "stablecoin": RailRule(
-        _BATCH, "final", "USDC on an Ethereum layer 2",
+        _BATCH, "USDC on an Ethereum layer 2",
         "Final after 20 minutes. No network fee. An address nobody holds still takes the money. "
         "The issuer can freeze an address, and sending to it then fails.",
         settle=lambda ms: ms + 20 * MINUTE, currency="USDC",

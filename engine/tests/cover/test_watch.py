@@ -33,6 +33,8 @@ def test_a_bad_run_stops_the_customer_and_the_version() -> None:
     assert "of 3" not in w.stopped("acme", "v2")[0].text
     assert [r.code for r in w.stopped("other", "v1")] == ["loss_alarm_version"]
     assert w.stopped("other", "v2") == ()
+    # how many payments the version lost is another customer's business
+    assert not any(ch.isdigit() for ch in w.stopped("other", "v1")[0].text)
     assert "A named person has to look" in w.stopped("acme", "v1")[0].text
 
 
@@ -70,7 +72,6 @@ def test_an_alarm_stays_until_a_named_person_reopens() -> None:
     w.reopen("customer:acme", "Dana", 5_300)
     w.reopen("version:v1", "Dana", 5_300)
     assert w.stopped("acme", "v1") == ()
-    assert w.reopened == [("customer:acme", "Dana", 5_300), ("version:v1", "Dana", 5_300)]
     for i in range(300, 340):  # old losses, told late, belong to the spell already looked at
         w.lost("acme", "v1", i)
     assert w.stopped("acme", "v1") == ()

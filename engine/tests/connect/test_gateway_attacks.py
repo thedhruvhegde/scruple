@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import replace
 from http.server import ThreadingHTTPServer
+from typing import Any
 
 import pytest
 
@@ -21,7 +22,7 @@ from scruple.pay import PayError
 
 from . import fake_psp
 from .fake_psp import KEY
-from .test_gateway import GOOD, NOW, TOKEN, Setup
+from .test_gateway import GOOD, NOW, SENT, TOKEN, Setup
 
 BODY = json.dumps(GOOD).encode()
 
@@ -75,7 +76,7 @@ def test_the_provider_gets_our_body_and_our_headers_only(s: Setup) -> None:
     assert set(call.headers) == set(ours.split())
     assert "mine" not in call.headers.values()
     assert b"\\u0073" not in call.body
-    assert json.loads(call.body) == GOOD
+    assert json.loads(call.body) == SENT
 
 
 @pytest.mark.parametrize(
@@ -93,7 +94,9 @@ def test_no_other_call_gets_through(s: Setup, path: str) -> None:
     assert s.psp.calls == []
 
 
-@pytest.mark.parametrize("given", ["", TOKEN, f"Bearer {TOKEN}x", f"Bearer {KEY}", "Bearer \u00e9"])
+@pytest.mark.parametrize(
+    "given", ["", TOKEN, f"Bearer {TOKEN}x", f"Bearer {KEY}", "Bearer \u00e9", "\ud800"]
+)
 def test_the_wrong_token_gets_nothing(s: Setup, given: str) -> None:
     assert s.send("POST", "/v1/payments", BODY, authorization=given)[0] == 401
     assert s.psp.calls == []
@@ -149,6 +152,42 @@ def test_a_payment_that_worked_without_an_answer_is_found(s: Setup, fault: str) 
     s.psp.fault = fault
     status, body = s.pay()
     assert (status, body["state"]) == (200, "captured")
+    assert len(s.psp.payments) == 1
+
+
+@pytest.mark.parametrize("status", [400, 422])
+def test_a_refused_retry_does_not_release_a_payment_that_arrived_late(status: int) -> None:
+    """The first try timed out and the API did not know it yet. Then it landed, and the API
+    answers the retry with an error for a key it has seen."""
+    posts, s = 0, Setup()
+
+    def send(base: str, call: gateway.Call, timeout: float) -> Reply:
+        nonlocal posts
+        if call.method == "GET":
+            return s.psp.send(base, call, timeout) if posts == 2 else Reply(404, {}, b"{}")
+        posts += 1
+        if posts == 1:
+            s.psp.send(base, call, timeout)
+            raise TimeoutError
+        return Reply(status, {}, b"{}")
+
+    s.gw._send = send
+    assert s.pay()[0] == 504
+    status_, body = s.pay()
+    assert (status_, body["state"]) == (200, "captured")
+    [spend] = [s.scrumple.store.get(r.intent.id) for r in s.results[:1]]
+    assert spend and spend.state == "spent"
+
+
+def test_an_answer_we_cannot_record_is_unclear_and_never_told_as_unpaid(s: Setup) -> None:
+    def send(base: str, call: gateway.Call, timeout: float) -> Reply:
+        r = s.psp.send(base, call, timeout)
+        return Reply(r.status, {}, r.body[:-1] + b', "code": 1.5}')
+
+    s.gw._send = send
+    for _ in range(2):
+        status, body = s.pay()
+        assert (status, body["code"]) == (504, "outcome_unknown")
     assert len(s.psp.payments) == 1
 
 
@@ -223,14 +262,17 @@ def test_a_charge_above_the_decision_is_counted_and_reported(
 
 
 @pytest.mark.parametrize("error", [RuntimeError(f"password {KEY}"), PayError("busy", "Try again")])
-def test_a_fault_after_sending_is_never_told_as_a_refusal(s: Setup, error: Exception) -> None:
-    def broken(*_: object) -> None:
+def test_a_fault_after_sending_is_never_told_as_a_refusal(
+    s: Setup, error: Exception, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_: object) -> Any:
         raise error
 
-    s.scrumple.on_result = broken
+    monkeypatch.setattr(s.scrumple.store, "commit", broken)
     status, body = s.pay()
     assert (status, body["code"]) == (504, "outcome_unknown")
-    status, body = s.pay(payee="evil.example")  # nothing was sent this time
+    monkeypatch.setattr(s.scrumple.store, "append", broken)
+    status, body = s.pay(reference="INV-8")  # nothing was sent this time
     assert (status, body["code"]) in ((500, "gateway_error"), (400, "busy"))
     assert KEY not in s.last.body.decode()
 
@@ -251,6 +293,34 @@ def test_a_provider_that_hangs_floods_or_redirects(fault: str) -> None:
     assert (status, body["state"]) == (200, "captured")  # found again through the status call
     assert len(s.psp.payments) == 1
     assert "/v1/payouts" not in [c.path for c in s.psp.calls]
+
+
+def test_the_deadline_holds_when_connecting_was_slow(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Connecting takes longer than the deadline, and then the answer's body never ends."""
+    over, real = threading.Event(), socket.create_connection
+    monkeypatch.setattr(http.client.socket, "create_connection",  # type: ignore[attr-defined]
+                        lambda *a, **k: (over.wait(0.1), real(a[0], 5))[1])  # fmt: skip
+    with socket.create_server(("127.0.0.1", 0)) as server:
+
+        def answer() -> None:
+            c, _ = server.accept()
+            with c:
+                c.sendall(b"HTTP/1.0 200 OK\r\n\r\n")
+                while not over.wait(0.01):
+                    try:
+                        c.sendall(b"x")
+                    except OSError:
+                        return
+
+        threading.Thread(target=answer, daemon=True).start()
+        base = f"http://127.0.0.1:{server.getsockname()[1]}"
+        cut = threading.Timer(10, over.set)  # without the fix, only this ends the call
+        cut.start()
+        with pytest.raises(OSError):
+            gateway._http(base, gateway.Call("GET", "/"), 0.05)
+        assert not over.is_set()
+        over.set()
+        cut.cancel()
 
 
 def test_an_agent_over_http(s: Setup) -> None:

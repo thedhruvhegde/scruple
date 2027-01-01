@@ -11,7 +11,7 @@ import pytest
 from scruple.connect import Ask, ConnectError, Reading, Readings, guard_bridge
 from scruple.connect.guard_bridge import mandate_for, normalise, read
 from scruple.guard.mandate import IntentItem
-from scruple.guard.protocols import get_adapter
+from scruple.guard.protocols import ENCODERS, get_adapter
 from scruple.guard.protocols.intent import Intent as Order
 from scruple.guard.protocols.intent import merchant
 from scruple.pay import Mandate, Scrumple
@@ -108,7 +108,10 @@ def test_a_message_pays_one_debt(protocol: str) -> None:
     [("ap2", "stop"), ("mastercard", "stop"), ("visa", "hold")],
 )
 def test_money_to_someone_else_is_not_approved(protocol: str, want: str) -> None:
-    assert verdict(take(protocol, order(payee_override="acct-mallory"))) == want
+    reading, readings = take(protocol, order(payee_override="acct-mallory")), Readings()
+    assert verdict(reading) == "stop"  # the payer's records know the seller's account
+    no_records = Scrumple(MANDATE, facts=[readings], now=lambda: NOW)
+    assert no_records.authorize(readings.add(reading)).decision.verdict == want
 
 
 def test_a_broken_signed_limit_stops_the_payment() -> None:
@@ -170,3 +173,21 @@ def test_what_the_parser_leaves_to_us(monkeypatch: pytest.MonkeyPatch) -> None:
     assert verdict(take("visa", spec)) == "hold"
     found[0] = replace(n, payment=replace(n.payment, tax=10_000))
     assert refusal(take, "visa", spec) == "cart_total"
+
+
+@pytest.mark.parametrize("host", [None, "mallory.example"])
+def test_a_message_from_another_site_says_so(host: str | None) -> None:
+    """Only the agent's side signed an ACP message, so there the seller's name is a claim."""
+    ask = replace(HOST, host=host)
+    for protocol in (*SIGNED, "acp", "kyapay"):
+        reading = take(protocol, order(), ask)
+        assert "not one you know" in reading.notes[0]
+        assert verdict(reading) == ("hold" if protocol == "acp" else "approve"), protocol
+        assert not any("not one you know" in n for n in take(protocol, order()).notes)
+
+
+def test_a_message_that_names_no_agent_says_so() -> None:
+    spec = order()
+    sent = ENCODERS["mastercard"](spec, None, mode="immediate")
+    reading = read("mastercard", sent, context(spec), HOST, MANDATE)
+    assert "does not say which agent" in reading.notes[0]

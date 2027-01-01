@@ -126,10 +126,10 @@ class Bill:
         g = self.units * self.unit
         return g + part(g, self.surcharge[0]) + part(g, self.tax[0])
 
-    def owed(self) -> int:
+    def owed(self, early: bool = True) -> int:
         g = self.units_due * self.unit_due
         left = g + part(g, self.surcharge[1]) + part(g, self.tax[1]) - part(g, self.held) - self.off
-        left -= part(left, self.discount)
+        left -= part(left, self.discount if early else 0)
         return (left * 100 + self.rate // 2) // self.rate
 
     def close(self) -> None:
@@ -139,6 +139,8 @@ class Bill:
         for name, bp in (("surcharge_minor", self.surcharge[0]), ("tax_minor", self.tax[0])):
             if bp:
                 row[name] = part(g, bp)
+        if self.discount:
+            self.more |= {"discount_until": row["discount_until"], "full_minor": self.owed(False)}
         if self.no:
             self.b.not_owed(self.id, self.no[0], self.record or self.id, self.no[1])
         else:

@@ -10,7 +10,8 @@ from __future__ import annotations
 import dataclasses
 from typing import TYPE_CHECKING, Any
 
-from .gate import Gate, Said, read_text
+from .fields import read_text
+from .gate import Gate, Said
 
 if TYPE_CHECKING:
     from claude_agent_sdk import SdkMcpTool

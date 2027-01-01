@@ -192,6 +192,16 @@ class SqliteStore:
         with self._tx(write=False) as db:
             return self._get(db, intent_id)
 
+    def paid(self, payee: str, reference: str) -> int:
+        """What this payee got or is getting for this reference, less what came back."""
+        with self._tx(write=False) as db:
+            total: int = db.execute(
+                "SELECT COALESCE(SUM(net), 0) FROM spends "
+                "WHERE tenant=? AND payee=? AND reference_key=?",
+                (self._tenant, payee, reference_key(reference)),
+            ).fetchone()[0]
+            return total
+
     def approve(self, approval: Approval) -> None:
         with self._tx() as db:
             db.execute(
@@ -292,7 +302,8 @@ def _create(db: sqlite3.Connection, path: str) -> None:
 
 
 # SQLite must not be open across a fork: the child would believe it holds its parent's locks.
-# So every store lets go of its file first, and each side opens it again when it needs it.
+# So every store lets go of its file first, and each side opens it again when it needs it. This
+# follows SQLite's documentation: our fork test passes without it, so it proves nothing here.
 _stores: weakref.WeakSet[SqliteStore] = weakref.WeakSet()
 _paused: list[SqliteStore] = []
 

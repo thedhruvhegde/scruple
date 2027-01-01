@@ -30,7 +30,8 @@ from .types import (
 )
 
 # Tests in the sandbox, and live payments made before the agent last changed, count for a
-# tenth of a live payment. A judgement, until live results show how well they predict.
+# tenth of a live payment. A judgement, until live results show how well they predict. Sandbox
+# runs cost nothing, so together they never count for more than the prior does.
 INDIRECT = Fraction(1, 10)
 SPREAD = Fraction(128, 100)  # standard deviations of doubt charged for; 90% if it were normal
 
@@ -55,11 +56,11 @@ def posterior(prior: Prior, e: Evidence) -> tuple[float, float]:
     the agent would wipe out a bad record."""
     if not (0 < prior.rate < 1 and prior.worth > 0 and 0 <= prior.loss_share_bp <= 10_000):
         raise ValueError(f"{prior.peril}: needs 0 < rate < 1, worth > 0, loss share 0 to 10,000")
-    total = prior.worth + float(
-        e.live.payments + INDIRECT * (e.sandbox.payments + e.older.payments)
-    )
+    sandbox = min(float(INDIRECT), prior.worth / max(e.sandbox.payments, 1))
+    seen = float(e.live.payments + INDIRECT * e.older.payments)
+    total = prior.worth + seen + sandbox * e.sandbox.payments
     lost = e.live.losses.get(prior.peril, 0) + e.older.losses.get(prior.peril, 0)
-    bad = prior.rate * prior.worth + lost + float(INDIRECT * e.sandbox.losses.get(prior.peril, 0))
+    bad = prior.rate * prior.worth + lost + sandbox * e.sandbox.losses.get(prior.peril, 0)
     mean = min(bad / total, 1.0)
     return mean, math.sqrt(mean * (1 - mean) / (total + 1))
 
@@ -90,7 +91,9 @@ def price(
 ) -> tuple[Price, tuple[PerilPrice, ...]]:
     """`limit_minor` is the most that could be paid out on this payment, on top of `terms`.
     Every part is rounded up."""
-    loads, e = view.loads, view.evidence
+    loads = view.loads
+    e = replace(view.evidence, live=view.evidence.live.of_size(amount_minor),
+                older=view.evidence.older.of_size(amount_minor))  # fmt: skip
     if not (min(loads.shock, loads.capital_ratio, loads.cost_of_capital, loads.expense) >= 0
             and loads.expense < 1):  # fmt: skip
         raise ValueError("loads must not be negative, and expense must be below 1")
@@ -152,12 +155,18 @@ def quote(decision: Decision, intent: Intent, book: BookView, now: int) -> Quote
         price=cost,
         limit_minor=limit,
         terms=terms,
-        live_payments=book.evidence.live.payments,
+        live_payments=book.evidence.live.of_size(intent.amount_minor).payments,
         sandbox_payments=book.evidence.sandbox.payments,
         quoted_at=now,
         expires_at=decision.expires_at,
     )
-    return replace(q, id="quo_" + digest(q)[:24])
+    return replace(q, id=quote_id(q))
 
 
-__all__ = ["DEFAULT_LOADS", "DEFAULT_PRIORS", "INDIRECT", "SPREAD", "posterior", "price", "quote"]
+def quote_id(q: Quote) -> str:
+    """The id that belongs to this content. It shows that a quote was changed by mistake. It
+    does not stop someone who means to: they can work out the new id."""
+    return "quo_" + digest(replace(q, id=""))[:24]
+
+
+__all__ = ["DEFAULT_LOADS", "DEFAULT_PRIORS", "posterior", "price", "quote", "quote_id"]
