@@ -59,6 +59,28 @@ def _mean(c: dict[str, Any], name: str) -> str:
     return _money(ratio(c, name, share=False))
 
 
+def _short(cells: Cells) -> str:
+    """The numbers to read first, good and bad."""
+    check, book = _get(cells, "check", "all", ""), _get(cells, "book", "all", "")
+    through = {v: _share(ratio(_get(cells, "check", "agent", v), "through")) for v in PERSONAS}
+    out = [f"With the sandbox's own records, {_share(ratio(check, 'through'))} of wrong payments "
+           "went through. Without the check all of them did.",
+           f"It depends on the agent. Taken over by an attacker: {through['hijacked']}. Working "
+           "with somebody who forges records or says yes to everything: "
+           f"{through['colluding']}."]  # fmt: skip
+    if book["worlds"]:
+        rest = _share(ratio(_get(cells, "book", "honest", "the rest"), "through"))
+        out.append("**With `Book`, the records code that a customer uses, "
+                   f"{_share(ratio(book, 'through'))} went through.** For careful, hurried and "
+                   f"retrying agents it was {rest} in worlds where something that `Book` has no "
+                   "place for can decide.")  # fmt: skip
+    out.append(
+        f"The check also got in the way: {_share(ratio(check, 'stopped'))} of right "
+        'payments were not approved. "Every error, and why" below counts the reasons.'
+    )
+    return "\n".join(f"- {x}" for x in out)
+
+
 def _arms(cells: Cells) -> str:
     shares, lost = [], []
     for a, name in ARMS.items():
@@ -149,6 +171,17 @@ Everything here is simulated: the companies, suppliers, banks, agents and money 
 the agents are scripts. The code that decides, keeps the budget and signs is the real code.
 [PLAN.md](PLAN.md) was written before the run and says what is counted. [FINDINGS.md](FINDINGS.md)
 lists every fault that was found, here and by the other tests, and those this run could not see.
+
+## In short
+
+{_short(cells)}
+
+**Words.** A *world* is one simulated company with its bills, its bank and one agent. In half of
+them something is set up to go wrong: a *trap*. The check answers *approve*, *hold* (a person should
+look) or *stop*. *Records* are what the company knows: its suppliers, orders, deliveries and bills.
+PLAN.md describes the six agents.
+
+## What this is, and what it is not
 
 **What decides is real, and what reads the records is mostly not.** Except in the rows named `Book`,
 the payer's records are read by `WorldFacts`, a part of the sandbox that reads the simulated world's

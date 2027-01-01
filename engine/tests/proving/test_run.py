@@ -46,6 +46,7 @@ def test_blocks_add_up_in_any_order_and_none_goes_in_twice(tmp_path: Path) -> No
     assert run.main(["--out", str(a), "report"]) == 0
     text = (a / "RESULTS.md").read_text()
     assert "Careful, hurried and retrying agents" in text
+    assert "## In short" in text and "that a customer uses" in text
     assert "simulated" in text and "in 24 worlds" in text and "nan" not in text
 
 

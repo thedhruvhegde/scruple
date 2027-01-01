@@ -192,7 +192,7 @@ def large() -> str:
 <li>False records that agree with each other, and a yes from someone who did not look, are still the way in.</li>
 <li>The check also got in the way: 25.9% of the right payments were not approved. Most of those were parts of a bill, sent by the agent that splits payments.</li></ul>
 <ul class="list"><li><b>This is no error rate for a real company.</b> One project wrote the worlds, the grader and the check. “None” says that they agree.</li>
-<li>Here the check read the sandbox’s own records. With <code>Book</code>, the part that a customer would use today, 9.7% of wrong payments went through. It knows fewer kinds of record.</li>
+<li>Here the check read the sandbox’s own records. With <code>Book</code>, the part that a customer would use today, 9.7% of wrong payments went through. For the first three agents it was 0 of 2,403 where all the facts fit in it, and 11.3% where something else decided, such as a contract or an approver.</li>
 <li>The run was made twice. The first found faults, and this is the result after the repairs. <a href="{github("engine/results/proving/RESULTS.md")}">All the tables</a>, and <a href="{github("engine/results/proving/FINDINGS.md")}">every fault we found</a>.</li></ul></div>'''
 
 

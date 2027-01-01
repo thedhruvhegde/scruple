@@ -1,11 +1,27 @@
 # What the proving ground found
 
-We looked for payments that are wrong and approved, paid twice, over the budget or forgotten, in three ways. Everything is simulated, and no model was called. Almost every fault below has a test that failed when it was found. **If one of those tests passes today, the fault is repaired in this copy of the code.** To see:
+Scrumple checks a payment before an agent sends it. Here we tried to break that check. We looked for payments that are wrong and approved, paid twice, over the budget or forgotten. Everything is simulated, and no model was called.
+
+**In short.** The table has 28 numbers, and K7 and P1 are one fault seen twice. By the end of 1 January 2027 all but one (J-D11, harmless) were repaired. One known limit stays: if one process voids a payment while another is sending it, the budget can be passed. The tables of the large run are in [RESULTS.md](RESULTS.md).
+
+Four words you need:
+
+- The check answers **approve**, **hold** (a person should look) or **stop**.
+- A **mandate** is what the owner allows an agent to spend. Its **scale** says how small the units are that it counts in.
+- To **void** is to give back the budget of a payment that was never sent.
+- A **lease** is a part of the budget that an agent may spend on its own for a short time.
+
+## Look for yourself
 
 ```
 cd engine
-python -m pytest tests/proving -k found --no-cov
+python -m pytest tests/proving -k found --no-cov                     # the tests of the faults
+python -m scruple.proving.attack --seed 1 --tries 2000               # a search for new ones
+python -m scruple.proving.differential remote 100                    # two parts that must agree
+python -m scruple.proving.run show 3 check                           # one world of the large run
 ```
+
+Almost every fault below has a test that failed when it was found. A test that passes today means that the fault is repaired in this copy of the code.
 
 ## Faults
 
@@ -56,7 +72,7 @@ Each run is a short list of payments, yeses, voids, restarts and bank failures, 
 | Payers at once, some killed, store in memory | 8,000 | 0, and at most 8 known |
 | The same, each with the SQLite file open | 2,000 | 0, and at most 2 known |
 
-Measured on 1 January 2027 on the repaired code. The HTTP row also has the repairs of J-D9 and J-D10, which this very pair found in the code that was already repaired once. Before any repair it gave 5 wrong in 800. About half of the questions to Python and TypeScript are refused by both, and the two reasons are not compared. The HTTP runs leave out refunds and anything after the first day.
+Measured on 1 January 2027 on the repaired code. The HTTP row also has the repairs of J-D9 and J-D10, which this very pair found in the code that was already repaired once. Before any repair it gave 5 wrong in 800. A last check of 400 more HTTP runs, on the code with every repair in it, met J-D11 once more and nothing else. About half of the questions to Python and TypeScript are refused by both, and the two reasons are not compared. The HTTP runs leave out refunds and anything after the first day.
 
 The rules are: never over the budget, never paid twice, never more for an order than it is for, never without a signed yes, and no money that the store forgot. The rule about orders was added after a review showed that the others miss a bill paid under two ids.
 

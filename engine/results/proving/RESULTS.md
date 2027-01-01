@@ -5,6 +5,20 @@ the agents are scripts. The code that decides, keeps the budget and signs is the
 [PLAN.md](PLAN.md) was written before the run and says what is counted. [FINDINGS.md](FINDINGS.md)
 lists every fault that was found, here and by the other tests, and those this run could not see.
 
+## In short
+
+- With the sandbox's own records, 4.66% (4.57 to 4.75) of wrong payments went through. Without the check all of them did.
+- It depends on the agent. Taken over by an attacker: 0.55% (0.51 to 0.59). Working with somebody who forges records or says yes to everything: 51.8% (51.2 to 52.4).
+- **With `Book`, the records code that a customer uses, 9.72% (9.44 to 10.0) went through.** For careful, hurried and retrying agents it was 11.3% (10.6 to 12.0) in worlds where something that `Book` has no place for can decide.
+- The check also got in the way: 25.9% (25.6 to 26.2) of right payments were not approved. "Every error, and why" below counts the reasons.
+
+**Words.** A *world* is one simulated company with its bills, its bank and one agent. In half of
+them something is set up to go wrong: a *trap*. The check answers *approve*, *hold* (a person should
+look) or *stop*. *Records* are what the company knows: its suppliers, orders, deliveries and bills.
+PLAN.md describes the six agents.
+
+## What this is, and what it is not
+
 **What decides is real, and what reads the records is mostly not.** Except in the rows named `Book`,
 the payer's records are read by `WorldFacts`, a part of the sandbox that reads the simulated world's
 own tables. A customer uses `Book`, which knows fewer kinds of record. Only the client in the same
