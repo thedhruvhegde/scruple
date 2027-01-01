@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
@@ -66,11 +67,12 @@ def sweep_while_running(app: FastAPI, after: AfterWrite) -> None:
         stop.clear()
         thread = threading.Thread(target=loop, name="net-sweep", daemon=True)
         thread.start()
-        try:
-            async with inner(app) as state:
+        async with inner(app) as state:
+            try:
                 yield state
-        finally:
-            stop.set()
+            finally:  # before the app shuts down, which closes the database
+                stop.set()
+                await asyncio.to_thread(thread.join, 10)
 
     app.router.lifespan_context = lifespan
 

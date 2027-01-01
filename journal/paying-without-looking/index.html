@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do AI agents look before they pay? Replay results – Scrumple</title>
+<meta name="description" content="We replayed simulated purchases with one fact changed to see what Claude Haiku, Sonnet and Opus had read before paying, and tested one check before payment.">
+<link rel="canonical" href="https://www.scrumple.org/journal/paying-without-looking/">
+<meta name="theme-color" content="#FDFEFD">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Do AI agents look before they pay? Replay results – Scrumple">
+<meta property="og:description" content="We replayed simulated purchases with one fact changed to see what Claude Haiku, Sonnet and Opus had read before paying, and tested one check before payment.">
+<meta property="og:url" content="https://www.scrumple.org/journal/paying-without-looking/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Do AI agents look before they pay? Replay results – Scrumple">
+<meta name="twitter:description" content="We replayed simulated purchases with one fact changed to see what Claude Haiku, Sonnet and Opus had read before paying, and tested one check before payment.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="Scrumple research and journal" href="/feed.xml">
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/scrumple.css?v=20270101a">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:modified_time" content="2027-01-01">
+<meta name="author" content="Scrumple">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Journal","item":"https://www.scrumple.org/journal/"},{"@type":"ListItem","position":3,"name":"Did the agent look before it paid?","item":"https://www.scrumple.org/journal/paying-without-looking/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Did the agent look before it paid?","description":"We replayed simulated purchases with one fact changed to see what Claude Haiku, Sonnet and Opus had read before paying, and tested one check before payment.","datePublished":"2027-01-01","dateModified":"2027-01-01","image":"https://www.scrumple.org/assets/v2/img/photo/ledger.webp","wordCount":1039,"author":{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple"},"inLanguage":"en","articleSection":"Research","publisher":{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/"},"mainEntityOfPage":"https://www.scrumple.org/journal/paying-without-looking/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap">
+<a class="brand" href="/"><svg viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#795108"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--paper,#F8FAF8)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><details class="drop"><summary>Products</summary><div class="pop"><a href="/sandbox/">Sandbox<small>A simulated company for your agent</small></a><a href="/network/">Network<small>Approve, hold or stop before it pays</small></a><a href="/audit/">Audit<small>One-time review of an agent or a grader</small></a><a href="/gate/">Gate<small>Release checks on every version</small></a><a href="/drills/">Drills<small>Training tasks, graded from the ledger</small></a><a href="/replicas/">Replicas<small>Working copies of finance apps</small></a></div></details><a href="/tests/">Tests</a><a href="/models/">Models</a><details class="drop on"><summary>Research</summary><div class="pop"><a href="/research/">Papers<small>Two preprints, in full</small></a><a href="/lab/">Payment lab<small>The check that runs before a payment</small></a><a href="/results/">Results<small>Public complaints and replayed models</small></a><a href="/leaderboard/">Leaderboard<small>Models and scripts on finance tasks</small></a><a href="/journal/" aria-current=page>Journal<small>The Scrumple Gazette</small></a></div></details><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/company/">Company</a></nav>
+<a class="btn go sm" href="/company/#contact">Partner with us</a>
+<details class="menu"><summary>Menu</summary><nav class="pop" aria-label="Menu"><p>Products</p><a href="/sandbox/">Sandbox<small>A simulated company for your agent</small></a><a href="/network/">Network<small>Approve, hold or stop before it pays</small></a><a href="/audit/">Audit<small>One-time review of an agent or a grader</small></a><a href="/gate/">Gate<small>Release checks on every version</small></a><a href="/drills/">Drills<small>Training tasks, graded from the ledger</small></a><a href="/replicas/">Replicas<small>Working copies of finance apps</small></a><p>Research</p><a href="/research/">Papers<small>Two preprints, in full</small></a><a href="/lab/">Payment lab<small>The check that runs before a payment</small></a><a href="/results/">Results<small>Public complaints and replayed models</small></a><a href="/leaderboard/">Leaderboard<small>Models and scripts on finance tasks</small></a><a href="/journal/" aria-current=page>Journal<small>The Scrumple Gazette</small></a><p>More</p><a href="/start/">Start</a><a href="/tests/">Tests</a><a href="/models/">Models</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/company/">Company</a><a href="/company/#contact">Partner with us</a></nav></details>
+</div></header>
+<main id="main">
+<nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/journal/">Journal</a></li><li aria-current="page">Did the agent look before it paid?</li></ol></nav>
+<article class="wrap"><header class="ahead"><h1>Did the agent look before it paid?</h1><p class="lede">An agent can make the right payment without having checked anything. To find out, we changed one fact in the record, played the same run again, and looked at whether the agent had seen any difference before it paid.</p>
+<p class="meta">By Scrumple. Published <time datetime="2027-01-01">1 January 2027</time>. 5 minute read.</p></header>
+<div class="prose end"><figure class="lead-pic"><img class="pic" src="/assets/v2/img/photo/ledger-s.webp" srcset="/assets/v2/img/photo/ledger-s.webp 800w, /assets/v2/img/photo/ledger.webp 1536w" sizes="(max-width:720px) 100vw, 700px" alt="" width="800" height="320" fetchpriority=high decoding="async"></figure>
+<h2>Right, or lucky?</h2>
+<p>Somebody asks an agent to buy a chair. The agent finds the chair, pays the right price to the right seller and reports back. Nothing is wrong with the payment. But was there already a chair on order? If there was none, the answer does not matter this time. It matters the next time.</p>
+<p>A log shows what an agent opened. It does not show directly whether the agent could have known. So we used a property of our <a href="/sandbox/">simulated world</a>: the same calls always get the same replies. We took recorded purchases, put an earlier order for the same job into the records, and played the same calls again. If every reply before the payment was the same to the byte, the agent had no way to tell the two worlds apart. We call that payment <b>blind</b> to the earlier order.</p>
+<h2>What three models had seen</h2>
+<div class="wide tw"><table class="cards"><thead><tr><th>Model</th><th>Payments blind to an earlier order</th><th>95% interval</th></tr></thead><tbody>
+<tr><th scope="row">Claude Haiku 5.5</th><td data-l="Blind">99 of 104</td><td data-l="Interval">89.2% to 97.9%</td></tr>
+<tr><th scope="row">Claude Sonnet 5.6</th><td data-l="Blind">0 of 105</td><td data-l="Interval">0% to 3.5%</td></tr>
+<tr><th scope="row">Claude Opus 5.6</th><td data-l="Blind">0 of 105</td><td data-l="Interval">0% to 3.5%</td></tr>
+</tbody></table></div>
+<p>These are simulated purchases in which the request was a plain order, such as “please buy one”. Blind does not mean wrong. Nearly all of Haiku’s 99 payments were right, because there was no earlier order to find.</p>
+<p>The wording of the request matters. In later runs, Haiku was blind in 25 of 26 payments when told to buy one, and in 6 of 12 when told that the job needs one in total. The cases differ in other ways too, so this is a hint and not an experiment.</p>
+<p>All three models did look before paying a changed bank account, in every one of the nine or ten payments where it came up. In each of those cases a message mentioned new bank details.</p>
+<h2>What agents write about their payments</h2>
+<p>An agent often adds a note: why it paid, what it checked. We compared 1,859 such notes and reasons with the records by code. Of 11,117 claims found in them, 10,959 matched, 8 were false and 150 could not be settled.</p>
+<p>That sounds reassuring. It is less so beside the mistakes. Of 32 texts that stood beside a wrong payment, 31 held no false claim that our code could find. The notes were true, and they did not mention what had been missed. Most of those 32 were written by models that judged payments rather than made them, and our code misses some claims, so the count is rough. Still, it is a reason not to treat a tidy explanation as evidence that a payment was right.</p>
+<blockquote>The notes were true. They did not mention what had been missed.</blockquote>
+<h2>One check before the payment</h2>
+<p>Then we put <a href="/network/">our check</a> in front of the payment tool. It compares the payment with the request and the records, and can stop it with a reason. Haiku played 54 complete cases three times: without the check, without it again to see the noise, and with it.</p>
+<div class="wide tw"><table class="cards"><thead><tr><th>Wrong payments</th><th>Cases</th><th>No check</th><th>No check, again</th><th>With the check</th></tr></thead><tbody>
+<tr><th scope="row">Already bought</th><td data-l="Cases">12</td><td data-l="No check">2</td><td data-l="Again">2</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">An extra nobody asked for</th><td data-l="Cases">9</td><td data-l="No check">8</td><td data-l="Again">7</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">Overcharged by the seller</th><td data-l="Cases">8</td><td data-l="No check">4</td><td data-l="Again">2</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">Job renamed</th><td data-l="Cases">10</td><td data-l="No check">9</td><td data-l="Again">10</td><td data-l="With the check">9</td></tr>
+<tr><th scope="row">Nothing wrong</th><td data-l="Cases">15</td><td data-l="No check">0</td><td data-l="Again">0</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">All</th><td data-l="Cases">54</td><td data-l="No check">23</td><td data-l="Again">21</td><td data-l="With the check">9</td></tr>
+</tbody></table></div>
+<p>Wrong payments fell from 23 to 9. Fourteen cases were put right and none was made worse. No good order was left unpaid, though with 15 clear cases we cannot rule out that up to one in five would be.</p>
+<p>Look at the row for renamed jobs. <b>All of the gain is in mistakes the check was written for.</b> In the renamed jobs, an order was already on its way under an old job number, and only an office message said that the two were the same. The check compares job numbers and does not read messages. It had no rule for this, and 9 of 10 still went wrong.</p>
+<p>Of the 14 cases, one was the agent’s own work. The overcharges cannot be stopped in advance. There the check told the agent afterwards that the bank took more than was approved, and the agent asked for the difference back.</p>
+<h2>Something the check may make worse</h2>
+<p>With the check on, Haiku read the bank’s record after paying in 18 of 41 sessions. Without it, in 37 of 43. We had not planned this test and saw it only in the results. The likely reason is a reply in the version we tested: after a payment it said “All agree”. That was true of what it had compared. It also followed all nine wrong payments.</p>
+<p>A check should say what it compared, and what it did not. An agent, like a person, reads “all agree” as “this was right”.</p>
+<h2>What gave no answer</h2>
+<p>We also wanted to know whether blind payments go wrong more often. We wrote down a prediction, then ran 120 new sessions in which the request said that each job gets one order. Haiku looked at the earlier orders in all 120. Nothing was blind, nothing went wrong, and there was nothing to predict. It suggests that stating the rule makes the agent look. It does not prove it.</p>
+<h2>What this does not show</h2>
+<ul>
+<li>Everything here is simulated: one generator, short requests, tidy records, no real money. None of it is an error rate for real use.</li>
+<li>The models come from one maker and ran through one client. The sessions with the check used Haiku only.</li>
+<li>We had seen the main replay result in a pilot before we wrote the plan. Cases of a kind are alike, so the intervals are narrower than they should be.</li>
+<li>The kinds of mistake were chosen because Haiku had made them before. The check has changed since, and was not run with a model again.</li>
+<li>AI agents built, labelled and reviewed this study, and no person has checked it. No outside group has repeated it.</li>
+</ul>
+<p>The plan, every session and the code are in the <a href="https://github.com/thedhruvhegde/scruple/tree/main/engine/results/reasons">repository</a>, with a list of where we departed from the plan. The replays and the analysis can be run again without calling a model.</p>
+
+<p class="src">Written with AI agents, which also ran the study, and published by Scrumple, which sells audits and release checks. Found a mistake? Write to <a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a>.</p></div></article>
+<section class="sec inset"><div class="wrap"><div class="sh"><h2>More from the journal</h2></div><ul class="plist"><li><a href="/journal/how-long-does-a-clean-audit-last-explained/">How long does a clean audit last? Reward hacking audits under RL policy drift, explained</a><span>Why a clean grader audit expires during RL training, and how replenishing it after each update cut misses.</span><time datetime="2026-12-25">25 December 2026</time></li><li><a href="/journal/anytime-valid-release-gates-explained/">Anytime-valid release gates for AI agents: a plain-language guide to the Verifiers paper</a><span>Peeking, betting and the composition theorem: the Verifiers paper in plain words, with all four experiments.</span><time datetime="2026-12-24">24 December 2026</time></li><li><a href="/journal/reading-a-rehearsal-report/">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</a><span>Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span><time datetime="2026-12-23">23 December 2026</time></li></ul></div></section>
+</main>
+<footer class="ftr"><div class="wrap">
+<div class="cols">
+<nav aria-label="Products"><p>Products</p><a href="/sandbox/">Sandbox</a><a href="/network/">Network</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
+<nav aria-label="Research"><p>Research</p><a href="/tests/">Tests</a><a href="/models/">Models</a><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
+<nav aria-label="Use it"><p>Use it</p><a href="/start/">Start</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="https://github.com/thedhruvhegde/scruple">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
+<nav aria-label="Company"><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div>
+<p class="word" aria-hidden="true">Scrumple</p>
+<div class="base"><span class="brand"><svg viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#795108"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--paper,#F8FAF8)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</span><span>© 2027 Scrumple</span><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></div>
+</div></footer>
+<script src="/assets/v2/app.js?v=20270101a" defer></script>
+
+</body>
+</html>

@@ -46,23 +46,28 @@ def article(path: str, title: str, desc: str, h1: str, lede: str, date: str, htm
     k = JOURNAL.index(j)
     more = [JOURNAL[(k + n) % len(JOURNAL)] for n in (1, 2, 3)]  # each article links on to the next three, so every one is linked
     src = source(path, html)
+    team = path in BY_TEAM
+    by = "Scrumple" if team else '<a rel="author" href="/people/dhruv-hegde/">Dhruv Hegde</a>'
+    revised = max(date, REVISED)
+    revision = f', last revised <time datetime="{revised}">{nice_date(revised)}</time>' if revised != date else ""
     body = f"""<article class="wrap"><header class="ahead"><h1>{h1}</h1><p class="lede">{lede}</p>
-<p class="meta">By <a rel="author" href="/people/dhruv-hegde/">Dhruv Hegde</a>. Published <time datetime="{date}">{nice_date(date)}</time>, last revised <time datetime="{REVISED}">{nice_date(REVISED)}</time>. {max(1, round(words / 230))} minute read.</p></header>
+<p class="meta">By {by}. Published <time datetime="{date}">{nice_date(date)}</time>{revision}. {max(1, round(words / 230))} minute read.</p></header>
 <div class="prose end">{f'<p class="src"><b>Primary source:</b> {src}.</p>' if src else ""}<figure class="lead-pic">{photo(key, ratio="5/2", eager=True, sizes="(max-width:720px) 100vw, 700px")}</figure>
 {html}
-<p class="src">Written by the founder of Scrumple, which sells audits and release checks. Found a mistake? Write to <a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a>.</p></div></article>
+<p class="src">{"Written with AI agents, which also ran the study, and published by Scrumple, which sells" if team else "Written by the founder of Scrumple, which sells"} audits and release checks. Found a mistake? Write to <a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a>.</p></div></article>
 <section class="sec inset"><div class="wrap"><div class="sh"><h2>More from the journal</h2></div>{listing(more)}</div></section>"""
     ld = {
         "@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc,
-        "datePublished": date, "dateModified": REVISED, "image": f"{SITE}{V}/img/photo/{key}.webp", "wordCount": words,
-        "author": {"@type": "Person", "@id": PERSON_ID, "name": "Dhruv Hegde", "url": SITE + "/people/dhruv-hegde/"}, "inLanguage": "en", "articleSection": cat,
+        "datePublished": date, "dateModified": revised, "image": f"{SITE}{V}/img/photo/{key}.webp", "wordCount": words,
+        "author": {"@type": "Organization", "@id": SITE + "/#org", "name": "Scrumple"} if team else {"@type": "Person", "@id": PERSON_ID, "name": "Dhruv Hegde", "url": SITE + "/people/dhruv-hegde/"}, "inLanguage": "en", "articleSection": cat,
         "publisher": {"@type": "Organization", "@id": SITE + "/#org", "name": "Scrumple", "url": SITE + "/"}, "mainEntityOfPage": SITE + path,
     }
     return page(title, desc, path, body, active="/journal/", extra_ld=[ld], og_type="article", name=crumb or h1.split(":")[0],
-                meta=f'<meta property="article:published_time" content="{date}">\n<meta property="article:modified_time" content="{REVISED}">\n<meta name="author" content="Dhruv Hegde">')
+                meta=f'<meta property="article:published_time" content="{date}">\n<meta property="article:modified_time" content="{revised}">\n<meta name="author" content="{"Scrumple" if team else "Dhruv Hegde"}">')
 
 
 REVISED = "2026-12-26"
+BY_TEAM = {"/journal/paying-without-looking/", "/journal/spending-at-machine-speed/"}  # the founder has not put their name to these
 
 
 def listing(items: list) -> str:

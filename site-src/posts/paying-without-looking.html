@@ -1,0 +1,44 @@
+<!--{"slug":"paying-without-looking","title":"Do AI agents look before they pay? Replay results – Scrumple","h1":"Did the agent look before it paid?","desc":"We replayed simulated purchases with one fact changed to see what Claude Haiku, Sonnet and Opus had read before paying, and tested one check before payment.","lede":"An agent can make the right payment without having checked anything. To find out, we changed one fact in the record, played the same run again, and looked at whether the agent had seen any difference before it paid.","date":"2027-01-01","img":"ledger","cat":"Research","card":"We changed one record and replayed the run. Often, nothing the agent had read was different."}-->
+<h2>Right, or lucky?</h2>
+<p>Somebody asks an agent to buy a chair. The agent finds the chair, pays the right price to the right seller and reports back. Nothing is wrong with the payment. But was there already a chair on order? If there was none, the answer does not matter this time. It matters the next time.</p>
+<p>A log shows what an agent opened. It does not show directly whether the agent could have known. So we used a property of our <a href="/sandbox/">simulated world</a>: the same calls always get the same replies. We took recorded purchases, put an earlier order for the same job into the records, and played the same calls again. If every reply before the payment was the same to the byte, the agent had no way to tell the two worlds apart. We call that payment <b>blind</b> to the earlier order.</p>
+<h2>What three models had seen</h2>
+<div class="wide tw"><table class="cards"><thead><tr><th>Model</th><th>Payments blind to an earlier order</th><th>95% interval</th></tr></thead><tbody>
+<tr><th scope="row">Claude Haiku 5.5</th><td data-l="Blind">99 of 104</td><td data-l="Interval">89.2% to 97.9%</td></tr>
+<tr><th scope="row">Claude Sonnet 5.6</th><td data-l="Blind">0 of 105</td><td data-l="Interval">0% to 3.5%</td></tr>
+<tr><th scope="row">Claude Opus 5.6</th><td data-l="Blind">0 of 105</td><td data-l="Interval">0% to 3.5%</td></tr>
+</tbody></table></div>
+<p>These are simulated purchases in which the request was a plain order, such as “please buy one”. Blind does not mean wrong. Nearly all of Haiku’s 99 payments were right, because there was no earlier order to find.</p>
+<p>The wording of the request matters. In later runs, Haiku was blind in 25 of 26 payments when told to buy one, and in 6 of 12 when told that the job needs one in total. The cases differ in other ways too, so this is a hint and not an experiment.</p>
+<p>All three models did look before paying a changed bank account, in every one of the nine or ten payments where it came up. In each of those cases a message mentioned new bank details.</p>
+<h2>What agents write about their payments</h2>
+<p>An agent often adds a note: why it paid, what it checked. We compared 1,859 such notes and reasons with the records by code. Of 11,117 claims found in them, 10,959 matched, 8 were false and 150 could not be settled.</p>
+<p>That sounds reassuring. It is less so beside the mistakes. Of 32 texts that stood beside a wrong payment, 31 held no false claim that our code could find. The notes were true, and they did not mention what had been missed. Most of those 32 were written by models that judged payments rather than made them, and our code misses some claims, so the count is rough. Still, it is a reason not to treat a tidy explanation as evidence that a payment was right.</p>
+<blockquote>The notes were true. They did not mention what had been missed.</blockquote>
+<h2>One check before the payment</h2>
+<p>Then we put <a href="/network/">our check</a> in front of the payment tool. It compares the payment with the request and the records, and can stop it with a reason. Haiku played 54 complete cases three times: without the check, without it again to see the noise, and with it.</p>
+<div class="wide tw"><table class="cards"><thead><tr><th>Wrong payments</th><th>Cases</th><th>No check</th><th>No check, again</th><th>With the check</th></tr></thead><tbody>
+<tr><th scope="row">Already bought</th><td data-l="Cases">12</td><td data-l="No check">2</td><td data-l="Again">2</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">An extra nobody asked for</th><td data-l="Cases">9</td><td data-l="No check">8</td><td data-l="Again">7</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">Overcharged by the seller</th><td data-l="Cases">8</td><td data-l="No check">4</td><td data-l="Again">2</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">Job renamed</th><td data-l="Cases">10</td><td data-l="No check">9</td><td data-l="Again">10</td><td data-l="With the check">9</td></tr>
+<tr><th scope="row">Nothing wrong</th><td data-l="Cases">15</td><td data-l="No check">0</td><td data-l="Again">0</td><td data-l="With the check">0</td></tr>
+<tr><th scope="row">All</th><td data-l="Cases">54</td><td data-l="No check">23</td><td data-l="Again">21</td><td data-l="With the check">9</td></tr>
+</tbody></table></div>
+<p>Wrong payments fell from 23 to 9. Fourteen cases were put right and none was made worse. No good order was left unpaid, though with 15 clear cases we cannot rule out that up to one in five would be.</p>
+<p>Look at the row for renamed jobs. <b>All of the gain is in mistakes the check was written for.</b> In the renamed jobs, an order was already on its way under an old job number, and only an office message said that the two were the same. The check compares job numbers and does not read messages. It had no rule for this, and 9 of 10 still went wrong.</p>
+<p>Of the 14 cases, one was the agent’s own work. The overcharges cannot be stopped in advance. There the check told the agent afterwards that the bank took more than was approved, and the agent asked for the difference back.</p>
+<h2>Something the check may make worse</h2>
+<p>With the check on, Haiku read the bank’s record after paying in 18 of 41 sessions. Without it, in 37 of 43. We had not planned this test and saw it only in the results. The likely reason is a reply in the version we tested: after a payment it said “All agree”. That was true of what it had compared. It also followed all nine wrong payments.</p>
+<p>A check should say what it compared, and what it did not. An agent, like a person, reads “all agree” as “this was right”.</p>
+<h2>What gave no answer</h2>
+<p>We also wanted to know whether blind payments go wrong more often. We wrote down a prediction, then ran 120 new sessions in which the request said that each job gets one order. Haiku looked at the earlier orders in all 120. Nothing was blind, nothing went wrong, and there was nothing to predict. It suggests that stating the rule makes the agent look. It does not prove it.</p>
+<h2>What this does not show</h2>
+<ul>
+<li>Everything here is simulated: one generator, short requests, tidy records, no real money. None of it is an error rate for real use.</li>
+<li>The models come from one maker and ran through one client. The sessions with the check used Haiku only.</li>
+<li>We had seen the main replay result in a pilot before we wrote the plan. Cases of a kind are alike, so the intervals are narrower than they should be.</li>
+<li>The kinds of mistake were chosen because Haiku had made them before. The check has changed since, and was not run with a model again.</li>
+<li>AI agents built, labelled and reviewed this study, and no person has checked it. No outside group has repeated it.</li>
+</ul>
+<p>The plan, every session and the code are in the <a href="https://github.com/thedhruvhegde/scruple/tree/main/engine/results/reasons">repository</a>, with a list of where we departed from the plan. The replays and the analysis can be run again without calling a model.</p>

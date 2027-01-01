@@ -23,8 +23,18 @@ _r, _m = (json.loads((ROOT / f"engine/results/foresight/{k}.json").read_text())[
 
 _p = {k: json.loads((ROOT / f"engine/results/payrun/{k}.json").read_text())["summary"] for k in ("opus", "sonnet", "haiku")}
 _d = {k: json.loads((ROOT / f"engine/results/desk/{k}.json").read_text())["summary"] for k in ("opus", "sonnet", "haiku")}
+_bl = {k: json.loads((ROOT / "engine/results/reasons/blind.json").read_text())["agents"][k]["facts"]["earlier_order"]["blind"] for k in ("haiku", "sonnet", "opus")}
+_s4 = json.loads((ROOT / "engine/results/reasons/study4.json").read_text())["analysis"]["wrong_payment"]
 
 CLAIMS = [
+    {"id": "blind", "claim": f"Told to buy one of something, Claude Haiku had seen nothing that would show an earlier order before {_bl['haiku']['k']} of {_bl['haiku']['n']} simulated payments. Sonnet and Opus had looked every time.",
+     "value": tuple((_bl[k]["k"], _bl[k]["n"]) for k in ("haiku", "sonnet", "opus")), "expect": ((99, 104), (0, 105), (0, 105)),
+     "source": "engine/results/reasons/blind.json", "version": "checkout runs, seed 2", "date": "2027-01-01", "scope": "Recorded runs played again with one fact changed.",
+     "limits": "Nearly all of these payments were right. With other wording, Haiku looked more often. A pilot had shown the result before the plan was written."},
+    {"id": "check-before", "claim": f"With a check before payment, Claude Haiku made {_s4['on']['k']} wrong payments in {_s4['on']['n']} simulated cases, against {_s4['off']['k']} and {_s4['off_again']['k']} without it.",
+     "value": tuple(_s4[k]["k"] for k in ("off", "off_again", "on")) + (_s4["on"]["n"],), "expect": (23, 21, 9, 54),
+     "source": "engine/results/reasons/study4.json", "version": "study 4, seed 33", "date": "2027-01-01", "scope": "One model, the same cases three times.",
+     "limits": "All of the gain is in mistakes the check was written for. On renamed jobs, which it has no rule for, 9 of 10 still went wrong."},
     {"id": "payrun", "claim": f"In a simulated pay run, Claude Opus got {_p['opus']['pass']['k']} of {_p['opus']['pass']['n']} test bills right, Sonnet {_p['sonnet']['pass']['k']} and Haiku {_p['haiku']['pass']['k']}.",
      "value": tuple(_p[k]["pass"]["k"] for k in ("opus", "sonnet", "haiku")), "expect": (141, 137, 136),
      "source": "engine/results/payrun/opus.json", "version": "pay run benchmark 1.0, seed 5", "date": "2026-12-30", "scope": "Two runs of 144 bills per model. Half the bills are tests.",

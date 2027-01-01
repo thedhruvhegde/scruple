@@ -166,7 +166,7 @@ def paper_row(p: dict, abstract: bool = False) -> str:
 
 
 def index() -> str:
-    from journal import listing
+    from journal import BY_TEAM, listing
     rows = "".join(paper_row(p, abstract=True) for p in PAPERS)
     uses = """<ul class="list"><li><a href="/gate/">Gate</a> uses the release statistics from the Verifiers paper.</li><li><a href="/drills/">Drills</a> and <a href="/replicas/">Replicas</a> are graded by its ledger checks.</li>
 <li><a href="/audit/">Audit</a> uses the drift results to set how often a grader is checked again.</li></ul>"""
@@ -225,12 +225,12 @@ def paper_page(p: dict):
 
 
 def person() -> str:
-    from journal import listing
+    from journal import BY_TEAM, listing
     from layout import PERSON
     soft = """<ul class="plist"><li><a href="https://github.com/thedhruvhegde/scruple">The Scrumple engine and website, on GitHub</a></li><li><a href="/demo/">Ledgerline, the accounts-payable replica</a></li><li><a href="/leaderboard/">The finance-agent leaderboard</a></li><li><a href="/results/">Results on real complaints and real models</a></li></ul>"""
     body = (intro("Dhruv Hegde", "Founder of Scrumple. Computer Science and Mathematics, University of Michigan. Works on verifiers, release gates and reinforcement-learning environments for AI agents that move money.",
                   btn("Email Dhruv", "mailto:" + EMAIL, True) + btn("GitHub", "https://github.com/thedhruvhegde"), None, plate("person", "Dhruv Hegde", "Founder", "Scrumple"))
-            + sec("Papers", "".join(paper_row(p) for p in PAPERS)) + sec("Articles", listing(JOURNAL), inset=True) + sec("Software and data", soft))
+            + sec("Papers", "".join(paper_row(p) for p in PAPERS)) + sec("Articles", listing([j for j in JOURNAL if j[0] not in BY_TEAM]), inset=True) + sec("Software and data", soft))
     prof = {"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {k: v for k, v in PERSON.items() if k != "@context"}, "url": SITE + "/people/dhruv-hegde/"}
     return page("Dhruv Hegde, founder – Scrumple",
                 "Dhruv Hegde founded Scrumple and studies at the University of Michigan: verifiers, release gates and RL environments for AI agents that move money.",
