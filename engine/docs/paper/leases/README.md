@@ -1,6 +1,6 @@
 # Spending at Machine Speed: budget leases for agent micropayments
 
-Preprint, January 1, 2027. No real money moved in any experiment.
+Draft, January 1, 2027, not yet reviewed by a person. No real money moved in any experiment.
 
 - `leases.tex`, `leases.bib`, `leases.pdf`: the paper
 - `data/`: every result the paper uses. `load`, `group`, `pgbench`, `kill`, `planted`, `empty` and `stale` come from `experiments.py`. `million*`, `model_check` and `sizing` are copies of the files in `results/leases/`

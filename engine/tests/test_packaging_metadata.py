@@ -81,9 +81,9 @@ def test_dev_extra_mirrors_the_dev_group() -> None:
 
 
 def test_sdist_keeps_data_and_results_out() -> None:
-    include = _project()["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
-    assert "/scruple" in include and "/pyproject.toml" in include
+    include = _project()["tool"]["hatch"]["build"]["targets"]["sdist"]["only-include"]
+    assert "scruple" in include and "pyproject.toml" in include
     for path in include:
-        assert (ROOT / path.lstrip("/")).exists(), path
-    for private in ("/data", "/results", "/site", "/.scruple", "/tests"):
+        assert (ROOT / path).exists(), path
+    for private in ("data", "results", "site", ".scruple", "tests"):
         assert private not in include

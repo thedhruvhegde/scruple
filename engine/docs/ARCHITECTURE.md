@@ -524,3 +524,6 @@ each fact about a payment must agree with whoever has the right to decide that f
 Guides: [START](pay/START.md), [CORE](pay/CORE.md), [LEASES](pay/LEASES.md),
 [WORLD](world/WORLD.md), [API](net/API.md), [CONNECT](net/CONNECT.md),
 [DEBUGGER](debugger/DEBUGGER.md), [COVER](cover/COVER.md).
+
+Tried by [the proving ground](../results/proving/FINDINGS.md) (`scruple/proving`): large simulated
+runs, pairs of parts that must agree, and a search for attacks. It is not shipped.
