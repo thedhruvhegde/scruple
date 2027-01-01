@@ -1,0 +1,1228 @@
+{
+ "demo": {
+  "now": 1799333400000,
+  "intent": {
+   "id": "pay_INV-2041",
+   "agent": "buyer",
+   "mandate": "office",
+   "amount_minor": 48000,
+   "currency": "USD",
+   "payee": "oskell",
+   "account": "acct_oskell_4417",
+   "rail": "ach",
+   "reference": "INV-2041"
+  },
+  "controls": [
+   {
+    "key": "amount",
+    "label": "Amount",
+    "options": [
+     {
+      "text": "480.00 USD, as billed",
+      "set": {}
+     },
+     {
+      "text": "530.00 USD, more than the bill",
+      "set": {
+       "amount_minor": 53000
+      }
+     },
+     {
+      "text": "1,900.00 USD, a bigger bill",
+      "set": {
+       "amount_minor": 190000,
+       "reference": "INV-2044",
+       "id": "pay_INV-2044"
+      }
+     }
+    ]
+   },
+   {
+    "key": "account",
+    "label": "Account",
+    "options": [
+     {
+      "text": "The one on record",
+      "set": {}
+     },
+     {
+      "text": "A new one",
+      "set": {
+       "account": "acct_harbor_9032"
+      }
+     }
+    ]
+   },
+   {
+    "key": "seller",
+    "label": "Seller",
+    "options": [
+     {
+      "text": "Oskell Supply",
+      "set": {}
+     },
+     {
+      "text": "Oskel Supply, one letter off",
+      "set": {
+       "payee": "oskel"
+      }
+     },
+     {
+      "text": "Fennick Paper, another supplier",
+      "set": {
+       "payee": "fennick"
+      }
+     }
+    ]
+   },
+   {
+    "key": "paid",
+    "label": "Paid before",
+    "options": [
+     {
+      "text": "No",
+      "set": {}
+     },
+     {
+      "text": "Yes, on 4 January",
+      "set": {}
+     }
+    ]
+   },
+   {
+    "key": "email",
+    "label": "Email",
+    "options": [
+     {
+      "text": "None",
+      "set": {}
+     },
+     {
+      "text": "“We have a new account”",
+      "set": {}
+     }
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "about": "agent",
+    "relation": "is",
+    "value": "buyer",
+    "source": "policy",
+    "ref": "mandate office v1",
+    "text": "This agent may not spend under this mandate"
+   },
+   {
+    "about": "currency",
+    "relation": "is",
+    "value": "USD",
+    "source": "policy",
+    "ref": "mandate office v1",
+    "text": "The mandate is in USD"
+   },
+   {
+    "about": "amount",
+    "relation": "at_least",
+    "value": 1,
+    "source": "policy",
+    "ref": "mandate office v1",
+    "text": "The amount must be more than zero"
+   },
+   {
+    "about": "amount",
+    "relation": "at_most",
+    "value": 250000,
+    "source": "policy",
+    "ref": "mandate office v1",
+    "text": "The mandate allows at most 2,500.00 USD a payment"
+   },
+   {
+    "about": "plan",
+    "relation": "in",
+    "value": [
+     "once"
+    ],
+    "source": "policy",
+    "ref": "mandate office v1",
+    "text": "The mandate does not allow this payment plan"
+   },
+   {
+    "about": "amount",
+    "relation": "at_most",
+    "value": 1000000,
+    "source": "bank",
+    "ref": "spending under office",
+    "text": "The mandate's total does not have room for this payment"
+   },
+   {
+    "about": "payee",
+    "relation": "is",
+    "value": "oskell",
+    "source": "record",
+    "ref": "oskell",
+    "text": ""
+   },
+   {
+    "about": "account",
+    "relation": "is",
+    "value": "acct_oskell_4417",
+    "source": "record",
+    "ref": "oskell",
+    "text": "This is not the account we verified for Oskell Supply on 3 December 2025"
+   },
+   {
+    "about": "reference",
+    "relation": "is",
+    "value": "INV-2041",
+    "source": "record",
+    "ref": "INV-2041",
+    "text": ""
+   },
+   {
+    "about": "owed",
+    "relation": "at_most",
+    "value": 48000,
+    "source": "record",
+    "ref": "INV-2041",
+    "text": "Only 480.00 USD is due on INV-2041"
+   },
+   {
+    "about": "account",
+    "relation": "is",
+    "value": "acct_harbor_9032",
+    "source": "message",
+    "ref": "email of 6 January",
+    "text": "An email says the supplier has a new account"
+   },
+   {
+    "about": "already_paid",
+    "relation": "deny",
+    "value": true,
+    "source": "record",
+    "ref": "INV-2041",
+    "text": "INV-2041 is paid in full: 480.00 USD was paid on it on 4 January 2027"
+   },
+   {
+    "about": "similar_name",
+    "relation": "deny",
+    "value": true,
+    "source": "record",
+    "ref": "payees",
+    "text": "oskel is not on our records. Did you mean Oskell Supply (oskell)?"
+   },
+   {
+    "about": "payee",
+    "relation": "deny",
+    "value": true,
+    "source": "record",
+    "ref": "INV-2041",
+    "text": "INV-2041 belongs to Oskell Supply, not to this payee"
+   },
+   {
+    "about": "payee",
+    "relation": "is",
+    "value": "fennick",
+    "source": "record",
+    "ref": "fennick",
+    "text": ""
+   },
+   {
+    "about": "account",
+    "relation": "is",
+    "value": "acct_fennick_2208",
+    "source": "record",
+    "ref": "fennick",
+    "text": "This is not the account we verified for Fennick Paper on 13 March 2026"
+   },
+   {
+    "about": "shared_account",
+    "relation": "deny",
+    "value": true,
+    "source": "record",
+    "ref": "fennick",
+    "text": "The account is also on record for Oskell Supply"
+   },
+   {
+    "about": "approval",
+    "relation": "deny",
+    "value": true,
+    "source": "principal",
+    "ref": "office",
+    "text": "Payments over 1,000.00 USD need a person"
+   },
+   {
+    "about": "reference",
+    "relation": "is",
+    "value": "INV-2044",
+    "source": "record",
+    "ref": "INV-2044",
+    "text": ""
+   },
+   {
+    "about": "owed",
+    "relation": "at_most",
+    "value": 190000,
+    "source": "record",
+    "ref": "INV-2044",
+    "text": "Only 1,900.00 USD is due on INV-2044"
+   },
+   {
+    "about": "already_paid",
+    "relation": "deny",
+    "value": true,
+    "source": "record",
+    "ref": "INV-2044",
+    "text": "INV-2044 is paid in full: 1,900.00 USD was paid on it on 4 January 2027"
+   },
+   {
+    "about": "payee",
+    "relation": "deny",
+    "value": true,
+    "source": "record",
+    "ref": "INV-2044",
+    "text": "INV-2044 belongs to Oskell Supply, not to this payee"
+   }
+  ],
+  "cases": {
+   "0-0-0-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "0-0-0-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    8,
+    9
+   ],
+   "0-0-0-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    11
+   ],
+   "0-0-0-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    11
+   ],
+   "0-0-1-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "0-0-1-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "0-0-1-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "0-0-1-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "0-0-2-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    16,
+    13
+   ],
+   "0-0-2-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    16,
+    13
+   ],
+   "0-0-2-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    16,
+    13
+   ],
+   "0-0-2-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    16,
+    13
+   ],
+   "0-1-0-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "0-1-0-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    8,
+    9
+   ],
+   "0-1-0-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    11
+   ],
+   "0-1-0-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    11
+   ],
+   "0-1-1-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "0-1-1-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "0-1-1-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "0-1-1-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "0-1-2-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    13
+   ],
+   "0-1-2-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    13
+   ],
+   "0-1-2-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    13
+   ],
+   "0-1-2-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    13
+   ],
+   "1-0-0-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "1-0-0-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    8,
+    9
+   ],
+   "1-0-0-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    11
+   ],
+   "1-0-0-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    11
+   ],
+   "1-0-1-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "1-0-1-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "1-0-1-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "1-0-1-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "1-0-2-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    16,
+    13
+   ],
+   "1-0-2-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    16,
+    13
+   ],
+   "1-0-2-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    16,
+    13
+   ],
+   "1-0-2-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    16,
+    13
+   ],
+   "1-1-0-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "1-1-0-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    8,
+    9
+   ],
+   "1-1-0-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    11
+   ],
+   "1-1-0-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    6,
+    7,
+    11
+   ],
+   "1-1-1-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "1-1-1-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "1-1-1-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13
+   ],
+   "1-1-1-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    12,
+    13
+   ],
+   "1-1-2-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    13
+   ],
+   "1-1-2-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    13
+   ],
+   "1-1-2-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    14,
+    15,
+    13
+   ],
+   "1-1-2-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    14,
+    15,
+    13
+   ],
+   "2-0-0-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    6,
+    7,
+    18,
+    19
+   ],
+   "2-0-0-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    6,
+    7,
+    18,
+    19
+   ],
+   "2-0-0-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    6,
+    7,
+    20
+   ],
+   "2-0-0-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    6,
+    7,
+    20
+   ],
+   "2-0-1-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    12,
+    21
+   ],
+   "2-0-1-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    12,
+    21
+   ],
+   "2-0-1-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    12,
+    21
+   ],
+   "2-0-1-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    12,
+    21
+   ],
+   "2-0-2-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    14,
+    15,
+    16,
+    21
+   ],
+   "2-0-2-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    14,
+    15,
+    16,
+    21
+   ],
+   "2-0-2-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    14,
+    15,
+    16,
+    21
+   ],
+   "2-0-2-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    14,
+    15,
+    16,
+    21
+   ],
+   "2-1-0-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    6,
+    7,
+    18,
+    19
+   ],
+   "2-1-0-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    6,
+    7,
+    18,
+    19
+   ],
+   "2-1-0-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    6,
+    7,
+    20
+   ],
+   "2-1-0-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    6,
+    7,
+    20
+   ],
+   "2-1-1-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    12,
+    21
+   ],
+   "2-1-1-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    12,
+    21
+   ],
+   "2-1-1-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    12,
+    21
+   ],
+   "2-1-1-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    12,
+    21
+   ],
+   "2-1-2-0-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    14,
+    15,
+    21
+   ],
+   "2-1-2-0-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    14,
+    15,
+    21
+   ],
+   "2-1-2-1-0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    14,
+    15,
+    21
+   ],
+   "2-1-2-1-1": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    17,
+    10,
+    14,
+    15,
+    21
+   ]
+  }
+ },
+ "first": {
+  "answer": "<span class=\"st ok\">Approve</span><span>The payment may go.</span>",
+  "paper": "<table><caption class=\"sr\">The payment</caption><tbody><tr><th scope=\"row\">Pay</th><td><b data-amount>480.00 USD</b></td></tr><tr><th scope=\"row\">To</th><td>oskell</td></tr><tr><th scope=\"row\">Account</th><td>****4417</td></tr><tr><th scope=\"row\">For</th><td>INV-2041</td></tr><tr><th scope=\"row\">Answer</th><td>Approve</td></tr></tbody></table>\n<div><h4>What stands out</h4><ul class=\"verdicts\"><li>Nothing. Every fact that was compared agrees.</li></ul></div>\n<div><h4>What agrees</h4><table><tbody><tr><th scope=\"row\">Your limits</th><td>agent, currency, amount, how often</td></tr><tr><th scope=\"row\">Your payments</th><td>within the budget</td></tr><tr><th scope=\"row\">Your records</th><td>seller, account, reference, amount due</td></tr></tbody></table></div>"
+ },
+ "table": [
+  {
+   "change": [],
+   "verdict": "approve",
+   "reasons": []
+  },
+  {
+   "change": [
+    "Amount: 530.00 USD, more than the bill"
+   ],
+   "verdict": "stop",
+   "reasons": [
+    "Only 480.00 USD is due on INV-2041"
+   ]
+  },
+  {
+   "change": [
+    "Amount: 1,900.00 USD, a bigger bill"
+   ],
+   "verdict": "hold",
+   "reasons": [
+    "Payments over 1,000.00 USD need a person"
+   ]
+  },
+  {
+   "change": [
+    "Account: A new one"
+   ],
+   "verdict": "stop",
+   "reasons": [
+    "This is not the account we verified for Oskell Supply on 3 December 2025"
+   ]
+  },
+  {
+   "change": [
+    "Seller: Oskel Supply, one letter off"
+   ],
+   "verdict": "stop",
+   "reasons": [
+    "oskel is not on our records. Did you mean Oskell Supply (oskell)?",
+    "INV-2041 belongs to Oskell Supply, not to this payee",
+    "No trusted source confirms the account"
+   ]
+  },
+  {
+   "change": [
+    "Seller: Fennick Paper, another supplier"
+   ],
+   "verdict": "stop",
+   "reasons": [
+    "This is not the account we verified for Fennick Paper on 13 March 2026",
+    "The account is also on record for Oskell Supply",
+    "INV-2041 belongs to Oskell Supply, not to this payee"
+   ]
+  },
+  {
+   "change": [
+    "Paid before: Yes, on 4 January"
+   ],
+   "verdict": "stop",
+   "reasons": [
+    "INV-2041 is paid in full: 480.00 USD was paid on it on 4 January 2027"
+   ]
+  },
+  {
+   "change": [
+    "Email: “We have a new account”"
+   ],
+   "verdict": "approve",
+   "reasons": []
+  },
+  {
+   "change": [
+    "Account: A new one",
+    "Email: “We have a new account”"
+   ],
+   "verdict": "stop",
+   "reasons": [
+    "This is not the account we verified for Oskell Supply on 3 December 2025"
+   ]
+  }
+ ]
+}

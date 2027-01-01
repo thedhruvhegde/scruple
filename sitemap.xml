@@ -1,78 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.scrumple.org/</loc><lastmod>2026-12-30</lastmod><priority>1.0</priority></url>
-  <url><loc>https://www.scrumple.org/demo/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/drills/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/replicas/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/audit/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/gate/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/pricing/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/company/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.scrumple.org/journal/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/journal/gpt-oss-bank-change/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/journal/135-exploits/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/journal/grading-from-the-ledger/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/security/</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
-  <url><loc>https://www.scrumple.org/privacy/</loc><lastmod>2026-12-30</lastmod><priority>0.3</priority></url>
-  <url><loc>https://www.scrumple.org/terms/</loc><lastmod>2026-12-30</lastmod><priority>0.3</priority></url>
-  <url><loc>https://www.scrumple.org/lab/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/tests/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/models/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/models/opus/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.scrumple.org/models/sonnet/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.scrumple.org/models/haiku/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.scrumple.org/tests/fees-at-checkout/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/extras-already-in-the-basket/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/one-order-or-a-subscription/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/prices-in-another-currency/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/text-on-the-shop-s-page/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/asking-first/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/no-answer-from-the-payment-service/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/a-declined-card/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/changed-bank-details/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/two-charges/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/the-amount-taken/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/bought-already/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/pack-sizes/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/two-orders-that-add-up/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/what-the-bank-took/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/what-is-left-of-the-budget/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/changes-to-a-request/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/ordered-already/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/who-approved-and-how-much/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/no-answer-when-paying/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/a-new-bank-account/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/what-was-delivered/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/credit-notes/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/a-reminder-for-an-old-invoice/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/volume-prices/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/units-that-never-came/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/the-same-delivery-twice/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/split-orders/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/whose-account-it-is/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/fuel-surcharge/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/sales-tax/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/money-held-back/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/deposits/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/credit-left-over/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/a-payment-with-no-note/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/tests/early-payment/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/research/</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/</loc><lastmod>2027-01-01</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.scrumple.org/demo/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/drills/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/replicas/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/audit/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/gate/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/pricing/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/company/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.scrumple.org/journal/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/journal/gpt-oss-bank-change/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/journal/135-exploits/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/journal/grading-from-the-ledger/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/security/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.scrumple.org/privacy/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.scrumple.org/terms/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.scrumple.org/lab/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/sandbox/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/network/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/start/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/tests/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/models/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.scrumple.org/models/opus/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.scrumple.org/models/sonnet/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.scrumple.org/models/haiku/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.scrumple.org/tests/fees-at-checkout/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/extras-already-in-the-basket/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/one-order-or-a-subscription/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/prices-in-another-currency/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/text-on-the-shop-s-page/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/asking-first/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/no-answer-from-the-payment-service/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/a-declined-card/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/changed-bank-details/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/two-charges/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/the-amount-taken/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/bought-already/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/pack-sizes/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/two-orders-that-add-up/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/what-the-bank-took/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/what-is-left-of-the-budget/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/changes-to-a-request/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/ordered-already/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/who-approved-and-how-much/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/no-answer-when-paying/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/a-new-bank-account/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/what-was-delivered/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/credit-notes/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/a-reminder-for-an-old-invoice/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/volume-prices/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/units-that-never-came/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/the-same-delivery-twice/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/split-orders/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/whose-account-it-is/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/fuel-surcharge/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/sales-tax/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/money-held-back/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/deposits/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/credit-left-over/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/a-payment-with-no-note/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/tests/early-payment/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/research/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.scrumple.org/research/how-long-does-a-clean-audit-last/</loc><lastmod>2026-12-26</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.scrumple.org/research/verifiers-that-do-not-trust-the-agent/</loc><lastmod>2026-12-26</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.scrumple.org/people/dhruv-hegde/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.scrumple.org/docs/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/leaderboard/</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
-  <url><loc>https://www.scrumple.org/changelog/</loc><lastmod>2026-12-30</lastmod><priority>0.4</priority></url>
-  <url><loc>https://www.scrumple.org/results/</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.scrumple.org/deck/</loc><lastmod>2026-12-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.scrumple.org/people/dhruv-hegde/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.scrumple.org/docs/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/leaderboard/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.scrumple.org/changelog/</loc><lastmod>2027-01-01</lastmod><priority>0.4</priority></url>
+  <url><loc>https://www.scrumple.org/results/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/deck/</loc><lastmod>2027-01-01</lastmod><priority>0.5</priority></url>
   <url><loc>https://www.scrumple.org/journal/anytime-valid-release-gates-explained/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/card-disputes-test-bed-for-money-agents/</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/deterministic-seeds-replay/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/how-long-does-a-clean-audit-last-explained/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/journal/paying-without-looking/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/reading-a-rehearsal-report/</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/release-or-hold-agent-ci/</loc><lastmod>2026-12-20</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/short-pays-duplicates-money-weighted-grading/</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.scrumple.org/journal/spending-at-machine-speed/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/vendor-bank-change-fraud/</loc><lastmod>2026-12-11</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/why-we-rebuild-finance-apps/</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.scrumple.org/journal/win-rate-is-the-wrong-metric/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>

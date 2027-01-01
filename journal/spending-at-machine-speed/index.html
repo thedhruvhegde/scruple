@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget checks for AI agent micropayments, measured – Scrumple</title>
+<meta name="description" content="Budget leases let an AI agent approve micropayments in memory and still keep a hard limit. How they work, how fast they were, and when a database is enough.">
+<link rel="canonical" href="https://www.scrumple.org/journal/spending-at-machine-speed/">
+<meta name="theme-color" content="#FDFEFD">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scrumple">
+<meta property="og:title" content="Budget checks for AI agent micropayments, measured – Scrumple">
+<meta property="og:description" content="Budget leases let an AI agent approve micropayments in memory and still keep a hard limit. How they work, how fast they were, and when a database is enough.">
+<meta property="og:url" content="https://www.scrumple.org/journal/spending-at-machine-speed/">
+<meta property="og:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Budget checks for AI agent micropayments, measured – Scrumple">
+<meta name="twitter:description" content="Budget leases let an AI agent approve micropayments in memory and still keep a hard limit. How they work, how fast they were, and when a database is enough.">
+<meta name="twitter:image" content="https://www.scrumple.org/assets/v2/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/v2/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/v2/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/v2/img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/v2/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="Scrumple research and journal" href="/feed.xml">
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/v2/scrumple.css?v=20270101a">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:modified_time" content="2027-01-01">
+<meta name="author" content="Scrumple">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.scrumple.org/"},{"@type":"ListItem","position":2,"name":"Journal","item":"https://www.scrumple.org/journal/"},{"@type":"ListItem","position":3,"name":"How do you keep a budget at thousands of payments a second?","item":"https://www.scrumple.org/journal/spending-at-machine-speed/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do you keep a budget at thousands of payments a second?","description":"Budget leases let an AI agent approve micropayments in memory and still keep a hard limit. How they work, how fast they were, and when a database is enough.","datePublished":"2027-01-01","dateModified":"2027-01-01","image":"https://www.scrumple.org/assets/v2/img/photo/drills.webp","wordCount":818,"author":{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple"},"inLanguage":"en","articleSection":"Research","publisher":{"@type":"Organization","@id":"https://www.scrumple.org/#org","name":"Scrumple","url":"https://www.scrumple.org/"},"mainEntityOfPage":"https://www.scrumple.org/journal/spending-at-machine-speed/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap">
+<a class="brand" href="/"><svg viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#795108"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--paper,#F8FAF8)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</a>
+<nav class="navl" aria-label="Main"><details class="drop"><summary>Products</summary><div class="pop"><a href="/sandbox/">Sandbox<small>A simulated company for your agent</small></a><a href="/network/">Network<small>Approve, hold or stop before it pays</small></a><a href="/audit/">Audit<small>One-time review of an agent or a grader</small></a><a href="/gate/">Gate<small>Release checks on every version</small></a><a href="/drills/">Drills<small>Training tasks, graded from the ledger</small></a><a href="/replicas/">Replicas<small>Working copies of finance apps</small></a></div></details><a href="/tests/">Tests</a><a href="/models/">Models</a><details class="drop on"><summary>Research</summary><div class="pop"><a href="/research/">Papers<small>Two preprints, in full</small></a><a href="/lab/">Payment lab<small>The check that runs before a payment</small></a><a href="/results/">Results<small>Public complaints and replayed models</small></a><a href="/leaderboard/">Leaderboard<small>Models and scripts on finance tasks</small></a><a href="/journal/" aria-current=page>Journal<small>The Scrumple Gazette</small></a></div></details><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/company/">Company</a></nav>
+<a class="btn go sm" href="/company/#contact">Partner with us</a>
+<details class="menu"><summary>Menu</summary><nav class="pop" aria-label="Menu"><p>Products</p><a href="/sandbox/">Sandbox<small>A simulated company for your agent</small></a><a href="/network/">Network<small>Approve, hold or stop before it pays</small></a><a href="/audit/">Audit<small>One-time review of an agent or a grader</small></a><a href="/gate/">Gate<small>Release checks on every version</small></a><a href="/drills/">Drills<small>Training tasks, graded from the ledger</small></a><a href="/replicas/">Replicas<small>Working copies of finance apps</small></a><p>Research</p><a href="/research/">Papers<small>Two preprints, in full</small></a><a href="/lab/">Payment lab<small>The check that runs before a payment</small></a><a href="/results/">Results<small>Public complaints and replayed models</small></a><a href="/leaderboard/">Leaderboard<small>Models and scripts on finance tasks</small></a><a href="/journal/" aria-current=page>Journal<small>The Scrumple Gazette</small></a><p>More</p><a href="/start/">Start</a><a href="/tests/">Tests</a><a href="/models/">Models</a><a href="/demo/">Demo</a><a href="/pricing/">Pricing</a><a href="/company/">Company</a><a href="/company/#contact">Partner with us</a></nav></details>
+</div></header>
+<main id="main">
+<nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/journal/">Journal</a></li><li aria-current="page">How do you keep a budget at thousands of payments a second?</li></ol></nav>
+<article class="wrap"><header class="ahead"><h1>How do you keep a budget at thousands of payments a second?</h1><p class="lede">An agent that pays for every call it makes can owe thousands of tiny payments a second. Checking each one against a shared budget takes time. Not checking costs money. We built and measured a way between the two.</p>
+<p class="meta">By Scrumple. Published <time datetime="2027-01-01">1 January 2027</time>. 4 minute read.</p></header>
+<div class="prose end"><figure class="lead-pic"><img class="pic" src="/assets/v2/img/photo/drills-s.webp" srcset="/assets/v2/img/photo/drills-s.webp 800w, /assets/v2/img/photo/drills.webp 1536w" sizes="(max-width:720px) 100vw, 700px" alt="" width="800" height="320" fetchpriority=high decoding="async"></figure>
+<h2>Two easy answers, both costly</h2>
+<p>An owner gives a group of agents 50 dollars a day. The safe way to keep them inside it is to ask one place before every payment. That place holds the total and changes it in one step. Every payment waits for it.</p>
+<p>The fast way is for each agent to keep its own copy of the total and compare notes now and then. Between two comparisons, each of them spends money that the others have already spent. With 4 agents, 20,000 payments a second and a comparison every second, that can come to 15,000 payments too many.</p>
+<h2>Set it aside first</h2>
+<p>The idea of a third way is forty years old and comes from databases. One place sets aside a slice of the budget, writes that down, and signs it over to one agent: a <b>lease</b>. Nobody else can spend that slice. So the agent can approve payments from memory, without asking anybody, until the slice is used or its time is up. What it did not use goes back.</p>
+<p>That part is easy. Giving the money back is where the mistakes are. An approved payment may reach the bank a little later, perhaps after the agent that approved it has crashed.</p>
+<h2>How fast it was</h2>
+<div class="wide tw"><table class="cards"><thead><tr><th>200 payments a second</th><th>Half were approved within</th><th>99% within</th></tr></thead><tbody>
+<tr><th scope="row">Lease</th><td data-l="Half within">32 µs</td><td data-l="99% within">118 µs</td></tr>
+<tr><th scope="row">One database row, SQLite</th><td data-l="Half within">256 µs</td><td data-l="99% within">767 µs</td></tr>
+<tr><th scope="row">Our full check, in the same process</th><td data-l="Half within">350 µs</td><td data-l="99% within">726 µs</td></tr>
+<tr><th scope="row">One database row, PostgreSQL</th><td data-l="Half within">502 µs</td><td data-l="99% within">1,430 µs</td></tr>
+<tr><th scope="row">Our full check, in another process</th><td data-l="Half within">825 µs</td><td data-l="99% within">1,570 µs</td></tr>
+</tbody></table></div>
+<p>A µs is a millionth of a second. We count from the moment a payment was due, so time spent waiting in line is included. At 20,000 payments a second, half of the lease’s approvals took 5.1 µs or less, and 99% took 275 µs or less.</p>
+<p>An approval is only a promise in memory until it is written down. At that rate, half of them took more than 4,270 µs to reach the disk. In 60 trials we killed the process without warning. It lost the record of 64 payments at the median, and of 552 at most.</p>
+<h2>The result against us</h2>
+<p>Then we built a stronger rival. Instead of one write for each payment, a database can decide every waiting payment in one go. <b>It kept up with 20,000 payments a second too</b>, with half of its answers within 150 µs, and each of those was already on disk.</p>
+<p>So on one machine a lease saves waiting time, not work. It helps when one agent must have an answer before it makes its next payment. We expect it to help more when the budget sits on another machine. We did not measure that.</p>
+<blockquote>If payments are few or large, ask for the full check every time.</blockquote>
+<h2>A mistake a million payments did not find</h2>
+<p>Our first version dated spent money at the moment a lease was handed back. That looks right. But a payment approved just before that moment can reach the bank just after it. With a limit such as “50 dollars in any 24 hours”, the money then leaves the count too early, and the agent can spend past its limit.</p>
+<p>We had simulated a million payments with random crashes and delays, and that run passed. What found the mistake was a small model of the rules, small enough to try every possible order of events. It printed the shortest way to break the limit, in nine steps.</p>
+<p>Later we put the mistake back on purpose. Only 7 of 200 simulated worlds noticed. A large number of random tests is weak evidence when several things must go wrong in one order.</p>
+<h2>What it rests on</h2>
+<p>We have a proof that the limit holds, under six conditions. The ones most likely to fail:</p>
+<ul>
+<li>Only one copy of the agent uses a lease. A machine restored from a snapshot breaks that.</li>
+<li>A charge lands soon after its approval. Card payments and some payment channels can land days later.</li>
+<li>The agent reports honestly. A lease lives inside the agent’s own process, so against a dishonest agent the limit has to sit at the bank or the card.</li>
+</ul>
+<h2>What this does not show</h2>
+<ul>
+<li>Everything ran on one shared machine with four cores. No network was crossed and no money moved.</li>
+<li>The slowest times depend on what else the machine is doing. A later and busier run had 99% of the lease’s approvals within 2,970 µs.</li>
+<li>A lease checks less: the seller and the largest amount are checked when it is given out, not at each payment. It is not for invoices.</li>
+<li>AI agents built and reviewed this study, and no person has checked it. No outside group has repeated it.</li>
+</ul>
+<p>The code, the data and the model are in the <a href="https://github.com/thedhruvhegde/scruple/tree/main/engine/docs/paper/leases">repository</a>, and a <a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/pay/LEASES.md">short guide</a> shows how to use a lease.</p>
+
+<p class="src">Written with AI agents, which also ran the study, and published by Scrumple, which sells audits and release checks. Found a mistake? Write to <a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a>.</p></div></article>
+<section class="sec inset"><div class="wrap"><div class="sh"><h2>More from the journal</h2></div><ul class="plist"><li><a href="/journal/how-long-does-a-clean-audit-last-explained/">How long does a clean audit last? Reward hacking audits under RL policy drift, explained</a><span>Why a clean grader audit expires during RL training, and how replenishing it after each update cut misses.</span><time datetime="2026-12-25">25 December 2026</time></li><li><a href="/journal/anytime-valid-release-gates-explained/">Anytime-valid release gates for AI agents: a plain-language guide to the Verifiers paper</a><span>Peeking, betting and the composition theorem: the Verifiers paper in plain words, with all four experiments.</span><time datetime="2026-12-24">24 December 2026</time></li><li><a href="/journal/reading-a-rehearsal-report/">How to read an AI agent evaluation report: a section-by-section guide to a rehearsal</a><span>Verdict, intervals, checks, replays and labels: what each part of a rehearsal report says and what to do.</span><time datetime="2026-12-23">23 December 2026</time></li></ul></div></section>
+</main>
+<footer class="ftr"><div class="wrap">
+<div class="cols">
+<nav aria-label="Products"><p>Products</p><a href="/sandbox/">Sandbox</a><a href="/network/">Network</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
+<nav aria-label="Research"><p>Research</p><a href="/tests/">Tests</a><a href="/models/">Models</a><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
+<nav aria-label="Use it"><p>Use it</p><a href="/start/">Start</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="https://github.com/thedhruvhegde/scruple">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
+<nav aria-label="Company"><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div>
+<p class="word" aria-hidden="true">Scrumple</p>
+<div class="base"><span class="brand"><svg viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><g transform="rotate(-7 12 11.6)"><rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/><rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#795108"/></g><circle cx="12" cy="11.6" r="1.35" fill="var(--paper,#F8FAF8)" stroke="currentColor" stroke-width=".9"/><path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>Scrumple</span><span>© 2027 Scrumple</span><a href="mailto:dhegde@umich.edu">dhegde@umich.edu</a></div>
+</div></footer>
+<script src="/assets/v2/app.js?v=20270101a" defer></script>
+
+</body>
+</html>
