@@ -20,13 +20,13 @@ from typing import Any, get_args
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import export_network as made  # noqa: E402
-import network  # noqa: E402
+import export_network as made
+import network
 
-from scruple.pay.canon import plain  # noqa: E402
-from scruple.pay.decide import AUTHORITY, KNOWN  # noqa: E402
-from scruple.pay.model import Kind  # noqa: E402
-from scruple.pay.receipt import body_for, verify  # noqa: E402
+from scruple.pay.canon import plain
+from scruple.pay.decide import AUTHORITY, KNOWN
+from scruple.pay.model import Kind
+from scruple.pay.receipt import body_for, verify
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
 
@@ -90,7 +90,12 @@ def site() -> Iterator[str]:
 def browse(url: str, script: str) -> Any:
     """Run `script` in a browser at three widths. It gets `page`, which has loaded and answered."""
     npm = shutil.which("npm")
-    root = npm and subprocess.run([npm, "root", "-g"], capture_output=True, text=True, check=True).stdout.strip()
+    root = (
+        npm
+        and subprocess.run(
+            [npm, "root", "-g"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    )
     if not root or not (Path(root) / "playwright").is_dir():
         pytest.skip("needs Node's playwright")
     js = f"""const {{chromium}} = require({json.dumps(root + "/playwright")});
@@ -102,7 +107,9 @@ def browse(url: str, script: str) -> Any:
         await page.locator("[data-seal] .st").waitFor();
         out.push({{wrong, got: await (async () => {{ {script} }})()}}); await page.close(); }}
       await b.close(); console.log(JSON.stringify(out)); }})().catch(e => {{ console.error(e); process.exit(1); }});"""
-    run = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
+    run = subprocess.run(
+        ["node", "-e", js], check=False, capture_output=True, text=True, timeout=60
+    )
     assert run.returncode == 0, run.stderr
     found = json.loads(run.stdout)
     assert [f["wrong"] for f in found] == [[], [], []]
@@ -154,7 +161,9 @@ def test_a_receipt_from_the_page_verifies_in_python(site: str) -> None:
         assert verify(before["receipt"], before["public_key"])
         intent, _ = made.case((0, 1, 0, 0, 1))
         decision = made.answers()["0-1-0-0-1"]
-        assert before["receipt"]["body"] == body_for(intent, decision, tenant="demo", seq=0, prev="0" * 64, mode="enforce")
+        assert before["receipt"]["body"] == body_for(
+            intent, decision, tenant="demo", seq=0, prev="0" * 64, mode="enforce"
+        )
         assert not verify(after["receipt"], after["public_key"])
         assert seal == "$980.00"
 
@@ -165,3 +174,8 @@ def test_the_page_is_whole_before_any_script_runs() -> None:
     table = html.split("<noscript>")[1].split("</noscript>")[0]
     assert table.count("<tr>") == 1 + len(made.table())
     assert "The payment may go." in html
+    ask = made.MANDATE.ask_over_minor or 0
+    assert (
+        f"${made.MANDATE.per_payment_minor // 100:,} a payment" in html
+        and f"above ${ask // 100:,}" in html
+    )

@@ -330,6 +330,11 @@ def test_redact_removes_each_credential(name: str) -> None:
         assert leaked not in out
 
 
+def test_an_approval_link_does_not_reach_the_log() -> None:
+    line = redact('{"path": "/v1/approve/abc.DEF-123_x", "status": 200}')
+    assert line == '{"path": "/v1/approve/[REDACTED]", "status": 200}'
+
+
 def test_redact_keeps_public_key_ids_and_plain_text() -> None:
     assert redact(SECRETS["account"]) == "scr_growth_0123456789abcdef_[REDACTED]"
     assert redact(SECRETS["gate"]) == "scr_fedcba9876543210_[REDACTED]"

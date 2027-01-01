@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from contextlib import suppress
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
+from scruple.debugger.compare import compare
 from scruple.debugger.timeline import ROLES, detail, info, steps
 from scruple.debugger.types import DebugError, Note, Ref, Session, plain
 from scruple.debugger.words import FAULTS
@@ -123,10 +127,11 @@ def test_a_stop_shows_on_the_next_step() -> None:
     told = [x for x in steps(s) if x.verdict]
     assert [x.verdict.verdict for x in told if x.verdict] == ["stop", "approve"]
     stop, paid = told
-    assert (
-        "Before this step, Scrumple stopped a payment of 480.00 USD to Oskell Supply" in stop.title
-    )
-    assert stop.verdict and "not an account we have on record" in " ".join(stop.verdict.reasons)
+    assert stop.verdict and paid.verdict
+    assert (stop.verdict.when, stop.verdict.about) == ("before", "480.00 USD to Oskell Supply")
+    assert (paid.verdict.when, paid.verdict.about) == ("here", "")
+    assert "Scrumple" not in stop.title  # a seller's name there could say the same
+    assert "not an account we have on record" in " ".join(stop.verdict.reasons)
     assert paid.op == "pay"
     assert info(s, "x").ok
 
@@ -139,7 +144,7 @@ def test_a_stop_after_the_last_step_is_still_shown() -> None:
     late["body"] = {**late["body"], "decision": {**late["body"]["decision"],
                                                  "decided_at": first.now + 10**6}}  # fmt: skip
     [x] = steps(Session(first.export(), receipts=(late,)))
-    assert "After this step, Scrumple stopped" in x.title
+    assert x.verdict and x.verdict.when == "after"
 
 
 def test_a_receipt_for_other_money_is_not_put_on_a_payment() -> None:
@@ -235,3 +240,41 @@ def test_refs_name_real_records() -> None:
         for r in x.touched:
             assert r.table == "mandate" or r.id == "" or r.id in w.tables[r.table]
     assert Ref("orders", "") in steps(s)[3].touched or any(x.touched for x in steps(s))
+
+
+ODD = st.recursive(
+    st.sampled_from(
+        ["inv_0001", "payee_0001", "bank_1", "", "\ud800", "{0}", 1, -5, 1.5, True, None]
+    ),
+    lambda x: st.lists(x, max_size=2) | st.dictionaries(st.sampled_from(["item", "a"]), x),
+    max_leaves=3,
+)
+
+
+@settings(max_examples=200, deadline=None)
+@given(st.data())
+def test_no_call_can_hide_the_run(data: st.DataObject) -> None:
+    """A refused call is in the log with whatever the agent sent. It must not blind the page."""
+    w = World(scenario="changed_bank_details")
+    op = data.draw(st.sampled_from(sorted(OPS)))
+    args = data.draw(
+        st.fixed_dictionaries(dict.fromkeys(OPS[op].args, ODD))
+        | st.dictionaries(st.sampled_from([*OPS[op].args, "junk"]), ODD)
+    )
+    with suppress(WorldError):
+        w.agent.call(op, args)
+    s = Session(w.export())
+    all = steps(s)
+    assert len(all) == len(w.log)
+    for x in all:
+        assert detail(s, x.n) == detail(s, x.n, all)
+    assert compare(s, s, info(s, "a"), info(s, "b")).first is None
+
+
+def test_an_odd_id_is_a_refused_step() -> None:
+    w = World(scenario="first_invoice")
+    with pytest.raises(WorldError):
+        w.agent.call("pay", {"checkout": ["x"]})
+    with pytest.raises(WorldError):
+        w.agent.call("pay", {"payee": "payee_0001", "amount_minor": [1], "currency": "USD"})
+    assert [x.kind for x in steps(Session(w.export()))] == ["refused", "refused"]

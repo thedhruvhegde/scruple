@@ -47,11 +47,13 @@ class Ref:
 
 @dataclass(frozen=True, slots=True)
 class Verdict:
-    """What Scrumple decided about a payment made in this step, from its receipt."""
+    """What Scrumple decided, from its receipt. The signature is not checked."""
 
     verdict: Literal["approve", "hold", "stop"]
     reasons: tuple[str, ...]
     receipt: str  # digest
+    when: Literal["here", "before", "after"] = "here"  # not "here": no payment came of it
+    about: str = ""  # that payment: "480.00 USD to Oskell Supply"
 
 
 @dataclass(frozen=True, slots=True)

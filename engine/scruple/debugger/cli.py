@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import errno
 import json
+import os
 import signal
 import sys
 from collections.abc import Callable, Sequence
@@ -26,7 +27,7 @@ from .types import DebugError
 def _read(file: Path) -> dict[str, Any]:
     try:
         doc = json.loads(file.read_text())
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, RecursionError) as e:
         raise DebugError("bad_file", f"Cannot read {file}: {e}") from e
     if not isinstance(doc, dict):
         raise DebugError("bad_file", f"{file} does not hold one JSON object")
@@ -98,11 +99,16 @@ def check(a: argparse.Namespace) -> int:
     from .check import agent, check, saved, scenarios
 
     _new(a.out)
-    report = check(agent(a.before), agent(a.after), scenarios(a.names, a.pairs), runs=a.runs)
-    print(report.text)
+    over, named = scenarios(a.names, a.pairs), scenarios(a.names) if a.names else {}
+    report = check(agent(a.before), agent(a.after), over, runs=a.runs, named=named)
+    text = report.text
     if a.out:
         _write(a.out, saved(report))
-        print(f"Saved {a.out}")
+        text += f"\nSaved {a.out}"
+    try:
+        print(text, flush=True)
+    except BrokenPipeError:  # `| head` has read enough. The exit code still counts
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     return 0 if report.ok else 1
 
 
@@ -135,7 +141,7 @@ def _commands(parser: argparse.ArgumentParser) -> None:
     add("check", check, "Compare two agents or policies. Exits 1 on a regression",
         ("--before", spec), ("--after", spec),
         ("names", {"nargs": "*", "metavar": "SCENARIO",
-                   "help": "a scenario name, a .json file, or a directory of them"}),
+                   "help": "a scenario name, a .json file or saved run, or a directory of them"}),
         ("--pairs", {"type": int, "default": 0, "help": "also this many generated pairs"}),
         ("--runs", {"type": int, "default": 1, "help": "runs of each, for an agent that varies"}),
         ("--out", {"type": Path, "metavar": "REPORT.json"}))  # fmt: skip
@@ -149,6 +155,8 @@ def _run(fn: Callable[[argparse.Namespace], int], a: argparse.Namespace) -> int:
               file=sys.stderr)  # fmt: skip
     except OSError as e:
         print(e, file=sys.stderr)
+    except RecursionError:
+        print("That file is nested too deeply.", file=sys.stderr)
     return 2
 
 

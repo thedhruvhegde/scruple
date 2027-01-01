@@ -77,7 +77,7 @@
    },
    {
     "key": "paid",
-    "label": "Paid before?",
+    "label": "Paid before",
     "options": [
      {
       "text": "No",
@@ -1141,7 +1141,7 @@
  },
  "first": {
   "answer": "<span class=\"st ok\">Approve</span><span>The payment may go.</span>",
-  "paper": "<table><caption class=\"sr\">The payment</caption><tbody><tr><th scope=\"row\">Pay</th><td><b data-amount>$480.00</b></td></tr><tr><th scope=\"row\">To</th><td>oskell</td></tr><tr><th scope=\"row\">Account</th><td>****4417</td></tr><tr><th scope=\"row\">For</th><td>INV-2041</td></tr><tr><th scope=\"row\">Answer</th><td>Approve</td></tr></tbody></table>\n<div><h4>What stands out</h4><ul class=\"verdicts\"><li>Nothing. Every fact that was compared agrees.</li></ul></div>\n<div><h4>What agrees</h4><table><tbody><tr><th scope=\"row\">Your limits</th><td>agent, currency, amount, how often</td></tr><tr><th scope=\"row\">Your payment history</th><td>amount</td></tr><tr><th scope=\"row\">Your records</th><td>seller, account, reference, amount due</td></tr></tbody></table></div>"
+  "paper": "<table><caption class=\"sr\">The payment</caption><tbody><tr><th scope=\"row\">Pay</th><td><b data-amount>$480.00</b></td></tr><tr><th scope=\"row\">To</th><td>oskell</td></tr><tr><th scope=\"row\">Account</th><td>****4417</td></tr><tr><th scope=\"row\">For</th><td>INV-2041</td></tr><tr><th scope=\"row\">Answer</th><td>Approve</td></tr></tbody></table>\n<div><h4>What stands out</h4><ul class=\"verdicts\"><li>Nothing. Every fact that was compared agrees.</li></ul></div>\n<div><h4>What agrees</h4><table><tbody><tr><th scope=\"row\">Your limits</th><td>agent, currency, amount, how often</td></tr><tr><th scope=\"row\">Your payments</th><td>amount</td></tr><tr><th scope=\"row\">Your records</th><td>seller, account, reference, amount due</td></tr></tbody></table></div>"
  },
  "table": [
   {
@@ -1200,7 +1200,7 @@
   },
   {
    "change": [
-    "Paid before?: Yes, on 4 January"
+    "Paid before: Yes, on 4 January"
    ],
    "verdict": "stop",
    "reasons": [

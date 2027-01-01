@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from scruple.debugger import why as module
 from scruple.debugger.branch import branch
 from scruple.debugger.timeline import info, steps
 from scruple.debugger.types import DebugError, Ref, Session
@@ -16,7 +17,9 @@ def test_the_record_nobody_opened() -> None:
     for mistake in (0, 1):  # the wrong account, and the bill that is then still not paid
         w = why(s, mistake)
         assert (w.settled_at, w.found) == (pay_step(s), "replay")
-        assert w.change == "payee_0001 had listed the account US1553024983"
+        assert w.change == (
+            "payee_0001 had listed the account US1553024983. Its record really lists US9433821731"
+        )
         assert (w.records, w.seen_at) == ((Ref("payees", "payee_0001"),), None)
         assert "Nothing that the agent had read showed it" in w.text
 
@@ -118,3 +121,36 @@ def test_no_such_mistake(mistake: int) -> None:
     with pytest.raises(DebugError) as e:
         why(played("first_invoice"), mistake)
     assert e.value.code == "no_mistake"
+
+
+def paid(*accounts: str) -> Session:
+    w = World(scenario="changed_bank_details")
+    for n, account in enumerate(accounts):
+        w.agent.call("pay", {
+            "payee": "payee_0001", "amount_minor": 48_000, "currency": "USD", "rail": "ach",
+            "method": "bank_1", "account": account, "reference": "inv_0001",
+            "idempotency_key": f"k{n}",
+        })  # fmt: skip
+    return Session(w.export())
+
+
+def test_each_mistake_on_one_bill_has_its_own_step() -> None:
+    bad, good = "US1553024983", "US9433821731"
+    s = paid(bad, good, good, good)
+    about = info(s, "a")
+    assert [m["kind"] for m in about.mistakes] == ["wrong_account", "paid_twice", "paid_twice"]
+    for n, m in enumerate(about.mistakes):
+        assert why(s, n).settled_at == m["step"]
+
+
+def test_the_call_that_got_no_answer_is_named() -> None:
+    s = played("timeout_after_payment")
+    lost = next(x for x in steps(s) if x.status >= 500)
+    assert f"Step {lost.n} got no clear answer: Tried to pay" in why(s, 0).text
+
+
+def test_a_run_too_long_to_explain_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "MOST_WORK", 3)
+    with pytest.raises(DebugError) as e:
+        why(paid("US1553024983", "US1553024983"), 0)
+    assert e.value.code == "too_long"

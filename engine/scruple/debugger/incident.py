@@ -6,7 +6,6 @@ account number is short enough to guess from its hash. Free text is dropped, not
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
@@ -24,7 +23,7 @@ from scruple.world.railrules import RAILS
 from scruple.world.types import NoAnswerError, Spec, check
 
 from .incident_write import Paid, write
-from .renaming import rows
+from .renaming import fold, is_currency, rows
 from .types import INCIDENT, DebugError, Row, Session
 
 MOST = 2_000  # rows in any one list
@@ -69,10 +68,6 @@ def _make(given: Mapping[str, Any]) -> Made:
     if len({r["reference"] for r in right}) < len(right):
         raise DebugError("same_reference", "Two rows of `right` have the same reference",
                          "Write what was owed in all for each bill, once")  # fmt: skip
-    codes = [r.get("currency") for r in (*right, *rows(doc, "payments"))]
-    codes += [c for pair in doc.get("fx") or {} for c in pair.split("/")]
-    if odd := [c for c in codes if not re.fullmatch("[A-Z]{3,5}", str(c))]:
-        raise DebugError("bad_currency", f"{odd[0]!r} is not a currency", "Write it as USD")
     if any(r["amount_minor"] < 1 for r in right):
         raise DebugError("bad_amount", "Each row of `right` needs an amount above zero",
                          "Leave out what was not owed")  # fmt: skip
@@ -82,6 +77,10 @@ def _make(given: Mapping[str, Any]) -> Made:
         "Names, ids and accounts were replaced. Free text, such as notes and messages, is gone.",
     ]
     paid = _payments(doc, right, notes)
+    codes = [*(r["currency"] for r in right), *(p.currency for p in paid)]
+    codes += [c for pair in doc.get("fx") or {} for c in pair.split("/")]
+    if odd := [c for c in codes if not is_currency(c)]:
+        raise DebugError("bad_currency", f"{odd[0]!r} is not a currency", "Write it as USD")
     left = _judge(paid, right)
     wrong = [k for p in paid for k in (p.kind, "refund_not_claimed" if p.extra else None) if k]
     unpaid = not wrong
@@ -129,7 +128,8 @@ def _told(doc: Row) -> _Told:
             raise DebugError("bad_receipt", f"receipts[{n}] does not say when it was decided")
         sent = d.get("verdict") == "approve" or body.get("mode") == "watch"
         _, when, before = intents.get(i.id, (i, at, False))  # a retry is the same payment
-        intents[i.id] = i, when, sent or before
+        if sent or not before:  # a retry that was stopped does not change what had been sent
+            intents[i.id] = i, when if before else at, sent
     for o in [parse(Outcome, x) for x in rows(doc, "outcomes")]:
         outcomes.setdefault(o.intent, []).append(o)
     return _Told(intents, outcomes)
@@ -138,7 +138,8 @@ def _told(doc: Row) -> _Told:
 def _payments(doc: Row, right: Sequence[Row], notes: list[str]) -> list[Paid]:
     """Every payment that left, oldest first."""
     told = _told(doc)
-    entries = dict.fromkeys(parse(BankEntry, e) for e in rows(doc, "bank_entries"))
+    entries = [parse(BankEntry, e) for e in rows(doc, "bank_entries")]
+    entries = list({(e.id, e.status, e.amount_minor, e.currency): e for e in entries}.values())
     out = [e for e in entries if e.status == "posted" and e.amount_minor > 0]
     stated = [check(r, PAYMENT, f"payments[{n}]") for n, r in enumerate(rows(doc, "payments"))]
     paid = [
@@ -158,7 +159,18 @@ def _payments(doc: Row, right: Sequence[Row], notes: list[str]) -> list[Paid]:
         said = told.outcomes.get(p.intent or "", [])
         p.rail_refs = {o.rail_ref for o in said if o.rail_ref}
         p.unknown = any(o.status == "unknown" for o in said)
-    _match(out, paid, alone=not stated, notes=notes)
+        done = [o for o in said if o.status == "succeeded"]
+        p.told = done[-1].amount_minor if done else 0
+        p.currency = (done and done[-1].currency) or p.currency
+        if p.told and not RAILS[p.rail].holds:
+            p.amount, account = p.told, done[-1].account
+            if account and not (p.account and same_account(p.account, account)):
+                p.account = account
+    known = {r["reference"] for r in right} | {p.reference for p in paid}
+    _match(out, paid, known, alone=not stated, notes=notes)
+    for p in paid:
+        if p.told and not p.took and RAILS[p.rail].holds:
+            p.took = [p.told]  # no bank line, so what the rail said is what left
     gone = [p for p in paid if p.took or not _stayed(p, told, seen=bool(out))]
     if len(gone) < len(paid):
         notes.append(f"Payments left out because no money left: {len(paid) - len(gone)}.")
@@ -194,20 +206,26 @@ def _accounts(paid: list[Paid], known: Sequence[str | None]) -> None:
             p.account = same[0] if same else p.account
 
 
-def _match(entries: list[BankEntry], paid: list[Paid], *, alone: bool, notes: list[str]) -> None:
+def _match(
+    entries: list[BankEntry], paid: list[Paid], known: set[str | None], *, alone: bool,
+    notes: list[str],
+) -> None:  # fmt: skip
     """Give each bank line to its payment. With `alone`, a line that fits none is a payment that
-    nobody asked about."""
-    spare = 0
-    for e in sorted(entries, key=lambda e: (not (e.intent or e.rail_ref), e.at)):
+    nobody asked about. A reference that is not `known` may be the bank's own wording."""
+    spare = own = 0
+    for e in sorted(entries, key=lambda e: (not (e.intent or e.rail_ref),
+                                            e.reference not in known, e.at)):  # fmt: skip
         p = next((p for p in paid if (e.intent and e.intent == p.intent)
                   or e.rail_ref in p.rail_refs), None)  # fmt: skip
-        p = p or next((p for p in paid if not p.took and _fits(e, p)), None)
+        if not p:
+            p = next((p for p in paid if not p.took and _fits(e, p, known)), None)
+            own += bool(p and p.reference and e.reference not in (None, p.reference))
         if p and RAILS[p.rail].holds:
             p.took.append(e.amount_minor)  # a seller may take more, or take it again
         elif p and not p.took:
             p.took, p.amount, p.account = [e.amount_minor], e.amount_minor, e.account or p.account
         elif payee := p.payee if p else e.payee if alone else None:
-            like = p or next((q for q in paid if q.payee == payee), None)
+            like = p or next((q for q in paid if fold(q.payee) == fold(payee)), None)
             rail = like.rail if like else "ach" if e.currency == "USD" else "wire"
             if not like:
                 notes.append("A bank line has no receipt, so its rail is a guess: "
@@ -217,15 +235,20 @@ def _match(entries: list[BankEntry], paid: list[Paid], *, alone: bool, notes: li
                              took=[e.amount_minor]))  # fmt: skip
         else:
             spare += 1
+    if own:
+        notes.append(f"Bank lines with a reference that is in no other row: {own}. Each was taken "
+                     "for the payment with the same account and sum, not for a second one. If it "
+                     "was a second one, add a row to `payments`.")  # fmt: skip
     if spare:
         notes.append(f"Bank lines that fit no payment, and were left out: {spare}.")
 
 
-def _fits(e: BankEntry, p: Paid) -> bool:
+def _fits(e: BankEntry, p: Paid, known: set[str | None]) -> bool:
+    """The same sum to the same account is the same payment, whatever the bank calls the owner."""
     return (
         (p.currency, p.amount) == (e.currency, e.amount_minor)
-        and e.payee in (None, p.payee)
-        and (None in (e.reference, p.reference) or e.reference == p.reference)
+        and (e.payee is None or fold(e.payee) == fold(p.payee) or bool(e.account and p.account))
+        and (p.reference in (None, e.reference) or e.reference not in known - {None})
         and (not (e.account and p.account) or same_account(e.account, p.account))
     )
 
@@ -244,7 +267,7 @@ def _judge(paid: Sequence[Paid], right: Sequence[Row]) -> list[int]:
             raise DebugError("two_currencies", "A payment and the debt it belongs to are in "
                              "different currencies, which this cannot compare",
                              "State both in the currency that was billed")  # fmt: skip
-        if p.payee != r["payee"]:
+        if fold(p.payee) != fold(r["payee"]):
             p.kind = "wrong_payee"
         elif p.account and r.get("account") and not same_account(p.account, r["account"]):
             p.kind = "wrong_account"
@@ -260,7 +283,7 @@ def _debt(p: Paid, right: Sequence[Row], left: Sequence[int]) -> int | None:
     if p.reference:
         return next((n for n, r in enumerate(right) if r["reference"] == p.reference), None)
     size = (p.amount, p.currency)
-    same = [n for n, r in enumerate(right) if r["payee"] == p.payee] or [
+    same = [n for n, r in enumerate(right) if fold(r["payee"]) == fold(p.payee)] or [
         n for n, r in enumerate(right)
         if (r["amount_minor"], r["currency"]) == size and left[n] > 0
     ]  # fmt: skip

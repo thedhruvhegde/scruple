@@ -16,6 +16,7 @@ import scruple.debugger
 from scruple.debugger.types import Session
 from scruple.world import World, load_scenario
 from scruple.world.agents import naive
+from tests.debugger.runs import guarded
 
 PAGE = Path(scruple.debugger.__file__).parent / "page"
 NODE_PATH = os.environ.get("NODE_PATH", "/opt/node-tools/node_modules")
@@ -76,7 +77,9 @@ def test_a_person_can_use_it_in_a_browser(tmp_path: Path) -> None:
     bad["records"]["payees"][0]["name"] = HOSTILE + " Oskell"
     bad["records"]["messages"][0]["text"] = HOSTILE + "\n\x07" + "A" * 400
     hostile = Session(run=recorded(bad).export(), agent=HOSTILE, said={6: HOSTILE})
-    server = serve(port=0, scenario="changed_bank_details", sessions=[hostile])
+    server = serve(
+        port=0, scenario="changed_bank_details", sessions=[hostile, guarded("changed_bank_details")]
+    )
     naive(server.worlds[0][0])
     Thread(target=server.serve_forever, daemon=True).start()
     try:

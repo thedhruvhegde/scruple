@@ -736,7 +736,7 @@ details>summary{min-height:2.75rem;align-content:center}
 
 /* ---- the network demo ---- */
 @layer components{
-.demo{--tall:62rem;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+.demo{--tall:59.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
 .demo .ruling span:last-child{flex:1 1 14rem}
 .demo fieldset{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .demo legend{padding:0;margin-bottom:var(--s2);font-weight:600;font-size:.9375rem}
@@ -745,13 +745,14 @@ details>summary{min-height:2.75rem;align-content:center}
 .demo input{flex:none;width:1.125rem;height:1.125rem;min-height:0;margin:0;accent-color:var(--pine)}
 .demo .tix article{max-width:none;grid-template-rows:auto 1fr auto;min-height:var(--tall);gap:var(--s4)}
 .demo .tix :is(th,td){padding-block:.3rem;font-size:.9375rem}
-.demo .tix th[scope=row]{width:8rem}
+.demo .tix th[scope=row]{width:8.5rem;white-space:nowrap}
 .demo .verdicts small{display:inline;white-space:nowrap}
 .demo .seal{padding-top:var(--s4);border-top:1.5px dashed var(--edge)}
 /* room for the longest answer at each width, so that nothing below moves. test_network.py checks it */
-@media (max-width:1199px){.demo{--tall:64rem}}
+@media (max-width:1199px){.demo{--tall:63rem}}
 @media (max-width:519px){.demo{--tall:72rem}}
 @media (max-width:389px){.demo{--tall:77rem}}
 @media (max-width:359px){.demo{--tall:91rem}}
+@media (scripting:none){.demo{--tall:0}}
 @media (max-width:1023px){.demo .ruling{position:sticky;top:var(--s2);z-index:2}}
 }

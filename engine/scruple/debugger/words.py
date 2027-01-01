@@ -226,7 +226,8 @@ def title(w: World, e: Row, changed: Sequence[Ref]) -> str:
 def _call(w: World, e: Row, changed: Sequence[Ref]) -> str:
     op, a, out = e["op"], e["args"], e["out"]
     name = f"{op.replace('_', ' ').capitalize()} {a.get('id', '')}".strip()
-    if op == "pay" and {"amount_minor", "currency", "payee"} <= a.keys():
+    asked = [type(a.get(k)) for k in ("amount_minor", "currency", "payee")]
+    if op == "pay" and asked == [int, str, str]:  # a refused call holds whatever was sent
         name = f"Tried to pay {_paying(w, a)}"
     if e["status"] != 200:
         silent = e["status"] >= 500

@@ -9,7 +9,7 @@ It listens on this machine only, and keeps its runs in memory until someone save
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 from threading import Lock, RLock
@@ -118,7 +118,8 @@ def _run(shelf: _Shelf, w: World, a: Row) -> Row:
 
 
 def _step(shelf: _Shelf, w: World, a: Row) -> Row:
-    out: Row = plain(detail(shelf.get(w, a["id"]).session, a["n"]))
+    r = shelf.get(w, a["id"])
+    out: Row = plain(detail(r.session, a["n"], r.steps))
     return out
 
 
@@ -141,8 +142,7 @@ def _why(shelf: _Shelf, w: World, a: Row) -> Row:
 
 def _compare(shelf: _Shelf, w: World, a: Row) -> Row:
     x, y = shelf.get(w, a["a"]), shelf.get(w, a["b"])
-    found = compare(x.session, y.session, (a["a"], a["b"]))
-    out: Row = plain(replace(found, left=x.info, right=y.info))
+    out: Row = plain(compare(x.session, y.session, x.info, y.info))
     return out
 
 

@@ -62,3 +62,10 @@ def test_the_retrier_uses_five_ids_at_most_and_two_at_once_after_silence() -> No
     assert 2 <= max(jobs.values()) <= MOST_IDS
     assert sum(a.sent for a in m.asks) > len(jobs)  # paid twice, since nobody looked first
     assert not any("paid_twice" in a.truth.wrong and a.sent for a in run(c).asks)
+
+
+def test_a_careful_agent_that_falls_over_stops_and_is_still_graded(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert run(case(15_012), "bare").asks
+    assert "the careful agent stopped" in capsys.readouterr().err

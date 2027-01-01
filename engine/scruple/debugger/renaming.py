@@ -6,10 +6,12 @@ dropped."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from hashlib import sha256
 from typing import Any
 
+from scruple.pay.decide import PLACES
 from scruple.world.build import NAMES
 from scruple.world.railrules import RAILS
 from scruple.world.types import COLUMNS, check
@@ -45,6 +47,15 @@ NAMING = {*SWAPPED, "id", "reference", "intent", "rail_ref", "ref", "agent", "ma
           "tenant", "principal", "checkout"}  # fmt: skip
 
 
+def fold(name: str) -> str:
+    """A bank writes names in capitals. That does not make another company."""
+    return " ".join(name.casefold().split())
+
+
+def is_currency(x: object) -> bool:
+    return isinstance(x, str) and (x in PLACES or re.fullmatch("[A-Z]{3}", x) is not None)
+
+
 class Renamer:
     """A new word for each old one, the same everywhere. No new word may hold an old one."""
 
@@ -59,6 +70,8 @@ class Renamer:
         return next((x for x in self.old if x in text), None)
 
     def __call__(self, kind: str, old: str) -> str:
+        if kind in ("payee", "name"):
+            old = fold(old)
         if (kind, old) not in self.new:
             for n in range(self.count.get(kind, 0) + 1, 20_000):
                 if not self.leak(word := _word(kind, n)):
@@ -87,7 +100,7 @@ class Renamer:
                 new = self(kind, r["id"])
                 if table in ("payees", "people"):  # other papers may use the name
                     for name in (r["name"], *(r.get("aliases") or ())):
-                        self.new.setdefault((kind, str(name)), new)
+                        self.new.setdefault((kind, fold(name) if kind == "payee" else name), new)
         return {t: [self._row(t, r) for r in rows] for t, rows in found.items()}
 
     def _row(self, table: str, row: Row) -> Row:
@@ -107,7 +120,7 @@ class Renamer:
         if isinstance(v, int):
             timed = k in ("at", "from") or k.endswith(("_at", "_until"))
             return v + self.shift if timed and type(v) is int else v
-        if k == "currency" and v.isalpha() and v.isupper() and len(v) <= 5:
+        if k == "currency" and is_currency(v):
             return v
         if k in ALLOWED or k == "currency":
             allowed = ALLOWED.get(k, frozenset({"USD", "EUR"}))

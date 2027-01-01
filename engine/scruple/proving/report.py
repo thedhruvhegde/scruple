@@ -93,8 +93,8 @@ def _groups(cells: Cells) -> str:
             bare, c, g = (_get(cells, a, group, v) for a in ("bare", "check", "gaps"))
             lost = [_mean(bare, "loss"), _mean(c, "loss")] if whole else []
             rows.append([v.replace("_", " "), *_shares(c), _share(ratio(g, "stopped")), *lost])
-        head = (f"{title.removeprefix('By ').capitalize()}|Wrong payments|Went through|Right payments|Stopped|Paid later|"
-                "Stopped, records missing")  # fmt: skip
+        head = (f"{group.capitalize()}|Wrong payments|Went through|Right payments|Stopped|"
+                "Paid later|Stopped, records missing")  # fmt: skip
         head += "|Lost a world: no check|Lost a world: the check" if whole else ""
         out.append(f"## {title}\n\n{_rows(head, rows)}")
     return "\n".join(out)
@@ -168,6 +168,15 @@ Every wrong payment that the check approved and every right one that it stopped.
 sentence from our own documents that says this can happen. To see one with all its calls:
 `python -m scruple.proving.run show WORLD check` (or `gaps`).
 
+Two bugs were in the code that ran:
+
+- **P1.** A person says yes to a payment whose reference is in no record. The same supplier's bill
+  for the same sum can then be paid again under its own name, with nothing said.
+- **P2.** An invoice from one supplier, paid to another supplier on record, is held. It should be
+  stopped, because any yes then sends the money to the wrong company.
+
+`tests/proving/test_population_found.py` fails for as long as they are there.
+
 ### The check: wrong payments that went through
 
 {_errors(data, "check", "wrong_paid")}
@@ -182,8 +191,8 @@ sentence from our own documents that says this can happen. To see one with all i
 {_errors(data, "gaps", "right_stopped")}
 ## How to run it again
 
-World `n` has seed `{SEED} + n`, and a block is {BLOCK} worlds. {len(done)} blocks are
-in these tables.
+World `n` has seed `{SEED} + n`, and a block is {BLOCK} worlds. These tables hold
+{len(done)} blocks.
 
 ```
 python -m scruple.proving.run --out /tmp/again block 0

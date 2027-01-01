@@ -38,6 +38,7 @@ class Paid:
     intent: str | None = None
     rail_refs: set[str] = field(default_factory=set)
     unknown: bool = False  # the rail gave no clear answer
+    told: int = 0  # what the rail said had left
     took: list[int] = field(default_factory=list)  # the bank's lines for it
     debt: int | None = None  # position in `right`
     kind: str | None = None  # the mistake, if it was one

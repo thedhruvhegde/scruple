@@ -10,7 +10,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict, replace
 from typing import Any, cast
 
-from scruple.debugger.tape import call_at, play, put
+from scruple.debugger.tape import play, put
 from scruple.debugger.types import (
     Account,
     DebugError,
@@ -76,15 +76,15 @@ def steps(s: Session) -> tuple[Step, ...]:
     return _with_receipts(s, _labelled(_Reader(s).steps))
 
 
-def detail(s: Session, n: int) -> Detail:
-    at = call_at(s, n)
-    if not (read := _Reader(s, n)).args:
+def detail(s: Session, n: int, all: tuple[Step, ...] = ()) -> Detail:
+    """`all` is what `steps` gave for this run, if you have it. It saves playing the rest."""
+    if not (read := _Reader(s, n, stop=bool(all))).args:
         raise DebugError("no_step", f"This run has no step {n}", "", 404)
-    w = play(s.run, s.run["calls"][:at])
+    w = play(s.run, s.run["calls"][: read.call])
     before = {t: tuple(w.tables[t].values()) for t in COLUMNS if w.tables[t]}
     if w.rules:  # not a table. The branch form offers to mend one
         before["faults"] = tuple(w.rules)
-    step = steps(s)[n - 1]
+    step = (all or _with_receipts(s, _labelled(read.steps)))[n - 1]
     args, reply = read.args
     return Detail(
         step, args, reply, read.known, read.money,
@@ -122,9 +122,9 @@ def _currencies(x: Any) -> Iterator[str]:
 
 class _Reader:
     """Plays a run once and writes down each step. With `want`, it also keeps what was on record
-    and where the money was just after that step."""
+    and where the money was just after that step, and can `stop` there."""
 
-    def __init__(self, s: Session, want: int = 0) -> None:
+    def __init__(self, s: Session, want: int = 0, stop: bool = False) -> None:
         self.s, self.want = s, want
         self.steps: list[tuple[Step, Row, Any]] = []
         self.was: dict[Ref, Row] = {}
@@ -135,8 +135,13 @@ class _Reader:
         w = play(s.run, ())
         self._changed(w, 0)
         w.watch = self._see
+        self.call = 0  # the one whose running wrote entry `want`
         for c in s.run["calls"]:
             put(w, c)
+            if not self.args:
+                self.call += 1
+            elif stop:
+                break
 
     def _see(self, w: World, e: Row) -> None:
         n, op, args, out = e["n"], e["op"], e["args"], e["out"]
@@ -227,8 +232,8 @@ def _named(w: World, op: str, args: Row, out: Row) -> list[Ref]:
     for name in ROLES[op].split()[1:]:
         table, _, field = name.partition("=")
         id = (args.get(field) or out.get(field)) if field else ""
-        if id == "" or id in w.tables[table]:
-            refs.append(Ref(table, str(id)))
+        if id == "" or (isinstance(id, str) and id in w.tables[table]):
+            refs.append(Ref(table, id))
     return refs + _by_id(w, args)
 
 
@@ -308,7 +313,7 @@ def _labelled(read: list[tuple[Step, Row, Any]]) -> list[tuple[Step, Row]]:
 
 def _with_receipts(s: Session, read: list[tuple[Step, Row]]) -> tuple[Step, ...]:
     """Put each decision of Scrumple on the payment it let through. A hold or a stop made no
-    call, so it goes on the next thing the agent did, and the title says so."""
+    call, so it goes on the next thing the agent did, or the last if nothing came after."""
     out = [step for step, _ in read]
     left = [r for r in s.receipts if r["body"].get("schema") == SCHEMA]
     for i, (step, args) in enumerate(read):
@@ -326,12 +331,11 @@ def _with_receipts(s: Session, read: list[tuple[Step, Row]]) -> tuple[Step, ...]
         free = [i for i, x in enumerate(out) if x.by == "agent" and not x.verdict]
         later = [i for i in free if out[i].at >= r["body"]["decision"]["decided_at"]]
         if free:
-            i, when = (later[0], "Before") if later else (free[-1], "After")
-            did = "held" if verdict.verdict == "hold" else "stopped"
             payee = names.get(intent["payee"], intent["payee"])
             what = f"{money(intent['amount_minor'], intent['currency'])} to {payee}"
-            out[i] = replace(out[i], verdict=verdict, title=f"{out[i].title}. {when} this step, "
-                             f"Scrumple {did} a payment of {what}")  # fmt: skip
+            at = later[0] if later else free[-1]
+            out[at] = replace(out[at], verdict=replace(
+                verdict, when="before" if later else "after", about=what))  # fmt: skip
     return tuple(out)
 
 

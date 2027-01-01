@@ -4,13 +4,14 @@ may see, and pay through the `Arm` they are given."""
 from __future__ import annotations
 
 import re
+import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from typing import Any, cast
 
 from scruple.pay import Intent, Scrumple
 from scruple.pay.client import Result
-from scruple.world import World
+from scruple.world import World, WorldError
 from scruple.world.agents import CODE, TRANSFERS, _Careful, _methods, _packs, careful
 from scruple.world.types import Row
 
@@ -178,7 +179,13 @@ def _script(who: type[Hurried] | type[Forgetful]) -> Script:
 
 
 def _careful(w: World, arm: Arm) -> None:
-    careful(w, cast(Scrumple, arm))
+    """The world's own agent falls over when a refund is refused for money the bank has not moved
+    yet (finding P7). It then stops where it is, as a program that crashed would."""
+    try:
+        careful(w, cast(Scrumple, arm))
+    except WorldError as e:
+        print(f"seed {w.seed}: the careful agent stopped: {e}", file=sys.stderr)
+        w.agent.call("finish")
 
 
 SCRIPTS: Mapping[Persona, Script] = {

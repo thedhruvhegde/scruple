@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from html import escape
+from typing import Any
 
 from cardart import ink
 
@@ -75,7 +76,7 @@ WEBSITE = {
 }
 
 
-def ld(obj: dict) -> str:
+def ld(obj: dict[str, Any]) -> str:
     return '<script type="application/ld+json">' + json.dumps(obj, separators=(",", ":")) + "</script>"
 
 
@@ -91,12 +92,12 @@ def trail(path: str, name: str) -> list[tuple[str, str]]:
     return [*out, (name, path)]
 
 
-def crumbs(items: list[tuple[str, str]]) -> dict:
+def crumbs(items: list[tuple[str, str]]) -> dict[str, Any]:
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items, 1)]}
 
 
-def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list[dict] | None = None,
+def head(title: str, desc: str, path: str, *, og: str = "og.jpg", extra_ld: list[dict[str, Any]] | None = None,
          og_type: str = "website", meta: str = "", crumb: list[tuple[str, str]] | None = None) -> str:
     url = SITE + path
     blocks = ([ORG, WEBSITE] if path == "/" else [crumbs(crumb)] if crumb else []) + (extra_ld or [])
@@ -175,7 +176,7 @@ def footer(scripts: str = "") -> str:
 """
 
 
-def page(title: str, desc: str, path: str, body: str, *, active: str = "", scripts: str = "", name: str = "", **kw) -> str:
+def page(title: str, desc: str, path: str, body: str, *, active: str = "", scripts: str = "", name: str = "", **kw: Any) -> str:
     """A whole page. `name` is its breadcrumb; the home page and the 404 have none."""
     items = trail(path, name) if name else None
     bar = ""
@@ -241,7 +242,7 @@ def contact_form(topics: list[str], hid: str = "cf") -> str:
 </form>"""
 
 
-def faq(items: list[tuple[str, str]]) -> tuple[str, dict]:
+def faq(items: list[tuple[str, str]]) -> tuple[str, dict[str, Any]]:
     html = "".join(
         f'<details><summary>{escape(q)}</summary><p>{a}</p></details>'
         for q, a in items
@@ -258,6 +259,6 @@ def faq(items: list[tuple[str, str]]) -> tuple[str, dict]:
     return f'<div class="faq">{html}</div>', data
 
 
-def product_ld(name: str, desc: str, path: str, offers: list[dict]) -> dict:
+def product_ld(name: str, desc: str, path: str, offers: list[dict[str, Any]]) -> dict[str, Any]:
     return {"@context": "https://schema.org", "@type": "Service", "name": name, "description": desc, "url": SITE + path,
             "provider": {"@type": "Organization", "@id": SITE + "/#org", "name": "Scrumple", "url": SITE + "/"}, "offers": offers}

@@ -1,7 +1,7 @@
 // Opens the debugger's page in a real browser and uses it as a person would.
 // NODE_PATH=/opt/node-tools/node_modules node tests/debugger/page_check.cjs <url> <outdir>
 // The server must hold `live`, a run that paid a wrong account, and `run_1`, one whose payee has a
-// hostile name. Exit code 1 and a list if anything is wrong; one picture per view and width.
+// hostile name, and `run_2`, one with the receipts of a guarded agent. Exit code 1 and a list if anything is wrong; one picture per view and width.
 "use strict";
 const { chromium } = require("playwright");
 const [, , url, out] = process.argv;
@@ -150,19 +150,59 @@ async function uses(browser) {
   const field = page.locator("#branch input").first();
   await field.fill("half a wo");
   const steps = await page.locator(".step").count();
-  const moved = await fetch(new URL("/control/advance", url), {
+  const advance = async () => check((await fetch(new URL("/control/advance", url), {
     method: "POST", body: '{"hours": 1}', headers: { Authorization: `Bearer ${url.split("key=")[1]}` },
-  });
-  check(moved.ok, "the clock does not move");
+  })).ok, "the clock does not move");
+  await advance();
   await page.waitForFunction((n) => document.querySelectorAll(".step").length > n, steps);
   await page.keyboard.type("rd");
   check(await field.inputValue() === "half a word", "the live run disturbs the form");
   await page.keyboard.press("Escape");
 
+  // it goes on behind a comparison too, and is drawn when that is closed
+  const drawn = (n) => page.waitForFunction((k) => document.querySelectorAll(".step").length > k, n, { timeout: 9000 })
+    .catch(() => check(false, "the live run is out of date after a comparison"));
+  const listed = (n) => page.waitForFunction((k) => parseInt(/(\d+) steps/.exec(document.getElementById("run-live").textContent)[1]) > k, n);
+  let now = await page.locator(".step").count();
+  await page.click("#do-compare");
+  await page.waitForSelector("#first");
+  await advance();
+  await listed(now);
+  await page.keyboard.press("Escape");
+  await drawn(now);
+
+  // a cause found for a shorter run is not shown for the longer one
+  const go = async (id) => {
+    await page.click(`#run-${id}`);
+    await page.waitForFunction((x) => document.getElementById(`run-${x}`).getAttribute("aria-current"), id);
+    await ready(page);
+  };
+  now = await page.locator(".step").count();
+  await page.click("#why-0");
+  await page.waitForSelector(".why");
+  await go("run_1");
+  await advance();
+  await listed(now);
+  await go("live");
+  check(!(await page.locator(".why").count()), "an old cause is shown for a longer run");
+
+  // a stop is told apart from the step it stands on, and a receipt is not called genuine
+  await go("run_2");
+  check((await page.innerText("#steps")).includes("Before this, Scrumple stopped a payment"), "a stop is not shown");
+  await page.locator(".step", { has: page.locator(".v-stop") }).click();
+  await page.waitForFunction(() => document.getElementById("detail").innerText.includes("480.00 USD to Oskell Supply. It was not made then"));
+  check((await page.innerText("#detail")).includes("signature was not checked"), "a receipt looks genuine");
+
+  // after a fact is changed by hand, the page says whose words the mistakes are in
+  await go("live");
+  await page.keyboard.press("b");
+  await page.selectOption("#branch-do", "set");
+  await page.click("#branch-go");
+  await page.waitForSelector("#with-parent");
+  check((await page.innerText("#wrong")).includes("A fact was changed by hand"), "no word about the changed fact");
+
   // hostile text is text
-  await page.click("#run-run_1");
-  await page.waitForFunction(() => document.getElementById("run-run_1").getAttribute("aria-current"));
-  await ready(page);
+  await go("run_1");
   const seen = await page.evaluate(() => ({
     pwned: window.pwned, made: document.querySelectorAll("img, iframe, body script, [onerror]").length,
     turned: /[\u202A-\u202E\u2066-\u2069\u200B]/.test(document.body.textContent), named: document.body.innerText.includes("[U+202E]"),

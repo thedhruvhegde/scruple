@@ -1,0 +1,56 @@
+{
+ "command": "python docs/paper/leases/experiments.py planted",
+ "at": "2027-01-01T11:16:59+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   3.59,
+   3.82,
+   3.83
+  ]
+ },
+ "what": "simulated worlds, one rule of the authority removed",
+ "seed": 20270101,
+ "found": {
+  "nothing removed": {
+   "worlds": 200,
+   "broken": 0,
+   "approved": 251028,
+   "example": ""
+  },
+  "rail delay": {
+   "worlds": 200,
+   "broken": 7,
+   "approved": 245316,
+   "example": "32 units over the budget, and clones explain 0"
+  },
+  "reclaim waits": {
+   "worlds": 200,
+   "broken": 42,
+   "approved": 184258,
+   "example": "the books show less than the rail took"
+  },
+  "whole lease": {
+   "worlds": 200,
+   "broken": 75,
+   "approved": 255652,
+   "example": "the books show less than the rail took"
+  },
+  "rounding": {
+   "worlds": 200,
+   "broken": 183,
+   "approved": 244736,
+   "example": "33 units over the budget, and clones explain 0"
+  },
+  "revocation": {
+   "worlds": 200,
+   "broken": 15,
+   "approved": 252888,
+   "example": "a holder that could ask went on after the revocation"
+  }
+ }
+}

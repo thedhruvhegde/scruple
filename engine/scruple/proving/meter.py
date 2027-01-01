@@ -172,6 +172,7 @@ class Known:
 
 
 CORE, WORLD = "docs/pay/CORE.md", "docs/world/WORLD.md"
+SETTLE = "scruple/pay/client.py"  # what `settle` says it is for
 POLICY = "scruple/world/build.py"  # the simulated company's own written policy
 
 
@@ -200,6 +201,13 @@ def _silence(e: Error) -> bool:
         "already_paid" in e.problems and e.ask.intent.reference in open_))  # fmt: skip
 
 
+def _came_back(e: Error) -> bool:
+    """The bank sent an earlier payment of this bill back, and nobody called `settle`."""
+    return "already_paid" in e.problems and any(
+        b.intent.reference == e.ask.intent.reference and b.result.paid for b in e.asks
+    )
+
+
 def _part(e: Error) -> bool:
     texts = [f.text for f in e.decision.findings if f.result == "fail" and f.about != "owed"]
     return e.problems <= {"amount", "owed"} and all(
@@ -226,10 +234,14 @@ WRONG_PAID: Sequence[Known] = (
 )  # fmt: skip
 RIGHT_STOPPED: Sequence[Known] = (
     Known("limit", CORE, "the budget stays reserved", _silence),
+    Known("limit", SETTLE, "Call it again when an unknown payment is resolved, a card "
+          "authorization is captured or money comes back.", _came_back),
     Known("limit", POLICY, "Each delivery and each invoice is paid once.", _part),
     Known("limit", CORE, "A fact is unconfirmed", _unsaid),
     Known("limit", WORLD, "name the order and the open checkout", _no_cart),
     Known("limit", CORE, "It cannot see a wrong record", _forged),
+    Known("limit", CORE, "The yes covers this exact payment and the problems Dana saw.",
+          lambda e: e.problems == {"approval"}),
 )  # fmt: skip
 
 

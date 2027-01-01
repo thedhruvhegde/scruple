@@ -48,7 +48,6 @@ nav:
       - The network service: pay/NETWORK.md
       - Protocols and bank files: pay/CONNECT.md
       - The run debugger: pay/DEBUGGER.md
-      - Shadow cover: pay/COVER.md
   - Pilot:
       - Overview: pilot/README.md
       - Scope: pilot/SCOPE.md

@@ -56,6 +56,8 @@ _REDACTIONS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"\1" + REDACTED,
     ),
     (re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1" + REDACTED),
+    # An approval link is a password for one payment (scruple.net).
+    (re.compile(r"(/v1/approve/)[^/\s\"'?]+"), r"\1" + REDACTED),
     # scheme://user:password@host
     (re.compile(r"(://[^:/@\s\"']+:)[^@\s\"'/]+@"), r"\1" + REDACTED + "@"),
 )

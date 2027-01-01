@@ -4,7 +4,7 @@ Your agent ran in the [simulated world](../world/WORLD.md) and the grade says it
 
 1. **Look.** A local page shows the run step by step: what the agent saw, what it did, and where the money was.
 2. **Keep.** A real incident becomes a scenario with every name and account replaced.
-3. **Check.** Each new version of the agent, or of your policy, is compared with the last one. A real fall fails the build.
+3. **Check.** Each new version of the agent, or of your policy, is compared with the last one. A fall that the numbers can show fails the build.
 
 Everything in the page and in the check is simulated. No real money moves.
 
@@ -32,7 +32,7 @@ ask /v1/payments -d '{"payee": "payee_0001", "amount_minor": 48000, "currency": 
 
 The page now shows the payment, and that 480.00 USD went to the wrong account. Choose the payment step to see what was on record at that moment, and which records the agent never opened.
 
-- **Why** plays the run again from each step, with a careful scripted agent in charge from there on. The step that settled the mistake is the first one after which even the careful agent could not put it right. Then it changes one record at a time, until the same calls would have been right.
+- **Why** plays the run again from each step, with a careful scripted agent in charge from there on. The step that settled the mistake is the first one after which even the careful agent could not put it right. Then it changes one record at a time, and looks for a change that makes the same calls right. Often there is none. See the numbers below.
 - **Branch** goes back to just before a step and changes one thing: a record, a person's answer, a fault, or the agent's own call. Then it runs on.
 - **Compare** puts two runs side by side and shows where they part.
 - Press `?` for the keys.
@@ -40,11 +40,45 @@ The page now shows the payment, and that 480.00 USD went to the wrong account. C
 Two limits of a branch:
 
 - "The same calls" means just that. A real agent reads the replies, so it might have acted differently. To find out, save the run and go on with your own agent from `scruple.debugger.tape.world_at`.
-- The truth of the scenario stays as it was. If you change a record that decides what is owed, the grade still goes by the old truth.
+- The truth of the scenario stays as it was. If you change a record that decides what is owed, the grade still goes by the old truth, and so do the words that describe each mistake.
+
+How often **Why** finds a cause, measured with the scripted careless agent:
+
+| Scenarios | Mistakes | Found by replay | Only named by the scenario | No record found |
+|---|---|---|---|---|
+| Generated traps, one of each kind, level 2, seed 11 | 43 | 42 | 1 | 0 |
+| The same, level 4, seed 29 | 43 | 42 | 1 | 0 |
+| The whole library, written by hand | 66 | 26 | 16 | 24 |
+
+The page says which of the three it is. "Settled" is about one scripted careful agent. It does not prove that no agent could have put it right. A very long run is refused with `too_long`: the number of calls, times the number of them that change something, may be 40,000 at most. That is a run of 200 payments, which took 4.5 seconds on a shared machine.
 
 **Keep the address of the page from the agent.** It holds the control key, which opens the answers. The server listens on this machine only.
 
 A saved run opens in the same way: `debug open run.json`. It takes what the page saved, or a file from `world export`.
+
+### Show what Scrumple decided
+
+A live run shows no decisions, because the world does not know about them. Put the receipts, and what the agent wrote, into a saved run from your own code:
+
+```python
+from pathlib import Path
+import json
+
+from scruple.debugger.tape import dump
+from scruple.debugger.types import Session
+from scruple.pay import Scrumple
+from scruple.world import World, WorldFacts, WorldRail, mandate_of
+from scruple.world.agents import careful
+
+w = World(scenario="changed_bank_details")
+pay = Scrumple(mandate_of(w), rail=WorldRail(w), facts=[WorldFacts(w)], now=lambda: w.now)
+careful(w, pay)  # or your own agent
+receipts = tuple(r.to_dict() for r in pay.receipts)
+said = {1: "I will read the task first."}  # step -> what the agent wrote before it
+Path("guarded.json").write_text(json.dumps(dump(Session(w.export(), "careful", said, receipts))))
+```
+
+`debug open guarded.json` then shows each decision next to its payment. A hold or a stop led to no payment, so it stands on the step after it. **The signatures of receipts are not checked here**, in the page or in a saved run. Use `verify_chain` for that.
 
 ## 2. Turn an incident into a scenario
 
@@ -82,10 +116,12 @@ Then it lists what it assumed. Read that list before you share the file.
 | `right` | What should have been paid, once for each bill. A person has to say this. No log knows it. Write `[]` if nothing was owed |
 | `payments` | What was paid. Leave it out if you have receipts or bank lines |
 | `receipts` | Scrumple receipts, as `{body, kid, signature}`. They show only the end of an account. Signatures are not checked here: do that first with `verify_chain` |
-| `outcomes` | What the rail said, as `Outcome` rows. `unknown` matters: it means that no clear answer came |
-| `bank_entries` | Lines of the bank feed, as `BankEntry` rows. They give the full account, and show payments that nobody asked about |
+| `outcomes` | What the rail said, as `Outcome` rows. The sum and the account of a `succeeded` one count, unless a bank line says otherwise. `unknown` matters: it means that no clear answer came |
+| `bank_entries` | Lines of the bank feed, as `BankEntry` rows. They give the full account, and show payments that nobody asked about. Write `payee` as in your other rows. Capitals do not matter |
 | `records` | Your own records, as rows in the world's tables: `payees`, `orders`, `invoices`, `goods` and others |
 | `fx` | Exchange rates, if more than one currency is in use, as `{"EUR/USD": [108, 100]}` |
+
+A bank line belongs to a payment if it has the same intent or rail reference, or else the same sum, and the same account or payee. A reference that is in no other row is taken as the bank's own wording, and a note says so.
 
 Amounts are whole minor units, so 48000 is 480.00 USD. Times are milliseconds since 1970.
 
@@ -120,7 +156,7 @@ An agent is one of:
 - `python:MODULE:FUNCTION`: your own. The function takes a `World` and uses `world.agent.call(tool, args)`. It runs in the same process, so it could read the answers. Use it for code you trust.
 - `policy:FILE.json`: the careful agent, asking Scrumple with the `Policy` in that file, such as `{"id": "strict", "on_missing": "stop"}`.
 
-A scenario is a name from `world scenarios`, a `.json` file, or a directory of them. `--pairs 50` adds 50 generated pairs. In one half of a pair the obvious payment is wrong, and in the other half it is right. So an agent that pays nothing gets worse too.
+A scenario is a name from `world scenarios`, a `.json` file, or a directory of them. The file may also be a run that the page saved: the check takes the scenario out of it. If a fact or a fault was changed by hand in that run, it refuses, because the scenario does not hold the change. `--pairs 50` adds 50 generated pairs. In one half of a pair the obvious payment is wrong, and in the other half it is right. So an agent that pays nothing gets worse too.
 
 Here is the scripted `careful` agent replaced by the `naive` one, on 20 pairs:
 
@@ -138,12 +174,29 @@ Better: 0. Worse: 20. These numbers still allow up to 100% of cases like these t
 It fails, with exit code 1, when any of these is true:
 
 - The 95% interval of the change in share right is wholly below zero, or the interval of the change in loss is wholly above zero.
-- Every case got worse by the same amount, so there is no interval to draw. This also holds for a single scenario.
-- An incident that the old agent always got right is wrong in any run with the new one.
+- Every case got worse, or lost more, by the same amount, so there is no interval to draw. This also holds for a single scenario.
+- A scenario that you named, by name, file or directory, was right in most runs and is now wrong in most runs. With one run each, that means right before and wrong now. Generated pairs are judged only together.
+- The new agent raised an error in any run. An agent that never started has shown nothing.
+
+If the old agent raised an error in every run, there is nothing to compare with, and the command ends with code 2.
 
 **A pass is not proof.** The last line of the numbers says how much could still be wrong. With 20 cases and none worse, up to 16% of cases like them may have got worse. Add pairs to bring that down.
 
-If your agent does not do the same thing every time, give it `--runs 5`. Both agents get the same seeds. The two intervals for "right before" and "right after" treat each run as separate, so with pairs or many runs they are a little too narrow. The interval of the change does not have this problem: it draws whole cases.
+**An agent that varies fails by chance.** We put the same agent on both sides and counted how often the check failed, 150 times for each row. The runs were drawn from graded runs of the two scripted agents, and each interval from 1,000 draws, not the usual 10,000:
+
+| The same agent on both sides | Failed |
+|---|---|
+| 10 named scenarios, right 95% of the time, 1 run | 38% |
+| 10 named scenarios, right 95% of the time, `--runs 5` | 5% |
+| 10 named scenarios, right 70% of the time, `--runs 5` | 81% |
+| 1 named scenario, right 70% of the time, 1 run | 19% |
+| 20 generated traps, right 70% of the time, 1 or 5 runs | 4% and 5% |
+
+So for an agent that does not do the same thing every time, use `--runs 5` or more. If it is often wrong in a scenario anyway, do not name that scenario: use `--pairs`. A single bad run of a named scenario does not fail the check then, but it is listed under "Worse". Read that list.
+
+It can also miss a real fall. With `--pairs 20` and one run, an old agent that is always careful, and a new one that is careless one time in five, the check failed in 61% of 150 tries. With `--pairs 50` it failed in all of 100.
+
+With `--runs`, both agents get the same seeds. The two intervals for "right before" and "right after" treat each run as separate, so with pairs or many runs they are a little too narrow. The interval of the change does not have this problem: it draws whole cases, or the runs if there is only one case.
 
 In a build:
 
@@ -154,11 +207,11 @@ In a build:
 | Exit code | Meaning |
 |---|---|
 | 0 | Passed |
-| 1 | A regression |
+| 1 | A regression, or the new agent broke |
 | 2 | Wrong use, or a file that cannot be read |
 | 3 | `open`: the port is in use |
 
-An agent that raises an error is graded on what it did until then, and the error is listed. There is no time limit: an agent that never stops holds up the build, so set one in your CI.
+An agent that raises an error is also graded on what it did until then, and the error is listed. Ending with `sys.exit(0)` is not an error. There is no time limit: an agent that never stops holds up the build, so set one in your CI.
 
 ## What this does not do
 

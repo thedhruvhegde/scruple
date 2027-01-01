@@ -7,9 +7,9 @@ The change happens just before the call at that step. `then` says who goes on fr
 - `careful`, `naive`: the world's scripted agents, in place of the recorded calls.
 - `stop`: nobody. The run ends there, ready for an agent of your own (`tape.world_at`).
 
-With any but `same`, the operator's later steps are left out too. Receipts and words from after the
-change are always left out: nobody asked Scrumple again. The truth never changes: after a change
-to what is owed, the grade is still by the old truth."""
+With any but `same`, the operator's later steps are left out too. Receipts and words that belong to
+step `n` or later are always left out: nobody asked Scrumple again. The truth never changes: after
+a change to what is owed, the grade is still by the old truth."""
 
 from __future__ import annotations
 
@@ -18,9 +18,11 @@ from contextlib import suppress
 from typing import Any
 
 from scruple.debugger.tape import call_at, debug_error, play, put, spans
+from scruple.debugger.timeline import steps
 from scruple.debugger.types import DebugError, Row, Session
 from scruple.debugger.words import FAULTS
 from scruple.pay import PayError, Scrumple, Signer
+from scruple.pay.canon import digest
 from scruple.world import World, WorldError, WorldFacts, WorldRail, mandate_of
 from scruple.world.agents import careful, naive
 from scruple.world.types import Spec, check
@@ -48,7 +50,7 @@ def branch(s: Session, n: int, change: Mapping[str, Any], then: str = "same") ->
         raise DebugError("no_branch", "A run can be cut before a call, not before an event",
                          f"Branch at step {own}, whose running made this happen")  # fmt: skip
     w = play(s.run, calls[:at])
-    receipts = [r for r in s.receipts if _when(r["body"]) <= w.now]
+    receipts = _before(s, n, w.now)
     _apply(w, change)
     rest = [] if then != "same" else calls[at + (change["do"] in ("call", "skip")) :]
     for c in rest:
@@ -85,10 +87,15 @@ def _apply(w: World, c: Row) -> None:
         raise debug_error(refused) from refused
 
 
-def _when(body: Row) -> int:
-    """When a receipt was written."""
-    at: int = body["outcome"]["at"] if "outcome" in body else body["decision"]["decided_at"]
-    return at
+def _before(s: Session, n: int, now: int) -> list[Row]:
+    """The decisions that show on a step before `n`, and how those payments had ended by then. A
+    decision about the payment at `n` has the same time as the cut, so times cannot tell."""
+    shown = {x.verdict.receipt for x in steps(s)[: n - 1] if x.verdict} if s.receipts else set()
+    return [
+        r for r in s.receipts
+        if (r["body"].get("decision") in shown and r["body"]["outcome"]["at"] <= now
+            if "outcome" in r["body"] else digest(r["body"]) in shown)
+    ]  # fmt: skip
 
 
 def _take_over(w: World, who: str) -> list[Row]:

@@ -42,7 +42,6 @@ COPIED: dict[str, str] = {
     "docs/net/API.md": "pay/NETWORK.md",
     "docs/net/CONNECT.md": "pay/CONNECT.md",
     "docs/debugger/DEBUGGER.md": "pay/DEBUGGER.md",
-    "docs/cover/COVER.md": "pay/COVER.md",
     "docs/pilot/README.md": "pilot/README.md",
     "docs/pilot/SCOPE.md": "pilot/SCOPE.md",
     "docs/pilot/SUCCESS_CRITERIA.md": "pilot/SUCCESS_CRITERIA.md",

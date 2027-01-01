@@ -299,6 +299,8 @@ BAD: dict[str, tuple[Row, str]] = {
     "rail": (doc([pay(rail="pigeon")], [owe()]), "unknown_rail"),
     "currency": (doc([pay(currency="Delta")], [owe()]), "bad_currency"),
     "rate": (doc([pay()], [owe()], fx={"Delta Freight": [1, 1]}), "bad_currency"),
+    "a name as a currency": (doc([pay(account=EVIL)], [owe()], fx={"ACMEX/USD": [1, 1]}),
+                            "bad_currency"),
     "two debts": (doc([pay()], [owe(), owe()]), "same_reference"),
     "currencies": (doc([pay(currency="EUR")], [owe()]), "two_currencies"),
     "receipt": (doc([], [], receipts=[{"body": {"schema": "other"}}]), "bad_receipt"),
@@ -324,6 +326,74 @@ def test_refusals_say_what_to_do(name: str) -> None:
 def test_not_an_object() -> None:
     with pytest.raises(DebugError, match="one JSON object"):
         make([])  # type: ignore[arg-type]
+
+
+# What a rail says, and how a bank writes it
+
+
+def told(**outcome: Any) -> Row:
+    """An approved payment of 480.00 USD to the right account, and then the rail's word."""
+    receipts, _ = production(Bank(), pay())
+    id = receipts[0]["body"]["intent"]["id"]
+    return {"schema": INCIDENT, "receipts": receipts[:1], "right": [owe()], "outcomes": [
+        {"intent": id, "status": "succeeded", "amount_minor": 48_000, "currency": "USD", **outcome},
+    ]}  # fmt: skip
+
+
+@pytest.mark.parametrize(("outcome", "kind"), [
+    ({"amount_minor": 96_000}, "wrong_amount"), ({"amount_minor": 10_000}, "wrong_amount"),
+    ({"account": EVIL}, "wrong_account"), ({"account": "****7766"}, "wrong_account"),
+])  # fmt: skip
+def test_the_rail_says_what_left_when_no_bank_line_does(outcome: Row, kind: str) -> None:
+    assert make(told(**outcome)).mistakes == (kind,)
+    with pytest.raises(DebugError, match="nothing went wrong"):
+        make(told())
+
+
+def test_a_card_outcome_can_show_that_too_much_was_taken() -> None:
+    said = [{"intent": "j-1", "status": "succeeded", "amount_minor": 96_000, "currency": "USD"}]
+    given = doc([card("B-7781", intent="j-1")], [owe(account=None)], outcomes=said)
+    assert make(given).mistakes == ("refund_not_claimed",)
+    line = {"id": "l", "amount_minor": 48_000, "currency": "USD", "at": NOW, "intent": "j-1"}
+    with pytest.raises(DebugError, match="nothing went wrong"):  # the bank's line wins
+        make({**given, "bank_entries": [line]})
+
+
+def test_a_retry_that_was_stopped_is_not_what_was_paid() -> None:
+    receipts, _ = production(Bank(), pay())
+    first = receipts[0]
+    first["body"]["mode"] = "enforce"
+    assert first["body"]["decision"]["verdict"] == "approve"
+    again = json.loads(json.dumps(first))
+    again["body"]["decision"].update(verdict="stop", decided_at=NOW + 60_000)
+    again["body"]["intent"].update(account="****7766", amount_minor=480_000)
+    for receipts in ([first, again], [again, first]):
+        with pytest.raises(DebugError, match="nothing went wrong"):
+            make({"schema": INCIDENT, "receipts": receipts, "right": [owe()]})
+
+
+@pytest.mark.parametrize("how", [
+    {"payee": "DELTA  FREIGHT"}, {"reference": "ACH 991"},
+    {"payee": "DELTA FREIGHT", "reference": "ACH 991"}, {"payee": "DF HOLDINGS 0017"},
+])  # fmt: skip
+def test_the_bank_writes_it_in_its_own_way_and_it_is_still_one_payment(how: Row) -> None:
+    receipts, [line] = production(Bank(), pay(account=EVIL))
+    made = make({"schema": INCIDENT, "receipts": receipts, "right": [owe()],
+                 "bank_entries": [{**line, **how}]})  # fmt: skip
+    assert made.mistakes == ("wrong_account",)
+    assert any("in no other row" in n for n in made.notes) == ("reference" in how)
+
+
+def test_one_line_given_twice_is_one_line() -> None:
+    receipts, [line] = production(Bank(), pay(account=EVIL))
+    made = make({"schema": INCIDENT, "receipts": receipts, "right": [owe()],
+                 "bank_entries": [line, {**line, "text": "Delta"}]})  # fmt: skip
+    assert made.mistakes == ("wrong_account",)
+
+
+def test_the_same_company_in_capitals() -> None:
+    made = make(doc([pay(payee="DELTA FREIGHT", account=EVIL)], [owe()]))
+    assert made.mistakes == ("wrong_account",) and len(made.scenario["records"]["payees"]) == 1
 
 
 PAYEES = {"Delta Freight": THEIRS, "Omega Haulage": "DE44OMEGA99", "Tiny Co": "FR00TINYCO1"}

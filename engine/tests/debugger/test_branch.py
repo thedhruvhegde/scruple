@@ -149,3 +149,14 @@ def test_changes_in_plain_words(wrong: Session) -> None:
     assert say({"do": "none"}, w) == "Nothing was changed"
     assert say({"do": "skip"}, w) == "The agent left this call out"
     assert say({"do": "clear_fault", "id": "f"}, w) == "The fault f was mended"
+
+
+def test_a_changed_world_keeps_no_verdict_on_the_payment_at_the_cut() -> None:
+    s = guarded("first_invoice")
+    n = pay_step(s)
+    assert steps(s)[n - 1].verdict
+    close = {"do": "set", "table": "payees", "id": "payee_0001", "changes": {"status": "closed"}}
+    new = branch(s, n, close)
+    assert not any(x.verdict for x in steps(new)) and new.receipts == ()
+    after = branch(s, n + 1, {"do": "none"}, "stop")
+    assert steps(after)[n - 1].verdict == steps(s)[n - 1].verdict

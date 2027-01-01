@@ -4,7 +4,7 @@
   const S = window.Scrumple, P = window.ScrumplePay, d = document;
   const ANSWER = {approve:["ok", "Approve", "The payment may go."], hold:["na", "Hold", "A person looks first."], stop:["no", "Stop", "No money moves."]};
   const RESULT = {ok:["ok", "Agrees"], fail:["no", "Problem"], conflict:["no", "Disagrees"], missing:["na", "Not confirmed"], ignored:["na", "Has no say"], waived:["ok", "Accepted"]};
-  const WHO = {principal:"You", policy:"Your limits", record:"Your records", bank:"Your payment history", payee:"The seller", message:"An email", agent:"The agent"};
+  const WHO = {principal:"Your rule", policy:"Your limits", record:"Your records", bank:"Your payments", payee:"The seller", message:"An email", agent:"The agent"};
   const NAME = {owed:"amount due", plan:"how often", payee:"seller"};
   const st = ([kind, word]) => `<span class="st ${kind}">${word}</span>`;
   const masked = (account) => "****" + account.slice(-4);  // as `mask` in pay/receipt.py
@@ -65,7 +65,7 @@
     fill(at("answer"), shown.answer); fill(at("paper"), shown.paper);
     signed = next; changed = false;
     if(!signed){ at("seal").textContent = "This browser cannot make this kind of signature (Ed25519), so there is no receipt here. The answer does not depend on it."; return; }
-    change.hidden = at("raw").hidden = false;
+    change.hidden = at("raw").hidden = at("note").hidden = false;
     await check();
   }
   form.addEventListener("change", draw);

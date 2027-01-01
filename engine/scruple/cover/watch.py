@@ -18,7 +18,7 @@ What that costs, from `results/cover/alarm_race.json` (simulated). Against one s
 restarted it stops far sooner. CUSUM is quicker, most of all when reports come 60 days late,
 but its false alarm rate is only what a simulation shows and has no bound. When reports are
 late, a plain daily count of reported losses, held to 1% false alarms a year, is faster too: 14
-days against 29 at a 60 day delay (`docs/paper/cover/extra.py`). Run one beside this alarm.
+days against 29 at a 60 day delay. Run one beside this alarm.
 
 There is one stream per customer and one per agent version, and they share `alpha`. The i-th
 stream gets a share that falls with i, so many made-up customers make the alarm slower for

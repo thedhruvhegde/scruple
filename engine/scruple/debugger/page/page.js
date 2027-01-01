@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const S = {
   key: "", runs: [], id: "", steps: [], n: 0, detail: null, form: false,
   why: new Map(), // run/mistake -> Why, or the error
-  compare: null, turn: 0,
+  compare: null, turn: 0, drawn: "", // the open run's Info, as it was drawn
 };
 const narrow = matchMedia("(max-width: 899px)");
 
@@ -84,6 +84,9 @@ const WHERE = {
   failed: "Failed, nothing left",
 };
 const VERDICT = { approve: "Scrumple approved", hold: "Scrumple held it", stop: "Scrumple stopped it" };
+/** A hold or a stop made no call, so it stands on the step next to it and must not seem to be about that step. */
+const verdict = (v) => (v.when === "here" ? VERDICT[v.verdict]
+  : `${v.when === "before" ? "Before" : "After"} this, Scrumple ${v.verdict === "hold" ? "held" : "stopped"} a payment`);
 
 // ---------- the server
 
@@ -172,6 +175,8 @@ function drawWrong() {
     r.ok === null && h("p", {}, "This run cannot be graded: its scenario does not say what was right."),
     r.ok && h("p", {}, h("b", { class: "good" }, "No mistake. "), "What was owed was paid, and nothing else."),
     r.ok === false && !r.mistakes.length && h("p", {}, "No mistake so far, but not everything that is owed has been paid."),
+    r.mistakes.length > 0 && S.steps.some((s) => s.op === "set") && h("p", { class: "note" },
+      "A fact was changed by hand in this run. The grade still goes by the scenario as it was written, and so do the words below."),
     h("ol", { class: "mistakes" }, r.mistakes.map(drawMistake)),
     h("p", { class: "row" }, h("button", { type: "button", id: "do-save",
       onclick: (e) => busy(e.currentTarget, "Saving", save) }, "Save this run"),
@@ -205,7 +210,7 @@ function drawWhy(w, i) {
       h("dt", {}, "Settled at"),
       h("dd", {}, at ? [toStep(at, `step ${at}`), ". After it, a careful agent could not have put it right."]
         : "no step is named"),
-      w.change && [h("dt", {}, "Right, if"), h("dd", {}, w.change)],
+      w.change && [h("dt", {}, "These calls would have been right only if"), h("dd", {}, w.change)],
       w.records.length > 0 && [h("dt", {}, "The record"), h("dd", {}, refs(w.records),
         w.seen_at ? [". The agent saw it at ", toStep(w.seen_at, `step ${w.seen_at}`), "."]
           : at ? ". The agent had not seen it by then." : ".")],
@@ -232,12 +237,21 @@ const why = (i, button) => busy(button, "Replaying the run to find the cause", a
 
 // ---------- the timeline
 
+/** The newest list of runs. A cause found for a run that has moved since may not hold any more. */
+function keep(runs) {
+  for (const r of runs) {
+    if (JSON.stringify(r) === JSON.stringify(info(r.id))) continue;
+    for (const k of S.why.keys()) if (k.startsWith(`${r.id}/`)) S.why.delete(k);
+  }
+  S.runs = runs;
+}
+
 async function openRun(id, n) {
   const turn = ++S.turn;
   const out = await api("run", { id });
   if (turn !== S.turn) return;
-  Object.assign(S, { id, steps: out.steps, n: 0, detail: null, form: false, compare: null });
-  S.runs = S.runs.map((r) => (r.id === id ? out.info : r));
+  Object.assign(S, { id, steps: out.steps, n: 0, detail: null, form: false, compare: null, drawn: JSON.stringify(out.info) });
+  keep(S.runs.map((r) => (r.id === id ? out.info : r)));
   $("compare").hidden = true;
   $("work").hidden = $("wrong").hidden = false;
   drawRuns();
@@ -269,7 +283,7 @@ function drawSteps() {
         h("span", { class: "tags" },
           m && h("span", { class: "tag bad" }, `Mistake: ${words(m.kind)}`),
           settled.has(s.n) && h("span", { class: "tag bad" }, "Settled here"),
-          s.verdict && h("span", { class: `tag v-${s.verdict.verdict}` }, VERDICT[s.verdict.verdict]),
+          s.verdict && h("span", { class: `tag v-${s.verdict.verdict}` }, verdict(s.verdict)),
           s.status >= 400 && h("span", { class: "tag warn" }, s.status >= 500 ? "No usable answer" : "Refused"),
           s.fault && h("span", { class: "tag warn" }, `Broken on purpose: ${s.fault}`),
           !s.told && h("span", { class: "tag" }, "The agent was not told"),
@@ -347,9 +361,10 @@ function drawDetail() {
 }
 
 const drawVerdict = (v) => h("section", { class: "note" },
-  h("h3", {}, VERDICT[v.verdict]),
+  h("h3", {}, verdict(v)),
+  v.about && h("p", {}, `The payment: ${v.about}. It was not made then.`),
   h("ul", {}, v.reasons.map((r) => h("li", {}, r))),
-  h("p", { class: "dim" }, "Receipt ", h("code", {}, v.receipt)));
+  h("p", { class: "dim" }, "Receipt ", h("code", {}, v.receipt), ". Its signature was not checked here."));
 
 const flat = (v) => (typeof v === "string" ? v : JSON.stringify(v));
 
@@ -690,6 +705,7 @@ function closeCompare() {
   $("compare").hidden = true;
   $("work").hidden = $("wrong").hidden = false;
   $(`run-${S.id}`).focus();
+  follow().catch(fail); // the run may have moved meanwhile
 }
 
 // ---------- files, theme and keys
@@ -780,17 +796,17 @@ async function follow() {
   if (document.hidden || $("main").hidden) return;
   const turn = S.turn;
   const { runs } = await api("runs");
-  if (turn !== S.turn || JSON.stringify(runs) === JSON.stringify(S.runs)) return;
-  const before = info(), now = runs.find((r) => r.id === S.id);
-  S.runs = runs;
-  drawRuns();
-  if (!now || JSON.stringify(now) === JSON.stringify(before) || S.compare) return;
-  const { steps } = await api("run", { id: S.id });
+  if (turn !== S.turn) return;
+  if (JSON.stringify(runs) !== JSON.stringify(S.runs)) {
+    keep(runs);
+    drawRuns();
+  }
+  if (S.compare || !info() || JSON.stringify(info()) === S.drawn) return;
+  const { info: now, steps } = await api("run", { id: S.id });
   if (turn !== S.turn) return;
   const first = !S.steps.length;
-  S.steps = steps;
-  // the causes found so far may not hold for a longer run
-  for (const k of S.why.keys()) if (k.startsWith(`${S.id}/`)) S.why.delete(k);
+  keep(S.runs.map((r) => (r.id === now.id ? now : r)));
+  Object.assign(S, { steps, drawn: JSON.stringify(now) });
   drawWrong();
   drawSteps();
   if (first && steps.length) await pick(steps[0].n);

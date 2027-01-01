@@ -140,7 +140,8 @@ def _add_errors(into: dict[str, Any], more: dict[str, Any]) -> None:
         a = into.setdefault(key, {"n": 0, "agents": {}, "examples": []})
         a["n"] += b["n"]
         a["agents"] = dict(Counter(a["agents"]) + Counter(b["agents"]))
-        a["examples"] = sorted([*a["examples"], *b["examples"]])[:EXAMPLES]
+        few = None if "|unsorted|" in key else EXAMPLES  # those have to be looked at one by one
+        a["examples"] = sorted([*a["examples"], *b["examples"]])[:few]
 
 
 def path(out: Path) -> Path:

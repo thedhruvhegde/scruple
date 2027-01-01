@@ -32,15 +32,15 @@ def demo() -> str:
     d = json.loads(DEMO.read_text())
     sets = "".join(f'<fieldset><legend>{c["label"]}</legend>' + "".join(
         f'<label><input type="radio" name="{c["key"]}" value="{i}"{" checked" if not i else ""}>{o["text"]}</label>' for i, o in enumerate(c["options"])) + "</fieldset>" for c in d["demo"]["controls"])
-    rows = [[" and ".join(r["change"]) or "Nothing changed", WORD[r["verdict"]], escape(". ".join(r["reasons"])) or "Nothing speaks against it"] for r in d["table"]]
+    rows = [[" and ".join(r["change"]) or "Nothing changed", WORD[r["verdict"]], "<br>".join(map(escape, r["reasons"])) or "Nothing speaks against it"] for r in d["table"]]
     return f"""<div class="demo"><p class="ruling" data-answer role="status">{d["first"]["answer"]}</p>
 <div class="two-up"><div class="stack"><form id="ask" class="stack" autocomplete="off" hidden><p>Try this first: pick the new account and the email together. The email explains the change, and the answer is still stop.</p>{sets}<div><button class="btn sm" type="reset">Start again</button></div></form>
-<p class="cap">The company, the suppliers and the bills are made up. Limits: {"$2,500"} a payment, and a person is asked above {"$1,000"}. The answers come from the same rule as <a href="{github("engine/sdk/typescript/src/pay/decide.ts")}">our TypeScript package</a>, running in this page. Nothing you pick is sent anywhere.</p></div>
+<noscript>{table(["Change", "Answer", "Why"], rows, "The same payment with one change at a time, and with the two that belong together. Answers by the Python code.")}</noscript>
+<p class="cap">The company, the suppliers and the bills are made up. Limits: $2,500 a payment, and a person is asked above $1,000. The answers come from the same rule as <a href="{github("engine/sdk/typescript/src/pay/decide.ts")}">our TypeScript package</a>, running in this page. Nothing you pick is sent anywhere.</p></div>
 <div class="tix"><article><h3>The paper it leaves</h3><div class="stack" data-paper>{d["first"]["paper"]}</div>
 <div class="stack seal"><p><b>Signed receipt</b><br><span data-seal role="status">With scripts on, this page signs the paper and checks the signature.</span></p><div><button class="btn sm" type="button" data-change hidden>Change the amount on the paper</button></div>
-<small>Signed with a key made in this page a moment ago. It shows how a receipt works and is worth nothing else.</small></div></article></div></div>
+<small data-note hidden>Signed with a key made in this page a moment ago. It shows how a receipt works and is worth nothing else.</small></div></article></div></div>
 <script>if(window.crypto && crypto.subtle) document.getElementById("ask").hidden = false</script>
-<noscript>{table(["Change", "Answer", "Why"], rows, "The same payment with one change at a time, and with the two that belong together. Answers by the Python code.")}</noscript>
 <details data-raw hidden><summary>See this receipt as data</summary><div class="events" tabindex="0" role="region" aria-label="The receipt as data"><pre class="code" data-json></pre></div></details>
 <script type="application/json" id="demo-data">{json.dumps(d["demo"], ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")}</script></div>"""
 
@@ -87,7 +87,7 @@ def holds() -> str:
         "What was checked and agrees, and who said so", "What the agent wrote, set apart and marked as unchecked", "Whether somebody has turned down the same bill before")}</div>
 <div class="ex"><h3>What their answer means</h3>{points(
         "A yes covers this exact payment and the problems shown. Every check then runs again. If the account has changed since, the payment stops",
-        "A no is final for that payment", "They have 24 hours. After that the agent has to ask again", "You can ask for two people above an amount you set",
+        "A no is final for that payment. If the agent asks again under another name, the next person sees that it was turned down", "They have 24 hours. After that the agent has to ask again", "You can ask for two people above an amount you set",
         "The agent that asked cannot approve, and the name comes from the person’s own key or link, never from the message")}</div></div>
 <p class="cap mt">Approval links and two people are part of the <a href="{github("engine/docs/net/API.md")}">service</a>. In the library your own code asks the person. A person who says yes without looking lets a wrong payment through.</p>"""
 
@@ -129,7 +129,7 @@ def formats() -> str:
 
 
 def cover() -> str:
-    return f"""<div class="stack ctr"><p>Scrumple does not offer cover, and does not promise to pay for anyone’s loss. Nobody has a loss history for payments made by AI agents, so any price today would be a guess. We built a model that gives each decision a price and records what a guarantee would have paid. So far it has only seen simulated payments. It is there to find out whether such a price can be right, and the paper shows where it fails in simulation.</p>
+    return f"""<div class="stack ctr"><p>Scrumple does not offer cover, and does not promise to pay for anyone’s loss. Nobody has a loss history for payments made by AI agents, so any price today would be a guess. We built a model that gives each decision a price and records what a guarantee would have paid. So far it has only seen simulated payments, and the network does not use it: the answers you get carry no price. It is there to find out whether such a price can be right, and the paper shows where it fails in simulation.</p>
 <a href="{github("engine/docs/cover/COVER.md")}">How the model works</a></div>"""
 
 
@@ -139,10 +139,11 @@ def limits() -> str:
         "<b>An approval is not a cap.</b> A shop can charge a card for more than was approved. We can only show you that it happened",
         "<b>A wrong record gives a wrong yes.</b> If the wrong account is in your supplier list, we will agree with it",
         "<b>It cannot see everything.</b> Wrong goods in the right box, or a refund that nobody asked for, pass unnoticed",
+        "<b>An owner can answer as two people.</b> Whoever makes approval links could make two for themselves. Each vote records who made the link, and we do not prevent it",
         "<b>A receipt is evidence of what was decided.</b> It does not settle who is liable")}{points(
-        "<b>No live provider.</b> No real bank, card network, payment provider or seller has been connected. All payments so far were simulated",
+        "<b>No live provider.</b> No real bank, card network, payment provider or seller has been connected. Every payment so far was simulated",
         "<b>It is new, and we still find faults.</b> While this page was being written, our own attacks found ways to have one bill paid twice. Expect more, and begin in watch mode",
-        "<b>It is slower than we wanted.</b> We aimed for 200 microseconds for a typical decision. We measured 286 to 427 in memory, and 873 to 961 with a database file. One run each, on a shared machine with 4 cores",
+        "<b>It is slower than we wanted.</b> We aimed for 200 microseconds for a typical decision. We measured 286 to 427 in memory, and 873 to 961 with a database file. One run each. The service gave 86 to 127 answers a second with PostgreSQL and two workers. All of it on one busy, shared machine with 4 cores",
         "<b>The service is yours to run.</b> There is no hosted version to sign up for",
         "<b>No outside group has tested it.</b> The tests, the attacks and the code come from one team")}</div>"""
 

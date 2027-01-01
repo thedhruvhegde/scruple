@@ -2,27 +2,30 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator, Sequence
 from difflib import SequenceMatcher
 from itertools import zip_longest
 
 from scruple.debugger.tape import play
-from scruple.debugger.timeline import info, steps
+from scruple.debugger.timeline import steps
 from scruple.debugger.types import Comparison, Info, Pair, Row, Session, Step
-from scruple.pay.canon import canonical
 from scruple.pay.decide import money
 
 
-def compare(a: Session, b: Session, ids: tuple[str, str]) -> Comparison:
+def compare(a: Session, b: Session, one: Info, two: Info) -> Comparison:
+    """`one` and `two` are what `info` says of the runs."""
     left, right = play(a.run).log, play(b.run).log
     pairs = tuple(_pairs(left, right))
     first = next((i for i, p in enumerate(pairs) if not p.same), None)
-    one, two = info(a, ids[0]), info(b, ids[1])
     return Comparison(one, two, pairs, first, _text(a, b, one, two, pairs, first))
 
 
 def _pairs(left: Sequence[Row], right: Sequence[Row]) -> Iterator[Pair]:
-    x, y = ([(e["by"], e["op"], canonical(e["args"])) for e in log] for log in (left, right))
+    x, y = (
+        [(e["by"], e["op"], json.dumps(e["args"], sort_keys=True)) for e in log]
+        for log in (left, right)
+    )
     for tag, i, i2, j, j2 in SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
         if tag == "equal":
             for e, f in zip(left[i:i2], right[j:j2], strict=True):

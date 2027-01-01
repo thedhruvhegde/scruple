@@ -1,0 +1,76 @@
+{
+ "command": "python docs/paper/leases/experiments.py empty",
+ "at": "2027-01-01T11:15:33+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   3.38,
+   3.78,
+   3.81
+  ]
+ },
+ "what": "Four holders with unequal traffic share one budget until every one of them is refused. Simulated time, 20,000 payments of 1 unit a second, and a tick every 5 ms.",
+ "seed": 20270101,
+ "total_minor": 2000,
+ "rows": [
+  {
+   "leases_in_budget": 8,
+   "first_refusal": {
+    "mean": 0.8325189999999999,
+    "least": 0.825765
+   },
+   "spent": {
+    "mean": 1.0,
+    "least": 1.0
+   }
+  },
+  {
+   "leases_in_budget": 16,
+   "first_refusal": {
+    "mean": 0.9361039999999999,
+    "least": 0.93427
+   },
+   "spent": {
+    "mean": 1.0,
+    "least": 1.0
+   }
+  },
+  {
+   "leases_in_budget": 40,
+   "first_refusal": {
+    "mean": 0.991441,
+    "least": 0.943305
+   },
+   "spent": {
+    "mean": 1.0,
+    "least": 1.0
+   }
+  },
+  {
+   "leases_in_budget": 100,
+   "first_refusal": {
+    "mean": 0.994031,
+    "least": 0.97932
+   },
+   "spent": {
+    "mean": 1.0,
+    "least": 1.0
+   }
+  },
+  {
+   "leases_in_budget": 400,
+   "first_refusal": {
+    "mean": 0.9975704999999999,
+    "least": 0.996085
+   },
+   "spent": {
+    "mean": 1.0,
+    "least": 1.0
+   }
+  }
+ ]
+}

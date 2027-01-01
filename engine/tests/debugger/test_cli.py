@@ -48,7 +48,7 @@ def test_from_an_incident_to_a_build_that_fails(
     assert main(["check", "--before", "naive", "--after", "careful", "incidents"]) == 0
     worse = ["check", "--before", "careful", "--after", "naive", "incidents", "--out", "r.json"]
     assert main(worse) == 1
-    assert "A past incident came back" in capsys.readouterr().out
+    assert "Right before and wrong now" in capsys.readouterr().out
     report = json.loads((here / "r.json").read_text())
     assert report["ok"] is False and report["schema"] == "scrumple.check/1"
 
@@ -64,10 +64,13 @@ def test_from_an_incident_to_a_build_that_fails(
         ["check", "--before", "who", "--after", "naive", "first_invoice"],
         ["check", "--before", "naive", "--after", "naive"],
         ["open", "none.json"],
+        ["open", "deep.json"],
+        ["check", "--before", "naive", "--after", "naive", "deep.json"],
     ],
 )
 def test_wrong_use_is_two(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     Path("list.json").write_text("[]")
+    Path("deep.json").write_text("[" * 200_000)
     assert main(argv) == 2
     err = capsys.readouterr().err
     assert err.strip() and "Traceback" not in err
@@ -114,3 +117,16 @@ def test_open_serves_a_saved_run(here: Path) -> None:
         p.send_signal(signal.SIGTERM)
         p.stdout.close()
     assert p.wait(10) == 0
+
+
+def test_a_reader_that_leaves_early_does_not_hide_the_result(here: Path) -> None:
+    p = subprocess.Popen(
+        [sys.executable, "-m", "scruple.debugger.cli", "check", "--before", "careful", "--after",
+         "naive", "changed_bank_details", "--out", "r.json"],
+        cwd=here, env={"PYTHONPATH": str(ROOT)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )  # fmt: skip
+    assert p.stdout and p.stderr
+    p.stdout.close()
+    with p.stderr:
+        assert p.stderr.read() == b""
+    assert p.wait(30) == 1 and (here / "r.json").exists()

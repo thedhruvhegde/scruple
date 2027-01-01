@@ -89,3 +89,9 @@ def test_storage_package_imports_first_in_a_fresh_interpreter() -> None:
         check=False,
     )
     assert out.returncode == 0, out.stderr
+
+
+@pytest.mark.parametrize("address", ["host=db dbname=pay", "dbname = pay", "service=pay"])
+def test_a_postgres_address_in_the_other_form_is_not_a_file_name(address: str) -> None:
+    with pytest.raises(ValueError, match="postgresql://"):
+        open_storage(address)

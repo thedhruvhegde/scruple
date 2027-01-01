@@ -37,7 +37,7 @@ def test_python_and_typescript_agree() -> None:
     assert languages.disagreements(asked) == []
     answers = [languages.python(json.dumps(q)) for q in asked]
     refused = sum("refused" in a for a in answers)
-    assert 300 < refused < 1_500  # both ways are well covered
+    assert refused > 300 and len(asked) - refused > 1_000  # about half is refused by both
 
 
 @node
@@ -159,7 +159,9 @@ def test_turns_follow_the_given_order_and_report_errors() -> None:
     assert [str(e) for e in turns.errors] == ["b fails"]
 
 
-@pytest.mark.parametrize("pair", ["ts", "stores", "rules", "lease", "overlap", "overlap-file"])
+@pytest.mark.parametrize(
+    "pair", ["ts", "stores", "remote-well", "rules", "lease", "overlap", "overlap-file"]
+)
 def test_the_command_makes_runs(pair: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert differential.main([pair, "5"]) == 0
     assert f"{pair}: 5 runs, 0 wrong" in capsys.readouterr().out

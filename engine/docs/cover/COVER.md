@@ -4,7 +4,7 @@
 
 Why build it? Nobody has a loss history for payments made by AI agents. A price made up in advance would be a guess. So we record a price for every decision now, compare it with what goes wrong, and find out whether the price was any good.
 
-The method, the simulations and where they fail are in the [paper](../paper/cover/cover.pdf). The result files are in `results/cover/`.
+The simulations are in `scruple/cover/experiments.py` and their result files in `results/cover/`.
 
 ## See it work
 

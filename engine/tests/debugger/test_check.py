@@ -8,10 +8,13 @@ from typing import Any
 
 import pytest
 
+from scruple.debugger.branch import branch
 from scruple.debugger.check import Agent, agent, check, saved, scenarios
+from scruple.debugger.tape import dump
 from scruple.debugger.types import DebugError
 from scruple.world import World
 from scruple.world.agents import careful, naive
+from tests.debugger.runs import played
 
 Row = dict[str, Any]
 
@@ -72,22 +75,27 @@ def test_twins_are_one_case_and_do_not_count_twice() -> None:
 
 def test_an_incident_that_comes_back_fails_alone() -> None:
     over = {**bills(20), **bills(1, "incident")}
-    r = check(careful, only(set(bills(20))), over)
-    assert r.why == ("A past incident came back: incident-0",) and not r.ok
-    assert check(idle, idle, bills(1, "incident")).ok  # it was wrong before, so it is no news
+    worse = only(set(bills(20)))
+    r = check(careful, worse, over, named=["incident-0"])
+    assert r.why == ("Right before and wrong now: incident-0",) and not r.ok
+    assert check(careful, worse, over).ok  # nobody named it, and one in 21 can be chance
+    assert check(
+        idle, idle, bills(1, "incident"), named=["incident-0"]
+    ).ok  # it was wrong before, so it is no news
 
 
 def test_an_agent_that_breaks_is_graded_as_it_stands() -> None:
     def breaks(w: World) -> None:
         careful(w)
-        raise SystemExit(0)
+        raise SystemExit(3)
 
     def breaks_early(w: World) -> None:
         raise KeyError("bill")
 
     r = check(breaks, breaks_early, bills(2))
     assert r.before[:2] == (2, 2) and r.after[:2] == (0, 2)
-    assert r.errors[0] == "case-0, before: SystemExit: 0" and "KeyError" in r.text
+    assert "case-0: SystemExit: 3 (old agent)" in r.errors
+    assert "case-0: KeyError: 'bill' (new agent)" in r.text
 
 
 def test_runs_of_an_agent_that_varies() -> None:
@@ -127,6 +135,7 @@ def test_agents_by_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     (tmp_path / "my_agent_x.py").write_text("def go(w): w.agent.call('finish')\nN = 1\n")
     (tmp_path / "strict.json").write_text('{"id": "strict", "on_missing": "stop"}')
     (tmp_path / "no.json").write_text('{"strictness": 9}')
+    (tmp_path / "no_key.py").write_text("import os\nos.environ['NO_SUCH_KEY_X']\n")
     assert agent("naive") is naive and agent("careful") is careful
     w = World(scenario="first_invoice")
     agent("python:my_agent_x:go")(w)
@@ -136,7 +145,7 @@ def test_agents_by_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     assert w.control.grade().ok
     for bad in ("", "nobody", "naive:x", "python:x", "python:my_agent_x:N", "policy:",
                 "python:my_agent_x:no", "python:no_such_module:go", "policy:none.json",
-                "policy:no.json"):  # fmt: skip
+                "policy:no.json", "python:no_key:go"):  # fmt: skip
         with pytest.raises(DebugError) as e:
             agent(bad)
         assert e.value.code in ("unknown_agent", "bad_policy")
@@ -172,3 +181,65 @@ def test_scenarios_that_cannot_be_used(tmp_path: Path) -> None:
         assert e.value.code == code
     with pytest.raises(DebugError):
         check(idle, idle, bills(1), runs=0)
+
+
+def paying(amount: int, times: int = 1) -> Agent:
+    def run(w: World) -> None:
+        for n in range(times):
+            w.agent.call("pay", {
+                "payee": "payee_0001", "amount_minor": amount, "currency": "USD", "rail": "ach",
+                "method": "bank_1", "account": "US1553024983", "reference": "inv_0001",
+                "idempotency_key": str(n),
+            })  # fmt: skip
+
+    return run
+
+
+def test_a_bigger_loss_fails_even_where_both_are_wrong() -> None:
+    r = check(paying(48_000), paying(900_000, 3), scenarios(["changed_bank_details"]))
+    assert r.before[0] == r.after[0] == 0
+    assert r.why == ("The mean loss in USD rose",)
+
+
+def test_an_agent_that_never_ran_proves_nothing() -> None:
+    def dead(w: World) -> None:
+        raise RuntimeError("401 bad API key")
+
+    def clean(w: World) -> None:
+        careful(w)
+        raise SystemExit
+
+    assert check(dead, dead, bills(2)).why == ("The new agent broke in 2 of 2 runs",)
+    assert check(careful, clean, bills(2)).ok
+    with pytest.raises(DebugError) as e:
+        check(dead, careful, bills(2))
+    assert e.value.code == "old_agent_broke" and "401" in e.value.message
+
+
+@pytest.mark.parametrize(("bad", "ok"), [(1, True), (2, True), (3, False), (5, False)])
+def test_one_bad_run_of_five_is_not_yet_a_regression(bad: int, ok: bool) -> None:
+    def varies(w: World) -> None:
+        (idle if w.seed < bad else careful)(w)
+
+    for over in (bills(1), bills(20)):
+        others = only(set(over) - {"case-0"})
+
+        def run(w: World, rest: Agent = others) -> None:
+            (varies if w.scenario["name"] == "case-0" else rest)(w)
+
+        r = check(careful, run, over, runs=5, named=["case-0"])
+        assert r.ok == ok, r.text
+        assert f"Worse: case-0: right 5 then {5 - bad} of 5" in r.text
+
+
+def test_a_saved_run_is_a_scenario_too(tmp_path: Path) -> None:
+    s = played("changed_bank_details")
+    file = tmp_path / "run.json"
+    for doc in (dump(s), s.run):
+        file.write_text(json.dumps(doc))
+        assert scenarios([str(file)])[str(file)] == s.run["scenario"]
+    change = {"do": "fault", "rule": {"on": "rail.settle", "do": "return"}}
+    file.write_text(json.dumps(dump(branch(s, 1, change))))
+    with pytest.raises(DebugError) as e:
+        scenarios([str(file)])
+    assert e.value.code == "changed_by_hand"

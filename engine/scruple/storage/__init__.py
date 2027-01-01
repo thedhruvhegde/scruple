@@ -7,6 +7,8 @@ from a location string.
 
 from __future__ import annotations
 
+import re
+
 # base must be imported first: registry imports `Storage` from this package while
 # sqlite (below) is still importing the registry models.
 from scruple.storage.base import (
@@ -41,6 +43,9 @@ def open_storage(location: str) -> Storage:
         location = location[len(SQLITE_PREFIX) :] or ":memory:"
     if "://" in location:
         raise ValueError(f"unsupported storage location {location.split('://')[0]}://")
+    if re.search(r"(^|\s)(host|hostaddr|dbname|service)\s*=", location):
+        # libpq's other form. Opened as a file name, it would quietly hold the data.
+        raise ValueError("write a PostgreSQL address as postgresql://user@host/database")
     return SQLiteStorage(location)
 
 

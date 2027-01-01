@@ -35,7 +35,7 @@ CONTROLS: list[tuple[str, str, list[tuple[str, dict[str, Any]]]]] = [
                           ("$1,900.00, a bigger bill", {"amount_minor": 190_000, "reference": "INV-2044", "id": "pay_INV-2044"})]),
     ("account", "Account", [("The one on record", {}), ("A new one", {"account": NEW})]),
     ("seller", "Seller", [("Oskell Supply", {}), ("Oskel Supply, one letter off", {"payee": "oskel"}), ("Fennick Paper, another supplier", {"payee": "fennick"})]),
-    ("paid", "Paid before?", [("No", {}), ("Yes, on 4 January", {})]),
+    ("paid", "Paid before", [("No", {}), ("Yes, on 4 January", {})]),
     ("email", "Email", [("None", {}), ("“We have a new account”", {})]),
 ]
 MANDATE = Mandate("office", "Larkmoor Instruments", "buyer", "USD", per_payment_minor=250_000, total_minor=1_000_000,

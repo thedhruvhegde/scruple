@@ -15,11 +15,14 @@ import json
 import mmap
 import os
 import random
+import select
 import signal
+import sqlite3
 import struct
 import sys
 import tempfile
 import time
+from array import array
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from multiprocessing import get_context
@@ -55,20 +58,101 @@ def nothing(where: Path, rate: int) -> Iterator[load.Case]:
     yield load.Case([lambda i: True])
 
 
+@contextmanager
+def alone(where: Path, rate: int) -> Iterator[load.Case]:
+    """`LocalSpender` with one large lease and no background thread: no log and no refills."""
+    holder, owner = Signer(), load.mandate()
+    authority = LeaseAuthority(MemoryStore(), {owner.id: owner}.get, facts=[load.Records()])
+    lease = authority.grant(owner.id, holder_key=holder.public, payees=PAYEE, scale=4, per_payment=1,
+                            limit_minor=1_000, max_count=10**7, ttl_ms=600_000)  # fmt: skip
+    spender = LocalSpender(lease, holder, authority_key=authority.signer.public)
+    yield load.Case([lambda i: type(spender.spend("api.example", 1, f"pi_{i:09d}")) is Ticket])
+
+
 METHODS = {
     "nothing": nothing, "stale": load.stale, "lease": load.lease, "authorize": load.authorize,
-    "sqlite": load.sqlite, "postgres": load.postgres_one, "http": load.http_check,
+    "sqlite": load.sqlite, "postgres": load.postgres_one, "http": load.http_check, "alone": alone,
 }  # fmt: skip
+
+
+@contextmanager
+def sqlite_group(where: Path) -> Iterator[Callable[[list[str]], bool]]:
+    db = sqlite3.connect(where / "pay.db", isolation_level=None)
+    db.executescript(
+        "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+        "CREATE TABLE budget (id INTEGER PRIMARY KEY, used INTEGER, total INTEGER);"
+        "CREATE TABLE paid (id TEXT PRIMARY KEY) WITHOUT ROWID;"
+        "INSERT INTO budget VALUES (0, 0, 1000000000000);"
+    )
+
+    def decide(ids: list[str]) -> bool:
+        n = len(ids)
+        db.execute("BEGIN IMMEDIATE")
+        room = db.execute("UPDATE budget SET used = used + ? WHERE used + ? <= total", (n, n))
+        db.executemany("INSERT INTO paid VALUES (?)", ((x,) for x in ids))
+        db.execute("COMMIT" if room.rowcount else "ROLLBACK")
+        return room.rowcount == 1
+
+    yield decide
+    db.close()
+
+
+@contextmanager
+def postgres_group(where: Path) -> Iterator[Callable[[list[str]], bool]]:
+    import psycopg
+
+    with load.cluster() as url, psycopg.connect(url, autocommit=True) as link:
+        link.execute("CREATE TABLE budget (id int PRIMARY KEY, used bigint, total bigint)")
+        link.execute("CREATE TABLE paid (id text PRIMARY KEY)")
+        link.execute("INSERT INTO budget VALUES (0, 0, %s)", (load.BUDGET,))
+        ask = ("WITH room AS (UPDATE budget SET used = used + %s WHERE used + %s <= total"
+               " RETURNING id) INSERT INTO paid SELECT unnest(%s::text[]) FROM room")  # fmt: skip
+        yield lambda ids: link.execute(ask, (len(ids), len(ids), ids)).rowcount == len(ids)
+
+
+GROUPED = {"sqlite_group": sqlite_group, "postgres_group": postgres_group}
+
+
+def grouped(method: str, rate: int, n: int, where: Path) -> dict[str, Any]:
+    """One loop takes every payment that is due and decides them in one synced transaction.
+    An approval counts when its transaction is on disk. Only the case where a whole group
+    fits the budget is written, because no budget runs out here."""
+    due, start, end = (array("q", bytes(8 * n)) for _ in range(3))
+    before, pause, i, groups = os.getloadavg()[0], select.poll(), 0, 0
+    with GROUPED[method](where) as decide:
+        t0 = load.ns() + 5_000_000
+        for k in range(n):
+            due[k] = t0 + k * 1_000_000_000 // rate
+        while i < n:
+            began = load.ns()
+            if began < due[i]:
+                pause.poll(0)
+                continue
+            j = min(n, (began - t0) * rate // 1_000_000_000 + 1)
+            assert decide([f"pi_{k:09d}" for k in range(i, j)])
+            done = load.ns()
+            for k in range(i, j):
+                start[k], end[k] = began, done
+            i, groups = j, groups + 1
+    return {"what": " ".join((grouped.__doc__ or "").split()), "rate": rate, "n": n, "approved": n,
+            "workers": 1, "per_second": round(n / ((end[-1] - start[0]) / 1e9)), "groups": groups,
+            "from_schedule_us": load.spread(due, end), "service_us": load.spread(start, end),
+            "load_before": round(before, 2), "load_after": round(os.getloadavg()[0], 2),
+            "nice": os.nice(0), "at": int(time.time())}  # fmt: skip
 
 
 def timed(cases: list[str]) -> None:
     for case in cases:
         name, _, seconds = case.partition(":")
-        if "@" in name:
-            method, rate = name.split("@")
-            load.CASES[name] = (METHODS[method], int(rate), int(rate) * int(seconds or 4))
+        method, _, rate = name.partition("@")
+        n = int(rate or 0) * int(seconds or 4)
         with tempfile.TemporaryDirectory() as where:
-            got = load.measure(name, Path(where))
+            if method in GROUPED:
+                got = grouped(method, int(rate), n, Path(where))
+            else:
+                if rate:
+                    load.CASES[name] = (METHODS[method], int(rate), n)
+                got = load.measure(name, Path(where))
         path = DATA / "load.json"
         runs = json.loads(path.read_text())["runs"] if path.exists() else []
         runs.append({"case": name, **{k: v for k, v in got.items() if k != "what"}})

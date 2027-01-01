@@ -54,10 +54,10 @@ def curve(style: str, points: list[tuple[float, float]]) -> str:
 
 
 METHODS = {
-    "nothing": "No check (the test itself)", "stale": "Stale total in memory",
-    "lease": "Lease", "authorize": "Full decision, same process",
-    "sqlite": "Database row, SQLite", "postgres": "Database row, PostgreSQL",
-    "http": "Remote check, loopback HTTP",
+    "nothing": "No check", "stale": "Stale total",
+    "lease": "Lease", "authorize": "Full decision",
+    "sqlite": "SQLite row", "postgres": "PostgreSQL row",
+    "http": "Remote check",
 }  # fmt: skip
 TAILS = ("p50", "p99", "p99.9")
 
@@ -65,7 +65,7 @@ TAILS = ("p50", "p99", "p99.9")
 def timing() -> None:
     by: dict[str, list[Any]] = defaultdict(list)
     for r in load("load")["runs"]:
-        assert r["approved"] == r["n"], r
+        assert r["approved"] == r["n"] or r["case"] in ("lease@100000", "lease_max"), r
         by[r["case"]].append(r)
     assert {len(v) for v in by.values()} == {3}, {k: len(v) for k, v in by.items()}
     every = [r for v in by.values() for r in v]
@@ -104,10 +104,18 @@ def timing() -> None:
                        ("postgres_one_max", "PostgreSQL, 8 callers, one budget"),
                        ("authorize_max", METHODS["authorize"]),
                        ("http_max", "Remote check, 4 callers")):  # fmt: skip
-        x = [r["per_second"] for r in by[case]]
+        x = [r["per_second"] * r["approved"] / r["n"] for r in by[case]]
         body.append([name, *(num(round(v, -1)) for v in (median(x), min(x), max(x)))])
         put(f"max.{case[:-4]}", num(round(median(x), -2)))
     rows("fastest", body)
+    for key, case in (("refused", "lease@100000"), ("refused.max", "lease_max")):
+        put(key, pct(max(1 - r["approved"] / r["n"] for r in by[case])))
+    put("disk.100000", num(median(r["until_durable_us"]["p50"] for r in by["lease@100000"]) / 1000))
+    for rate in (40_000, 60_000):
+        x = by[f"lease@{rate}"]
+        put(f"long.{rate}.n", x[0]["n"])
+        for q in TAILS:
+            put(f"long.{rate}.{q}", num(median(r["until_durable_us"][q] for r in x) / 1000))
 
     for q in ("p50", "p99"):
         text = ""
@@ -118,7 +126,9 @@ def timing() -> None:
             for case, runs in by.items():
                 if case.startswith(f"{m}@"):
                     rate = runs[0]["rate"]
-                    kept = median(r["per_second"] for r in runs) >= 0.97 * rate
+                    kept = all(
+                        r["approved"] == r["n"] and r["per_second"] >= 0.97 * rate for r in runs
+                    )
                     if kept:
                         points.append((rate, median(r["from_schedule_us"][q] for r in runs)))
             text += curve(m, sorted(points))
@@ -131,7 +141,8 @@ def crash() -> None:
     d = load("kill")
     r = d["rows"]
     lost = sorted(x["approved"] - x["on_disk"] for x in r)
-    assert min(lost) >= 0 and all(x["booked"] >= x["approved"] for x in r)
+    assert min(lost) >= 0
+    assert all(x["booked"] >= x["approved"] for x in r)
     put("kill.n", len(r))
     put("kill.lost.median", median(lost))
     put("kill.lost.max", lost[-1])
@@ -183,9 +194,9 @@ RULES = {
     "clock_skew": "A5: bounded clock error", "rail_in_time": "A6: bounded rail delay",
     "reclaim_waits": "Reclaim waits for $e+\\sigma+\\rho$",
     "whole_lease": "A lost lease counts in full",
-    "window_from_settling": "Spending dated at settling, not at grant",
+    "window_from_settling": "Dated at settling, not at the grant",
     "window_rail_delay": "Settling date moved on by $\\rho$",
-    "close_once": "Second closing cannot lower the books",
+    "close_once": "A closing never lowers the books",
 }  # fmt: skip
 
 
@@ -193,9 +204,10 @@ def model() -> None:
     d = load("model_check")
     body = []
     for name, r in d["holds"].items():
-        assert r["complete"] and not r["broken"]
+        assert r["complete"]
+        assert not r["broken"]
         s = r["setup"]
-        body.append([name.capitalize(), str(s["budget"]), str(s["leases"]),
+        body.append([name.split(" at ")[0].capitalize(), str(s["budget"]), str(s["leases"]),
                      str(s["period"] or "none"), num(r["states"])])  # fmt: skip
     rows("holds", body)
     put("model.most", max(r["states"] for r in d["holds"].values()))
@@ -208,9 +220,8 @@ def model() -> None:
     put("model.rules", len(body))
     for k, r in d["copies"].items():
         put(f"copies.{k}.most", r["most"])
-    FILES["run.tex"] = "".join(
-        f"\\item {s[0].upper()}{s[1:]}.\n" for s in d["without"]["window_rail_delay"]["run"]
-    )
+    run = d["without"]["window_rail_delay"]["run"]
+    FILES["run.tex"] = "; ".join(f"({n})~{step}" for n, step in enumerate(run, 1)) + ".\n"
 
 
 def sizes() -> None:
@@ -243,7 +254,9 @@ def sizes() -> None:
         assert r["worst"] <= bound
         put(f"stale.{ms}.worst", r["worst"])
         put(f"stale.{ms}.bound", bound)
-    put("stale.1000.pct", pct(s["payments_past_total_by_share_ms"]["1000"]["worst"] / s["total"], 0))
+    put(
+        "stale.1000.pct", pct(s["payments_past_total_by_share_ms"]["1000"]["worst"] / s["total"], 0)
+    )
 
 
 def main() -> int:

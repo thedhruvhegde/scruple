@@ -105,23 +105,28 @@ class _NoNet:
 
 def add_net_parser(sub: Any) -> None:
     p = sub.add_parser("net", help="run the payment authorization network")
-    _flags(p)
+    of = p.add_subparsers(dest="net_command", required=True)
+    _serve_flags(of.add_parser("serve", help="run it on this machine"))
+    _openapi_flags(of)
 
 
-def _flags(p: argparse.ArgumentParser) -> None:
+def _serve_flags(p: argparse.ArgumentParser) -> None:
     p.set_defaults(fn=_serve)
     p.add_argument("--db", default="scrumple-net.db", help="SQLite file (default: %(default)s)")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=PORT)
-    more = p.add_subparsers(title="other commands", metavar="")
-    o = more.add_parser("openapi", help="write the OpenAPI file")
+
+
+def _openapi_flags(sub: Any) -> None:
+    o = sub.add_parser("openapi", help="write the OpenAPI file")
     o.add_argument("out")
     o.set_defaults(fn=_openapi)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m scruple.net", description=__doc__)
-    _flags(p)
+    _serve_flags(p)
+    _openapi_flags(p.add_subparsers(title="other commands", metavar=""))
     args = p.parse_args(argv)
     code: int = args.fn(args)
     return code

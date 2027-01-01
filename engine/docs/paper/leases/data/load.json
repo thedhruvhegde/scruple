@@ -1,0 +1,2959 @@
+{
+ "command": "sh docs/paper/leases/runs.sh",
+ "at": "2027-01-01T11:59:06+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   5.31,
+   3.32,
+   2.66
+  ]
+ },
+ "runs": [
+  {
+   "case": "nothing@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 0.466,
+    "p99": 19.207,
+    "p99.9": 81.802,
+    "max": 1723.367
+   },
+   "service_us": {
+    "p50": 0.176,
+    "p99": 0.885,
+    "p99.9": 3.228,
+    "max": 118.903
+   },
+   "load_before": 3.59,
+   "load_after": 3.0,
+   "nice": 5,
+   "at": 1798802269
+  },
+  {
+   "case": "lease@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 4.893,
+    "p99": 537.78,
+    "p99.9": 3607.687,
+    "max": 8527.679
+   },
+   "service_us": {
+    "p50": 4.563,
+    "p99": 12.995,
+    "p99.9": 53.025,
+    "max": 8076.838
+   },
+   "until_durable_us": {
+    "p50": 4268.883,
+    "p99": 12328.204,
+    "p99.9": 165236.141,
+    "max": 209536.141
+   },
+   "batches": 7618,
+   "records_on_disk": 1000000,
+   "load_before": 3.0,
+   "load_after": 2.89,
+   "nice": 5,
+   "at": 1798802320
+  },
+  {
+   "case": "stale@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 1.201,
+    "p99": 16.493,
+    "p99.9": 892.618,
+    "max": 12446.617
+   },
+   "service_us": {
+    "p50": 0.946,
+    "p99": 2.68,
+    "p99.9": 6.869,
+    "max": 12446.283
+   },
+   "load_before": 2.89,
+   "load_after": 3.38,
+   "nice": 5,
+   "at": 1798802371
+  },
+  {
+   "case": "lease@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 23.783,
+    "p99": 151.606,
+    "p99.9": 2238.225,
+    "max": 4215.007
+   },
+   "service_us": {
+    "p50": 22.188,
+    "p99": 43.401,
+    "p99.9": 95.926,
+    "max": 2293.437
+   },
+   "until_durable_us": {
+    "p50": 2984.865,
+    "p99": 6632.495,
+    "p99.9": 11674.418,
+    "max": 19140.08
+   },
+   "batches": 8871,
+   "records_on_disk": 10000,
+   "load_before": 3.38,
+   "load_after": 2.51,
+   "nice": 5,
+   "at": 1798802421
+  },
+  {
+   "case": "authorize@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 329.524,
+    "p99": 566.339,
+    "p99.9": 2156.508,
+    "max": 22156.205
+   },
+   "service_us": {
+    "p50": 328.737,
+    "p99": 550.077,
+    "p99.9": 1162.198,
+    "max": 22155.441
+   },
+   "load_before": 2.51,
+   "load_after": 2.02,
+   "nice": 5,
+   "at": 1798802471
+  },
+  {
+   "case": "sqlite@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 231.968,
+    "p99": 766.802,
+    "p99.9": 2844.437,
+    "max": 11970.788
+   },
+   "service_us": {
+    "p50": 229.797,
+    "p99": 708.407,
+    "p99.9": 2183.499,
+    "max": 11959.21
+   },
+   "load_before": 2.02,
+   "load_after": 1.61,
+   "nice": 5,
+   "at": 1798802521
+  },
+  {
+   "case": "postgres@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 8,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 423.021,
+    "p99": 1132.032,
+    "p99.9": 4119.546,
+    "max": 14376.761
+   },
+   "service_us": {
+    "p50": 422.333,
+    "p99": 1056.624,
+    "p99.9": 3835.308,
+    "max": 14376.112
+   },
+   "load_before": 1.61,
+   "load_after": 1.6,
+   "nice": 5,
+   "at": 1798802572
+  },
+  {
+   "case": "http@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 4,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 734.408,
+    "p99": 1241.505,
+    "p99.9": 4064.194,
+    "max": 27521.749
+   },
+   "service_us": {
+    "p50": 733.68,
+    "p99": 1216.869,
+    "p99.9": 2911.543,
+    "max": 27521.179
+   },
+   "load_before": 1.6,
+   "load_after": 1.64,
+   "nice": 5,
+   "at": 1798802622
+  },
+  {
+   "case": "stale_max",
+   "rate": 0,
+   "n": 500000,
+   "approved": 500000,
+   "workers": 1,
+   "per_second": 1117920,
+   "load_before": 1.64,
+   "load_after": 1.64,
+   "nice": 5,
+   "at": 1798802623
+  },
+  {
+   "case": "lease_max",
+   "rate": 0,
+   "n": 200000,
+   "approved": 199818,
+   "workers": 1,
+   "per_second": 171050,
+   "load_before": 1.64,
+   "load_after": 1.58,
+   "nice": 5,
+   "at": 1798802624
+  },
+  {
+   "case": "authorize_max",
+   "rate": 0,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 4414,
+   "load_before": 1.58,
+   "load_after": 1.58,
+   "nice": 5,
+   "at": 1798802626
+  },
+  {
+   "case": "sqlite_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 12605,
+   "load_before": 1.58,
+   "load_after": 1.58,
+   "nice": 5,
+   "at": 1798802628
+  },
+  {
+   "case": "postgres_one_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 8,
+   "per_second": 6709,
+   "load_before": 1.58,
+   "load_after": 1.62,
+   "nice": 5,
+   "at": 1798802631
+  },
+  {
+   "case": "postgres_many_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 8,
+   "per_second": 10040,
+   "load_before": 1.62,
+   "load_after": 2.45,
+   "nice": 5,
+   "at": 1798802634
+  },
+  {
+   "case": "http_max",
+   "rate": 0,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 4,
+   "per_second": 1695,
+   "load_before": 2.45,
+   "load_after": 2.45,
+   "nice": 5,
+   "at": 1798802637
+  },
+  {
+   "case": "nothing@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 1.093,
+    "p99": 159.876,
+    "p99.9": 769.295,
+    "max": 1940.747
+   },
+   "service_us": {
+    "p50": 0.563,
+    "p99": 1.706,
+    "p99.9": 6.069,
+    "max": 86.499
+   },
+   "load_before": 2.45,
+   "load_after": 2.41,
+   "nice": 5,
+   "at": 1798802641
+  },
+  {
+   "case": "nothing@5000",
+   "rate": 5000,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 5000,
+   "from_schedule_us": {
+    "p50": 0.576,
+    "p99": 1.473,
+    "p99.9": 36.864,
+    "max": 284.783
+   },
+   "service_us": {
+    "p50": 0.279,
+    "p99": 0.707,
+    "p99.9": 0.957,
+    "max": 21.706
+   },
+   "load_before": 2.41,
+   "load_after": 2.54,
+   "nice": 5,
+   "at": 1798802645
+  },
+  {
+   "case": "nothing@50000",
+   "rate": 50000,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 50000,
+   "from_schedule_us": {
+    "p50": 0.429,
+    "p99": 1.658,
+    "p99.9": 7.147,
+    "max": 253.013
+   },
+   "service_us": {
+    "p50": 0.157,
+    "p99": 0.59,
+    "p99.9": 0.665,
+    "max": 19.47
+   },
+   "load_before": 2.54,
+   "load_after": 2.5,
+   "nice": 5,
+   "at": 1798802649
+  },
+  {
+   "case": "nothing@100000",
+   "rate": 100000,
+   "n": 400000,
+   "approved": 400000,
+   "workers": 1,
+   "per_second": 100000,
+   "from_schedule_us": {
+    "p50": 0.417,
+    "p99": 12.962,
+    "p99.9": 18.533,
+    "max": 306.164
+   },
+   "service_us": {
+    "p50": 0.158,
+    "p99": 0.59,
+    "p99.9": 0.647,
+    "max": 24.777
+   },
+   "load_before": 2.5,
+   "load_after": 2.5,
+   "nice": 5,
+   "at": 1798802653
+  },
+  {
+   "case": "lease@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 10.323,
+    "p99": 83.086,
+    "p99.9": 364.772,
+    "max": 778.456
+   },
+   "service_us": {
+    "p50": 9.892,
+    "p99": 30.694,
+    "p99.9": 51.364,
+    "max": 744.784
+   },
+   "until_durable_us": {
+    "p50": 3416.362,
+    "p99": 7727.27,
+    "p99.9": 10135.702,
+    "max": 11135.702
+   },
+   "batches": 684,
+   "records_on_disk": 4000,
+   "load_before": 2.5,
+   "load_after": 2.46,
+   "nice": 5,
+   "at": 1798802657
+  },
+  {
+   "case": "lease@5000",
+   "rate": 5000,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 5000,
+   "from_schedule_us": {
+    "p50": 6.293,
+    "p99": 104.123,
+    "p99.9": 292.925,
+    "max": 901.803
+   },
+   "service_us": {
+    "p50": 5.942,
+    "p99": 13.147,
+    "p99.9": 52.816,
+    "max": 685.844
+   },
+   "until_durable_us": {
+    "p50": 3668.262,
+    "p99": 8849.34,
+    "p99.9": 11448.423,
+    "max": 12648.423
+   },
+   "batches": 663,
+   "records_on_disk": 20000,
+   "load_before": 2.46,
+   "load_after": 2.34,
+   "nice": 5,
+   "at": 1798802661
+  },
+  {
+   "case": "lease@50000",
+   "rate": 50000,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 50000,
+   "from_schedule_us": {
+    "p50": 9.624,
+    "p99": 899.788,
+    "p99.9": 1806.345,
+    "max": 2695.598
+   },
+   "service_us": {
+    "p50": 4.778,
+    "p99": 24.045,
+    "p99.9": 39.539,
+    "max": 1655.767
+   },
+   "until_durable_us": {
+    "p50": 11307.357,
+    "p99": 47388.39,
+    "p99.9": 63988.39,
+    "max": 67988.39
+   },
+   "batches": 291,
+   "records_on_disk": 200000,
+   "load_before": 2.34,
+   "load_after": 2.31,
+   "nice": 5,
+   "at": 1798802665
+  },
+  {
+   "case": "lease@100000",
+   "rate": 100000,
+   "n": 400000,
+   "approved": 391393,
+   "workers": 1,
+   "per_second": 100000,
+   "from_schedule_us": {
+    "p50": 14.997,
+    "p99": 12604.881,
+    "p99.9": 20196.09,
+    "max": 22343.788
+   },
+   "service_us": {
+    "p50": 4.703,
+    "p99": 19.753,
+    "p99.9": 39.319,
+    "max": 14970.192
+   },
+   "until_durable_us": {
+    "p50": 180231.851,
+    "p99": 536021.511,
+    "p99.9": 571241.511,
+    "max": 575151.511
+   },
+   "batches": 39,
+   "records_on_disk": 391393,
+   "load_before": 2.31,
+   "load_after": 2.29,
+   "nice": 5,
+   "at": 1798802669
+  },
+  {
+   "case": "authorize@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 1,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 223.908,
+    "p99": 432.906,
+    "p99.9": 1008.569,
+    "max": 1481.634
+   },
+   "service_us": {
+    "p50": 223.426,
+    "p99": 424.069,
+    "p99.9": 1008.032,
+    "max": 1481.258
+   },
+   "load_before": 2.29,
+   "load_after": 2.34,
+   "nice": 5,
+   "at": 1798802674
+  },
+  {
+   "case": "authorize@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 220.649,
+    "p99": 428.284,
+    "p99.9": 4889.459,
+    "max": 7915.567
+   },
+   "service_us": {
+    "p50": 220.226,
+    "p99": 420.038,
+    "p99.9": 893.765,
+    "max": 7915.249
+   },
+   "load_before": 2.34,
+   "load_after": 2.34,
+   "nice": 5,
+   "at": 1798802678
+  },
+  {
+   "case": "authorize@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 1,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 215.449,
+    "p99": 5931.375,
+    "p99.9": 16799.656,
+    "max": 18626.868
+   },
+   "service_us": {
+    "p50": 214.968,
+    "p99": 314.654,
+    "p99.9": 862.648,
+    "max": 18626.639
+   },
+   "load_before": 2.34,
+   "load_after": 2.32,
+   "nice": 5,
+   "at": 1798802682
+  },
+  {
+   "case": "authorize@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 1,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 226.169,
+    "p99": 39701.565,
+    "p99.9": 44682.535,
+    "max": 44922.354
+   },
+   "service_us": {
+    "p50": 211.366,
+    "p99": 288.591,
+    "p99.9": 837.373,
+    "max": 44811.366
+   },
+   "load_before": 2.32,
+   "load_after": 2.37,
+   "nice": 5,
+   "at": 1798802686
+  },
+  {
+   "case": "sqlite@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 1,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 148.325,
+    "p99": 1792.228,
+    "p99.9": 4452.78,
+    "max": 4890.944
+   },
+   "service_us": {
+    "p50": 147.477,
+    "p99": 1355.829,
+    "p99.9": 4452.408,
+    "max": 4890.493
+   },
+   "load_before": 2.37,
+   "load_after": 2.42,
+   "nice": 5,
+   "at": 1798802690
+  },
+  {
+   "case": "sqlite@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 110.752,
+    "p99": 589.949,
+    "p99.9": 1856.329,
+    "max": 2498.396
+   },
+   "service_us": {
+    "p50": 110.053,
+    "p99": 506.53,
+    "p99.9": 1855.943,
+    "max": 2497.742
+   },
+   "load_before": 2.42,
+   "load_after": 2.39,
+   "nice": 5,
+   "at": 1798802694
+  },
+  {
+   "case": "sqlite@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 1,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 98.085,
+    "p99": 1049.295,
+    "p99.9": 3499.707,
+    "max": 4411.415
+   },
+   "service_us": {
+    "p50": 96.985,
+    "p99": 359.718,
+    "p99.9": 2178.35,
+    "max": 4291.123
+   },
+   "load_before": 2.39,
+   "load_after": 2.39,
+   "nice": 5,
+   "at": 1798802698
+  },
+  {
+   "case": "sqlite@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 1,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 83.755,
+    "p99": 1060.456,
+    "p99.9": 2710.219,
+    "max": 4189.741
+   },
+   "service_us": {
+    "p50": 80.825,
+    "p99": 412.945,
+    "p99.9": 1139.511,
+    "max": 4186.554
+   },
+   "load_before": 2.39,
+   "load_after": 2.68,
+   "nice": 5,
+   "at": 1798802702
+  },
+  {
+   "case": "postgres@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 8,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 320.978,
+    "p99": 2082.38,
+    "p99.9": 4195.685,
+    "max": 8120.52
+   },
+   "service_us": {
+    "p50": 319.81,
+    "p99": 1864.986,
+    "p99.9": 4111.833,
+    "max": 8119.985
+   },
+   "load_before": 2.68,
+   "load_after": 2.62,
+   "nice": 5,
+   "at": 1798802706
+  },
+  {
+   "case": "postgres@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 8,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 330.846,
+    "p99": 2112.351,
+    "p99.9": 3217.03,
+    "max": 4082.898
+   },
+   "service_us": {
+    "p50": 330.074,
+    "p99": 2069.375,
+    "p99.9": 3169.539,
+    "max": 4043.09
+   },
+   "load_before": 2.62,
+   "load_after": 2.57,
+   "nice": 5,
+   "at": 1798802711
+  },
+  {
+   "case": "postgres@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 8,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 410.789,
+    "p99": 4273.589,
+    "p99.9": 8535.593,
+    "max": 12743.481
+   },
+   "service_us": {
+    "p50": 372.453,
+    "p99": 3634.722,
+    "p99.9": 7980.075,
+    "max": 10398.758
+   },
+   "load_before": 2.57,
+   "load_after": 2.53,
+   "nice": 5,
+   "at": 1798802716
+  },
+  {
+   "case": "postgres@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 8,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 1330.569,
+    "p99": 4884.656,
+    "p99.9": 6871.947,
+    "max": 10498.394
+   },
+   "service_us": {
+    "p50": 960.959,
+    "p99": 4020.194,
+    "p99.9": 6000.912,
+    "max": 9634.469
+   },
+   "load_before": 2.53,
+   "load_after": 2.89,
+   "nice": 5,
+   "at": 1798802720
+  },
+  {
+   "case": "http@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 4,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 672.581,
+    "p99": 1000.155,
+    "p99.9": 1914.531,
+    "max": 2851.425
+   },
+   "service_us": {
+    "p50": 672.045,
+    "p99": 986.705,
+    "p99.9": 1914.09,
+    "max": 2850.806
+   },
+   "load_before": 2.89,
+   "load_after": 2.81,
+   "nice": 5,
+   "at": 1798802725
+  },
+  {
+   "case": "http@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 4,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 1450.588,
+    "p99": 8090.752,
+    "p99.9": 14703.421,
+    "max": 17954.313
+   },
+   "service_us": {
+    "p50": 1238.731,
+    "p99": 6515.302,
+    "p99.9": 14163.973,
+    "max": 17953.879
+   },
+   "load_before": 2.81,
+   "load_after": 2.83,
+   "nice": 5,
+   "at": 1798802729
+  },
+  {
+   "case": "http@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 4,
+   "per_second": 1911,
+   "from_schedule_us": {
+    "p50": 104002.711,
+    "p99": 187010.508,
+    "p99.9": 188434.59,
+    "max": 189461.082
+   },
+   "service_us": {
+    "p50": 1965.083,
+    "p99": 4403.607,
+    "p99.9": 11510.98,
+    "max": 31607.684
+   },
+   "load_before": 2.83,
+   "load_after": 2.83,
+   "nice": 5,
+   "at": 1798802733
+  },
+  {
+   "case": "http@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 4,
+   "per_second": 1808,
+   "from_schedule_us": {
+    "p50": 2373259.015,
+    "p99": 4809587.198,
+    "p99.9": 4844876.517,
+    "max": 4848872.934
+   },
+   "service_us": {
+    "p50": 2046.563,
+    "p99": 5125.531,
+    "p99.9": 9416.003,
+    "max": 77640.027
+   },
+   "load_before": 2.83,
+   "load_after": 3.36,
+   "nice": 5,
+   "at": 1798802742
+  },
+  {
+   "case": "nothing@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 0.44,
+    "p99": 1.448,
+    "p99.9": 157.155,
+    "max": 4013.618
+   },
+   "service_us": {
+    "p50": 0.174,
+    "p99": 0.622,
+    "p99.9": 0.863,
+    "max": 237.524
+   },
+   "load_before": 3.36,
+   "load_after": 3.01,
+   "nice": 5,
+   "at": 1798802793
+  },
+  {
+   "case": "lease@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 5.111,
+    "p99": 206.067,
+    "p99.9": 972.803,
+    "max": 8720.479
+   },
+   "service_us": {
+    "p50": 4.799,
+    "p99": 23.787,
+    "p99.9": 50.194,
+    "max": 8069.578
+   },
+   "until_durable_us": {
+    "p50": 4021.352,
+    "p99": 9518.436,
+    "p99.9": 17237.418,
+    "max": 48084.678
+   },
+   "batches": 7926,
+   "records_on_disk": 1000000,
+   "load_before": 3.01,
+   "load_after": 2.15,
+   "nice": 5,
+   "at": 1798802843
+  },
+  {
+   "case": "stale@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 1.236,
+    "p99": 17.898,
+    "p99.9": 733.083,
+    "max": 12681.176
+   },
+   "service_us": {
+    "p50": 0.984,
+    "p99": 2.981,
+    "p99.9": 8.568,
+    "max": 12680.972
+   },
+   "load_before": 2.22,
+   "load_after": 2.47,
+   "nice": 5,
+   "at": 1798802894
+  },
+  {
+   "case": "lease@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 32.406,
+    "p99": 117.942,
+    "p99.9": 450.154,
+    "max": 3484.425
+   },
+   "service_us": {
+    "p50": 31.395,
+    "p99": 54.518,
+    "p99.9": 130.178,
+    "max": 1070.728
+   },
+   "until_durable_us": {
+    "p50": 3061.027,
+    "p99": 6124.065,
+    "p99.9": 6936.965,
+    "max": 9462.801
+   },
+   "batches": 8850,
+   "records_on_disk": 10000,
+   "load_before": 2.47,
+   "load_after": 1.91,
+   "nice": 5,
+   "at": 1798802944
+  },
+  {
+   "case": "authorize@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 349.684,
+    "p99": 999.559,
+    "p99.9": 4027.479,
+    "max": 23978.286
+   },
+   "service_us": {
+    "p50": 348.139,
+    "p99": 543.257,
+    "p99.9": 1556.574,
+    "max": 23977.6
+   },
+   "load_before": 1.91,
+   "load_after": 2.25,
+   "nice": 5,
+   "at": 1798802994
+  },
+  {
+   "case": "sqlite@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 290.186,
+    "p99": 951.136,
+    "p99.9": 4561.836,
+    "max": 18516.539
+   },
+   "service_us": {
+    "p50": 289.239,
+    "p99": 900.669,
+    "p99.9": 4490.83,
+    "max": 18515.758
+   },
+   "load_before": 2.25,
+   "load_after": 1.75,
+   "nice": 5,
+   "at": 1798803044
+  },
+  {
+   "case": "postgres@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 8,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 501.728,
+    "p99": 1428.308,
+    "p99.9": 4401.701,
+    "max": 10583.448
+   },
+   "service_us": {
+    "p50": 499.466,
+    "p99": 1341.147,
+    "p99.9": 4365.881,
+    "max": 10582.841
+   },
+   "load_before": 1.75,
+   "load_after": 1.59,
+   "nice": 5,
+   "at": 1798803095
+  },
+  {
+   "case": "http@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 4,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 824.859,
+    "p99": 1571.545,
+    "p99.9": 5484.127,
+    "max": 36773.698
+   },
+   "service_us": {
+    "p50": 824.15,
+    "p99": 1479.286,
+    "p99.9": 3538.84,
+    "max": 36773.415
+   },
+   "load_before": 1.59,
+   "load_after": 1.52,
+   "nice": 5,
+   "at": 1798803145
+  },
+  {
+   "case": "stale_max",
+   "rate": 0,
+   "n": 500000,
+   "approved": 500000,
+   "workers": 1,
+   "per_second": 733847,
+   "load_before": 1.52,
+   "load_after": 1.52,
+   "nice": 5,
+   "at": 1798803146
+  },
+  {
+   "case": "lease_max",
+   "rate": 0,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 158591,
+   "load_before": 1.52,
+   "load_after": 1.52,
+   "nice": 5,
+   "at": 1798803148
+  },
+  {
+   "case": "authorize_max",
+   "rate": 0,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 3960,
+   "load_before": 1.52,
+   "load_after": 1.55,
+   "nice": 5,
+   "at": 1798803150
+  },
+  {
+   "case": "sqlite_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 10906,
+   "load_before": 1.55,
+   "load_after": 1.55,
+   "nice": 5,
+   "at": 1798803152
+  },
+  {
+   "case": "postgres_one_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 8,
+   "per_second": 6451,
+   "load_before": 1.55,
+   "load_after": 1.59,
+   "nice": 5,
+   "at": 1798803156
+  },
+  {
+   "case": "postgres_many_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 8,
+   "per_second": 9420,
+   "load_before": 1.59,
+   "load_after": 1.7,
+   "nice": 5,
+   "at": 1798803159
+  },
+  {
+   "case": "http_max",
+   "rate": 0,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 4,
+   "per_second": 1552,
+   "load_before": 1.7,
+   "load_after": 1.7,
+   "nice": 5,
+   "at": 1798803161
+  },
+  {
+   "case": "nothing@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 1.198,
+    "p99": 3.37,
+    "p99.9": 29.09,
+    "max": 162.512
+   },
+   "service_us": {
+    "p50": 0.673,
+    "p99": 2.564,
+    "p99.9": 5.786,
+    "max": 11.493
+   },
+   "load_before": 1.7,
+   "load_after": 1.73,
+   "nice": 5,
+   "at": 1798803165
+  },
+  {
+   "case": "nothing@5000",
+   "rate": 5000,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 5000,
+   "from_schedule_us": {
+    "p50": 0.708,
+    "p99": 1.553,
+    "p99.9": 10.173,
+    "max": 416.856
+   },
+   "service_us": {
+    "p50": 0.358,
+    "p99": 0.922,
+    "p99.9": 1.839,
+    "max": 5.688
+   },
+   "load_before": 1.73,
+   "load_after": 1.75,
+   "nice": 5,
+   "at": 1798803169
+  },
+  {
+   "case": "nothing@50000",
+   "rate": 50000,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 50000,
+   "from_schedule_us": {
+    "p50": 0.436,
+    "p99": 3.05,
+    "p99.9": 15.736,
+    "max": 282.065
+   },
+   "service_us": {
+    "p50": 0.159,
+    "p99": 0.623,
+    "p99.9": 4.91,
+    "max": 244.845
+   },
+   "load_before": 1.75,
+   "load_after": 1.75,
+   "nice": 5,
+   "at": 1798803173
+  },
+  {
+   "case": "nothing@100000",
+   "rate": 100000,
+   "n": 400000,
+   "approved": 400000,
+   "workers": 1,
+   "per_second": 100000,
+   "from_schedule_us": {
+    "p50": 0.428,
+    "p99": 11.301,
+    "p99.9": 19.731,
+    "max": 250.919
+   },
+   "service_us": {
+    "p50": 0.157,
+    "p99": 0.599,
+    "p99.9": 0.782,
+    "max": 25.213
+   },
+   "load_before": 1.75,
+   "load_after": 1.77,
+   "nice": 5,
+   "at": 1798803178
+  },
+  {
+   "case": "lease@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 13.022,
+    "p99": 109.897,
+    "p99.9": 301.214,
+    "max": 987.22
+   },
+   "service_us": {
+    "p50": 12.146,
+    "p99": 48.924,
+    "p99.9": 105.491,
+    "max": 301.087
+   },
+   "until_durable_us": {
+    "p50": 3553.414,
+    "p99": 7272.554,
+    "p99.9": 9725.26,
+    "max": 11725.26
+   },
+   "batches": 664,
+   "records_on_disk": 4000,
+   "load_before": 1.77,
+   "load_after": 1.71,
+   "nice": 5,
+   "at": 1798803182
+  },
+  {
+   "case": "lease@5000",
+   "rate": 5000,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 5000,
+   "from_schedule_us": {
+    "p50": 6.504,
+    "p99": 109.544,
+    "p99.9": 241.686,
+    "max": 923.372
+   },
+   "service_us": {
+    "p50": 6.145,
+    "p99": 16.365,
+    "p99.9": 59.474,
+    "max": 280.082
+   },
+   "until_durable_us": {
+    "p50": 3670.625,
+    "p99": 8030.902,
+    "p99.9": 10588.036,
+    "max": 12001.293
+   },
+   "batches": 660,
+   "records_on_disk": 20000,
+   "load_before": 1.71,
+   "load_after": 1.73,
+   "nice": 5,
+   "at": 1798803186
+  },
+  {
+   "case": "lease@50000",
+   "rate": 50000,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 50000,
+   "from_schedule_us": {
+    "p50": 9.732,
+    "p99": 911.75,
+    "p99.9": 1836.837,
+    "max": 3293.811
+   },
+   "service_us": {
+    "p50": 4.868,
+    "p99": 12.735,
+    "p99.9": 41.309,
+    "max": 1523.12
+   },
+   "until_durable_us": {
+    "p50": 10756.516,
+    "p99": 48172.739,
+    "p99.9": 87694.694,
+    "max": 91694.694
+   },
+   "batches": 292,
+   "records_on_disk": 200000,
+   "load_before": 1.73,
+   "load_after": 1.83,
+   "nice": 5,
+   "at": 1798803190
+  },
+  {
+   "case": "lease@100000",
+   "rate": 100000,
+   "n": 400000,
+   "approved": 389698,
+   "workers": 1,
+   "per_second": 99987,
+   "from_schedule_us": {
+    "p50": 15.107,
+    "p99": 10467.495,
+    "p99.9": 19186.079,
+    "max": 20718.87
+   },
+   "service_us": {
+    "p50": 4.761,
+    "p99": 20.471,
+    "p99.9": 45.351,
+    "max": 16850.628
+   },
+   "until_durable_us": {
+    "p50": 151253.908,
+    "p99": 565223.107,
+    "p99.9": 600293.107,
+    "max": 604183.107
+   },
+   "batches": 44,
+   "records_on_disk": 389698,
+   "load_before": 1.83,
+   "load_after": 1.77,
+   "nice": 5,
+   "at": 1798803194
+  },
+  {
+   "case": "authorize@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 1,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 224.709,
+    "p99": 463.974,
+    "p99.9": 1917.374,
+    "max": 3539.325
+   },
+   "service_us": {
+    "p50": 224.305,
+    "p99": 463.25,
+    "p99.9": 1361.657,
+    "max": 3412.271
+   },
+   "load_before": 1.77,
+   "load_after": 1.77,
+   "nice": 5,
+   "at": 1798803198
+  },
+  {
+   "case": "authorize@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 222.327,
+    "p99": 424.125,
+    "p99.9": 4881.843,
+    "max": 7915.631
+   },
+   "service_us": {
+    "p50": 221.908,
+    "p99": 412.613,
+    "p99.9": 928.037,
+    "max": 7915.118
+   },
+   "load_before": 1.77,
+   "load_after": 1.79,
+   "nice": 5,
+   "at": 1798803202
+  },
+  {
+   "case": "authorize@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 1,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 214.558,
+    "p99": 2652.428,
+    "p99.9": 16934.058,
+    "max": 18757.799
+   },
+   "service_us": {
+    "p50": 214.009,
+    "p99": 267.539,
+    "p99.9": 873.88,
+    "max": 18757.538
+   },
+   "load_before": 1.79,
+   "load_after": 1.8,
+   "nice": 5,
+   "at": 1798803206
+  },
+  {
+   "case": "authorize@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 1,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 1325.158,
+    "p99": 80934.288,
+    "p99.9": 85603.861,
+    "max": 85724.48
+   },
+   "service_us": {
+    "p50": 212.935,
+    "p99": 424.613,
+    "p99.9": 790.796,
+    "max": 53176.521
+   },
+   "load_before": 1.8,
+   "load_after": 1.82,
+   "nice": 5,
+   "at": 1798803210
+  },
+  {
+   "case": "sqlite@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 1,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 124.676,
+    "p99": 812.762,
+    "p99.9": 3441.507,
+    "max": 7244.938
+   },
+   "service_us": {
+    "p50": 124.017,
+    "p99": 719.036,
+    "p99.9": 1287.974,
+    "max": 7244.262
+   },
+   "load_before": 1.82,
+   "load_after": 1.83,
+   "nice": 5,
+   "at": 1798803214
+  },
+  {
+   "case": "sqlite@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 99.044,
+    "p99": 456.284,
+    "p99.9": 3200.787,
+    "max": 4762.384
+   },
+   "service_us": {
+    "p50": 98.506,
+    "p99": 418.267,
+    "p99.9": 1500.289,
+    "max": 4762.084
+   },
+   "load_before": 1.83,
+   "load_after": 1.83,
+   "nice": 5,
+   "at": 1798803218
+  },
+  {
+   "case": "sqlite@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 1,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 89.785,
+    "p99": 471.393,
+    "p99.9": 1808.461,
+    "max": 3208.417
+   },
+   "service_us": {
+    "p50": 89.12,
+    "p99": 377.822,
+    "p99.9": 1101.921,
+    "max": 3207.939
+   },
+   "load_before": 1.83,
+   "load_after": 1.85,
+   "nice": 5,
+   "at": 1798803222
+  },
+  {
+   "case": "sqlite@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 1,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 81.839,
+    "p99": 1028.666,
+    "p99.9": 3791.008,
+    "max": 5331.791
+   },
+   "service_us": {
+    "p50": 81.051,
+    "p99": 271.793,
+    "p99.9": 956.736,
+    "max": 5331.413
+   },
+   "load_before": 1.85,
+   "load_after": 1.86,
+   "nice": 5,
+   "at": 1798803226
+  },
+  {
+   "case": "postgres@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 8,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 315.713,
+    "p99": 790.144,
+    "p99.9": 1405.158,
+    "max": 2893.934
+   },
+   "service_us": {
+    "p50": 315.403,
+    "p99": 781.42,
+    "p99.9": 1376.752,
+    "max": 2893.687
+   },
+   "load_before": 1.86,
+   "load_after": 1.79,
+   "nice": 5,
+   "at": 1798803231
+  },
+  {
+   "case": "postgres@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 8,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 339.139,
+    "p99": 2067.717,
+    "p99.9": 3462.141,
+    "max": 4080.062
+   },
+   "service_us": {
+    "p50": 338.274,
+    "p99": 2066.102,
+    "p99.9": 3403.735,
+    "max": 4079.689
+   },
+   "load_before": 1.79,
+   "load_after": 1.89,
+   "nice": 5,
+   "at": 1798803236
+  },
+  {
+   "case": "postgres@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 8,
+   "per_second": 1999,
+   "from_schedule_us": {
+    "p50": 456.613,
+    "p99": 3759.937,
+    "p99.9": 5965.565,
+    "max": 8604.845
+   },
+   "service_us": {
+    "p50": 418.188,
+    "p99": 3126.773,
+    "p99.9": 5538.036,
+    "max": 7844.389
+   },
+   "load_before": 1.89,
+   "load_after": 2.06,
+   "nice": 5,
+   "at": 1798803240
+  },
+  {
+   "case": "postgres@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 8,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 1346.9,
+    "p99": 4888.685,
+    "p99.9": 7603.889,
+    "max": 11184.033
+   },
+   "service_us": {
+    "p50": 986.245,
+    "p99": 3887.409,
+    "p99.9": 6195.464,
+    "max": 9042.795
+   },
+   "load_before": 2.06,
+   "load_after": 2.53,
+   "nice": 5,
+   "at": 1798803245
+  },
+  {
+   "case": "http@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 4,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 695.396,
+    "p99": 1102.529,
+    "p99.9": 2171.579,
+    "max": 2701.784
+   },
+   "service_us": {
+    "p50": 694.297,
+    "p99": 1101.907,
+    "p99.9": 2170.995,
+    "max": 2701.174
+   },
+   "load_before": 2.53,
+   "load_after": 2.57,
+   "nice": 5,
+   "at": 1798803249
+  },
+  {
+   "case": "http@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 4,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 703.484,
+    "p99": 5495.715,
+    "p99.9": 15092.062,
+    "max": 18279.682
+   },
+   "service_us": {
+    "p50": 697.74,
+    "p99": 3612.482,
+    "p99.9": 7030.333,
+    "max": 18279.07
+   },
+   "load_before": 2.57,
+   "load_after": 2.57,
+   "nice": 5,
+   "at": 1798803253
+  },
+  {
+   "case": "http@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 4,
+   "per_second": 1726,
+   "from_schedule_us": {
+    "p50": 339630.209,
+    "p99": 627021.011,
+    "p99.9": 635964.595,
+    "max": 636783.033
+   },
+   "service_us": {
+    "p50": 2216.562,
+    "p99": 5414.815,
+    "p99.9": 8919.232,
+    "max": 30569.347
+   },
+   "load_before": 2.57,
+   "load_after": 2.69,
+   "nice": 5,
+   "at": 1798803258
+  },
+  {
+   "case": "http@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 4,
+   "per_second": 1701,
+   "from_schedule_us": {
+    "p50": 2490788.913,
+    "p99": 5357972.46,
+    "p99.9": 5402929.419,
+    "max": 5407738.978
+   },
+   "service_us": {
+    "p50": 2213.206,
+    "p99": 4933.112,
+    "p99.9": 9020.934,
+    "max": 74600.345
+   },
+   "load_before": 2.69,
+   "load_after": 2.75,
+   "nice": 5,
+   "at": 1798803268
+  },
+  {
+   "case": "nothing@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 0.463,
+    "p99": 18.398,
+    "p99.9": 173.876,
+    "max": 4027.217
+   },
+   "service_us": {
+    "p50": 0.177,
+    "p99": 0.766,
+    "p99.9": 16.433,
+    "max": 342.697
+   },
+   "load_before": 2.75,
+   "load_after": 2.54,
+   "nice": 5,
+   "at": 1798803318
+  },
+  {
+   "case": "lease@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 5.075,
+    "p99": 274.664,
+    "p99.9": 1215.27,
+    "max": 9157.942
+   },
+   "service_us": {
+    "p50": 4.737,
+    "p99": 14.422,
+    "p99.9": 49.244,
+    "max": 9157.73
+   },
+   "until_durable_us": {
+    "p50": 4284.955,
+    "p99": 10192.552,
+    "p99.9": 15026.079,
+    "max": 50553.334
+   },
+   "batches": 7644,
+   "records_on_disk": 1000000,
+   "load_before": 2.54,
+   "load_after": 2.15,
+   "nice": 5,
+   "at": 1798803369
+  },
+  {
+   "case": "stale@20000",
+   "rate": 20000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 20000,
+   "from_schedule_us": {
+    "p50": 1.215,
+    "p99": 21.628,
+    "p99.9": 90.942,
+    "max": 13671.924
+   },
+   "service_us": {
+    "p50": 0.961,
+    "p99": 2.972,
+    "p99.9": 14.909,
+    "max": 13671.677
+   },
+   "load_before": 2.15,
+   "load_after": 2.27,
+   "nice": 5,
+   "at": 1798803420
+  },
+  {
+   "case": "lease@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 34.013,
+    "p99": 117.639,
+    "p99.9": 621.754,
+    "max": 7919.771
+   },
+   "service_us": {
+    "p50": 32.877,
+    "p99": 52.082,
+    "p99.9": 128.063,
+    "max": 680.04
+   },
+   "until_durable_us": {
+    "p50": 3087.185,
+    "p99": 6182.125,
+    "p99.9": 7454.638,
+    "max": 12214.826
+   },
+   "batches": 8793,
+   "records_on_disk": 10000,
+   "load_before": 2.27,
+   "load_after": 1.77,
+   "nice": 5,
+   "at": 1798803470
+  },
+  {
+   "case": "authorize@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 365.347,
+    "p99": 726.275,
+    "p99.9": 3231.642,
+    "max": 27506.016
+   },
+   "service_us": {
+    "p50": 364.551,
+    "p99": 662.94,
+    "p99.9": 1390.79,
+    "max": 27505.462
+   },
+   "load_before": 1.77,
+   "load_after": 1.72,
+   "nice": 5,
+   "at": 1798803520
+  },
+  {
+   "case": "sqlite@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 255.607,
+    "p99": 682.888,
+    "p99.9": 1749.465,
+    "max": 8795.065
+   },
+   "service_us": {
+    "p50": 255.028,
+    "p99": 667.923,
+    "p99.9": 1565.219,
+    "max": 8794.458
+   },
+   "load_before": 1.72,
+   "load_after": 1.87,
+   "nice": 5,
+   "at": 1798803570
+  },
+  {
+   "case": "postgres@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 8,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 563.02,
+    "p99": 1500.902,
+    "p99.9": 3775.774,
+    "max": 7840.516
+   },
+   "service_us": {
+    "p50": 561.61,
+    "p99": 1443.019,
+    "p99.9": 3578.388,
+    "max": 7839.438
+   },
+   "load_before": 1.87,
+   "load_after": 1.65,
+   "nice": 5,
+   "at": 1798803621
+  },
+  {
+   "case": "http@200",
+   "rate": 200,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 4,
+   "per_second": 200,
+   "from_schedule_us": {
+    "p50": 952.873,
+    "p99": 1888.871,
+    "p99.9": 26895.405,
+    "max": 71994.851
+   },
+   "service_us": {
+    "p50": 951.965,
+    "p99": 1846.637,
+    "p99.9": 3574.458,
+    "max": 71994.211
+   },
+   "load_before": 1.65,
+   "load_after": 1.89,
+   "nice": 5,
+   "at": 1798803671
+  },
+  {
+   "case": "stale_max",
+   "rate": 0,
+   "n": 500000,
+   "approved": 500000,
+   "workers": 1,
+   "per_second": 614107,
+   "load_before": 1.89,
+   "load_after": 1.89,
+   "nice": 5,
+   "at": 1798803672
+  },
+  {
+   "case": "lease_max",
+   "rate": 0,
+   "n": 200000,
+   "approved": 149749,
+   "workers": 1,
+   "per_second": 167479,
+   "load_before": 1.89,
+   "load_after": 1.89,
+   "nice": 5,
+   "at": 1798803674
+  },
+  {
+   "case": "authorize_max",
+   "rate": 0,
+   "n": 10000,
+   "approved": 10000,
+   "workers": 1,
+   "per_second": 3259,
+   "load_before": 1.89,
+   "load_after": 1.9,
+   "nice": 5,
+   "at": 1798803677
+  },
+  {
+   "case": "sqlite_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 11328,
+   "load_before": 1.9,
+   "load_after": 1.9,
+   "nice": 5,
+   "at": 1798803678
+  },
+  {
+   "case": "postgres_one_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 8,
+   "per_second": 5782,
+   "load_before": 1.9,
+   "load_after": 1.82,
+   "nice": 5,
+   "at": 1798803683
+  },
+  {
+   "case": "postgres_many_max",
+   "rate": 0,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 8,
+   "per_second": 8615,
+   "load_before": 1.82,
+   "load_after": 2.24,
+   "nice": 5,
+   "at": 1798803686
+  },
+  {
+   "case": "http_max",
+   "rate": 0,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 4,
+   "per_second": 1415,
+   "load_before": 2.24,
+   "load_after": 2.24,
+   "nice": 5,
+   "at": 1798803689
+  },
+  {
+   "case": "nothing@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 1.536,
+    "p99": 4.846,
+    "p99.9": 18.862,
+    "max": 424.225
+   },
+   "service_us": {
+    "p50": 1.012,
+    "p99": 4.119,
+    "p99.9": 5.571,
+    "max": 17.95
+   },
+   "load_before": 2.24,
+   "load_after": 2.3,
+   "nice": 5,
+   "at": 1798803693
+  },
+  {
+   "case": "nothing@5000",
+   "rate": 5000,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 5000,
+   "from_schedule_us": {
+    "p50": 0.839,
+    "p99": 27.701,
+    "p99.9": 54.298,
+    "max": 242.873
+   },
+   "service_us": {
+    "p50": 0.408,
+    "p99": 1.031,
+    "p99.9": 2.897,
+    "max": 43.914
+   },
+   "load_before": 2.3,
+   "load_after": 2.27,
+   "nice": 5,
+   "at": 1798803697
+  },
+  {
+   "case": "nothing@50000",
+   "rate": 50000,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 50000,
+   "from_schedule_us": {
+    "p50": 0.467,
+    "p99": 21.355,
+    "p99.9": 52.0,
+    "max": 248.471
+   },
+   "service_us": {
+    "p50": 0.169,
+    "p99": 0.684,
+    "p99.9": 2.628,
+    "max": 122.582
+   },
+   "load_before": 2.27,
+   "load_after": 2.25,
+   "nice": 5,
+   "at": 1798803701
+  },
+  {
+   "case": "nothing@100000",
+   "rate": 100000,
+   "n": 400000,
+   "approved": 400000,
+   "workers": 1,
+   "per_second": 100000,
+   "from_schedule_us": {
+    "p50": 0.52,
+    "p99": 21.207,
+    "p99.9": 54.501,
+    "max": 182.256
+   },
+   "service_us": {
+    "p50": 0.252,
+    "p99": 0.646,
+    "p99.9": 0.955,
+    "max": 87.929
+   },
+   "load_before": 2.25,
+   "load_after": 2.23,
+   "nice": 5,
+   "at": 1798803705
+  },
+  {
+   "case": "lease@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 13.373,
+    "p99": 163.797,
+    "p99.9": 3262.782,
+    "max": 5223.174
+   },
+   "service_us": {
+    "p50": 12.55,
+    "p99": 34.435,
+    "p99.9": 60.96,
+    "max": 123.24
+   },
+   "until_durable_us": {
+    "p50": 3631.33,
+    "p99": 8595.732,
+    "p99.9": 12190.654,
+    "max": 15190.654
+   },
+   "batches": 657,
+   "records_on_disk": 4000,
+   "load_before": 2.23,
+   "load_after": 2.23,
+   "nice": 5,
+   "at": 1798803709
+  },
+  {
+   "case": "lease@5000",
+   "rate": 5000,
+   "n": 20000,
+   "approved": 20000,
+   "workers": 1,
+   "per_second": 5000,
+   "from_schedule_us": {
+    "p50": 8.475,
+    "p99": 520.787,
+    "p99.9": 3756.636,
+    "max": 5363.46
+   },
+   "service_us": {
+    "p50": 7.804,
+    "p99": 30.571,
+    "p99.9": 83.622,
+    "max": 369.793
+   },
+   "until_durable_us": {
+    "p50": 3881.893,
+    "p99": 10535.069,
+    "p99.9": 15738.558,
+    "max": 17938.558
+   },
+   "batches": 633,
+   "records_on_disk": 20000,
+   "load_before": 2.23,
+   "load_after": 2.13,
+   "nice": 5,
+   "at": 1798803713
+  },
+  {
+   "case": "lease@50000",
+   "rate": 50000,
+   "n": 200000,
+   "approved": 200000,
+   "workers": 1,
+   "per_second": 50000,
+   "from_schedule_us": {
+    "p50": 10.005,
+    "p99": 1718.46,
+    "p99.9": 3476.056,
+    "max": 5174.617
+   },
+   "service_us": {
+    "p50": 5.383,
+    "p99": 30.042,
+    "p99.9": 61.68,
+    "max": 1735.84
+   },
+   "until_durable_us": {
+    "p50": 11292.88,
+    "p99": 95847.141,
+    "p99.9": 131847.141,
+    "max": 135847.141
+   },
+   "batches": 282,
+   "records_on_disk": 200000,
+   "load_before": 2.13,
+   "load_after": 2.28,
+   "nice": 5,
+   "at": 1798803717
+  },
+  {
+   "case": "lease@100000",
+   "rate": 100000,
+   "n": 400000,
+   "approved": 397664,
+   "workers": 1,
+   "per_second": 99846,
+   "from_schedule_us": {
+    "p50": 21.828,
+    "p99": 23856.632,
+    "p99.9": 28116.125,
+    "max": 29743.946
+   },
+   "service_us": {
+    "p50": 5.101,
+    "p99": 24.816,
+    "p99.9": 78.056,
+    "max": 21531.861
+   },
+   "until_durable_us": {
+    "p50": 108900.16,
+    "p99": 449012.794,
+    "p99.9": 484802.794,
+    "max": 488772.794
+   },
+   "batches": 47,
+   "records_on_disk": 397664,
+   "load_before": 2.28,
+   "load_after": 2.18,
+   "nice": 5,
+   "at": 1798803721
+  },
+  {
+   "case": "lease@40000",
+   "rate": 40000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 40000,
+   "from_schedule_us": {
+    "p50": 4.93,
+    "p99": 5322.202,
+    "p99.9": 17120.915,
+    "max": 30274.477
+   },
+   "service_us": {
+    "p50": 4.445,
+    "p99": 26.86,
+    "p99.9": 65.483,
+    "max": 27698.388
+   },
+   "until_durable_us": {
+    "p50": 5519.348,
+    "p99": 40908.124,
+    "p99.9": 84744.711,
+    "max": 104774.094
+   },
+   "batches": 3266,
+   "records_on_disk": 1000000,
+   "load_before": 1.49,
+   "load_after": 2.37,
+   "nice": 5,
+   "at": 1798804242
+  },
+  {
+   "case": "lease@60000",
+   "rate": 60000,
+   "n": 1500000,
+   "approved": 1500000,
+   "workers": 1,
+   "per_second": 60000,
+   "from_schedule_us": {
+    "p50": 5.187,
+    "p99": 5154.75,
+    "p99.9": 10653.688,
+    "max": 18586.63
+   },
+   "service_us": {
+    "p50": 4.313,
+    "p99": 30.125,
+    "p99.9": 139.244,
+    "max": 18569.057
+   },
+   "until_durable_us": {
+    "p50": 8388.616,
+    "p99": 72647.776,
+    "p99.9": 104261.594,
+    "max": 116809.081
+   },
+   "batches": 2457,
+   "records_on_disk": 1500000,
+   "load_before": 2.37,
+   "load_after": 3.1,
+   "nice": 5,
+   "at": 1798804268
+  },
+  {
+   "case": "lease@40000",
+   "rate": 40000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 40000,
+   "from_schedule_us": {
+    "p50": 4.965,
+    "p99": 3017.516,
+    "p99.9": 8940.505,
+    "max": 18099.732
+   },
+   "service_us": {
+    "p50": 4.504,
+    "p99": 23.072,
+    "p99.9": 68.242,
+    "max": 17830.285
+   },
+   "until_durable_us": {
+    "p50": 5393.232,
+    "p99": 31246.549,
+    "p99.9": 54676.245,
+    "max": 68206.535
+   },
+   "batches": 3343,
+   "records_on_disk": 1000000,
+   "load_before": 3.1,
+   "load_after": 3.22,
+   "nice": 5,
+   "at": 1798804294
+  },
+  {
+   "case": "lease@60000",
+   "rate": 60000,
+   "n": 1500000,
+   "approved": 1500000,
+   "workers": 1,
+   "per_second": 60000,
+   "from_schedule_us": {
+    "p50": 11.823,
+    "p99": 3014.341,
+    "p99.9": 7071.351,
+    "max": 13439.518
+   },
+   "service_us": {
+    "p50": 5.118,
+    "p99": 25.77,
+    "p99.9": 61.445,
+    "max": 13331.653
+   },
+   "until_durable_us": {
+    "p50": 15862.664,
+    "p99": 101721.574,
+    "p99.9": 140316.697,
+    "max": 153891.927
+   },
+   "batches": 1470,
+   "records_on_disk": 1500000,
+   "load_before": 3.22,
+   "load_after": 3.0,
+   "nice": 5,
+   "at": 1798804320
+  },
+  {
+   "case": "lease@40000",
+   "rate": 40000,
+   "n": 1000000,
+   "approved": 1000000,
+   "workers": 1,
+   "per_second": 40000,
+   "from_schedule_us": {
+    "p50": 4.983,
+    "p99": 2262.437,
+    "p99.9": 7020.993,
+    "max": 11505.303
+   },
+   "service_us": {
+    "p50": 4.527,
+    "p99": 21.835,
+    "p99.9": 67.744,
+    "max": 11504.984
+   },
+   "until_durable_us": {
+    "p50": 5288.192,
+    "p99": 52078.628,
+    "p99.9": 86573.642,
+    "max": 102085.356
+   },
+   "batches": 3376,
+   "records_on_disk": 1000000,
+   "load_before": 3.0,
+   "load_after": 4.0,
+   "nice": 5,
+   "at": 1798804346
+  },
+  {
+   "case": "lease@60000",
+   "rate": 60000,
+   "n": 1500000,
+   "approved": 1500000,
+   "workers": 1,
+   "per_second": 60000,
+   "from_schedule_us": {
+    "p50": 10.328,
+    "p99": 2911.648,
+    "p99.9": 7202.961,
+    "max": 14894.122
+   },
+   "service_us": {
+    "p50": 4.854,
+    "p99": 23.407,
+    "p99.9": 56.219,
+    "max": 14747.032
+   },
+   "until_durable_us": {
+    "p50": 14830.461,
+    "p99": 94191.537,
+    "p99.9": 139016.529,
+    "max": 163959.339
+   },
+   "batches": 1655,
+   "records_on_disk": 1500000,
+   "load_before": 4.0,
+   "load_after": 3.67,
+   "nice": 5,
+   "at": 1798804372
+  },
+  {
+   "case": "authorize@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 1,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 397.445,
+    "p99": 518.501,
+    "p99.9": 3161.584,
+    "max": 4488.767
+   },
+   "service_us": {
+    "p50": 396.577,
+    "p99": 502.083,
+    "p99.9": 3161.277,
+    "max": 4488.493
+   },
+   "load_before": 3.86,
+   "load_after": 3.86,
+   "nice": 5,
+   "at": 1798804434
+  },
+  {
+   "case": "authorize@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 222.768,
+    "p99": 448.638,
+    "p99.9": 5223.859,
+    "max": 8247.043
+   },
+   "service_us": {
+    "p50": 222.35,
+    "p99": 429.088,
+    "p99.9": 908.63,
+    "max": 8246.682
+   },
+   "load_before": 3.86,
+   "load_after": 3.79,
+   "nice": 5,
+   "at": 1798804438
+  },
+  {
+   "case": "authorize@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 1,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 216.857,
+    "p99": 6529.511,
+    "p99.9": 25006.01,
+    "max": 26934.275
+   },
+   "service_us": {
+    "p50": 216.215,
+    "p99": 414.782,
+    "p99.9": 1123.808,
+    "max": 26933.823
+   },
+   "load_before": 3.79,
+   "load_after": 3.72,
+   "nice": 5,
+   "at": 1798804442
+  },
+  {
+   "case": "authorize@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 1,
+   "per_second": 3104,
+   "from_schedule_us": {
+    "p50": 190820.875,
+    "p99": 1138968.466,
+    "p99.9": 1153275.229,
+    "max": 1154788.073
+   },
+   "service_us": {
+    "p50": 319.938,
+    "p99": 433.283,
+    "p99.9": 1136.619,
+    "max": 97963.39
+   },
+   "load_before": 3.72,
+   "load_after": 3.67,
+   "nice": 5,
+   "at": 1798804448
+  },
+  {
+   "case": "sqlite@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 1,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 214.258,
+    "p99": 801.418,
+    "p99.9": 2753.928,
+    "max": 4313.282
+   },
+   "service_us": {
+    "p50": 213.349,
+    "p99": 720.128,
+    "p99.9": 2510.559,
+    "max": 4312.902
+   },
+   "load_before": 3.67,
+   "load_after": 3.61,
+   "nice": 5,
+   "at": 1798804452
+  },
+  {
+   "case": "sqlite@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 1,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 168.47,
+    "p99": 838.703,
+    "p99.9": 1978.413,
+    "max": 2581.311
+   },
+   "service_us": {
+    "p50": 166.667,
+    "p99": 671.361,
+    "p99.9": 1944.087,
+    "max": 2581.082
+   },
+   "load_before": 3.61,
+   "load_after": 3.56,
+   "nice": 5,
+   "at": 1798804456
+  },
+  {
+   "case": "sqlite@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 1,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 144.448,
+    "p99": 1436.065,
+    "p99.9": 4415.131,
+    "max": 5899.647
+   },
+   "service_us": {
+    "p50": 142.117,
+    "p99": 551.206,
+    "p99.9": 2501.884,
+    "max": 5899.148
+   },
+   "load_before": 3.56,
+   "load_after": 3.52,
+   "nice": 5,
+   "at": 1798804460
+  },
+  {
+   "case": "sqlite@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 1,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 114.835,
+    "p99": 6501.522,
+    "p99.9": 13513.667,
+    "max": 14205.941
+   },
+   "service_us": {
+    "p50": 110.948,
+    "p99": 386.688,
+    "p99.9": 1216.545,
+    "max": 4187.848
+   },
+   "load_before": 3.52,
+   "load_after": 3.52,
+   "nice": 5,
+   "at": 1798804464
+  },
+  {
+   "case": "postgres@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 8,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 413.858,
+    "p99": 3120.266,
+    "p99.9": 4695.573,
+    "max": 6163.851
+   },
+   "service_us": {
+    "p50": 411.149,
+    "p99": 3106.422,
+    "p99.9": 4644.998,
+    "max": 6163.3
+   },
+   "load_before": 3.52,
+   "load_after": 3.48,
+   "nice": 5,
+   "at": 1798804469
+  },
+  {
+   "case": "postgres@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 8,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 1114.494,
+    "p99": 6964.162,
+    "p99.9": 14457.989,
+    "max": 18488.889
+   },
+   "service_us": {
+    "p50": 1109.043,
+    "p99": 5811.301,
+    "p99.9": 13740.884,
+    "max": 18488.324
+   },
+   "load_before": 3.48,
+   "load_after": 3.44,
+   "nice": 5,
+   "at": 1798804473
+  },
+  {
+   "case": "postgres@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 8,
+   "per_second": 2000,
+   "from_schedule_us": {
+    "p50": 991.019,
+    "p99": 8990.988,
+    "p99.9": 14072.544,
+    "max": 20593.153
+   },
+   "service_us": {
+    "p50": 689.259,
+    "p99": 7656.325,
+    "p99.9": 11211.047,
+    "max": 17973.266
+   },
+   "load_before": 3.44,
+   "load_after": 3.24,
+   "nice": 5,
+   "at": 1798804478
+  },
+  {
+   "case": "postgres@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 8,
+   "per_second": 4000,
+   "from_schedule_us": {
+    "p50": 1895.103,
+    "p99": 19252.68,
+    "p99.9": 24817.562,
+    "max": 30758.88
+   },
+   "service_us": {
+    "p50": 1101.26,
+    "p99": 6627.417,
+    "p99.9": 11545.924,
+    "max": 21229.719
+   },
+   "load_before": 3.24,
+   "load_after": 3.7,
+   "nice": 5,
+   "at": 1798804483
+  },
+  {
+   "case": "http@500",
+   "rate": 500,
+   "n": 2000,
+   "approved": 2000,
+   "workers": 4,
+   "per_second": 500,
+   "from_schedule_us": {
+    "p50": 680.945,
+    "p99": 4434.098,
+    "p99.9": 6808.598,
+    "max": 7554.365
+   },
+   "service_us": {
+    "p50": 679.819,
+    "p99": 3883.873,
+    "p99.9": 6504.081,
+    "max": 6808.38
+   },
+   "load_before": 3.7,
+   "load_after": 3.49,
+   "nice": 5,
+   "at": 1798804487
+  },
+  {
+   "case": "http@1000",
+   "rate": 1000,
+   "n": 4000,
+   "approved": 4000,
+   "workers": 4,
+   "per_second": 1000,
+   "from_schedule_us": {
+    "p50": 846.302,
+    "p99": 11204.495,
+    "p99.9": 23251.04,
+    "max": 24982.677
+   },
+   "service_us": {
+    "p50": 818.483,
+    "p99": 6462.393,
+    "p99.9": 10621.467,
+    "max": 24261.226
+   },
+   "load_before": 3.49,
+   "load_after": 3.29,
+   "nice": 5,
+   "at": 1798804491
+  },
+  {
+   "case": "http@2000",
+   "rate": 2000,
+   "n": 8000,
+   "approved": 8000,
+   "workers": 4,
+   "per_second": 1464,
+   "from_schedule_us": {
+    "p50": 794644.443,
+    "p99": 1452753.15,
+    "p99.9": 1463765.554,
+    "max": 1465813.84
+   },
+   "service_us": {
+    "p50": 2546.307,
+    "p99": 6798.016,
+    "p99.9": 15574.812,
+    "max": 43563.194
+   },
+   "load_before": 3.29,
+   "load_after": 3.34,
+   "nice": 5,
+   "at": 1798804497
+  },
+  {
+   "case": "http@4000",
+   "rate": 4000,
+   "n": 16000,
+   "approved": 16000,
+   "workers": 4,
+   "per_second": 1639,
+   "from_schedule_us": {
+    "p50": 2711848.498,
+    "p99": 5717177.414,
+    "p99.9": 5760366.537,
+    "max": 5763778.19
+   },
+   "service_us": {
+    "p50": 2264.224,
+    "p99": 5859.385,
+    "p99.9": 15854.298,
+    "max": 84627.006
+   },
+   "load_before": 3.34,
+   "load_after": 3.14,
+   "nice": 5,
+   "at": 1798804506
+  },
+  {
+   "case": "alone@20000",
+   "rate": 20000,
+   "n": 60000,
+   "approved": 60000,
+   "workers": 1,
+   "per_second": 19996,
+   "from_schedule_us": {
+    "p50": 4.229,
+    "p99": 3838.045,
+    "p99.9": 8934.114,
+    "max": 10875.955
+   },
+   "service_us": {
+    "p50": 3.849,
+    "p99": 26.451,
+    "p99.9": 161.878,
+    "max": 8091.263
+   },
+   "load_before": 4.63,
+   "load_after": 4.98,
+   "nice": 5,
+   "at": 1798804743
+  },
+  {
+   "case": "sqlite_group@20000",
+   "rate": 20000,
+   "n": 60000,
+   "approved": 60000,
+   "workers": 1,
+   "per_second": 19997,
+   "groups": 20679,
+   "from_schedule_us": {
+    "p50": 201.927,
+    "p99": 4252.954,
+    "p99.9": 6265.373,
+    "max": 7633.63
+   },
+   "service_us": {
+    "p50": 118.017,
+    "p99": 1357.963,
+    "p99.9": 4131.856,
+    "max": 6921.477
+   },
+   "load_before": 4.98,
+   "load_after": 5.31,
+   "nice": 5,
+   "at": 1798804746
+  }
+ ]
+}

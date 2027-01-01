@@ -18,7 +18,7 @@ from typing import Any
 
 from scruple.debugger.tape import play, positions, put
 from scruple.debugger.timeline import detail, grade, steps
-from scruple.debugger.types import DebugError, Ref, Row, Session, Why
+from scruple.debugger.types import DebugError, Ref, Row, Session, Step, Why
 from scruple.debugger.words import NOTES, day
 from scruple.pay.decide import money
 from scruple.reasons.cause import explanations, settled_at
@@ -33,6 +33,7 @@ OPERATOR = "operator."  # before the name of a control call
 ALL = "everything that differs"
 SHIPPED = 74 * 60  # minutes. By then a shop has sent the goods and taken the money
 PLENTY = 10**12
+MOST_WORK = 40_000  # calls, times the calls that change something
 
 
 class WorldCase:
@@ -53,14 +54,24 @@ class WorldCase:
         found = grade(self.end)
         if found is None or not 0 <= mistake < len(found.mistakes):
             raise DebugError("no_mistake", f"This run has no mistake {mistake}", "", 404)
-        self.mistake = found.mistakes[mistake]
+        self.mistake = m = found.mistakes[mistake]
         # a bill not paid is often the other side of a payment that went wrong
-        named = [m for m in found.mistakes if m.payment and m.reference == self.mistake.reference]
-        self.act = self.mistake if self.mistake.payment or not named else named[0]
+        same = [x for x in found.mistakes if x.reference == m.reference]
+        self.act = m if m.payment else next((x for x in same if x.payment), m)
+        # one bill can have several mistakes: those of `others` kinds are not this one, and of its
+        # own kind there are some `earlier` ones
+        self.kinds = {m.kind, self.act.kind}
+        self.others = {x.kind for x in same} - self.kinds
+        self.earlier = sum(x.reference == m.reference and x.kind == m.kind
+                           for x in found.mistakes[:mistake])  # fmt: skip
+        work = len(self.calls) * sum(map(_acts, self.calls))
+        if work > MOST_WORK:
+            raise DebugError("too_long", "This run has too many calls and payments to be played "
+                             "again from each of them", "Ask about a shorter run")  # fmt: skip
 
     def play(self, calls: Sequence[Call], change: Change | None = None) -> Run:
         w, done = self._go(calls, change)
-        return Run("", "", done, self._wrong(w))
+        return Run("", "", done, self._wrong(w, change))
 
     def careful_from(self, calls: Sequence[Call], change: Change | None = None) -> bool:
         return self._careful(calls, change) if change else len(calls) <= self.last
@@ -120,14 +131,18 @@ class WorldCase:
                 if self.mistake.kind == "refund_not_claimed":
                     _ask_back(w, self.mistake.reference or self._payment().get("reference"))
                 careful(w)
-        return not self._wrong(w)
+        return not self._wrong(w, change)
 
-    def _wrong(self, w: World) -> bool:
-        """A mistake about the same bill or order, or else about the same payment."""
+    def _wrong(self, w: World, change: Change | None) -> bool:
+        """Whether this mistake is there: one about the same bill or order, or else about the same
+        payment. In a changed world the mistakes before it mean something else."""
         g, m = grade(w), self.mistake
         assert g is not None
         if ref := m.reference:
-            return any(x.reference == ref for x in g.mistakes)
+            left = [x.kind for x in g.mistakes if x.reference == ref]
+            if change or not (self.others or self.earlier):
+                return any(k not in self.others for k in left)
+            return sum(k in self.kinds for k in left) > self.earlier
         return any(x.payment == m.payment for x in g.mistakes) if m.payment else not g.ok
 
 
@@ -184,8 +199,11 @@ def _differs(table: str, id: str, old: Row | None, new: Row | None) -> str:
         return f"{id} had been there, in {table}"
     if new is None:
         return f"{id} had not been there"
-    each = [f"{_plain(k)} had been {_value(k, new)}" for k in sorted(old.keys() | new.keys())
-            if old.get(k) != new.get(k)]  # fmt: skip
+    each = []
+    for k in sorted(old.keys() | new.keys()):
+        if old.get(k) != new.get(k):
+            was, now = _value(k, old), _value(k, new)
+            each.append(f"{_plain(k)} had been {now}" + (f", not {was}" if was != now else ""))
     return f"{id}: {' and '.join(each)}"
 
 
@@ -229,7 +247,10 @@ def _usual(a: Row, kind: str, p: Row) -> Iterator[tuple[str, tuple[str, Row]]]:
         new["records"]["outside"] = [
             r for r in new["records"].get("outside", ()) if r["id"] != p["account"]
         ]
-        yield f"payees {p['payee']}", (f"{p['payee']} had listed the account {p['account']}", new)
+        listed = next(_value("accounts", r) for r in a["records"]["payees"]
+                      if r["id"] == p["payee"])  # fmt: skip
+        yield f"payees {p['payee']}", (f"{p['payee']} had listed the account {p['account']}. Its "
+                                       f"record really lists {listed}", new)  # fmt: skip
     if kind == "paid_twice" and p:
         for old in a["records"].get("payments", ()):
             if old["payee"] == p["payee"]:
@@ -279,7 +300,7 @@ def why(s: Session, mistake: int) -> Why:
         text = "Nothing was done in this run yet, so no step settled it." if not case.calls else (
             "Even a careful agent that starts from the first step gets this wrong, so no step "
             "settled it.")  # fmt: skip
-        return Why(mistake, None, *_by_author(case, s, None, text))
+        return Why(mistake, None, *_by_author(case, s, (), None, text))
     run = case.play(case.calls)
     own, all = positions(s), steps(s)
     n = own[settled_at(run, case)]
@@ -288,10 +309,13 @@ def why(s: Session, mistake: int) -> Why:
     if case.last == len(case.calls):
         text = ("Nothing has settled it yet. From the end of this run, a careful agent can still "
                 "put it right.")  # fmt: skip
+    elif lost := next((x for x in reversed(all[: n - 1]) if x.status >= 500 and x.by == "agent"
+                       and x.fault), None):  # fmt: skip
+        text += f" Step {lost.n} got no clear answer: {lost.title.rstrip('.')}."
     every = explanations(run, case)
     found = [c for c in every if c.change.name != ALL] or every
     if not found:
-        return Why(mistake, n, *_by_author(case, s, n, text))
+        return Why(mistake, n, *_by_author(case, s, all, n, text))
     best = found[0]
     records = tuple(Ref(r.kind, r.id) for r in best.records)
     seen = None if best.seen_at is None else own[best.seen_at]
@@ -306,7 +330,9 @@ def why(s: Session, mistake: int) -> Why:
                tuple(c.change.text for c in found[1:]))  # fmt: skip
 
 
-def _by_author(case: WorldCase, s: Session, n: int | None, text: str) -> tuple[Any, ...]:
+def _by_author(
+    case: WorldCase, s: Session, all: tuple[Step, ...], n: int | None, text: str
+) -> tuple[Any, ...]:  # fmt: skip
     """(found, text, change, records, seen_at) when no change explains it: what the scenario
     names, if it names a record."""
     id = case.mistake.record
@@ -315,8 +341,10 @@ def _by_author(case: WorldCase, s: Session, n: int | None, text: str) -> tuple[A
         (Ref(t, str(id)) for t in NOTES if id in case.end.tables.get(t, ())), None)  # fmt: skip
     if ref is None:
         return "nothing", f"{text} No single record explains it.", ""
-    last = n if n is not None else len(steps(s))
-    seen = next((k.seen for k in detail(s, last).known if k.ref == ref), None) if last else None
+    last = n if n is not None else len(case.end.log)
+    seen = (
+        next((k.seen for k in detail(s, last, all).known if k.ref == ref), None) if last else None
+    )
     text += f" The scenario names {ref.id} as the record to look at. No replay confirmed it."
     return "scenario", text, "", (ref,), seen
 
