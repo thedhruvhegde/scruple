@@ -83,7 +83,6 @@ PAY_DOCS = [
     ("The network API", "net/API.md", "The same check over HTTP: holds, statements from others, webhooks"),
     ("Connect", "net/CONNECT.md", "The payment messages and bank files it reads. None has been tried with a live provider"),
     ("The debugger", "debugger/DEBUGGER.md", "See where a run lost money, and keep the case as a test"),
-    ("The shadow guarantee", "cover/COVER.md", "A simulated price for each decision. We offer no cover"),
 ]
 
 
@@ -91,7 +90,7 @@ def pay_docs() -> str:
     rows = "".join(f'<li><b><a href="{github("engine/docs/" + f)}">{n}</a></b><span>{d}.</span></li>' for n, f, d in PAY_DOCS)
     return ('<section id="pay" aria-labelledby="pay-h"><h2 id="pay-h">Sandbox and network</h2>'
             '<p>The newest part, and separate from the commands below: a simulated company where your agent can practise paying, and a check that answers before each payment. '
-            'To try it, <a href="/start/">follow the nine steps</a>. The reference is in the repository:</p>'
+            'To try it, <a href="/start/">follow the nine steps</a>. Its command is also called <code>scrumple</code>, and is a separate program from the one below: keep the two in separate environments. The reference is in the repository:</p>'
             f'<ul class="spec">{rows}</ul></section>')
 
 

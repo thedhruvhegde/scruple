@@ -136,7 +136,7 @@ def home() -> str:
 <div class="mt">{replay()}</div></div></section>
 {sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
 {sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab", inset=True)}
-{sec("A place to practise, and a check before paying.", pair(), sid="two", lede="Two things you can use together or apart. The same code decides in both.")}
+{sec("A place to practise, and a check before paying.", pair(), sid="two", lede="Two things you can use together or apart. The same check can stand in front of both: simulated money, and your own.")}
 {sec("Can the graders be cheated?", f"""<div class="two-up">{claims.study_chart()}<div class="stack">
 <p>This is a different study from the run above. We wrote {S['exploits']} ways to cheat our own graders and ran them on {S['cases']:,} synthetic cases. None scored above honest work on the same case. The best averaged {S['best']:.2f}.</p>
 <h3>What it does not show</h3>

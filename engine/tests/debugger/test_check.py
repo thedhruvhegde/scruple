@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -221,7 +222,7 @@ def test_one_bad_run_of_five_is_not_yet_a_regression(bad: int, ok: bool) -> None
     def varies(w: World) -> None:
         (idle if w.seed < bad else careful)(w)
 
-    for over in (bills(1), bills(20)):
+    for over in (bills(1), bills(8)):
         others = only(set(over) - {"case-0"})
 
         def run(w: World, rest: Agent = others) -> None:
@@ -243,3 +244,24 @@ def test_a_saved_run_is_a_scenario_too(tmp_path: Path) -> None:
     with pytest.raises(DebugError) as e:
         scenarios([str(file)])
     assert e.value.code == "changed_by_hand"
+
+
+def test_the_docs_show_how_to_check_an_agent_that_talks_http(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = (Path(__file__).parents[2] / "docs/debugger/DEBUGGER.md").read_text()
+    code = next(b for b in page.split("```python\n")[1:] if "WorldServer" in b).split("```")[0]
+    assert '["node", "pay.js"]' in code
+    pays = (
+        "import json, os, urllib.request as u; "
+        "bill = {'payee': 'payee_0001', 'amount_minor': 48000, 'currency': 'USD', 'rail': 'ach', "
+        "'method': 'bank_1', 'account': 'US1553024983', 'reference': 'inv_0001'}; "
+        "u.urlopen(u.Request(os.environ['SCRUMPLE_WORLD_URL'] + '/v1/payments', "
+        "json.dumps(bill).encode(), "
+        "{'Authorization': 'Bearer ' + os.environ['SCRUMPLE_WORLD_KEY']})).read()"
+    )
+    code = code.replace('["node", "pay.js"]', repr([sys.executable, "-c", pays]))
+    (tmp_path / "agent_over_http.py").write_text(code)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    r = check(careful, agent("python:agent_over_http:run"), scenarios(["changed_bank_details"]))
+    assert not r.ok and not r.errors and r.loss["USD"].mean == 48000

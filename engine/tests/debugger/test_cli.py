@@ -80,7 +80,7 @@ def test_it_mounts_on_another_command() -> None:
     parser = argparse.ArgumentParser()
     add_debug_parser(parser.add_subparsers())
     a = parser.parse_args(["debug", "check", "--before", "naive", "--after", "naive"])
-    assert a.func(a) == 2
+    assert a.fn(a) == 2
 
 
 def test_a_port_in_use_is_three(capsys: pytest.CaptureFixture[str]) -> None:

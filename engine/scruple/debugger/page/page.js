@@ -208,7 +208,7 @@ function drawWhy(w, i) {
     h("p", {}, w.text),
     h("dl", {},
       h("dt", {}, "Settled at"),
-      h("dd", {}, at ? [toStep(at, `step ${at}`), ". After it, a careful agent could not have put it right."]
+      h("dd", {}, at ? [toStep(at, `step ${at}`), ". From there on, the scripted careful agent could not put it right."]
         : "no step is named"),
       w.change && [h("dt", {}, "These calls would have been right only if"), h("dd", {}, w.change)],
       w.records.length > 0 && [h("dt", {}, "The record"), h("dd", {}, refs(w.records),
@@ -825,7 +825,8 @@ async function start() {
     S.runs = (await api("runs")).runs;
     $("ask").hidden = true;
     $("main").hidden = $("acts").hidden = false;
-    await openRun(S.runs[0].id);
+    // the live run, unless nothing has happened there and a saved run was given
+    await openRun((S.runs.find((r) => r.steps) || S.runs[0]).id);
     $("bad").textContent = "";
   } catch (e) { fail(e); }
 }

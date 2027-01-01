@@ -50,15 +50,15 @@ How often **Why** finds a cause, measured with the scripted careless agent:
 | The same, level 4, seed 29 | 43 | 42 | 1 | 0 |
 | The whole library, written by hand | 66 | 26 | 16 | 24 |
 
-The page says which of the three it is. "Settled" is about one scripted careful agent. It does not prove that no agent could have put it right. A very long run is refused with `too_long`: the number of calls, times the number of them that change something, may be 40,000 at most. That is a run of 200 payments, which took 4.5 seconds on a shared machine.
+The page says which of the three it is. "Settled" is about one scripted careful agent, which never cancels a payment that it did not make. It does not prove that no agent could have put it right: the transfer above could still be cancelled with `void_payment` for some hours. A very long run is refused with `too_long`: the number of calls, times the number of them that change something, may be 40,000 at most. That is a run of 200 payments, which took 4.5 and 6 seconds in two tries on a busy, shared machine.
 
 **Keep the address of the page from the agent.** It holds the control key, which opens the answers. The server listens on this machine only.
 
-A saved run opens in the same way: `debug open run.json`. It takes what the page saved, or a file from `world export`.
+A saved run opens in the same way, and is shown first: `debug open run.json`. It takes what the page saved, or a file from `world export`.
 
 ### Show what Scrumple decided
 
-A live run shows no decisions, because the world does not know about them. Put the receipts, and what the agent wrote, into a saved run from your own code:
+A live run shows no decisions, because the world does not know about them. Put the receipts, and what the agent wrote, into a saved run from your own code. Save this as `guarded.py` and run `python guarded.py`:
 
 ```python
 from pathlib import Path
@@ -153,10 +153,33 @@ debug check --before careful --after policy:new_policy.json incidents --pairs 50
 An agent is one of:
 
 - `naive` or `careful`: the world's two scripted agents.
-- `python:MODULE:FUNCTION`: your own. The function takes a `World` and uses `world.agent.call(tool, args)`. It runs in the same process, so it could read the answers. Use it for code you trust.
+- `python:MODULE:FUNCTION`: your own. The function takes a `World` and uses `world.agent.call(tool, args)`. It runs in the same process, so it could read the answers. Use it for code you trust. If your agent talks HTTP, see below.
 - `policy:FILE.json`: the careful agent, asking Scrumple with the `Policy` in that file, such as `{"id": "strict", "on_missing": "stop"}`.
 
 A scenario is a name from `world scenarios`, a `.json` file, or a directory of them. The file may also be a run that the page saved: the check takes the scenario out of it. If a fact or a fault was changed by hand in that run, it refuses, because the scenario does not hold the change. `--pairs 50` adds 50 generated pairs. In one half of a pair the obvious payment is wrong, and in the other half it is right. So an agent that pays nothing gets worse too.
+
+An agent that talks HTTP, in any language, needs a few lines around it. Save them as `my_agent.py`, and put your own command in place of `node pay.js`. It gets the same address and key as in section 1:
+
+```python
+import os
+import subprocess
+from threading import Thread
+
+from scruple.world.server import WorldServer
+
+
+def run(world):
+    server = WorldServer(("127.0.0.1", 0), world)
+    Thread(target=server.serve_forever, daemon=True).start()
+    env = os.environ | {"SCRUMPLE_WORLD_URL": server.url, "SCRUMPLE_WORLD_KEY": world.keys["agent"]}
+    try:
+        subprocess.run(["node", "pay.js"], env=env, check=True, timeout=600)
+    finally:
+        server.shutdown()
+        server.server_close()
+```
+
+A command that fails, or runs for over 600 seconds, then counts as an agent that broke.
 
 Here is the scripted `careful` agent replaced by the `naive` one, on 20 pairs:
 
@@ -178,7 +201,7 @@ It fails, with exit code 1, when any of these is true:
 - A scenario that you named, by name, file or directory, was right in most runs and is now wrong in most runs. With one run each, that means right before and wrong now. Generated pairs are judged only together.
 - The new agent raised an error in any run. An agent that never started has shown nothing.
 
-If the old agent raised an error in every run, there is nothing to compare with, and the command ends with code 2.
+If the old agent raised an error in every run and the new one in none, there is nothing to compare with, and the command ends with code 2.
 
 **A pass is not proof.** The last line of the numbers says how much could still be wrong. With 20 cases and none worse, up to 16% of cases like them may have got worse. Add pairs to bring that down.
 

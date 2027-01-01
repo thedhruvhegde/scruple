@@ -96,7 +96,7 @@ jobs:
     return product("gate", name="Gate", h1="Release checks for payment agents", sample="See a sample decision",
                    lede="Each time you change your agent, Gate runs the new version and the current one on the same cases, and returns RELEASE, HOLD or BLOCK with its reasons.",
                    contract=[("Frequency", "Every release or pull request"), ("Output", "One release decision, the checks that newly fail, and a history"), ("Price basis", f"{offers.price('gate')}"),
-                             ("Runs in", "GitHub Actions, GitLab or any command line"), ("You provide", "The agent’s endpoint, model or Python function"), ("Not covered", "Payments your live agent makes. That is Guard, in beta")],
+                             ("Runs in", "GitHub Actions, GitLab or any command line"), ("You provide", "The agent’s endpoint, model or Python function"), ("Not covered", 'Payments your live agent makes. That is Guard, in beta, or the newer <a href="/network/">Network</a>')],
                    body=sec("A sample decision", sample, sid="sample", inset=True) + sec("Three words that mean different things", words, sid="words")
                    + sec("Before the subscription: one Rehearsal", '<div class="stack"><p>Your agent runs one full cycle at a company set up with your customer’s policy. The report is written for a controller, and the same cases become the first set Gate runs.</p><p>' + btn("Read about reports", "/journal/reading-a-rehearsal-report/") + "</p></div>", inset=True),
                    qa=[("Can we use our own cases?", "Yes, beside Scrumple’s. Your cases stay in your environment, and Gate needs no outbound network."),

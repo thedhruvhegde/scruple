@@ -124,7 +124,7 @@ def _commands(parser: argparse.ArgumentParser) -> None:
         p = sub.add_parser(name, help=text, description=text)
         for flag, options in args:
             p.add_argument(flag, **options)
-        p.set_defaults(func=lambda a: _run(fn, a))
+        p.set_defaults(fn=lambda a: _run(fn, a))
 
     spec = {"required": True, "metavar": "AGENT",
             "help": "naive, careful, python:MODULE:FUNCTION or policy:FILE.json"}  # fmt: skip
@@ -167,7 +167,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )  # fmt: skip
     _commands(parser)
     a = parser.parse_args(argv)
-    return int(a.func(a))
+    return int(a.fn(a))
 
 
 if __name__ == "__main__":

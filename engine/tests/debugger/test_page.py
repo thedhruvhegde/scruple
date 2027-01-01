@@ -81,13 +81,17 @@ def test_a_person_can_use_it_in_a_browser(tmp_path: Path) -> None:
         port=0, scenario="changed_bank_details", sessions=[hostile, guarded("changed_bank_details")]
     )
     naive(server.worlds[0][0])
-    Thread(target=server.serve_forever, daemon=True).start()
+    saved = serve(port=0, sessions=[guarded("changed_bank_details")])
+    for one in (server, saved):
+        Thread(target=one.serve_forever, daemon=True).start()
     try:
         out = subprocess.run(
-            ["node", str(Path(__file__).with_name("page_check.cjs")), server.page, str(tmp_path)],
+            ["node", str(Path(__file__).with_name("page_check.cjs")), server.page, str(tmp_path),
+             saved.page],
             env=os.environ | {"NODE_PATH": NODE_PATH}, capture_output=True, text=True, timeout=120,
         )  # fmt: skip
     finally:
-        server.shutdown()
-        server.server_close()
+        for one in (server, saved):
+            one.shutdown()
+            one.server_close()
     assert out.returncode == 0, out.stdout + out.stderr

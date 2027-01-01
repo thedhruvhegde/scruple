@@ -1,10 +1,10 @@
 // Opens the debugger's page in a real browser and uses it as a person would.
-// NODE_PATH=/opt/node-tools/node_modules node tests/debugger/page_check.cjs <url> <outdir>
+// NODE_PATH=/opt/node-tools/node_modules node tests/debugger/page_check.cjs <url> <outdir> <url of a server with a saved run, and a live world nobody has used>
 // The server must hold `live`, a run that paid a wrong account, and `run_1`, one whose payee has a
 // hostile name, and `run_2`, one with the receipts of a guarded agent. Exit code 1 and a list if anything is wrong; one picture per view and width.
 "use strict";
 const { chromium } = require("playwright");
-const [, , url, out] = process.argv;
+const [, , url, out, saved] = process.argv;
 const wrong = [];
 const check = (ok, text) => { if (!ok) { wrong.push(text); console.log(`WRONG: ${text}`); } };
 
@@ -27,10 +27,12 @@ function faint() {
 
 async function open(browser, width, height, scheme, address = url) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
-  const origin = new URL(url).origin;
+  const origin = new URL(address).origin;
   page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !m.text().includes("401")) check(false, `console: ${m.text()}`); });
   page.on("pageerror", (e) => check(false, `script: ${e.message}`));
   page.on("request", (r) => check(r.url().startsWith(origin) || r.url().startsWith("blob:"), `asked for ${r.url()}`));
+  // the page looks for news every 3 s. Nobody has to wait that long here
+  await page.addInitScript(() => { const wait = setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms === 3000 ? 200 : ms, ...a); });
   await page.goto(address);
   return page;
 }
@@ -224,14 +226,24 @@ async function uses(browser) {
   await shut.close();
 }
 
+/** `open run.json` shows that run, not the empty live world. */
+async function opensSaved(browser) {
+  const page = await open(browser, 1440, 900, "light", saved);
+  await page.waitForSelector("#runs [aria-current]");
+  check(await page.$eval("#runs [aria-current]", (b) => b.id) === "run-run_1", "a saved run is not shown first");
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     await uses(browser);
-    for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
-      await Promise.all(["dark", "light"].map((scheme) => looks(browser, width, height, scheme)));
+    await opensSaved(browser);
+    // 768 has the layout of 390 and the colours of both, so one scheme is enough there
+    for (const [width, height, ...schemes] of [[390, 844, "dark", "light"], [768, 1024, "light"], [1440, 900, "dark", "light"]]) {
+      await Promise.all(schemes.map((scheme) => looks(browser, width, height, scheme)));
     }
   } finally { await browser.close(); }
-  console.log(wrong.length ? `${wrong.length} wrong` : "The page is right at 390, 768 and 1440, dark and light.");
+  console.log(wrong.length ? `${wrong.length} wrong` : "The page is right at 390 and 1440, dark and light, and at 768, light.");
   process.exitCode = wrong.length ? 1 : 0;
 })().catch((e) => { console.log(e.stack); process.exitCode = 1; });

@@ -173,12 +173,12 @@ def check(
         got = [[_grade(a, row, n, name, errors[word]) for n in range(runs)]
                for word, a in (("before", before), ("after", after))]  # fmt: skip
         own = str(row.get("name", ""))
-        lines.append(Line(
-            name, name in named, re.sub(r"^(gen:\w+):\w+:", r"\1:", own or name),
-            got[0][0][2], runs, *(sum(ok for ok, *_ in g) for g in got),
-            *(sum(loss for _, loss, _ in g) for g in got),
-            tuple((y[0] - x[0], y[1] - x[1]) for x, y in zip(*got, strict=True)),
-        ))  # fmt: skip
+        rights = [sum(g[0] for g in all) for all in got]
+        losses = [sum(g[1] for g in all) for all in got]
+        case = re.sub(r"^(gen:\w+):\w+:", r"\1:", own or name)
+        changes = tuple((y[0] - x[0], y[1] - x[1]) for x, y in zip(*got, strict=True))
+        lines.append(Line(name, name in named, case, got[0][0][2], runs, rights[0], rights[1],
+                          losses[0], losses[1], changes))  # fmt: skip
     if len(errors["before"]) == len(over) * runs and not errors["after"]:
         raise DebugError("old_agent_broke", "The old agent broke in every run, so there is nothing "
                          f"to compare with. The first: {errors['before'][0]}",
@@ -206,7 +206,9 @@ def _change(lines: Sequence[Line], what: int) -> Change:
         return sum(x for _, x in rows) / len(rows)
 
     alone = len({x.case for x in lines}) == 1  # then its runs are all there is to draw from
-    rows = [(n if alone else x.case, c[what]) for x in lines for n, c in enumerate(x.changes)]
+    rows: list[tuple[object, float]] = [
+        (n if alone else x.case, c[what]) for x in lines for n, c in enumerate(x.changes)
+    ]
     units: dict[object, list[tuple[object, float]]] = {}
     for r in rows:
         units.setdefault(r[0], []).append(r)

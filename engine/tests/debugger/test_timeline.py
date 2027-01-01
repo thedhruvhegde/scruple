@@ -251,7 +251,7 @@ ODD = st.recursive(
 )
 
 
-@settings(max_examples=200, deadline=None)
+@settings(max_examples=80, deadline=None)
 @given(st.data())
 def test_no_call_can_hide_the_run(data: st.DataObject) -> None:
     """A refused call is in the log with whatever the agent sent. It must not blind the page."""

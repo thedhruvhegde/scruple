@@ -151,6 +151,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:var(--s6) 0}
 @media (min-width:1024px){.intro.two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:var(--s7)}}
 .two-up{display:grid;gap:var(--s5)}
 .two-up>*{min-width:0}
+.two-up.even{align-items:stretch}
 @media (min-width:1024px){.two-up{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .stack>*{min-width:0}
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-content:start}
@@ -736,7 +737,8 @@ details>summary{min-height:2.75rem;align-content:center}
 
 /* ---- the network demo ---- */
 @layer components{
-.demo{--tall:59.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+.demo{--tall:59.5rem;--line:4rem;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+.demo .ruling{min-height:var(--line);align-content:start}
 .demo .ruling span:last-child{flex:1 1 14rem}
 .demo fieldset{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .demo legend{padding:0;margin-bottom:var(--s2);font-weight:600;font-size:.9375rem}
@@ -750,9 +752,11 @@ details>summary{min-height:2.75rem;align-content:center}
 .demo .seal{padding-top:var(--s4);border-top:1.5px dashed var(--edge)}
 /* room for the longest answer at each width, so that nothing below moves. test_network.py checks it */
 @media (max-width:1199px){.demo{--tall:63rem}}
-@media (max-width:519px){.demo{--tall:72rem}}
-@media (max-width:389px){.demo{--tall:77rem}}
-@media (max-width:359px){.demo{--tall:91rem}}
-@media (scripting:none){.demo{--tall:0}}
+@media (max-width:1023px){.demo{--line:5.6rem}}
+@media (max-width:699px){.demo{--line:7.3rem}}
+@media (max-width:519px){.demo{--tall:72rem;--line:9.5rem}}
+@media (max-width:389px){.demo{--tall:78rem}}
+@media (max-width:359px){.demo{--tall:94rem;--line:11.25rem}}
+@media (scripting:none){.demo{--tall:0;--line:0}}
 @media (max-width:1023px){.demo .ruling{position:sticky;top:var(--s2);z-index:2}}
 }

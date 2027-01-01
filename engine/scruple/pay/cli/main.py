@@ -345,7 +345,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         n = args.index("--key")
         args[n : n + 2] = [f"--key={args[n + 1]}"]
     a = parser().parse_args(args)
-    run = getattr(a, "run", None) or a.func
+    run = getattr(a, "run", None) or a.fn
     try:
         return int(run(a))
     except CliError as e:

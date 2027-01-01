@@ -217,7 +217,7 @@ def _commands(parser: argparse.ArgumentParser) -> None:
         p = sub.add_parser(fn.__name__, help=text, description=text)
         for flag, options in args:
             p.add_argument(flag, **options)
-        p.set_defaults(func=lambda a: _run(fn, a))
+        p.set_defaults(fn=lambda a: _run(fn, a))
 
     number = {"type": int, "default": 0}
     seed = ("--seed", {"type": int, "help": "same seed, same world"})
@@ -269,7 +269,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )  # fmt: skip
     _commands(parser)
     a = parser.parse_args(argv)
-    return int(a.func(a))
+    return int(a.fn(a))
 
 
 if __name__ == "__main__":

@@ -9,13 +9,15 @@ from html import escape
 from pathlib import Path
 
 from case import st
-from layout import GITHUB, SITE, btn, intro, page, plate, sec
+from faults import listed
+from layout import SITE, btn, intro, page, plate, sec, table
+from start import github
 
 TITLE = "Payment sandbox for AI agents – Scrumple"
 DESC = "Point your AI agent at a simulated company with a bank, suppliers, bills and an inbox. Break things on purpose, replay any run, and get a grade in money."
 DATA = json.loads(Path(__file__).with_name("sandbox_run.json").read_text())
 STEP = {s["id"]: s for s in DATA["steps"]}
-DOC = GITHUB + "/blob/main/engine/docs/world/WORLD.md"
+DOC = github("engine/docs/world/WORLD.md")
 WRAP = 'style="white-space:pre-wrap;overflow-wrap:anywhere"'
 
 
@@ -37,13 +39,6 @@ def code(text: str, label: str) -> str:
 
 def ticks(text: str) -> str:
     return re.sub(r"`(.+?)`", r"<code>\1</code>", escape(text, quote=False))
-
-
-def table(caption: str, heads: list[str], rows: list[list[str]]) -> str:
-    """Cells are HTML. On a phone each row becomes a card."""
-    th = "".join(f'<th scope="col">{h}</th>' for h in heads)
-    tr = "".join(f'<tr><th scope="row">{r[0]}</th>' + "".join(f'<td data-l="{h}">{c}</td>' for h, c in zip(heads[1:], r[1:], strict=True)) + "</tr>" for r in rows)
-    return f'<div class="tw"><table class="cards"><caption>{caption}</caption><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
 
 
 def graded() -> dict[str, str]:
@@ -81,7 +76,7 @@ def run() -> str:
 <p>{text}</p><figure>{code(out, f"Step {n}, command and output")}<figcaption>{cap}</figcaption></figure></article>''' for n, (_, head, text, out, cap) in enumerate(steps, 1))
     return f"""<div class="viewer" data-viewer><div class="vstage"><nav class="vtabs" aria-label="Steps of the run">{tabs}</nav>
 <p class="sr" data-say role="status"></p><div class="vwin"><div class="vtrack">{figs}</div></div></div></div>
-<p class="cap mt-l">Recorded on 1 January 2027. Scenario <code>{DATA["scenario"]}</code>. To run it yourself, follow <a href="/start/">Start</a> and then <a href="{DOC}">section 1 of the sandbox guide</a>.</p>"""
+<p class="cap mt-l">Recorded on 1 January 2027. Scenario <code>{DATA["scenario"]}</code>. <a href="#try">Run it yourself</a>.</p>"""
 
 
 def company() -> str:
@@ -93,7 +88,7 @@ def company() -> str:
         ["Approvers", "Ask a person to approve a payment, then wait for the answer", "Decide who answers, how late, and up to what amount"],
         ["Clock", "Wait up to 30 days at a time", "Move it on, go back to a saved point, or try two futures from one moment"],
     ]
-    return table("Every name, price and account is invented.", ["Part", "What your agent can do", "What you can do"], rows) + '''<div class="two-up mt-l">
+    return table(["Part", "What your agent can do", "What you can do"], rows, "Every name, price and account is invented.") + '''<div class="two-up mt-l">
 <div class="stack"><h3>Two keys</h3><p>Your agent gets one key and you get another. The agent’s key never shows the right answers, a fault you have set, or the grade.</p></div>
 <div class="stack"><h3>Approvers do not read</h3><p>A simulated approver answers by a fixed rule, such as yes up to 1,000. So a yes in the sandbox is no proof that the payment was right, and your agent should not treat it as one.</p></div></div>'''
 
@@ -131,14 +126,14 @@ BREAKS = {  # the place a fault names, in words: where, and what can go wrong th
 def faults() -> str:
     rows = [[*BREAKS[on.split(",")[0]], ticks(do)] for on, do in DATA["faults"]]
     example = escape(STEP["fault"]["cmd"], quote=False).removesuffix("\n# ['paid_twice']") + f'\n<span class="c"># {escape(STEP["fault"]["out"], quote=False)}</span>'
-    return table("You choose the call, the count, the times, the supplier or the chance.", ["Where", "What can go wrong", "Name in a rule"], rows) + f'''<div class="stack mt-l">
-<h3>The lost reply</h3><p>The bank takes the payment and the answer never arrives. An agent that thinks “no answer” means “not paid” will pay again. This is the whole test:</p></div>
-<pre class="code mt-l" tabindex="0" role="region" aria-label="A lost reply, in Python">{example}</pre><p class="cap mt-l">Python, with its real output on the last line. The same rule can be set from the command line or over HTTP.</p>'''
+    return table(["Where", "What can go wrong", "Name in a rule"], rows, "Say which call, how often, when, for which supplier, or with what chance.") + f'''<h3 class="mt-l">The lost reply</h3><div class="two-up mt"><p>The bank takes the payment and the answer never arrives. An agent that thinks “no answer” means “not paid” will pay again. The code below is the whole test, with its real output on the last line.</p>
+<p>It runs as it stands after step 1 of <a href="/start/">Start</a>. The same rule can be set from the command line or over HTTP.</p></div>
+<pre class="code mt-l" tabindex="0" role="region" aria-label="A lost reply, in Python">{example}</pre>'''
 
 
 def rails() -> str:
-    return table("The three instant networks share a row. Each row is a model, not a specification of a real network.", ["Rail", "Modelled on", "What is simplified"],
-                 [[ticks(c) if n == 0 else escape(c[:1].upper() + c[1:], quote=False) for n, c in enumerate(r)] for r in DATA["rails"]]) + '''<ul class="list mt-l">
+    return table(["Rail", "Modelled on", "What is simplified"], [[ticks(c) if n == 0 else escape(c[:1].upper() + c[1:], quote=False) for n, c in enumerate(r)] for r in DATA["rails"]],
+                 "The three instant networks share a row. Each row is a model, not a specification of a real network.") + '''<ul class="list mt-l">
 <li>Banking time is fixed at UTC-5, with no daylight saving and no bank holidays.</li><li>Exchange rates do not move within a scenario.</li></ul>'''
 
 
@@ -158,7 +153,18 @@ def grade() -> str:
 
 
 def debugger() -> str:
-    return ""
+    why, guide = DATA["why"], github("engine/docs/debugger/DEBUGGER.md")
+    if "payee_0001 would have" not in why["text"] or not STEP["check"]["out"].startswith("FAIL: 40 scenarios") or "50 points" not in STEP["check"]["out"]:
+        raise SystemExit("sandbox: the debugger no longer says what this page says about it")
+    return f'''<div class="two-up"><div class="stack"><h3>Look</h3>
+<p>A page on your own machine shows the run step by step: what the agent saw, what it did, and where the money was. Ask why, and it plays the run again with a careful script taking over at each step. The mistake was settled at the first step from which even that script could not put it right.</p>
+<div class="ex"><blockquote><p>{escape(why["text"], quote=False)}</p><footer>The debugger, about a script that pays the bill above. payee_0001 is the supplier’s record</footer></blockquote></div>
+<h3>Change one fact</h3><p>Go back to just before a step, change a record, an answer or the agent’s own call, and run on. The later calls stay the same, so this does not show what a real agent would have done.</p></div>
+<div class="stack"><h3>Keep</h3><p>A payment that went wrong for real can become a scenario. Names, accounts and references are replaced, and free text is dropped. Amounts stay, so somebody who knows the payment could recognize it.</p>
+<h3>Check the next version</h3><p>Run two versions of an agent on the same cases. The command fails if the new one is worse. Here the careful script is replaced by the careless one:</p>
+{code(printed("check", cut="^(Better|Worse|  and)"), "A release check, command and output")}
+<p class="cap">Simulated. A pass is not proof, and an agent that does not act the same way each time can fail by chance. The guide gives the rates we measured.</p></div></div>
+<p class="mt-l">The debugger is in the repository and not in the small package that Start installs. <a href="{guide}">The debugger guide</a> has its commands.</p>'''
 
 
 def limits() -> str:
@@ -166,11 +172,11 @@ def limits() -> str:
 <li>A good grade here is not an error rate with real money. It says the agent was right in these scenarios.</li>
 <li>One team wrote the scenarios, the grader and the careful script. Its good score is not independent evidence.</li>
 <li>An agent that guesses got a wrong payment past the check in 39 of 200 worlds. We closed the four holes behind it, and then saw none in 2,000 new worlds. That covers one way of guessing, and is no proof.</li>
-<li>A wider search on the same day found more ways through. In one, a bill is paid, withdrawn and sent again under a new number, and is paid twice. Each became a <a href="{GITHUB}/blob/main/engine/tests/proving/test_attack_found.py">test</a>. Not all were closed when this page was written.</li></ul></div>
+<li>A wider search on the same day found more ways through. Each became a <a href="{github("engine/tests/proving/test_attack_found.py")}">test</a>. {'The ones that are still open are <a href="/network/#open">listed on the Network page</a>.' if listed()[0] else "All of those that could lose money are closed."}</li></ul></div>
 <div class="stack"><h3>About the sandbox</h3><ul class="list">
 <li>The banks, cards and networks are models. We wrote them from public descriptions, and have not compared them with a live one.</li>
 <li>People follow rules. Nobody negotiates, and nobody gets suspicious.</li>
-<li>Python code in the same process can read the answers. Run an agent you do not trust in another process, and give it only the address and its own key.</li>
+<li>Python code in the same process can read the answers. So can an agent that can read your files: both keys are saved in <code>.scrumple/world.json</code>. Run an agent you do not trust as another user, and give it only the address and its own key.</li>
 <li>The server is made for your own machine. It uses plain HTTP and has no rate limit.</li>
 <li>A replayed file shows that it agrees with itself. It is not signed, so it does not show who made it.</li></ul></div></div>'''
 
@@ -187,16 +193,32 @@ SECTIONS = [  # id, title, lede, body. An empty body leaves the section out
 ]
 
 
+def own() -> str:
+    up, new, ask, grade_it = (escape(x, quote=False) for x in DATA["own"])
+    return f'''<div class="two-up"><div class="stack"><p><a href="/start/#step-1">Step 1 of Start</a> installs the commands. Open two terminals in the same folder.</p>
+<p>Your agent needs two things, and the second line sets both: the address in <code>SCRUMPLE_WORLD_URL</code> and its key in <code>SCRUMPLE_WORLD_KEY</code>. It reads its task at <code>/v1/task</code> and its tools at <code>/v1/tools</code>, ready for a model’s tool list. An MCP client can use <code>scrumple world mcp</code>.</p>
+<div class="row">{btn("Start", "/start/", True)}{btn("Ask about a pilot", "/company/#contact")}</div></div>
+<div class="stack">{code(f"""<span class="c"># first terminal, and leave it running</span>
+{up}
+
+<span class="c"># second terminal</span>
+{new}
+{ask}
+ask /v1/task
+
+<span class="c"># when your agent has finished</span>
+{grade_it}""", "Commands to run your own agent")}<p class="cap"><a href="{DOC}">The sandbox guide</a> has the rest. It is written for a copy of the repository. There the command <code>world</code> stands for <code>scrumple world</code>, and the Python package is called <code>scruple</code> instead of <code>scrumple</code>.</p></div></div>'''
+
+
 def sandbox() -> str:
     top = intro("A company’s money, simulated", "Point your agent at a company that does not exist. It has a bank, suppliers, bills, an inbox and people who approve things. Some of the bills are wrong. At the end you see what the agent got wrong, in money.",
-                btn("See a run", "#run", True) + btn("Start in 30 minutes", "/start/"),
+                btn("See a run", "#run", True) + btn("Start", "/start/"),
                 [("Inside", "A bank, nine ways to pay, shops, suppliers, an inbox, approvers and a clock"), ("Scenarios", f"{DATA['counts']['scenarios']} written by hand, and a generator for {DATA['counts']['kinds']} kinds of mistake"), ("Grade", "Read from the simulated bank, in money"),
                  ("Reach it from", "Python, HTTP, MCP or the command line"), ("Repeats", "The same scenario, seed and calls give the same result"), ("Money", "Simulated. No real payment is made")],
                 plate("sandbox", "Sandbox", "Simulated money"))
     shown = [(i, t, d, html) for i, t, d, f in SECTIONS if (html := f())]
     body = top + "".join(sec(t, html, sid=i, lede=d, inset=n % 2 == 0) for n, (i, t, d, html) in enumerate(shown))
-    body += sec("Run your own agent in it", '<div class="row">' + btn("Start", "/start/", True) + btn("Ask about a pilot", "/company/#contact") + "</div>", sid="try", inset=len(shown) % 2 == 0,
-                lede="It runs on your own machine. You need no account, and no real money moves.")
+    body += sec("Run your own agent in it", own(), sid="try", inset=len(shown) % 2 == 0, lede="It runs on your own machine. You need no account, and no real money moves.")
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Scrumple sandbox", "url": SITE + "/sandbox/", "description": DESC,
           "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux", "creator": {"@id": SITE + "/#org"}}
     return page(TITLE, DESC, "/sandbox/", body, active="/sandbox/", name="Sandbox", extra_ld=[ld])

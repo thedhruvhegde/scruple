@@ -62,30 +62,64 @@ METHODS = {
 TAILS = ("p50", "p99", "p99.9")
 
 
-def timing() -> None:
+def cases(file: str, prefix: str) -> dict[str, list[Any]]:
+    """The three runs of each case, and the load of the machine while they ran."""
     by: dict[str, list[Any]] = defaultdict(list)
-    for r in load("load")["runs"]:
+    for r in load(file)["runs"]:
         assert r["approved"] == r["n"] or r["case"] in ("lease@100000", "lease_max"), r
         by[r["case"]].append(r)
     assert {len(v) for v in by.values()} == {3}, {k: len(v) for k, v in by.items()}
-    every = [r for v in by.values() for r in v]
-    put("load.low", min(r["load_before"] for r in every), 1)
-    put("load.high", max(r["load_after"] for r in every), 1)
+    loads = [r[k] for v in by.values() for r in v for k in ("load_before", "load_after")]
+    put(f"{prefix}.low", min(loads), 1)
+    put(f"{prefix}.high", max(loads), 1)
+    return by
 
-    def cell(case: str, clock: str, q: str) -> str:
-        x = [r[clock][q] for r in by[case]]
-        return f"{us(median(x))} {{\\scriptsize({us(min(x))} to {us(max(x))})}}"
+
+def cells(runs: list[Any], clock: str) -> list[str]:
+    out = []
+    for q in TAILS:
+        x = [r[clock][q] for r in runs]
+        out.append(f"{us(median(x))} {{\\scriptsize({us(min(x))} to {us(max(x))})}}")
+    return out
+
+
+def grouping() -> None:
+    by = cases("group", "group")
+    lease = by["lease@20000"]
+    body = [["Lease", *cells(lease, "from_schedule_us")],
+            ["\\quad until on disk", *cells(lease, "until_durable_us")],
+            ["Lease, no background thread", *cells(by["alone@20000"], "from_schedule_us")],
+            ]  # fmt: skip
+    for m, name in (("sqlite", "SQLite"), ("postgres", "PostgreSQL")):
+        runs = by[f"{m}_group@20000"]
+        body.append([f"{name}, grouped, on disk", *cells(runs, "from_schedule_us")])
+        put(f"group.{m}.size", median(r["n"] / r["groups"] for r in runs), 1)
+        for rate in (20_000, 100_000):
+            x = by[f"{m}_group@{rate}"]
+            put(f"group.{m}.{rate}.p50", us(median(r["from_schedule_us"]["p50"] for r in x)))
+            put(f"group.{m}.{rate}.p99", us(median(r["from_schedule_us"]["p99"] for r in x)))
+            put(f"group.{m}.{rate}.kept", min(r["per_second"] / rate for r in x), 2)
+    put("group.lease.p99", us(median(r["from_schedule_us"]["p99"] for r in lease)))
+    put("group.alone.p99", us(median(r["from_schedule_us"]["p99"] for r in by["alone@20000"])))
+    put("group.disk.p50", us(median(r["until_durable_us"]["p50"] for r in lease)))
+    rows("grouped", body)
+    bench = load("pgbench")["per_second_by_budgets"]
+    for budgets, name in (("1", "one"), ("1000", "many")):
+        put(f"bench.{name}", num(round(median(bench[budgets]), -2)))
+
+
+def timing() -> None:
+    by = cases("load", "load")
 
     for rate, names in ((20_000, ("nothing", "stale", "lease")),
                         (200, ("lease", "authorize", "sqlite", "postgres", "http"))):  # fmt: skip
         body = []
         for m in names:
             case = f"{m}@{rate}"
-            body.append([METHODS[m], *(cell(case, "from_schedule_us", q) for q in TAILS),
+            body.append([METHODS[m], *cells(by[case], "from_schedule_us"),
                          us(median([r["service_us"]["p99"] for r in by[case]]))])  # fmt: skip
             if m == "lease":
-                body.append(["\\quad until on disk",
-                             *(cell(case, "until_durable_us", q) for q in TAILS), ""])  # fmt: skip
+                body.append(["\\quad until on disk", *cells(by[case], "until_durable_us"), ""])
             for clock, short in (("from_schedule_us", "due"), ("service_us", "call"),
                                  ("until_durable_us", "disk")):  # fmt: skip
                 for q in (*TAILS, "max"):
@@ -228,13 +262,20 @@ def sizes() -> None:
     d = load("sizing")
     worse = [r["worse_than_best_on_grid"] for r in d["rows"]]
     put("size.settings", len(worse))
-    put("size.within", sum(w < 0.005 for w in worse))
+    free = [r["worse_than_best_on_grid"] for r in d["rows"] if not r["refill_sets_size"]]
+    put("size.fixed", len(worse) - len(free))
+    put("size.free", len(free))
+    put("size.within", sum(w < 0.005 for w in free))
+    put("size.second", pct(sorted(free)[-2], 0))
     put("size.worst", pct(max(worse), 0))
     by = {(r["kind"], r["rate_per_s"], r["refill_s"], r["cost_ratio"]): r for r in d["rows"]}
-    a, b = by["bursts", 1_000, 0.01, 1], by["uneven", 1_000, 0.01, 1]
-    put("size.burstlate", pct(a["late_if_variability_is_ignored"] / a["grants_then"], 0))
-    put("size.burstlatefixed", pct(a["late"] / a["grants"], 2))
-    put("size.unevenlate", pct(b["late"] / b["grants"], 1))
+    told = {k: [r["late"] / r["grants"] for r in d["rows"] if r["kind"] == k]
+            for k in ("bursts", "uneven")}  # fmt: skip
+    untold = [r["late_if_variability_is_ignored"] / r["grants_then"]
+              for r in d["rows"] if r["kind"] == "bursts"]  # fmt: skip
+    put("size.burstlate", pct(min(untold), 0))
+    put("size.burstlatefixed", pct(max(told["bursts"]), 2))
+    put("size.unevenlate", pct(max(told["uneven"])))
     text = ""
     for style, kind in (("lease", "even"), ("http", "uneven"), ("sqlite", "bursts")):
         r = by[kind, 1_000, 0.01, 100]
@@ -254,13 +295,10 @@ def sizes() -> None:
         assert r["worst"] <= bound
         put(f"stale.{ms}.worst", r["worst"])
         put(f"stale.{ms}.bound", bound)
-    put(
-        "stale.1000.pct", pct(s["payments_past_total_by_share_ms"]["1000"]["worst"] / s["total"], 0)
-    )
 
 
 def main() -> int:
-    for f in (timing, crash, simulation, model, sizes):
+    for f in (timing, grouping, crash, simulation, model, sizes):
         f()
     FILES["numbers.tex"] = "".join(
         f"\\expandafter\\def\\csname val@{k}\\endcsname{{{v}}}\n" for k, v in V.items()

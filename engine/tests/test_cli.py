@@ -109,3 +109,14 @@ def test_audit_verify_never_writes(tmp_path: Path) -> None:
 def test_pay_hands_over_to_the_light_command(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["pay", "trigger", "changed_bank_details"]) == 0
     assert "not an account we have on record" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("words", "code"),
+    [
+        (["debug", "check", "--before", "careful", "--after", "naive", "--pairs", "20"], 1),
+        (["world", "scenarios"], 0),
+    ],
+)
+def test_a_mounted_command_runs_and_not_only_its_help(words: list[str], code: int) -> None:
+    assert main(words) == code

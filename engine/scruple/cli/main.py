@@ -440,6 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
     __import__("scruple.adversary.cli", fromlist=["x"]).add_adversary_parser(sub)
     __import__("scruple.world.cli", fromlist=["x"]).add_world_parser(sub)
     __import__("scruple.net.cli", fromlist=["x"]).add_net_parser(sub)
+    __import__("scruple.debugger.cli", fromlist=["x"]).add_debug_parser(sub)
     sub.add_parser("pay", help="check an agent's payments: init, test, trigger, holds, verify")
     __import__("scruple.labs.cli", fromlist=["x"]).add_envs_parser(sub)  # lab env families
     __import__("scruple.bank.cli", fromlist=["x"]).add_bank_parsers(sub)  # controls, evidence, bank

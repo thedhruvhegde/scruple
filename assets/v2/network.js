@@ -2,10 +2,11 @@
 (function(){
   "use strict";
   const S = window.Scrumple, P = window.ScrumplePay, d = document;
-  const ANSWER = {approve:["ok", "Approve", "The payment may go."], hold:["na", "Hold", "A person looks first."], stop:["no", "Stop", "No money moves."]};
+  const ANSWER = {approve:["ok", "Approve"], hold:["na", "Hold"], stop:["no", "Stop"]};
   const RESULT = {ok:["ok", "Agrees"], fail:["no", "Problem"], conflict:["no", "Disagrees"], missing:["na", "Not confirmed"], ignored:["na", "Has no say"], waived:["ok", "Accepted"]};
-  const WHO = {principal:"Your rule", policy:"Your limits", record:"Your records", bank:"Your payments", payee:"The seller", message:"An email", agent:"The agent"};
+  const WHO = {principal:"Your limits", policy:"Your limits", record:"Your records", bank:"Your payments", payee:"The seller", message:"An email", agent:"The agent"};
   const NAME = {owed:"amount due", plan:"how often", payee:"seller"};
+  const money = (i) => (i.amount_minor / 100).toLocaleString("en-US", {minimumFractionDigits:2}) + " " + i.currency;  // as `money` in pay/decide.py
   const st = ([kind, word]) => `<span class="st ${kind}">${word}</span>`;
   const masked = (account) => "****" + account.slice(-4);  // as `mask` in pay/receipt.py
 
@@ -19,15 +20,17 @@
   /* the answer as HTML: one line, and the paper */
   S.show = function({intent, decision}){
     const row = (a, b) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
-    const said = decision.findings.filter((f) => f.result !== "ok"), why = said.filter((f) => f.result !== "ignored").length;
-    const name = (f) => NAME[f.about] || f.about.replaceAll("_", " ");
+    const said = decision.findings.filter((f) => f.result !== "ok"), why = said.filter((f) => f.result !== "ignored");
+    const asks = (f) => f.about === "approval" && f.result === "fail";  // it holds a payment, and never stops one
+    const main = why.find((f) => !asks(f)) || why[0], more = why.length - 1;
+    const name = (f) => f.source === "bank" && f.about === "amount" ? "within the budget" : NAME[f.about] || f.about.replaceAll("_", " ");
     const agreed = {};
     for(const f of decision.findings) if(f.result === "ok") (agreed[WHO[f.source]] ||= new Set()).add(name(f));
     const list = Object.entries(agreed).map(([who, facts]) => row(who, [...facts].join(", ")));
     return {
-      answer: `${st(ANSWER[decision.verdict])}<span>${ANSWER[decision.verdict][2]}${why ? ` ${why} ${why === 1 ? "reason" : "reasons"}.` : ""}</span>`,
-      paper: `<table><caption class="sr">The payment</caption><tbody>${row("Pay", `<b data-amount>${S.money(intent.amount_minor, intent.currency)}</b>`)}${row("To", S.esc(intent.payee))}${row("Account", masked(intent.account))}${row("For", S.esc(intent.reference))}${row("Answer", ANSWER[decision.verdict][1])}</tbody></table>
-<div><h4>What stands out</h4><ul class="verdicts">${said.map((f) => `<li><span>${S.esc(f.text)} <small>${WHO[f.source] || "Nobody spoke"}</small></span>${st(RESULT[f.result])}</li>`).join("") || "<li>Nothing. Every fact that was compared agrees.</li>"}</ul></div>
+      answer: `${st(ANSWER[decision.verdict])}<span>${main ? S.esc(main.text.replace(/[^.?]$/, "$&.")) : "The payment may go."}${more > 0 ? ` And ${more} more.` : ""}</span>`,
+      paper: `<table><caption class="sr">The payment</caption><tbody>${row("Pay", `<b data-amount>${money(intent)}</b>`)}${row("To", S.esc(intent.payee))}${row("Account", masked(intent.account))}${row("For", S.esc(intent.reference))}${row("Answer", ANSWER[decision.verdict][1])}</tbody></table>
+<div><h4>What stands out</h4><ul class="verdicts">${said.map((f) => `<li><span>${S.esc(f.text)} <small>${WHO[f.source] || "Nobody spoke"}</small></span>${st(asks(f) ? ["na", "Needs a person"] : RESULT[f.result])}</li>`).join("") || "<li>Nothing. Every fact that was compared agrees.</li>"}</ul></div>
 <div><h4>What agrees</h4><table><tbody>${list.join("")}</tbody></table></div>`
     };
   };
@@ -52,7 +55,7 @@
     if(changed) paper.body.intent.amount_minor += 50000;
     const good = await P.verifyReceipt(paper, signed.key);
     if(now !== turn) return;
-    at("amount").textContent = S.money(paper.body.intent.amount_minor, paper.body.intent.currency);
+    at("amount").textContent = money(paper.body.intent);
     fill(at("seal"), good ? st(["ok", "The signature fits this paper"]) : st(["no", "The signature does not fit: the paper was changed"]));
     at("json").textContent = JSON.stringify({receipt: paper, public_key: signed.key}, null, 1);
     change.textContent = changed ? "Put the amount back" : "Change the amount on the paper";
@@ -68,6 +71,7 @@
     change.hidden = at("raw").hidden = at("note").hidden = false;
     await check();
   }
+  form.dataset.on = "";  // the page shows the choices only if this line was reached
   form.addEventListener("change", draw);
   form.addEventListener("reset", () => setTimeout(draw));
   change.addEventListener("click", () => { changed = !changed; check(); });

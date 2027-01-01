@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage[a4paper,margin=0.9in]{geometry}
+\usepackage[a4paper,hmargin=0.8in,top=0.7in,bottom=0.8in,footskip=0.35in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{microtype}
 \usepackage{booktabs}
@@ -50,10 +50,10 @@
   sqlite/.style={aqua1, line width=1.1pt, mark=triangle*, mark size=2.5pt},
   postgres/.style={violet1, line width=1.1pt, mark=diamond*, mark size=2.5pt},
   http/.style={red1, line width=1.1pt, mark=pentagon*, mark size=2.2pt},
-  ratepanel/.style={quiet, width=7.9cm, height=5.1cm, xmin=150, xmax=130000, ymin=.3, ymax=20000, xtick={200,1000,10000,100000}, xticklabels={200,1{,}000,10{,}000,100{,}000}, ytick={1,10,100,1000,10000}, yticklabels={1\us,10\us,100\us,1\,ms,10\,ms}, xlabel={Payments due in a second}},
+  ratepanel/.style={quiet, width=7.9cm, height=4.6cm, xmin=150, xmax=130000, ymin=.3, ymax=20000, xtick={200,1000,10000,100000}, xticklabels={200,1{,}000,10{,}000,100{,}000}, ytick={1,10,100,1000,10000}, yticklabels={1\us,10\us,100\us,1\,ms,10\,ms}, xlabel={Payments due in a second}},
 }
 
-\title{Spending at Machine Speed\\[2pt] {\large\itshape Budget leases for agent micropayments}}
+\title{\vspace{-1.2cm}Spending at Machine Speed\\[2pt] {\large\itshape Budget leases for agent micropayments}}
 \author{Dhruv Hegde\\ {\normalsize University of Michigan}\\ {\normalsize\texttt{dhegde@umich.edu}}}
 \date{Preprint, January 1, 2027}
 
@@ -61,7 +61,7 @@
 \maketitle
 
 \begin{abstract}
-A software agent that pays for each call it makes may make thousands of payments a second, each worth a fraction of a cent. Checking every one against a shared budget is safe but slow, and checking against a local copy of the total is fast but overspends. We adapt an old idea from databases, escrow, to this setting. An \emph{authority} durably sets aside a slice of the budget and signs it over to one process as a \emph{lease}. That process then approves payments in memory, and returns what it did not use. We prove that the money moved never passes the budget, over the whole life of a budget or over any rolling period, under six stated assumptions about the process, its clock and the payment system. An exhaustive check of a small model finds no violation with all assumptions in place, and a shortest counterexample for each assumption when it is dropped. That check also found an error in our own rolling-period rule, which a simulation of a million payments had missed. In open-loop tests in Python on a shared four-core machine, at 20{,}000 payments a second, the median approval took \val{lease.20000.due.p50}\us{} and the 99.9th percentile \val{lease.20000.due.p99.9}\us{} (median of three runs), counted from when each payment was due. The approvals were safe on disk after a median of \val{lease.20000.disk.p50}\us{}. No network was crossed and no money moved in any experiment. A lease does not protect against a dishonest process, and it narrows what can be checked for each payment.
+A software agent that pays for each call it makes may make thousands of payments a second, each worth a fraction of a cent. Checking every one against a shared budget is safe but slow, and checking against a local copy of the total is fast but overspends. We adapt an old idea from databases, escrow, to this setting. An \emph{authority} durably sets aside a slice of the budget and signs it over to one process as a \emph{lease}. That process then approves payments in memory, and returns what it did not use. We prove that the money moved never passes the budget, over the whole life of a budget or over any rolling period, under six stated assumptions about the process, its clock and the payment system. An exhaustive check of a small model finds no violation with all assumptions in place, and a shortest counterexample for each assumption when it is dropped. That check also found an error in our own rolling-period rule, which a simulation of a million payments had missed. In open-loop tests in Python on a shared four-core machine, at 20{,}000 payments a second, the median approval took \val{lease.20000.due.p50}\us{} and the 99.9th percentile \val{lease.20000.due.p99.9}\us{} (median of three runs), counted from when each payment was due. The approvals were safe on disk after a median of \val{lease.20000.disk.p50}\us{}. A database that decides all waiting payments in one transaction kept up with the same rate, with a median of \val{group.sqlite.20000.p50}\us{} and every approval already on disk. So on one machine a lease saves waiting time and not throughput. No network was crossed and no money moved in any experiment. A lease does not protect against a dishonest process, and it narrows what can be checked for each payment.
 
 \par\smallskip\noindent\textbf{Keywords}\quad AI agents, micropayments, leases, escrow, budgets, model checking, tail latency
 \end{abstract}
@@ -70,17 +70,17 @@ A software agent that pays for each call it makes may make thousands of payments
 
 Software agents have begun to pay for things: data, model calls, tools run by other programs. Some of these purchases are tiny and frequent. New payment protocols serve them by letting a buyer put down one deposit and then sign a running total for each call \citep{x402batch,stripempp}. The seller is protected, since the deposit covers the total. The buyer has a different question. An owner gives an agent, or a group of agents, a budget, say 50 dollars a day. Who makes sure that all of them together stay inside it?
 
-The safe answer is to ask one place before each payment. That place keeps the total, and checks and updates it in one step. But then every payment waits for that place, and payments against one budget wait for each other. When thousands of payments fall due in a second, the check can take longer than the gap between two of them.
+The safe answer is to ask one place before each payment. That place keeps the total, and checks and updates it in one step. But then every payment waits for that place, and payments against one budget wait for each other. When thousands of payments fall due in a second, the check can take longer than the gap between two of them. Deciding many payments in one write restores the rate, but each payment still waits for the write.
 
-The fast answer is to keep a copy of the total in each process and exchange totals now and then. This is easy to build and wrong in a predictable way: between two exchanges, each process spends money that the others have already spent (\cref{sec:stale}).
+The fast answer is to keep a copy of the total in each process and exchange totals now and then. This is easy to build and wrong: between two exchanges, each process spends money that the others have already spent (\cref{sec:stale}).
 
 This paper studies a third way. The central place, which we call the \emph{authority}, sets aside a part of the budget for one process, writes that down durably, and hands over a signed statement of it: a \emph{lease}. The process that receives it, the \emph{holder}, now owns a small budget of its own. It can approve payments with no disk, no network and no signature in the way, because nobody else can spend the same money. It asks for the next lease before the current one runs out. When it is done, it reports what it used and the rest goes back.
 
 The idea of splitting a limit into parts that can be used locally is forty years old (\cref{sec:related}). What is particular to payments is the edge between the ledger and the world. An approval is not yet a payment. The charge lands later, perhaps after the process that approved it has died, and a limit on spending is often a limit over a moving window of time. We contribute:
 \begin{itemize}
 \item a lease protocol with rules for crashes, lost messages, wrong clocks, revoked permission and rolling budgets (\cref{sec:protocol}), and a proof that it keeps the budget under six assumptions that we name and discuss (\cref{sec:theorem});
-\item an exhaustive check of a small model, with a shortest counterexample for each assumption and nearly every rule, including a mistake of our own (\cref{sec:model});
-\item measurements against five other ways to check a payment, timed from when each payment was due (\cref{sec:speed}), and failure experiments with real killed processes and with simulated faults (\cref{sec:failure});
+\item an exhaustive check of a small model, with a shortest counterexample for each assumption and all but one of the rules, including a mistake of our own (\cref{sec:model});
+\item measurements against six other ways to check a payment, timed from when each payment was due, one of which takes away part of our own case (\cref{sec:speed}), and failure experiments with real killed processes and with simulated faults (\cref{sec:failure});
 \item an account of what leases cost and where they do not help (\cref{sec:cost,sec:limits}).
 \end{itemize}
 
@@ -94,7 +94,9 @@ A payment has two moments. It is \emph{approved} when some check says yes. It is
 \emph{Budget safety.} At every moment $t$, the money charged in $(t-P,t]$ is at most $B$.
 \end{quote}
 
-This is a statement about charges, not approvals. The owner loses money, not permission. It is also a hard limit, with no allowance for ``eventually''. And an approval should take a few microseconds, so that a check does not decide how fast an agent can work.
+This is a hard limit on charges, not approvals, since the owner loses money and not permission. And an approval should take a few microseconds, so that a check does not decide how fast an agent can work.
+
+We take $B$ as fixed. If the owner lowers it, leases already out keep their size until they end.
 
 Budget safety is not the only thing worth checking. Is this the right payee, the right account, a bill that has already been paid? Some of these questions need records that no single process has. A lease can only cover payments for which they were settled beforehand. We return to this in \cref{sec:grant}.
 
@@ -161,7 +163,7 @@ With $P<\infty$, a settled entry stops counting a period after its date. What da
 \item \textbf{Bounded clock error.} When the holder's clock shows $e$, the authority's clock shows at most $e+\sigma$.
 \item \textbf{Bounded delay.} A charge lands within $\rho$ of its approval, or never.
 \end{enumerate}
-We also take signatures as unforgeable, the ledger as durable with transactions that behave as if they ran one at a time, and payments outside leases as set aside before their charge and dated no earlier than it.
+Times, and the window in the definition of budget safety, are read on the authority's clock, which never runs backward. We also take signatures as unforgeable, the ledger as durable with transactions that behave as if they ran one at a time, and payments outside leases as set aside before their charge and dated no earlier than it.
 
 \subsection{The bound}
 
@@ -190,18 +192,18 @@ With $P=\infty$ every entry counts for ever and the dates do not matter. A4 to A
 A1 is the assumption most likely to fail by accident. A fork of the process is easy to detect, and our code cancels the child's copy. A virtual machine restored from a snapshot, or a container that was cloned with its memory, is not. The loss is then limited.
 
 \begin{proposition}\label{thm:copies}
-Suppose A2 to A6 hold, and lease $i$ was spent by $k_i$ copies in all. Then the money charged in any window is at most $B+\sum_i (k_i-1)g_i$.
+Suppose A2 to A6 hold for every copy, and lease $i$ was spent by $k_i$ copies in all. Then the money charged in any window is at most $B+\sum_i (k_i-1)g_i$.
 \end{proposition}
 
 \begin{proof}
-Each copy approves at most $g_i$, counting what was approved before it was made. If the lease is settled by the closing of one copy, the approvals that copy knows of satisfy (b), and the other $k_i-1$ copies add at most $g_i$ each. If it is settled by the rail's total, all copies have expired and the total covers them. If it is settled for $g_i$, or still held, the charges are at most $k_ig_i$, which is $(k_i-1)g_i$ more than what counts. The argument of \cref{thm:bound} then goes through with this excess added.
+Each copy approves at most $g_i$, counting what was approved before it was made. If the lease is settled by the closing of one copy, the approvals that copy knows of satisfy (b), and the other $k_i-1$ copies add at most $g_i$ each. If it is settled by the rail's total, all copies have expired and the total covers them. If it is settled for $g_i$, or still held, the charges are at most $k_ig_i$, which is $(k_i-1)g_i$ more than what counts. Now take $t_0$ as in \cref{thm:bound}. If the entry of $i$ counted at $t_0$, the charges for $i$ are at most what it counted for plus $(k_i-1)g_i$. If it did not, it was settled and dated at or before $t_0-P$, so every charge for $i$ in the window comes from the other copies, and is at most $(k_i-1)g_i$. Summing gives the bound.
 \end{proof}
 
-The model check below finds runs that reach this bound, so it cannot be improved. When a second, different closing arrives, the authority learns that copies existed, books both, and grants no more leases under that mandate.
+The model check below finds runs that reach this bound for one lease with two and with three copies. When a second, different closing arrives, the authority learns that copies existed, books both, and grants no more leases under that mandate.
 
-\emph{Revocation.} The authority stops granting at once. A holder that can reach it stops at its next check, every five milliseconds in our set-up. A holder that cannot may spend what is left of its leases, and at most until they end. So the size and the life of a lease are also the limits on what a late ``stop'' can cost. The authority can add up this exposure at any time.
+\emph{Revocation.} The authority stops granting at once. A holder that can reach it stops at its next check, every five milliseconds in our set-up. A holder that cannot may spend what is left of its leases, and at most until they end. So the size and the life of a lease also limit what a late ``stop'' can cost.
 
-A2 to A4 are about honesty. A holder that lies in its closing breaks the bound, as the model shows. If the holder is not trusted, the same limit must be placed where the holder cannot reach it. Three existing mechanisms fit: a deposit in an x402 batch channel \citep{x402batch}, the deposit of an MPP session \citep{stripempp}, or a new virtual card with a lifetime limit \citep{stripespend}. The first two fit a lease closely, since the payee can claim at most the deposit. The card is weaker. Stripe's documentation warns that its spending totals can lag by up to 30 seconds.
+A2 to A4 are about honesty. A holder that lies in its closing breaks the bound, as the model shows. If the holder is not trusted, the same limit must be placed where the holder cannot reach it. Three existing mechanisms fit: a deposit in an x402 batch channel \citep{x402batch}, the deposit of an MPP session \citep{stripempp}, or a new virtual card with a lifetime limit \citep{stripespend}. The first two fit a lease for a single payee closely, since that payee can claim at most the deposit. With several payees each needs a deposit of its own, and the deposits must add up to no more than the lease. The card is weaker. Stripe's documentation warns that its spending totals can lag by up to 30 seconds.
 
 \section{Checking the protocol by exhaustion}\label{sec:model}
 
@@ -218,7 +220,7 @@ Set-up & $B$ & Leases & $P$ & States \\
 \bottomrule
 \end{tabular}
 \\[6pt]
-\parbox{.95\linewidth}{\footnotesize\raggedright\emph{All rules on.} Every reachable state was visited in each set-up, and budget safety held in all of them. Leases: most at one time. $P$ in ticks.}
+\parbox{.95\linewidth}{\footnotesize\raggedright\emph{All rules on.} Every reachable state was visited in each set-up, and budget safety held in all of them. Leases: most at one time. $P$ in ticks. The last row has amounts of 1 only.}
 \end{minipage}\hfill
 \begin{minipage}[t]{.54\linewidth}\centering
 \begin{tabular}[t]{@{}lr@{}}
@@ -233,7 +235,7 @@ Rule removed & Counterexample \\
 \label{tab:model}
 \end{table}
 
-\Cref{tab:model} gives the results. With everything in place no run breaks the budget, in up to \val{model.most} states. Then each of \val{model.rules} assumptions and rules is removed alone. For \val{model.needed} of them the search prints a shortest run that breaks the budget, so none of these can be dropped without putting something else in its place. The last one is not needed for the bound: two different closings for one lease can only come from copies, and \cref{thm:copies} holds either way. We keep it because it is how copies are discovered.
+\Cref{tab:model} gives the results. With everything in place no run breaks the budget, in up to \val{model.most} states. Then each of \val{model.rules} assumptions and rules is removed alone. For \val{model.needed} of them the search prints a shortest run that breaks the budget, so in this protocol none of these can simply be dropped. The last one is not needed for the bound: two different closings for one lease can only come from copies, and \cref{thm:copies} holds either way. We keep it because it is how copies are discovered.
 
 The run that changed our design is the one for the settling date, with a budget of 3 over any 3 ticks:
 \begin{quote}
@@ -256,9 +258,9 @@ All measurements ran on one virtual machine with 4 cores (Intel Xeon, 2.3\,GHz) 
 \item \textbf{Remote check.} The full decision in a second process on the same machine, over HTTP, with four callers. A real service adds the network, encryption and a database, so this is a lower bound.
 \item \textbf{No check.} The test program alone. It shows how much delay comes from the machine and the clock.
 \end{itemize}
-These do different amounts of work, so the comparison is between whole designs and not between programs of equal function.
+These do different amounts of work, so we compare whole designs, not programs of equal function.
 
-The test is \emph{open-loop}: payments fall due at a fixed rate whether or not earlier ones are finished. \citet{schroeder2006} describe how much results can differ from those of a closed loop, in which a new request waits for the last. Latency is counted from the moment a payment was \emph{due}. If the process stalls for ten milliseconds, 200 payments at 20{,}000 a second are late, and all of them are counted. Timing only the call would count one. This error is known as coordinated omission \citep{wrk2}. We report both clocks. Each case ran three times, in rounds, and the tables give the median of the three runs with the lowest and highest. Python's garbage collection stayed on.
+The test is \emph{open-loop}: payments fall due at a fixed rate whether or not earlier ones are finished. \citet{schroeder2006} describe how much results can differ from those of a closed loop, in which a new request waits for the last. Latency is counted from the moment a payment was \emph{due}. If the process stalls for ten milliseconds, 200 payments at 20{,}000 a second are late, and all of them are counted. Timing only the call would count one. This is known as coordinated omission \citep{wrk2}. We report both clocks. Each case ran three times, in rounds, and the tables give the median of the three runs with the lowest and highest. Python's garbage collection stayed on.
 
 \subsection{Results}
 
@@ -281,11 +283,11 @@ The test is \emph{open-loop}: payments fall due at a fixed rate whether or not e
 \label{tab:latency}
 \end{table}
 
-\Cref{tab:latency} has the main numbers. At 20{,}000 payments a second the median approval under a lease took \val{lease.20000.due.p50}\us{} from when it was due. The tail is much longer: \val{lease.20000.due.p99}\us{} at p99 and \val{lease.20000.due.p99.9}\us{} at p99.9, and the slowest payment in any run was \val{lease.20000.due.max.worst}\us{} late. Inside the call, p99 was only \val{lease.20000.call.p99}\us. The difference is waiting: when something holds up the process, all payments that fall due meanwhile are late. With no check at all, the same program on the same machine had a p99 of \val{nothing.20000.due.p99}\us{} and a p99.9 of \val{nothing.20000.due.p99.9}\us. So most of the delay at p99 is the lease's own. We expect that it comes from the background thread, which signs, writes and refills in the same Python interpreter and holds it while it works, but we did not test this. The stale total, which has no such thread, still reached \val{stale.20000.due.p99.9}\us{} at p99.9.
+\Cref{tab:latency} has the main numbers. At 20{,}000 payments a second the median approval under a lease took \val{lease.20000.due.p50}\us{} from when it was due. The tail is much longer: \val{lease.20000.due.p99}\us{} at p99 and \val{lease.20000.due.p99.9}\us{} at p99.9, and the slowest payment in any run was \val{lease.20000.due.max.worst}\us{} late. Inside the call, p99 was only \val{lease.20000.call.p99}\us. The difference is waiting: when something holds up the process, all payments that fall due meanwhile are late. With no check at all, the same program on the same machine had a p99 of \val{nothing.20000.due.p99}\us{} and a p99.9 of \val{nothing.20000.due.p99.9}\us. So most of the delay at p99 is the lease's own. \Cref{sec:grouped} looks at where it comes from.
 
 An approval is a promise in memory until its batch is on disk. That took a median of \val{lease.20000.disk.p50}\us{} and \val{lease.20000.disk.p99}\us{} at p99. In one run a few batches waited much longer, up to \val{lease.20000.disk.max.worst}\us. Batches held about \val{batches} payments.
 
-At 200 payments a second every method keeps up, and the lease has the lowest latency. Its median is higher here than at 20{,}000 a second, probably because the processor's caches go cold between payments. The durable database row took \val{sqlite.200.due.p50}\us{} (SQLite) and \val{postgres.200.due.p50}\us{} (PostgreSQL) at the median, and the remote check \val{http.200.due.p50}\us. SQLite does well here, and a virtual disk may be the reason. If it reports data as safe too early, the two database rows look better than they would on a disk that waits. The approval under a lease does not touch the disk.
+At 200 payments a second every method in the table keeps up, and the lease has the lowest latency. Its median is higher than at 20{,}000 a second, probably because the processor's caches go cold between payments. The durable database row took \val{sqlite.200.due.p50}\us{} (SQLite) and \val{postgres.200.due.p50}\us{} (PostgreSQL) at the median, and the remote check \val{http.200.due.p50}\us. SQLite does well here, and a virtual disk may be the reason. If it reports data as safe too early, the two database rows look better than they would on a disk that waits.
 
 \begin{figure}[t]
 \centering
@@ -302,7 +304,7 @@ At 200 payments a second every method keeps up, and the lease has the lowest lat
 \end{tikzpicture}
 
 \pgfplotslegendfromname{ratelegend}
-\caption{Time from when a payment was due to its approval, by rate. Both axes are logarithmic. Medians of three runs. A line ends at the highest rate we tried that the method kept up with. Most points are runs of four seconds. Those at 200 and 20{,}000 a second are runs of fifty, and those of the lease at 40{,}000 and 60{,}000 are runs of 25. Long runs give rare stalls more chances, which is probably why the lease's 99th percentile is not smooth there.}
+\caption{Time from when a payment was due to its approval, by rate. Both axes are logarithmic. Medians of three runs. A line ends at the highest rate we tried that the method kept up with. Most points are runs of four seconds. Those at 200 and 20{,}000 a second are runs of fifty, and those of the lease at 40{,}000 and 60{,}000 are runs of 25.}
 \label{fig:rate}
 \end{figure}
 
@@ -317,17 +319,40 @@ At 200 payments a second every method keeps up, and the lease has the lowest lat
 \rows{fastest}
 \bottomrule
 \end{tabular}
-\caption{Approvals a second, as fast as each method will go, in three short runs. Callers wait for an answer here, so latencies would be misleading and are left out. The lease can keep up its rate only for a second or so (see text).}
+\caption{Approvals a second, as fast as each method will go, in three short runs. The lease can keep up its rate only for a second or so (see text).}
 \label{tab:fastest}
 \end{table}
 
-\Cref{fig:rate,tab:fastest} show how far each method goes. In short bursts the lease approved about \val{max.lease} payments a second in one process, and the database designs between \val{max.postgres_one} and \val{max.sqlite}. The busy single budget is the case that matters, because that is what a shared limit is. With eight callers on one budget, PostgreSQL handled \val{max.postgres_one} payments a second, and \val{max.postgres_many} when they were spread over 1{,}000 budgets. A lease of $n$ payments replaces $n$ such writes by two, one for the grant and one for the closing.
+\Cref{fig:rate,tab:fastest} show how far each method goes. In short bursts the lease approved about \val{max.lease} payments a second in one process, and the database designs between \val{max.postgres_one} and \val{max.sqlite}. The busy single budget is the case that matters, because that is what a shared limit is. With eight callers on one budget, PostgreSQL handled \val{max.postgres_one} payments a second, and \val{max.postgres_many} when they were spread over 1{,}000 budgets. The second figure is limited by our callers, which share one Python interpreter. In the later session described in \cref{sec:grouped}, PostgreSQL's own test client, pgbench, reached \val{bench.many} there, but only \val{bench.one} on one budget. A lease of $n$ payments replaces $n$ writes to the shared ledger by two, one for the grant and one for the closing. The holder still forces its own log to disk, once for each batch.
 
 The burst rate of the lease cannot last, because every approval also leaves work for the background thread. At 60{,}000 payments a second it kept up for the whole 25 seconds of each run: nothing was refused, and records were on disk after a median of \val{long.60000.p50} milliseconds and \val{long.60000.p99} at p99. At 100{,}000 a second it fell behind. The median time to disk was \val{disk.100000} milliseconds after only four seconds, and up to \val{refused} of payments were refused. In the bursts of \cref{tab:fastest} up to \val{refused.max} were. A refusal comes when 50{,}000 records wait to be written, or when the next lease is not there in time. The holder is built to refuse rather than run ahead of its log or its budget. So the rate it can sustain here lies between 60{,}000 and 100{,}000 a second.
 
+\subsection{A stronger baseline: one write for many payments}\label{sec:grouped}
+
+One transaction for each payment is the usual design, but not the best that a database can do. We also tested a loop that takes every payment that has fallen due and decides all of them in one transaction, forced to disk. It keeps an exact shared total, needs no lease and strands no money. A lease without its background thread, and so without a log or refills, ran beside it. This was a later session on a busier machine (load \val{group.low} to \val{group.high}), so \cref{tab:grouped} should be read on its own.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & p50 & p99 & p99.9 \\
+\midrule
+\rows{grouped}
+\bottomrule
+\end{tabular}
+\caption{A later session at 20{,}000 payments a second: microseconds from when a payment was due, median of three runs of fifty seconds, lowest and highest in brackets. ``Grouped'' means one transaction for all payments that are due.}
+\label{tab:grouped}
+\end{table}
+
+Grouping removes much of the case for a lease on one machine. Grouped SQLite approved payments after a median of \val{group.sqlite.20000.p50}\us{} and had each one on disk by then, while the lease needed \val{group.disk.p50}\us{} to get its records there, because its thread wakes only every five milliseconds. At 100{,}000 payments a second, where the lease fell behind, grouped SQLite had a median of \val{group.sqlite.100000.p50}\us{} and grouped PostgreSQL \val{group.postgres.100000.p50}\us, in three runs of ten seconds each. These figures leave out the cost of handing each answer back to its caller, and any network.
+
+What remains for the lease is the wait. Its median approval took a few microseconds, and a caller that must have one answer before it makes the next payment gains all of that. It also needs no trip to the ledger for each payment when the ledger is on another machine, which is where we would expect it to matter most and which we did not measure.
+
+Without its background thread the lease's p99 was \val{group.alone.p99}\us{} instead of \val{group.lease.p99}\us. The rounds differ from each other by more than that, and on so busy a machine every method had a p99 of milliseconds. So this test does not settle how much of the tail the thread explains.
+
 \subsection{Is it worth it?}
 
-Often not. Stripe gives a card issuer two seconds to answer an authorisation request \citep{stripeauth}. Every method here answers within a small part of that, so a card payment should have the full check. An invoice paid once a month should too. A lease is useful when payments come faster than a shared ledger can take them, or when the check would take a good part of the time between two payments. At 1{,}000 payments a second that time is one millisecond.
+Often not. Stripe gives a card issuer two seconds to answer an authorisation request \citep{stripeauth}. Every method here answers within a small part of that, so a card payment, like an invoice paid once a month, should have the full check. Where many payments wait at once next to their ledger, grouping them is simpler and strands nothing. A lease is useful when one caller makes payments one after another and the check would take a good part of the time between two of them, or when the ledger is too far away to ask each time. At 1{,}000 payments a second that time is one millisecond.
 
 \section{What the fast alternative costs}\label{sec:stale}
 
@@ -335,7 +360,7 @@ The stale total in \cref{tab:latency} is faster than a lease. Its cost is oversp
 \[
 \text{overspend}\;\le\;\frac{m-1}{m}\,r\Delta .
 \]
-For 4 processes, 20{,}000 payments a second and an exchange every second, that is \val{stale.1000.bound} payments. In a simulation with ten different budgets of about 100{,}000 payments, the worst overspend was \val{stale.1000.worst}, or \val{stale.1000.pct} of the budget. With an exchange every 10 milliseconds it was \val{stale.10.worst}, against a bound of \val{stale.10.bound}. The exchanges in the simulation are instant and never fail. If one fails, $\Delta$ grows without limit. Nothing in this design stops it, whereas a lease that cannot be renewed simply ends.
+For 4 processes, 20{,}000 payments a second and an exchange every second, that is \val{stale.1000.bound} payments. In a simulation with ten different budgets of about 100{,}000 payments, the worst overspend was \val{stale.1000.worst}. With an exchange every 10 milliseconds it was \val{stale.10.worst}, against a bound of \val{stale.10.bound}. The exchanges in the simulation are instant and never fail. If one fails, $\Delta$ grows without limit. Nothing in this design stops it, whereas a lease that cannot be renewed simply ends.
 
 \section{Failures}\label{sec:failure}
 
@@ -343,11 +368,11 @@ For 4 processes, 20{,}000 payments a second and an exchange every second, that i
 
 We ran a holder in its own process at 20{,}000 payments a second and killed it at a random moment with a signal that it cannot catch (SIGKILL). We did this \val{kill.n} times. The process counted its approvals in a memory-mapped file, which survives it, so we knew the truth. The authority then settled the lease, half of the time with the rail's total and half without.
 
-In every trial the ledger booked at least what had been approved. The holder's log passed its checks, but lacked the last records: a median of \val{kill.lost.median} payments, or \val{kill.lost.ms} milliseconds of work, and at most \val{kill.lost.max} (\val{kill.lost.maxms} milliseconds). Those payments were approved, may have been charged, and have no signed record. Only the rail knows about them. This is the price of not waiting for the disk.
+In every trial the ledger booked at least what had been approved. That is no test of the bound, since here the rail's total was the process's own count, rounded up. What this tests is the way back from a real crash, and what is lost. The holder's log passed its checks, but lacked the last records: a median of \val{kill.lost.median} payments, or \val{kill.lost.ms} milliseconds of work, and at most \val{kill.lost.max} (\val{kill.lost.maxms} milliseconds). Those payments were approved, may have been charged, and have no signed record. Only the rail knows about them. This is the price of not waiting for the disk.
 
-Without the rail's total, the whole lease of \val{kill.limit} payments was counted as spent, and on average \val{kill.blind.mean} of it had not been used. That money is stranded until the period ends. The share depends on when we killed the process, which was our choice. With the rail's total, only rounding to whole cents was lost, on average \val{kill.told.mean} of the lease. That share is large because these payments were a hundredth of a cent each, so the whole lease was worth four cents.
+Without the rail's total, the whole lease of \val{kill.limit} payments was counted as spent, and on average \val{kill.blind.mean} of it had not been used. That money is stranded until the period ends. The share depends on when we killed the process, which was our choice. With the rail's total, only rounding to whole cents was lost, on average \val{kill.told.mean} of the lease. Each payment here was a ten-thousandth of a cent, so the whole lease was worth only four cents.
 
-This tests the death of a process. It does not test a loss of power, and a virtual disk may report data as safe before it is.
+This tests the death of a process, not a loss of power.
 
 \subsection{Random faults in simulation}\label{sec:sim}
 
@@ -380,18 +405,18 @@ K\,\frac{ra}{g}+h\Bigl(\frac g2+s\Bigr),\qquad\text{least at}\quad g^{*}=\sqrt{\
 \]
 where $s$ is the amount left when the next lease is asked for. We choose $s$ to cover the payments that arrive during a refill, except with a small probability, by treating arrivals as a Poisson process, and we use $\max(g^{*},s)$. This is the classical formula for the size of a stock order.
 
-We simulated \val{size.settings} settings: equal payments, uneven ones (lognormal), and bursts of 20, at two rates, two refill times and two cost ratios. In \val{size.within} of them the formula's size cost within 0.5\% of the best of nine sizes from an eighth to eight times as large. In the worst it cost \val{size.worst} more, when a lease held about one burst. The refill point is more delicate. We aimed for one late refill in a thousand. With bursts, and a formula told to expect single payments, \val{size.burstlate} of refills came late in one setting. Told the true variability, it was \val{size.burstlatefixed}. With uneven payments in the same setting, \val{size.unevenlate} were late even so, because a few large payments do not behave like a Poisson count. A late refill is not a safety problem. Those payments take the full check.
+We simulated \val{size.settings} settings: equal payments, uneven ones (lognormal), and bursts of 20, at two rates, two refill times and two cost ratios, each at nine sizes from an eighth to eight times $g^{*}$ and never below $s$. In \val{size.fixed} settings $s$ was larger than $g^{*}$ and decided the size, so these say nothing about the square root. In \val{size.within} of the other \val{size.free} the formula's size cost within 0.5\% of the best of the nine. In the last two a lease held only four or five payments, or about two bursts, and it cost \val{size.second} and \val{size.worst} more. The refill point is more delicate. We aimed for one late refill in a thousand. With bursts, and a formula told to expect single payments, between \val{size.burstlate} and all of the refills came late. Told the true variability, at most \val{size.burstlatefixed} did. With uneven payments up to \val{size.unevenlate} were late even so, because a few large payments do not behave like a Poisson count. A late refill is not a safety problem. Those payments take the full check.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[baseline]
-\begin{axis}[quiet, width=7.8cm, height=4.5cm, xmode=log, log basis x=2, xmin=.11, xmax=9, ymin=.9, ymax=4.5, xtick={.125,.25,.5,1,2,4,8}, xticklabels={1/8,1/4,1/2,1,2,4,8}, xlabel={Lease size, as a multiple of $g^{*}$}, title={Cost, relative to the best size}, legend style={draw=none, font=\footnotesize, at={(.5,.97)}, anchor=north}]
+\begin{axis}[quiet, width=7.8cm, height=4.1cm, xmode=log, log basis x=2, xmin=.11, xmax=9, ymin=.9, ymax=4.5, xtick={.125,.25,.5,1,2,4,8}, xticklabels={1/8,1/4,1/2,1,2,4,8}, xlabel={Lease size, as a multiple of $g^{*}$}, title={Cost, relative to the best size}, legend style={draw=none, font=\footnotesize, at={(.5,.97)}, anchor=north}]
 \rows{fig_size}
 \legend{Equal payments, Uneven payments, Bursts of 20}
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}[baseline]
-\begin{axis}[quiet, width=7.8cm, height=4.5cm, xmode=log, log ticks with fixed point, xmin=6.5, xmax=500, ymin=0, ymax=105, xtick={8,16,40,100,400}, xlabel={Budget divided by lease size}, title={Budget used at the first refusal, \%}]
+\begin{axis}[quiet, width=7.8cm, height=4.1cm, xmode=log, log ticks with fixed point, xmin=6.5, xmax=500, ymin=0, ymax=105, xtick={8,16,40,100,400}, xlabel={Budget divided by lease size}, title={Budget used at the first refusal, \%}]
 \rows{fig_empty}
 \end{axis}
 \end{tikzpicture}
@@ -401,19 +426,19 @@ We simulated \val{size.settings} settings: equal payments, uneven ones (lognorma
 
 \subsection{The end of a budget}
 
-Leases make a shared budget lumpy. One holder can be refused while another still has money set aside. We simulated four holders with traffic in the ratio 1:2:3:4 that use up one budget (\cref{fig:cost}, right). When the budget was only 8 leases large, the first refusal came after \val{empty.8} of it was spent. With 40 leases it was \val{empty.40}, and with 400 it was \val{empty.400}. The money is not lost: in each run the whole budget was spent once the other holders had finished. But for an owner who watches a small budget, leases should be small compared with it. This pulls against speed.
+Leases make a shared budget lumpy. One holder can be refused while another still has money set aside. We simulated four holders with traffic in the ratio 1:2:3:4 that use up one budget (\cref{fig:cost}, right). When the budget was only 8 leases large, the first refusal came after \val{empty.8} of it was spent. With 40 leases it was \val{empty.40}, and with 400 it was \val{empty.400}. The money is not lost: in each run the whole budget was spent once the other holders had finished. But for an owner who watches a small budget, leases should be small compared with it.
 
 \section{Related work}\label{sec:related}
 
 We say here what we read. For the papers of \citet{oneil1986}, \citet{gray1989}, \citet{schroeder2006} and \citet{shrira2008}, and for RFC 6962, we could read only the abstract or an extract. We know \citet{barbara1994} through \citet{balegas2015}.
 
-\paragraph{Splitting a limit.} \citet{oneil1986} introduced escrow, which lets transactions reserve part of a quantity such as an inventory count without blocking each other. \citet{barbara1994} proposed the demarcation protocol for constraints across sites. \citet{balegas2015} split the distance between a counter and its limit into rights held by replicas, which spend them without coordination and pass them to each other. Their bounded counter needs no central authority. We keep one, because an owner who revokes a mandate needs a place to do it. \citet{shrira2008} let disconnected clients hold escrow reservations and split and transfer them. As far as we could tell, none of these has to deal with a charge that lands after the reservation has been returned, which is where our error was. We have not searched widely enough to claim that nobody has.
+\paragraph{Splitting a limit.} \citet{oneil1986} introduced escrow, which lets transactions reserve part of a quantity such as an inventory count without blocking each other. \citet{barbara1994} proposed the demarcation protocol for constraints across sites. \citet{balegas2015} split the distance between a counter and its limit into rights held by replicas, which spend them without coordination and pass them to each other. Their bounded counter needs no central authority. We keep one, because an owner who revokes a mandate needs a place to do it. \citet{shrira2008} let disconnected clients hold escrow reservations and split and transfer them. As far as we could tell, none of these deals with a charge that lands after the reservation has been returned, where our error was. We have not searched widely enough to claim that nobody does.
 
-\paragraph{Leases.} The word, and the use of a time limit to survive the loss of a holder, come from \citet{gray1989}, whose leases protect cached files. As there, a clock that is wrong by more than the allowance is dangerous. Here a failure also strands money.
+\paragraph{Leases.} The word, and the use of a time limit to survive the loss of a holder, come from \citet{gray1989}, whose leases protect cached files. As there, a clock that is wrong by more than the allowance is dangerous. 
 
-\paragraph{Micropayments.} \citet{ali2017} survey two decades of schemes. Many reduce the cost of each payment with one signature over a chain of hashes, or pay with a small probability. They mostly concern the cost and the trust between buyer and seller. The x402 batch scheme and MPP sessions let a buyer deposit once and sign running totals \citep{x402batch,stripempp}. They bound what one seller can take from one deposit. A mandate that covers many sellers and many processes still needs something that adds the deposits up, which is the part we study.
+\paragraph{Micropayments.} \citet{ali2017} survey two decades of schemes. Many reduce the cost of each payment with one signature over a chain of hashes, or pay with a small probability. The x402 batch scheme and MPP sessions let a buyer deposit once and sign running totals \citep{x402batch,stripempp}. That bounds what one seller can take from one deposit. Something must still add the deposits up, which is the part we study.
 
-\paragraph{Agents that pay.} \citet{uddin2026} add a daily budget and a limit for each request to an HTTP payment flow, checked in a SQLite transaction. That is our ``database row''. \citet{li2026x402} attack the boundary between HTTP and settlement. In one of their tests a single payment was accepted 248 times when a request was repeated 1{,}000 times at once. \citet{ling2026} show an overdraft in a scheme where the seller checks an allowance without reserving it: of 50 concurrent requests, 4 were paid. The second case is a check without a reservation, on the seller's side. The first bears on A3: a seller must accept each payment only once.
+\paragraph{Agents that pay.} \citet{uddin2026} add a daily budget and a limit for each request to an HTTP payment flow, checked in a SQLite transaction. That is our ``database row''. \citet{li2026x402} attack the boundary between HTTP and settlement. In one of their tests a single payment was accepted 248 times when a request was repeated 1{,}000 times at once. \citet{ling2026} show an overdraft in a scheme where the seller checks an allowance without reserving it: of 50 concurrent requests, 4 were paid. The first bears on A3. The second is a check without a reservation, on the seller's side.
 
 \section{Limits}\label{sec:limits}
 
@@ -424,20 +449,20 @@ We say here what we read. For the papers of \citet{oneil1986}, \citet{gray1989},
 \item \textbf{Less is checked.} Payees and amounts are checked at the grant. If a supplier's record changes, the holder learns of it at the next refill, at most ten minutes later.
 \item \textbf{One noisy machine.} It was shared with other work, so the tails would differ on a quiet one, and the rates apply to this code only. The authority ran in the holder's process, so a grant crossed no network. Across a network, refills would be slower and leases would have to be larger. The protocol would also need proof of who asks for a renewal, which our code does not have yet. We did not measure several holders in parallel.
 \item \textbf{Nothing here is a field result.} No real money moved, and we do not know how often copies, late charges or wrong clocks occur in practice.
-\item \textbf{The author builds the product} that contains this code, and has an interest in it. The code and data are in the repository so that others can look for errors.
+\item \textbf{The author builds the product} that contains this code, and has an interest in it. The code and data are in the repository.
 \end{itemize}
 
 \section{Conclusion}\label{sec:conclusion}
 
-An agent can approve payments in a few microseconds and its owner can still have a hard limit, if the money is set aside before it is spent and the rules for giving it back are right. The first half is old and easy. The second is where the mistakes are: a lease must not be given back before its last charge can have landed, and spending must not be dated before the money has moved. The limit holds under assumptions, and each can fail. Where the process cannot be trusted or the rail is slow, the limit belongs on the rail. Where payments are few or large, a lease is not worth having.
+An agent can approve payments in a few microseconds and its owner can still have a hard limit, if the money is set aside before it is spent and the rules for giving it back are right. The first half is old and easy. The second is where the mistakes are: a lease must not be given back before its last charge can have landed, and spending must not be dated before the money has moved. The limit holds under assumptions, and each can fail. Where the process cannot be trusted or the rail is slow, the limit belongs on the rail. Where payments are few or large, or can wait a fraction of a millisecond beside their ledger, a lease is not worth having.
 
 \begin{sloppypar}
 \paragraph{Reproducing the results.} The protocol is in \path{scruple/pay/lease.py} and \path{lease_holder.py}, and the model check, simulation and sizing study in the package \texttt{scruple.leases}. The other runs, all data and the script that writes every measured number, table row and curve into this text are in \path{docs/paper/leases}. Random seeds are fixed. Timings will differ.
 \end{sloppypar}
 
-\paragraph{Acknowledgements and disclosure.} AI tools were used for the code, the experiments and the drafting of this paper. The author develops Scrumple, which contains this protocol.
+\paragraph{Acknowledgements and disclosure.} AI tools were used for the code, the experiments and the drafting of this paper. The author develops Scrumple.
 
-{\scriptsize\setlength{\bibsep}{0pt}
+{\fontsize{7.4}{8.6}\selectfont\setlength{\bibsep}{0pt}
 \bibliographystyle{plainnat}
 \bibliography{leases}
 }

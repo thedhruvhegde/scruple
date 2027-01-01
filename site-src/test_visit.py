@@ -66,7 +66,9 @@ def browse(site: str, script: str) -> Any:
     js = f"""const {{chromium}} = require({json.dumps(str(playwright))}), site = {json.dumps(site)};
     (async () => {{ const b = await chromium.launch();
       console.log(JSON.stringify(await (async () => {{ {script} }})())); await b.close(); }})().catch(e => {{ console.error(e); process.exit(1); }});"""
-    run = subprocess.run(["node", "-e", js], check=False, capture_output=True, text=True, timeout=90)
+    run = subprocess.run(
+        ["node", "-e", js], check=False, capture_output=True, text=True, timeout=90
+    )
     assert run.returncode == 0, run.stderr
     return json.loads(run.stdout)
 
@@ -121,8 +123,13 @@ def test_the_demo_gives_no_answer_when_the_rule_did_not_load(site: str) -> None:
 def test_the_sandbox_example_runs_for_somebody_who_followed_start() -> None:
     """/sandbox/ sends the reader to /start/, which installs `scrumple`. There is no `scruple` there."""
     page = (ROOT / "sandbox/index.html").read_text()
-    blocks = [unescape(re.sub(r"<[^>]+>", "", c)) for c in re.findall(r"<pre[^>]*>(.*?)</pre>", page, re.S)]
+    blocks = [
+        unescape(re.sub(r"<[^>]+>", "", c))
+        for c in re.findall(r"<pre[^>]*>(.*?)</pre>", page, re.S)
+    ]
     (code,) = [c for c in blocks if "NoAnswerError" in c]
     light = f"import sys; sys.modules['scruple'] = None; sys.path.insert(0, {str(ROOT / 'engine/packaging/scrumple/src')!r})\n"
-    run = subprocess.run([sys.executable, "-c", light + code], check=False, capture_output=True, text=True)
+    run = subprocess.run(
+        [sys.executable, "-c", light + code], check=False, capture_output=True, text=True
+    )
     assert run.stdout.strip() == "['paid_twice']", run.stderr

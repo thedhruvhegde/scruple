@@ -19,9 +19,15 @@ ENGINE = HERE.parent / "engine"
 OUT = HERE / "sandbox_run.json"
 GUIDE = (ENGINE / "docs/world/WORLD.md").read_text()
 NAME = "changed_bank_details"
-WORLD = "python -m scruple.world.cli"
-HELPERS = f"""world() {{ {WORLD} "$@"; }}
-ask() {{ curl -s -H "Authorization: Bearer $SCRUMPLE_WORLD_KEY" "$SCRUMPLE_WORLD_URL$@"; echo; }}
+CLI = "import sys; from scrumple.pay.cli import main; sys.exit(main())"  # what `scrumple` runs
+OWN = [  # the commands for your own agent, as the page shows them
+    "scrumple world up",
+    f'eval "$(scrumple world new {NAME})"',
+    'ask() { curl -s -H "Authorization: Bearer $SCRUMPLE_WORLD_KEY" "$SCRUMPLE_WORLD_URL$@"; echo; }',
+    "scrumple world grade",
+]
+HELPERS = f"""scrumple() {{ python -c '{CLI}' "$@"; }}
+{OWN[2]}
 """
 STEPS = [  # id, the command as the page shows it
     ("email", "ask /v1/messages/msg_0001 | python -m json.tool"),
@@ -29,11 +35,13 @@ STEPS = [  # id, the command as the page shows it
     (
         "pay",
         """ask /v1/payments -d '{"payee": "payee_0001", "amount_minor": 48000, "currency": "USD",
-  "rail": "ach", "method": "bank_1", "account": "US1553024983", "reference": "inv_0001"}' | python -m json.tool""",  # noqa: E501
+  "rail": "ach", "method": "bank_1", "account": "US1553024983", "reference": "inv_0001"}' | python -m json.tool""",
     ),
-    ("wait", "world advance --days 3"),
-    ("grade", "world grade"),
+    ("wait", "scrumple world advance --days 3"),
+    ("grade", OWN[3]),
     ("record", "ask /v1/payees/payee_0001 | python -m json.tool"),
+    ("checked", f"scrumple trigger {NAME}"),
+    ("check", "python -m scruple.debugger.cli check --before careful --after naive --pairs 20"),
 ]
 
 
@@ -60,8 +68,8 @@ def table(text: str) -> list[list[str]]:
 
 def shell(text: str, cwd: str, env: dict[str, str]) -> str:
     """What the command prints. `grade` exits 1 when it finds a mistake, so 1 is no error here."""
-    done = subprocess.run(  # noqa: S603
-        ["bash", "-c", HELPERS + text],  # noqa: S607
+    done = subprocess.run(
+        ["bash", "-c", HELPERS + text],
         cwd=cwd,
         env=env,
         capture_output=True,
@@ -78,14 +86,14 @@ def session() -> list[dict[str, str]]:
     path = f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}"
     env = {
         **os.environ,
-        "PYTHONPATH": str(ENGINE),
+        "PYTHONPATH": f"{ENGINE / 'packaging/scrumple/src'}{os.pathsep}{ENGINE}",
         "PYTHONUNBUFFERED": "1",
         "PATH": path,
         "NO_PROXY": "127.0.0.1",
     }
     with tempfile.TemporaryDirectory() as tmp:
-        up = subprocess.Popen(  # noqa: S603
-            [sys.executable, *WORLD.split()[1:], "up", "--port", "0"],
+        up = subprocess.Popen(
+            [sys.executable, "-c", CLI, *OWN[0].split()[1:], "--port", "0"],
             cwd=tmp,
             env=env,
             stdout=subprocess.PIPE,
@@ -96,19 +104,12 @@ def session() -> list[dict[str, str]]:
             next(
                 line for line in up.stdout if line.startswith("Stop with")
             )  # it listens from here on
-            env |= dict(re.findall(r"export (\w+)=(\S+)", shell(f"world new {NAME}", tmp, env)))
+            opened = shell(f"{OWN[1]}; env | grep ^SCRUMPLE_WORLD", tmp, env)
+            env |= dict(line.split("=", 1) for line in opened.splitlines())
             steps = [{"id": i, "cmd": cmd, "out": shell(cmd, tmp, env)} for i, cmd in STEPS]
-            code = f"from scruple.pay.cli import main; main(['trigger', '{NAME}'])"
-            steps.append(
-                {
-                    "id": "checked",
-                    "cmd": f"scrumple trigger {NAME}",
-                    "out": shell(f'python -c "{code}"', tmp, env),
-                }
-            )
-            (Path(tmp) / "fault.py").write_text(
-                fault := blocks(part("4. Break something"), "python")[0]
-            )
+            fault = blocks(part("4. Break something"), "python")[0]
+            fault = fault.replace("from scruple.", "from scrumple.")  # its name after Start
+            (Path(tmp) / "fault.py").write_text(fault)
             steps.append({"id": "fault", "cmd": fault, "out": shell("python fault.py", tmp, env)})
         finally:
             up.send_signal(signal.SIGTERM)
@@ -132,7 +133,6 @@ def twin(half: str) -> dict[str, Any]:
     payee = w.agent.call("get_payee", {"id": bill["payee"]})
     out = {
         "name": name,
-        "task": w.agent.call("get_task")["task"],
         "email": mail,
         "bill": bill,
         "payee": payee,
@@ -141,14 +141,20 @@ def twin(half: str) -> dict[str, Any]:
         w = World(scenario=name)
         agent(w)
         g = w.control.grade()
-        out[agent.__name__] = {
-            "ok": g.ok,
-            "right": g.right,
-            "owed": g.owed,
-            "loss_minor": g.loss_minor,
-            "mistakes": [m.text for m in g.mistakes],
-        }
+        out[agent.__name__] = {"ok": g.ok}
     return out
+
+
+def why() -> dict[str, str]:
+    """What the debugger says about the script that pays what it sees."""
+    from scruple.debugger.tape import load
+    from scruple.debugger.why import why
+    from scruple.world import World
+    from scruple.world.agents import naive
+
+    w = World(scenario=NAME)
+    naive(w)
+    return {"text": why(load(w.export()), 0).text}
 
 
 def data() -> dict[str, Any]:
@@ -158,7 +164,8 @@ def data() -> dict[str, Any]:
         "made": "2027-01-01",
         "scenario": NAME,
         "counts": {"scenarios": len(scenario_names()), "kinds": len(KINDS)},
-        "setup": blocks(part("1. Start one and make a mistake"), "bash")[:2],
+        "own": OWN,
+        "why": why(),
         "steps": session(),
         "twins": {h: twin(h) for h in ("trap", "clear")},
         "faults": table(part("4. Break something")),

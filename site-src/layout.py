@@ -223,6 +223,13 @@ def sec(h2: str, html: str, *, sid: str = "", lede: str = "", inset: bool = Fals
     return (f'<section class="sec{" inset" if inset else ""}{" dark" if dark else ""}"{f""" id="{sid}" """ if sid else ""}><div class="wrap"><div class="sh"><h2>{h2}</h2>{f"<p>{lede}</p>" if lede else ""}</div>{html}</div></section>')
 
 
+def table(heads: list[str], rows: list[list[str]], caption: str = "") -> str:
+    """Cells are HTML. On a phone each row becomes a card."""
+    th = "".join(f'<th scope="col">{h}</th>' for h in heads)
+    tr = "".join(f'<tr><th scope="row">{r[0]}</th>' + "".join(f'<td data-l="{h}">{c}</td>' for h, c in zip(heads[1:], r[1:], strict=True)) + "</tr>" for r in rows)
+    return f'<div class="tw"><table class="cards">{f"<caption>{caption}</caption>" if caption else ""}<thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+
+
 def btn(text: str, href: str, main: bool = False) -> str:
     return f'<a class="btn{" go" if main else ""}" href="{href}">{text}</a>'
 

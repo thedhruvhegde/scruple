@@ -1,9 +1,11 @@
 """The runs made for the leases paper, beyond those in `results/leases`.
 
     python docs/paper/leases/experiments.py load CASE [CASE ...]   timed runs, added to load.json
+    python docs/paper/leases/experiments.py group CASE [CASE ...]  the same, added to group.json
     python docs/paper/leases/experiments.py kill      real processes, ended with SIGKILL
     python docs/paper/leases/experiments.py planted   the simulation, with one rule removed
     python docs/paper/leases/experiments.py empty     what leases cost when a budget runs out
+    python docs/paper/leases/experiments.py pgbench   PostgreSQL with its own test client
     python docs/paper/leases/experiments.py stale     the overspend of shared, stale totals
 
 A CASE is METHOD@RATE or METHOD@RATE:SECONDS, or a name ending in _max from
@@ -19,6 +21,7 @@ import select
 import signal
 import sqlite3
 import struct
+import subprocess
 import sys
 import tempfile
 import time
@@ -63,8 +66,9 @@ def alone(where: Path, rate: int) -> Iterator[load.Case]:
     """`LocalSpender` with one large lease and no background thread: no log and no refills."""
     holder, owner = Signer(), load.mandate()
     authority = LeaseAuthority(MemoryStore(), {owner.id: owner}.get, facts=[load.Records()])
-    lease = authority.grant(owner.id, holder_key=holder.public, payees=PAYEE, scale=4, per_payment=1,
-                            limit_minor=1_000, max_count=10**7, ttl_ms=600_000)  # fmt: skip
+    lease = authority.grant(owner.id, holder_key=holder.public, payees=PAYEE, scale=4,
+                            per_payment=1, limit_minor=1_000, max_count=10**7,
+                            ttl_ms=600_000)  # fmt: skip
     spender = LocalSpender(lease, holder, authority_key=authority.signer.public)
     yield load.Case([lambda i: type(spender.spend("api.example", 1, f"pi_{i:09d}")) is Ticket])
 
@@ -120,9 +124,10 @@ def grouped(method: str, rate: int, n: int, where: Path) -> dict[str, Any]:
     due, start, end = (array("q", bytes(8 * n)) for _ in range(3))
     before, pause, i, groups = os.getloadavg()[0], select.poll(), 0, 0
     with GROUPED[method](where) as decide:
-        t0 = load.ns() + 5_000_000
+        t0 = load.ns() + 1_000_000_000  # filling in a million due times takes a while
         for k in range(n):
             due[k] = t0 + k * 1_000_000_000 // rate
+        assert load.ns() < t0
         while i < n:
             began = load.ns()
             if began < due[i]:
@@ -141,7 +146,7 @@ def grouped(method: str, rate: int, n: int, where: Path) -> dict[str, Any]:
             "nice": os.nice(0), "at": int(time.time())}  # fmt: skip
 
 
-def timed(cases: list[str]) -> None:
+def timed(cases: list[str], file: str) -> None:
     for case in cases:
         name, _, seconds = case.partition(":")
         method, _, rate = name.partition("@")
@@ -153,11 +158,46 @@ def timed(cases: list[str]) -> None:
                 if rate:
                     load.CASES[name] = (METHODS[method], int(rate), n)
                 got = load.measure(name, Path(where))
-        path = DATA / "load.json"
+        path = DATA / f"{file}.json"
         runs = json.loads(path.read_text())["runs"] if path.exists() else []
         runs.append({"case": name, **{k: v for k, v in got.items() if k != "what"}})
-        write("load", {"command": "sh docs/paper/leases/runs.sh", "runs": runs})
+        write(file, {"command": "sh docs/paper/leases/runs.sh", "runs": runs})
         print(json.dumps(runs[-1]), flush=True)
+
+
+def pgbench(seconds: int = 10) -> None:
+    """The PostgreSQL rows again with its own test client, which is not held back by Python:
+    eight callers, as fast as they will go, in the same statement as `load.postgres_one`."""
+    import psycopg
+
+    tool = sorted(Path("/usr/lib/postgresql").glob("*/bin/pgbench"))[-1]
+    rows: dict[str, list[float]] = {}
+    with load.cluster() as url, tempfile.TemporaryDirectory() as where:
+        with psycopg.connect(url, autocommit=True) as link:
+            link.execute("CREATE TABLE budget (id int PRIMARY KEY, used bigint, total bigint)")
+            link.execute("CREATE TABLE paid (id text PRIMARY KEY)")
+            link.execute("INSERT INTO budget SELECT n, 0, %s FROM generate_series(0, 999) n",
+                         (load.BUDGET,))  # fmt: skip
+            version = link.info.server_version // 10_000
+        script = Path(where) / "pay.sql"
+        script.write_text(
+            "\\set b random(0, :last)\n"
+            "WITH room AS (UPDATE budget SET used = used + 1 WHERE id = :b AND used < total"
+            " RETURNING id) INSERT INTO paid SELECT gen_random_uuid()::text FROM room;\n"
+        )
+        host = url.split()[0].removeprefix("host=")
+        for _ in range(3):
+            for budgets in (1, 1_000):
+                said = subprocess.run(  # noqa: S603
+                    [str(tool), "-n", "-M", "prepared", "-c", "8", "-j", "2", "-T", str(seconds),
+                     "-D", f"last={budgets - 1}", "-f", str(script), "-h", host, "-U", "load",
+                     "postgres"],
+                    check=True, capture_output=True, text=True).stdout  # fmt: skip
+                tps = float(said.split("tps = ")[1].split()[0])
+                rows.setdefault(str(budgets), []).append(round(tps))
+                print(budgets, tps, flush=True)
+    write("pgbench", {"what": " ".join((pgbench.__doc__ or "").split()), "version": version,
+                      "seconds": seconds, "per_second_by_budgets": rows})  # fmt: skip
 
 
 # --- a real crash ------------------------------------------------------------------------
@@ -333,12 +373,12 @@ def stale() -> None:
 
 
 RUNS: dict[str, Callable[[], None]] = {
-    "kill": kill, "planted": planted, "empty": empty, "stale": stale,
+    "kill": kill, "planted": planted, "empty": empty, "stale": stale, "pgbench": pgbench,
 }  # fmt: skip
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["load"]:
-        timed(sys.argv[2:])
+    if sys.argv[1:2] in (["load"], ["group"]):
+        timed(sys.argv[2:], sys.argv[1])
     elif len(sys.argv) == 2 and sys.argv[1] in RUNS:
         RUNS[sys.argv[1]]()
     else:

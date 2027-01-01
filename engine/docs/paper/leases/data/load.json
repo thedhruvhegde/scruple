@@ -1,6 +1,6 @@
 {
  "command": "sh docs/paper/leases/runs.sh",
- "at": "2027-01-01T11:59:06+00:00",
+ "at": "2027-01-01T11:55:06+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,9 +8,9 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   5.31,
-   3.32,
-   2.66
+   3.14,
+   2.81,
+   2.42
   ]
  },
  "runs": [
@@ -2905,55 +2905,6 @@
    "load_after": 3.14,
    "nice": 5,
    "at": 1798804506
-  },
-  {
-   "case": "alone@20000",
-   "rate": 20000,
-   "n": 60000,
-   "approved": 60000,
-   "workers": 1,
-   "per_second": 19996,
-   "from_schedule_us": {
-    "p50": 4.229,
-    "p99": 3838.045,
-    "p99.9": 8934.114,
-    "max": 10875.955
-   },
-   "service_us": {
-    "p50": 3.849,
-    "p99": 26.451,
-    "p99.9": 161.878,
-    "max": 8091.263
-   },
-   "load_before": 4.63,
-   "load_after": 4.98,
-   "nice": 5,
-   "at": 1798804743
-  },
-  {
-   "case": "sqlite_group@20000",
-   "rate": 20000,
-   "n": 60000,
-   "approved": 60000,
-   "workers": 1,
-   "per_second": 19997,
-   "groups": 20679,
-   "from_schedule_us": {
-    "p50": 201.927,
-    "p99": 4252.954,
-    "p99.9": 6265.373,
-    "max": 7633.63
-   },
-   "service_us": {
-    "p50": 118.017,
-    "p99": 1357.963,
-    "p99.9": 4131.856,
-    "max": 6921.477
-   },
-   "load_before": 4.98,
-   "load_after": 5.31,
-   "nice": 5,
-   "at": 1798804746
   }
  ]
 }

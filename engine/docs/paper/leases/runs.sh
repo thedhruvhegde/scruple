@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every timed run in the paper: three rounds in the same order, one run at a time, about 40
+# Every timed run in the paper: three rounds in the same order, one run at a time, about 55
 # minutes. From engine/, with the environment active. $HEAVY may hold a wrapper command.
 set -e
 run() { $HEAVY python docs/paper/leases/experiments.py load "$@"; }
@@ -19,8 +19,11 @@ for round in 1 2 3; do
 done
 # can the background thread sign and write for as long as it takes?
 for round in 1 2 3; do run lease@40000:25 lease@60000:25; done
-# one transaction for all the payments that are due, and a lease without its background thread
+# a later session: one transaction for all the payments that are due, next to a lease and a
+# lease without its background thread
+group() { $HEAVY python docs/paper/leases/experiments.py group "$@"; }
 for round in 1 2 3; do
-  run alone@20000:50 sqlite_group@20000:50
-  run postgres_group@20000:50 sqlite_group@100000:10 postgres_group@100000:10
+  group lease@20000:50 alone@20000:50
+  group sqlite_group@20000:50 postgres_group@20000:50
+  group sqlite_group@100000:10 postgres_group@100000:10
 done

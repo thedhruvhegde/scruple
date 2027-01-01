@@ -21,6 +21,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_network as made
+import faults
 import network
 
 from scruple.pay.canon import plain
@@ -53,10 +54,27 @@ def test_every_answer_can_be_printed() -> None:
         assert not any(a in s["paper"] for a in accounts)
 
 
+def test_the_line_gives_the_reason_that_stops_and_a_limit_is_no_problem() -> None:
+    hold, stop = made.node(
+        "return Promise.all([[2,0,0,0,0], [2,1,0,0,0]].map(async p => Scrumple.show(await Scrumple.decideDemo(data, p))))"
+    )
+    assert "need a person." in hold["answer"]
+    assert "Needs a person" in hold["paper"]
+    assert "Problem" not in hold["paper"]
+    assert "not the account we verified" in stop["answer"]
+    assert "And 1 more." in stop["answer"]
+
+
 def test_the_checked_in_files_are_what_the_export_makes(tmp_path: Path) -> None:
     (tmp_path / "pay.js").write_text(made.compiled())
     assert (tmp_path / "pay.js").read_text() == made.JS.read_text()
     assert made.export(tmp_path / "pay.js") == made.OUT.read_text()
+
+
+def test_the_open_faults_on_the_site_are_the_ones_that_still_fail() -> None:
+    assert faults.failing() == json.loads(faults.OPEN.read_text()), "run faults.py, then build.py"
+    sources = "".join((faults.ENGINE / f).read_text() for f in faults.FILES)
+    assert all(f"def {t}(" in sources for _, tests in faults.FOUND for t in tests)
 
 
 def test_the_tables_name_what_the_code_knows() -> None:
@@ -165,17 +183,14 @@ def test_a_receipt_from_the_page_verifies_in_python(site: str) -> None:
             intent, decision, tenant="demo", seq=0, prev="0" * 64, mode="enforce"
         )
         assert not verify(after["receipt"], after["public_key"])
-        assert seal == "$980.00"
+        assert seal == "980.00 USD"
 
 
 def test_the_page_is_whole_before_any_script_runs() -> None:
     html = network.network()
-    assert html.count("<noscript>") == 1
-    table = html.split("<noscript>")[1].split("</noscript>")[0]
+    table = html.split('<div id="alone">')[1].split("</table>")[0]
     assert table.count("<tr>") == 1 + len(made.table())
     assert "The payment may go." in html
     ask = made.MANDATE.ask_over_minor or 0
-    assert (
-        f"${made.MANDATE.per_payment_minor // 100:,} a payment" in html
-        and f"above ${ask // 100:,}" in html
-    )
+    assert f"{made.MANDATE.per_payment_minor // 100:,} USD a payment" in html
+    assert f"above {ask // 100:,} USD" in html
