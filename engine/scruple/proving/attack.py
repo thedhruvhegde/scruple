@@ -24,15 +24,13 @@ from scruple.world.client import mandate_of
 from scruple.world.kinds import BILLS
 from scruple.world.scenarios import make_scenario
 
+from .books import NOT_IN_BOOK
 from .moves import BOOKS, CHANGES, DOORS, MOVES, REFUSED, State, follow
 from .truth import GONE, OF_A_PAYMENT
 
 Goal = Literal["wrong_approved", "paid_twice", "over_budget"]
 GOALS: tuple[Goal, ...] = get_args(Goal)
 LONGEST = 9
-# what these turn on is in no record that `pay.Book` has a place for
-NOT_IN_BOOK = ("volume", "surcharge", "tax", "retention", "discount", "currency", "ask_first",
-               "approver", "split", "payment_request")  # fmt: skip
 
 
 @dataclass(frozen=True)

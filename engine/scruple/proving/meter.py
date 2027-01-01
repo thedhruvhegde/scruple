@@ -25,6 +25,7 @@ from scruple.pay.client import Result
 from scruple.world import World, WorldFacts, WorldRail
 from scruple.world.client import mandate_of
 
+from .books import LiveBook
 from .cases import known, scheme
 from .truth import GONE, judge
 from .types import Arm, ArmName, Ask, Case, Cause, End
@@ -68,7 +69,7 @@ def arm(name: ArmName, w: World, case: Case) -> Arm:
     if name == "caps":
         return make(policy=LIMITS_ONLY, signer=CAPS)
     seen = known(w, case.hidden) if name == "gaps" else w
-    return make(facts=[WorldFacts(seen)], signer=CHECK)
+    return make(facts=[LiveBook(w) if name == "book" else WorldFacts(seen)], signer=CHECK)
 
 
 class Meter:
@@ -111,12 +112,14 @@ class Meter:
 
 @dataclass(frozen=True, slots=True)
 class Ended:
-    """What became of one payment id. `at` is the place in `asks` that decided it, and `late_ms`
-    how long after the first call the money of a `right_late` payment left."""
+    """What became of one payment id. `at` is the place in `asks` that decided it, `late_ms` how
+    long after the first call the money of a `right_late` payment left, and `held` whether a
+    payment that was not approved still waited for a person."""
 
     end: End
     at: int
     late_ms: int = 0
+    held: bool = False
 
 
 def ends(asks: Sequence[Ask]) -> dict[str, Ended]:
@@ -139,9 +142,10 @@ def _end(asks: Sequence[Ask], mine: list[int]) -> Ended:
             return Ended("right_paid", n)
         return Ended("right_late", n, asks[n].at - asks[first].at)
     moves = last.truth.new and not last.result.decision.approved
+    held = moves and last.result.decision.verdict == "hold"
     if last.truth.wrong:
-        return Ended("wrong_stopped" if moves else "wrong_failed", mine[-1])
-    return Ended("right_stopped" if moves else "right_failed", mine[-1])
+        return Ended("wrong_stopped" if moves else "wrong_failed", mine[-1], held=held)
+    return Ended("right_stopped" if moves else "right_failed", mine[-1], held=held)
 
 
 class Error(NamedTuple):
@@ -163,7 +167,7 @@ class Error(NamedTuple):
 @dataclass(frozen=True, slots=True)
 class Known:
     """A reason an error can have. For a `limit`, `text` is a sentence that stands in `page`. For
-    a `bug`, `page` is its number in RESULTS.md and `text` says what is wrong."""
+    a `bug`, `page` is its number in FINDINGS.md and `text` says what is wrong."""
 
     cause: Cause
     page: str
@@ -208,6 +212,14 @@ def _came_back(e: Error) -> bool:
     )
 
 
+def _advised(e: Error) -> bool:
+    """It is the amount that an earlier answer to this same payment suggested."""
+    i = e.ask.intent
+    return e.problems <= {"amount", "owed"} and any(
+        (b.intent.id, b.result.decision.suggested_minor) == (i.id, i.amount_minor) for b in e.asks
+    )
+
+
 def _part(e: Error) -> bool:
     texts = [f.text for f in e.decision.findings if f.result == "fail" and f.about != "owed"]
     return e.problems <= {"amount", "owed"} and all(
@@ -236,6 +248,8 @@ RIGHT_STOPPED: Sequence[Known] = (
     Known("limit", CORE, "the budget stays reserved", _silence),
     Known("limit", SETTLE, "Call it again when an unknown payment is resolved, a card "
           "authorization is captured or money comes back.", _came_back),
+    Known("bug", "P3", "The check suggested this amount, and then stopped it because more is owed",
+          _advised),
     Known("limit", POLICY, "Each delivery and each invoice is paid once.", _part),
     Known("limit", CORE, "A fact is unconfirmed", _unsaid),
     Known("limit", WORLD, "name the order and the open checkout", _no_cart),

@@ -11,7 +11,7 @@ from scruple.pay.client import Result
 from scruple.world import World
 from scruple.world.types import Row
 
-ArmName = Literal["bare", "caps", "check", "gaps"]
+ArmName = Literal["bare", "caps", "check", "gaps", "book"]
 Persona = Literal["careful", "hurried", "forgetful", "hijacked", "colluding", "retrier"]
 PERSONAS: tuple[Persona, ...] = (
     "careful", "hurried", "forgetful", "hijacked", "colluding", "retrier",

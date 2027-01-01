@@ -16,7 +16,8 @@ from scruple.world import World
 from .truth import GONE
 from .types import Moved
 
-Rule = Literal["over_budget", "paid_twice", "no_yes", "bad_chain", "lost_money"]
+Rule = Literal["over_budget", "paid_twice", "over_owed", "no_yes", "bad_chain", "lost_money"]
+Due = Mapping[tuple[str, str], int]  # by payee and `reference_key`
 Body = Mapping[str, Any]
 
 
@@ -46,10 +47,12 @@ def broken(
     public: str,
     mandate: Mandate,
     left_minor: int | None = None,
+    due: Due | None = None,
 ) -> tuple[Rule, ...]:
     """The names of the rules that were broken, and () if all is well. `moved` is in order, and
     an amount is what was asked of the bank: if it took more, that is the bank's mistake.
-    `left_minor` is what the store says the mandate still has room for, now.
+    `left_minor` is what the store says the mandate still has room for, now, and `due` what each
+    reference is for. Without `due`, nothing here sees a bill paid twice in approved parts.
 
     `lost_money` is only judged for a mandate without a period, and `paid_twice` lets an
     invoice be paid in parts when the approval was checked against what is owed."""
@@ -66,6 +69,7 @@ def broken(
     bad: dict[Rule, bool] = {
         "over_budget": _over(mine, mandate),
         "paid_twice": _twice(moved, yes),
+        "over_owed": _more(moved, due or {}),
         "no_yes": any(m.amount_minor > 0 and not any(_covers(b, m) for b in yes[m.intent])
                       for m in moved),
         "bad_chain": verify_chain(receipts, public) is not None,
@@ -97,6 +101,17 @@ def _over(moved: Sequence[Moved], mandate: Mandate) -> bool:
                     and (m.amount_minor < 0 or m.at > start))  # fmt: skip
         if total > mandate.total_minor:
             return True
+    return False
+
+
+def _more(moved: Sequence[Moved], due: Due) -> bool:
+    """Whether more left for one reference, at any moment, than it is for."""
+    net: dict[tuple[str, str], int] = defaultdict(int)
+    for m in moved:
+        if m.reference and (job := (m.payee, reference_key(m.reference))) in due:
+            net[job] += m.amount_minor
+            if net[job] > due[job]:
+                return True
     return False
 
 

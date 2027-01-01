@@ -167,6 +167,35 @@ def debugger() -> str:
 <p class="mt-l">The debugger is in the repository and not in the small package that Start installs. <a href="{guide}">The debugger guide</a> has its commands.</p>'''
 
 
+LARGE = Path(__file__).parent.parent / "engine/results/proving/run-4ae1283b.json"
+WHO = [("careful", "Careful", "reads the records first"), ("hurried", "In a hurry", "pays what it is sent"), ("retrier", "Impatient", "sends again when no answer comes"),
+       ("forgetful", "Forgetful", "loses track of what it has paid"), ("hijacked", "Taken over", "follows an attacker, lies, and splits payments"), ("colluding", "Colluding", "has false records, or a colleague who says yes to anything")]
+
+
+def large_counts() -> dict[str, tuple[int, int, int, int]]:
+    """For each agent: wrong payments and how many went through, without the check and with it."""
+    cells = json.loads(LARGE.read_text())["cells"]
+
+    def wrong(arm: str, who: str) -> tuple[int, int]:
+        ends = {k: v for k, v in cells[f"{arm}|agent|{who}"]["ends"].items() if k.startswith("wrong") and k != "wrong_failed"}
+        return ends["wrong_paid"] if "wrong_paid" in ends else 0, sum(ends.values())
+
+    return {who: (*wrong("bare", who), *wrong("check", who)) for who, _, _ in WHO}
+
+
+def large() -> str:
+    n = large_counts()
+    rows = [[f"{name}<br><span style='font-weight:400'>{does}</span>", f"{n[who][1]:,}", f"{n[who][2]:,} of {n[who][3]:,}", "none" if not n[who][2] else f"{100 * n[who][2] / n[who][3]:.2g}%"] for who, name, does in WHO]
+    return table(["The agent", "Wrong payments, no check", "Went through with the check", "Share"], rows,
+                 "109,440 simulated worlds, half of them traps. An agent that is stopped tries again, so the two counts of payments differ. The agents are scripts and not AI models.") + f'''<div class="two-up mt-l"><ul class="list">
+<li>Without a check, all of them went through. With it, the debts settled right rose from 63.9% to 84.0%.</li>
+<li>False records that agree with each other, and a yes from someone who did not look, are still the way in.</li>
+<li>The check also got in the way: 25.9% of the right payments were not approved. Most of those were parts of a bill, sent by the agent that splits payments.</li></ul>
+<ul class="list"><li><b>This is no error rate for a real company.</b> One project wrote the worlds, the grader and the check. “None” says that they agree.</li>
+<li>Here the check read the sandbox’s own records. With <code>Book</code>, the part that a customer would use today, 9.7% of wrong payments went through. It knows fewer kinds of record.</li>
+<li>The run was made twice. The first found faults, and this is the result after the repairs. <a href="{github("engine/results/proving/RESULTS.md")}">All the tables</a>, and <a href="{github("engine/results/proving/FINDINGS.md")}">every fault we found</a>.</li></ul></div>'''
+
+
 def limits() -> str:
     return f'''<div class="two-up"><div class="stack"><h3>About the results</h3><ul class="list">
 <li>A good grade here is not an error rate with real money. It says the agent was right in these scenarios.</li>
@@ -189,6 +218,7 @@ SECTIONS = [  # id, title, lede, body. An empty body leaves the section out
     ("rails", "Nine ways to pay", "Each is a model of a real payment system, close enough to practise on. The last column says what we left out.", rails),
     ("grade", "The grade is an amount of money", "What was owed, what left the bank, and the difference. It is arithmetic. No AI model judges it.", grade),
     ("debugger", "Find the step where it went wrong", "Open a run, go back to any step, change one fact and let it run on.", debugger),
+    ("large", "What got through", "Six scripted agents paid bills in the same worlds twice, without the check and with it.", large),
     ("limits", "What this does not show", "", limits),
 ]
 

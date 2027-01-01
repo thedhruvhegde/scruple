@@ -22,6 +22,7 @@ from scruple.pay import (
     Store,
 )
 from scruple.pay.client import Result
+from scruple.pay.state import reference_key
 from scruple.world.types import DAY, HOUR, MINUTE, START, Row
 
 from .bank import Bank, Crash, Fault
@@ -43,6 +44,7 @@ BOOK = Book(
     ],
     now=lambda: START,  # nothing in it depends on the time
 )
+DUE = {(o.payee, reference_key(o.id)): o.total_minor or 0 for o in BOOK.orders}
 JOBS: tuple[Row, ...] = (
     {},
     {"amount_minor": 60_000, "reference": "PO-2"},

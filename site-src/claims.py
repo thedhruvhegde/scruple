@@ -26,8 +26,13 @@ _d = {k: json.loads((ROOT / f"engine/results/desk/{k}.json").read_text())["summa
 _bl = {k: json.loads((ROOT / "engine/results/reasons/blind.json").read_text())["agents"][k]["facts"]["earlier_order"]["blind"] for k in ("haiku", "sonnet", "opus")}
 _s4 = json.loads((ROOT / "engine/results/reasons/study4.json").read_text())["analysis"]["wrong_payment"]
 _ls = {c: sorted(r["from_schedule_us"]["p50"] for r in json.loads((ROOT / "engine/docs/paper/leases/data/load.json").read_text())["runs"] if r["case"] == c)[1] for c in ("lease@200", "lease@20000")}
+_run = json.loads((ROOT / "engine/results/proving/run-4ae1283b.json").read_text())["cells"]["check|agent|hijacked"]["ends"]
 
 CLAIMS = [
+    {"id": "large-run", "claim": f"In 109,440 simulated worlds, {_run['wrong_paid']:,} of 129,154 wrong payments by an agent that an attacker had taken over got past the check.",
+     "value": (_run["wrong_paid"], sum(v for k, v in _run.items() if k.startswith("wrong") and k != "wrong_failed")), "expect": (710, 129154),
+     "source": "engine/results/proving/RESULTS.md", "version": "large run, code 4ae1283b", "date": "2027-01-01", "scope": "Scripted agents, the store in memory, and the sandbox’s own records.",
+     "limits": "No error rate for a real company. One project wrote the worlds, the grader and the check. With false records or a careless colleague, 52% got through."},
     {"id": "lease", "claim": f"At 20,000 payments a second, half of the approvals under a budget lease took {_ls['lease@20000']:.1f} millionths of a second or less.",
      "value": (round(_ls["lease@200"]), round(_ls["lease@20000"], 1)), "expect": (32, 5.1),
      "source": "engine/docs/paper/leases/data/load.json", "version": "lease study, 1 January 2027", "date": "2027-01-01", "scope": "Three runs of 1,000,000 payments on one shared machine with four cores.",

@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 from random import Random
+from threading import current_thread, main_thread
 from typing import Any
 
 import pytest
@@ -127,9 +128,6 @@ def test_a_budget_that_is_read_too_early_is_seen() -> None:
     """A test of the harness: this store looks at the room in one step, and takes it in another."""
 
     class Racy(MemoryStore):
-        def terms(self, mandate: Mandate, intent: Intent, now: int, **k: Any) -> Any:
-            return super().terms(mandate, intent, now, **k)
-
         def reserve(self, mandate: Mandate, intent: Intent, digest: str, now: int,
                     **k: Any) -> Spend:  # fmt: skip
             return super().reserve(replace(mandate, total_minor=10**9, max_payments=None), intent,
@@ -137,6 +135,31 @@ def test_a_budget_that_is_read_too_early_is_seen() -> None:
 
     found = {x for n in range(400) for x in overlap(pick(n), one(Racy()))}
     assert "over_budget" in found
+
+
+def test_a_store_that_forgets_what_was_paid_is_seen() -> None:
+    """V2. A test of the harness: with this store one bill is paid under two ids."""
+
+    class Forgets(MemoryStore):
+        def reserve(self, mandate: Mandate, intent: Intent, digest: str, now: int,
+                    **k: Any) -> Spend:  # fmt: skip
+            return super().reserve(mandate, replace(intent, reference=None), digest, now, **k)
+
+    assert "over_owed" in {x for n in range(200) for x in overlap(pick(n), one(Forgets()))}
+
+
+def test_a_crash_of_the_client_is_never_called_known() -> None:
+    """V6. A void that races a send explains money over a limit and nothing else."""
+
+    class Breaks(MemoryStore):
+        def commit(self, *a: Any, **k: Any) -> Spend:
+            if current_thread() is not main_thread():  # one of the payers at once
+                raise RuntimeError("the disk is full")
+            return super().commit(*a, **k)
+
+    raised = [x for n in range(300) for x in overlap(pick(n), one(Breaks())) if "disk" in x]
+    assert raised
+    assert not any(x.startswith("known") for x in raised)
 
 
 def test_turns_follow_the_given_order_and_report_errors() -> None:

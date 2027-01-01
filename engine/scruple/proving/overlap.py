@@ -16,9 +16,11 @@ from scruple.world.types import START
 
 from .bank import Bank, Crash, Fault
 from .invariants import broken
-from .trace import BILL, BOOK, JOBS, MANDATE, Pick, room
+from .trace import BILL, BOOK, DUE, JOBS, MANDATE, Pick, room
 
 SIGNER = Signer.from_seed(b"proving")
+# `Scrumple.void` says it cannot see another process that is sending the payment. These follow.
+OF_A_RACE = ("over_budget", "over_owed", "lost_money", "the store says")
 
 
 class Turns:
@@ -112,9 +114,15 @@ def overlap(pick: Pick, store: Callable[[], Store]) -> list[str]:
         return job
 
     def void() -> None:
-        with suppress(PayError):
+        try:
             client(turns.pause).void(wants[0].id)
-            voided.append(wants[0].id)
+        except PayError:
+            return
+        except Crash:  # perhaps after its work was done
+            spend = store().get(wants[0].id)
+            if spend is None or spend.state != "released":
+                raise
+        voided.append(wants[0].id)
 
     voided: list[str] = []
     deaths, at = pick(3), -1
@@ -136,11 +144,11 @@ def overlap(pick: Pick, store: Callable[[], Store]) -> list[str]:
         with suppress(PayError):
             after.pay(i)
     left = room(after.store, m, START)
-    out += broken(bank.moved, after.receipts, SIGNER.public, m, left)
+    out += broken(bank.moved, after.receipts, SIGNER.public, m, left, DUE)
     real = m.total_minor - sum(x.amount_minor for x in bank.moved) - bank.extra
     if left != max(real, 0):
         out.append(f"the store says {left} is left, and {real} is")
-    if any(x.intent in voided for x in bank.moved) and "paid_twice" not in out:
-        # `Scrumple.void` says it cannot see another process that is sending the payment
-        out = [f"known: voided while it was being sent, {x}" for x in out]
+    if any(x.intent in voided for x in bank.moved):
+        out = [f"known: voided while it was being sent, {x}" if x.startswith(OF_A_RACE) else x
+               for x in out]  # fmt: skip
     return out

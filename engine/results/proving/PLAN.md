@@ -93,3 +93,27 @@ All of these were made on 1 January 2027 before 11:30 UTC, after trials on block
 - **The bugs P1 and P2** (see RESULTS.md) were found in the trials. The run is made with both still in the code.
 - **Started twice** (added at 11:45 UTC). The first five blocks were run and then thrown away, because two kinds of stopped right payments had no cause in the table of causes. One is a transfer that the bank sent back later: the agent asked again and was stopped, since nobody had called `settle`. The other is a yes given to an earlier payment id. Two rows were added to that table. The code that decides, the worlds and the agents are the same, and the hash of the logs of blocks 0 to 4 must come out the same in the second run.
 - **Started a third time** (added at 11:57 UTC). In block 16 the world's own careful agent crashed: the bank refused both a refund and a dispute for a transfer that it had not moved yet (world 15012, without the check). An agent that crashes now stops where it is, its world is graded as it stands, and the run prints a line that we count. Blocks 0 to 19 but not 16 were done, and are done again. Nothing else changed, so their hashes must come out the same.
+
+## After the run (12:40 UTC)
+
+- All 120 blocks ran, 633,326 payments. The hashes of blocks 0 to 19, without 16, came out the same as in the earlier tries, and block 77, run again at the end, did too.
+- One error had no cause in the table: world 84506. It was looked at by hand. A shop had taken 16.96 dollars more than was approved, and nobody told Scrumple, which `settle` is for. So a later payment went 2.03 over the budget. It is a limit that `settle` names.
+- The careful agent crashed in 5 worlds of 109,440, and they are graded as they stood.
+
+## A second run, on repaired code (written at 13:05 UTC, before its first block)
+
+The first run, `run-fb2a9ad5.json`, was made with the bugs of [FINDINGS.md](FINDINGS.md) in the code. They have been repaired, so all 120 blocks run again on the same seeds. The first result is kept in [RESULTS-fb2a9ad5.md](RESULTS-fb2a9ad5.md). The worlds, the agents, the truth and the intervals are as before. Four things about the counting change, after two reviews of the first run:
+
+- **A new way of paying, `book`**, in every fourth block. It is the check with `pay.Book`, the records code that customers use, in place of `WorldFacts`, which belongs to the sandbox. Each question gets a new `Book` made from the world's records. It has no place for contracts, approvers, open checkouts or the budget of a team. Nothing was changed in it for this run.
+- **Held and stopped are told apart** at the last ask. The first run added them together and called both "stopped".
+- **Advice that we then stopped is a bug (P3), not a limit.** The first run filed 3,511 such payments under "each invoice is paid once": 1,641 of the careful agent and 1,870 of the forgetful one.
+- **`reconcile` reports `not_approved`** too, and the first run missed that word. It found all the money sellers took, not 99.70% of it.
+
+Trials for this were blocks 900 to 903.
+
+### After the second run (13:55 UTC)
+
+- All 120 blocks ran: 653,873 payments, in `run-4ae1283b.json`. There are more than in the first run because an agent that is stopped tries again under a new id. Another run of the same repaired code, made at the same time with the first counting, was ended after 74 blocks. In the 55 of them without the `book` arm the hashes are the same.
+- No payment is filed under P1, P2 or P3 any more.
+- World 84506 is still "unsorted", once with every record and once with records missing. It is the same payment, and the same limit, as in the first run.
+- Two more faults, J-D9 and J-D10, were found while this run was going. They are in the service, which this run does not use.

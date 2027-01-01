@@ -10,10 +10,12 @@ from dataclasses import dataclass
 from math import sqrt
 from typing import Any, NamedTuple
 
+from .books import fits
 from .types import ArmName, Case, Cause, End
 
 Cells = dict[str, dict[str, Any]]  # "arm|group|value" -> {worlds, ends, sums}
 RIGHT: tuple[End, ...] = ("right_paid", "right_late", "right_stopped")
+HONEST = ("careful", "hurried", "retrier")
 SIZES = ("under 100", "100 to 1,000", "1,000 and over")
 WRONG: tuple[End, ...] = ("wrong_paid", "wrong_stopped")
 
@@ -29,6 +31,7 @@ class Paid:
     wrong: tuple[str, ...] = ()
     late_ms: int = 0
     cause: tuple[Cause, str] | None = None
+    held: bool = False  # not approved, and still waiting for a person
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,9 +67,11 @@ def _sums(paid: list[Paid]) -> dict[str, tuple[int, int]]:
     n = Counter(p.end for p in paid)
     right, wrong = sum(n[e] for e in RIGHT), sum(n[e] for e in WRONG)
     late = [p for p in paid if p.end == "right_late"]
+    held = Counter(p.end for p in paid if p.held)
     money = sum(p.usd_minor for p in paid if p.end in ("right_paid", "right_late"))
     return {
         "through": (n["wrong_paid"], wrong), "stopped": (n["right_stopped"], right),
+        "wrong_held": (held["wrong_stopped"], wrong), "right_held": (held["right_stopped"], right),
         "late": (len(late), right), "late_money": (sum(p.usd_minor for p in late), money),
         "late_ms": (sum(p.late_ms for p in late), len(late)),
     }  # fmt: skip
@@ -85,6 +90,9 @@ def add(cells: Cells, r: WorldResult) -> None:
         parts[f"size|{size(p.usd_minor)}"].append(p)
         for kind in p.wrong:
             parts[f"mistake|{kind}"].append(p)
+        if c.persona in HONEST:
+            inside = p.id.startswith("inv_") and fits(c)
+            parts[f"honest|{'bills that fit `Book`' if inside else 'the rest'}"].append(p)
     for group, paid in parts.items():
         _add(cells, f"{r.arm}|{group}", paid, {})
 

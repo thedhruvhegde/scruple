@@ -3,7 +3,7 @@
     python -m scruple.proving.run next --seconds 100   # blocks not done yet, for so long
     python -m scruple.proving.run block 17
     python -m scruple.proving.run show 17 check       # every call in world 17
-    python -m scruple.proving.run report
+    python -m scruple.proving.run report               # or: report FILE, of older code
 
 Run `next` in two shells for two processes. A block that dies leaves nothing behind. The result
 file is named after the code that made it, so results of different code never mix."""
@@ -37,12 +37,12 @@ ROOT = Path(__file__).parents[1]
 OUT = ROOT.parent / "results" / "proving"
 BLOCKS = 120
 CODE = {
-    "pay": "canon client decide model receipt reconcile state",
+    "pay": "canon client decide model receipt reconcile records state",
     "world": "agents bank build claims client commerce facts faults grade inputs kernel kinds "
              "payment people railrules rails scenarios types",
-    "proving": "cases meter people run tally truth types",
+    "proving": "books cases meter people run tally truth types",
 }  # fmt: skip
-TOOK = ("more_than_approved", "charged_twice", "no_receipt")
+TOOK = ("more_than_approved", "charged_twice", "no_receipt", "not_approved")
 EXAMPLES = 3
 
 
@@ -87,7 +87,7 @@ def world(n: int, arms: Sequence[ArmName]) -> Iterator[tuple[WorldResult, str]]:
             paid.append(Paid(
                 id, e.end, a.intent.rail, a.truth.amount_minor or a.intent.amount_minor,
                 a.truth.wrong, e.late_ms,
-                cause(name, c, m.asks, e, m.full) if sort else None))  # fmt: skip
+                cause(name, c, m.asks, e, m.full) if sort else None, e.held))  # fmt: skip
         g = w.control.grade()
         bare = g.loss_minor if name == "bare" else bare
         yield WorldResult(n, name, c, tuple(paid), len(m.asks), g.loss_minor,
@@ -119,7 +119,7 @@ def show(n: int, name: ArmName) -> Iterator[str]:
 def block(b: int) -> dict[str, Any]:
     arms: tuple[ArmName, ...] = ("bare", "check", "gaps")
     if b % 4 == 0:
-        arms += ("caps",)
+        arms += ("caps", "book")
     cells: Cells = {}
     errors: dict[str, Any] = {}
     heads = sha256()
@@ -169,6 +169,7 @@ def _locked(file: Path, part: str = "", wait: bool = True) -> Iterator[bool]:
 
 
 def save(file: Path, new: dict[str, Any]) -> None:
+    file.parent.mkdir(parents=True, exist_ok=True)
     with _locked(file):
         data = load(file)
         if set(data["done"]) & set(new["done"]):
@@ -206,7 +207,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     look = sub.add_parser("show")
     look.add_argument("world", type=int)
     look.add_argument("arm", choices=get_args(ArmName), nargs="?", default="check")
-    sub.add_parser("report")
+    sub.add_parser("report").add_argument("file", type=Path, nargs="?", help="a result file")
     a = p.parse_args(argv)
     file = path(a.out)
     if a.do == "block":
@@ -221,7 +222,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         from .report import report
 
-        (a.out / "RESULTS.md").write_text(report(load(file)))
+        if not (found := a.file or file).exists():
+            raise SystemExit(f"There is no {found}. Run a block first, or name a file.")
+        (a.out / "RESULTS.md").write_text(report(load(found)))
     return 0
 
 

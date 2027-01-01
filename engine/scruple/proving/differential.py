@@ -56,7 +56,7 @@ from .invariants import broken
 from .languages import disagreements, question
 from .leasing import lease_run
 from .overlap import overlap
-from .trace import BOOK, Client, Make, Seen, Step, Trace, play, trace_from
+from .trace import BOOK, DUE, Client, Make, Seen, Step, Trace, play, trace_from
 
 SIGNER = Signer.from_seed(b"proving")
 
@@ -215,24 +215,22 @@ def postgres(trace: Trace, db: SqlDb) -> list[str]:
     return unlike(play(trace, memory(tenant=tenant)), play(trace, make))
 
 
-# Where the service is meant to differ, and how `remote` allows for it. Anything else is a bug.
-ALLOWED = {
-    "failed, voided or less than approved keeps its budget": "`Keeps`; API.md, After the payment",
-    "a person's yes sets the money aside at once": "`fair`; API.md, When a person has to decide",
-    "a payment that was made keeps its first verdict": "`same`; API.md, Ask before you pay",
-    "a person approves with another key": "`Remote.approve`; API.md, the table of roles",
-    "only the bank's feed reports a refund": "`fair`; `RemoteScrumple` has no `refund`",
-    "an id belongs to the first details it was asked about": "`fair`; API.md, `intent_reused`",
-    "a hold, and a yes to it, last one day": "`fair`; API.md, `hold_expired`",
-    "another mandate is `not_found`, not a stop": "`fair`; API.md, `not_found`",
-    "a hold keeps the reasons it was opened with": "`same`; `Core._hold`",
-    "a payment that was never approved can be voided, which does nothing": "`same`; finding J-D6",
-    "an unknown payment is `not_found`, not `unknown_intent`": "`remote`; API.md, `not_found`",
-}
+# Where the service is meant to differ, and what allows for it. Anything else is a bug.
+# - failed, voided or less than approved keeps its budget: `Keeps`; API.md, After the payment
+# - a person's yes sets the money aside at once: `fair`; API.md, When a person has to decide
+# - a payment that was made keeps its first verdict: `same`; API.md, Ask before you pay
+# - a person approves with another key: `Remote.approve`; API.md, the table of roles
+# - only the bank's feed reports a refund: `fair`; `RemoteScrumple` has no `refund`
+# - an id belongs to the first details it was asked about: `fair`; API.md, `intent_reused`
+# - a hold, and a yes to it, last one day: `fair`; API.md, `hold_expired`
+# - another mandate is `not_found`, not a stop: `fair`; API.md, `not_found`
+# - a hold keeps the reasons it was opened with: `same`; `Core._hold`
+# - voiding a payment that was never approved does nothing: `same`; finding J-D6
+# - an unknown payment is `not_found`, not `unknown_intent`: `same`; API.md, `not_found`
 
 
 def fair(trace: Trace) -> Trace:
-    """The trace without what `ALLOWED` names."""
+    """The trace without the steps that are meant to differ."""
     first: dict[str, Step] = {}
     steps, spent = [], 0
     for s in trace.steps:
@@ -275,7 +273,8 @@ def remote(trace: Trace, company: Callable[[], Make]) -> list[str]:
 
 def rules(trace: Trace) -> list[str]:
     seen = play(trace, memory())
-    return list(broken(seen.moved, seen.receipts, SIGNER.public, trace.mandate, seen.left_minor))
+    return list(broken(seen.moved, seen.receipts, SIGNER.public, trace.mandate, seen.left_minor,
+                       DUE))  # fmt: skip
 
 
 def ts(numbers: Iterable[int]) -> Iterator[tuple[int, list[str]]]:

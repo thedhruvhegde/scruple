@@ -6,7 +6,7 @@ from dataclasses import replace
 from scruple.pay import Intent, Mandate, MemoryStore, Outcome, Receipt, Scrumple, Signer
 from scruple.proving.bank import Bank
 from scruple.proving.invariants import broken, moved_in
-from scruple.proving.trace import BILL, BOOK, MANDATE
+from scruple.proving.trace import BILL, BOOK, DUE, MANDATE
 from scruple.proving.types import Moved
 from scruple.world import World, WorldRail
 from scruple.world.scenarios import make_scenario
@@ -74,6 +74,17 @@ def test_one_bill_under_two_ids_is_paid_twice_when_nobody_said_what_is_owed() ->
     bare = Scrumple(MANDATE, signer=SIGNER, now=lambda: START)
     bare.authorize(BILL)
     assert "paid_twice" in rules([ONE, replace(ONE, intent="b")], bare.receipts)
+
+
+def test_a_bill_paid_twice_in_approved_parts() -> None:
+    """V2. The approvals agree with each other, so only what is owed shows it."""
+    again = replace(REST, intent="d", at=START + 2)
+    yes = (*asked(PART, REST), *asked(again))  # the second shop forgot what was paid
+    for moved, bad in (([PART, REST], False), ([PART, REST, again], True),
+                       ([PART, REST, back(REST), again], False)):  # fmt: skip
+        found = broken(moved, yes, SIGNER.public, MANDATE, None, DUE)
+        assert ("over_owed" in found) is bad
+        assert "paid_twice" not in found
 
 
 def test_the_budget_for_life_and_by_period() -> None:

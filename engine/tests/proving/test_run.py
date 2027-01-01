@@ -45,7 +45,18 @@ def test_blocks_add_up_in_any_order_and_none_goes_in_twice(tmp_path: Path) -> No
     assert data(a) == before
     assert run.main(["--out", str(a), "report"]) == 0
     text = (a / "RESULTS.md").read_text()
+    assert "Careful, hurried and retrying agents" in text
     assert "simulated" in text and "in 24 worlds" in text and "nan" not in text
+
+
+def test_a_report_of_older_code_and_of_nothing(tmp_path: Path) -> None:
+    """T3. The name of a result follows the code, so an older one has to be named."""
+    with pytest.raises(SystemExit, match=r"There is no .*run-"):
+        run.main(["--out", str(tmp_path), "report"])
+    assert run.main(["--out", str(tmp_path), "block", "1"]) == 0
+    (file,) = tmp_path.glob("run-*.json")
+    old = file.rename(tmp_path / "old.json")
+    assert run.main(["--out", str(tmp_path), "report", str(old)]) == 0
 
 
 def test_a_block_that_dies_leaves_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
