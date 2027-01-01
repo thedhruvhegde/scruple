@@ -43,6 +43,8 @@ class Seen(Protocol):
 
     def paid(self, payee: str, reference: str) -> int: ...
 
+    def unnamed(self, payee: str) -> tuple[Spend, ...]: ...
+
 
 @dataclass(frozen=True, slots=True)
 class Account:
@@ -448,8 +450,11 @@ class _Sum:
         return max(total, 0)
 
     def advance(self, names: set[str]) -> int:
-        """Paid on the order itself, or on a bill we have no record of."""
-        known = {_key(x.id) for x in self.book.invoices if x.payee in self.ids}
+        """Paid on the order itself, on a bill we have no record of, or on a bill for it that
+        was withdrawn later: the supplier may send the same bill again under a new number."""
+        bills = [x for x in self.book.invoices if x.payee in self.ids]
+        known = {_key(x.id) for x in bills if x.status == "open"}
+        names = names | {_key(x.id) for x in bills if x.order and _key(x.order) in names}
         return self.paid(
             (p for p in self.book.paid if p.payee in self.ids
              and ((p.order is not None and _key(p.order) in names
@@ -473,6 +478,7 @@ class _Sum:
             self.why.append(f"it is billed on {bills[0].id}, so pay that")
         else:
             self.due = total - self.advance(names) - self.held(o)
+            self.loose(0, self.due)
 
     def held(self, o: Order) -> int:
         if o.held_back_minor > 0:
@@ -521,6 +527,25 @@ class _Sum:
                 sent = money(p.amount_minor, p.currency)
                 self.ask(f"{sent} went to this payee on {_day(p.at)} with no reference. "
                          f"Check it was not for {self.ref}")  # fmt: skip
+        self.loose(bill.issued_at)
+
+    def loose(self, since: int, only: int | None = None) -> None:
+        """Ask about our own payments to this payee that a person let through and that no
+        record explains: one of them may have been for this. `only`: of this amount."""
+        if self.store is None:
+            return
+        records: list[Invoice | Order] = [*self.book.invoices, *self.book.orders]
+        docs = {_key(x.id) for x in records if x.payee in self.ids}
+        for s in (s for p in sorted(self.ids) for s in self.store.unnamed(p)):
+            named = s.reference is not None and _key(s.reference) in docs
+            if named or s.intent == self.intent.id or s.at < since or only not in (
+                None, s.net_minor):  # fmt: skip
+                continue
+            sent = money(s.net_minor, s.currency, s.scale)
+            how = f"for {s.reference}, which is not on our records" if s.reference else (
+                "with no reference")  # fmt: skip
+            self.ask(f"{sent} went to this payee on {_day(s.at)} {how}. "
+                     f"Check it was not for {self.ref}")  # fmt: skip
 
     def credit(self, bill: Invoice) -> int:
         total = 0

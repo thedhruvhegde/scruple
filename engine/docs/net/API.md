@@ -91,6 +91,7 @@ ask_for_desk    # "status": "approved", "fresh": true
 |---|---|
 | `status` | `approved`, `held` or `stopped`. Always HTTP 200: a stop is an answer, not an error. |
 | `fresh` | `true` once for each approval. **Send the money only when it is `true`.** |
+| `released_before` | `true` when a person gave this payment's budget back after an earlier approval. If your bank can be asked about a payment, ask before you send: the first try may have moved the money. |
 | `replayed` | `true` when this is the stored answer to the same question. |
 | `decision.findings` | What was compared, who said it, and the result: `ok`, `ignored` (that source has no say), `waived` (a person accepted it), or a problem: `fail`, `conflict` or `missing`. `text` is the reason. |
 | `decision.expires_at` | Ten minutes after the decision. Ask again after that. |
@@ -350,6 +351,7 @@ credential (401, 403) and a rate limit (429, with `Retry-After`) answer `{"detai
 | `link_used` | 410 | The approval link was already used. |
 | `links_off` | 503 | The service has no key for approval links. |
 | `bad_action` | 422 | Choose approve or reject. |
+| `already_sent` | 409 | You told us that your bank or provider had this payment, so it cannot be voided. Report what became of it instead. |
 | `still_valid` | 409 | The approval can still be used. Release it after it expires. |
 | `already_settled` | 409 | The money has moved, so the budget cannot be released. |
 | `nothing_held` | 409 | No budget is set aside for this payment. |

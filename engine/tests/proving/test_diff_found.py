@@ -12,8 +12,8 @@ from typing import cast
 import pytest
 
 from scruple.net.model import Caller
-from scruple.pay import Intent, Outcome, Term, decide
-from scruple.proving.bank import Bank, Crash
+from scruple.pay import Intent, Outcome, PayError, Term, decide
+from scruple.proving.bank import Bank, Crash, Fault
 from scruple.proving.differential import Remote, memory, service
 from scruple.proving.languages import disagreements
 from scruple.proving.trace import BILL, MANDATE, Make
@@ -159,3 +159,39 @@ def test_half_an_emoji_in_a_term_is_no_reason_to_raise() -> None:
     intent = {"id": "a", "agent": "x", "mandate": "m", "amount_minor": 1, "currency": "USD",
               "payee": "oak", "lines": [], "facts": {}}  # fmt: skip
     assert disagreements([{"intent": intent, "terms": [term], "now": START}]) == []
+
+
+@pytest.mark.parametrize("first", ["pending", None])
+def test_a_payment_that_reached_the_bank_is_not_voided_when_the_bank_forgets_it(
+    company: Callable[[], Make], first: Fault | None
+) -> None:
+    """J-D9. The service was told that the bank has the payment. The bank then forgets it, and
+    the agent voids it and pays again. `Scrumple` refuses the void. Over the service it was
+    signed as never sent, and a pending payment was then made a second time."""
+    faults: dict[int, Fault] = {1: "forget"}
+    if first:
+        faults[0] = first
+    for make in (memory(), company()):
+        bank = Bank(lambda: START, faults)
+        pay = make(MANDATE, bank, lambda: START)
+        pay.pay(BILL)
+        with pytest.raises(PayError, match="had this payment"):
+            pay.void(BILL.id)
+        pay.pay(BILL)
+        assert [m.amount_minor for m in bank.moved] == [10_000]
+
+
+def test_a_lost_request_is_not_sent_after_the_mandate_ended(company: Callable[[], Make]) -> None:
+    """J-D10. What is left of J-D1. The request never reached the bank and nobody knows it, so the
+    outcome is `unknown`. The mandate runs out. `Scrumple` stops. The service repeats its old yes,
+    the bank says that it knows no such payment, and the client then makes it."""
+    at = [START]
+    for make in (memory(), company()):
+        at[0] = START
+        bank = Bank(lambda: at[0], {0: "lost_before", 1: "lost_before"})
+        pay = make(replace(MANDATE, valid_until=START + 1_000), bank, lambda: at[0])
+        first = pay.pay(BILL)
+        assert first.outcome is not None and first.outcome.status == "unknown"
+        at[0] += 86_400_000
+        pay.pay(BILL)
+        assert bank.moved == []

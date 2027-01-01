@@ -89,6 +89,8 @@ class WorldRail:
     @staticmethod
     def _outcome(intent_id: str, p: Row) -> Outcome:
         status = STATUS[p["state"]]
+        if p["state"] == "captured" and p["taken_minor"] < p["authorized_minor"]:
+            status = "authorized"  # the seller may take the rest until the payment settles
         if status == "refunded" and not p["refunded_minor"]:
             status = "failed"  # a debit that was returned before any money moved
         amount = {"authorized": p["authorized_minor"], "succeeded": p["taken_minor"],

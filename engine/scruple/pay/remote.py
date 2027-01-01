@@ -81,6 +81,7 @@ class RemoteScrumple(AtRail):
     def pay(self, intent: Intent) -> Result:
         if self.rail is None:
             raise PayError("no_rail", "Give RemoteScrumple a rail to pay with")
+        self._usual(intent)
         with self._turns.take(intent.id):
             r, a = self._ask(intent)
             known = _last_word(intent, a)
@@ -114,6 +115,8 @@ class RemoteScrumple(AtRail):
             if seen is not None and seen.status not in ("failed", "voided"):
                 text = f"The rail says {seen.status}, so it cannot be voided"
                 raise PayError("already_sent", text)
+            if seen is not None:  # the rail's word, which counts for more than ours
+                return self.settle(Outcome(intent_id, "voided", at=self.now()))
             return _settled(self._send(f"/{quote(intent_id, safe='')}/void", {}))
 
     def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:
@@ -142,7 +145,9 @@ class RemoteScrumple(AtRail):
             return self._unasked(intent, str(e)), {}
         if self.unsent:
             self._flush()
-        return Result(intent, d, receipt, fresh=a.get("fresh") is True), a
+        # after a release the service says `fresh`, but the first try may have moved the money
+        fresh = a.get("fresh") is True and not a.get("released_before")
+        return Result(intent, d, receipt, fresh=fresh), a
 
     def _unasked(self, intent: Intent, why: str) -> Result:
         now, key = self.now(), digest(intent.bound())
@@ -253,7 +258,9 @@ def _last_word(i: Intent, answer: dict[str, Any]) -> Outcome | None:
     """What the service last heard, if it was that the payment had reached the rail."""
     spent = _budget(answer) == "spent"
     try:
-        o = parse(Outcome, answer["outcome"])
+        # who told the service is not part of the outcome
+        said = {k: v for k, v in answer["outcome"].items() if k != "said_by"}
+        o = parse(Outcome, said)
         if o.status in (("succeeded", "refunded") if spent else ("authorized", "pending")):
             return o
     except (KeyError, PayError):

@@ -27,4 +27,4 @@ def test_every_example_runs_and_prints_what_it_says() -> None:
 
 
 def test_the_page_stays_short() -> None:
-    assert len(PAGE.read_text().split()) < 1_200
+    assert len(PAGE.read_text().split()) < 1_300

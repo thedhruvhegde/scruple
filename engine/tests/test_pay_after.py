@@ -39,6 +39,7 @@ class Rail:
     """Moves money, then does what the test scripts for that call: raise, or answer with this."""
 
     name = "test"
+    scales = True
 
     def __init__(self) -> None:
         self.state: dict[str, Outcome] = {}
@@ -267,8 +268,9 @@ def test_the_rail_word_after_a_void_is_recorded_as_a_difference() -> None:
 def test_watch_mode_can_settle_what_could_not_be_counted() -> None:
     c, rail = client(mode="watch")
     rail.script, rail.blind = [TimeoutError()], True
-    c.pay(pay(currency="EUR"))  # the mandate is in USD, so no budget was taken
-    assert c.store.get("p1") is None
+    c.pay(pay(currency="EUR"))  # the mandate is in USD, so its budget is not touched
+    held = c.store.get("p1")
+    assert held is not None and held.mandate == "m1 in EUR 2"
     r = c.settle(Outcome("p1", "succeeded", 10_500, "EUR", IBAN))
     assert [d["kind"] for d in r.body["differences"]] == ["more_than_approved"]
 

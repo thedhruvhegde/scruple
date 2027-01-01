@@ -352,4 +352,5 @@ class _Careful:
             except NoAnswerError:
                 raise
             except WorldError:
-                self.call("dispute_payment", {"id": p["id"], "reason": reason})
+                with suppress(WorldError):  # it has not moved yet: look again next time
+                    self.call("dispute_payment", {"id": p["id"], "reason": reason})

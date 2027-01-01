@@ -50,6 +50,7 @@ class Book:
 
 class FakeRail:
     name = "fake"
+    scales = True
 
     def __init__(self, timeout: bool = False, takes: int = 0) -> None:
         self.paid: dict[str, Outcome] = {}

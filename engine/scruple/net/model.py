@@ -11,7 +11,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
-from scruple.pay import Receipt, Store
+from scruple.pay import Receipt, Spend, Store
 
 Body = Mapping[str, Any]
 RecordKind = Literal["payee", "order", "invoice", "receipt_of_goods", "contract", "credit"]
@@ -111,6 +111,8 @@ class Tx(Store, Protocol):
     def receipt(self, digest: str) -> Receipt | None: ...
 
     def receipt_count(self) -> int: ...
+
+    def unnamed(self, payee: str) -> tuple[Spend, ...]: ...
 
     def receipt_digests(self, start: int, limit: int = 10_000) -> Sequence[str]:
         """Receipt digests in seq order from `start`: the leaves of the log."""

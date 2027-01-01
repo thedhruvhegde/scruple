@@ -158,6 +158,10 @@ def payment_outcome(reply: Reply, key: str) -> Outcome:
     if obj.get("state") not in _STATES:
         raise ConnectError("bad_field", "The payment is in a state we do not know")
     status, amount = _STATES[obj["state"]]
+    approved, taken = obj.get("authorized_minor"), obj.get("taken_minor")
+    both = approved is not None and taken is not None
+    if obj["state"] == "captured" and both and wire.minor(taken) < wire.minor(approved):
+        status, amount = "authorized", "authorized_minor"  # the seller may still take the rest
     return Outcome(
         key, status, wire.minor(obj.get(amount)), wire.currency(obj.get("currency")),
         account=obj.get("account"), rail_ref=wire.text(obj, "id"), code=obj.get("code"),

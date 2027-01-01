@@ -195,7 +195,7 @@ class Records:
             goods=tuple(self._by_ref("receipt_of_goods", names).values()),
             invoices=tuple(invoices.values()),
             credits=tuple(self._by_ref("credit", [i.payee]).values()),
-            paid=(*self._paid(i, names), *before),
+            paid=(*self._paid(i, names), *self._unnamed(i), *before),
             now=lambda: self.now,
         )
         contracts = self._by_ref("contract", [i.payee]).values()
@@ -244,6 +244,17 @@ class Records:
                 yield from lines
         for ref in (*(f"ref:{n}" for n in sorted(names)), f"payee:{i.payee}"):
             yield from self._lines(ref, i.payee)
+
+    def _unnamed(self, i: Intent) -> Iterator[Paid]:
+        """What a person let through to this payee although no record of ours fitted it then,
+        nor does now: it may have been for the bill at hand."""
+        for spend in self.tx.unnamed(i.payee):
+            if spend.intent == i.id:
+                continue
+            name = reference_key(spend.reference) if spend.reference else ""
+            if name and any(self._by_ref(kind, [name]) for kind in ("invoice", "order")):
+                continue
+            yield Paid(spend.payee, spend.net_minor, spend.currency, spend.at, intent=spend.intent)
 
     def _lines(self, ref: str, payee: str, reference: str | None = None) -> Iterator[Paid]:
         for d in every(self.tx, "bank_entry", ref=ref):

@@ -172,11 +172,14 @@ def heard_from(ask: Ask, claimed: str) -> tuple[Term, ...]:
 def next_try(store: Store, intent: Intent) -> Intent:
     """An id stays tied to the details it was first used with, because the rail remembers it
     too. When that payment failed or was voided, one with other details (another card, a new
-    authorization) takes the next id, `pay_x.2`. The debt keeps its reference, so once it is
-    paid no id can pay it again."""
-    first, n, bound = intent.id, 1, digest(intent.bound())
-    while (old := store.get(intent.id)) and old.state == "released" and old.digest != bound:
+    authorization) takes the next id, `pay_x.2`. Once any of them is paid or open, that is the
+    one you get, so none can pay a second time."""
+    first, n, same = intent, 1, None
+    while (old := store.get(intent.id)) is not None:
+        if old.state != "released":
+            return intent  # paid, or not known yet: with other details the store refuses it
+        if same is None and old.digest == digest(intent.bound()):
+            same = intent
         n += 1
-        intent = replace(intent, id=f"{first}.{n}")
-        bound = digest(intent.bound())
-    return intent
+        intent = replace(first, id=f"{first.id}.{n}")
+    return same or intent

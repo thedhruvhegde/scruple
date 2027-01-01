@@ -379,8 +379,7 @@
     ],
     "policy": "default@1",
     "decided_at": 1798761600000,
-    "expires_at": 1798762200000,
-    "suggested_minor": 1
+    "expires_at": 1798762200000
    }
   },
   {
@@ -435,8 +434,7 @@
     ],
     "policy": "default@1",
     "decided_at": 1798761600000,
-    "expires_at": 1798762200000,
-    "suggested_minor": 1
+    "expires_at": 1798762200000
    }
   },
   {
@@ -715,7 +713,7 @@
    "name": "account numbers are hidden",
    "given": "{\"intent\":{\"account\":\"acct_9\",\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"id\":\"pay_1\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"account\",\"relation\":\"in\",\"source\":\"record\",\"value\":[\"GB99000011112222\",\"acct_\ud83d\ude001\"]},{\"about\":\"account\",\"ref\":\"ref payee\",\"relation\":\"is\",\"source\":\"payee\",\"text\":\"Pay US1 and not acct_9\",\"value\":\"US1\"}]}",
    "decision": {
-    "id": "dec_6bc82ab3440aaed5a01539d0",
+    "id": "dec_8462dc858cb12efc100b2ae7",
     "intent": "pay_1",
     "intent_digest": "163e5e01bbffda2086fea1c6873ab560f2b35e04f87b7d110c84e3583693a72d",
     "verdict": "stop",
@@ -741,7 +739,7 @@
       "result": "fail",
       "source": "record",
       "ref": "",
-      "text": "account is ****; record says in ('****2222', '****t_\ud83d\ude001')",
+      "text": "account is ****; record says in ****2222, ****t_\ud83d\ude001",
       "key": "aa7120653ff842c2"
      },
      {
@@ -770,7 +768,7 @@
    "name": "account numbers are hidden, then waived",
    "given": "{\"intent\":{\"account\":\"acct_9\",\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"id\":\"pay_1\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"account\",\"relation\":\"in\",\"source\":\"record\",\"value\":[\"GB99000011112222\",\"acct_\ud83d\ude001\"]},{\"about\":\"account\",\"ref\":\"ref payee\",\"relation\":\"is\",\"source\":\"payee\",\"text\":\"Pay US1 and not acct_9\",\"value\":\"US1\"}],\"waived\":[\"aa7120653ff842c2\"]}",
    "decision": {
-    "id": "dec_6bc82ab3440aaed5a01539d0",
+    "id": "dec_8462dc858cb12efc100b2ae7",
     "intent": "pay_1",
     "intent_digest": "163e5e01bbffda2086fea1c6873ab560f2b35e04f87b7d110c84e3583693a72d",
     "verdict": "stop",
@@ -796,7 +794,7 @@
       "result": "fail",
       "source": "record",
       "ref": "",
-      "text": "account is ****; record says in ('****2222', '****t_\ud83d\ude001')",
+      "text": "account is ****; record says in ****2222, ****t_\ud83d\ude001",
       "key": "aa7120653ff842c2"
      },
      {
@@ -1483,7 +1481,7 @@
    "name": "every line is checked",
    "given": "{\"intent\":{\"account\":\"acct_9\",\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"id\":\"pay_1\",\"lines\":[{\"item\":\"chair\",\"quantity\":2,\"unit_minor\":9000},{\"item\":\"desk\",\"text\":\"oak\",\"unit_minor\":6000},{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"account\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acct_9\"},{\"about\":\"item\",\"relation\":\"in\",\"source\":\"policy\",\"value\":[\"chair\",\"stool\"]},{\"about\":\"quantity\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":4}]}",
    "decision": {
-    "id": "dec_17db93cfd9a7eae9e40e66e7",
+    "id": "dec_74d945da9070c1487ee454ef",
     "intent": "pay_1",
     "intent_digest": "85af78eff69f9f37805388ec8f693ddc53a990911ccdd993c8a2c30a64ab4fa7",
     "verdict": "stop",
@@ -1517,7 +1515,7 @@
       "result": "fail",
       "source": "policy",
       "ref": "",
-      "text": "item is ('chair', 'desk'); policy says in ('chair', 'stool')",
+      "text": "item is chair, desk; policy says in chair, stool",
       "key": "f071c1c4b3fb65ee"
      },
      {
@@ -1549,7 +1547,7 @@
    "name": "every line is checked, then waived",
    "given": "{\"intent\":{\"account\":\"acct_9\",\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"id\":\"pay_1\",\"lines\":[{\"item\":\"chair\",\"quantity\":2,\"unit_minor\":9000},{\"item\":\"desk\",\"text\":\"oak\",\"unit_minor\":6000},{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"account\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acct_9\"},{\"about\":\"item\",\"relation\":\"in\",\"source\":\"policy\",\"value\":[\"chair\",\"stool\"]},{\"about\":\"quantity\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":4}],\"waived\":[\"f071c1c4b3fb65ee\"]}",
    "decision": {
-    "id": "dec_17db93cfd9a7eae9e40e66e7",
+    "id": "dec_74d945da9070c1487ee454ef",
     "intent": "pay_1",
     "intent_digest": "85af78eff69f9f37805388ec8f693ddc53a990911ccdd993c8a2c30a64ab4fa7",
     "verdict": "stop",
@@ -1583,7 +1581,7 @@
       "result": "fail",
       "source": "policy",
       "ref": "",
-      "text": "item is ('chair', 'desk'); policy says in ('chair', 'stool')",
+      "text": "item is chair, desk; policy says in chair, stool",
       "key": "f071c1c4b3fb65ee"
      },
      {
@@ -1837,7 +1835,7 @@
    "name": "extras, in Python's own words",
    "given": "{\"intent\":{\"account\":\"acct_9\",\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"extras\":[\"it's \\\"ok\\\"\\\\\\n\",\"\u00a0\",\"\ud83d\ude00\",\"\uff21\"],\"id\":\"pay_1\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"account\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acct_9\"},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"policy\",\"value\":[\"it's\"]},{\"about\":\"extras\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":[]}]}",
    "decision": {
-    "id": "dec_7241466edaee1f305d6a127e",
+    "id": "dec_88aa041a0f6166d6a0104e0f",
     "intent": "pay_1",
     "intent_digest": "6cf71a5255ad00f01fb74593f143847faa06ade04b32e73edfb4066b7c2f8a01",
     "verdict": "stop",
@@ -1871,7 +1869,7 @@
       "result": "fail",
       "source": "policy",
       "ref": "",
-      "text": "extras is ('it\\'s \"ok\"\\\\\\n', '\\xa0', '\uff21', '\ud83d\ude00'); policy says is (\"it's\",)",
+      "text": "extras is it's \"ok\"\\\n, \u00a0, \uff21, \ud83d\ude00; policy says is it's",
       "key": "8fc953016a51966e"
      },
      {
@@ -1879,7 +1877,7 @@
       "result": "ignored",
       "source": "payee",
       "ref": "",
-      "text": "extras is ('it\\'s \"ok\"\\\\\\n', '\\xa0', '\uff21', '\ud83d\ude00'); payee says is not ()",
+      "text": "extras is it's \"ok\"\\\n, \u00a0, \uff21, \ud83d\ude00; payee says is not nothing",
       "key": ""
      }
     ],
@@ -1902,7 +1900,7 @@
    "name": "extras, in Python's own words, then waived",
    "given": "{\"intent\":{\"account\":\"acct_9\",\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"extras\":[\"it's \\\"ok\\\"\\\\\\n\",\"\u00a0\",\"\ud83d\ude00\",\"\uff21\"],\"id\":\"pay_1\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"account\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acct_9\"},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"policy\",\"value\":[\"it's\"]},{\"about\":\"extras\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":[]}],\"waived\":[\"8fc953016a51966e\"]}",
    "decision": {
-    "id": "dec_7241466edaee1f305d6a127e",
+    "id": "dec_88aa041a0f6166d6a0104e0f",
     "intent": "pay_1",
     "intent_digest": "6cf71a5255ad00f01fb74593f143847faa06ade04b32e73edfb4066b7c2f8a01",
     "verdict": "stop",
@@ -1936,7 +1934,7 @@
       "result": "fail",
       "source": "policy",
       "ref": "",
-      "text": "extras is ('it\\'s \"ok\"\\\\\\n', '\\xa0', '\uff21', '\ud83d\ude00'); policy says is (\"it's\",)",
+      "text": "extras is it's \"ok\"\\\n, \u00a0, \uff21, \ud83d\ude00; policy says is it's",
       "key": "8fc953016a51966e"
      },
      {
@@ -1944,7 +1942,7 @@
       "result": "ignored",
       "source": "payee",
       "ref": "",
-      "text": "extras is ('it\\'s \"ok\"\\\\\\n', '\\xa0', '\uff21', '\ud83d\ude00'); payee says is not ()",
+      "text": "extras is it's \"ok\"\\\n, \u00a0, \uff21, \ud83d\ude00; payee says is not nothing",
       "key": ""
      }
     ],
@@ -2484,22 +2482,22 @@
   {
    "name": "drawn 2",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\",\"a'b\"],\"facts\":{\"odd\":false},\"id\":\"pay_2\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"odd\",\"relation\":\"not_in\",\"source\":\"agent\",\"text\":\"said\",\"value\":false},{\"about\":\"already_paid\",\"relation\":\"in\",\"source\":\"payee\",\"value\":[\"a'b\"]},{\"about\":\"item\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":0},{\"about\":\"odd\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":false}]}",
-   "digest": "2c25d5cd22732a5f77d1622d6ae692ad6c15eca70c7203877a96837e2d3b9ffe"
+   "digest": "fdf573c6d066397c49568185d679c7e197c00f7d6a639411a4801583151ed75a"
   },
   {
    "name": "drawn 2, then waived",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\",\"a'b\"],\"facts\":{\"odd\":false},\"id\":\"pay_2\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"odd\",\"relation\":\"not_in\",\"source\":\"agent\",\"text\":\"said\",\"value\":false},{\"about\":\"already_paid\",\"relation\":\"in\",\"source\":\"payee\",\"value\":[\"a'b\"]},{\"about\":\"item\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":0},{\"about\":\"odd\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":false}],\"waived\":[\"8e7ce05268269386\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "2b6ce5ee972c04b8101c33bf85554c428f3bf2581b1b04bf08c0d4087fc1cd67"
+   "digest": "a788aab2f700ab80010f1ee63a3f5d11cd0934d510be98037b04263d96641bf4"
   },
   {
    "name": "drawn 3",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\",\"\ud83d\ude00\"],\"facts\":{\"odd\":[\"\ud83d\ude00\"]},\"id\":\"pay_3\",\"lines\":[{\"item\":\"\uff21\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":[\"\ud83d\ude00\"]},{\"about\":\"odd\",\"relation\":\"not_in\",\"source\":\"agent\",\"value\":2}]}",
-   "digest": "4227ab3b0c24d66b18cf24ff5edd7371f3a68ed24a0d71e75b060aeaa05759f3"
+   "digest": "8a2e604e6de6938deb3fc3cbe58878c21164cc794761a54b411920b4c77b86e2"
   },
   {
    "name": "drawn 3, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\",\"\ud83d\ude00\"],\"facts\":{\"odd\":[\"\ud83d\ude00\"]},\"id\":\"pay_3\",\"lines\":[{\"item\":\"\uff21\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":[\"\ud83d\ude00\"]},{\"about\":\"odd\",\"relation\":\"not_in\",\"source\":\"agent\",\"value\":2}],\"waived\":[\"dcbd6c57d153f1fd\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "39ae3166df2538b52206071888cea8e1a44813f6589f3757e113a7a25b934e2f"
+   "digest": "a91f027c381b72a72d23c342e7da968c705552781c4bdeb7b62c3234128cdd72"
   },
   {
    "name": "drawn 4",
@@ -2524,12 +2522,12 @@
   {
    "name": "drawn 6",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_6\",\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[\"\ud83d\ude00\",\"acme\"]},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"agent\",\"text\":\"said\",\"value\":1},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":0},{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":\"a'b\"}]}",
-   "digest": "9b902f29f9aeae3ae86deeb50a9e188c9591ff2ac3c9f86f0813adf5cb0b1875"
+   "digest": "59aa25fb952c6813c11698d26dd21693fc49de7f337c8972340e6796c1ebc6c8"
   },
   {
    "name": "drawn 6, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_6\",\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[\"\ud83d\ude00\",\"acme\"]},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"agent\",\"text\":\"said\",\"value\":1},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":0},{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":\"a'b\"}],\"waived\":[\"679d38abd9bbbb64\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "2f9b34356de3fd855ca583ffb149e3db77b6d18452f62f1687d461974d3f6998"
+   "digest": "3d176c4d4420898329a698030a76f52c7278e51400b6ed350e76145ef539d22a"
   },
   {
    "name": "drawn 7",
@@ -2544,12 +2542,12 @@
   {
    "name": "drawn 8",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"acme\",\"acme\"],\"facts\":{\"odd\":\"\ud83d\ude00\"},\"id\":\"pay_8\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"agent\",\"relation\":\"not_in\",\"source\":\"payee\",\"text\":\"said\",\"value\":[\"\u00e9\"]},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"owed\",\"relation\":\"not_in\",\"source\":\"record\",\"value\":2},{\"about\":\"payee\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":[]},{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":1},{\"about\":\"extras\",\"relation\":\"at_most\",\"source\":\"message\",\"value\":1}]}",
-   "digest": "38ecca23110fb71698f5966770f8f86da3ab85a6b14b4f590146cdc07dd094a6"
+   "digest": "7e873645992bd41fdd83d7aecdee2d802c4935651ca80a42ab267600703268d2"
   },
   {
    "name": "drawn 8, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"acme\",\"acme\"],\"facts\":{\"odd\":\"\ud83d\ude00\"},\"id\":\"pay_8\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"agent\",\"relation\":\"not_in\",\"source\":\"payee\",\"text\":\"said\",\"value\":[\"\u00e9\"]},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"owed\",\"relation\":\"not_in\",\"source\":\"record\",\"value\":2},{\"about\":\"payee\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":[]},{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":1},{\"about\":\"extras\",\"relation\":\"at_most\",\"source\":\"message\",\"value\":1}],\"waived\":[\"91a072ab507a24b2\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "7d489549312dfddda37b042264a30c5713626f0e687e35a92dd6e5ccd2b4ae2e"
+   "digest": "ece53e2330a0f38607c9eafb7d80e14e7dbc88e595421973d8d826c10a5b7b5d"
   },
   {
    "name": "drawn 9",
@@ -2564,12 +2562,12 @@
   {
    "name": "drawn 10",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":false},\"id\":\"pay_10\",\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"value\":[\"acme\"]},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"}]}",
-   "digest": "c2e40a97a0995d13aa1e77efd605273c54fbcd11f1382d6ebe3c6ae6345b08f0"
+   "digest": "ec2fbbc63905ed9e104d213c14a8b865ba8f209b2484bd643a185eb63bb955ad"
   },
   {
    "name": "drawn 10, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":false},\"id\":\"pay_10\",\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"value\":[\"acme\"]},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"}],\"waived\":[\"a54a19994bfb692a\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "404645373b15f02158464248889ed70028ca5c4a66dc36d3d106ea5e929549a1"
+   "digest": "76316a1c7a757191de1f48c65de155667186b04145e23e2189b56eeb0a1a3c66"
   },
   {
    "name": "drawn 11",
@@ -2604,12 +2602,12 @@
   {
    "name": "drawn 14",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":[\"\u00e9\"]},\"id\":\"pay_14\",\"lines\":[{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"policy\",\"text\":\"said\",\"value\":1},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"value\":\"chair\"},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":0},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"value\":\"\ud83d\ude00\"}]}",
-   "digest": "bdb9c6a85e5aa3cf67d64b88c22a84925460290c838298d4b2dc5843d2f12516"
+   "digest": "e61b233291d4dc3787b5319925836002b9228af509f41f5ddba07bde6f181adc"
   },
   {
    "name": "drawn 14, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":[\"\u00e9\"]},\"id\":\"pay_14\",\"lines\":[{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"policy\",\"text\":\"said\",\"value\":1},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"value\":\"chair\"},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":0},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"value\":\"\ud83d\ude00\"}],\"waived\":[\"a25ca4b8f77dc3db\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "8c35452a70be9036dca4ff33c7ad0d5a106c27715cf2d2e14db96fecf3205d39"
+   "digest": "61020ae6f144458013f6b1d0e0bec0e71aa47e3dd75e9b0d30206a87d1de4d50"
   },
   {
    "name": "drawn 15",
@@ -2724,12 +2722,12 @@
   {
    "name": "drawn 26",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_26\",\"lines\":[{\"item\":\"\uff21\"},{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":[\"a'b\",\"\uff21\"]},{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"value\":0},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"payee\",\"text\":\"said\",\"value\":1}]}",
-   "digest": "1aa3af77f7e49d2104c2a752bd83c443c9f09e1ef3091a71660e8970b2360ff8"
+   "digest": "4886fff337f030665f3d7b08b4295273b560f48fe79aa33055a3ede6312f808c"
   },
   {
    "name": "drawn 26, then waived",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_26\",\"lines\":[{\"item\":\"\uff21\"},{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":[\"a'b\",\"\uff21\"]},{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"value\":0},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"payee\",\"text\":\"said\",\"value\":1}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "0fe01ea050162df852e0e48e38cca8f3bfca2d1905b69725d6d6edd2c7b83393"
+   "digest": "b57c04ee2d4a1be11051e5682c84d335aa5690c22e1c7f47c9ffeff9c89b44b2"
   },
   {
    "name": "drawn 27",
@@ -2774,22 +2772,22 @@
   {
    "name": "drawn 31",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"acme\",\"a'b\"],\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_31\",\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":2},{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":[\"\u00e9\",\"a'b\"]}]}",
-   "digest": "4c24819e5cdc0d3e15988f343edf33cbccd6fd705983f1425ab7e5ae8ccd621e"
+   "digest": "5b4be522501a91b78c70b507d69cdd3e9f5a68fd2a1c026714f155f44c954d82"
   },
   {
    "name": "drawn 31, then waived",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"acme\",\"a'b\"],\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_31\",\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":2},{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":[\"\u00e9\",\"a'b\"]}],\"waived\":[\"1dd824227435b626\",\"3621542fa93092eb\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "7250bb394b94afa2aa10651f2baaa5c9f44f0ed0d16797d87490765c3f0e6084"
+   "digest": "113847a1eafead9237ebf5fc065f8c82cb3517209dd4c62068ecc770986f79c3"
   },
   {
    "name": "drawn 32",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":false},\"id\":\"pay_32\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"acme\"}],\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[\"\ud83d\ude00\"]}]}",
-   "digest": "b5e5e47456de39a1b57a88b51614d20b59bc77045a0184f6e36e78b965732726"
+   "digest": "948ce5ceab9e292f96bf25f571292932bd498a4f05686573a6d403464d19e1ec"
   },
   {
    "name": "drawn 32, then waived",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":false},\"id\":\"pay_32\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"acme\"}],\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[\"\ud83d\ude00\"]}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "a255bf14dfe4d7cf9c5116128313ff6e84a302db696444a2631137c3dd3afa6b"
+   "digest": "8c66d2872116a4a39c66973a3395c6de6f3a2544b248dddb4b4135fd3be999fd"
   },
   {
    "name": "drawn 33",
@@ -2814,22 +2812,22 @@
   {
    "name": "drawn 35",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\u00e9\"],\"facts\":{\"odd\":false},\"id\":\"pay_35\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"deny\",\"source\":\"agent\",\"text\":\"said\",\"value\":false},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":0},{\"about\":\"agent\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":[]},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"extras\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"value\":[\"\u00e9\",\"chair\"]}]}",
-   "digest": "6ad33d9975e06b199bfb396bc82a21b783ef6280a610ed7cce3c5b5ffa6ca317"
+   "digest": "35998f02f12c04d8e72e4a987191c7c8a12d97494cf43a3cf72d11f5103e17be"
   },
   {
    "name": "drawn 35, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\u00e9\"],\"facts\":{\"odd\":false},\"id\":\"pay_35\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"deny\",\"source\":\"agent\",\"text\":\"said\",\"value\":false},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"text\":\"said\",\"value\":0},{\"about\":\"agent\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":[]},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"extras\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"value\":[\"\u00e9\",\"chair\"]}],\"waived\":[\"43bcf1a703109379\",\"a38c5482ca140527\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "90c1cd0a2faf91924387d4757e8054cf877968506b68ff6a6cebbc483612e6bd"
+   "digest": "80e8e16182326169673d31c5587298440a5b159779df440ba778d3ac7cb69326"
   },
   {
    "name": "drawn 36",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"facts\":{\"odd\":\"chair\"},\"id\":\"pay_36\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":false},{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"bank\",\"value\":[]},{\"about\":\"odd\",\"relation\":\"not_in\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"}]}",
-   "digest": "b0ccacd27eee23eecd178746ede153111272bf26ab387ee28a30d2b41c3aa9ed"
+   "digest": "0b5ddd92b68ba51aaa855bf1edb21ffe541da5ca945bd9cfbc618cb34ae78fb6"
   },
   {
    "name": "drawn 36, then waived",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"facts\":{\"odd\":\"chair\"},\"id\":\"pay_36\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":false},{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"bank\",\"value\":[]},{\"about\":\"odd\",\"relation\":\"not_in\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"}],\"waived\":[\"e71a2f00488dc8b9\",\"4eadcf4e5fe72730\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "5ff10b36c8b41b571875b3279782fbf6c21a9003944c22a7245508fa5a1bba53"
+   "digest": "13b39b771ad403ea6876047f48d049cfb0324cf31cb8c1fed7c517838d1eb1d6"
   },
   {
    "name": "drawn 37",
@@ -2864,12 +2862,12 @@
   {
    "name": "drawn 40",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":\"chair\"},\"id\":\"pay_40\",\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"quantity\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[]},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":[]},{\"about\":\"quantity\",\"relation\":\"in\",\"source\":\"message\",\"text\":\"said\",\"value\":\"\uff21\"}]}",
-   "digest": "063593d60d11fee345635ab05771dd0e8b0c164dc2d3501890d468ded8032fe2"
+   "digest": "f208689ae578542e97ce3acea5d01028342d20b90cd81c7043a7b11cd5802a42"
   },
   {
    "name": "drawn 40, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":\"chair\"},\"id\":\"pay_40\",\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"quantity\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[]},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":[]},{\"about\":\"quantity\",\"relation\":\"in\",\"source\":\"message\",\"text\":\"said\",\"value\":\"\uff21\"}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "3793204bbb4547df61eb4896d624c6cdd242747e61b9098ea1fd551206b6018c"
+   "digest": "983e826a5bf0a3d08b5f9773b9a2e9fbbfc12e71e08436545fa5e0397c6e3cd7"
   },
   {
    "name": "drawn 41",
@@ -2884,22 +2882,22 @@
   {
    "name": "drawn 42",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_42\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"is\",\"source\":\"principal\",\"value\":[]}]}",
-   "digest": "d8d6f937cecc6aaeab283e0efa24e68813c2c2a4616f69d88a51319d163f4717"
+   "digest": "8bc50e1e27e51a0037b6235d68de88b7fb703958a88ea37b38006f262732939b"
   },
   {
    "name": "drawn 42, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_42\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"is\",\"source\":\"principal\",\"value\":[]}],\"waived\":[\"7ab9a16450339af9\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "547a02eecb83b293a69d5a900800afa7040344c0736505a1b32297339f4f8ea3"
+   "digest": "b57fd8780fd6cf8ea6bf299eee5041768356fb8df5fef86e347924be63f9eef4"
   },
   {
    "name": "drawn 43",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":2},\"id\":\"pay_43\",\"lines\":[{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"currency\",\"relation\":\"at_most\",\"source\":\"agent\",\"value\":[\"chair\"]},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":0},{\"about\":\"payee\",\"relation\":\"at_most\",\"source\":\"bank\",\"value\":false},{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":0}]}",
-   "digest": "d96c2468f21da18956aeaf9e68fefba47846f18d92fd47f26c654f68dcefa730"
+   "digest": "01368b537d47023401fbb07f05cb77cbeaeec2f9c45e87bd3132ad6e3e7a4149"
   },
   {
    "name": "drawn 43, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":2},\"id\":\"pay_43\",\"lines\":[{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"currency\",\"relation\":\"at_most\",\"source\":\"agent\",\"value\":[\"chair\"]},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":0},{\"about\":\"payee\",\"relation\":\"at_most\",\"source\":\"bank\",\"value\":false},{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":0}],\"waived\":[\"c826edf1f9f4d98d\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "cba3901e8c9f7b9e84ead1f8b9103f52d9cf688afeb421d334630f298bb1f876"
+   "digest": "da7be86bec9c637ac5f7086b92a8dea184c1c54c1a36b0db6790366215dcf6c0"
   },
   {
    "name": "drawn 44",
@@ -2954,22 +2952,22 @@
   {
    "name": "drawn 49",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"acme\",\"\uff21\"],\"facts\":{\"odd\":\"\ud83d\ude00\"},\"id\":\"pay_49\",\"lines\":[{\"item\":\"\uff21\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"currency\",\"relation\":\"in\",\"source\":\"message\",\"value\":[\"\ud83d\ude00\",\"\ud83d\ude00\"]},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"reference\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":[\"\uff21\",\"\uff21\"]},{\"about\":\"agent\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":1}]}",
-   "digest": "7c18c989afaad2156aae03f5a8ee84742860ef30c57c5c5cfc89069b41ef8a1d"
+   "digest": "3d05dde86a305bf23df957c5fc91ce50a6e7edf15e46a64476ea1a8ba759ac57"
   },
   {
    "name": "drawn 49, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"acme\",\"\uff21\"],\"facts\":{\"odd\":\"\ud83d\ude00\"},\"id\":\"pay_49\",\"lines\":[{\"item\":\"\uff21\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"currency\",\"relation\":\"in\",\"source\":\"message\",\"value\":[\"\ud83d\ude00\",\"\ud83d\ude00\"]},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"reference\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":[\"\uff21\",\"\uff21\"]},{\"about\":\"agent\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":1}],\"waived\":[\"bd1ec5c4c899b994\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "b2f9de10ad3b46964a19344a317905bd1533a03ad4b649e8bdb396eb72ea5da6"
+   "digest": "b5b8efe07deb6d0a4367b98744363dff106a399d3640f9f08af4181bb834aa00"
   },
   {
    "name": "drawn 50",
    "given": "{\"intent\":{\"account\":\"chair\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":0},\"id\":\"pay_50\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2},{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"message\",\"value\":false},{\"about\":\"item\",\"relation\":\"in\",\"source\":\"bank\",\"value\":false}]}",
-   "digest": "ce0c71b23ae84e6a4352c386368aa2ee7acca4a00ccff1cac8776dd76bef5a8f"
+   "digest": "8248557b83c2e7767ff28df8ecec541e2146b2c548e5efb70e4a667ef2f54403"
   },
   {
    "name": "drawn 50, then waived",
    "given": "{\"intent\":{\"account\":\"chair\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":0},\"id\":\"pay_50\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2},{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"message\",\"value\":false},{\"about\":\"item\",\"relation\":\"in\",\"source\":\"bank\",\"value\":false}],\"waived\":[\"3c8d664fcd809612\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "f38c16d364daac62300f202b64f0db4a238f2916890d6d1715ce678094aa6cce"
+   "digest": "ccd817e7c3c9256e3f28fc6338fab962eba74e0aecbc54520b3941ca15bd2382"
   },
   {
    "name": "drawn 51",
@@ -2994,52 +2992,52 @@
   {
    "name": "drawn 53",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"acme\",\"a'b\"],\"facts\":{\"odd\":\"\u00e9\"},\"id\":\"pay_53\",\"lines\":[{\"item\":\"\uff21\",\"quantity\":2},{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"value\":0},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"policy\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"record\",\"value\":[]},{\"about\":\"extras\",\"relation\":\"deny\",\"source\":\"policy\",\"value\":[\"\u00e9\"]},{\"about\":\"already_paid\",\"relation\":\"at_least\",\"source\":\"record\",\"value\":[]},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"agent\",\"text\":\"said\",\"value\":0}]}",
-   "digest": "e13d3df60db5d3bce899c8338f255565cc124f16893398f7633cefa5b4279ff0"
+   "digest": "57e6d527a53b141ae7713416217a29584f97586cf7bcf4bfe6b5b9386a1e6e40"
   },
   {
    "name": "drawn 53, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"acme\",\"a'b\"],\"facts\":{\"odd\":\"\u00e9\"},\"id\":\"pay_53\",\"lines\":[{\"item\":\"\uff21\",\"quantity\":2},{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"value\":0},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"policy\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"record\",\"value\":[]},{\"about\":\"extras\",\"relation\":\"deny\",\"source\":\"policy\",\"value\":[\"\u00e9\"]},{\"about\":\"already_paid\",\"relation\":\"at_least\",\"source\":\"record\",\"value\":[]},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"agent\",\"text\":\"said\",\"value\":0}],\"waived\":[\"ac1168974934e3ee\",\"b86fc62c2e47ba6c\",\"6d65cdcaf0f62804\",\"34a4db83525b0778\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "d01ac84cf260511055447b822d771463b9404a807a8fbd0d3b6f6914dfe6e972"
+   "digest": "c9f61b4063f9c897cd279aee75017e8bb47824e0d9e4849505ea7f2ad1f51a3d"
   },
   {
    "name": "drawn 54",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":[\"\ud83d\ude00\"]},\"id\":\"pay_54\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"bank\",\"value\":\"acme\"},{\"about\":\"odd\",\"relation\":\"in\",\"source\":\"record\",\"value\":false},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":[\"a'b\",\"\u00e9\"]},{\"about\":\"agent\",\"relation\":\"is_not\",\"source\":\"message\",\"text\":\"said\",\"value\":0}]}",
-   "digest": "2c81eec40d5a996679061c4f3a0a15afa36890bf115f7c1020bd928fa45ec3a8"
+   "digest": "84dd9011fe6495b623758f5e1bc8764c6d783ac8015f0d934a44c1d005cf2520"
   },
   {
    "name": "drawn 54, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":[\"\ud83d\ude00\"]},\"id\":\"pay_54\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"bank\",\"value\":\"acme\"},{\"about\":\"odd\",\"relation\":\"in\",\"source\":\"record\",\"value\":false},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"text\":\"said\",\"value\":[\"a'b\",\"\u00e9\"]},{\"about\":\"agent\",\"relation\":\"is_not\",\"source\":\"message\",\"text\":\"said\",\"value\":0}],\"waived\":[\"c84c3788ffac9b43\",\"7cf84c3985cd412f\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "473f1a1305d47e186a44367681cc7aabcbd7801d0cf0bba4e710050980d4fff4"
+   "digest": "80547286aaf3d2428db07a1e33401a70c7aecc7a049b0fb1ad781922bba6fc38"
   },
   {
    "name": "drawn 55",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"chair\",\"acme\"],\"facts\":{\"odd\":[\"\u00e9\",\"\ud83d\ude00\"]},\"id\":\"pay_55\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"reference\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":2},{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"bank\",\"value\":2},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":2}]}",
-   "digest": "54784aaf74e1bb6f1d6fc8de745396adaebcc35246327745fd22f144ac0a5619"
+   "digest": "7e4bd6b02c211d2cc5c67c98af8b56ab93eae2ebf85278cbd1c428bf611e61ea"
   },
   {
    "name": "drawn 55, then waived",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"chair\",\"acme\"],\"facts\":{\"odd\":[\"\u00e9\",\"\ud83d\ude00\"]},\"id\":\"pay_55\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"reference\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":2},{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"bank\",\"value\":2},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":2}],\"waived\":[\"208a78e3c5458d8b\",\"e611a4e40c77bdb5\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "17df3bd3f3c6c71aadb22c3bb325ee5125a83b33b43b3fb0b12dceb6be4c00a2"
+   "digest": "df28cc652e1a71171d70477e040bc3c41bb3e455251866f24990262813170a44"
   },
   {
    "name": "drawn 56",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"acme\",\"\ud83d\ude00\"],\"facts\":{\"odd\":\"acme\"},\"id\":\"pay_56\",\"lines\":[{\"item\":\"\ud83d\ude00\"},{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"relation\":\"is\",\"source\":\"message\",\"value\":\"\ud83d\ude00\"},{\"about\":\"payee\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":\"acme\"},{\"about\":\"already_paid\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[]},{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"policy\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"currency\",\"relation\":\"is\",\"source\":\"record\",\"value\":2}]}",
-   "digest": "0e2d4d4d6f34d128f1977f0f86f16599b5dcf8a0f40d1af84981440857d4ec30"
+   "digest": "7b79b8e3947303bd1230187b65b8521802266a30176402f5cbc53ba57de29db4"
   },
   {
    "name": "drawn 56, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"acme\",\"\ud83d\ude00\"],\"facts\":{\"odd\":\"acme\"},\"id\":\"pay_56\",\"lines\":[{\"item\":\"\ud83d\ude00\"},{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"relation\":\"is\",\"source\":\"message\",\"value\":\"\ud83d\ude00\"},{\"about\":\"payee\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":\"acme\"},{\"about\":\"already_paid\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[]},{\"about\":\"odd\",\"relation\":\"at_least\",\"source\":\"policy\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"currency\",\"relation\":\"is\",\"source\":\"record\",\"value\":2}],\"waived\":[\"f1e0e0bfb875189a\",\"294c334d2f8326aa\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "b966342c9c64bdac2e5aaa7848bee15d7bcbdb92b42a2e8201d172a31892b8c3"
+   "digest": "fa92c6bdfb1325d6422dd1629ad979c391b48a1341c53de9ab54795292b0954b"
   },
   {
    "name": "drawn 57",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"chair\",\"\u00e9\"],\"facts\":{\"odd\":[\"a'b\",\"\u00e9\"]},\"id\":\"pay_57\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"rail\",\"relation\":\"at_most\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"bank\",\"value\":\"\uff21\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"agent\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":[\"acme\"]},{\"about\":\"already_paid\",\"relation\":\"at_most\",\"source\":\"bank\",\"text\":\"said\",\"value\":2}]}",
-   "digest": "08fe7f95a9f02eb11e189ad3d3afc5b26a10a7fd3333e2927c180c02661751bd"
+   "digest": "d47aeb93716843e96858dc6e11c3cbfb30649d94dcc3d005371ad48624ff6203"
   },
   {
    "name": "drawn 57, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"chair\",\"\u00e9\"],\"facts\":{\"odd\":[\"a'b\",\"\u00e9\"]},\"id\":\"pay_57\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"principal\",\"text\":\"said\",\"value\":true},{\"about\":\"rail\",\"relation\":\"at_most\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"bank\",\"value\":\"\uff21\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"agent\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":[\"acme\"]},{\"about\":\"already_paid\",\"relation\":\"at_most\",\"source\":\"bank\",\"text\":\"said\",\"value\":2}],\"waived\":[\"6a806bf4a56ef5cf\",\"cf6e4eca0e99dce0\",\"ce19f7d230324617\",\"34e2100f9bda5026\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "71be1afefd69bbd7aa9bc4c8adbfe80f01e6604cfbe6bab9dcbf2b12dac25171"
+   "digest": "93c37b51df00ecb4840765aabc22e3fe7ddea6caecf94dc6789df22a2fb57a6c"
   },
   {
    "name": "drawn 58",
@@ -3054,22 +3052,22 @@
   {
    "name": "drawn 59",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":false},\"id\":\"pay_59\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"payee\",\"value\":[\"\u00e9\"]},{\"about\":\"amount\",\"relation\":\"at_least\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"plan\",\"relation\":\"deny\",\"source\":\"principal\",\"value\":true},{\"about\":\"extras\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":true},{\"about\":\"rail\",\"relation\":\"at_least\",\"source\":\"agent\",\"text\":\"said\",\"value\":[]},{\"about\":\"account\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\u00e9\"}]}",
-   "digest": "b7b36b2a000873af4212508e78b73963f7c0697094c0b3a60eeefc0b096604e0"
+   "digest": "d2e5435e62da0d64a39ed6d39c9343a7ff097adab3b3e3d00c106cd8f6ca68e1"
   },
   {
    "name": "drawn 59, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":false},\"id\":\"pay_59\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"payee\",\"value\":[\"\u00e9\"]},{\"about\":\"amount\",\"relation\":\"at_least\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"plan\",\"relation\":\"deny\",\"source\":\"principal\",\"value\":true},{\"about\":\"extras\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":true},{\"about\":\"rail\",\"relation\":\"at_least\",\"source\":\"agent\",\"text\":\"said\",\"value\":[]},{\"about\":\"account\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\u00e9\"}],\"waived\":[\"8a736ca94f88584c\",\"1b40867a43582824\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "cba9cc311a8c43ab94da659f61865876a9e00914aea87933bcdf8c3c6ce993fa"
+   "digest": "a4d163e6ed6c6f82f1f594a9bf42b578123f779b0af13320fe3e5475127caf18"
   },
   {
    "name": "drawn 60",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"a'b\"],\"facts\":{\"odd\":0},\"id\":\"pay_60\",\"lines\":[{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"relation\":\"is_not\",\"source\":\"policy\",\"text\":\"said\",\"value\":[]},{\"about\":\"category\",\"relation\":\"is_not\",\"source\":\"agent\",\"value\":false},{\"about\":\"method\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"item\",\"relation\":\"at_most\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"owed\",\"relation\":\"in\",\"source\":\"agent\",\"value\":[]}]}",
-   "digest": "27df829d76b7a034dd5cd77cdb118677c99fcbbfee61a1469aee53256cf8c753"
+   "digest": "7ea070c564d0e1553f2618aa61b532f34941739b0ef6b0b9678744184caba879"
   },
   {
    "name": "drawn 60, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"a'b\"],\"facts\":{\"odd\":0},\"id\":\"pay_60\",\"lines\":[{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"relation\":\"is_not\",\"source\":\"policy\",\"text\":\"said\",\"value\":[]},{\"about\":\"category\",\"relation\":\"is_not\",\"source\":\"agent\",\"value\":false},{\"about\":\"method\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"item\",\"relation\":\"at_most\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"owed\",\"relation\":\"in\",\"source\":\"agent\",\"value\":[]}],\"waived\":[\"9391ad70c9e77b20\",\"e745fca737b65ab4\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "7849d80f2261fd26d9883cff35aaf2cca11f42b3ec59d342e785bb24ce38bf0b"
+   "digest": "11ae0b1d4389feff5ae1e39c55524516096a5fd86bf7173612a14542e962a002"
   },
   {
    "name": "drawn 61",
@@ -3144,32 +3142,32 @@
   {
    "name": "drawn 68",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":true},\"id\":\"pay_68\",\"lines\":[{\"item\":\"\uff21\"},{\"item\":\"\ud83d\ude00\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":0},{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"policy\",\"value\":2},{\"about\":\"agent\",\"relation\":\"at_most\",\"source\":\"payee\",\"value\":[\"\ud83d\ude00\"]},{\"about\":\"rail\",\"relation\":\"at_most\",\"source\":\"agent\",\"value\":true},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"bank\",\"text\":\"said\",\"value\":true}]}",
-   "digest": "c387e92d0e9a7b42c27a2a23ddf4b4ce57b1056449bb5954e099dcfacd83f670"
+   "digest": "6f80b7e155c81fe443188587cd54acc5525c1cd88cfa725711541bb741a6a760"
   },
   {
    "name": "drawn 68, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":true},\"id\":\"pay_68\",\"lines\":[{\"item\":\"\uff21\"},{\"item\":\"\ud83d\ude00\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":0},{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"policy\",\"value\":2},{\"about\":\"agent\",\"relation\":\"at_most\",\"source\":\"payee\",\"value\":[\"\ud83d\ude00\"]},{\"about\":\"rail\",\"relation\":\"at_most\",\"source\":\"agent\",\"value\":true},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"bank\",\"text\":\"said\",\"value\":true}],\"waived\":[\"8fde53601d064879\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "30d5f16d000dff4e80f2e6dcb382874c25523e8d9458c6eb7bb2e18e52590da6"
+   "digest": "3b32eb521096e2c1d7ef09b2c2599d786582f8ffcafa418f78ffb7055af8c263"
   },
   {
    "name": "drawn 69",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\u00e9\",\"a'b\"],\"facts\":{\"odd\":[\"\uff21\"]},\"id\":\"pay_69\",\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":false},{\"about\":\"reference\",\"relation\":\"not_in\",\"source\":\"record\",\"value\":1},{\"about\":\"rail\",\"relation\":\"in\",\"source\":\"message\",\"value\":\"a'b\"},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"agent\",\"value\":1},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"policy\",\"value\":\"acme\"}]}",
-   "digest": "b8f90bd64c3f7db689744ddd3c8347eca3408b5af3fddfb4cbecd04dc89761bb"
+   "digest": "ae791a1154fba183d264a20b807a9bd99936f47b80a23b44498c6f75ca0a598c"
   },
   {
    "name": "drawn 69, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\u00e9\",\"a'b\"],\"facts\":{\"odd\":[\"\uff21\"]},\"id\":\"pay_69\",\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":false},{\"about\":\"reference\",\"relation\":\"not_in\",\"source\":\"record\",\"value\":1},{\"about\":\"rail\",\"relation\":\"in\",\"source\":\"message\",\"value\":\"a'b\"},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"agent\",\"value\":1},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"policy\",\"value\":\"acme\"}],\"waived\":[\"6629bedd5374125e\",\"3aefe0bd33c83f12\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "ebf68031195daa2ad11a4ac04430ad4c95ad419768406406ca1031eeb004eff0"
+   "digest": "430e923114ff86adde562355785dc6ab5caed8714c3a347f8545e06b971c9f3f"
   },
   {
    "name": "drawn 70",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_70\",\"lines\":[{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":[\"chair\"]},{\"about\":\"quantity\",\"relation\":\"not_in\",\"source\":\"principal\",\"text\":\"said\",\"value\":[]},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"owed\",\"relation\":\"deny\",\"source\":\"record\",\"value\":0},{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"agent\",\"value\":[]},{\"about\":\"currency\",\"relation\":\"is\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"chair\"}]}",
-   "digest": "04c826b39302f120177a23aa8279d2460efedf2105cd6191a98b3a057cb9753f"
+   "digest": "165a8078c5aa2f3112015d1ba116b3fdfcf525ec55c5ee231e628fa58b5f8b5c"
   },
   {
    "name": "drawn 70, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_70\",\"lines\":[{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":[\"chair\"]},{\"about\":\"quantity\",\"relation\":\"not_in\",\"source\":\"principal\",\"text\":\"said\",\"value\":[]},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"value\":\"acme\"},{\"about\":\"owed\",\"relation\":\"deny\",\"source\":\"record\",\"value\":0},{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"agent\",\"value\":[]},{\"about\":\"currency\",\"relation\":\"is\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"chair\"}],\"waived\":[\"2ce36161f291527b\",\"ebbb3069d06dd297\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "51518d8351c31c663b6df13b1daca4e59e3c1e694956b18514a529e216909979"
+   "digest": "74369042ca2b358504e875608e721a734b639d9794e51b4a49e3be17a6e20526"
   },
   {
    "name": "drawn 71",
@@ -3184,12 +3182,12 @@
   {
    "name": "drawn 72",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_72\",\"lines\":[{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[]},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"value\":1},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"text\":\"said\",\"value\":1},{\"about\":\"currency\",\"relation\":\"is_not\",\"source\":\"message\",\"text\":\"said\",\"value\":false},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"bank\",\"value\":\"\u00e9\"},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"acme\"}]}",
-   "digest": "455ba222aefdab3b7bb2bfefbee81752443e852b26afc04cae71c7c0110c5b77"
+   "digest": "e675967836bfeffb5b5c3bb04263468c344cd8fe264f86e0c334d4131bae5122"
   },
   {
    "name": "drawn 72, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_72\",\"lines\":[{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[]},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"value\":1},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"text\":\"said\",\"value\":1},{\"about\":\"currency\",\"relation\":\"is_not\",\"source\":\"message\",\"text\":\"said\",\"value\":false},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"bank\",\"value\":\"\u00e9\"},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"acme\"}],\"waived\":[\"ba0a523ddd6e2368\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "bcbe4ec9a76f7380a693897d9383b705c12208cf37d40c89ebd4bb10f0d26038"
+   "digest": "c5099f1f7c4f47c4cb3bed3fe34f063be5b99a5caf497120becb9aac50639558"
   },
   {
    "name": "drawn 73",
@@ -3204,12 +3202,12 @@
   {
    "name": "drawn 74",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_74\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"value\":[]},{\"about\":\"odd\",\"relation\":\"is\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"agent\",\"value\":false},{\"about\":\"odd\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"}]}",
-   "digest": "24a91f6729a0a37c219700112851ae86973de0b154ec96294a28059a7aa041ce"
+   "digest": "0440c6ceed0cd42c37382a16f668573bd913053adb2599d70e2d6b8de6264e01"
   },
   {
    "name": "drawn 74, then waived",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_74\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"value\":[]},{\"about\":\"odd\",\"relation\":\"is\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"agent\",\"value\":false},{\"about\":\"odd\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"}],\"waived\":[\"b7b5d8016b8a103a\",\"e288eed1697f638a\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "8f35f51b12789ce9e0ac0c79f14e308eea3ae576d04f7e7651adde2aa5a224d9"
+   "digest": "c02371e8af243a2552169f2039882de2000bd62d688d45919e5e4581c7440e86"
   },
   {
    "name": "drawn 75",
@@ -3224,22 +3222,22 @@
   {
    "name": "drawn 76",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_76\",\"lines\":[{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"agent\",\"value\":1},{\"about\":\"amount\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":0},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"value\":[]},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":2}]}",
-   "digest": "bfd79bbc11c0d388f4d01e382bd962f7e840dd4187c359c643602c9f41234665"
+   "digest": "761578770988c888a42dc2ca1e3cc42f34fa7f4ba264333d40bdd81791ce4b9d"
   },
   {
    "name": "drawn 76, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_76\",\"lines\":[{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\ud83d\ude00\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"agent\",\"value\":1},{\"about\":\"amount\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":0},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"value\":[]},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":2}],\"waived\":[\"b4b5af0978261efb\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "c647178b4dcc88de0d0c41c44c746fa588d2471dc8f19874ff4c03d4b816c662"
+   "digest": "a1820ddeadb1d094af9870e639a1cb2769a4f3fd57189b7b2ba162bda02f9824"
   },
   {
    "name": "drawn 77",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_77\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"principal\",\"value\":1},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":[]},{\"about\":\"extras\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":false},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"payee\",\"value\":\"a'b\"},{\"about\":\"method\",\"relation\":\"deny\",\"source\":\"record\",\"value\":\"a'b\"}]}",
-   "digest": "bb8448d23dcf51ea4b69b45f24f7be2f3957467547eec293ab74b1c3e74d4c92"
+   "digest": "eb9e12fa8b1f5a3fff57dac06455fff4bded01c3dfda8f02280e89a8e517c9f2"
   },
   {
    "name": "drawn 77, then waived",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_77\",\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"principal\",\"value\":1},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":[]},{\"about\":\"extras\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":false},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"payee\",\"value\":\"a'b\"},{\"about\":\"method\",\"relation\":\"deny\",\"source\":\"record\",\"value\":\"a'b\"}],\"waived\":[\"507034273c042494\",\"ac075a29f60aa856\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "35fad5942189412bbc316d0060825b4b00ea8ed31844c2ca53ddfd41eccca5cd"
+   "digest": "90d025d64f1b51a6e8ec794951ce6034783260e4d7ed1291c21c4a8020f73bb4"
   },
   {
    "name": "drawn 78",
@@ -3304,52 +3302,52 @@
   {
    "name": "drawn 84",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"a'b\"],\"facts\":{\"odd\":false},\"id\":\"pay_84\",\"lines\":[{\"item\":\"a'b\",\"quantity\":2},{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"value\":[\"a'b\"]},{\"about\":\"rail\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[]},{\"about\":\"plan\",\"relation\":\"not_in\",\"source\":\"principal\",\"value\":false},{\"about\":\"reference\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":false},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"agent\",\"value\":[\"acme\",\"\uff21\"]}]}",
-   "digest": "5a26bcef979c476bc0010f59882c0f43393201b543dd2d7bea6c5a265545b6a8"
+   "digest": "704b0c62dfbe2faad33a72c0bffc9b3972cbdd12cdb9b86d528f01b9138d9cf7"
   },
   {
    "name": "drawn 84, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"a'b\"],\"facts\":{\"odd\":false},\"id\":\"pay_84\",\"lines\":[{\"item\":\"a'b\",\"quantity\":2},{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"message\",\"value\":[\"a'b\"]},{\"about\":\"rail\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[]},{\"about\":\"plan\",\"relation\":\"not_in\",\"source\":\"principal\",\"value\":false},{\"about\":\"reference\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":false},{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"agent\",\"value\":[\"acme\",\"\uff21\"]}],\"waived\":[\"581ef4f24200e3bc\",\"543ce70dd2f08fa7\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "d5a57505cb46b3da73ddde3fa414cf9da23fca43492f6f15752ecfa283078937"
+   "digest": "1cee89a64053c6b40eaee72bbbd28066093d2ee8fe0a3735395c22bae829f47f"
   },
   {
    "name": "drawn 85",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":false},\"id\":\"pay_85\",\"lines\":[{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"a'b\"},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"bank\",\"text\":\"said\",\"value\":1},{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"category\",\"relation\":\"is\",\"source\":\"message\",\"value\":[\"acme\",\"\uff21\"]},{\"about\":\"already_paid\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":false},{\"about\":\"quantity\",\"relation\":\"is\",\"source\":\"agent\",\"text\":\"said\",\"value\":[]}]}",
-   "digest": "0f63b7bf625eb285509108917dd0464a4935e701f43b346fea72c25175162048"
+   "digest": "722be5524d14b07194f44620cbff944b37ac11bb849f36813f07e18700c6c4a2"
   },
   {
    "name": "drawn 85, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":false},\"id\":\"pay_85\",\"lines\":[{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"a'b\"},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"bank\",\"text\":\"said\",\"value\":1},{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"category\",\"relation\":\"is\",\"source\":\"message\",\"value\":[\"acme\",\"\uff21\"]},{\"about\":\"already_paid\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":false},{\"about\":\"quantity\",\"relation\":\"is\",\"source\":\"agent\",\"text\":\"said\",\"value\":[]}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "f1c47c00834eb7c7d46034a306c9d11b0bd935470124da23659f852ab1a3e4b7"
+   "digest": "fa9edee03b1e28994bf3a27ef9f1d5882d33a1ef9843ecdb457a9c27c19961b9"
   },
   {
    "name": "drawn 86",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\",\"acme\"],\"facts\":{\"odd\":1},\"id\":\"pay_86\",\"lines\":[{\"item\":\"acme\"},{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"agent\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":\"chair\"},{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"bank\",\"text\":\"said\",\"value\":1},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"agent\",\"value\":[\"\u00e9\"]},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"record\",\"text\":\"said\",\"value\":1}]}",
-   "digest": "cc1b340697155bb8c676781bf8f20591f6edd285a7ff56bbbea2dfd1391281d2"
+   "digest": "33a115ee14dbebdd781721472fe717b55abe9098629a132b913653f7619e4d66"
   },
   {
    "name": "drawn 86, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"\uff21\",\"acme\"],\"facts\":{\"odd\":1},\"id\":\"pay_86\",\"lines\":[{\"item\":\"acme\"},{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"agent\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":\"chair\"},{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"bank\",\"text\":\"said\",\"value\":1},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"agent\",\"value\":[\"\u00e9\"]},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"record\",\"text\":\"said\",\"value\":1}],\"waived\":[\"b146db352f005487\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "a2f0736a71d4bd6f727fd3390b3da86851c0718dbbe49270b9a66ea4dd58a10a"
+   "digest": "e459b653f96246844babc6acf19c71211de1691421eb84b8d2f27f6d6bba21f8"
   },
   {
    "name": "drawn 87",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"a'b\",\"a'b\"],\"facts\":{\"odd\":1},\"id\":\"pay_87\",\"lines\":[{\"item\":\"\u00e9\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"extras\",\"relation\":\"deny\",\"source\":\"agent\",\"text\":\"said\",\"value\":[\"\ud83d\ude00\",\"\uff21\"]},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"principal\",\"text\":\"said\",\"value\":1},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"message\",\"value\":[]},{\"about\":\"owed\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":true}]}",
-   "digest": "aee131137d71de2cc90ee765cd28302deb166897e3516d906afd6fa7f015484c"
+   "digest": "d347d874fc25ca43409ebaacafa070b563462963f3a89c1276668f71e2a26c75"
   },
   {
    "name": "drawn 87, then waived",
    "given": "{\"intent\":{\"account\":\"acme\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"a'b\",\"a'b\"],\"facts\":{\"odd\":1},\"id\":\"pay_87\",\"lines\":[{\"item\":\"\u00e9\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"extras\",\"relation\":\"deny\",\"source\":\"agent\",\"text\":\"said\",\"value\":[\"\ud83d\ude00\",\"\uff21\"]},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"principal\",\"text\":\"said\",\"value\":1},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"message\",\"value\":[]},{\"about\":\"owed\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":true}],\"waived\":[\"24f907502182eb68\",\"5cb9672b15b25f75\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "470fdb76e0ea7716d37ca71527700eb30ec0f3440e69ee2207d56c4b360e45f1"
+   "digest": "1bbf9a8f28ae7ba22f53d28b49c718ef7fda68942aed8d91b0bd11d934d83f6f"
   },
   {
    "name": "drawn 88",
    "given": "{\"intent\":{\"account\":\"chair\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":\"acme\"},\"id\":\"pay_88\",\"lines\":[{\"item\":\"acme\"},{\"item\":\"\u00e9\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"chair\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"value\":\"acme\"},{\"about\":\"rail\",\"relation\":\"is_not\",\"source\":\"policy\",\"value\":[]},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":[\"acme\",\"\u00e9\"]},{\"about\":\"odd\",\"relation\":\"is\",\"source\":\"bank\",\"value\":[]},{\"about\":\"rail\",\"relation\":\"not_in\",\"source\":\"message\",\"value\":false}]}",
-   "digest": "c260e0db21745154ff31664b737b46fdeef6168ea85121978f9d55f3c52bd24b"
+   "digest": "7c5482ecbc981238175ae6afc4cbd17fbfd9351226e983cf5b633f380e5a3b7a"
   },
   {
    "name": "drawn 88, then waived",
    "given": "{\"intent\":{\"account\":\"chair\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":\"acme\"},\"id\":\"pay_88\",\"lines\":[{\"item\":\"acme\"},{\"item\":\"\u00e9\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"chair\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"value\":\"acme\"},{\"about\":\"rail\",\"relation\":\"is_not\",\"source\":\"policy\",\"value\":[]},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":[\"acme\",\"\u00e9\"]},{\"about\":\"odd\",\"relation\":\"is\",\"source\":\"bank\",\"value\":[]},{\"about\":\"rail\",\"relation\":\"not_in\",\"source\":\"message\",\"value\":false}],\"waived\":[\"d65518713862ed96\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "9404ba9e7f61033cfcb1ef402c50f1e57b4eb22c8ece3ba057b7949f2e508194"
+   "digest": "6367aff509909487aa813f57342be2738d1879a475d6f31f1c1aec15f9cdc7bf"
   },
   {
    "name": "drawn 89",
@@ -3364,12 +3362,12 @@
   {
    "name": "drawn 90",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":true},\"id\":\"pay_90\",\"lines\":[{\"item\":\"\uff21\",\"quantity\":2},{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"already_paid\",\"relation\":\"deny\",\"source\":\"payee\",\"value\":0},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"record\",\"value\":2}]}",
-   "digest": "3ceba60874451d388cb38d26422e1c8a2d78556dde9a4b5a01f9d46e88f5a93b"
+   "digest": "5fb279036e3a2d05246eb9777b6374d672d58d34d828a27d06fd16c509cb7e30"
   },
   {
    "name": "drawn 90, then waived",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":true},\"id\":\"pay_90\",\"lines\":[{\"item\":\"\uff21\",\"quantity\":2},{\"item\":\"a'b\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"already_paid\",\"relation\":\"deny\",\"source\":\"payee\",\"value\":0},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"record\",\"value\":2}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "8ba9771835c1b6d9a2b0422545a5362a8eccf9c02d7c6ccab99385e6789cbbc3"
+   "digest": "3e1a97ff42114f79e191d205ab74c7f54f0be1b69dd211f2888c9b402160c000"
   },
   {
    "name": "drawn 91",
@@ -3384,22 +3382,22 @@
   {
    "name": "drawn 92",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\uff21\",\"\u00e9\"],\"facts\":{\"odd\":0},\"id\":\"pay_92\",\"lines\":[{\"item\":\"acme\",\"quantity\":2},{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"relation\":\"deny\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"owed\",\"relation\":\"at_least\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"a'b\"},{\"about\":\"extras\",\"relation\":\"not_in\",\"source\":\"record\",\"value\":true},{\"about\":\"item\",\"relation\":\"at_most\",\"source\":\"agent\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"agent\",\"relation\":\"not_in\",\"source\":\"message\",\"value\":true},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\uff21\"}]}",
-   "digest": "a462a17b14e7fecb99cf3267d1915b34e9ff867a3d29a4440780fece8b830468"
+   "digest": "bbda2f0ffd3a8e5ddaf920110a6fe038ebb5b36d79f338f8a7e2870d41270012"
   },
   {
    "name": "drawn 92, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\uff21\",\"\u00e9\"],\"facts\":{\"odd\":0},\"id\":\"pay_92\",\"lines\":[{\"item\":\"acme\",\"quantity\":2},{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"relation\":\"deny\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"owed\",\"relation\":\"at_least\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"a'b\"},{\"about\":\"extras\",\"relation\":\"not_in\",\"source\":\"record\",\"value\":true},{\"about\":\"item\",\"relation\":\"at_most\",\"source\":\"agent\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"agent\",\"relation\":\"not_in\",\"source\":\"message\",\"value\":true},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\uff21\"}],\"waived\":[\"402669903940eaeb\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "ecaf357840284208228968061ff7bbc980ac8501f6b9f581be17401d89ce1d57"
+   "digest": "5c6f55b9350747c9215c5e3d6ec071cad4e1869207b1b79b409f8291fd612d41"
   },
   {
    "name": "drawn 93",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_93\",\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"relation\":\"deny\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"policy\",\"text\":\"said\",\"value\":2},{\"about\":\"category\",\"relation\":\"at_most\",\"source\":\"record\",\"text\":\"said\",\"value\":false},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"payee\",\"value\":0}]}",
-   "digest": "33013c06f7002c568142125ea3c470c191e565fbbbd7fe70184cc7d31a16973f"
+   "digest": "9600e641e6c28ae8795c309b2273664652ee19bc0420583034e32b95275af607"
   },
   {
    "name": "drawn 93, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":true},\"id\":\"pay_93\",\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"relation\":\"deny\",\"source\":\"principal\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"policy\",\"text\":\"said\",\"value\":2},{\"about\":\"category\",\"relation\":\"at_most\",\"source\":\"record\",\"text\":\"said\",\"value\":false},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"payee\",\"value\":0}],\"waived\":[\"a77b6247ff134cf7\",\"9e7bba34bce819d4\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "51dd1392fd4f08e4cc6f800b55ab9e6e6a847667de8897386cc99aa7240780ee"
+   "digest": "5351e3559392518ebc9ffb67cda78932b9e419955c9139f93d565ce6c39c8427"
   },
   {
    "name": "drawn 94",
@@ -3514,12 +3512,12 @@
   {
    "name": "drawn 105",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":true},\"id\":\"pay_105\",\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"category\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":[\"\u00e9\",\"\u00e9\"]},{\"about\":\"account\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":true}]}",
-   "digest": "127463495501d5a45f63d99208e0fc8affaa1168a6cc23d0bcaa00ec5fc2b230"
+   "digest": "fe06798f1496c8bc85b8fe4332619879d3d5ad94afc376d20d49216c47892421"
   },
   {
    "name": "drawn 105, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":true},\"id\":\"pay_105\",\"mandate\":\"man_1\",\"payee\":\"\uff21\"},\"now\":1798761600000,\"terms\":[{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"category\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":[\"\u00e9\",\"\u00e9\"]},{\"about\":\"account\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":true}],\"waived\":[\"d474d235188867a1\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\"]}",
-   "digest": "d0c5fe87d9e6a4f8fa04963dd769839621629b0fe0d56c70689a4494c41e187a"
+   "digest": "7b8b6ac019cd40a8381c8074cdfc725abea36d56aa3e870e497df65fe9b1931c"
   },
   {
    "name": "drawn 106",
@@ -3554,12 +3552,12 @@
   {
    "name": "drawn 109",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":0},\"id\":\"pay_109\",\"lines\":[{\"item\":\"acme\"},{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"message\",\"value\":[\"chair\",\"a'b\"]},{\"about\":\"odd\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":2},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"bank\",\"value\":[]},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"bank\",\"value\":1}]}",
-   "digest": "bf83b36c10439f9f6ecdbfdd01381669b877b1b6ba47de840e7973399813ec7d"
+   "digest": "f49a0f9118fa35e67de3496bac86e19fb605fe11d7cd35433f00420df6933750"
   },
   {
    "name": "drawn 109, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":0},\"id\":\"pay_109\",\"lines\":[{\"item\":\"acme\"},{\"item\":\"chair\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"message\",\"value\":[\"chair\",\"a'b\"]},{\"about\":\"odd\",\"relation\":\"is_not\",\"source\":\"record\",\"value\":2},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"bank\",\"value\":[]},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"bank\",\"value\":1}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "5cff84a10d7281913e6fcc39a9b3127472c5800d334be0e97f30c3f8bffce93b"
+   "digest": "4a9f36b1b68e5e35de2eb9d4489d53d625955d14f92f1a4d5cb2ef63797fb1cb"
   },
   {
    "name": "drawn 110",
@@ -3584,12 +3582,12 @@
   {
    "name": "drawn 112",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"chair\"],\"facts\":{\"odd\":[]},\"id\":\"pay_112\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2},{\"item\":\"a'b\"}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"policy\",\"value\":[\"chair\"]},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"bank\",\"value\":true},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"bank\",\"value\":\"\u00e9\"},{\"about\":\"extras\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":false}]}",
-   "digest": "bd7c253ff0221d91bcb65014b9f2bdf3a582482b2e04136f61578666b0bd15d0"
+   "digest": "00049ff44ff075ae87c55a3aa01e9b53cac99ee1bf22895000994702de0f87ed"
   },
   {
    "name": "drawn 112, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"chair\"],\"facts\":{\"odd\":[]},\"id\":\"pay_112\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2},{\"item\":\"a'b\"}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"policy\",\"value\":[\"chair\"]},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"bank\",\"value\":true},{\"about\":\"extras\",\"relation\":\"is\",\"source\":\"bank\",\"value\":\"\u00e9\"},{\"about\":\"extras\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":false}],\"waived\":[\"7bb09dd276558932\",\"093b75a4110f313a\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "ce83a8223636aeee3f5049bb5f223c6c3aa69b720c41821d8756595355400b2f"
+   "digest": "0902efe4eae543b7c121a5ff99d4192553422e4a4cf7f91da468944483483535"
   },
   {
    "name": "drawn 113",
@@ -3614,22 +3612,22 @@
   {
    "name": "drawn 115",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"a'b\",\"chair\"],\"facts\":{\"odd\":true},\"id\":\"pay_115\",\"lines\":[{\"item\":\"acme\",\"quantity\":2},{\"item\":\"\uff21\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"chair\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"is_not\",\"source\":\"record\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"item\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":\"chair\"},{\"about\":\"reference\",\"relation\":\"is\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"policy\",\"text\":\"said\",\"value\":[\"\ud83d\ude00\"]},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"bank\",\"value\":[\"\ud83d\ude00\",\"\uff21\"]}]}",
-   "digest": "98574d4e86ca4f94579ead414109cf11d1f6671fdad275d8360282deb33f065c"
+   "digest": "ca38a5cf3f25d81e98a63a6f4ba186ed4e2e152b805a6a9a5f6498aa428cb697"
   },
   {
    "name": "drawn 115, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"a'b\",\"chair\"],\"facts\":{\"odd\":true},\"id\":\"pay_115\",\"lines\":[{\"item\":\"acme\",\"quantity\":2},{\"item\":\"\uff21\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"chair\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"relation\":\"is_not\",\"source\":\"record\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"item\",\"relation\":\"is_not\",\"source\":\"payee\",\"value\":\"chair\"},{\"about\":\"reference\",\"relation\":\"is\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\uff21\"},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"policy\",\"text\":\"said\",\"value\":[\"\ud83d\ude00\"]},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"bank\",\"value\":[\"\ud83d\ude00\",\"\uff21\"]}],\"waived\":[\"5106a0c343a413b9\",\"6667751e4d4bf1df\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "cb335d71b343cc3729ffd6e4d9f8d476e5f1c52033adb5c17a0c60864bd0ec54"
+   "digest": "e2dd2ab3556cb4ab1261d570aff484b50647e4a066b3c723755319143ae16062"
   },
   {
    "name": "drawn 116",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\u00e9\"],\"facts\":{\"odd\":[\"acme\",\"acme\"]},\"id\":\"pay_116\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"\ud83d\ude00\"}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"not_in\",\"source\":\"agent\",\"text\":\"said\",\"value\":2},{\"about\":\"already_paid\",\"relation\":\"is_not\",\"source\":\"payee\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":[\"chair\",\"\uff21\"]},{\"about\":\"reference\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":1},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"record\",\"text\":\"said\",\"value\":[\"chair\"]}]}",
-   "digest": "e19b407ce186047139e2e993e022348fe1a1b1841ba188c95b005b80688e8013"
+   "digest": "690bb7537238c70892b1d684f5f17ab99672240ae80ed6d163049f79d51a7c33"
   },
   {
    "name": "drawn 116, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\u00e9\"],\"facts\":{\"odd\":[\"acme\",\"acme\"]},\"id\":\"pay_116\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"\ud83d\ude00\"}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"not_in\",\"source\":\"agent\",\"text\":\"said\",\"value\":2},{\"about\":\"already_paid\",\"relation\":\"is_not\",\"source\":\"payee\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"record\",\"value\":[\"chair\",\"\uff21\"]},{\"about\":\"reference\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":1},{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"record\",\"text\":\"said\",\"value\":[\"chair\"]}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "f3c31775e4b5f7553aa3ee481cef5d060032d2dbdfd0f5624bce22592d345d95"
+   "digest": "faee97de9bf85387568a36f972356cc797c1d85085a58ce6f6f653f8455410e3"
   },
   {
    "name": "drawn 117",
@@ -3644,12 +3642,12 @@
   {
    "name": "drawn 118",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"a'b\"],\"facts\":{\"odd\":[\"a'b\",\"\u00e9\"]},\"id\":\"pay_118\",\"lines\":[{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"relation\":\"deny\",\"source\":\"payee\",\"text\":\"said\",\"value\":0},{\"about\":\"account\",\"relation\":\"deny\",\"source\":\"agent\",\"text\":\"said\",\"value\":2},{\"about\":\"amount\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"policy\",\"value\":[\"acme\"]},{\"about\":\"owed\",\"relation\":\"is\",\"source\":\"principal\",\"value\":[]},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"policy\",\"text\":\"said\",\"value\":\"chair\"}]}",
-   "digest": "47a507afb12c15cf44c052be5c772f9bc84b740915766f710d80901e4ee7b206"
+   "digest": "56911bbe97cb1e48e9a050c7c8856d125d9a448f49e2e506c1eb4bf89a48b194"
   },
   {
    "name": "drawn 118, then waived",
    "given": "{\"intent\":{\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"a'b\"],\"facts\":{\"odd\":[\"a'b\",\"\u00e9\"]},\"id\":\"pay_118\",\"lines\":[{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"relation\":\"deny\",\"source\":\"payee\",\"text\":\"said\",\"value\":0},{\"about\":\"account\",\"relation\":\"deny\",\"source\":\"agent\",\"text\":\"said\",\"value\":2},{\"about\":\"amount\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"policy\",\"value\":[\"acme\"]},{\"about\":\"owed\",\"relation\":\"is\",\"source\":\"principal\",\"value\":[]},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"policy\",\"text\":\"said\",\"value\":\"chair\"}],\"waived\":[\"95cc6b6adedaae01\",\"b8b63687d2ce53ce\",\"e3b3e320ad035cd3\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "a0717fc60066f1bf47932b07fe28f27199bfeee496022105a55fb2a61f0e0c5f"
+   "digest": "8164e92f3ffed331292439ee22f6e33b2b2735cc2564c5d1aaa729f43b81c2f2"
   },
   {
    "name": "drawn 119",
@@ -3664,12 +3662,12 @@
   {
    "name": "drawn 120",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":\"\u00e9\"},\"id\":\"pay_120\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"rail\",\"relation\":\"in\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":0},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":[\"a'b\"]},{\"about\":\"agent\",\"relation\":\"is\",\"source\":\"message\",\"value\":[\"\uff21\"]},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"record\",\"text\":\"said\",\"value\":true}]}",
-   "digest": "7e3590566657c29089a852bda8001fc25fa56ed453a4727df237baa5607c01a4"
+   "digest": "87b3a05a70db5d8a7a6ed8e62ed2aa7a316cfba5118e87e1c52842755808af0f"
   },
   {
    "name": "drawn 120, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":\"\u00e9\"},\"id\":\"pay_120\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"message\",\"text\":\"said\",\"value\":\"acme\"},{\"about\":\"rail\",\"relation\":\"in\",\"source\":\"policy\",\"text\":\"said\",\"value\":true},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"principal\",\"text\":\"said\",\"value\":0},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":[\"a'b\"]},{\"about\":\"agent\",\"relation\":\"is\",\"source\":\"message\",\"value\":[\"\uff21\"]},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"record\",\"text\":\"said\",\"value\":true}],\"waived\":[\"9b20dee86b3b9950\",\"6c2b1b6381adfa53\",\"bb73d42140a83bc1\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "5e7f909d018b46b4e4b5c072ada537928a4982979fe0a2ea7aedb9cc352e084a"
+   "digest": "089d174795ec13f58341457a4a4a4bc4393e69833f85d50fdb1a1443169293a4"
   },
   {
    "name": "drawn 121",
@@ -3724,12 +3722,12 @@
   {
    "name": "drawn 126",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"chair\",\"a'b\"],\"facts\":{\"odd\":\"chair\"},\"id\":\"pay_126\",\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":[]},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":[\"acme\"]},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"principal\",\"value\":2},{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"plan\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[]},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[\"a'b\",\"a'b\"]}]}",
-   "digest": "b1635bc6db2334641d6ffd1bd8ed14e438c3141c643a931b23fbc4f9ee06bf1f"
+   "digest": "2390b43a0a842eddbf8e2be6bab004c02ea8d95a523a661fbaffb02e5b04ebfb"
   },
   {
    "name": "drawn 126, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"extras\":[\"chair\",\"a'b\"],\"facts\":{\"odd\":\"chair\"},\"id\":\"pay_126\",\"mandate\":\"man_1\",\"payee\":\"\uff21\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":[]},{\"about\":\"currency\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"bank\",\"text\":\"said\",\"value\":[\"acme\"]},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"principal\",\"value\":2},{\"about\":\"item\",\"relation\":\"at_least\",\"source\":\"bank\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"plan\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[]},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[\"a'b\",\"a'b\"]}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "b1cd9b1b5a2d9b13b331ffc807df6e9f17ab76aa94356207a0d5847fda51fd55"
+   "digest": "0e1a8b779a7acf0649d451cb5a47b658fcbe238154445fee10beb3f5dae2577c"
   },
   {
    "name": "drawn 127",
@@ -3754,32 +3752,32 @@
   {
    "name": "drawn 129",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\",\"acme\"],\"facts\":{\"odd\":false},\"id\":\"pay_129\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":[]},{\"about\":\"quantity\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":1}]}",
-   "digest": "0f634284ffc4ec9b66efa176470b44eed2018fd602232236265f4d3c04aa8da4"
+   "digest": "d7136eca82604a609621ffcad81ccdbbe8f4bc54d5a5405d43a0ed9c502ae6a4"
   },
   {
    "name": "drawn 129, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\",\"acme\"],\"facts\":{\"odd\":false},\"id\":\"pay_129\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"chair\"}],\"mandate\":\"man_1\",\"payee\":\"acme\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":[]},{\"about\":\"quantity\",\"relation\":\"at_least\",\"source\":\"principal\",\"value\":1}],\"waived\":[\"87788b8867c1f083\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "ab65b65c9e3cf177c730d7cc7693fff02ba120c705ecc0141d68756cb6eb9280"
+   "digest": "b749fb83747a6cc136031603f4e5205c054eca8a5068a40d72690a2599b5234c"
   },
   {
    "name": "drawn 130",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\u00e9\",\"a'b\"],\"facts\":{\"odd\":2},\"id\":\"pay_130\",\"lines\":[{\"item\":\"\ud83d\ude00\"},{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"value\":true},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":[\"\u00e9\"]},{\"about\":\"extras\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":2},{\"about\":\"account\",\"relation\":\"is\",\"source\":\"agent\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"agent\",\"value\":true},{\"about\":\"currency\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":\"chair\"}]}",
-   "digest": "b774ad09993d8f5592dc6476b0c8c6bc5755908383a7f626286efe060bf4f501"
+   "digest": "d1b0c7773674064451bd67e9cfb0189e94333f60add1a4486cb891cbee7927b9"
   },
   {
    "name": "drawn 130, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\u00e9\",\"a'b\"],\"facts\":{\"odd\":2},\"id\":\"pay_130\",\"lines\":[{\"item\":\"\ud83d\ude00\"},{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"principal\",\"value\":true},{\"about\":\"agent\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":[\"\u00e9\"]},{\"about\":\"extras\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":2},{\"about\":\"account\",\"relation\":\"is\",\"source\":\"agent\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"agent\",\"value\":true},{\"about\":\"currency\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":\"chair\"}],\"waived\":[\"0ba2d5a4c67c0d78\",\"d7b499d27dbcfd62\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "79ac5c60bb20b2d06ba6dbb132aa45b25c2f9bd31ed1f676a2280e115e92185d"
+   "digest": "db4fcee86d04f3fab9197028233fc559e3325e49cf183219ce19fc4fe04b6c19"
   },
   {
    "name": "drawn 131",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":1},\"id\":\"pay_131\",\"lines\":[{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"policy\",\"value\":2},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":0},{\"about\":\"reference\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":0},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"payee\",\"value\":true}]}",
-   "digest": "4810c3506531f6af2d89b42dc19cf924d59b7ac03147adb59b69c4699a84208f"
+   "digest": "8a907e7d32f565c911fbf1e2ea32f34db34489a87d987d86cb9bb5f1f74d7c9f"
   },
   {
    "name": "drawn 131, then waived",
    "given": "{\"intent\":{\"account\":\"a'b\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"\uff21\"],\"facts\":{\"odd\":1},\"id\":\"pay_131\",\"lines\":[{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"\u00e9\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"message\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"approval\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"policy\",\"value\":2},{\"about\":\"reference\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"message\",\"text\":\"said\",\"value\":0},{\"about\":\"reference\",\"relation\":\"at_least\",\"source\":\"agent\",\"value\":0},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"payee\",\"value\":true}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "b7bd06260b05b9daeeb391b6fd42a956c65c0ad20c7cd25dc30d356e34d3b648"
+   "digest": "1ee8a0e8b5abeb8a591a1c84b059eede7c4406c33817970f2d4931903902799e"
   },
   {
    "name": "drawn 132",
@@ -3814,12 +3812,12 @@
   {
    "name": "drawn 135",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"chair\"],\"facts\":{\"odd\":\"\u00e9\"},\"id\":\"pay_135\",\"lines\":[{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"text\":\"said\",\"value\":false},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"principal\",\"value\":\"\u00e9\"},{\"about\":\"account\",\"relation\":\"in\",\"source\":\"principal\",\"value\":false},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":\"a'b\"},{\"about\":\"plan\",\"relation\":\"at_least\",\"source\":\"policy\",\"value\":[\"\u00e9\",\"\uff21\"]},{\"about\":\"account\",\"relation\":\"is_not\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"}]}",
-   "digest": "6c24004500f354aa8b80526b06919b2fca760364d59989919a3a8ead923febcb"
+   "digest": "85fe208b789d7b3b9679bd2bfd2cb45ea06a0f54bddd56f9eb00a69afbdb1dfe"
   },
   {
    "name": "drawn 135, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":2,\"currency\":\"USD\",\"extras\":[\"chair\"],\"facts\":{\"odd\":\"\u00e9\"},\"id\":\"pay_135\",\"lines\":[{\"item\":\"\u00e9\"}],\"mandate\":\"man_1\",\"payee\":\"a'b\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"text\":\"said\",\"value\":false},{\"about\":\"quantity\",\"ref\":\"r1\",\"relation\":\"is\",\"source\":\"principal\",\"value\":\"\u00e9\"},{\"about\":\"account\",\"relation\":\"in\",\"source\":\"principal\",\"value\":false},{\"about\":\"item\",\"ref\":\"r1\",\"relation\":\"deny\",\"source\":\"agent\",\"value\":\"a'b\"},{\"about\":\"plan\",\"relation\":\"at_least\",\"source\":\"policy\",\"value\":[\"\u00e9\",\"\uff21\"]},{\"about\":\"account\",\"relation\":\"is_not\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"}],\"waived\":[\"d9f63d58b813e697\",\"b7aada2e2e0bafcf\",\"784cc5c23646b7d8\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "49a828f9b4e029e9949a10a0001cdf3d6364857953db1dc4c62d95666715b03f"
+   "digest": "31553827d93b7175617ca130c295fab48f585dcde32b775efee48ad87a424e89"
   },
   {
    "name": "drawn 136",
@@ -3834,12 +3832,12 @@
   {
    "name": "drawn 137",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":[\"acme\"]},\"id\":\"pay_137\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"value\":[\"\u00e9\",\"a'b\"]},{\"about\":\"agent\",\"relation\":\"at_least\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"item\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":[\"\uff21\"]},{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"principal\",\"value\":false}]}",
-   "digest": "9b1e1d14794ca002a885e2d7c785b825f2b95f976906318826c0ba9bd7da84c7"
+   "digest": "d82acd31d22984fbf2051a1bc7207d8f97d707b725d509f5302169b089285040"
   },
   {
    "name": "drawn 137, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":[\"acme\"]},\"id\":\"pay_137\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"odd\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"value\":[\"\u00e9\",\"a'b\"]},{\"about\":\"agent\",\"relation\":\"at_least\",\"source\":\"record\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"item\",\"relation\":\"deny\",\"source\":\"record\",\"text\":\"said\",\"value\":[\"\uff21\"]},{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"principal\",\"value\":false}],\"waived\":[\"7aab7562166dee78\",\"e23646e292964888\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "ce621ed12889da7a91abf1170f44a0e7f701628e40ddd4a226cdb5dea999709d"
+   "digest": "a2c5ff8590765a46e904932cb09033b6b2fede8fd96e7167d2a084f78c712216"
   },
   {
    "name": "drawn 138",
@@ -3864,12 +3862,12 @@
   {
    "name": "drawn 140",
    "given": "{\"intent\":{\"account\":\"chair\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_140\",\"lines\":[{\"item\":\"a'b\"},{\"item\":\"a'b\"}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"policy\",\"text\":\"said\",\"value\":0},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":2},{\"about\":\"approval\",\"relation\":\"not_in\",\"source\":\"bank\",\"value\":2},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[\"\uff21\",\"acme\"]}]}",
-   "digest": "c21fefe77ca218fefb2dcaa2901da439e3277bda5746a7edf168f56a1b10f455"
+   "digest": "1e53665e8a7e77efdd16ea731d108254f38f783da9166dca0df40a0460aad379"
   },
   {
    "name": "drawn 140, then waived",
    "given": "{\"intent\":{\"account\":\"chair\",\"agent\":\"acme\",\"amount_minor\":0,\"currency\":\"USD\",\"facts\":{\"odd\":\"a'b\"},\"id\":\"pay_140\",\"lines\":[{\"item\":\"a'b\"},{\"item\":\"a'b\"}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"policy\",\"text\":\"said\",\"value\":0},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"payee\",\"text\":\"said\",\"value\":2},{\"about\":\"approval\",\"relation\":\"not_in\",\"source\":\"bank\",\"value\":2},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"value\":[\"\uff21\",\"acme\"]}],\"waived\":[\"d346f45e08015416\",\"c445c3a48beedc33\",\"07e9b338504993f5\"]}",
-   "digest": "04ac1f2c8c9131337bdc0274927eea12ca53e7b1e1dc386b6f2542a3aa5af35f"
+   "digest": "403a20c49e25c8d6cd46f7f0607c80c17ca4fd398e004d1246c6151cb853b4f8"
   },
   {
    "name": "drawn 141",
@@ -3904,12 +3902,12 @@
   {
    "name": "drawn 144",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":[\"acme\",\"\u00e9\"]},\"id\":\"pay_144\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"relation\":\"is_not\",\"source\":\"record\",\"text\":\"said\",\"value\":true},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":true},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"value\":2}]}",
-   "digest": "8ff745ebe1053e84c616e2b89f7b694aa24ff0aa65eef8bca8a373305f9c6765"
+   "digest": "9e7a635d37147eef9515a18c00017507f416116149b8939908f5bd9190aa4f11"
   },
   {
    "name": "drawn 144, then waived",
    "given": "{\"intent\":{\"account\":\"\u00e9\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"extras\":[\"\ud83d\ude00\"],\"facts\":{\"odd\":[\"acme\",\"\u00e9\"]},\"id\":\"pay_144\",\"lines\":[{\"item\":\"chair\",\"quantity\":2},{\"item\":\"acme\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"acme\"},\"now\":1798761600000,\"terms\":[{\"about\":\"method\",\"relation\":\"is_not\",\"source\":\"record\",\"text\":\"said\",\"value\":true},{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":true},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"not_in\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"chair\"},{\"about\":\"rail\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"value\":2}],\"waived\":[\"77c4e70fabe27eb5\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "2e1a6cefa60b6c6b99b057b3962c18a99e77d56416d032932095f21f7e7d20b5"
+   "digest": "83629b25c1fa44a17b9fef697eb75acb23b49fb93261ddef1c764bf3c35ffbef"
   },
   {
    "name": "drawn 145",
@@ -3924,12 +3922,12 @@
   {
    "name": "drawn 146",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":false},\"id\":\"pay_146\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[\"\uff21\"]},{\"about\":\"account\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"value\":0},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"policy\",\"text\":\"said\",\"value\":[\"chair\",\"\ud83d\ude00\"]}]}",
-   "digest": "01422928d4401a01276826c9105ee8b0b5fe9d12350bedd5d4760fb692f3daa5"
+   "digest": "4792dc98d219ae59a14e99d427b7fcff78068c1c016fd6c6aed90815ff4460bb"
   },
   {
    "name": "drawn 146, then waived",
    "given": "{\"intent\":{\"account\":\"\ud83d\ude00\",\"agent\":\"acme\",\"amount_minor\":1,\"currency\":\"USD\",\"facts\":{\"odd\":false},\"id\":\"pay_146\",\"mandate\":\"man_1\",\"payee\":\"chair\",\"rail\":\"ach\"},\"now\":1798761600000,\"terms\":[{\"about\":\"plan\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"message\",\"value\":[\"\uff21\"]},{\"about\":\"account\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"principal\",\"value\":0},{\"about\":\"payee\",\"ref\":\"r1\",\"relation\":\"is_not\",\"source\":\"policy\",\"text\":\"said\",\"value\":[\"chair\",\"\ud83d\ude00\"]}],\"waived\":[\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "cb512a10eee9281d358b19d64ede7e32e077804a4e071d19dbe7bd0ed4b1cce6"
+   "digest": "f2e8645937f2e96d4c5a6b3e8cc0fd0aeaaad7e03dd17b9956f0997ecabb7063"
   },
   {
    "name": "drawn 147",
@@ -3944,12 +3942,12 @@
   {
    "name": "drawn 148",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":\"\ud83d\ude00\"},\"id\":\"pay_148\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2},{\"item\":\"\u00e9\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"value\":\"\ud83d\ude00\"},{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"agent\",\"text\":\"said\",\"value\":true},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"text\":\"said\",\"value\":1},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"agent\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":[\"\u00e9\",\"acme\"]},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"text\":\"said\",\"value\":[]}]}",
-   "digest": "b4f78c55ef2def8f80bae45563a65b412b6f559917fda819faad3524bf573357"
+   "digest": "a90fcd109d0bcec72a21b2ef82d1d6bb97d88b6c6aa096435b57b9fa62ce787e"
   },
   {
    "name": "drawn 148, then waived",
    "given": "{\"intent\":{\"account\":\"\uff21\",\"agent\":\"acme\",\"amount_minor\":3,\"currency\":\"USD\",\"facts\":{\"odd\":\"\ud83d\ude00\"},\"id\":\"pay_148\",\"lines\":[{\"item\":\"\ud83d\ude00\",\"quantity\":2},{\"item\":\"\u00e9\",\"quantity\":2}],\"mandate\":\"man_1\",\"payee\":\"a'b\"},\"now\":1798761600000,\"terms\":[{\"about\":\"extras\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"record\",\"value\":\"\ud83d\ude00\"},{\"about\":\"payee\",\"relation\":\"in\",\"source\":\"agent\",\"text\":\"said\",\"value\":true},{\"about\":\"category\",\"ref\":\"r1\",\"relation\":\"at_most\",\"source\":\"policy\",\"text\":\"said\",\"value\":1},{\"about\":\"already_paid\",\"ref\":\"r1\",\"relation\":\"at_least\",\"source\":\"payee\",\"text\":\"said\",\"value\":\"\ud83d\ude00\"},{\"about\":\"agent\",\"relation\":\"at_least\",\"source\":\"message\",\"value\":[\"\u00e9\",\"acme\"]},{\"about\":\"owed\",\"ref\":\"r1\",\"relation\":\"in\",\"source\":\"bank\",\"text\":\"said\",\"value\":[]}],\"waived\":[\"90c79818461889bc\",\"c445c3a48beedc33\",\"9dcc0aaab95449d3\",\"07e9b338504993f5\"]}",
-   "digest": "62806940af647dd2853480bd228e28f0bfd6f309b9c348ae6bdd7f877c4eb694"
+   "digest": "57b136429511dfde735f254d2f72774a09edfc78dfd0bdedaac0e885739ded77"
   },
   {
    "name": "drawn 149",

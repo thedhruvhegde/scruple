@@ -6,6 +6,7 @@ the world, the bank and the sellers are simulated."""
 from __future__ import annotations
 
 from collections.abc import Sequence
+from contextlib import suppress
 from dataclasses import replace
 
 import pytest
@@ -149,8 +150,10 @@ def test_a_job_that_was_paid_by_a_second_card_is_not_paid_again_by_the_first() -
 
     def go(card: str) -> None:
         ask = Ask("buyer", "m1", NOW, id="job-1")
-        pay.pay(next_try(store, intent_for(ask, amount_minor=4_200, currency="USD", payee="shop",
-                                           rail="card", method=card)))  # fmt: skip
+        job = intent_for(ask, amount_minor=4_200, currency="USD", payee="shop", rail="card",
+                         method=card)  # fmt: skip
+        with suppress(PayError):  # refused as a second use of the id that was paid
+            pay.pay(next_try(store, job))
 
     go("card_a")
     go("card_b")

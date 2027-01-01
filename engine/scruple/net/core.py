@@ -35,6 +35,7 @@ from .model import Body, Caller, Db, Doc, Kind, Tx
 
 SAYABLE = frozenset({"payee", "message", "agent"})
 MAX_NAME = 100
+MAY_HAVE_MOVED = frozenset({"succeeded", "authorized", "pending", "refunded"})
 
 
 def refuse_cards(*said: Any) -> None:
@@ -154,7 +155,8 @@ class Core:
         spend = tx.get(a.id)
         if spend is not None and spend.state == "released":
             return False
-        if a.body.get("outcome") or (spend is not None and spend.state == "spent"):
+        said = (a.body.get("outcome") or {}).get("status")
+        if said in MAY_HAVE_MOVED or (spend is not None and spend.state == "spent"):
             return True
         if a.state == "stopped":
             return False
@@ -251,6 +253,8 @@ class Core:
             # what the mandate counts for this payment: held, spent, released or none
             "budget": spend.state if spend else "none",
         }
+        if body.get("sent"):
+            out["released_before"] = True
         if a.state == "held":
             out["hold"] = self._hold(tx, need(tx, "hold", body["hold"]), now)
         if body.get("outcome"):
