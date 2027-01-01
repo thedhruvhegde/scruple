@@ -126,7 +126,7 @@ scruple/debugger     why a run went wrong: change one fact, play it again
 scruple/cover        shadow pricing of losses, from simulation only
 scruple/leases       studies of small, fast payments without overspending
 scruple/reasons      studies of what paying agents checked and said
-scruple/proving      large simulated runs over all of the above
+scruple/proving      large simulated runs over all of the above; faults found: results/proving/FINDINGS.md
 scruple/sim          dispute engine, reason codes, lifecycle, scenarios, fidelity
 scruple/verifiers    weighted checks, ledger invariants, exploits, traces
 scruple/stats        e-processes, e-bh, planning, hacking-gap bounds

@@ -146,9 +146,10 @@ def limits() -> str:
         "<b>A limit is not a price check.</b> With no bill or order on record, an amount under your limit is approved, whatever the goods are worth",
         "<b>It cannot see everything.</b> Wrong goods in the right box, or a refund that nobody asked for, pass unnoticed",
         "<b>An owner can answer as two people.</b> Whoever makes approval links could make two for themselves. Each vote records who made the link, and we do not prevent it",
+        "<b>Do not cancel while you send.</b> If one process voids a payment while another is sending it, the budget can be passed. We found this in simulation and have not solved it",
         "<b>A receipt is evidence of what was decided.</b> It does not settle who is liable")}{points(
         "<b>No live provider.</b> No real bank, card network, payment provider or seller has been connected. Every payment so far was simulated",
-        "<b>It is new, and we still find faults.</b> Our own attacks found more on the day it was written. Expect more, and begin in watch mode",
+        "<b>It is new, and we still find faults.</b> Our own attacks found more than twenty on the day it was written, and some paid twice. Apart from that one, those that could move money are repaired. Expect more, and begin in watch mode",
         "<b>It is slower than we wanted.</b> We aimed for 200 microseconds for a typical decision. The middle value was 286 to 427 in memory, and 873 to 961 with a database file. The slowest 1 in 100 took over 1,800 in memory and up to 6,900 with a file. The service gave 59 to 139 answers a second with PostgreSQL and two workers. All of it on one busy, shared machine with 4 cores",
         "<b>The service is yours to run.</b> There is no hosted version to sign up for",
         "<b>No outside group has tested it.</b> The tests, the attacks and the code come from one team")}</div>{still_open()}"""

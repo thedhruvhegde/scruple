@@ -172,7 +172,7 @@ def limits() -> str:
 <li>A good grade here is not an error rate with real money. It says the agent was right in these scenarios.</li>
 <li>One team wrote the scenarios, the grader and the careful script. Its good score is not independent evidence.</li>
 <li>An agent that guesses got a wrong payment past the check in 39 of 200 worlds. We closed the four holes behind it, and then saw none in 2,000 new worlds. That covers one way of guessing, and is no proof.</li>
-<li>A wider search on the same day found more ways through. Each became a <a href="{github("engine/tests/proving/test_attack_found.py")}">test</a>. {'The ones that are still open are <a href="/network/#open">listed on the Network page</a>.' if listed()[0] else "All of those that could lose money are closed."}</li></ul></div>
+<li>A wider search on the same day found more ways through. Each became a <a href="{github("engine/tests/proving/test_attack_found.py")}">test</a>. {'The ones that are still open are <a href="/network/#open">listed on the Network page</a>.' if listed()[0] else 'Those tests pass now. One known limit is <a href="/network/#limits">on the Network page</a>.'}</li></ul></div>
 <div class="stack"><h3>About the sandbox</h3><ul class="list">
 <li>The banks, cards and networks are models. We wrote them from public descriptions, and have not compared them with a live one.</li>
 <li>People follow rules. Nobody negotiates, and nobody gets suspicious.</li>

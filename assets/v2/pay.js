@@ -283,25 +283,17 @@ define("decide", ["require", "exports", "canon", "types"], function (require, ex
             return "None";
         if (typeof x === "boolean")
             return x ? "True" : "False";
-        if (!isList(x))
-            return String(x);
-        return `(${x.map(repr).join(", ")}${x.length === 1 ? "," : ""})`;
+        return isList(x) ? x.join(", ") || "nothing" : String(x);
     }
-    function repr(s) {
-        const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
-        const short = { "\n": "\\n", "\r": "\\r", "\t": "\\t", "\\": "\\\\" };
-        const one = (c) => {
-            if (c === quote)
-                return `\\${c}`;
-            if (short[c] !== undefined)
-                return short[c];
-            if (c === " " || !/[\p{C}\p{Z}]/u.test(c))
-                return c;
-            const code = c.codePointAt(0);
-            const [mark, width] = code < 0x100 ? ["x", 2] : code < 0x10000 ? ["u", 4] : ["U", 8];
-            return `\\${mark}${code.toString(16).padStart(width, "0")}`;
-        };
-        return quote + Array.from(s, one).join("") + quote;
+    function swap(text, x, by) {
+        const [signs, want] = [Array.from(text), Array.from(x)];
+        let out = "";
+        for (let i = 0; i < signs.length;) {
+            const here = want.every((c, k) => signs[i + k] === c);
+            out += here ? by : signs[i];
+            i += here ? want.length : 1;
+        }
+        return out;
     }
     const words = (name) => name.replaceAll("_", " ");
     function mask(account) {
@@ -317,8 +309,8 @@ define("decide", ["require", "exports", "canon", "types"], function (require, ex
         const size = (x) => Array.from(x).length;
         return [...new Set(named)]
             .filter((x) => typeof x === "string" && x !== "")
-            .sort((a, b) => size(b) - size(a))
-            .reduce((said, x) => said.replaceAll(x, () => mask(x)), text);
+            .sort((a, b) => size(b) - size(a) || (0, canon_js_1.byCodePoint)(a, b))
+            .reduce((said, x) => swap(said, x, mask(x)), text);
     }
     const who = (t) => `${t.source} ${t.ref}`.trim();
     async function decide(given, terms, options) {
@@ -408,6 +400,7 @@ define("decide", ["require", "exports", "canon", "types"], function (require, ex
         const intent_digest = await intentDigest(intent);
         const sure = (names) => [...new Set(names)].filter((n) => !notSure.has(n)).sort(canon_js_1.byCodePoint);
         const onlyAmount = stops.size > 0 && holding.size === 0 && [...stops].every((s) => s === "amount" || s === "owed");
+        const passes = all.every((t) => !["amount", "owed"].includes(t.about) || !may(t) || holds(t, ceiling ?? 0));
         return {
             id: `dec_${(await (0, canon_js_1.digest)([intent_digest, findings, policy, now])).slice(0, 24)}`,
             intent: intent.id,
@@ -419,7 +412,7 @@ define("decide", ["require", "exports", "canon", "types"], function (require, ex
             policy: `${policy.id}@${policy.version}`,
             decided_at: now,
             expires_at: now + ttlMs,
-            ...(onlyAmount && ceiling ? { suggested_minor: ceiling } : {}),
+            ...(onlyAmount && ceiling && passes ? { suggested_minor: ceiling } : {}),
         };
     }
     function reasons(decision) {
