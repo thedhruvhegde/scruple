@@ -1,0 +1,40 @@
+<!--{"slug":"spending-at-machine-speed","title":"Budget checks for AI agent micropayments, measured – Scrumple","h1":"How do you keep a budget at thousands of payments a second?","desc":"Budget leases let an AI agent approve micropayments in memory and still keep a hard limit. How they work, how fast they were, and when a database is enough.","lede":"An agent that pays for every call it makes can owe thousands of tiny payments a second. Checking each one against a shared budget takes time. Not checking costs money. We built and measured a way between the two.","date":"2027-01-01","img":"drills","cat":"Research","card":"Set a part of the budget aside first, then spend it from memory. What that gains, and when it is not worth it."}-->
+<h2>Two easy answers, both costly</h2>
+<p>An owner gives a group of agents 50 dollars a day. The safe way to keep them inside it is to ask one place before every payment. That place holds the total and changes it in one step. Every payment waits for it.</p>
+<p>The fast way is for each agent to keep its own copy of the total and compare notes now and then. Between two comparisons, each of them spends money that the others have already spent. With 4 agents, 20,000 payments a second and a comparison every second, that can come to 15,000 payments too many.</p>
+<h2>Set it aside first</h2>
+<p>The idea of a third way is forty years old and comes from databases. One place sets aside a slice of the budget, writes that down, and signs it over to one agent: a <b>lease</b>. Nobody else can spend that slice. So the agent can approve payments from memory, without asking anybody, until the slice is used or its time is up. What it did not use goes back.</p>
+<p>That part is easy. Giving the money back is where the mistakes are. An approved payment may reach the bank a little later, perhaps after the agent that approved it has crashed.</p>
+<h2>How fast it was</h2>
+<div class="wide tw"><table class="cards"><thead><tr><th>200 payments a second</th><th>Half were approved within</th><th>99% within</th></tr></thead><tbody>
+<tr><th scope="row">Lease</th><td data-l="Half within">32 µs</td><td data-l="99% within">118 µs</td></tr>
+<tr><th scope="row">One database row, SQLite</th><td data-l="Half within">256 µs</td><td data-l="99% within">767 µs</td></tr>
+<tr><th scope="row">Our full check, in the same process</th><td data-l="Half within">350 µs</td><td data-l="99% within">726 µs</td></tr>
+<tr><th scope="row">One database row, PostgreSQL</th><td data-l="Half within">502 µs</td><td data-l="99% within">1,430 µs</td></tr>
+<tr><th scope="row">Our full check, in another process</th><td data-l="Half within">825 µs</td><td data-l="99% within">1,570 µs</td></tr>
+</tbody></table></div>
+<p>A µs is a millionth of a second. We count from the moment a payment was due, so time spent waiting in line is included. At 20,000 payments a second, half of the lease’s approvals took 5.1 µs or less, and 99% took 275 µs or less.</p>
+<p>An approval is only a promise in memory until it is written down. At that rate, half of them took more than 4,270 µs to reach the disk. In 60 trials we killed the process without warning. It lost the record of 64 payments at the median, and of 552 at most.</p>
+<h2>The result against us</h2>
+<p>Then we built a stronger rival. Instead of one write for each payment, a database can decide every waiting payment in one go. <b>It kept up with 20,000 payments a second too</b>, with half of its answers within 150 µs, and each of those was already on disk.</p>
+<p>So on one machine a lease saves waiting time, not work. It helps when one agent must have an answer before it makes its next payment. We expect it to help more when the budget sits on another machine. We did not measure that.</p>
+<blockquote>If payments are few or large, ask for the full check every time.</blockquote>
+<h2>A mistake a million payments did not find</h2>
+<p>Our first version dated spent money at the moment a lease was handed back. That looks right. But a payment approved just before that moment can reach the bank just after it. With a limit such as “50 dollars in any 24 hours”, the money then leaves the count too early, and the agent can spend past its limit.</p>
+<p>We had simulated a million payments with random crashes and delays, and that run passed. What found the mistake was a small model of the rules, small enough to try every possible order of events. It printed the shortest way to break the limit, in nine steps.</p>
+<p>Later we put the mistake back on purpose. Only 7 of 200 simulated worlds noticed. A large number of random tests is weak evidence when several things must go wrong in one order.</p>
+<h2>What it rests on</h2>
+<p>We have a proof that the limit holds, under six conditions. The ones most likely to fail:</p>
+<ul>
+<li>Only one copy of the agent uses a lease. A machine restored from a snapshot breaks that.</li>
+<li>A charge lands soon after its approval. Card payments and some payment channels can land days later.</li>
+<li>The agent reports honestly. A lease lives inside the agent’s own process, so against a dishonest agent the limit has to sit at the bank or the card.</li>
+</ul>
+<h2>What this does not show</h2>
+<ul>
+<li>Everything ran on one shared machine with four cores. No network was crossed and no money moved.</li>
+<li>The slowest times depend on what else the machine is doing. A later and busier run had 99% of the lease’s approvals within 2,970 µs.</li>
+<li>A lease checks less: the seller and the largest amount are checked when it is given out, not at each payment. It is not for invoices.</li>
+<li>AI agents built and reviewed this study, and no person has checked it. No outside group has repeated it.</li>
+</ul>
+<p>The code, the data and the model are in the <a href="https://github.com/thedhruvhegde/scruple/tree/main/engine/docs/paper/leases">repository</a>, and a <a href="https://github.com/thedhruvhegde/scruple/blob/main/engine/docs/pay/LEASES.md">short guide</a> shows how to use a lease.</p>

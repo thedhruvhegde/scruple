@@ -25,8 +25,13 @@ _p = {k: json.loads((ROOT / f"engine/results/payrun/{k}.json").read_text())["sum
 _d = {k: json.loads((ROOT / f"engine/results/desk/{k}.json").read_text())["summary"] for k in ("opus", "sonnet", "haiku")}
 _bl = {k: json.loads((ROOT / "engine/results/reasons/blind.json").read_text())["agents"][k]["facts"]["earlier_order"]["blind"] for k in ("haiku", "sonnet", "opus")}
 _s4 = json.loads((ROOT / "engine/results/reasons/study4.json").read_text())["analysis"]["wrong_payment"]
+_ls = {c: sorted(r["from_schedule_us"]["p50"] for r in json.loads((ROOT / "engine/docs/paper/leases/data/load.json").read_text())["runs"] if r["case"] == c)[1] for c in ("lease@200", "lease@20000")}
 
 CLAIMS = [
+    {"id": "lease", "claim": f"At 20,000 payments a second, half of the approvals under a budget lease took {_ls['lease@20000']:.1f} millionths of a second or less.",
+     "value": (round(_ls["lease@200"]), round(_ls["lease@20000"], 1)), "expect": (32, 5.1),
+     "source": "engine/docs/paper/leases/data/load.json", "version": "lease study, 1 January 2027", "date": "2027-01-01", "scope": "Three runs of 1,000,000 payments on one shared machine with four cores.",
+     "limits": "No network and no money. The slowest times depend on the machine. A database that decides all waiting payments at once kept up with the same rate."},
     {"id": "blind", "claim": f"Told to buy one of something, Claude Haiku had seen nothing that would show an earlier order before {_bl['haiku']['k']} of {_bl['haiku']['n']} simulated payments. Sonnet and Opus had looked every time.",
      "value": tuple((_bl[k]["k"], _bl[k]["n"]) for k in ("haiku", "sonnet", "opus")), "expect": ((99, 104), (0, 105), (0, 105)),
      "source": "engine/results/reasons/blind.json", "version": "checkout runs, seed 2", "date": "2027-01-01", "scope": "Recorded runs played again with one fact changed.",

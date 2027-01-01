@@ -70,6 +70,7 @@
 ## Journal
 
 - [Do AI agents look before they pay? Replay results](https://www.scrumple.org/journal/paying-without-looking/): We replayed simulated purchases with one fact changed to see what Claude Haiku, Sonnet and Opus had read before paying, and tested one check before payment.
+- [Budget checks for AI agent micropayments, measured](https://www.scrumple.org/journal/spending-at-machine-speed/): Budget leases let an AI agent approve micropayments in memory and still keep a hard limit. How they work, how fast they were, and when a database is enough.
 - [Reward hacking audits under RL policy drift, explained](https://www.scrumple.org/journal/how-long-does-a-clean-audit-last-explained/): Why an audit that finds zero exploits can expire as RL training drifts the policy, how a drift bound sizes re-audits, and what 90,000 simulated paths showed.
 - [Anytime-valid release gates for AI agents, explained](https://www.scrumple.org/journal/anytime-valid-release-gates-explained/): Why re-running a z-test as data arrives breaks its error rate, how anytime-valid paired tests fix it, and what a release gate's promote decision guarantees.
 - [How to read an AI agent evaluation report](https://www.scrumple.org/journal/reading-a-rehearsal-report/): How to read a Scrumple rehearsal report for an AI finance agent: the verdict, intervals by case type, checks, failed runs, labels and what it won't claim.
