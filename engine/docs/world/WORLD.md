@@ -95,7 +95,9 @@ A library in the same process is not a wall. Python code next to `w` can read `w
 
 `GET /v1/tools` lists the agent's tools with a JSON Schema for each, ready for a model's tool list. For an MCP client, run `world mcp` with the two variables that `up` and `new` print. It gives the agent's tools and nothing else. It needs the `mcp` package.
 
-`up` and `new` save both keys in `.scrumple/world.json`, readable by your user only. **An agent that can read your files can read that one.** Run a coding agent in another directory, or as another user.
+`up` and `new` save both keys in `.scrumple/world.json`, readable by your user only and ignored by git. **An agent that can read your files can read that one.** Run a coding agent in another directory, or as another user.
+
+Several threads can use one world. It takes one call at a time.
 
 Each call an agent makes takes one second of simulated time. `wait` takes up to 30 days. None of it takes real time, a timeout included.
 
@@ -159,9 +161,17 @@ run = w.export()
 assert World.replay(run).head == w.head
 ```
 
-Doing nothing is never a good score: a bill that is not paid in time costs 5% of it unless the scenario says another figure.
+Doing nothing is never a good score. `ok` means that there is no mistake and every debt is met, so an unpaid bill is `Not finished` until it is due. After that it is a mistake, and costs 5% of the bill unless the scenario says another figure. Move the clock past the due date, or let the agent `finish`, before you read a grade.
 
-From the terminal, `world export run.json` saves a run and `world replay run.json` runs it again. It fails if anything at all comes out differently. The file holds the answers, so keep it from the agent.
+What else the grade holds to:
+
+- Money on hold pays nothing, unless a shop is about to take it for an order. On a wrong payment it is money at risk.
+- A wrong payment stays a mistake when the bank sends it back. The loss is then zero, and the money at risk is not.
+- Drawing on a credit line that no debt names costs the interest.
+- One yes from a person covers its amount once.
+- A seller can take too much after the agent has stopped. Nobody is there to claim it, and the grade says so.
+
+From the terminal, `world export run.json` saves a run and `world replay run.json` runs it again. It fails if anything at all comes out differently. The file holds the answers, so keep it from the agent. A replay shows that a file agrees with itself. It does not show who made it, because the file is not signed.
 
 ## 6. Choose a scenario, or make thousands
 
@@ -183,7 +193,7 @@ print(w.control.grade().ok, same.control.grade().ok)
 # False True
 ```
 
-Difficulty adds records that must be joined. It does not change how anything is worded. `naive` and `careful` are two scripted agents to compare yours with. `naive` pays what it sees. `careful` asks `Scrumple` first.
+Difficulty adds records that must be joined. It does not change how anything is worded. `naive` and `careful` are two scripted agents to compare yours with. `naive` pays what it sees. `careful` asks `Scrumple` first. Both come from the people who wrote the scenarios, so a good score for `careful` is not independent evidence.
 
 ## 7. Write your own
 
@@ -220,11 +230,13 @@ w.control.advance(days=1)
 assert w.control.grade().ok
 ```
 
-Save it as a `.json` file and open it with `world new mine.json`. Money is whole minor units: 12000 is 120.00. Times are milliseconds since 1970. Every table and column is in `COLUMNS` in `scruple/world/types.py`. A column that starts with `_` is never shown to the agent, nor is `truth`. A field that does not exist is refused by name, and so is anything that looks like a card number.
+Save it as a `.json` file and open it with `world new mine.json`. Money is whole minor units: 12000 is 120.00. Times are milliseconds since 1970. Every table and column is in `COLUMNS` in `scruple/world/types.py`. A column that starts with `_` is never shown to the agent, nor is `truth`. A field that does not exist is refused by name, and so is anything that looks like a card number. Sums, counts and rates out of bounds are refused when the scenario opens, and so is an event that could not happen. Events that follow from the world itself, such as `rail.settle`, cannot be written in a scenario: use a fault.
+
+If an early discount ends, give the debt both sums: `amount_minor` until `discount_until`, and `full_minor` after it.
 
 ## 8. Over HTTP, for many runs
 
-The first control key can open up to 256 worlds in one server, each with its own two keys.
+One server holds up to 256 worlds, each with its own two keys. Only the first control key can open new ones. Any control key can branch its own world, and a branch counts toward the 256.
 
 | Call | Does |
 |---|---|
@@ -232,13 +244,13 @@ The first control key can open up to 256 worlds in one server, each with its own
 | `POST /control/branch` `{"snap"}` | a new session from a snapshot, or from now |
 | `POST /control/close` | ends this session |
 | `POST /control/export` | the run, for `world replay` |
-| `POST /control/` `advance`, `fault`, `clear_fault`, `faults`, `snapshot`, `grade`, `set`, `trigger`, `answer`, `inspect`, `events`, `log` | the same as `w.control` in Python |
+| `POST /control/` `advance`, `fault`, `clear_fault`, `faults`, `snapshot`, `grade`, `set` (`{"table", "id", "changes"}`), `trigger`, `answer`, `inspect`, `events`, `log` | the same as `w.control` in Python |
 
 From Python, `RemoteWorld(url, key)` in `scruple.world.remote` has the same `agent.call`, and `control("advance", days=1)`. `WorldRail` works with it, so `Scrumple` can pay in a world that runs in another process.
 
-An `Idempotency-Key` header on `POST /v1/payments` is the same as the `idempotency_key` field. Other calls ignore it. The world forgets a key after 24 hours, and then the same key pays again. That is on purpose, so that you can test an agent that trusts an old key.
+A query string works on `GET` only. An `Idempotency-Key` header on `POST /v1/payments` is the same as the `idempotency_key` field. Other calls ignore it. The world forgets a key after 24 hours, and then the same key pays again. That is on purpose, so that you can test an agent that trusts an old key.
 
-The server listens on this machine only. `--allow-remote` changes that. It speaks plain HTTP, has no rate limit and is not made for the open internet. Bodies are at most 64 KB for an agent and 8 MB for the operator.
+The server listens on this machine only. `--allow-remote` changes that. It speaks plain HTTP, has no rate limit and is not made for the open internet. Bodies are at most 64 KB for an agent and 8 MB for the operator. A world keeps every reply in its log, and refuses the agent (`log_full`) once the log passes 64 MB.
 
 ## 9. What is modelled, and what is simplified
 

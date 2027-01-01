@@ -28,6 +28,7 @@ from scruple.pay import (
     plain,
     verify,
 )
+from scruple.pay.log import HEAD_SCHEMA
 from scruple.pay.receipt import thumbprint
 
 from .bank import Bank
@@ -151,7 +152,8 @@ class Net(Holds, Bank):
         try:
             return trust.check(s, self.now())
         except PayError:
-            text = "This payer does not accept this statement. Ask them to list your key"
+            text = ("This payer does not accept this statement. Name them as its audience, and ask "
+                    "them to list your key")  # fmt: skip
             raise PayError("statement_refused", text) from None
 
     # --- proof -----------------------------------------------------------------------
@@ -183,14 +185,18 @@ class Net(Holds, Bank):
         use: str | None = None,
     ) -> dict[str, Any]:
         """Whether a receipt is ours and, given the payment about to be made, covers exactly
-        that one. Unlike the offline check this also sees a mandate revoked since. `use` is the
-        caller's own name for its payment: the first name claims the receipt, and only the
-        same name passes again."""
+        that one. Unlike the offline check this also sees a mandate revoked since, and a
+        payment already made. `use` is the caller's own name for its payment: the first name
+        claims the receipt, and only the same name passes again. Two providers must never
+        choose the same one, so a short name, such as an invoice number, is refused."""
         if (intent is None) != (payment is None) or (use and payment is None):
             raise PayError("bad_input", "Send the intent and the payment together")
+        if use is not None and not 16 <= len(use) <= 200:
+            raise PayError("bad_input", "use has 16 to 200 characters. Make it random, or put "
+                           "your company's name in it")  # fmt: skip
         if intent is None or payment is None:
             return self._ours(receipt)
-        now, reused = self.now(), False
+        now = self.now()
         c = check(receipt, intent, payment, self.keys.jwks(), now=now)
         reasons = list(c.reasons)
         if c.ok:
@@ -200,10 +206,13 @@ class Net(Holds, Bank):
                     reasons.append("The mandate was revoked after this receipt was signed")
                 if spend is None or spend.state == "released":
                     reasons.append("The budget for this payment was given back")
-                if use and not reasons:
-                    reused = tx.once("payment", c.key, use, now) != use
-        if reused:
-            reasons.append("This receipt was already used for another payment")
+                a = need(tx, "authorization", intent.id)
+                made = a.body.get("outcome") or (spend is not None and spend.state == "spent")
+                # once it is made nobody new may claim it: "" is no name anyone can send
+                if not reasons and (made if use is None else
+                                    tx.once("payment", c.key, "" if made else use, now) != use):
+                    reasons.append("This payment was already made or reported" if made else
+                                   "This receipt was already used for another payment")  # fmt: skip
         return {"ok": not reasons, "reasons": reasons, "digest": c.digest,
                 "reuse_checked": bool(c.ok and use)}  # fmt: skip
 
@@ -212,6 +221,7 @@ class Net(Holds, Bank):
             r = parse(Receipt, receipt)
             public = self.keys.public(r.kid)
             ok, name = public is not None and verify(r, public), r.digest
+            ok = ok and r.body.get("schema") != HEAD_SCHEMA  # signed by the same key
         except (PayError, TypeError, ValueError, RecursionError):
             ok, name = False, ""
         return {"ok": ok, "reasons": [] if ok else ["This is not a receipt we signed"],

@@ -317,8 +317,8 @@ def test_two_processes_cannot_both_send_while_one_is_at_it(tmp_path: Any) -> Non
 
 def test_a_try_the_provider_says_failed_is_written_down_before_another() -> None:
     """Two callers could both hear of the failure, so neither sends on that word alone."""
-    g = gate(status=lambda i: Outcome(i.id, "failed") if said else None)
     said = False
+    g = gate(status=lambda i: Outcome(i.id, "failed") if said else None)
     ends(raises(TimeoutError()), g)
     said = True
     r = ends(raises(AssertionError("too early")), g)

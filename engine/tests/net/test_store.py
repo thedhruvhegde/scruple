@@ -17,14 +17,12 @@ import pytest
 
 from scruple.net import store as net_store
 from scruple.net.keys import Keyring
-from scruple.net.model import Db
 from scruple.net.store import SqlDb
 from scruple.pay import PayError, Receipt, Store, verify, verify_chain
 from scruple.storage import ImmutableHistoryError, SQLiteStorage, StorageError
 from scruple.storage.postgres import PostgresStorage, app_role_grants
 from tests.net.db_contract import NOW, SIGNER, DbContract, intent, receipt, reserve, room
 from tests.net.load_store import AMOUNT, check_books, open_net, set_up, start_worker
-from tests.net.memory import MemoryDb
 from tests.pay_store_contract import StoreContract
 
 House = SQLiteStorage | PostgresStorage
@@ -71,12 +69,6 @@ def db(storage: House) -> Iterator[SqlDb]:
 
 class TestSql(DbContract):
     pass
-
-
-class TestMemory(DbContract):
-    @pytest.fixture
-    def db(self) -> Db:
-        return MemoryDb()
 
 
 class PerCall:

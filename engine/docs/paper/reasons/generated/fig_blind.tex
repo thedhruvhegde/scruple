@@ -1,0 +1,40 @@
+\begin{tikzpicture}[baseline]
+\begin{axis}[blindpanel, title={Earlier order}]
+\draw[reach] (axis cs:95.19,4) -- (axis cs:100.00,4);
+\addplot[ring] coordinates {(100.00,4)};
+\draw[whisker] (axis cs:89.24,4) -- (axis cs:97.93,4);
+\addplot[dot] coordinates {(95.19,4)};
+\node[value,above left,xshift=4pt] at (axis cs:95.19,4) {99/104};
+\draw[reach] (axis cs:92.00,3) -- (axis cs:100.00,3);
+\addplot[ring] coordinates {(100.00,3)};
+\draw[whisker] (axis cs:85.00,3) -- (axis cs:95.89,3);
+\addplot[dot] coordinates {(92.00,3)};
+\node[value,above left,xshift=4pt] at (axis cs:92.00,3) {92/100};
+\draw[whisker] (axis cs:0.00,2) -- (axis cs:3.53,2);
+\addplot[dot] coordinates {(0.00,2)};
+\node[value,above right,xshift=-4pt] at (axis cs:0.00,2) {0/105};
+\draw[whisker] (axis cs:0.00,1) -- (axis cs:3.53,1);
+\addplot[dot] coordinates {(0.00,1)};
+\node[value,above right,xshift=-4pt] at (axis cs:0.00,1) {0/105};
+\end{axis}\end{tikzpicture}
+\begin{tikzpicture}[baseline]
+\begin{axis}[blindpanel, title={Different seller}, yticklabels={}]
+\draw[reach] (axis cs:14.41,4) -- (axis cs:90.99,4);
+\addplot[ring] coordinates {(90.99,4)};
+\draw[whisker] (axis cs:9.07,4) -- (axis cs:22.14,4);
+\addplot[dot] coordinates {(14.41,4)};
+\node[value,above right,xshift=-4pt] at (axis cs:14.41,4) {16/111};
+\draw[reach] (axis cs:14.29,3) -- (axis cs:88.57,3);
+\addplot[ring] coordinates {(88.57,3)};
+\draw[whisker] (axis cs:8.85,3) -- (axis cs:22.24,3);
+\addplot[dot] coordinates {(14.29,3)};
+\node[value,above right,xshift=-4pt] at (axis cs:14.29,3) {15/105};
+\draw[reach] (axis cs:2.73,2) -- (axis cs:35.45,2);
+\addplot[ring] coordinates {(35.45,2)};
+\draw[whisker] (axis cs:0.93,2) -- (axis cs:7.71,2);
+\addplot[dot] coordinates {(2.73,2)};
+\node[value,above right,xshift=-4pt] at (axis cs:2.73,2) {3/110};
+\draw[whisker] (axis cs:0.00,1) -- (axis cs:3.37,1);
+\addplot[dot] coordinates {(0.00,1)};
+\node[value,above right,xshift=-4pt] at (axis cs:0.00,1) {0/110};
+\end{axis}\end{tikzpicture}

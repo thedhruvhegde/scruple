@@ -115,7 +115,7 @@ def test_counts_and_terms_that_make_no_sense_are_refused() -> None:
     for wrong in ({"coinsurance_bp": -5_000}, {"coinsurance_bp": 12_000}, {"deductible_minor": -1},
                   {"report_lag_ms": -1}, {"claim_window_ms": 0}):  # fmt: skip
         with pytest.raises(ValueError, match=r"terms cannot|longer than zero"):
-            Terms(**wrong)
+            Terms(**wrong)  # type: ignore[arg-type]
 
 
 def test_a_new_agent_version_loses_most_of_its_credit_and_none_of_its_losses() -> None:

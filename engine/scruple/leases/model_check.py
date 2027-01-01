@@ -14,7 +14,8 @@ This checks the protocol, not the code. `scruple.leases.million` runs the code.
 Left out: signatures (taken as unforgeable), amounts above two units, payees, counts and
 ids (a repeated id changes no state), the local log, and the rail call inside a direct
 payment (taken as one step), and that a real authority stops granting once it sees two
-different closings. Clocks: the holder's may run up to SKEW behind the authority's."""
+different closings. Here a second closing is ignored; the code books it on top of the first,
+which only leaves less to spend. Clocks: the holder's may run up to SKEW behind."""
 
 from __future__ import annotations
 
@@ -23,20 +24,22 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, replace
 from typing import Any, NamedTuple
 
-from .record import save
+from .record import no_options, save
 
 TTL, SKEW, RAIL = 2, 1, 1  # ticks: a lease's life, the worst clock, the slowest charge
 
 RULES = {
-    "one_copy": "A1. A lease is live in one process only",
+    "one_copy": "A1. A lease is live in one process only, and a fork voids the child's copy",
     "rail_exact": "A2. The rail takes no more than was approved",
     "one_charge": "A3. One approval leads to at most one charge",
-    "child_void": "A forked child cannot spend the parent's lease",
+    "honest_closing": "A4. A holder's closing reports all that it used",
+    "clock_skew": "A5. The holder's clock is at most SKEW behind the authority's",
+    "rail_in_time": "A6. A charge reaches the rail within RAIL of its approval",
     "reclaim_waits": "Reclaim waits for expiry, clock skew and the rail's delay",
     "whole_lease": "After a crash, with no total from the rail, the whole lease is spent",
     "window_from_settling": "In a rolling period, spending is dated when the lease settles",
     "window_rail_delay": "That date allows for charges still on their way to the rail",
-    "close_once": "A second, different closing does not replace the first",
+    "close_once": "A second, different closing never lowers what was booked",
 }
 
 
@@ -119,29 +122,29 @@ def steps(c: Setup, s: State) -> Iterator[tuple[str, State]]:
     for i, x in enumerate(s.leases):
         for label, y, t in lease_steps(c, s, x):
             yield label, with_lease(c, t, i, y)
-    if all(wait > 0 for x in s.leases for _, wait in x.coming):
+    if not c.on("rail_in_time") or all(wait > 0 for x in s.leases for _, wait in x.coming):
         yield "a tick passes", tick(c, s)
 
 
 def lease_steps(c: Setup, s: State, x: Lease) -> Iterator[tuple[str, Lease, State]]:
     for j, used in enumerate(x.live):
         rest = without(x.live, j)
-        if x.left > -SKEW:
+        if x.left > -SKEW or not c.on("clock_skew"):
             for a in c.sizes:
                 if used + a <= x.limit:
                     y = x._replace(live=(*rest, used + a), coming=(*x.coming, (a, RAIL)))
                     yield f"holder approves {a}", y, s._replace(after=s.after - a * s.revoked)
         yield "holder crashes", x._replace(live=rest), s
-        yield (
-            f"holder closes, used {used}",
-            x._replace(live=rest, closings=(*x.closings, used)),
-            s,
-        )
-        for rule, name in (("one_copy", "a clone starts"), ("child_void", "the holder forks")):
-            if not c.on(rule) and s.extra < c.copies * max(c.sizes):
-                after = s.after + (x.limit - used) * s.revoked
-                more = s._replace(extra=s.extra + x.limit, after=after)
-                yield name, x._replace(live=(*x.live, used)), more
+        for said in {used} if c.on("honest_closing") else {used, 0}:
+            yield (
+                f"holder closes, used {used}, says {said}",
+                x._replace(live=rest, closings=(*x.closings, said)),
+                s,
+            )
+        if not c.on("one_copy") and s.extra < c.copies * max(c.sizes):
+            after = s.after + (x.limit - used) * s.revoked
+            more = s._replace(extra=s.extra + x.limit, after=after)
+            yield "a copy of the holder starts", x._replace(live=(*x.live, used)), more
     for j, (a, _) in enumerate(x.coming):
         gone = x._replace(coming=without(x.coming, j), charged=x.charged + a * x.held)
         yield f"the rail charges {a}", gone, s._replace(moved=put(s.moved, 0, a))
@@ -208,7 +211,9 @@ def tick(c: Setup, s: State) -> State:
     end = -(SKEW + RAIL)
     leases = tuple(
         sorted(
-            x._replace(left=max(x.left - 1, end), coming=tuple((a, w - 1) for a, w in x.coming))
+            x._replace(
+                left=max(x.left - 1, end), coming=tuple((a, max(w - 1, 0)) for a, w in x.coming)
+            )
             for x in s.leases
         )
     )
@@ -295,4 +300,5 @@ def show(name: str, c: Setup) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
+    no_options(__doc__)
     save("model_check", {"ttl": TTL, "skew": SKEW, "rail_delay": RAIL, **report()})

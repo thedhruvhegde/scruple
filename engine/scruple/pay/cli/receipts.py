@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TypeVar
+from typing import Any
 
 from ..adapters.gate import held
 from ..client import PROBLEMS, Result, Scrumple
@@ -89,10 +89,7 @@ def unfinished(pay: Scrumple) -> list[Spend]:
     return [s for s in found if s is not None and s.state == "held"]
 
 
-T = TypeVar("T")
-
-
-def _one(found: Sequence[T], what: str, start: str) -> T:
+def _one(found: Sequence[Any], what: str, start: str) -> Any:
     if len(found) != 1:
         which = "No" if not found else "More than one"
         raise CliError(f"{which} {what} starts with {start}. See `scrumple holds`.", PROBLEM)
@@ -102,7 +99,9 @@ def _one(found: Sequence[T], what: str, start: str) -> T:
 def approve(pay: Scrumple, start: str, by: str) -> Receipt:
     """A person says yes to one held payment. The agent must then make the same call again:
     that is when every other check runs once more, and when the money moves."""
-    r = _one([h for h in holds(pay) if h.intent.id.startswith(start)], "held payment", start)
+    r: Result = _one(
+        [h for h in holds(pay) if h.intent.id.startswith(start)], "held payment", start
+    )
     if not by.strip():
         raise CliError("Say who approves it: --by maria")
     try:
@@ -114,7 +113,9 @@ def approve(pay: Scrumple, start: str, by: str) -> Receipt:
 
 def settle(pay: Scrumple, start: str, paid: bool, by: str) -> Spend:
     """A person has asked the provider what became of a payment."""
-    s = _one([s for s in unfinished(pay) if s.intent.startswith(start)], "open payment", start)
+    s: Spend = _one(
+        [s for s in unfinished(pay) if s.intent.startswith(start)], "open payment", start
+    )
     if not by.strip():
         raise CliError("Say who asked the provider: --by maria")
     pay.settle(Outcome(s.intent, "succeeded" if paid else "failed", s.amount_minor if paid else 0,

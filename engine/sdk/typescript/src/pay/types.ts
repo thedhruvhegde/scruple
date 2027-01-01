@@ -35,6 +35,8 @@ export interface Intent {
   category?: string;
   made_at?: number;
   facts?: Readonly<Record<string, Value>>;
+  /** Decimals in `amount_minor`. Leave it out for the currency's usual number. */
+  scale?: number;
 }
 
 export interface Term {

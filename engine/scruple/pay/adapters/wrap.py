@@ -1,9 +1,9 @@
 """Put a gate around a function: shared by the decorators and the framework adapters.
 
-Around the function inside a tool, not in a hook beside it, for two reasons. The framework has already checked the
-arguments and filled in defaults, so what we judge is what the tool will get. And an error
-from the tool reaches the gate before the framework turns it into a friendly string, which
-would otherwise look like a payment that worked."""
+Around the function inside a tool, not in a hook beside it, for two reasons. The framework has
+already checked the arguments and filled in defaults, so what we judge is what the tool will
+get. And an error from the tool reaches the gate before the framework turns it into a friendly
+string, which would otherwise look like a payment that worked."""
 
 from __future__ import annotations
 

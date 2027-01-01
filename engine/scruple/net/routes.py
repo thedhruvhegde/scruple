@@ -129,8 +129,8 @@ def net_router(net: Net, after: After | None = None) -> APIRouter:
         """May this payment be made? Always 200: the answer is in `status`. The same payment
         with the same id gets the same answer. `Idempotency-Key` stands in for `intent.id`."""
         key, intent = request.headers.get("idempotency-key"), data.get("intent")
-        if key is not None and isinstance(intent, dict):
-            _named(intent, key)
+        if key is not None and isinstance(intent, dict) and intent.setdefault("id", key) != key:
+            raise PayError("id_mismatch", "Idempotency-Key and intent.id are not the same")
         asked = schema.read(schema.AuthorizationRequest, data)
         schema.check_id(asked.intent.id)
         out = net.authorize(who, asked.intent, asked.terms)

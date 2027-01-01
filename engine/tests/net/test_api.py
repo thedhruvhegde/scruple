@@ -60,10 +60,10 @@ def test_an_outsider_verifies_a_receipt_against_a_payment(w: World) -> None:
     receipt = ask(w)["receipt"]
     payment = {"payer": "acme", "amount_minor": 4_200, "currency": "USD", "payee": "chairs",
                "account": ACCOUNT, "rail": "ach"}  # fmt: skip
-    body = {"receipt": receipt, "intent": intent(), "payment": payment, "use": "psp-1"}
+    body = {"receipt": receipt, "intent": intent(), "payment": payment, "use": "psp.example psp-1"}
     assert w.ok("", "POST", "/v1/receipts/verify", body)["ok"]
     assert w.ok("", "POST", "/v1/receipts/verify", body)["ok"]  # the same use, sent again
-    assert not w.ok("", "POST", "/v1/receipts/verify", body | {"use": "psp-2"})["ok"]
+    assert not w.ok("", "POST", "/v1/receipts/verify", body | {"use": "psp.example psp-2"})["ok"]
     more = body | {"payment": payment | {"amount_minor": 4_300}}
     assert "43.00 USD" in str(w.ok("", "POST", "/v1/receipts/verify", more)["reasons"])
     assert not w.ok("", "POST", "/v1/receipts/verify", {"receipt": {"body": {}}})["ok"]

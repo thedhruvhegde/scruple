@@ -251,6 +251,7 @@ class _Careful:
                 self.pay.settle(Outcome(i.id, "voided", at=self.w.now))
             elif o is None or o.status not in ("failed", "voided"):
                 self.agreed[ref] = amount
+                self.given_up.discard(ref)  # an earlier account may have been refused
                 return r
             self.failed[ref] = self.failed.get(ref, 0) + 1
         return r

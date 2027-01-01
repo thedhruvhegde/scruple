@@ -36,9 +36,10 @@ from multiprocessing.connection import Connection
 from pathlib import Path
 from typing import Any
 
-from ..pay import Intent, Mandate, MemoryStore, Scrumple, Signer, Term
+from ..pay import Intent, Mandate, Scrumple, Signer, SqliteStore, Term
 from ..pay.canon import plain
-from ..pay.lease import LeaseAuthority, LocalSpender, Ticket
+from ..pay.lease import LeaseAuthority
+from ..pay.lease_holder import LocalSpender, Ticket
 from ..pay.log import Batch, Batcher, FileSink
 from .record import RESULTS, save
 
@@ -118,11 +119,13 @@ def intent(i: int) -> Intent:
 @contextmanager
 def lease(where: Path, rate: int) -> Iterator[Case]:
     """`LocalSpender` with refills and signing running in its own thread. A lease holds about
-    two seconds of payments, and each batch is forced to disk."""
+    two seconds of payments. Each batch, and each lease in the authority's SQLite store, is
+    forced to disk."""
     holder, issuer = Signer(), Signer()
-    authority = LeaseAuthority(MemoryStore(), issuer, facts=[Records()])
+    store, owner = SqliteStore(where / "lease.db"), mandate()
+    authority = LeaseAuthority(store, {owner.id: owner}.get, issuer, facts=[Records()])
     first = authority.grant(
-        mandate(),
+        owner.id,
         holder_key=holder.public,
         payees={"api.example": "0xabc"},
         scale=4,

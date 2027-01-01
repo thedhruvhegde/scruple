@@ -38,6 +38,7 @@ from scruple.storage.sql import Connection, Params, Row
 from .model import Body, Doc, Kind, PublicKey
 
 WAIT_S = 5
+WAITERS = 10  # a web server answers on about 40 threads, and one tenant may not take them all
 HOUR = 3_600_000
 LIFE = -1  # the row of `net_totals` that covers every hour
 _SPEND = ("intent", "digest", "mandate", "payee", "reference", "amount_minor", "at", "state",
@@ -288,7 +289,8 @@ def _busy(e: Exception) -> bool:
 
 class SqlDb:
     """`size` is how many PostgreSQL connections this process may hold. Writes for one tenant
-    queue here before they take a connection, so a busy tenant cannot use up all of them."""
+    queue here before they take a connection, so a busy tenant cannot use up all of them. The
+    queue is short: a thread that waits here answers nobody else."""
 
     def __init__(
         self, connect: Callable[[], Connection], dialect: Dialect, size: int = 4
@@ -296,7 +298,7 @@ class SqlDb:
         self._connect, self._dialect = connect, dialect
         self._slots = threading.BoundedSemaphore(size)
         self._idle: list[Connection] = []
-        self._turns = [threading.Lock() for _ in range(256)]
+        self._turns = [(threading.Lock(), threading.Semaphore(WAITERS)) for _ in range(256)]
         if dialect == "sqlite":
             ensure_tables(connect(), SQLITE_DDL, dialect)
 
@@ -349,10 +351,16 @@ class SqlDb:
 
     @contextmanager
     def begin(self, tenant: str, *, write: bool = True) -> Iterator[SqlTx]:
-        turn = self._turns[hash(tenant) % len(self._turns)]
+        turn, queue = self._turns[hash(tenant) % len(self._turns)]
         busy = PayError("busy", "Other payments are being decided; try again with the same id")
-        if write and not turn.acquire(timeout=WAIT_S):
-            raise busy
+        if write:
+            if not queue.acquire(blocking=False):
+                raise busy
+            try:
+                if not turn.acquire(timeout=WAIT_S):
+                    raise busy
+            finally:
+                queue.release()
         try:
             with self._connection() as conn:
                 try:

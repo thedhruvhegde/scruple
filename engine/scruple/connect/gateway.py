@@ -14,8 +14,8 @@ the intent. So the API gets exactly what was judged, in whatever words the agent
 agent's free text (`memo`) is shown to the person who approves and is not sent on, because no
 check covers it. Any call that is not listed is refused, and so is any query string.
 
-Keep the store and the signing key on disk, as above. Without `store` the budget and the list
-of paid debts are forgotten on every restart, and the agent can spend them again.
+Keep the store and the signing key on disk, as above. A store in memory forgets the budget and the
+list of paid debts on every restart, so it is refused for an API that is not on this machine.
 
 A held payment reaches `on_result`. After a person has looked, call
 `scrumple.approve(result, by="maria")`, and the agent's next try goes through.
@@ -45,6 +45,7 @@ from urllib.parse import quote, urlsplit
 
 from ..pay import (
     Intent,
+    MemoryStore,
     Outcome,
     PayError,
     RemoteScrumple,
@@ -206,6 +207,13 @@ class Gateway:
             raise ConnectError("upstream", "The upstream must use https")
         if not url.hostname or url.username or url.query or url.fragment:
             raise ConnectError("upstream", "The upstream must be a plain https://host address")
+        if (
+            url.scheme == "https"
+            and send is None
+            and isinstance(getattr(scrumple, "store", None), MemoryStore)
+        ):
+            raise ConnectError("store", "A restart would forget what was already spent",
+                               'Give Scrumple store=SqliteStore("payments.db")')  # fmt: skip
         secret = value.split()[-1] if value.split() else ""
         if min(len(secret), len(token)) < 16 or not (name + value).isprintable():
             raise ConnectError("weak_key", "The credential and the token need 16 characters")

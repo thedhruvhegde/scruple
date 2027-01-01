@@ -22,7 +22,11 @@ def guard(
     What the function itself raises comes through unchanged. Calling again is safe: the
     payment is then known to be unfinished and is not sent twice."""
     gate = Gate(pay, fields, outcome=outcome, status=status)
-    return lambda fn: cast("Callable[P, T]", wrap(gate, fn, ends=_value))
+
+    def deco(fn: Callable[P, T]) -> Callable[P, T]:
+        return cast("Callable[P, T]", wrap(gate, fn, ends=_value))
+
+    return deco
 
 
 def guard_text(

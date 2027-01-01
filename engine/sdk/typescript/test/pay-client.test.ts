@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { refuseCards } from "../src/pay/canon.js";
 import {
-  Network, PayError, WorldClient, decide, digest, parse, paymentId, verifyReceipt, type Intent,
+  Http, Network, PayError, decide, digest, parse, paymentId, verifyReceipt, type Intent,
   type Term,
 } from "../src/pay/index.js"; // prettier-ignore
 
@@ -28,7 +28,7 @@ function answering(answer: (seen: Seen) => Response | Promise<Response>) {
     seen.push(one);
     return answer(one);
   };
-  return { net: new Network("http://net/", "k", { fetch: fake as typeof fetch }), fake, seen };
+  return { net: new Network("https://net/", "k", { fetch: fake as typeof fetch }), fake, seen };
 }
 
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status });
@@ -104,6 +104,7 @@ describe("Network.authorize", () => {
       [{ facts: { item: "chair" } }, "reserved_fact"],
       [{ lines: [{ item: "chair", quantity: 0 }] }, "bad_line"],
       [{ ammount: 1 }, "bad_input"],
+      [{ scale: 31 }, "bad_scale"],
       [{ payee: undefined }, "bad_input"],
     ];
     for (const [change, code] of wrong) {
@@ -111,6 +112,17 @@ describe("Network.authorize", () => {
     }
     await assert.rejects(net.authorize({ ...INTENT, amount_minor: 1.5 }), TypeError);
     assert.equal(seen.length, 0);
+  });
+});
+
+describe("the key", () => {
+  it("is never sent over plain http, except on this machine", () => {
+    for (const url of ["http://net.example.com", "http://127.0.0.1.example.com", "ftp://localhost"]) {
+      assert.throws(() => new Network(url, "k"), { code: "not_https" });
+    }
+    for (const url of ["http://127.0.0.1:8789", "http://localhost", "http://[::1]:1", "https://net"]) {
+      new Network(url, "k");
+    }
   });
 });
 
@@ -123,20 +135,20 @@ describe("the other calls", () => {
     await net.approve("h1", { note: "ok" });
     await net.reject("h1");
     assert.deepEqual(
-      seen.map((s) => `${s.init.method} ${s.url.slice("http://net".length)}`),
+      seen.map((s) => `${s.init.method} ${s.url.slice("https://net".length)}`),
       ["POST /v1/authorizations/a%2Fb/outcome", "POST /v1/authorizations/a1/void", "GET /v1/holds",
         "POST /v1/holds/h1/approve", "POST /v1/holds/h1/reject"],
     ); // prettier-ignore
     assert.match(seen[0]!.init.body as string, /1152921504606846976/);
   });
 
-  it("the world client returns JSON and throws its errors", async () => {
+  it("the plain client returns JSON and throws the errors of the service", async () => {
     const { fake } = answering(({ url }) =>
       url.endsWith("/grade") ? json({ score: 0.5 }) : json({ error: { code: "no_answer", message: "x" } }, 504),
     );
-    const world = new WorldClient("http://w", "sk_control_1", { fetch: fake as typeof fetch });
-    assert.deepEqual(await world.call("POST", "/control/grade"), { score: 0.5 });
-    await assert.rejects(world.call("POST", "/v1/payments", {}), { code: "no_answer", status: 504 });
+    const world = new Http("http://127.0.0.1:1", "sk_control_1", { fetch: fake as typeof fetch });
+    assert.deepEqual(await world.send("POST", "/control/grade"), { score: 0.5 });
+    await assert.rejects(world.send("POST", "/v1/payments", {}), { code: "no_answer", status: 504 });
   });
 });
 

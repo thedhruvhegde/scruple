@@ -14,12 +14,8 @@ from scruple.integrations.signing import SignatureError
 from scruple.pay import Decision, Intent, PayError, parse
 from scruple.pay.client import PROBLEMS, Result
 
-from .core import Core, need, refuse_cards
+from .core import Core, name, need, refuse_cards
 from .model import Caller, Doc, Tx
-
-
-def _name(subject: str) -> str:
-    return subject.strip().casefold()
 
 
 def _open(h: Doc, now: int) -> Doc:
@@ -35,7 +31,9 @@ class Holds(Core):
         self, who: Caller, *, state: str = "open", after: int = 0, limit: int = 100
     ) -> dict[str, Any]:
         with self.db.begin(who.tenant, write=False) as tx:
-            now, docs = self.now(), tx.docs("hold", state=state, after=after, limit=limit)
+            # a hold runs out by itself: until `tick` notices, it is stored as open
+            stored = None if state == "expired" else state
+            now, docs = self.now(), tx.docs("hold", state=stored, after=after, limit=limit)
             items = [self._hold(tx, h, now) for h in docs]
             return {"items": [h for h in items if h["state"] == state],
                     "next": docs[-1].seq if len(docs) == limit else None}  # fmt: skip
@@ -103,9 +101,11 @@ class Holds(Core):
         a = need(tx, "authorization", h.ref)
         if not by.strip():
             raise PayError("bad_input", "Say who will answer this hold")
-        if _name(by) in {_name(a.body["by"]), _name(a.body["intent"]["agent"])}:
+        if len(by) > 200:  # a longer name makes a link that is too long to open
+            raise PayError("bad_input", "The approver's name may have at most 200 characters")
+        if name(by) in {name(a.body["by"]), name(a.body["intent"]["agent"])}:
             raise PayError("self_approval", "Whoever asked for a payment cannot answer its hold")
-        if _name(by) in {_name(v["by"]) for v in h.body["votes"]}:
+        if name(by) in {name(v["by"]) for v in h.body["votes"]}:
             raise PayError("already_answered", "You have already approved this. It needs somebody "
                            "else too")  # fmt: skip
         return a
@@ -129,6 +129,10 @@ class Holds(Core):
         accepted = problems if facts is None else set(facts)
         if action == "approve" and not (accepted and accepted <= problems):
             raise PayError("bad_facts", f"Choose from: {', '.join(sorted(problems))}")
+        common = set.intersection(accepted, *(set(v["facts"]) for v in h.body["votes"]))
+        if action == "approve" and not common:
+            raise PayError("bad_facts", "The other person accepted a different problem. Accept "
+                           "the same one, or all of them")  # fmt: skip
         votes = [*h.body["votes"], {
             "by": by, "action": action, "at": now, "note": note,
             "facts": sorted(accepted) if action == "approve" else [],
@@ -141,9 +145,8 @@ class Holds(Core):
         elif len(votes) >= self._needed(tx, a.body["intent"]):
             intent, receipt = parse(Intent, a.body["intent"]), tx.receipt(h.body["receipt"])
             assert receipt is not None
-            accepted = set.intersection(*(set(v["facts"]) for v in votes))
             names = " and ".join(v["by"] for v in votes)
             guard = self._guard(tx, a.body, intent, now)
-            guard.approve(Result(intent, d, receipt), names, accepted)
+            guard.approve(Result(intent, d, receipt), names, common)
             self._ask(tx, a.body, now, answer="approved")
         return self._hold(tx, need(tx, "hold", id), now)

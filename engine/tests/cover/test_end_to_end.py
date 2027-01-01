@@ -1,5 +1,5 @@
 """The shadow ledger with the real parts around it: the core's record book, a payment made
-through `Scrumple.pay`, and the simulated world. The `xfail` test waits for `scruple.world`."""
+through `Scrumple.pay`, and the simulated world."""
 
 from __future__ import annotations
 
@@ -102,7 +102,6 @@ def _pay_in_the_world(rail: Literal["ach", "card"]) -> Entry:
     return ledger.record(first.quote, final)
 
 
-@pytest.mark.xfail(strict=True, reason="WorldFacts says `account in (...)`, which confirms nothing")
 def test_a_right_bank_transfer_in_the_world_is_covered() -> None:
     entry = _pay_in_the_world("ach")
     assert entry.covered, entry.reasons

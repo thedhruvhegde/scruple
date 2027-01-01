@@ -1,4 +1,4 @@
-"""What every `Db` must do. Run by `test_store.py` on `MemoryDb`, SQLite and PostgreSQL."""
+"""What every `Db` must do. Run by `test_store.py` on SQLite and PostgreSQL."""
 
 from __future__ import annotations
 

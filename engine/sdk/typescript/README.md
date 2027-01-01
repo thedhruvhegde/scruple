@@ -93,7 +93,11 @@ await generateText({ model, prompt, tools: { pay_invoice }, stopWhen: isStepCoun
 - `decide(intent, terms, { now })` is the same rule as in python. `sdk/vectors/*.json` are made
   by python (`python sdk/vectors/make.py`) and checked in both languages. set `CHROMIUM` to a
   chromium binary to check them in a browser too.
-- `new WorldClient(url, key).call("POST", "/control/advance", { days: 1 })` drives the sandbox.
+- `new Http(url, key).send("POST", "/control/advance", { days: 1 })` drives the sandbox.
+- the mandate (`man_1` above) must exist on the network first, or every call is refused.
+- a url must be https, except for an address on this machine.
+- **a limit**: if the network's reply to the first check is lost, the next call hears
+  `already_sent` although nothing was sent. a person must look at it. it never pays twice.
 - this runs inside your agent's process, so it is not a security boundary. code that holds the
   payment key can still pay without asking.
 

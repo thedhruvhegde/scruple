@@ -8,6 +8,14 @@ was written from public documents and tested on examples we made ourselves. The 
 in January 2027, and several are drafts that will change. Try each one in your provider's test mode
 before you use it with real money.
 
+| You have | Read |
+|---|---|
+| A seller's checkout or a request to pay (UCP, MPP, x402, Stripe) | [Check a seller's checkout](#check-a-sellers-checkout) |
+| A mandate signed by the payer (AP2, Verifiable Intent, Visa) | [Signed mandates](#signed-mandates) |
+| An agent that calls a payment API | [Stand between an agent and a payment API](#stand-between-an-agent-and-a-payment-api) |
+| A payment file or a bank statement | [Check a bank file](#check-a-bank-file-before-it-goes-to-the-bank) |
+| A seller or partner who wants proof of the decision | [Send the receipt back](#send-the-receipt-back) |
+
 In the small `scrumple` package, write `scrumple` where these examples say `scruple`. The signed
 mandate formats need the full engine.
 
@@ -95,8 +103,9 @@ A card network or a Stripe token does not say what is bought. `lines` is what th
 buying. Your order can disagree with that and stop the payment. It is never proof of what the shop
 will charge for.
 
-An x402 seller reports what it took. We do not believe a smaller amount than was signed: the full
-amount stays counted until you look on the chain.
+After you pay, `mpp.read_receipt` and `x402.read_settlement` turn the seller's answer into an
+`Outcome` for `pay.settle`. An x402 seller reports what it took. We do not believe a smaller amount
+than was signed: the full amount stays counted until you look on the chain.
 
 For issued cards:
 
@@ -108,6 +117,29 @@ For issued cards:
 - `answer` gives the payment's id in `metadata` as `scrumple_payment`. Settle with that id.
 - At most 32 slow checks wait at once for each `Scrumple`. The next is answered no. These, errors
   and late answers are logged to `scrumple.issuing`.
+
+## Signed mandates
+
+AP2, Verifiable Intent and Visa messages carry limits the payer signed. `guard_bridge` checks the
+signatures and turns the limits into a `Mandate`. It needs the full engine. `ctx` is a
+`VerifyContext`, which holds the keys you trust: see [the Guard quickstart](../guard/QUICKSTART.md).
+
+```python
+from scruple.connect import guard_bridge
+
+
+def signed(protocol, message, ctx, ask, budget=None):
+    """`protocol` is "ap2", "mastercard" or "visa". Raises ConnectError if any check fails."""
+    checked = guard_bridge.normalise(protocol, message, ctx, ask)
+    limits = guard_bridge.mandate_for(checked, ask, total_minor=budget)
+    return limits, guard_bridge.read(protocol, message, ctx, ask, limits)
+```
+
+Give `limits` to `Scrumple` as its mandate, and the reading to `readings.add` as above. `budget` is
+the most that may be spent in all. Pass it when the message signs no total, as a Visa one may not.
+
+`read` also takes "acp", "x402" (signed payments) and "kyapay". Their limits come from the agent's side,
+so `mandate_for` refuses them, and you write the mandate yourself.
 
 ## Send the receipt back
 
@@ -178,8 +210,8 @@ gateway = Gateway(
 server = serve(gateway)  # then server.serve_forever()
 ```
 
-- **Keep the store and the signing key on disk.** Without `store`, every restart forgets what was
-  spent, and the agent can spend the whole budget again.
+- **Keep the store and the signing key on disk.** A store in memory forgets what was spent on every
+  restart. The gateway refuses one when the payment API is not on this machine.
 - The agent posts `payee`, `amount_minor`, `currency`, `rail` and `reference` to `/v1/payments`, and
   may add `method`, `account`, `checkout`, `plan` and `memo`. The memo is for the person who
   approves. It is not sent on, because no check covers it.
@@ -258,8 +290,10 @@ real use pass both a place on disk. Without records in `facts`, every payment is
 - A payment for someone behind the account holder is read as "Holder for Other".
 - `reconcile` compares the name the bank prints with the payee. Map every spelling your bank uses to
   your own id in `payees`, or it reports `wrong_account`.
-- **We write no NACHA file.** `nacha.read` tells you what would be held or stopped, and the original
-  file still has those payments in it. Take them out before it goes to the bank.
+- `bank.bai2.read` and `bank.table.read` read BAI2 and CSV statements into the same entries.
+- **We write no NACHA file.** `nacha.lint` lists a file's layout mistakes, and `nacha.read` gives
+  its payments to check. The original file still holds the ones that were held or stopped. Take them
+  out before it goes to the bank.
 
 ## Rule packs
 
@@ -352,10 +386,10 @@ system.
 | Format | What works | What is modelled or left out |
 |---|---|---|
 | AP2 0.2, Verifiable Intent, Visa (`guard_bridge`) | Signatures checked with keys you trust. Signed limits become limits of the payer | Full engine only. A note, and no hold, when `Ask.host` is not a site you know as the seller's. A message that names an account is held until your records confirm it. The Visa payment container is our guess, because its fields are not public |
-| ACP, KYAPay (`guard_bridge`) | Signatures and fields checked. Limits can stop a payment and never confirm one | Full engine only. These limits come from the agent's side. An ACP payment is held unless `Ask.host` is a site you know as the seller's |
+| ACP, KYAPay (`guard_bridge`) | Signatures and fields checked. Limits can stop a payment and never confirm one | Full engine only. These limits come from the agent's side. An ACP payment is held unless `Ask.host` is a site you know as the seller's. A KYAPay one only gets a note, also when its token names another agent than yours |
 | UCP 2026-08-25 (`ucp`) | A checkout that is ready to pay. Signals from others are listed, not verified | The checkout is unsigned, and an AP2 signature inside it is not checked. We assume a card pays |
 | MPP (`mpp`) | One-time charges by `card` and `stripe`, and the receipt | Sessions, subscriptions and on-chain methods are refused |
-| x402 v2 (`x402`) | `exact` and `upto`, judged at the most the seller can take | EVM networks only. The wallet's signature is not checked. Other schemes are refused |
+| x402 v2 (`x402`) | `exact` and `upto`, judged at the most the seller can take | EVM networks only. The wallet's signature is not checked. Without `Ask.host`, the seller's name gets a note. The payment is still held until your records confirm the account. Other schemes are refused |
 | Stripe shared payment tokens (`stripe`) | The request that would create one, and webhook signatures | A preview API. We checked no token that Stripe issued |
 | Stripe Issuing (`issuing`) | The real-time request, answered in 1.5 seconds by default | A hold is answered as a no, and so is a request to raise an earlier amount. An approval is not a cap: a shop can capture more |
 | ISO 20022 `pain.001`, `pain.002`, `pacs.002`, `camt.053`, `camt.054` (`bank`) | Read. `pain.001` is also written again with approved payments only | Banks add rules of their own, which we do not know. XML signatures are not read |
@@ -372,11 +406,14 @@ be read. That catches accidents. Someone who wants to hide a number, in words fo
 
 ## Sources
 
-All read in January 2027.
+All read in January 2027. We kept no list of pages for the bank file formats, so check those against
+your bank's own guide first.
 
 - UCP: <https://github.com/Universal-Commerce-Protocol/ucp>
 - AP2: <https://github.com/google-agentic-commerce/AP2>
 - x402: <https://github.com/x402-foundation/x402>
 - MPP: <https://github.com/tempoxyz/mpp-specs>
+- AP2, Verifiable Intent, Visa, ACP and KYAPay, as the full engine reads them: see
+  [PROTOCOLS.md](../guard/PROTOCOLS.md)
 - Stripe: <https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens> and
   <https://docs.stripe.com/issuing/controls/real-time-authorizations>

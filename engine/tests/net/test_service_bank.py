@@ -108,6 +108,7 @@ def test_the_bank_shows_an_overcharge(w: World) -> None:
 def test_a_small_line_cannot_shrink_a_large_payment(w: World) -> None:
     w.ask(amount=20_000)
     w.paid(amount=20_000)
+    w.at += 9 * DAY
     w.bank(line("b1", 1, intent="p1", at=NOW + 9 * DAY))
     assert spend(w).net_minor == 20_000
     assert w.differences() == ["less_than_approved"]
@@ -178,6 +179,7 @@ def test_a_reported_payment_the_bank_never_shows(w: World) -> None:
 def test_an_agent_cannot_hide_a_payment_with_a_date_in_the_future(w: World) -> None:
     w.ask()
     w.net.outcome(AGENT, "p1", Outcome("p1", "succeeded", 10_000, "USD", at=NOW + 900 * DAY))
+    w.at += 9 * DAY
     w.bank(line("y", 1, payee="mars", at=NOW + 9 * DAY))
     w.net.tick("acme")
     assert "not_charged" in w.differences()

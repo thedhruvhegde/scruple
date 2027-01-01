@@ -4,8 +4,10 @@ Only what bears on the payment is read, by index, so the time does not grow with
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
+from collections import OrderedDict
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
+from threading import Lock
 from typing import Any
 
 from scruple.pay import (
@@ -24,6 +26,7 @@ from scruple.pay import (
     Term,
     Trust,
     digest,
+    money,
     parse,
     plain,
 )
@@ -49,8 +52,9 @@ RECORDS: Mapping[RecordKind, type[Any]] = {
 }  # fmt: skip
 
 
-def every(tx: Tx, kind: Kind, *, state: str | None = None, ref: str | None = None) -> Iterator[Doc]:
-    after = 0
+def every(
+    tx: Tx, kind: Kind, *, state: str | None = None, ref: str | None = None, after: int = 0
+) -> Iterator[Doc]:
     while page := tx.docs(kind, state=state, ref=ref, after=after):
         yield from page
         after = page[-1].seq
@@ -94,11 +98,11 @@ def save_record(tx: Tx, kind: RecordKind, id: str, body: Body, at: int, by: str)
         ref = r.payee
     # two suppliers may both send an INV-1, so a supplier's own numbers need the supplier
     key = digest([r.payee, id]) if kind in ("invoice", "credit") else id
+    if kind == "receipt_of_goods":  # and so do delivery notes and returns
+        key = digest([ref, id, r.returned])
     if kind == "payee":
         for a in r.accounts:
             link(tx, f"account:{a.id}", id, at)
-        for old in r.former_ids:
-            link(tx, f"former:{old}", id, at)
     if kind == "order":
         for name in r.replaces:
             link(tx, f"replaced:{reference_key(name)}", id, at)
@@ -121,6 +125,41 @@ class Said:
         return self.said
 
 
+class Known:
+    """Every payee, and when the bank last showed money going to each. A first payment is
+    compared with all of them while the tenant's other payments wait, so they are kept in
+    memory and only what changed since is read. Committed rows only: nothing that decides a
+    payment also writes these."""
+
+    def __init__(self, tenants: int = 64) -> None:
+        self._most, self._lock = tenants, Lock()
+        self._kept: OrderedDict[str, tuple[dict[str, Any], dict[str, Any]]] = OrderedDict()
+
+    def payees(self, tx: Tx) -> Iterable[Payee]:
+        return self._read(tx, 0, "payee", None, lambda d: parse(Payee, d.body))
+
+    def paid(self, tx: Tx) -> Iterable[Paid]:
+        """Nothing else is known of these here, so a row has no amount and is marked as
+        counted elsewhere."""
+        return self._read(tx, 1, "link", "paid", _last_paid)
+
+    def _read(
+        self, tx: Tx, which: int, kind: Kind, ref: str | None, make: Callable[[Doc], Any]
+    ) -> Iterable[Any]:
+        with self._lock:
+            kept = self._kept.setdefault(tx.tenant, ({}, {}))[which]
+            self._kept.move_to_end(tx.tenant)
+            while len(self._kept) > self._most:
+                self._kept.popitem(last=False)
+        for d in every(tx, kind, ref=ref, after=kept.get("", 0)):
+            kept[d.id], kept[""] = make(d), d.seq  # "" is no id: how far we have read
+        return [v for k, v in kept.items() if k]
+
+
+def _last_paid(d: Doc) -> Paid:
+    return Paid(d.body["to"], 0, "", d.at, "earlier payments", intent="")
+
+
 @dataclass(frozen=True, slots=True)
 class Records:
     """A `Book` of the few records that bear on one payment. It has to hold whatever `Book`
@@ -129,6 +168,7 @@ class Records:
 
     tx: Tx
     now: int
+    known: Known
 
     def _by_ref(self, kind: RecordKind, refs: Iterable[str]) -> dict[str, Any]:
         return {d.id: parse(RECORDS[kind], d.body)
@@ -143,19 +183,19 @@ class Records:
         supplier = {i.payee, *(v.payee for v in invoices.values())}
         if i.account:
             supplier |= set(linked(self.tx, f"account:{i.account}"))
-        paid = bool(linked_one(self.tx, "paid", i.payee))
-        before = [i.payee] if paid else linked(self.tx, "paid")
+        paid = linked_one(self.tx, "paid", i.payee)
+        before = [_last_paid(paid)] if paid else self.known.paid(self.tx)
         if self.tx.doc("payee", i.payee) and (paid or not before):
-            payees = self._by_id("payee", supplier)
+            payees: Iterable[Payee] = self._by_id("payee", supplier).values()
         else:  # an unknown name, or the first payment to one: compare it with all we know
-            payees = {d.id: parse(Payee, d.body) for d in every(self.tx, "payee")}
+            payees = self.known.payees(self.tx)
         book = Book(
-            payees=tuple(payees.values()),
+            payees=tuple(payees),
             orders=tuple(orders.values()),
             goods=tuple(self._by_ref("receipt_of_goods", names).values()),
             invoices=tuple(invoices.values()),
             credits=tuple(self._by_ref("credit", [i.payee]).values()),
-            paid=(*self._paid(i, names), *self._last_paid(before)),
+            paid=(*self._paid(i, names), *before),
             now=lambda: self.now,
         )
         contracts = self._by_ref("contract", [i.payee]).values()
@@ -190,27 +230,33 @@ class Records:
         """What already went out on these invoices and orders: through us, or around us."""
         for name in sorted(names):
             for a in every(self.tx, "authorization", ref=name):
+                if a.id == i.id:
+                    continue
                 spend = self.tx.get(a.id)
-                if spend and spend.state != "released" and a.id != i.id:
+                # somebody paid a bill after we refused to: the bank's line says more about
+                # where that went than the payment we refused
+                around = a.state != "approved" and (spend is None or spend.payee != i.payee)
+                lines = [*self._lines(a.id, i.payee)] if around else []
+                if spend and spend.state != "released" and not lines:
                     yield Paid(spend.payee, spend.net_minor, spend.currency, spend.at,
                                spend.reference, intent=a.id)  # fmt: skip
+                yield from lines
         for ref in (*(f"ref:{n}" for n in sorted(names)), f"payee:{i.payee}"):
-            for d in every(self.tx, "bank_entry", ref=ref):
-                e = parse(BankEntry, d.body)
-                if e.status == "posted":
-                    # with no payee on the line, the worst case is that it went to this one
-                    yield Paid(e.payee or i.payee, e.amount_minor, e.currency, e.at, e.reference)
+            yield from self._lines(ref, i.payee)
 
-    def _last_paid(self, payees: Iterable[str]) -> Iterator[Paid]:
-        """When the bank last showed money going to these payees. Nothing else is known of
-        them here, so the row carries no amount and names itself as counted elsewhere."""
-        for p in payees:
-            if d := linked_one(self.tx, "paid", p):
-                yield Paid(p, 0, "", d.at, "earlier payments", intent="")
+    def _lines(self, ref: str, payee: str) -> Iterator[Paid]:
+        for d in every(self.tx, "bank_entry", ref=ref):
+            e = parse(BankEntry, d.body)
+            # a line that names no payee is taken at its worst: money out went to this one,
+            # and money back came from somebody else
+            if e.status == "posted" and (e.amount_minor > 0 or e.payee == payee):
+                yield Paid(e.payee or payee, e.amount_minor, e.currency, e.at, e.reference)
 
 
 def trust_of(tx: Tx) -> Trust:
-    return Trust(tuple(parse(Speaker, d.body) for d in every(tx, "trust", state="listed")))
+    """Only statements signed for this tenant count: another payer's `s1` is another company."""
+    listed = (parse(Speaker, d.body) for d in every(tx, "trust", state="listed"))
+    return Trust(tuple(listed), audience=tx.tenant)
 
 
 def save_statement(tx: Tx, s: Statement, at: int) -> Doc:
@@ -229,6 +275,25 @@ def save_statement(tx: Tx, s: Statement, at: int) -> Doc:
     return tx.put("statement", id, s.to_dict(), at=at, by=s.issuer, ref=subject)
 
 
+def _worded(t: Term, i: Intent) -> Term:
+    """A signed term that came without a sentence, as a person would say it."""
+    if t.text or t.about == "account":
+        return t
+
+    def show(x: Any) -> str:
+        if t.about in ("amount", "owed") and type(x) is int:
+            return money(x, i.currency, i.scale)
+        return ", ".join(map(str, x)) if isinstance(x, tuple) else str(x)
+
+    who, about = t.ref.partition(" by ")[2], t.about.replace("_", " ")
+    verb = t.relation.replace("_", " ")
+    verb = verb if verb.startswith("is") else f"is {verb}"
+    says = f"{who} says the {about} {verb} {show(t.value)}"
+    if t.relation == "deny":
+        return replace(t, text=f"{who} objects to the {about}")
+    return replace(t, text=f"{says}; the payment says {show(i.values().get(t.about, 'nothing'))}")
+
+
 @dataclass(frozen=True, slots=True)
 class Statements:
     tx: Tx
@@ -242,4 +307,4 @@ class Statements:
         if not said:
             return ()
         terms = trust_of(self.tx).terms(said, i, self.now)
-        return tuple(quiet(t, i.account) for t in terms)
+        return tuple(quiet(_worded(t, i), i.account) for t in terms)

@@ -144,9 +144,10 @@ def test_the_sdk_timeout_cancels_but_never_pays_twice() -> None:
         await asyncio.Event().wait()
         return "never"
 
-    seen = guarded(rig, pay, [{**CALL, "amount_cents": 100}] * 2, timeout=0.05)
+    small = {**CALL, "amount_cents": 100}
+    assert "timed out" in guarded(rig, pay, [small], timeout=0.5)[0]
+    assert "Do not pay again" in guarded(rig, pay, [small])[0]
     assert rig.paid == ["INV-1"]
-    assert "timed out" in seen[0] and "Do not pay again" in seen[1]
 
 
 def test_arguments_the_tool_would_refuse_reserve_nothing() -> None:

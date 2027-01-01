@@ -1,6 +1,7 @@
 """A million simulated micropayments through the real lease code, with everything going wrong.
 
     python -m scruple.leases.million --seconds 100      run it again to go on where it stopped
+    python -m scruple.leases.million --seed 7           another million, in its own file
 
 Each world is one mandate with a small budget, a few holders and a seed. The real
 `LeaseAuthority`, `LocalSpender`, `Batcher`, `MemoryStore` and `Scrumple` run in it. The
@@ -13,9 +14,10 @@ After every event the money the rail has moved is compared with the bound that a
 rail's tally is kept apart from the store's. One thread does everything: overlap between
 threads, and a real `fork`, are tested in `tests/test_pay_lease.py`.
 
-No broken promise here is not proof that there is none. This run did not notice that a lease
-settled too early in a rolling period, which the model check found: that needs a slow charge,
-a full budget and a closing in the right order. `tests/test_pay_lease_theory.py` replays it."""
+Charges land within `RAIL` and holders report honestly, as the protocol assumes. No broken
+promise here is not proof that there is none. An earlier version of this run, with its one seed,
+did not notice that a lease settled too early in a rolling period; the model check did. One
+world in five now aims at that case, and `tests/test_pay_lease_theory.py` plants the bug."""
 
 from __future__ import annotations
 
@@ -32,7 +34,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..pay import Intent, Mandate, MemoryStore, Outcome, PayError, Scrumple, Signer, Term
-from ..pay.lease import Closing, Lease, LeaseAuthority, LocalSpender, Ticket
+from ..pay.lease import Closing, Lease, LeaseAuthority
+from ..pay.lease_holder import LocalSpender, Ticket
 from ..pay.log import Batch, Batcher
 from ..pay.receipt import Receipt, verify_chain
 from .record import RESULTS, save
@@ -92,8 +95,10 @@ class Flaky:
 class World:
     name = "simulated"  # and the rail for direct payments
 
-    def __init__(self, seed: int, authority_class: type[LeaseAuthority] = LeaseAuthority) -> None:
-        self.rng = rng = random.Random(f"{SEED}/{seed}")
+    def __init__(
+        self, seed: int, authority: type[LeaseAuthority] = LeaseAuthority, run: int = SEED
+    ) -> None:
+        self.rng = rng = random.Random(f"{run}/{seed}")
         self.seed, self.at, self.tally = seed, START, Counter[str]()
         self.scale = rng.choice((0, 2, 4))
         self.unit = int(10**self.scale)
@@ -102,7 +107,7 @@ class World:
         self.mandate = Mandate("m", "acme", "buyer", "USD", budget, budget, START - 1,
                                START + 10**9, period_ms=self.period)  # fmt: skip
         self.store, self.key = MemoryStore(), Signer.from_seed(rng.randbytes(32))
-        self.make = authority_class
+        self.make, self.leases = authority, dict[str, Lease]()
         self.direct = Scrumple(self.mandate, rail=self, facts=[self], store=self.store,
                                signer=self.key, now=self.now)  # fmt: skip
         # how this world misbehaves
@@ -113,13 +118,18 @@ class World:
             "clone": rng.choice((0, 0, 0, 0.002)),
             "revoke": rng.choice((0, 0, 0.0005)),
             "restart": rng.choice((0, 0, 0.0005)),
-            "early reclaim": 0.002, "pause": 0.001, "rail changes speed": 0.005,
+            "early reclaim": 0.002, "close": 0.0005, "pause": 0.001, "rail changes speed": 0.005,
         }  # fmt: skip
         self.share = rng.randint(1, 20)
         self.ttl = rng.choice((1_000, 5_000, 30_000))
         self.gap = rng.choice((0.1, 1, 10, 40))  # ms between requests
         self.wanted = rng.randint(1, 3)
         self.delay = 0, RAIL  # ms until a charge lands
+        if tight := self.period is not None and rng.random() < 0.3:
+            # leases as large as the budget, closed early, with charges that land at once or late
+            self.share, self.ttl, self.wanted = rng.randint(1, 2), 1_000, 1
+            self.faults |= {"close": 0.05, "crash": 0, "rail changes speed": 0.5}
+        self.delays = ((0, 0), (RAIL, RAIL)) if tight else ((0, 50), (0, RAIL), (RAIL - 200, RAIL))
         # what really happened
         self.issued: dict[str, Issued] = {}
         self.holders: list[LocalSpender] = []
@@ -179,13 +189,11 @@ class World:
     # --- events --------------------------------------------------------------------------
 
     def restart(self) -> None:
-        """A new authority over the same store and key. It forgets, so the owner tells it of
-        the revocation again, as its documentation asks."""
+        """A new authority over the same store, key and list of leases."""
         self.authority = self.make(
-            self.store, self.key, facts=[self], now=self.now, skew_ms=SKEW, rail_ms=RAIL
-        )
-        if self.revoked:
-            self.authority.revoke("m")
+            self.store, lambda _: None if self.revoked else self.mandate, self.key, facts=[self],
+            now=self.now, skew_ms=SKEW, rail_ms=RAIL, leases=self.leases,
+        )  # fmt: skip
 
     def join(self) -> None:
         """Start one more holder, with a new key, a wrong clock and its own log."""
@@ -193,7 +201,7 @@ class World:
         off = self.rng.randint(-SKEW + 1, SKEW - 1)
         try:
             lease = self.authority.grant(
-                self.mandate, holder_key=key.public, payees=PAYEES, scale=self.scale,
+                "m", holder_key=key.public, payees=PAYEES, scale=self.scale,
                 limit_minor=max(1, self.mandate.total_minor // self.share), per_payment=CAP,
                 ttl_ms=self.ttl,
             )  # fmt: skip
@@ -259,20 +267,20 @@ class World:
 
     def revoke(self) -> None:
         self.revoked = True
-        could = self.authority.revoke("m") * self.unit
+        could = self.authority.exposure("m") * self.unit
         if self.after is None:
             self.after, self.allowed = 0, sum(h.left for h in self.holders)
             clones = any(x.copies > 1 for x in self.issued.values())
             live = [h for h in self.holders if h._until > h._now()]
-            if not (clones or self.tally["restart"]) and sum(h.left for h in live) > could:
+            if not clones and sum(h.left for h in live) > could:
                 self.broken.append("exposure() is less than the holders can spend")
 
     def reclaim(self, early: bool) -> None:
-        for x in tuple(self.issued.values()):
-            spend = self.store.get(x.lease.id)
-            if spend is None or spend.state != "held":
-                continue
-            if (self.at < x.lease.not_after + SKEW + RAIL) is not early:
+        """Early: try leases that may still be in use. Otherwise, as an operator would."""
+        leases = [x.lease for x in self.issued.values()] if early else self.authority.overdue()
+        for lease in leases:
+            x = self.issued[lease.id]
+            if early and (self.at >= lease.not_after + SKEW + RAIL or lease.id not in self.leases):
                 continue
             charged = -(-x.charged // self.unit) if self.rng.random() < 0.5 else None
             try:
@@ -288,17 +296,29 @@ class World:
             elif freed < 0:
                 self.tally["clone seen in the rail's total"] += 1
 
+    def tick(self, h: LocalSpender) -> None:
+        def lost() -> int:
+            return sum(n for what, n in self.tally.items() if what.startswith("lost"))
+
+        before = lost()
+        h.tick()
+        if self.revoked and lost() == before and h.left:
+            self.broken.append("a holder that could ask went on after the revocation")
+
     def step(self) -> None:
         rng = self.rng
         self.wait(int(2 * self.gap * rng.random() + rng.random()))
         for name, chance in self.faults.items():
             if rng.random() >= chance:
                 continue
-            if name in ("tick", "crash", "clone") and not self.holders:
+            if name in ("tick", "close", "crash", "clone") and not self.holders:
                 continue
             self.tally[name] += 1
             if name == "tick":
-                rng.choice(self.holders).tick()
+                self.tick(rng.choice(self.holders))
+            elif name == "close":
+                rng.choice(self.holders).close()
+                self.holders = [h for h in self.holders if h._stopped is None]
             elif name == "direct":
                 minor = rng.randint(1, max(1, self.mandate.total_minor // 50))
                 i = Intent(f"d{self.at}-{rng.random()}", "buyer", "m", minor, "USD", "api.one",
@@ -316,7 +336,7 @@ class World:
             elif name == "early reclaim":
                 self.reclaim(early=True)
             elif name == "rail changes speed":
-                self.delay = rng.choice(((0, 50), (0, RAIL), (RAIL - 200, RAIL)))
+                self.delay = rng.choice(self.delays)
             elif name == "pause":
                 self.wait(rng.randint(0, 2 * self.ttl))
         if rng.random() < 0.01:
@@ -371,8 +391,11 @@ def held(h: LocalSpender) -> list[Lease]:
     return [x for x in (h._lease if h._open else None, h._standby) if x is not None]
 
 
-def play(seed: int, steps: int = 4_000, authority: type[LeaseAuthority] = LeaseAuthority) -> World:
-    w = World(seed, authority)
+def play(
+    seed: int, steps: int = 4_000, authority: type[LeaseAuthority] = LeaseAuthority,
+    run: int = SEED,
+) -> World:  # fmt: skip
+    w = World(seed, authority, run)
     w.join()
     idle = 0  # requests since one was last approved
     for _ in range(steps):
@@ -393,26 +416,28 @@ def main(argv: list[str] | None = None, where: Path = RESULTS) -> int:
     p.add_argument("--approved", type=int, default=1_000_000, help="stop after this many")
     p.add_argument("--seconds", type=float, default=100, help="pause after this long")
     p.add_argument("--fresh", action="store_true", help="forget earlier pieces")
+    p.add_argument("--seed", type=int, default=SEED)
     a = p.parse_args(argv)
-    path, began = where / "million.json", time.monotonic()
+    name = "million" if a.seed == SEED else f"million_{a.seed}"
+    path, began = where / f"{name}.json", time.monotonic()
     old = json.loads(path.read_text()) if path.exists() and not a.fresh else {}
     tally, use = Counter[str](old.get("tally", {})), Counter[str](old.get("worst_use", {}))
     broken, world = old.get("broken", []), old.get("worlds", 0)
     shapes, spent = Counter[str](old.get("worlds_with", {})), old.get("seconds", 0.0)
     while tally["approved"] < a.approved and time.monotonic() - began < a.seconds:
-        w = play(world)
+        w = play(world, run=a.seed)
         world += 1
         tally.update(w.tally)
         use |= Counter(w.use)
         broken += [f"world {w.seed}: {x}" for x in w.broken]
         shapes.update(k for k in ("clone", "crash", "revoke", "restart") if w.tally[k])
         shapes.update(["rolling period" if w.period else "whole life"])
-    save("million", {
-        "seed": SEED, "what": "simulated payments, clock, rail and links; real lease code",
+    save(name, {
+        "seed": a.seed, "what": "simulated payments, clock, rail and links; real lease code",
         "done": tally["approved"] >= a.approved, "worlds": world, "worlds_with": shapes,
         "broken": broken, "worst_use": use, "tally": dict(sorted(tally.items())),
         "seconds": round(spent + time.monotonic() - began, 1),
-    }, where)  # fmt: skip
+    }, where, "million")  # fmt: skip
     print(
         f"{tally['approved']:,} approved of {tally['attempted']:,} attempted in {world:,} "
         f"worlds; {len(broken)} broken promises"

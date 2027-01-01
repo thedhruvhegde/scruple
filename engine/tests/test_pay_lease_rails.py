@@ -17,7 +17,7 @@ def lease(**kw: Any) -> Lease:
         "id": "L1", "mandate": "m1", "mandate_version": 1, "policy": "default@1",
         "agent": "buyer", "holder_key": "k", "currency": "USD", "decimals": 2, "scale": 2,
         "limit_minor": 1_000, "per_payment": 500, "payees": (("api", "0xabc"),),
-        "rail": "stablecoin", "not_before": 0, "not_after": 9, "max_count": 10,
+        "rail": "stablecoin", "not_before": 0, "not_after": 9, "skew_ms": 0, "max_count": 10,
     }  # fmt: skip
     return Lease(**(base | kw))
 
@@ -29,7 +29,7 @@ def test_a_ten_dollar_lease_is_ten_dollars_on_every_rail() -> None:
     assert x["salt"] != x402_deposit(lease(id="L2"))["salt"]
     m = mpp_session(lease())
     assert (m["deposit"], m["maxAmountPerRequest"]) == ("10000000", "50000")
-    c = card_limit(lease())["spending_controls"]["spending_limits"]
+    c = card_limit(lease(rail="card"))["spending_controls"]["spending_limits"]
     assert c == [{"amount": 1_000, "interval": "all_time"},
                  {"amount": 5, "interval": "per_authorization"}]  # fmt: skip
 
@@ -65,5 +65,14 @@ def test_a_deposit_is_refused_when_it_would_not_be_the_same_limit(
 @pytest.mark.parametrize("per_payment", [50, 101])
 def test_a_card_limit_cannot_hold_part_of_a_cent(per_payment: int) -> None:
     with pytest.raises(PayError) as e:
-        card_limit(lease(per_payment=per_payment))
+        card_limit(lease(rail="card", per_payment=per_payment))
     assert e.value.code == "inexact_amount"
+
+
+@pytest.mark.parametrize(
+    ("rail", "on"), [(x402_deposit, "card"), (mpp_session, "card"), (card_limit, "stablecoin")]
+)
+def test_a_lease_is_set_up_only_on_its_own_rail(rail: Any, on: str) -> None:
+    with pytest.raises(PayError) as e:
+        rail(lease(rail=on))
+    assert e.value.code == "wrong_rail"

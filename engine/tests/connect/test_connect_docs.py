@@ -14,6 +14,7 @@ from scruple.connect.packs.nacha_entry import PACK as NACHA
 from scruple.connect.packs.visa_agentic import PACK as VISA
 
 from .bank_files import CAMT, OTHER, PAIN, status
+from .purchase import ASK, context, order, payload
 
 DOC = Path(__file__).parents[2] / "docs/net/CONNECT.md"
 NAMES = {
@@ -75,6 +76,11 @@ def test_every_example_runs_and_prints_what_it_says(
     space: dict[str, Any] = {}
     exec(compile(code, str(DOC), "exec"), space)
     space["server"].server_close()
+    spec = order()
+    for protocol in ("ap2", "mastercard", "visa"):
+        limits, reading = space["signed"](protocol, payload(protocol, spec), context(spec), ASK,
+                                          budget=10_000)  # fmt: skip
+        assert (limits.total_minor, reading.intent.amount_minor) == (10_000, 4200)
     assert capsys.readouterr().out.split("\n")[:-1] == re.findall(r"print\(.*\)  # (.*)", code)
 
 

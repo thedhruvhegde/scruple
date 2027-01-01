@@ -169,6 +169,7 @@ def run(seed: int, steps: int) -> World:
             args = arguments(r, w, tool)
             call(w, tool, args)
         conserved(w)
+    assert not [e for e in w.log if e["status"] == 500 and "fault" not in e]
     return w
 
 

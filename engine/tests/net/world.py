@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -10,9 +9,9 @@ from scruple.integrations.signing import LinkSigner
 from scruple.net.keys import Keyring
 from scruple.net.model import Caller, Db
 from scruple.net.service import Net
+from scruple.net.store import SqlDb
 from scruple.pay import Intent, Mandate, Outcome
-
-from .memory import MemoryDb
+from scruple.storage import SQLiteStorage
 
 NOW = 1_800_000_000_000
 MINUTE, DAY = 60_000, 86_400_000
@@ -34,8 +33,7 @@ def line(id: str, amount: int, *, at: int = NOW, **k: Any) -> dict[str, Any]:
 
 @dataclass
 class World:
-    db: Db = field(default_factory=MemoryDb)
-    quote: Callable[..., Any] | None = None
+    db: Db = field(default_factory=lambda: SqlDb.of(SQLiteStorage(":memory:")))
     at: int = NOW
 
     def __post_init__(self) -> None:
@@ -44,7 +42,6 @@ class World:
             Keyring(self.db, [bytes(range(32))], NOW),
             now=lambda: self.at,
             links=LinkSigner({"k": b"l" * 32}, "k"),
-            quote=self.quote,
         )
         self.mandate()
         self.payee()

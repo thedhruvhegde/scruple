@@ -71,17 +71,17 @@ def message(title: str, text: str, status: int = 200) -> HTMLResponse:
     return _page(title, html.escape(title), f"<p>{clean(text)}</p>", status)
 
 
-def _amount(intent: Mapping[str, Any]) -> str:
-    return f"{money(intent['amount_minor'], intent['currency'], intent.get('scale'))}"
-
-
 def _list(items: Iterable[str]) -> str:
     return "<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
 
 
-def _problem(f: Mapping[str, Any]) -> str:
+def _problem(f: Mapping[str, Any], said: Iterable[str]) -> str:
+    """Our reason, with every name the agent chose in quotation marks."""
     who = WHO.get(f.get("source", ""), "nobody has said")
-    return f"{clean(f.get('text') or f['about'])} <small>({who})</small>"
+    names = "|".join(re.escape(x) for x in sorted(said, key=len, reverse=True) if x)
+    parts = re.split(rf"(?<!\w)({names})(?!\w)" if names else "(?!)", f.get("text") or f["about"])
+    text = "".join(f"<q>{clean(p)}</q>" if n % 2 else clean(p) for n, p in enumerate(parts) if p)
+    return f"{text} <small>({who})</small>"
 
 
 def _agreed(findings: Iterable[Mapping[str, Any]]) -> list[str]:
@@ -100,10 +100,12 @@ def _agreed(findings: Iterable[Mapping[str, Any]]) -> list[str]:
 def show(hold: Mapping[str, Any]) -> HTMLResponse:
     """The page behind an approval link. `hold` is what `Net.open_link` returns."""
     intent, decision = hold["intent"], hold["decision"]
+    amount = money(intent["amount_minor"], intent["currency"], intent.get("scale"))
+    facts, lines = intent.get("facts", {}), intent.get("lines", ())
     values = {k: intent.get(k) for k in ROWS} | {
-        "amount": _amount(intent),
+        "amount": amount,
         "payee": f"{hold.get('payee_name') or 'No record of them'} ({intent['payee']})",
-        "item": ", ".join(f"{n.get('quantity', 1)} x {n['item']}" for n in intent.get("lines", ())),
+        "item": ", ".join(f"{n.get('quantity', 1)} x {n['item']}" for n in lines),
         "plan": None if intent.get("plan", "once") == "once" else intent["plan"],
     }
     covered, sure = set(decision["covered"]), set(decision["confirmed"])
@@ -125,8 +127,14 @@ def show(hold: Mapping[str, Any]) -> HTMLResponse:
     found = decision["findings"]
     problems = [f for f in found if f["result"] in ("fail", "conflict", "missing")]
     passed = _agreed(found)
-    words = [intent.get("purpose"), *(n.get("text") for n in intent.get("lines", ())),
+    chosen = [intent.get("reference"), facts.get("payee_name"), *(n["item"] for n in lines),
+              None if hold.get("payee_name") else intent["payee"]]  # fmt: skip
+    said = [x for x in chosen if isinstance(x, str)]
+    words = [intent.get("purpose"), *(f"Also bought: {x}" for x in intent.get("extras", ())),
+             f"Category {intent['category']}" if intent.get("category") else None,
+             *(f"{k}: {v}" for k, v in facts.items()), *(n.get("text") for n in lines),
              *(t.get("text") for t in hold.get("terms", ()))]  # fmt: skip
+    before = [clean(f"This supplier and reference, asked as {x}") for x in hold["turned_down"]]
     quote = "".join(f"<blockquote>{clean(w)}</blockquote>" for w in words if w)
     votes, needed = len(hold.get("votes", ())), hold.get("needed", 1)
     people = f"<p>{votes} of {needed} people have approved.</p>" if needed > 1 else ""
@@ -135,7 +143,9 @@ def show(hold: Mapping[str, Any]) -> HTMLResponse:
         f"<b>{clean(intent['mandate'])}</b>. It is on hold until you answer, or until "
         f"{when(hold['expires_at'])}.</p>{people}"
         f"<h2>The payment</h2><table>{rows}</table>"
-        f"<h2>Why it was held</h2>{_list(map(_problem, problems))}"
+        "<h2>Why it was held</h2><p>Names in quotation marks were chosen by the agent.</p>"
+        f"{_list(_problem(f, said) for f in problems)}"
+        + (f"<h2>Turned down before</h2>{_list(before)}" if before else "")
         + (f"<h2>What was checked and agrees</h2>{_list(passed)}" if passed else "")
         + (f"<h2>What the agent wrote or passed on</h2><p>Nobody has checked this text.</p>{quote}"
            if quote else "")
@@ -146,7 +156,7 @@ def show(hold: Mapping[str, Any]) -> HTMLResponse:
         "</textarea></label></p><button name='action' value='approve'>Approve</button>"
         "<button name='action' value='reject'>Reject</button></form>"
     )  # fmt: skip
-    heading = f"{html.escape(_amount(intent))} to {clean(values['payee'], 120)}"
+    heading = f"{html.escape(amount)} to {clean(values['payee'], 120)}"
     return _page("A payment needs your answer", heading, body)
 
 

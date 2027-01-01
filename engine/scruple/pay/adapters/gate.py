@@ -209,7 +209,7 @@ class Gate:
         if not isinstance(pay.rail, ToolRail):
             raise PayError("two_rails", "A guarded tool is the rail. Leave Scrumple's rail unset")
         if pay.mandate is None:
-            raise PayError("no_mandate", "Give RemoteScrumple(mandate=...) the mandate it pays under")
+            raise PayError("no_mandate", "Say what it may pay: RemoteScrumple(mandate=...)")
         self.pay: Any = pay
         self.fields, self.outcome, self.status = fields, outcome, status
 
@@ -383,6 +383,8 @@ def _problems(d: Decision) -> set[str]:
 
 def _said(d: Decision, receipt: str | None = None) -> Reply:
     why = " ".join(t.rstrip(".") + "." for t in d.reasons)
+    if d.policy == "none":  # the network service did not answer, so there is nothing to approve
+        return Reply("hold", f"{why} Nothing was paid.", code="unreachable")
     texts = {
         "approve": "Approved.",
         "hold": f"Held for a person to approve. {why} Nothing was paid. "

@@ -1,4 +1,4 @@
-/** HTTP clients for the authorization network and for the sandbox's world. */
+/** An HTTP client for the authorization network. */
 
 import { canonicalText, parse, refuseCards } from "./canon.js";
 import { fullIntent, intentDigest, reasons } from "./decide.js";
@@ -25,13 +25,20 @@ export interface Authorization {
   code?: string;
 }
 
-class Http {
+/** JSON over HTTP with a key. Reaches the sandbox's world too: an agent key opens `/v1/*` and a
+ * control key `/control/*`. */
+export class Http {
   readonly #base: string;
   readonly #key: string;
   readonly #fetch: typeof fetch;
   readonly #timeoutMs: number;
 
   constructor(url: string, key: string, options: HttpOptions = {}) {
+    const { protocol, hostname } = new URL(url);
+    const here = /^(localhost|127(\.\d+){3}|\[::1\])$/.test(hostname);
+    if (protocol !== "https:" && !(protocol === "http:" && here)) {
+      throw new PayError("not_https", "Use https, or anyone on the way can read the key");
+    }
     this.#base = url.replace(/\/+$/, "");
     this.#key = key;
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
@@ -132,18 +139,5 @@ export class Network {
     };
     const key = jwks.keys.find((k) => k.kid === receipt.kid);
     return key !== undefined && verifyReceipt(receipt, key.x);
-  }
-}
-
-/** The sandbox's simulated world. An agent key reaches `/v1/*`, a control key `/control/*`. */
-export class WorldClient {
-  readonly #http: Http;
-
-  constructor(url: string, key: string, options?: HttpOptions) {
-    this.#http = new Http(url, key, options);
-  }
-
-  call(method: string, path: string, body?: unknown): Promise<unknown> {
-    return this.#http.send(method, path, body);
   }
 }

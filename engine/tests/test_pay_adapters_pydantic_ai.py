@@ -104,7 +104,7 @@ def test_the_framework_timeout_never_pays_twice() -> None:
         return "never"
 
     small = {**CALL, "amount_cents": 100}
-    seen = guarded(rig, pay, [small, small], timeout=0.05)
+    seen = guarded(rig, pay, [small, small], timeout=0.5)
     assert rig.paid == ["INV-1"] and "Do not pay again" in seen[-1]
 
 

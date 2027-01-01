@@ -115,15 +115,6 @@ def test_one_invoice_under_two_mandates_is_paid_once(w: World) -> None:
     assert any("already been paid" in t for t in why(again))
 
 
-def test_a_failing_price_never_touches_the_decision() -> None:
-    def broken(*_: Any) -> Any:
-        raise RuntimeError
-
-    assert World(quote=broken).ask()["cover"] == {"status": "none"}
-    priced = World(quote=lambda *_: {"price_minor": 12}).ask()
-    assert priced["cover"] == {"status": "simulated"}
-
-
 # --- mandates -----------------------------------------------------------------------------
 
 
@@ -197,7 +188,8 @@ def trusted(w: World, *facts: str, **k: Any) -> None:
 
 
 def say(w: World, *terms: Term, by: Signer = OAK, to: str = "acme", **k: Any) -> dict[str, Any]:
-    s = sign(by, Subject("intent", "p1"), terms, now=k.pop("now", w.at), **k)
+    s = sign(by, Subject("intent", "p1"), terms, now=k.pop("now", w.at),
+             audience=k.pop("audience", to), **k)  # fmt: skip
     return w.net.statement(to, s.to_dict())
 
 
@@ -217,7 +209,7 @@ def test_a_sellers_signed_cart_decides_what_the_payer_lets_it_decide(w: World) -
 def test_every_stranger_gets_the_same_answer(w: World) -> None:
     trusted(w, "amount")
     t, said = Term("amount", "is", 1, "record"), set()
-    good = sign(OAK, Subject("intent", "p1"), [t], now=NOW).to_dict()
+    good = sign(OAK, Subject("intent", "p1"), [t], now=NOW, audience="acme").to_dict()
     attempts: list[Callable[[], Any]] = [
         lambda: say(w, t, to="nobody-here"),
         lambda: say(w, t, by=Signer.from_seed(b"mallory")),
@@ -284,9 +276,9 @@ def test_a_provider_can_check_a_receipt_and_use_it_once(w: World) -> None:
     assert not w.net.verify({"kid": 1})["ok"]
     seen = w.net.verify(r, i, payment(i))
     assert (seen["ok"], seen["reuse_checked"]) == (True, False)
-    assert w.net.verify(r, i, payment(i), "ch_1")["ok"]
-    assert w.net.verify(r, i, payment(i), "ch_1")["ok"]  # the provider's own retry
-    assert w.net.verify(r, i, payment(i), "ch_2")["reasons"] == [
+    assert w.net.verify(r, i, payment(i), "psp.example ch_1")["ok"]
+    assert w.net.verify(r, i, payment(i), "psp.example ch_1")["ok"]  # the provider's own retry
+    assert w.net.verify(r, i, payment(i), "psp.example ch_2")["reasons"] == [
         "This receipt was already used for another payment"]  # fmt: skip
     assert not w.net.verify(r, i, payment(i, "other"))["ok"]
     assert not w.net.verify(r, i, replace(payment(i), amount_minor=1))["ok"]
@@ -297,7 +289,7 @@ def test_a_provider_can_check_a_receipt_and_use_it_once(w: World) -> None:
 def test_the_online_check_sees_a_mandate_revoked_since(w: World) -> None:
     r, i = w.ask()["receipt"], intent()
     w.net.revoke(OWNER, "m1")
-    assert w.net.verify(r, i, payment(i), "ch_1")["reasons"] == [
+    assert w.net.verify(r, i, payment(i), "psp.example ch_1")["reasons"] == [
         "The mandate was revoked after this receipt was signed"]  # fmt: skip
 
 

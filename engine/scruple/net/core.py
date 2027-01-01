@@ -6,14 +6,13 @@ a place to keep them."""
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from typing import Any
 
 from scruple.integrations.signing import LinkSigner
 from scruple.pay import (
-    Decision,
+    Approval,
     Intent,
     Mandate,
     PayError,
@@ -29,19 +28,23 @@ from scruple.pay.client import clock
 from scruple.pay.receipt import mask
 from scruple.pay.state import reference_key
 
-from .facts import Records, Said, Statements, quiet
+from .facts import Known, Records, Said, Statements, every, quiet
 from .keys import Keyring
 from .log import Log
 from .model import Body, Caller, Db, Doc, Kind, Tx
 
-log = logging.getLogger("scruple.net")
 SAYABLE = frozenset({"payee", "message", "agent"})
-Quote = Callable[[Decision, Intent, int], Body]
+MAX_NAME = 100
 
 
 def refuse_cards(*said: Any) -> None:
     if any(card_number(plain(x)) for x in said):
         raise PayError("card_number", "Never send a card number; use the rail's reference")
+
+
+def name(subject: str) -> str:
+    """One person, however they write their name."""
+    return subject.strip().casefold()
 
 
 def need(tx: Tx, kind: Kind, id: str) -> Doc:
@@ -84,10 +87,9 @@ class Core:
         now: Callable[[], int] = clock,
         links: LinkSigner | None = None,
         hold_ttl_ms: int = 86_400_000,
-        quote: Quote | None = None,
     ) -> None:
         self.db, self.keys, self.now, self.links = db, keys, now, links
-        self.hold_ttl_ms, self.quote, self.log = hold_ttl_ms, quote, Log(keys)
+        self.hold_ttl_ms, self.log, self.known = hold_ttl_ms, Log(keys), Known()
 
     def authorize(self, who: Caller, intent: Intent, terms: Iterable[Term] = ()) -> dict[str, Any]:
         """Approve, hold or stop one payment. The caller is the agent, so its `terms` are kept
@@ -102,6 +104,11 @@ class Core:
             text = "An agent's key may only pass on what a payee, a message or the agent said"
             raise PayError("terms_source", text)
         refuse_cards(intent, said)
+        # our reasons repeat these two, and a person reads them: a name, not a letter
+        for about, x in (("reference", intent.reference),
+                         ("payee_name", intent.facts.get("payee_name"))):  # fmt: skip
+            if isinstance(x, str) and not 1 <= len(x.strip()) <= len(x) <= MAX_NAME:
+                raise PayError("bad_input", f"{about} has 1 to {MAX_NAME} characters")
         if intent.account:
             purpose = intent.purpose.replace(intent.account, mask(intent.account))
             intent = replace(intent, purpose=purpose)
@@ -111,6 +118,9 @@ class Core:
             if old is not None and old.body["key"] != key:
                 raise PayError("intent_reused", "This id was used for a different payment")
             told = old is not None and bool(old.body.get("told"))
+            yes = tx.approval(key)
+            if yes is not None and yes.problems and now - yes.at >= self.hold_ttl_ms:
+                self._withdraw(tx, key, "service", now)  # the world they said yes to is gone
             replayed = old is not None and self._stands(tx, old, now)
             if old is None or not replayed:
                 # an outcome is only ever decided over after a person released the budget
@@ -120,7 +130,9 @@ class Core:
                 doc = self._ask(tx, {**kept, **new}, now, telling=True)
             else:
                 doc = old
-            fresh = doc.state == "approved" and not told and not doc.body.get("outcome")
+            spend = tx.get(intent.id)
+            unsent = spend is not None and spend.state == "held" and not doc.body.get("outcome")
+            fresh = doc.state == "approved" and not told and unsent
             if fresh and doc is old:
                 doc = self._keep(tx, doc.state, {**doc.body, "told": True}, now)
             return {**self._answer(tx, doc, now), "status": doc.state, "fresh": fresh,
@@ -132,27 +144,37 @@ class Core:
 
     # --- inside a transaction ------------------------------------------------------
 
+    def _withdraw(self, tx: Tx, key: str, by: str, now: int) -> None:
+        """A yes that no longer counts is replaced by one that accepts nothing."""
+        tx.approve(Approval(key, (), by, now))
+
     def _stands(self, tx: Tx, a: Doc, now: int) -> bool:
-        """Whether the stored answer is still the answer."""
+        """Whether the stored answer is still the answer. Until the agent has heard a yes, and
+        while a person is waited for, every check is made again: records change meanwhile."""
         spend = tx.get(a.id)
         if spend is not None and spend.state == "released":
             return False
         if a.body.get("outcome") or (spend is not None and spend.state == "spent"):
             return True
-        if a.state == "approved":
-            live = now < a.body["decision"]["expires_at"]
-            return live and not self._rules(tx, a.body["intent"]["mandate"]).revoked
-        if a.state != "held":
+        if a.state == "stopped":
             return False
-        if now >= need(tx, "hold", a.body["hold"]).body["expires_at"]:
+        held = a.state == "held"
+        until = need(tx, "hold", a.body["hold"]).body if held else a.body["decision"]
+        if now >= until["expires_at"]:
             return False
-        # a record may have arrived since, or the mandate been revoked: then nobody is needed
-        intent, yes = parse(Intent, a.body["intent"]), tx.approval(a.body["key"])
+        if a.body.get("told") and not held:
+            return not self._rules(tx, a.body["intent"]["mandate"]).revoked
+        intent, yes = self._intent(a.body, now), tx.approval(a.body["key"])
         guard = self._guard(tx, a.body, intent, now)
         terms = guard.terms(intent, now, parse(tuple[Term, ...], a.body["terms"]))
         waived = frozenset(yes.problems if yes else ())
         d = decide(intent, terms, policy=guard.policy, now=now, waived=waived)
-        return d.verdict == "hold"
+        return d.verdict == ("hold" if held else "approve")
+
+    @staticmethod
+    def _intent(body: Body, now: int) -> Intent:
+        """The stored payment, dated by our clock: a contract's end is compared with it."""
+        return replace(parse(Intent, body["intent"]), made_at=now)
 
     def _rules(self, tx: Tx, id: str) -> Rules:
         doc = need(tx, "mandate", id)
@@ -167,12 +189,13 @@ class Core:
             owner.append(Term("mandate_valid", "deny", True, "policy", intent.mandate, text))
         if body.get("rejected"):
             owner.append(Term("rejected", "deny", True, "policy", body["hold"], body["rejected"]))
-        if tx.get(intent.id) is None and tx.docs("bank_entry", ref=intent.id, limit=1):
-            text = "The bank already shows this payment, and nobody had approved it"
+        lines = () if body.get("told") else every(tx, "bank_entry", ref=intent.id)
+        if any(e.body["amount_minor"] > 0 and e.body["status"] != "failed" for e in lines):
+            text = "The bank shows this payment already, before the agent was told to make it"
             owner.append(Term("already_paid", "deny", True, "bank", intent.id, text))
         return Scrumple(
             rules.mandate,
-            facts=[Said(tuple(owner)), Records(tx, now), Statements(tx, now)],
+            facts=[Said(tuple(owner)), Records(tx, now, self.known), Statements(tx, now)],
             store=tx,
             signer=self.keys.signer,
             tenant=tx.tenant,
@@ -182,11 +205,11 @@ class Core:
     def _ask(self, tx: Tx, body: Body, now: int, *, telling: bool = False, answer: str = "") -> Doc:
         """Decide now, on today's facts, and keep the answer. `telling`: the agent is waiting
         for it. `answer`: what people said about the hold that this settles."""
-        intent, said = parse(Intent, body["intent"]), parse(tuple[Term, ...], body["terms"])
+        intent, said = self._intent(body, now), parse(tuple[Term, ...], body["terms"])
         r = self._guard(tx, body, intent, now).authorize(intent, said)
         d, receipt = r.decision, r.receipt.digest
         state = {"approve": "approved", "hold": "held", "stop": "stopped"}[d.verdict]
-        new = {**body, "decision": plain(d), "receipt": receipt, "cover": self._cover(d, intent),
+        new = {**body, "decision": plain(d), "receipt": receipt,
                "told": body.get("told", False) or (telling and d.approved)}  # fmt: skip
         old = tx.doc("hold", body["hold"]) if body.get("hold") else None
         if d.verdict == "hold":
@@ -214,27 +237,17 @@ class Core:
         doc = tx.put("hold", hold.id, hold.body, at=now, by="service", state=state, ref=hold.ref)
         emit(tx, "hold.resolved", hold.id, self._hold(tx, doc, now), now)
 
-    def _cover(self, d: Decision, intent: Intent) -> dict[str, Any]:
-        """A simulated price. It may never stop or delay the decision it describes."""
-        if self.quote is not None:
-            try:
-                q: dict[str, Any] = plain(self.quote(d, intent, d.decided_at))
-                return {**q, "status": "simulated"}
-            except Exception:
-                log.exception("no shadow quote for %s", d.id)
-        return {"status": "none"}
-
     def _answer(self, tx: Tx, a: Doc, now: int) -> dict[str, Any]:
         receipt, spend, body = tx.receipt(a.body["receipt"]), tx.get(a.id), a.body
         assert receipt is not None
-        said = (body.get("outcome") or {}).get("status")
+        voided = (body.get("outcome") or {}).get("status") == "voided"
+        paid = spend is not None and spend.state == "spent"  # whatever the agent says
         out = {
             "id": a.id,
-            "status": "voided" if said == "voided" else a.state,
+            "status": "voided" if voided and not paid else a.state,
             "decision": body["decision"],
             "receipt": receipt.to_dict(),
-            # a price, even a simulated one, could be read as an offer: only its presence shows
-            "cover": {"status": body["cover"]["status"]},
+            "cover": {"status": "none"},  # no price is made here yet
             # what the mandate counts for this payment: held, spent, released or none
             "budget": spend.state if spend else "none",
         }
@@ -251,17 +264,22 @@ class Core:
         `decision` says which parts somebody entitled confirmed. It is the decision that opened
         this hold, which need not be the latest one."""
         a = need(tx, "authorization", h.ref)
-        payee = tx.doc("payee", a.body["intent"]["payee"])
+        i = a.body["intent"]
+        payee = tx.doc("payee", i["payee"])
+        same = every(tx, "authorization", ref=a.ref) if a.ref else ()
         late = h.state == "open" and now >= h.body["expires_at"]
         return {
             "id": h.id,
             "state": "expired" if late else h.state,
             "authorization": h.ref,
-            "intent": shown(a.body["intent"]),
+            "intent": shown(i),
             "payee_name": payee.body["name"] if payee else None,  # None: no record of them
             "terms": a.body["terms"],  # what the agent passed on; settles nothing
             "asked_by": a.body["by"],
-            "needed": self._needed(tx, a.body["intent"]),
+            "needed": self._needed(tx, i),
+            # the agent may ask again under a new id after a person said no
+            "turned_down": [f"{x.id}: {x.body['rejected']}" for x in same if x.id != a.id
+                            and x.body.get("rejected") and x.body["intent"]["payee"] == i["payee"]],
             **h.body,
         }
 

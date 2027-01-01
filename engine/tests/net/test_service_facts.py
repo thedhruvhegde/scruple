@@ -7,7 +7,7 @@ from typing import Any
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from scruple.net.facts import RECORDS, Records
+from scruple.net.facts import RECORDS, Known, Records
 from scruple.pay import Book, Intent, decide, parse
 
 from .test_service import refused
@@ -182,7 +182,7 @@ def test_the_few_records_say_what_all_of_them_would(
     book = Book(all_of("payee"), all_of("order"), all_of("receipt_of_goods"), all_of("invoice"),
                 all_of("credit"), now=lambda: NOW)  # fmt: skip
     with w.db.begin("acme", write=False) as tx:
-        some = decide(i, Records(tx, NOW).terms(i), now=NOW)
+        some = decide(i, Records(tx, NOW, Known()).terms(i), now=NOW)
     every = decide(i, book.terms(i), now=NOW)
     assert some.verdict == every.verdict
     assert {(f.about, f.result) for f in some.findings} == {

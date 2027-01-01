@@ -13,7 +13,7 @@ from decimal import Decimal
 from inspect import Parameter
 from typing import Any
 
-from ..adapters.gate import Fields, Gate, Reply
+from ..adapters import Fields, Gate, Reply
 from ..client import Scrumple
 from ..decide import places
 from ..model import Intent, Mandate, PayError, Policy, Term

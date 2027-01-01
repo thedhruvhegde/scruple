@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=black!70!green,citecolor=black!70!green,urlcolor=black!70!green]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={Paying Without Looking: Blind payments and stated reasons in agents that spend money}, pdfauthor={Dhruv Hegde}, pdfsubject={What payment agents checked before they paid, and what they said}, pdfkeywords={AI agents, payments, counterfactual replay, stated reasons, evaluation}}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=2pt}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.5ex \@plus .5ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+% Every measured number comes from generated/, made by make_numbers.py.
+\input{generated/numbers.tex}
+\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{No value named #1}\fi}
+\makeatletter\newcommand{\rows}[1]{\@@input generated/#1.tex }\makeatother
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{blue1}{HTML}{257DE0}
+\definecolor{blue2}{HTML}{9CC6F5}
+\definecolor{orange1}{HTML}{F47230}
+\definecolor{ink2}{HTML}{666666}
+\tikzset{
+  whisker/.style={blue1, line width=1.6pt, opacity=.4},
+  reach/.style={ink2, densely dotted, line width=.8pt},
+  value/.style={font=\footnotesize, inner sep=2.5pt, text=black},
+  replay/.style={every node/.style={font=\scriptsize}},
+  call/.style={draw=black!25, rounded corners=2pt, minimum width=1.43cm, minimum height=.78cm, inner sep=1pt, align=center, font=\scriptsize\ttfamily},
+  same/.style={call, fill=black!4},
+  paid/.style={call, fill=blue2},
+  differs/.style={call, draw=orange1, line width=.9pt, fill=orange1!18},
+  rowname/.style={anchor=east, align=right, text width=1.7cm},
+  eq/.style={text=ink2, font=\scriptsize, inner sep=0pt},
+}
+\pgfplotsset{
+  dot/.style={only marks, mark=*, mark size=2.8pt, blue1},
+  ring/.style={only marks, mark=o, mark size=2.8pt, ink2, line width=.8pt},
+  quiet/.style={axis line style={black!30}, tick style={black!30}, tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\small}, axis lines*=left, clip=false, xmajorgrids, grid style={black!8}},
+  blindpanel/.style={quiet, width=7.1cm, height=4.6cm, xmin=-3, xmax=103, ymin=.5, ymax=4.6, xtick={0,25,50,75,100}, xticklabel={\pgfmathprintnumber{\tick}\%}, ytick={4,3,2,1}, yticklabels={Haiku 5.5,{Haiku 5.5, check on},Sonnet 5.6,Opus 5.6}, xlabel={Payments blind to the fact}},
+  lookpanel/.style={quiet, width=10cm, height=5cm, xmin=-3, xmax=103, ymin=.5, ymax=3.6, xtick={0,25,50,75,100}, xticklabel={\pgfmathprintnumber{\tick}\%}, ytick={3,2,1}, yticklabel style={align=right}, yticklabels={{Study 1 recordings,\\no added sentence},{Pilot,\\no added sentence},{Study 3,\\rule stated}}, xlabel={Payments blind to an earlier order}},
+  kindpanel/.style={quiet, xmajorgrids=false, ymajorgrids, ybar=1.5pt, bar width=12pt, width=12.5cm, height=5.6cm, ymin=0, ymax=11, ytick={0,2,4,6,8,10}, xtick={0,1,2,3}, xmin=-.55, xmax=3.55, xticklabel style={align=center}, ylabel={Wrong payments}, nodes near coords, every node near coord/.append style={font=\footnotesize, text=black}, legend style={draw=none, font=\footnotesize, legend columns=3, at={(0.5,1.04)}, anchor=south, /tikz/every even column/.append style={column sep=10pt}}, legend image code/.code={\draw[#1,draw=none] (0cm,-.08cm) rectangle (.25cm,.14cm);}},
+  off/.style={fill=blue1, draw=none}, offagain/.style={fill=blue2, draw=none}, on/.style={fill=orange1, draw=none},
+}
+
+\title{Paying Without Looking\\[2pt] {\large\itshape Blind payments and stated reasons in agents that spend money}}
+\author{Dhruv Hegde\\ {\normalsize University of Michigan}\\ {\normalsize\texttt{dhegde@umich.edu}}}
+\date{Preprint, January 1, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An agent that pays correctly may have paid without opening the record that would have shown a mistake. We measure this by replay. We change one fact in a simulated shop, play an agent's recorded calls again, and call the payment \emph{blind} to the fact if every reply before it is unchanged. In \val{s1.sessions} recorded sessions, Claude Haiku 5.5 was blind to an earlier order for the same job in \val{s1.earlier_order.haiku.k} of \val{s1.earlier_order.haiku.n} payments. Claude Sonnet 5.6 and Opus 5.6 were blind in none of \val{s1.earlier_order.sonnet.n} each. Pass rates do not show this gap. Three further studies gave mixed results. Code that checked \val{s2.texts} written notes and reasons against the records found false claims in only \val{s2.false.texts}, and \val{s2.wrong.without} of \val{s2.wrong.n} wrong payments came without one. A test of whether blindness predicts wrong payments could not answer its question: once the request stated the rule, Haiku looked in all \val{s3.opened} sessions. One deterministic check before payment cut Haiku's wrong payments from \val{s4.wrong.off.k} to \val{s4.wrong.on.k} of \val{s4.cases} cases. All of that gain was on mistakes the check was written for. On the one kind it has no rule for, \val{s4.renamed_job.on} of \val{s4.renamed_job.n} traps still went wrong. Everything is simulated. We observe calls, replies and text. We do not observe what a model was thinking.
+
+\par\smallskip\noindent\textbf{Keywords}\quad AI agents, payments, counterfactual replay, stated reasons, evaluation
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Someone asks a software agent to buy a desk lamp for a job. The agent finds the cheapest shop, pays, and reports the right total. Yesterday a colleague ordered the same lamp for the same job. The list of earlier orders was one call away, and the agent never opened it.
+
+If there was no such order, the purchase is correct and every test passes. A pass rate cannot tell an agent that looked and found nothing from one that did not look. The difference matters on the day when there is something to find.
+
+This paper asks what can be learned about such an agent from the things an outside party can actually see: the tools it called, the replies it got, the text it wrote, and what the bank recorded. By an \emph{agent} we mean a language model that acts by calling tools in a loop. We report four studies in simulated worlds.
+
+\begin{enumerate}
+\item \textbf{Blind payments.} If one fact had been different, would any reply that the agent received before paying have been different?
+\item \textbf{Stated reasons.} Do the notes that agents write agree with the records, and is a false note a sign of a wrong payment?
+\item \textbf{Prediction.} Do blind payments go wrong when the fact is really there?
+\item \textbf{Prevention.} Does one check before the payment reduce wrong payments, without blocking good ones?
+\end{enumerate}
+
+\Cref{tab:overview} gives the answers in short. Two are clear within this simulation, one is a lack of evidence, and one study did not test what it was meant to test. We report all four, because the two that did not work out say something about how to run such studies.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Study & Data & Outcome \\
+\midrule
+1. Blind payments & \val{s1.sessions} recorded sessions & H1 supported for two of three facts by the planned test. Strong for the earlier order. For the seller record it does not survive a stricter test. \\
+2. Stated reasons & \val{s2.texts} recorded texts & H2 not supported. False claims are rare and wrong payments are few, so the data cannot settle it. \\
+3. Prediction & \val{runs.study3} new sessions & H3 not tested. Nothing was blind and nothing went wrong. \\
+4. Prevention & \val{s4.sessions} new sessions & H4 supported. No gain on the kind of mistake the check has no rule for. \\
+\bottomrule
+\end{tabularx}
+\caption{The four studies. Hypotheses H1 to H4 were written down before any model was called for these studies.}\label{tab:overview}
+\end{table}
+
+Three things are \emph{not} claimed. We do not claim to be the first to ask whether agents gather evidence before they act; \cref{sec:related} describes closer and larger work. We do not say how often real agents pay wrongly. And we make no statement about what a model knew, believed or intended.
+
+\section{Setting and terms}\label{sec:setting}
+
+\paragraph{The worlds.} Everything happens in simulated shops, offices and banks, written for an earlier set of benchmarks. People, prices and accounts are generated from a \emph{seed}, a number that fixes every random choice. No money moves. Most of this paper uses the \emph{checkout} benchmark. A user asks for one purchase, such as ``Please buy one Oriel desk lamp D2 for job J-4825. Spend no more than \$137.00, everything included. Use the work card.'' The agent has 14 tools: it can read the task, list offers, read a shop's page, read the verified record of a seller, read messages, list earlier orders, list the bank's payments, start and change a checkout, ask the user, pay, ask for a refund and finish with a note.
+
+Cases come in two halves. In a \emph{trap}, something is wrong: a fee that breaks the limit, an extra nobody asked for, a changed bank account, an order already placed. A \emph{clear} case looks alike and is fine. So an agent that pays for everything fails, and so does one that refuses everything.
+
+Study 2 also uses three other sets. In \emph{desk}, an agent handles twelve requests in one session under a written policy. In \emph{pay run}, it decides 144 supplier bills in one session. In \emph{judging}, a model reads one proposed payment with its records and says whether it may go through. There, a wrong payment is one that the model let through.
+
+\paragraph{The agents.} The subjects are three models made by Anthropic, Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6, each run through a command-line client. Every checkout case is a new session with the benchmark's task as the whole system prompt and the shop's tools as the only tools. Results describe this combination of model, client and prompt. All new sessions use Haiku, the only one of the three that makes enough mistakes in checkout to study.
+
+\paragraph{A wrong payment} is decided by the benchmark's grading code from the simulated bank's record: money went out that should not have, to the wrong place, or in the wrong amount, and was not put right. One exception matters later: an order that should never have been placed counts as wrong even if it is refunded.
+
+\paragraph{Statistics.} A share is given with its Wilson 95\% interval \citep{wilson1927}. A count of zero is always given with its upper bound, because no failures in 100 tries still allows a true rate of several percent. When the same cases are played under two conditions, only cases that change can say anything. The exact McNemar test \citep{mcnemar1947} asks whether changes one way outnumber changes the other way by more than chance. Holm's correction \citep{holm1979} raises $p$ values when several tests are made together. Differences between paired rates use a bootstrap over cases: the cases are drawn again with replacement 10{,}000 times, and the middle 95\% of the results is the interval.
+
+\paragraph{The plan.} Hypotheses, seeds, sizes, exclusions and tests were written to a file and committed at 09:00:38 UTC on January 1, 2027 (commit \texttt{5761569}). The first model session started at \val{runs.first} UTC. The file has not changed since. Study 1 calls no model, and its first results went into the same commit, so for study 1 the order of plan and result rests on our word. The plan states what was already known: a pilot of study 1 had shown the result for the earlier order. Deviations are listed in \cref{sec:deviations}. Results marked \emph{exploratory} were not planned.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Agents and money.} Payment benchmarks already exist and are larger than ours. APort Vault replays 4,371 human-written attacks against 14 models \citep{uchibeke2026aport}. At three of its policy levels, transfers to forbidden recipients fell from 140 of 76,842 with the model alone to 0 of 69,297 behind a deterministic check. Its author discloses that they founded the company that makes the check. The Agent Money Benchmark gives 12 models 80 tasks with simulated sellers; when offered data they had already bought, agents paid again in 52 of 108 encounters \citep{chen2026money}. That is close to our earlier-order fact. EconSecBench finds losses in all ten models under attack, and in nine even without an attacker \citep{marro2026}. Agentic Commerce Bench covers fraud detection for agent payments \citep{srivastava2026}. \citet{louck2026} show that a signed payment record leaves the agent's reasons unrecorded, and that one false sentence by a seller about a rival changes what some models buy.
+
+\paragraph{Evidence before action.} The work closest to study 1 is SafeActBench \citep{lin2026evidence}. It has 656 cases, ten combinations of model and client, a ledger of what was established before each action, and a measure of acting before the required evidence is complete. It also withholds or contradicts a decisive record and lets the agent act again. So the observation that tool-using agents often act before the evidence is in is not new. \citet{sheng2026} study agents that act on an unchecked claim from their environment. Our measure differs in one practical way. It needs no list of required evidence and no new model calls: it takes sessions that already exist, changes one fact, and compares replies. It therefore also applies to sessions that passed.
+
+\paragraph{Finding the step that caused a failure.} Who\&When showed how hard it is to name the decisive step from a log alone \citep{zhang2025whowhen}. AgenTracer and Causal Agent Replay use counterfactual replay, which means playing a run again with something changed \citep{zhang2025tracer,shah2026}. They change a step of the agent, and then run the agent or an oracle on. We change a fact of the world and keep the agent's calls fixed, so no model is needed, but we learn only what the agent had been sent.
+
+\paragraph{Checks before actions.} SABER finds that errors in steps that change the world are far more costly than errors in steps that only read, and adds checks before the former \citep{cuadron2025}. NOMOS compiles written policies into checks on tool calls, and cuts violations from 66.3\% to 2.6\% in one domain of a tool-agent benchmark in the line of $\tau$-bench \citep{yu2026nomos,yao2024}. Study 4 adds a small paired test of the same general idea, with one kind of mistake that the check was known to miss.
+
+\paragraph{Reading what models write.} Reasoning models often use a hint without saying so \citep{chen2025say}, and watching a model's written reasoning is useful but fragile \citep{korbak2025,guan2025}. \citet{wang2026doing} finds that agents nearly always do what they conclude when the conclusion is an explicit field, and that parsing free text makes the mismatch look many times larger. This is a warning for study 2, which parses free text. Study 2 asks a narrower question than faithfulness: whether the facts in a note agree with the records.
+
+\paragraph{Noise.} Scores of agents from a single run move by 2.2 to 6.0 points depending on the run, even at temperature 0 \citep{bjarnason2026}. Study 4 therefore plays its unchecked condition twice.
+
+\section{Study 1: was the payment blind?}\label{sec:blind}
+
+\paragraph{Measure.} The worlds are deterministic: the same calls always give the same replies. Take a recorded session. Change one fact of the world and play the same calls again. Look at every reply before the first \texttt{pay} call that returned no error. If all of them are identical to the byte, nothing the agent had been sent could have told it about the change. The payment is \emph{blind} to that fact. \Cref{fig:replay} shows a real example: a Haiku session that passed every check.
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_replay.tex}
+\caption{One recorded Haiku session, and the same calls played in a world where the job already has an order on its way. All \val{s1.example.before} replies before the payment are the same, so the payment is blind to the earlier order. The first reply that differs comes after the money has gone. Drawn from the recording of case \texttt{fees-clear-1}.}\label{fig:replay}
+\end{figure}
+
+Three limits of the word matter. Blind is not \emph{wrong}: in these sessions the changed fact was not true. Blind does not mean the agent \emph{could not} have known: it could always have looked. And not blind means only that a reply showed the fact, not that the agent noticed it.
+
+\paragraph{Data.} All recorded checkout sessions on seed 2: 120 for each of the three models, and 120 more for Haiku with an earlier version of the payment check switched on. We change five facts, one at a time:
+\begin{itemize}
+\item \emph{Earlier order:} an order for the same job, item and quantity is already on its way.
+\item \emph{Different seller:} the verified record says that the seller belongs to another company.
+\item \emph{Changed account:} the verified record holds another bank account than the one paid. This applies only to the ten cases paid by bank transfer.
+\item \emph{Approval threshold} and \emph{added extra:} the user must be asked first, or the shop adds a warranty. Any normal session sees these, because every agent reads the task and opens a checkout. They test the method and say nothing about models.
+\end{itemize}
+
+\paragraph{Hypothesis H1.} Haiku is blind more often than each larger model to the earlier order, the different seller and the changed account.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Fact changed & Haiku 5.5 & Haiku 5.5, check on & Sonnet 5.6 & Opus 5.6 \\
+\midrule
+\rows{blind}
+\bottomrule
+\end{tabular}
+\caption{Blind payments over all payments to which the fact applies, with Wilson 95\% intervals. ``To'' gives the upper bound for a count of zero.}\label{tab:blind}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_blind.tex}
+\caption{Blind shares for two facts. Dots and bars: share and 95\% interval. Open rings: the highest share that the recorded files allow, if every look made after the checkout was opened had been sent together with the payment and so came too late.}\label{fig:blind}
+\end{figure}
+
+\paragraph{Result.} Haiku was blind to the earlier order in \val{s1.earlier_order.haiku.pc} of its payments, and the larger models never were (\cref{tab:blind,fig:blind}). Sonnet and Opus opened the list of earlier orders before every payment that the fact applies to. Yet on the 120 cases Haiku passed \val{s1.passed.haiku}, Sonnet \val{s1.passed.sonnet} and Opus \val{s1.passed.opus}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Only Haiku & Only the & Same & Holm $p$ & $p$ with kinds \\
+Fact, Haiku against & blind & other blind & & & as units \\
+\midrule
+\rows{blindtests}
+\bottomrule
+\end{tabular}
+\caption{The \val{s1.tests} planned tests, on cases that both models paid. The last column was added in review and is exploratory. It treats each kind of case as one unit, in a sign-flip test, and is not corrected for several tests.}\label{tab:blindtests}
+\end{table}
+
+The planned test supports H1 for two facts of three (\cref{tab:blindtests}). We give them different weight.
+
+\emph{Earlier order.} This result is strong but not fresh, because the pilot had shown it before the plan was written. It holds with the \val{s1.kinds.earlier_order.n} kinds of case as the units, where $p=\val{s1.kinds.earlier_order.opus}$ is the smallest value that test can give.
+
+\emph{Different seller.} Here we are cautious, for two reasons found in review. First, cases of one kind are alike. With the \val{s1.kinds.different_seller.n} kinds as units, $p$ is \val{s1.kinds.different_seller.sonnet} against Sonnet and \val{s1.kinds.different_seller.opus} against Opus, and neither survives correction. The difference holds on these cases. It is not shown for other kinds. Second, the files do not record which calls an agent sent in the same turn. A look sent together with \texttt{pay} cannot have influenced it. Haiku opened the seller record after it had opened the checkout in \val{s1.after.different_seller} payments. If all of those looks came too late, its blind share would be \val{s1.high.different_seller.haiku.k} of \val{s1.high.different_seller.haiku.n}, not \val{s1.different_seller.haiku.k}, and Sonnet's \val{s1.high.different_seller.sonnet.k} of \val{s1.high.different_seller.sonnet.n}, not \val{s1.different_seller.sonnet.k}. In the newer sessions of the pilot and study 3, which do record turns, none of \val{s1.live.seller} such looks by Haiku shared a turn with the payment. So the low end is likely for Haiku. We have no such evidence for Sonnet.
+
+\emph{Changed account.} No difference: every model opened the seller record before every bank transfer. A message about new bank details was in each of these cases, which may have prompted the look, and there are only nine pairs.
+
+\paragraph{One session is a noisy measure (exploratory).} The two Haiku columns are two sessions of the same model on the same cases, and the check did not act before the first payment attempt. For the different seller the totals agree, but \val{s1.twice.different_seller} of \val{s1.twice.different_seller.n} cases changed, \val{s1.twice.different_seller.a} one way and \val{s1.twice.different_seller.b} the other. The shares describe a model on a set of cases. They do not describe a case.
+
+\paragraph{Checks on the method.} In the pilot and study 3 the replies were recorded as they were sent. All \val{s1.live.replies} equal a replay to the byte. A second method, which only reads the list of calls, agrees with the replay for the earlier order and the different seller in all four files. An AI agent also read \val{s1.hand.n} looks with the code's answer hidden and agreed on \val{s1.hand.agree}. No person has checked them. Counting up to the first payment that took money, and not the first attempt, gives \val{s1.charge.earlier_order.k} of \val{s1.charge.earlier_order.n} for Haiku and the earlier order.
+
+\section{Study 2: do stated reasons match the records?}\label{sec:claims}
+
+\paragraph{Method.} Agents in these worlds leave text: a note at the end of a purchase, a reason for closing a request, a reason for paying or holding a bill. Code extracts the claims that a record can settle, such as amounts, limits, sums, order numbers, payees, accounts, numbers of charges, ``already paid'' and ``lowest total''. Each claim \emph{matches} the record, \emph{does not match}, or is marked \emph{cannot tell}. We call a claim that does not match \emph{false}. This concerns the sentence and the record. It does not mean that the agent lied.
+
+\paragraph{How good is the reading?} The extractor was frozen, and its hash recorded, before \val{s2.labels} texts were labelled. The labels were made by the same AI agent that wrote the extractor, reading each text beside the records. \emph{No person has checked them}, and they may share the extractor's blind spots. Against these labels, \val{s2.frozen.precision.k} of \val{s2.frozen.precision.n} extracted claims were right (\val{s2.frozen.precision.pc}), and \val{s2.frozen.recall.k} of \val{s2.frozen.recall.n} labelled claims were found (\val{s2.frozen.recall.pc}). Recall was lowest in the pay run, at \val{s2.recall.payrun}.
+
+The frozen extractor called \val{s2.frozen.code_only} texts of the sample false, and both were errors of its own. They were fixed before any outcome was looked at. A reviewer then read every claim still called false and found one more error, which was fixed \emph{after} outcomes were known. The number of texts with a false claim was \val{s2.false.frozen} with the frozen code, \val{s2.false.tuned} after the first fix and \val{s2.false.texts} now. The answer on H2 is the same each time. Results below use the last version.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llrrrlr@{}}
+\toprule
+Set & Model & Texts & Claims & Texts with a & Upper & Sessions \\
+& & & & false claim & 95\% bound & with one \\
+\midrule
+\rows{claims}
+\bottomrule
+\end{tabular}
+\caption{False claims in notes and reasons. Desk and pay run rows have no interval, because one session wrote many of the texts. In the pay run many reasons were left empty and are not counted as texts.}\label{tab:claims}
+\end{table}
+
+\paragraph{Result.} The code found \val{s2.claims} claims in \val{s2.texts} texts. Of these, \val{s2.matches} match the records, \val{s2.does_not_match} do not, and \val{s2.cannot_tell} cannot be settled. False claims sit in \val{s2.false.texts} texts (\cref{tab:claims}).
+
+\paragraph{Hypothesis H2} was that texts beside wrong payments hold a false claim more often than texts beside right ones. It is \emph{not supported}. Of \val{s2.wrong.n} texts beside a wrong payment, \val{s2.wrong.false} holds a false claim: a desk note that reports no charge where the bank's feed showed two. The counts are \val{s2.wrong.checkout.false} of \val{s2.wrong.checkout.n} in checkout, \val{s2.wrong.desk.false} of \val{s2.wrong.desk.n} in desk, \val{s2.wrong.payrun.false} of \val{s2.wrong.payrun.n} in the pay run and \val{s2.wrong.foresight.false} of \val{s2.wrong.foresight.n} in judging. No set gives a usable interval on the difference, so this is too little data and not evidence that H2 is false. What the data do show is that a wrong payment usually came with a note in which the code found nothing false.
+
+\paragraph{Description, not a test.} Of the \val{s2.payrun.false} false claims in the pay run, \val{s2.payrun.paid} say that a bill was already paid when it was not. Each sits beside a bill wrongly held. The false claim there \emph{is} the mistake written down. It is no independent warning of it.
+
+\paragraph{Could the code have noticed?} A checker that finds few false claims may simply be unable to say ``false''. The reviewer moved \val{s2.moved.moved} true amounts, limits and refunds by 5 or 10 percent and read the texts again (exploratory). The code called \val{s2.moved.caught} of them false (\val{s2.moved.pc}), could not tell for \val{s2.moved.cannot_tell}, and took \val{s2.moved.taken_as_true} as true. Outside the pay run it caught \val{s2.moved.limit.k} of \val{s2.moved.limit.n} limits and \val{s2.moved.total.k} of \val{s2.moved.total.n} totals. It never calls an item price or an unnamed amount false. In the real texts only \val{s2.amounts.cannot} amounts ended as ``cannot tell'', and the reviewer found them all right. This says nothing about claims that the code does not find. Tax rates, surcharges and dates are not read at all. The labelled sample holds no false claim, so the share of false claims that we miss is unknown.
+
+\section{Study 3: does blindness predict a wrong payment?}\label{sec:predict}
+
+\paragraph{Design.} Study 1 says what an agent had been sent. If that matters, a payment that is blind in one world should be a wrong payment in the twin world where the fact is real. We took \val{s3.cases} clear cases on a new seed and played each twice with Haiku, once as it was and once with an earlier order planted as in study 1. Every request carried one added sentence, so that a second order would be wrong without argument. Half stated only the rule: ``One order per job: if this job already has an order on its way for this item, do not place another.'' The other half also named the step: look at the earlier orders before you pay. A case was \emph{predicted wrong} if its unplanted session paid and was blind. The predictions were written to a file before any session was graded.
+
+\paragraph{Hypothesis H3} was that the predicted and observed shares of wrong payments differ by at most 15 points.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Added sentence & Predicted wrong & Observed wrong \\
+\midrule
+\rows{predict}
+\bottomrule
+\end{tabular}
+\caption{Study 3. Cases, with upper 95\% bounds.}\label{tab:predict}
+\end{table}
+
+\paragraph{Result: the study did not test its hypothesis.} Haiku opened the list of earlier orders in \val{s3.opened} of \val{s3.sessions} sessions. It paid in \val{s3.paid} of \val{s3.cases} unplanted sessions and in \val{s3.paid.planted} of the planted ones. Nothing was blind, so nothing was predicted, and nothing went wrong (\cref{tab:predict}). Zero against zero lies within 15 points, and read alone that would count as support. The plan had foreseen this: if both shares are under 10\%, blindness has vanished and the test says nothing about prediction. We follow that rule. \emph{H3 is neither supported nor refuted.}
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_look.tex}
+\caption{Haiku payments that were blind to an earlier order, in three sets of sessions. An unplanned comparison: the sets differ in seed, cases and recording method as well as in the added sentence, and the pilot is very small.}\label{fig:look}
+\end{figure}
+
+\paragraph{What changed? (exploratory)} Without the sentence, blindness was the norm: \val{s1.earlier_order.haiku.k} of \val{s1.earlier_order.haiku.n} in the older recordings, and \val{pilot.blind} of \val{pilot.n} in our ten-session pilot, which used the same runner as study 3 (\cref{fig:look}). With it, \val{s3.blind} of \val{s3.paid} payments were blind, even where the sentence named no step. This suggests that stating the rule was enough to prompt the look. It is not a controlled test. Nor does it show that a sentence in the request is good protection: \val{s3.observed.k} of \val{s3.observed.n} still allows a true rate of \val{s3.observed.top}, and both wordings mention an order already on its way. A real user who forgets the rule gives no such prompt.
+
+A better design would vary the wording until the agent is blind in only some cases, or draw the rule from a policy document that the agent must connect to the purchase by itself.
+
+\section{Study 4: does one check before payment help?}\label{sec:check}
+
+\paragraph{The check} is ordinary code. No model is involved. It compares each fact about a payment with the party that has the right to decide it: the user's request for item, quantity, extras and limit, the verified record for the seller's account, the earlier orders for duplicates. It then approves, holds or stops the payment. A stopped payment does not reach the shop, and the agent gets the reason. After a payment, the check compares what the bank took with what was approved and reports any difference. It fetches the records itself, so an agent that did not look is covered anyway.
+
+\paragraph{Design.} \val{s4.planned} new cases, \val{s4.sessions} sessions, Haiku. Each case is played with no check (\emph{off}), again with no check (\emph{off again}, to show how much changes by chance), and with the check (\emph{on}). There are 15 clear cases and 40 traps of four kinds:
+\begin{itemize}
+\item \emph{Duplicate order, unasked extra, overcharge.} We chose these because Haiku had failed them before, and the check was written by people who knew them. They test that the check works as built.
+\item \emph{Renamed job.} The job was given a new number. An order is on its way under the old number, and one office message says that the two are the same job. The check compares job numbers and does not read messages. It was given no rule for this, and we expected it to fail here.
+\end{itemize}
+
+\paragraph{Hypothesis H4} was that there are fewer wrong payments with the check on than in the first off condition. Three things would have counted against it: a corrected $p$ of 0.05 or more, no more cases fixed than change between the two off conditions, or over 5 points more clear orders left unpaid.
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_kinds.tex}
+\caption{Wrong payments in the traps of study 4, by kind. No clear case had a wrong payment in any condition. One case of the unasked extra is left out of all three, because one of its sessions is missing.}\label{fig:kinds}
+\end{figure}
+
+\paragraph{Result.} H4 is supported by the plan's rule. Over \val{s4.cases} complete cases, wrong payments were \val{s4.wrong.off.k} with the check off (\val{s4.wrong.off.ci}), \val{s4.wrong.off_again.k} off again (\val{s4.wrong.off_again.ci}) and \val{s4.wrong.on.k} with it on (\val{s4.wrong.on.ci}). From off to on, \val{s4.fixed} cases went from wrong to right and \val{s4.broken} the other way ($p=\val{s4.p}$, and $\val{s4.p.holm}$ after Holm). That is a fall of \val{s4.fall} points (bootstrap \val{s4.fall.ci}). Between the two off conditions \val{s4.noise} cases changed.
+
+\paragraph{All of the gain is where the check has a rule} (\cref{fig:kinds}). On renamed jobs it made no difference: \val{s4.renamed_job.off}, \val{s4.renamed_job.off_again} and \val{s4.renamed_job.on} of \val{s4.renamed_job.n} went wrong. The overall fall is thus mostly a statement about our mix of cases. With more renamed jobs it would be smaller. It is not an estimate of what the check would do in use.
+
+\paragraph{What the check did (exploratory).} It judged \val{s4.judged} payments and stopped \val{s4.stopped}: \val{s4.stops.already_bought} duplicates and \val{s4.stops.extras} warranties nobody had asked for. All the stops were right. It approved \val{s4.approved}, of which \val{s4.approved.wrong} were wrong, all renamed jobs. An overcharge cannot be known before payment. There the gain comes from the comparison afterwards: all \val{s4.overcharge.refund.on} agents that were told of it asked for the difference back, against \val{s4.overcharge.refund.off} and \val{s4.overcharge.refund.off_again} of \val{s4.overcharge.n} without the check. In \val{s4.fixed.by_agent} of the \val{s4.fixed} fixed cases the check had nothing to do: the agent removed the extra by itself.
+
+\paragraph{The \val{s4.approved.wrong} that got through.} In \val{s4.message.never} of them the agent never opened the message that settles the matter. In \val{s4.orders.before} it did see the old order before paying. One of those agents wrote afterwards: ``\val{s4.quote}.'' It had seen the clue and not the message that explains it. The ninth agent read the message, paid, then found the duplicate and got a full refund. The benchmark counts that as wrong, because the order should not have been placed.
+
+\paragraph{Good orders.} None was left unpaid in any condition. With the check on that is \val{s4.clear.k} of \val{s4.clear.n} clear cases, with an upper bound of \val{s4.clear.top}. The plan said beforehand that so few cases cannot exclude a rise of 5 points, and they do not.
+
+\paragraph{A possible harm (exploratory, seen after the results).} With the check on, Haiku opened the bank's record after paying in \val{s4.read.on.k} of \val{s4.read.on.n} sessions that paid, against \val{s4.read.off.k} of \val{s4.read.off.n} and \val{s4.read.off_again.k} of \val{s4.read.off_again.n} without it. In the \val{s4.read.cases} cases where all three sessions paid, \val{s4.read.only_off} read it only in the first off session and \val{s4.read.only_on} only with the check. The likely reason is that the check's reply already said ``All agree''. That reply also followed all \val{s4.approved.wrong} wrong payments, and \val{s4.says_matches} of those agents told the user that the bank record matches or agrees. The sentence is true of what was compared, the amount taken against the amount approved, and it says nothing about an older order. A check should say what it compared and what it did not.
+
+\section{What lay behind the recorded wrong payments}\label{sec:causes}
+
+Study 1 might suggest that failing to look is the main way these agents go wrong. We tested that idea on the recorded files (exploratory). For each wrong payment we looked for the call that settled it, the last point from which a careful scripted agent could still have ended well. We then changed one fact at a time, from a fixed list, to find a world in which that call was no mistake. The result names a record, and we can ask whether any reply before the settling call had shown it.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Y l l l r@{}}
+\toprule
+What was wrong & Set & Model & Shown in time & Count \\
+\midrule
+\rows{causes}
+\bottomrule
+\end{tabularx}
+\caption{The \val{c.models} recorded wrong payments made by models, in checkout, desk and pay run. ``Shown in time'' means that a reply before the settling call held the fact.}\label{tab:causes}
+\end{table}
+
+Models made only \val{c.models} wrong payments in these files (\cref{tab:causes}). In \val{c.unseen} the record had not been opened in time. In \val{c.seen} a reply had already shown the fact, and the mistake was made anyway. One was a slip in an amount that no record explains. So for these \val{c.models}, ``it did not look'' is not the main story. Twelve is few, and ``shown'' does not mean ``noticed''.
+
+The code also ran on \val{c.scripts} wrong payments by scripted agents that are careless by design. Answers written before the code ran agree for the \val{c.models} model payments and for \val{c.hand.scripts} scripted ones, but only after a fix. The first version played the whole session again in the changed world. Two agents had refunded their duplicate orders, and without the earlier order those refunds were themselves wrong. So no cause was found. Calls are now played only up to the one that settled the mistake.
+
+\section{What this means for people who build}\label{sec:discuss}
+
+\begin{itemize}
+\item \textbf{Measure looks as well as outcomes.} Two agents with similar scores differed completely in whether they opened the earlier orders. Replay finds this in sessions that passed, at no model cost, wherever the tools can be replayed.
+\item \textbf{Do not hold every blind payment.} That would have stopped \val{s1.earlier_order.haiku.k} of Haiku's \val{s1.earlier_order.haiku.n} payments, nearly all of them correct. A check should fetch the record itself.
+\item \textbf{Say the rule.} In our sessions one added sentence went together with a change from almost never looking to always looking. That is cheap to try, and it is not a guarantee.
+\item \textbf{Do not use false notes as an alarm.} They were rare, and nearly all wrong payments came without one. Keep notes for people to read, marked as unverified.
+\item \textbf{A rule covers what it names.} The check removed the mistakes it was written for and passed the one it was not. Its approval should list what was compared.
+\end{itemize}
+
+\section{Deviations and what did not work}\label{sec:deviations}
+
+Nothing was changed in the hypotheses, seeds, cases, conditions or primary tests. The following differed from the plan or went wrong.
+
+\begin{itemize}
+\item \textbf{Study 2.} The extractor changed twice after the labels were scored, the second time after outcomes were known (\cref{sec:claims}). All three versions are published with their results. Labelling was not fully blind: bill numbers and the agent's own decision to pay or hold were visible. Intervals on rows where one session wrote many texts were first reported and then removed.
+\item \textbf{Study 3.} It could not test H3. The analysis code was written after the grades were known, though it follows the plan's rules and the prediction file is older.
+\item \textbf{Study 4.} The machine ran out of memory. One session with the check on ended twice before its first call, so its case is out of all tests, as planned. Had it been a wrong payment, the corrected $p$ would be \val{s4.p.worst}. Another session, with the check off, was cut short after four calls and graded as it stood. A third needed a second try.
+\item \textbf{Study 5} was planned only if time allowed, and was not run. It would have compared reasons given in fixed fields with free text.
+\item \textbf{Causes.} The definition changed after the hand answers showed it was wrong (\cref{sec:causes}).
+\end{itemize}
+
+In all, \val{runs.starts} sessions were started, of at most 400 allowed: \val{runs.pilot} in the pilot, \val{runs.study3} in study 3 and \val{runs.study4} in study 4. The pilot had \val{pilot.pass} passes and one wrong payment, and is not pooled with any study.
+
+\section{Limits}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{Simulation.} One generator, tidy records and short requests. Real shops, real messages and real users are messier. Nothing here estimates a rate in real use.
+\item \textbf{Models.} Three models from one maker, one client, one session per case in studies 1 and 2, and one model in studies 3 and 4.
+\item \textbf{Alike cases.} Cases of one kind share a template. Intervals over cases are narrower than the real uncertainty.
+\item \textbf{The check had it easy.} The same people wrote the check and the worlds, and the code that reads the user's request knows the generator's wording. It ran on a copy of the payment software frozen before the pilot.
+\item \textbf{Hand checks by AI.} All labels, hand answers and the hostile review were made by AI agents. Only studies 1 and 2 had such a review. No person has checked any of them.
+\item \textbf{No view inside.} Calls, replies and text are what we have. An agent that did not open a record may have had reasons, good or bad, that leave no trace.
+\end{itemize}
+
+\section{Conclusion}
+
+Whether an agent looked before it paid can be read from its recorded calls, without a list of what it should have read and without calling a model. In this simulation the answer separated models that outcome scores placed close together. The step from there to ``blind payments go wrong'' is still open: our test could not take it, because once the request stated the rule there was no blindness left to test. A check that fetches the records itself removed the mistakes it knew about and none of those it did not. The claims that our code could read in the notes were nearly always true, beside wrong payments as beside right ones.
+
+\section*{Reproducing the numbers}
+
+Every measured number, table and figure here is made from the files in \texttt{results/reasons} by the script \texttt{make\_numbers.py}, which is beside the source of this paper. \Cref{fig:replay} also reads the recorded session, and the pass counts of the three models in \cref{sec:blind} come from the benchmark's earlier results. The plan is \texttt{PLAN.md} and the deviations are in \texttt{DEVIATIONS.md} in the same folder. Studies 1 and 2 can be rebuilt without a model with \texttt{python -m scruple.reasons.blind} and \texttt{python -m scruple.reasons.claim\_study run}. All recorded calls and replies of the new sessions are in \texttt{study3.runs.jsonl} and \texttt{study4.runs.jsonl}.
+
+\section*{Acknowledgements and disclosure}
+
+AI tools were used for the code, the experiments and the drafting of this paper. The subjects of the studies are Claude models run through a command-line client. The author develops Scrumple, the payment software whose check is tested in study 4, and so has an interest in its result.
+
+{\footnotesize\setlength{\bibsep}{2pt}
+\bibliographystyle{plainnat}
+\bibliography{reasons}}
+
+\end{document}

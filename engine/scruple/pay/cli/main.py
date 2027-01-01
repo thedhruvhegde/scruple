@@ -57,8 +57,8 @@ def init(a: Args) -> int:
         if t["unchecked"]:
             out(f"  not checked: {', '.join(t['unchecked'])}")
         if "reference" not in f:
-            out("  No argument looks like the invoice or order. Without one, the same amount to the")
-            out("  same payee is paid once and then always stopped. Add one if you can.")
+            out("  No argument looks like the invoice or order. Without one, the same amount to")
+            out("  the same payee is paid once and then always stopped. Add one if you can.")
     for s in plan["needs_you"]:
         out(f"Not touched: {s['tool']}: {s['why']}")
     for name in plan["unread"]:

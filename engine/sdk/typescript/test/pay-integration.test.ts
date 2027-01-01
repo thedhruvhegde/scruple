@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { Network, WorldClient, guardTool, paymentId, type Intent } from "../src/pay/index.js";
+import { Http, Network, guardTool, paymentId, type Intent } from "../src/pay/index.js";
 
 const skip = process.env.SCRUPLE_SDK_INTEGRATION !== "1";
 const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -138,11 +138,11 @@ s.serve_forever()`;
     const [server, out] = await start(dir, ["-c", code], /UP \S+ \S+ \S+\n/);
     try {
       const [, url, agentKey, controlKey] = /UP (\S+) (\S+) (\S+)/.exec(out)!;
-      const control = new WorldClient(url!, controlKey!);
-      assert.equal(typeof (await control.call("POST", "/control/grade", {})), "object");
-      await control.call("POST", "/control/advance", { days: 1 });
-      const agent = new WorldClient(url!, agentKey!);
-      await assert.rejects(agent.call("POST", "/control/grade", {}), { status: 403 });
+      const control = new Http(url!, controlKey!);
+      assert.equal(typeof (await control.send("POST", "/control/grade", {})), "object");
+      await control.send("POST", "/control/advance", { days: 1 });
+      const agent = new Http(url!, agentKey!);
+      await assert.rejects(agent.send("POST", "/control/grade", {}), { status: 403 });
     } finally {
       server.kill();
       rmSync(dir, { recursive: true, force: true });

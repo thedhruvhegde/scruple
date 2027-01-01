@@ -16,7 +16,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .model import PayError
 from .receipt import GENESIS, Receipt, Signer, verify
+
+try:
+    import fcntl
+except ImportError:  # Windows: nothing stops two writers there
+    fcntl = None  # type: ignore[assignment]
 
 BATCH_SCHEMA = "scrumple.batch/1"
 HEAD_SCHEMA = "scrumple.log_head/1"
@@ -248,10 +254,15 @@ class Batcher:
     ) -> None:
         self._signer, self._log, self._sink = signer, log, sink
         self._waiting: list[bytes] = []
-        self._next = 0  # position of the next record appended
+        self._next = self._sent = 0  # records appended, and records the sink has taken
         self._lock = threading.Lock()  # held by flush, never by append
         self._seq, self._first, self._prev = 0, 0, GENESIS
         self._unsent: Batch | None = None
+
+    @property
+    def waiting(self) -> int:
+        """Records that the sink has not taken yet. They are only in memory."""
+        return self._next - self._sent
 
     def append(self, record: bytes) -> int:
         """Keep one record for the next batch and return its position in the log."""
@@ -288,7 +299,7 @@ class Batcher:
         batch = self._unsent
         if batch is not None and self._sink is not None:
             self._sink(batch)
-        self._unsent = None
+        self._unsent, self._sent = None, self._first
         return batch
 
 
@@ -297,11 +308,22 @@ class FileSink:
     per line: the head's body, kid and signature, and `records` as text in which each
     character is one byte (Latin-1), so any bytes fit and plain JSON records stay readable.
 
-    One writer per file. Opening a file cuts off a last line that a crash left unfinished."""
+    One writer per file: a second one is refused with `log_open`, because it would cut off
+    what the first one wrote. The next write cuts off a last line that a crash left unfinished.
+    A file that is not a log is refused with `not_a_log`."""
 
     def __init__(self, path: Path) -> None:
         self._fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_APPEND, 0o600)
-        self._end = _whole(path)  # where the last whole line ends
+        try:
+            if fcntl is not None:
+                fcntl.flock(self._fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self._end = _whole(path)  # where the last whole line ends
+        except BlockingIOError as e:
+            os.close(self._fd)
+            raise PayError("log_open", f"Another process is writing to {path}") from e
+        except PayError:
+            os.close(self._fd)
+            raise
         if hasattr(os, "O_DIRECTORY"):  # so that a new file's name survives a crash too
             parent = os.open(path.parent, os.O_DIRECTORY)
             try:
@@ -326,8 +348,11 @@ class FileSink:
 
 def _whole(path: Path) -> int:
     """How many bytes come before an unfinished last line."""
-    end = 0
+    end, start = 0, b'{"body":{'
     with path.open("rb") as f:
+        if not start.startswith(f.read(len(start))):
+            raise PayError("not_a_log", f"{path} holds something else, and was left alone")
+        f.seek(0)
         for line in f:
             end += len(line) if line.endswith(b"\n") else 0
     return end

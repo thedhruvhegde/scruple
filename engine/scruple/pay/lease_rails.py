@@ -3,7 +3,11 @@
 Each function returns plain values to pass to that rail's own client. Nothing here calls a
 rail. Modelled on the public documents named in each docstring, as of January 2027. Set the
 limit up on the rail before the holder spends, and use new settings for each lease: a limit
-that is raised with every refill is no limit."""
+that is raised with every refill is no limit. Set up one of these for a lease, never two: two
+deposits for one lease are twice its limit.
+
+Payees can claim, and merchants can capture, long after the lease is over. Reclaim a lease
+on the rail's total only when the channel is closed or the card cancelled and settled."""
 
 from __future__ import annotations
 
@@ -59,6 +63,7 @@ def card_limit(lease: Lease) -> dict[str, Any]:
     seconds behind.
 
     https://docs.stripe.com/issuing/controls/spending-controls"""
+    _on(lease, "card")
     each, rest = divmod(lease.per_payment, 10**lease.scale)
     if rest or not each:
         raise PayError("inexact_amount", "A card cannot hold a limit in parts of a minor unit")
@@ -74,8 +79,14 @@ def card_limit(lease: Lease) -> dict[str, Any]:
     }
 
 
+def _on(lease: Lease, rail: str) -> None:
+    if lease.rail != rail:
+        raise PayError("wrong_rail", f"This lease is for {lease.rail}, not for {rail}")
+
+
 def _one_payee(lease: Lease) -> str:
     """A deposit for each payee would add up to more than the lease."""
+    _on(lease, "stablecoin")
     if len(lease.payees) != 1 or not lease.payees[0][1]:
         raise PayError("one_payee", "A deposit has one receiver: lease to one payee, by account")
     return lease.payees[0][1]

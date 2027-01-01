@@ -69,7 +69,7 @@ def story(url: str, keys: Mapping[str, str], say: Callable[[str], None] = print)
     def ask(id: str, amount: int, item: str, account: str = ACCOUNT) -> tuple[Intent, Any]:
         """Oak signs the cart, then Birch's agent asks before it pays."""
         cart = (Term("amount", "is", amount, "payee"), Term("item", "is", item, "payee"))
-        signed = sign(oak, Subject("intent", id), cart, now=clock())
+        signed = sign(oak, Subject("intent", id), cart, now=clock(), audience=PAYER)
         call(url, "POST", "/v1/statements", {"payer": PAYER, "statement": signed})
         intent = Intent(id, AGENT, "office", amount, "USD", "oak", account, "ach",
                         reference=f"cart-{id}", lines=(Line(item),))  # fmt: skip

@@ -2,10 +2,12 @@
 
     python -m scruple.leases.costs
 
-The check is measured here, with the cases of `scruple.leases.load`. A payment's own time
-comes from the public source named beside it. Its value is our example, not a statistic. The
-price of computing is an assumption, and so is the network: the remote case is measured over
-this machine's loopback, and a round trip between two sites is added to it."""
+The check is measured here, with the cases of `scruple.leases.load`. Its share of a payment's
+time counts from when the payment was due, so waiting behind a slow one is included. Its
+share of the value counts only the time inside the call. A payment's own time comes from the
+public source named beside it. Its value is our example, not a statistic. The price of
+computing is an assumption, and so is the network: the remote case is measured over this
+machine's loopback, and a round trip between two sites is added to it."""
 
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from ..pay import Intent, Line
 from ..pay.lease import Lease
 from ..pay.lease_plan import path_for
 from .load import measure
-from .record import save
+from .record import no_options, save
 
 CORE_HOUR = 0.05  # USD for one processor core for an hour: our assumption
 NETWORK_US = 20_000  # one round trip to a service in another data centre: our assumption
@@ -27,7 +29,7 @@ CASES = {"lease": "lease_20000", "local": "authorize_200", "remote": "http_200"}
 N = {"lease": 200_000, "local": 5_000, "remote": 5_000}
 
 LEASE = Lease("l", "m1", 1, "default@1", "buyer", "key", "USD", 2, 4, 100, 10_000,
-              (("api.example", "0xabc"),), "stablecoin", 0, 1, 1_000_000)  # fmt: skip
+              (("api.example", "0xabc"),), "stablecoin", 0, 1, 0, 1_000_000)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,12 +80,12 @@ def report(n: dict[str, int] = N) -> dict[str, Any]:
         row: dict[str, Any] = {"kind": k.name, "usd": k.usd, "limit_s": k.limit_s,
                                "limit": k.limit, "source": k.source, "check": {}}  # fmt: skip
         for path in CASES:
-            us = checks[path]["service_us"]
+            due, busy = checks[path]["from_schedule_us"], checks[path]["service_us"]
             wait = NETWORK_US if path == "remote" else 0
             row["check"][path] = {
-                "share_of_time_p50": (us["p50"] + wait) / 1e6 / k.limit_s,
-                "share_of_time_p99": (us["p99"] + wait) / 1e6 / k.limit_s,
-                "share_of_value": us["p50"] / 1e6 / 3_600 * CORE_HOUR / k.usd,
+                "share_of_time_p50": (due["p50"] + wait) / 1e6 / k.limit_s,
+                "share_of_time_p99": (due["p99"] + wait) / 1e6 / k.limit_s,
+                "share_of_value": busy["p50"] / 1e6 / 3_600 * CORE_HOUR / k.usd,
             }
         chosen = path_for(k.intent, LEASE)
         rows.append(row | {"path": chosen.path, "why": chosen.why})
@@ -97,8 +99,9 @@ def share(x: float) -> str:
 
 def show(result: dict[str, Any]) -> None:
     for path, c in result["checks"].items():
-        us = c["service_us"]
-        print(f"{path:7} p50 {us['p50']:,.1f} us, p99 {us['p99']:,.1f} us (n {c['n']:,})")
+        for since in ("from_schedule_us", "service_us"):
+            us = c[since]
+            print(f"{path:7} {since:16} p50 {us['p50']:,.1f}, p99 {us['p99']:,.1f} (n {c['n']:,})")
     for r in result["rows"]:
         print(f"\n{r['kind']}, {r['usd']} USD in {r['limit_s']} s: {r['path']}. {r['why']}")
         for path, c in r["check"].items():
@@ -108,6 +111,7 @@ def show(result: dict[str, Any]) -> None:
 
 
 if __name__ == "__main__":
+    no_options(__doc__)
     out = report()
     show(out)
     save("costs", out)

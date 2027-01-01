@@ -27,15 +27,9 @@ from scruple.pay import (
     digest,
     verify_chain,
 )
-from scruple.pay.lease import (
-    Closing,
-    Lease,
-    LeaseAuthority,
-    LocalSpender,
-    Refusal,
-    Ticket,
-    verify_lease,
-)
+from scruple.pay import lease as lease_module
+from scruple.pay.lease import Closing, Lease, LeaseAuthority, verify_lease
+from scruple.pay.lease_holder import REFUSED, LocalSpender, Refusal, Ticket, matches_log
 from scruple.pay.log import Batch, Batcher, check_proof
 
 NOW = 1_800_000_000_000
@@ -69,11 +63,14 @@ class Desk:
 
     def __init__(self, mandate: Mandate = M, **kw: Any) -> None:
         self.clock, self.store, self.book, self.mandate = Clock(), MemoryStore(), Book(), mandate
-        self.boss = LeaseAuthority(self.store, facts=[self.book], now=self.clock, **kw)
+        self.owner = {mandate.id: mandate}  # what the owner allows now
+        self.boss = LeaseAuthority(
+            self.store, self.owner.get, facts=[self.book], now=self.clock, **kw
+        )
 
     def grant(self, holder: Signer, **kw: Any) -> Lease:
         terms: dict[str, Any] = {"payees": SHOPS, "limit_minor": 100, "per_payment": 50}
-        return self.boss.grant(self.mandate, holder_key=holder.public, **(terms | kw))
+        return self.boss.grant(self.mandate.id, holder_key=holder.public, **(terms | kw))
 
     def holder(self, source: Any = None, log: Batcher | None = None,
                refill_at: int | None = None, **kw: Any) -> LocalSpender:  # fmt: skip
@@ -103,6 +100,10 @@ def no(x: Ticket | Refusal) -> tuple[str, str]:
 
 def refused(code: str) -> Any:
     return pytest.raises(PayError, check=lambda e: e.code == code)
+
+
+def signed(closing: Closing, key: Signer) -> Closing:
+    return replace(closing, signature=key.sign(closing.body()).signature)
 
 
 def clone(s: LocalSpender) -> LocalSpender:
@@ -182,11 +183,26 @@ def test_the_same_lease_is_never_issued_twice() -> None:
         d.grant(key, id="L")
 
 
-def test_an_older_mandate_cannot_bring_back_old_terms() -> None:
-    d = Desk(replace(M, version=2))
-    d.grant(Signer())
-    with refused("old_mandate"):
-        d.boss.grant(M, holder_key=Signer().public, payees=SHOPS, limit_minor=1, per_payment=1)
+@pytest.mark.parametrize("rail", ["wire", "rtp", "fednow"])
+def test_a_rail_that_cannot_be_undone_is_not_leased(rail: str) -> None:
+    with refused("lease_rail"):
+        Desk().grant(Signer(), rail=rail)
+
+
+def test_a_lease_from_another_tenant_of_the_same_signer_gets_nothing() -> None:
+    a = Desk()
+    b = Desk()
+    b.boss.signer = a.boss.signer
+    lease = a.grant(Signer())
+    for asked in (b.boss.renew, b.boss.reclaim):
+        b.clock.t = NOW + 10**6
+        with refused("unknown_lease"):
+            asked(lease)
+    assert not b.boss.live(lease)
+    b.grant(Signer(), id=lease.id)  # not even if that id is in use there
+    with refused("unknown_lease"):
+        b.boss.renew(lease)
+    assert b.spent() == 100
 
 
 # --- spending ------------------------------------------------------------------------------
@@ -205,11 +221,15 @@ def test_spending_chains_signed_records_anyone_can_check() -> None:
         proof = got[0].proof(t.position)
         assert check_proof(proof, signer.public)
         assert proof.record == canonical({
-            "account": "acct_api", "amount": 10 + n, "at": NOW, "currency": "USD",
+            "account": "****_api", "amount": 10 + n, "at": NOW, "currency": "USD",
             "id": t.id, "lease": t.lease, "n": n + 1, "payee": "api", "scale": 4,
         })  # fmt: skip
     (closing,) = s.close()
     assert closing.head == tickets[-1].head.hex()
+    assert matches_log(closing, got)
+    assert not matches_log(replace(closing, used=0), got)
+    assert not matches_log(closing, [*got, *got])
+    assert not matches_log(closing, [])
 
 
 def test_a_repeat_gets_the_same_ticket_and_never_a_second_charge() -> None:
@@ -231,6 +251,7 @@ def test_a_repeat_gets_the_same_ticket_and_never_a_second_charge() -> None:
     ("payee", "amount", "id", "code"),
     [
         ("stranger", 1, "x", "payee"),
+        (["api"], 1, "x", "payee"),
         ("api", 0, "x", "amount"),
         ("api", -5, "x", "amount"),
         ("api", True, "x", "amount"),
@@ -243,7 +264,7 @@ def test_a_repeat_gets_the_same_ticket_and_never_a_second_charge() -> None:
         ("api", 1, "4242424242424242", "bad_id"),
     ],
 )
-def test_what_a_lease_refuses(payee: str, amount: int, id: str, code: str) -> None:
+def test_what_a_lease_refuses(payee: Any, amount: Any, id: Any, code: str) -> None:
     s = Desk().holder()
     assert no(s.spend(payee, amount, id))[0] == code
     assert s.left == 100
@@ -265,8 +286,10 @@ def test_the_count_and_the_balance_run_out() -> None:
 def test_the_clock_forward_ends_a_lease_and_back_does_not_revive_it() -> None:
     d = Desk()
     s = d.holder()
-    d.clock.t = NOW - 1
+    d.clock.t = NOW - 2_001
     assert no(s.spend("api", 1, "a")) == ("not_yet", "full")
+    d.clock.t = NOW - 2_000  # as far behind the authority as a clock may be
+    ok(s.spend("api", 1, "behind"))
     d.clock.t = NOW + 60_000
     assert no(s.spend("api", 1, "b")) == ("expired", "full")
     d.clock.t = NOW + 1
@@ -276,6 +299,12 @@ def test_the_clock_forward_ends_a_lease_and_back_does_not_revive_it() -> None:
 def test_a_lease_never_outlives_its_mandate() -> None:
     d = Desk(replace(M, valid_until=NOW + 5))
     assert d.grant(Signer()).not_after == NOW + 5
+
+
+@pytest.mark.parametrize("ttl_ms", [999, 600_001])
+def test_a_lease_is_neither_shorter_than_a_tick_nor_longer_than_a_decision(ttl_ms: int) -> None:
+    with refused("lease_terms"):
+        Desk().grant(Signer(), ttl_ms=ttl_ms)
 
 
 PLAIN = Intent("i", "buyer", "m1", 5, "USD", "api", "acct_api", "stablecoin", purpose="tiles")
@@ -295,7 +324,6 @@ def test_an_intent_passes_only_if_the_lease_covers_every_detail() -> None:
         assert no(s.spend_intent(replace(PLAIN, id="j", **change)))[0] == "needs_full_check"
         # an id that was paid here must not be paid again by the full decision
         assert no(s.spend_intent(replace(PLAIN, **change))) == ("id_reused", "never")
-    assert no(s.spend_intent(replace(PLAIN, amount_minor=True))) == ("amount", "never")
 
 
 def test_a_mandate_in_micro_units_keeps_its_scale() -> None:
@@ -352,13 +380,14 @@ def test_an_empty_budget_is_not_asked_for_on_every_tick() -> None:
     s.tick()
     assert isinstance(s.error, PayError)
     assert s.error.code == "state_amount"
-    d.mandate = replace(M, version=2)
-    d.grant(Signer(), limit_minor=1)
+    renew = d.boss.renew
+    asked: list[Lease] = []
+    d.boss.renew = lambda x: asked.append(x) or renew(x)  # type: ignore[method-assign,func-returns-value]
     s.tick()
-    assert s.left == 100
+    assert asked == []
     d.clock.t += 250
     s.tick()
-    assert s.left == 200
+    assert len(asked) == 1
 
 
 def test_an_idle_lease_is_renewed_or_handed_back_when_it_ends() -> None:
@@ -410,13 +439,129 @@ def test_a_revocation_arrives_with_the_next_tick() -> None:
     d = Desk()
     s = d.holder(d.boss)
     ok(s.spend("api", 10, "a"))
-    assert d.boss.revoke("m1") == 100
+    assert d.boss.exposure("m1") == 100
+    del d.owner["m1"]
     ok(s.spend("api", 10, "b"))  # the price of not asking: at most the lease
     s.tick()
     assert no(s.spend("api", 10, "c")) == ("revoked", "full")
     assert d.spent() == 20
     with refused("revoked"):
         d.grant(Signer())
+
+
+def test_a_revocation_reaches_holders_of_every_authority_over_the_store() -> None:
+    """Two web workers, or the same one before and after a restart."""
+    d = Desk()
+    s = d.holder(d.boss)
+    other = LeaseAuthority(d.store, d.owner.get, d.boss.signer, facts=[d.book], now=d.clock)
+    s._source = other
+    s.tick()
+    assert (s.error, s.left) == (None, 100)
+    del d.owner["m1"]
+    s.tick()
+    assert no(s.spend("api", 10, "c"))[0] == "revoked"
+    assert d.spent() == 0
+
+
+def test_a_changed_mandate_replaces_the_leases_under_the_old_one() -> None:
+    d = Desk()
+    s = d.holder(d.boss, refill_at=100)
+    s.tick()
+    ok(s.spend("api", 10, "a"))
+    d.owner["m1"] = replace(M, version=2, total_minor=110)
+    s.tick()  # both old leases end, and there is room for just one new one
+    assert (s.error, s.left, d.spent()) == (None, 100, 110)
+    assert ok(s.spend("api", 10, "b")).fresh
+    d.owner["m1"] = replace(M, version=3, blocked_payees=("api",))
+    s.tick()
+    assert isinstance(s.error, PayError)
+    assert s.error.code == "lease_payee"
+    assert s.left == 0
+    d.owner["m1"] = replace(M, version=4)
+    d.clock.t += 250
+    s.tick()
+    assert s.left == 100
+
+
+def test_a_payee_whose_account_changed_is_not_paid_at_the_old_one() -> None:
+    d = Desk()
+    s = d.holder(d.boss, refill_at=100)
+    d.book.extra = (Term("account", "is", "acct_new", "record", "vendors"),)
+    s.tick()
+    assert isinstance(s.error, PayError)
+    assert s.error.code == "lease_payee"
+    assert no(s.spend("api", 10, "a"))[0] == "empty"
+    assert d.spent() == 0
+
+
+def test_releasing_the_reservation_of_a_live_lease_ends_the_lease() -> None:
+    d = Desk()
+    s = d.holder(d.boss, limit_minor=1_000)
+    ok(s.spend("api", 50, "a"))
+    d.store.release(s._lease.id)
+    s.tick()
+    assert s.left == 0
+    assert d.spent() == 50
+    s.close()
+
+
+def test_a_clock_that_jumps_ahead_is_reported_and_does_not_flood_the_store() -> None:
+    d = Desk()
+    key = Signer()
+    mine = Clock()
+    s = LocalSpender(d.grant(key), key, authority_key=d.boss.signer.public, source=d.boss,
+                     now=mine)  # fmt: skip
+    mine.t += 10**9
+    s.tick()
+    assert isinstance(s.error, PayError)
+    assert s.error.code == "clock_ahead"
+    mine.t = NOW
+    for _ in range(50):
+        s.tick()
+    assert len(d.store._by) == 2
+    assert d.spent() == 0
+
+
+def test_payments_stop_when_their_records_cannot_be_written(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("scruple.pay.lease_holder.MAX_WAITING", 3)
+    full = [True]
+
+    def sink(_: Batch) -> None:
+        if full[0]:
+            raise OSError("disk full")
+
+    s = Desk().holder(log=Batcher(Signer(), "log", sink))
+    for n in range(3):
+        ok(s.spend("api", 1, f"a{n}"))
+        s.tick()
+    assert no(s.spend("api", 1, "b")) == ("log_full", "full")
+    full[0] = False
+    s.tick()
+    ok(s.spend("api", 1, "b"))
+
+
+def test_close_stops_payments_before_it_waits_for_the_authority() -> None:
+    d = Desk()
+    asked, answer = threading.Event(), threading.Event()
+    source = Flaky(d.boss)
+
+    def slow(_: Lease) -> bool:
+        asked.set()
+        return answer.wait(10)
+
+    source.live = slow  # type: ignore[method-assign]
+    s = d.holder(source)
+    s.start(1)
+    assert asked.wait(10)
+    t = threading.Thread(target=s.close)
+    t.start()
+    while s._stopped is None:  # close has begun, and is waiting for `slow`
+        pass
+    assert no(s.spend("api", 1, "a")) == ("closed", "full")
+    answer.set()
+    t.join()
 
 
 class Flaky:
@@ -472,8 +617,43 @@ def test_a_refill_whose_reply_is_lost_strands_money_and_nothing_else() -> None:
     source = Flaky(d.boss)
     s = d.holder(source, refill_at=100)
     source.lose = True
-    s.tick()
-    assert (s.left, d.spent()) == (100, 200)
+    for _ in range(40):  # ten seconds
+        s.tick()
+        d.clock.t += 250
+    assert (s.left, d.spent()) == (100, 300)  # not one more lease for every try
+    with refused("lease_pending"):
+        d.boss.renew(s._lease)
+    source.lose = False
+    s.close()
+    assert d.boss.overdue() == ()
+    d.clock.t += 60_000 + 2_000 + 30_000
+    for lost in d.boss.overdue():
+        d.boss.reclaim(lost, 0)
+    assert (d.boss.overdue(), d.spent()) == ((), 0)
+
+
+def test_a_crash_of_the_authority_leaves_a_list_of_the_leases_it_gave() -> None:
+    d, kept = Desk(), dict[str, Lease]()
+    d.boss._leases = kept
+    lease = d.grant(Signer())
+    with refused("state_amount"):
+        d.grant(Signer(), limit_minor=901)
+    assert list(kept) == [lease.id]
+    d.clock.t += 10**6
+    again = LeaseAuthority(d.store, d.owner.get, d.boss.signer, now=d.clock, leases=kept)
+    assert again.overdue() == (lease,)
+    again.reclaim(lease, 0)
+    assert (kept, d.spent()) == ({}, 0)
+
+
+def test_a_lease_listed_but_never_reserved_is_dropped() -> None:
+    d = Desk()
+    lease = d.grant(Signer())
+    d.store.__init__()  # type: ignore[misc]  # died between the list and the store
+    d.clock.t += 10**6
+    with refused("unknown_lease"):
+        d.boss.reclaim(lease)
+    assert d.boss.overdue() == ()
 
 
 def test_a_replayed_or_altered_refill_is_not_used() -> None:
@@ -581,6 +761,8 @@ def test_forged_closings_change_nothing() -> None:
     ):
         with refused(code):
             d.boss.close(bad)
+    with refused("bad_amount"):
+        d.boss.close(closing, charged_minor=-1)
     with refused("bad_lease"):
         d.boss.renew(other)
     assert d.spent() == 100
@@ -595,16 +777,18 @@ def test_a_closing_that_claims_more_than_the_lease_is_refused() -> None:
 
 
 def test_a_rolling_total_counts_late_spending_for_the_whole_period() -> None:
-    day = 86_400_000
-    d = Desk(replace(M, period_ms=day, valid_until=NOW + 9 * day))
-    s = d.holder(limit_minor=1_000, ttl_ms=day)
-    d.clock.t = NOW + day - 1_000
+    period = 600_000
+    d = Desk(replace(M, period_ms=period))
+    s = d.holder(limit_minor=1_000, ttl_ms=period)
+    d.clock.t = paid = NOW + period - 1_000
     ok(s.spend("api", 50, "late"))
     (closing,) = s.close()
     assert d.boss.close(closing) == 950
-    d.clock.t = NOW + day + 1_000  # a day after the grant, two seconds after the payment
+    d.clock.t = NOW + period + 1_000  # a period after the grant, two seconds after the payment
     assert d.spent() == 50
-    d.clock.t = NOW + 2 * day
+    d.clock.t = paid + 30_000 + period - 1  # the charge may have landed 30 seconds later
+    assert d.spent() == 50
+    d.clock.t += 1
     assert d.spent() == 0
 
 
@@ -641,6 +825,33 @@ def test_a_holder_that_returns_after_a_reclaim_is_not_called_a_copy() -> None:
     d.grant(Signer())
 
 
+def test_a_holder_that_returns_corrects_a_rail_total_that_was_too_early() -> None:
+    d = Desk()
+    s = d.holder()
+    ok(s.spend("api", 50, "a"))
+    (closing,) = s.close()
+    d.clock.t += 10**6
+    assert d.boss.reclaim(closing.lease, 0) == 100
+    for _ in range(2):
+        with refused("lease_reclaimed"):
+            d.boss.close(closing)
+        assert d.spent() == 50
+
+
+def test_the_rails_total_wins_over_a_holder_that_reports_too_little() -> None:
+    d = Desk()
+    key = Signer()
+    lie = signed(Closing(d.grant(key), 0, 0, "", NOW, key.kid), key)
+    assert d.boss.close(lie, charged_minor=70) == 30
+    assert d.boss.close(lie) == 30
+    assert d.boss.close(lie, charged_minor=80) == 20
+    assert d.spent() == 80
+    d.grant(Signer())
+    assert d.boss.close(lie, charged_minor=120) == -20  # only copies can do this
+    with refused("lease_cloned"):
+        d.grant(Signer())
+
+
 def test_copies_of_a_holder_are_found_when_they_close_and_the_mandate_stops() -> None:
     d = Desk()
     s = d.holder(d.boss)
@@ -653,8 +864,39 @@ def test_copies_of_a_holder_are_found_when_they_close_and_the_mandate_stops() ->
     twin.close()
     assert isinstance(twin.error, PayError)
     assert twin.error.code == "lease_cloned"
-    with refused("revoked"):
+    assert d.spent() == 60 + 50  # what each says it used, counted in full
+    with refused("lease_cloned"):
+        d.boss.close(signed(replace(twin_said(twin), used=1), twin._signer))
+    other = Desk()
+    with refused("lease_cloned"):
         d.grant(Signer())
+    assert other.grant(Signer())
+
+
+def twin_said(s: LocalSpender) -> Closing:
+    return Closing(s._lease, 0, 1, "", NOW, s._signer.kid)
+
+
+def test_copies_found_by_their_closings_stop_the_other_holders() -> None:
+    d = Desk()
+    s, bystander = d.holder(d.boss), d.holder(d.boss)
+    twin = clone(s)
+    ok(twin.spend("api", 40, "b"))
+    s.close()
+    twin.close()
+    bystander.tick()
+    assert no(bystander.spend("api", 1, "c"))[0] == "revoked"
+    assert d.spent() == 40
+
+
+def test_only_so_many_settled_leases_are_remembered(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(lease_module, "REMEMBERED", 2)
+    d = Desk()
+    closings = [d.holder().close()[0] for _ in range(4)]
+    for c in closings:
+        d.boss.close(c)
+    assert len(d.boss._heard) == 2
+    assert [d.boss.close(c) for c in closings] == [100] * 4
 
 
 def test_a_rail_total_above_the_lease_counts_in_full_and_stops_the_mandate() -> None:
@@ -663,7 +905,7 @@ def test_a_rail_total_above_the_lease_counts_in_full_and_stops_the_mandate() -> 
     d.clock.t += 10**6
     assert d.boss.reclaim(lease, 150) == -50
     assert d.spent() == 150
-    with refused("revoked"):
+    with refused("lease_cloned"):
         d.grant(Signer())
 
 
@@ -699,26 +941,27 @@ def test_a_forked_child_cannot_spend_even_if_the_lock_was_held() -> None:
             good = s.left == 0 and s.close() == ()
             s.tick()
             seen = [s.spend("api", 1, i) for i in ("a", "b")]
-            good = good and all(isinstance(r, Refusal) and r.code == "forked" for r in seen)
+            good = good and all(r == REFUSED["forked"] for r in seen)
             os._exit(0 if good else 1)
     assert os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]) == 0
     ok(s.spend("api", 1, "b"))
 
 
-def test_after_a_restart_the_authority_vouches_for_nothing_but_still_settles() -> None:
+def test_an_authority_that_restarts_goes_on_where_it_was() -> None:
     d = Desk()
-    s = d.holder()
+    s = d.holder(d.boss, refill_at=100)
     ok(s.spend("api", 10, "a"))
-    boss = LeaseAuthority(d.store, d.boss.signer, facts=[d.book], now=d.clock)
-    (closing,) = s.close()
-    assert not boss.live(closing.lease)
-    with refused("unknown_mandate"):
-        boss.renew(closing.lease)
-    assert boss.close(closing) == 90
-    again = LeaseAuthority(d.store, d.boss.signer, now=d.clock)
+    boss = LeaseAuthority(d.store, d.owner.get, d.boss.signer, facts=[d.book], now=d.clock)
+    s._source = boss
+    s.tick()
+    assert (s.error, s.left) == (None, 190)
+    lease = s._lease
+    (closing, _) = s.close()
+    assert closing.lease == lease
+    again = LeaseAuthority(d.store, d.owner.get, d.boss.signer, now=d.clock)
     assert again.close(closing) == 90
     with refused("unknown_lease"):
-        LeaseAuthority(MemoryStore(), d.boss.signer).close(closing)
+        LeaseAuthority(MemoryStore(), d.owner.get, d.boss.signer).close(closing)
 
 
 def test_voiding_the_reservation_does_not_lose_what_was_spent() -> None:
@@ -802,9 +1045,9 @@ def test_tickets_and_payments_together_never_pass_the_total(
         elif what == "lose":
             source.lose = not source.lose
         elif what == "revoke" and n == 0:
-            d.boss.revoke("m1")
+            d.owner.clear()
         elif what == "reclaim":
-            for lease in gone:
+            for lease in d.boss.overdue() if n % 3 else gone:
                 paid = sum(a for k, (_, a) in charged.items() if k.startswith(lease.id))
                 try:
                     d.boss.reclaim(lease, paid if n % 2 else None)

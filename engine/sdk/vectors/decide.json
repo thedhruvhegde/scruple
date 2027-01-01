@@ -2347,6 +2347,45 @@
    }
   },
   {
+   "name": "decimals of its own",
+   "given": "{\"intent\":{\"agent\":\"agent_7\",\"amount_minor\":24000,\"currency\":\"USD\",\"id\":\"pay_1\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"reference\":\"INV-1\",\"scale\":6},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"is\",\"source\":\"record\",\"value\":24000},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"}]}",
+   "decision": {
+    "id": "dec_dbbc13b7f42eb240f487eb30",
+    "intent": "pay_1",
+    "intent_digest": "7b258d2e1f14224a4775db2c3db0da0473db4cc444f73569da32d640ece2587f",
+    "verdict": "approve",
+    "findings": [
+     {
+      "about": "amount",
+      "result": "ok",
+      "source": "record",
+      "ref": "",
+      "text": "",
+      "key": ""
+     },
+     {
+      "about": "payee",
+      "result": "ok",
+      "source": "record",
+      "ref": "",
+      "text": "",
+      "key": ""
+     }
+    ],
+    "covered": [
+     "amount",
+     "payee"
+    ],
+    "confirmed": [
+     "amount",
+     "payee"
+    ],
+    "policy": "default@1",
+    "decided_at": 1798761600000,
+    "expires_at": 1798762200000
+   }
+  },
+  {
    "name": "an amount past 2^53",
    "given": "{\"intent\":{\"agent\":\"agent_7\",\"amount_minor\":9007199254740993,\"currency\":\"USD\",\"id\":\"pay_1\",\"mandate\":\"man_1\",\"payee\":\"acme\",\"reference\":\"INV-1\"},\"now\":1798761600000,\"terms\":[{\"about\":\"amount\",\"relation\":\"at_most\",\"source\":\"policy\",\"value\":9007199254740992},{\"about\":\"payee\",\"relation\":\"is\",\"source\":\"record\",\"value\":\"acme\"}]}",
    "decision": {

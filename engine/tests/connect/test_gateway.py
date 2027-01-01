@@ -173,6 +173,13 @@ def test_unsafe_settings_are_refused(base: str, token: str) -> None:
     assert KEY not in repr(up)
 
 
+def test_a_real_api_needs_a_budget_that_survives_a_restart() -> None:
+    up = Upstream("https://psp.example", ("Authorization", f"Bearer {KEY}"))
+    with pytest.raises(ConnectError) as e:
+        Gateway(Scrumple(Setup().scrumple.mandate), up, lambda _: Ask("a", "m", NOW), TOKEN)
+    assert e.value.code == "store"
+
+
 def test_a_scrumple_that_already_pays_another_way_is_refused(s: Setup) -> None:
     """A second gateway would take over its rail, and the first would pay at the wrong API."""
     up = Upstream("https://b.example", ("Authorization", f"Bearer {KEY}"))

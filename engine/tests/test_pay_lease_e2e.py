@@ -27,7 +27,8 @@ from scruple.pay import (
     decide,
     verify_chain,
 )
-from scruple.pay.lease import Lease, LeaseAuthority, LocalSpender, Ticket
+from scruple.pay.lease import Lease, LeaseAuthority
+from scruple.pay.lease_holder import LocalSpender, Ticket
 from scruple.pay.lease_plan import path_for
 from scruple.pay.log import Batch, Batcher, FileSink, check_proof, read_batches
 from scruple.world import World, WorldRail
@@ -84,7 +85,7 @@ def setup(tmp_path: Path) -> tuple[LeaseAuthority, Mandate, list[int], Path]:
     store = SqliteStore(tmp_path / "pay.db", "acme")
     mandate = Mandate("m", "acme", "buyer", "USD", 500, BUDGET, NOW - 1, NOW + 10**9)
     return (
-        LeaseAuthority(store, Signer(), facts=[Records()], now=lambda: time[0]),
+        LeaseAuthority(store, {"m": mandate}.get, Signer(), facts=[Records()], now=lambda: time[0]),
         mandate, time, tmp_path,
     )  # fmt: skip
 
@@ -100,7 +101,7 @@ def test_killed_holders_never_take_the_mandate_past_its_budget(
         p = spawn.Process(target=hold, args=(theirs, folder, authority.signer.public, name))
         p.start()
         lease = authority.grant(
-            mandate, holder_key=mine.recv(), payees={"api.example": "0xabc"},
+            "m", holder_key=mine.recv(), payees={"api.example": "0xabc"},
             limit_minor=LEASE, per_payment=LEASE, ttl_ms=TTL,
         )  # fmt: skip
         mine.send(lease)
@@ -128,7 +129,10 @@ def test_killed_holders_never_take_the_mandate_past_its_budget(
 
     # the authority restarts too: a new object on the same file, with the same key
     again = LeaseAuthority(
-        SqliteStore(folder / "pay.db", "acme"), authority.signer, now=lambda: time[0]
+        SqliteStore(folder / "pay.db", "acme"),
+        {"m": mandate}.get,
+        authority.signer,
+        now=lambda: time[0],
     )
     time[0] = OVER - 1
     with pytest.raises(PayError) as e:
@@ -165,9 +169,10 @@ def test_a_lost_reply_from_the_simulated_rail_is_one_charge_and_the_books_agree(
         def terms(self, _: Intent) -> tuple[Term, ...]:
             return (Term("payee", "is", seller, "record"),)
 
-    authority = LeaseAuthority(MemoryStore(), Signer(), facts=[Sellers()], now=lambda: now)
+    authority = LeaseAuthority(MemoryStore(), {"m": mandate}.get, Signer(), facts=[Sellers()],
+                               now=lambda: now)  # fmt: skip
     lease = authority.grant(
-        mandate, holder_key=signer.public, payees={seller: ""}, limit_minor=LEASE,
+        "m", holder_key=signer.public, payees={seller: ""}, limit_minor=LEASE,
         per_payment=100, rail="card",
     )  # fmt: skip
     batches: list[Batch] = []
@@ -200,15 +205,14 @@ def test_a_lost_reply_from_the_simulated_rail_is_one_charge_and_the_books_agree(
     assert verify_chain([batch.head], signer.public) is None
 
 
-@pytest.mark.xfail(
-    strict=True, reason="a mandate lowered below what is used is refused, and then forgotten"
-)
 def test_a_lowered_budget_reaches_the_holders_that_are_already_spending() -> None:
     signer = Signer()
     mandate = Mandate("m", "acme", "buyer", "USD", 100, 1_000, NOW - 1, NOW + 10**9)
-    authority = LeaseAuthority(MemoryStore(), Signer(), facts=[Records()], now=lambda: NOW)
+    owner = {"m": mandate}
+    authority = LeaseAuthority(MemoryStore(), owner.get, Signer(), facts=[Records()],
+                               now=lambda: NOW)  # fmt: skip
     first = authority.grant(
-        mandate, holder_key=signer.public, payees={"api.example": "0xabc"}, limit_minor=200,
+        "m", holder_key=signer.public, payees={"api.example": "0xabc"}, limit_minor=200,
         per_payment=100,
     )  # fmt: skip
     holder = LocalSpender(first, signer, authority_key=authority.signer.public, source=authority,
@@ -221,9 +225,5 @@ def test_a_lowered_budget_reaches_the_holders_that_are_already_spending() -> Non
             n += isinstance(holder.spend("api.example", 100, f"{name}-{i}"), Ticket)
         return n * 100
 
-    with pytest.raises(PayError):  # 200 is out on a lease, so there is no room for 200 more
-        authority.grant(
-            replace(mandate, version=2, total_minor=300), holder_key=Signer().public,
-            payees={"api.example": "0xabc"}, limit_minor=200, per_payment=100,
-        )  # fmt: skip
-    assert paid("after") <= 300
+    owner["m"] = replace(mandate, version=2, total_minor=300)
+    assert paid("after") == 200  # the third 100 is too small for another lease of 200

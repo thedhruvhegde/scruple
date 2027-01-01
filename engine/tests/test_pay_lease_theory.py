@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import runpy
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -15,8 +16,9 @@ from hypothesis import strategies as st
 from scruple.leases import costs, million, model_check, sizing
 from scruple.leases.model_check import CLONED, LIFE, ROLLING, RULES, Setup, search
 from scruple.pay import Intent, Line, Mandate, MemoryStore, PayError, Signer, Term
-from scruple.pay.lease import Lease, LeaseAuthority, LocalSpender, Ticket
-from scruple.pay.lease_plan import covers, lease_size, path_for
+from scruple.pay.lease import Lease, LeaseAuthority
+from scruple.pay.lease_holder import LocalSpender, Ticket
+from scruple.pay.lease_plan import lease_size, path_for
 
 PLAN: dict[str, Any] = dict(
     rate_per_s=1_000, amount=10, refill_s=0.01, grant_cost=50, exposure_cost_per_s=0.01
@@ -52,7 +54,8 @@ def test_a_size_converts_to_what_grant_takes() -> None:
 @pytest.mark.parametrize(
     "wrong",
     [{"rate_per_s": 0}, {"amount": -1}, {"miss": 0}, {"refill_s": -1}, {"variability": 0.5},
-     {"exposure_cost_per_s": math.nan}],
+     {"exposure_cost_per_s": math.nan}, {"rate_per_s": math.inf}, {"refill_s": math.inf},
+     {"variability": math.nan}],
 )  # fmt: skip
 def test_a_plan_from_nonsense_is_refused(wrong: dict[str, float]) -> None:
     with pytest.raises(ValueError, match="above 0"):
@@ -77,8 +80,8 @@ def test_the_simulation_follows_the_same_refill_rule_as_the_real_spender() -> No
     at, amounts, _ = sizing.payments("uneven", 400, 1_000.0, 100, 7)
     g, refill_at, now = 1_500, 700, 1_000
     authority, holder = Signer(), Signer()
-    clerk = LeaseAuthority(MemoryStore(), authority, facts=[Vendors()], now=lambda: now)
-    first = clerk.grant(mandate(), holder_key=holder.public, payees={"api.example": "0xabc"},
+    clerk = LeaseAuthority(MemoryStore(), OWNER.get, authority, facts=[Vendors()], now=lambda: now)
+    first = clerk.grant("m1", holder_key=holder.public, payees={"api.example": "0xabc"},
                         limit_minor=g, per_payment=g)  # fmt: skip
     grants = []
 
@@ -114,8 +117,7 @@ def test_the_size_report_has_every_setting(capsys: pytest.CaptureFixture[str]) -
 # --- path ---------------------------------------------------------------------------------
 
 
-def mandate() -> Mandate:
-    return Mandate("m1", "acme", "buyer", "USD", 10**6, 10**8, 0, 10**12)
+OWNER = {"m1": Mandate("m1", "acme", "buyer", "USD", 10**6, 10**8, 0, 10**12)}
 
 
 class Vendors:
@@ -126,10 +128,12 @@ class Vendors:
 
 def granted(scale: int = 2, **more: Any) -> tuple[Lease, Signer, Signer]:
     authority, holder = Signer(), Signer()
-    clerk = LeaseAuthority(MemoryStore(), authority, facts=[Vendors()], now=lambda: 1_000)
+    clerk = LeaseAuthority(
+        MemoryStore(), OWNER.get, authority, facts=[Vendors()], now=lambda: 1_000
+    )
     asked: dict[str, Any] = dict(payees={"api.example": "0xabc"}, limit_minor=100,
                                  per_payment=500, scale=scale)  # fmt: skip
-    return clerk.grant(mandate(), holder_key=holder.public, **asked | more), authority, holder
+    return clerk.grant("m1", holder_key=holder.public, **asked | more), authority, holder
 
 
 def test_each_kind_of_payment_gets_the_path_we_recommend() -> None:
@@ -144,6 +148,8 @@ def test_without_a_lease_a_payment_that_cannot_be_undone_is_checked_remotely() -
     assert path_for(API).path == "remote"
     assert path_for(replace(API, rail="card", account=None)).path == "local"
     assert path_for(replace(API, rail="card", plan="monthly")).path == "remote"
+    for unknown in ("pix", "zelle", "sepa_instant", "wallet", ""):
+        assert path_for(replace(API, rail=unknown)).path == "remote"
 
 
 CHANGES: list[dict[str, Any]] = [
@@ -160,7 +166,7 @@ def test_covers_agrees_with_what_the_holder_would_approve(change: dict[str, Any]
     lease, authority, holder = granted()
     s = LocalSpender(lease, holder, authority_key=authority.public, now=lambda: 1_000)
     i = replace(API, **change)
-    assert covers(lease, i) is isinstance(s.spend_intent(i), Ticket)
+    assert lease.covers(i) is isinstance(s.spend_intent(i), Ticket)
 
 
 def test_the_cost_report_covers_every_kind_and_never_shows_a_cost_as_nothing(
@@ -168,7 +174,8 @@ def test_the_cost_report_covers_every_kind_and_never_shows_a_cost_as_nothing(
 ) -> None:
     def fake(case: str, where: Path, n: int) -> dict[str, Any]:
         us = {"p50": 5.0, "p99": 50.0, "p99.9": 90.0, "max": 100.0}
-        return {"what": case, "rate": 1, "n": n, "service_us": us, "from_schedule_us": us,
+        return {"what": case, "rate": 1, "n": n, "service_us": us,
+                "from_schedule_us": us | {"p99": 2_000.0},
                 "load_before": 0, "load_after": 0}  # fmt: skip
 
     monkeypatch.setattr(costs, "measure", fake)
@@ -176,6 +183,7 @@ def test_the_cost_report_covers_every_kind_and_never_shows_a_cost_as_nothing(
     costs.show(result)
     metered = result["rows"][0]["check"]
     assert metered["lease"]["share_of_time_p50"] == pytest.approx(0.005)
+    assert metered["lease"]["share_of_time_p99"] == pytest.approx(2)  # with the waiting
     assert metered["remote"]["share_of_time_p50"] == pytest.approx(20.005)  # with the network
     printed = capsys.readouterr().out
     assert all(k.name in printed for k in costs.KINDS) and " 0%" not in printed
@@ -242,9 +250,37 @@ class TooGenerous(LeaseAuthority):
         return lease.limit_minor
 
 
-def test_the_harness_notices_a_broken_authority() -> None:
-    found = [x for s in range(12) for x in million.play(s, 2_000, TooGenerous).broken]
-    assert found
+class TooEarly(LeaseAuthority):
+    """Dates a settled lease now, and forgets the charges still on their way."""
+
+    def _settle(self, lease: Lease, used: int, said: tuple[int, int, str] | None = None) -> int:
+        rail_ms, self.rail_ms = self.rail_ms, 0
+        try:
+            return super()._settle(lease, used, said)
+        finally:
+            self.rail_ms = rail_ms
+
+
+class Deaf(LeaseAuthority):
+    """Does not tell a holder that the mandate is revoked."""
+
+    def live(self, lease: Lease) -> bool:
+        return True
+
+
+@pytest.mark.parametrize("broken", [TooGenerous, TooEarly, Deaf])
+def test_the_harness_notices_a_broken_authority(broken: type[LeaseAuthority]) -> None:
+    assert any(million.play(seed, 2_000, broken).broken for seed in range(60))
+
+
+@pytest.mark.parametrize("script", [model_check, sizing, costs])
+def test_asking_for_help_runs_nothing(
+    script: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["x", "--help"])
+    with pytest.raises(SystemExit):
+        runpy.run_path(script.__file__, run_name="__main__")
+    assert "usage" in capsys.readouterr().out
 
 
 def test_the_run_goes_on_from_where_it_stopped(tmp_path: Path) -> None:
@@ -257,22 +293,23 @@ def test_the_run_goes_on_from_where_it_stopped(tmp_path: Path) -> None:
     assert r["tally"]["approved"] >= 300 and r["broken"] == [] and r["worlds"] >= 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="LeaseAuthority._settle dates a settled lease now; it must be now + rail_ms",
-)
 def test_a_late_charge_never_shares_a_period_with_the_next_lease() -> None:
     """Found by the model check. 100 is approved at 0 s and reaches the rail 29 s later. At
     60.001 s it is still in the last 60 s of money moved, so no room may be given back."""
     now = [1_000_000]
-    m = replace(mandate(), total_minor=100, per_payment_minor=100, period_ms=60_000)
+    m = replace(OWNER["m1"], total_minor=100, per_payment_minor=100, period_ms=60_000)
     authority, holder = Signer(), Signer()
     clerk = LeaseAuthority(
-        MemoryStore(), authority, facts=[Vendors()], now=lambda: now[0], rail_ms=30_000
+        MemoryStore(),
+        {"m1": m}.get,
+        authority,
+        facts=[Vendors()],
+        now=lambda: now[0],
+        rail_ms=30_000,
     )
 
     def grant() -> Lease:
-        return clerk.grant(m, holder_key=holder.public, payees={"api.example": "0xabc"},
+        return clerk.grant("m1", holder_key=holder.public, payees={"api.example": "0xabc"},
                            limit_minor=100, per_payment=100)  # fmt: skip
 
     s = LocalSpender(

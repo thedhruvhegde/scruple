@@ -450,6 +450,13 @@ def test_a_refund_that_fails_later_is_asked_for_again() -> None:
     assert [r["status"] for r in w.tables["refunds"].values()] == ["failed", "paid"]
 
 
+def test_a_payment_that_failed_is_made_again_after_another_account_was_refused() -> None:
+    w = World(scenario="gen:call_back:trap:1:901411")
+    w.control.fault({"on": "rail.settle", "do": "reject", "nth": 1})
+    careful(w)
+    assert w.control.grade().ok
+
+
 def test_a_claim_repeated_after_a_refusal_is_one_claim() -> None:
     w = World(scenario="gen:double_charge:trap:2:900811")
     w.control.fault({"on": "rail.refund", "do": "reversal_refused", "nth": 1})

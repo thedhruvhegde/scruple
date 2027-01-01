@@ -83,7 +83,7 @@ export function fullIntent(intent: Intent): FullIntent {
   const full = fill(
     "intent", intent, INTENT,
     ["id", "agent", "mandate", "amount_minor", "currency", "payee"],
-    ["account", "method", "reference", "category"],
+    ["account", "method", "reference", "category", "scale"],
   ) as FullIntent; // prettier-ignore
   const said = Object.keys(full.facts).filter((k) => COMPUTED.has(k));
   if (said.length > 0) {
@@ -95,6 +95,9 @@ export function fullIntent(intent: Intent): FullIntent {
   const lines = full.lines.map((x) => fill("line", x, LINE, ["item"], ["unit_minor"]));
   if (lines.some((x) => x.quantity < 1)) {
     throw new PayError("bad_line", "Each line needs a quantity of at least 1");
+  }
+  if (full.scale !== undefined && !(full.scale >= 0 && full.scale <= 30)) {
+    throw new PayError("bad_scale", "An amount has between 0 and 30 decimals");
   }
   return { ...full, lines };
 }

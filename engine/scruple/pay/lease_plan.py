@@ -6,11 +6,10 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
-from .decide import places
-from .lease import Lease
+from .lease import FINAL_RAILS, Lease
 from .model import Intent
 
-FINAL = ("wire", "rtp", "fednow")  # large, and mostly cannot be undone once sent
+DISPUTABLE = ("card", "ach")
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,8 +55,8 @@ def lease_size(
 
     A lease must also be used up within its `ttl_ms`, or time ends it first. For planning
     only: floats are fine here because no payment is decided from them."""
-    given = (rate_per_s, amount, grant_cost, exposure_cost_per_s)
-    if not all(x > 0 for x in given) or refill_s < 0 or not 0 < miss < 1 or variability < 1:
+    above_0 = all(0 < x < math.inf for x in (rate_per_s, amount, grant_cost, exposure_cost_per_s))
+    if not (above_0 and 0 <= refill_s < math.inf and 0 < miss < 1 <= variability < math.inf):
         raise ValueError("rates, amounts and costs must be above 0, and variability 1 or more")
     # fewer, larger payments with the same mean and variance of spending
     one, due = amount * variability, rate_per_s * refill_s / variability
@@ -79,19 +78,6 @@ def _most(mean: float, miss: float) -> int:
     return n
 
 
-def covers(lease: Lease, i: Intent) -> bool:
-    """True if this payment holds nothing but what the lease settled when it was granted.
-    Whether enough is left, and in time, only the holder knows."""
-    return (
-        i.bound() == Intent(
-            i.id, lease.agent, lease.mandate, i.amount_minor, lease.currency, i.payee,
-            dict(lease.payees).get(i.payee, "-") or None, lease.rail, scale=i.scale,
-        )
-        and places(i.currency, i.scale) == lease.decimals
-        and 0 < i.amount_minor * 10**lease.scale <= min(lease.per_payment, lease.limit)
-    )  # fmt: skip
-
-
 def path_for(intent: Intent, lease: Lease | None = None) -> Path:
     """`lease`: decide in memory. `local`: the full decision in this process. `remote`: the
     full decision by the network service, which sees every agent and keeps the record.
@@ -101,10 +87,11 @@ def path_for(intent: Intent, lease: Lease | None = None) -> Path:
         return Path("remote", "An order or invoice may already have been paid by another agent")
     if intent.plan != "once":
         return Path("remote", "A repeating payment needs a record that outlives this process")
-    if intent.rail in FINAL:
+    if intent.rail in FINAL_RAILS:
         return Path("remote", "This kind of payment mostly cannot be undone")
-    if lease is not None and covers(lease, intent):
+    if lease is not None and lease.covers(intent):
         return Path("lease", "The lease already settled who, where and how much")
-    if intent.rail == "stablecoin":
-        return Path("remote", "Cannot be undone, and no lease covers it")
-    return Path("local", "Can be disputed later, and needs nothing from other agents")
+    if intent.rail in DISPUTABLE:
+        return Path("local", "Can be disputed later, so the full decision here is enough, as "
+                    "long as all agents on this budget share one store")  # fmt: skip
+    return Path("remote", "May not be possible to undo, and no lease covers it")

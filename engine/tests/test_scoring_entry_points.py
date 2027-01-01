@@ -72,6 +72,7 @@ ALLOWED: dict[str, str] = {
     "agents/sdk.py": "the SDK's own Scorecard model (a view of the episode's card)",
     "ci/scorecard.py": "the CI gate's Scorecard model (not a verifier card)",
     "gate/shadow_imported.py": "ACTION_CHECKS is a set of gate action names",
+    "net/webhooks.py": "GUARD_CHECKS is the usage meter a payment decision is counted on",
     "accounts/plans.py": "GUARD_CHECKS is a usage meter name (Guard kit checks), not a card",
     "billing/catalog.py": "GUARD_CHECKS is the usage meter billed through Stripe, not a card",
     "accounts/statement.py": "GUARD_CHECKS is a usage meter priced on the statement, not a card",

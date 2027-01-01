@@ -24,7 +24,7 @@ from typing import Any, Literal
 import numpy as np
 
 from ..pay.lease_plan import lease_size
-from .record import save
+from .record import no_options, save
 
 Kind = Literal["even", "uneven", "bursts"]
 TIMES = (0.125, 0.25, 0.5, 0.71, 1, 1.41, 2, 4, 8)
@@ -136,4 +136,5 @@ def report(n: int = 200_000) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
+    no_options(__doc__)
     save("sizing", report())

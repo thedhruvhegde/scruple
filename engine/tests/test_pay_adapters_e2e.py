@@ -56,6 +56,14 @@ def test_through_the_network_service_one_invoice_pays_once(
     assert len(ledger.lines) == 1
 
 
+def test_an_unreachable_service_is_not_called_a_hold_for_a_person(ledger: Ledger) -> None:
+    down = RemoteScrumple("http://127.0.0.1:1", "key", mandate=M, tries=1)
+    r = Gate(down, FIELDS).call(invoice(), lambda: ledger.pay_invoice(**invoice()))
+    assert (r.verdict, r.code, ledger.lines) == ("hold", "unreachable", [])
+    assert "Try the same payment again" in r.text
+    assert "approve" not in r.text
+
+
 def test_two_identical_calls_at_once_through_the_service_pay_once(
     service: Service, ledger: Ledger
 ) -> None:

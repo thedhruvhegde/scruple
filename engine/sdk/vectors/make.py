@@ -111,6 +111,7 @@ def named() -> dict[str, Case]:
         "a policy of its own": (
             small, GOOD[:1],
             Policy("own", 2, ("amount", "category"), {"card": ("method",)}, ("amount",))),
+        "decimals of its own": (replace(small, scale=6), GOOD[:2]),
         "an amount past 2^53": (
             replace(small, amount_minor=2**53 + 1),
             (t("amount", "at_most", 2**53, "policy"), GOOD[1])),

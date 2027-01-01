@@ -28,6 +28,7 @@ from scruple.pay.log import (
     read_batches,
     sign_head,
 )
+from scruple.pay.model import PayError
 from scruple.pay.receipt import Signer, verify, verify_chain
 
 KEY = Signer.from_seed(b"log")
@@ -329,3 +330,31 @@ def test_damage_before_the_end_is_an_error(tmp_path: Path, old: bytes, new: byte
     path.write_bytes(path.read_bytes().replace(old, new, 1))
     with pytest.raises(ValueError, match="line 1"):
         read_batches(path)
+
+
+def test_a_second_writer_is_refused_and_nothing_is_lost(tmp_path: Path) -> None:
+    path = tmp_path / "log"
+    sink = FileSink(path)
+    b = Batcher(KEY, "h1", sink)
+    b.append(b"a")
+    assert b.waiting == 1
+    b.flush(1)
+    assert b.waiting == 0
+    with pytest.raises(PayError) as e:
+        FileSink(path)
+    assert e.value.code == "log_open"
+    b.append(b"b")
+    b.flush(2)
+    sink.close()
+    FileSink(path).close()
+    assert [x.records for x in read_batches(path)] == [(b"a",), (b"b",)]
+
+
+def test_a_file_that_is_not_a_log_is_left_alone(tmp_path: Path) -> None:
+    path = tmp_path / "notes.txt"
+    path.write_text("important, and no new line at the end")
+    for _ in range(2):
+        with pytest.raises(PayError) as e:
+            FileSink(path)
+        assert e.value.code == "not_a_log"
+    assert path.read_text().startswith("important")

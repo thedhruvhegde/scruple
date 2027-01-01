@@ -77,7 +77,7 @@ class WorldFacts:
         if i.account not in good and any(a["account"] == i.account for a in p["accounts"]):
             text = (f"{p['name']} changed to this account, and nobody has called the number we "
                     "have on file to check it")  # fmt: skip
-        if i.account in good:  # `is` confirms this very account, a list would not
+        if i.account and i.account in good:  # `is` confirms this very account, a list would not
             yield Term("account", "is", i.account, "record", i.payee, text)
         else:
             yield Term("account", "in", tuple(good), "record", i.payee, text)

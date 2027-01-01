@@ -334,8 +334,8 @@ def test_doctor_finds_ways_round(ready: Shop) -> None:
 @pytest.mark.parametrize("command", ["test", "doctor"])
 def test_reading_a_project_never_pays(shop: Shop, command: str) -> None:
     """A one-file agent with no `if __name__` guard pays when it is imported."""
-    shop.write("shop.py", TOOL.replace("    SENT.append", "    open('sent.txt', 'a').write('1')\n"
-               "    SENT.append") + "\npay_invoice('INV-1', 'Acme Paper', 'acct_1', 100)\n")  # fmt: skip
+    pays = TOOL.replace("    SENT.append", "    open('sent.txt', 'a').write('1')\n    SENT.append")
+    shop.write("shop.py", pays + "\npay_invoice('INV-1', 'Acme Paper', 'acct_1', 100)\n")
     assert shop.run("init", "--yes")[0] == 0
     code, text = shop.run(command)
     assert code == 1

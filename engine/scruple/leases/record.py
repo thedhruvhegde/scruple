@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import platform
@@ -29,8 +30,15 @@ def machine() -> dict[str, Any]:
     }
 
 
-def save(name: str, result: dict[str, Any], where: Path = RESULTS) -> Path:
-    command = " ".join(["python -m", f"scruple.leases.{name}", *sys.argv[1:]])
+def no_options(doc: str | None) -> None:
+    """For a script without options, so that `--help` explains it and runs nothing."""
+    argparse.ArgumentParser(
+        description=doc, formatter_class=argparse.RawDescriptionHelpFormatter
+    ).parse_args()
+
+
+def save(name: str, result: dict[str, Any], where: Path = RESULTS, script: str = "") -> Path:
+    command = " ".join(["python -m", f"scruple.leases.{script or name}", *sys.argv[1:]])
     at = datetime.now(UTC).isoformat(timespec="seconds")
     where.mkdir(parents=True, exist_ok=True)
     path = where / f"{name}.json"
