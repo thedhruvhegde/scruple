@@ -12,7 +12,7 @@ should be, with the source that made it. `decide.decide` compares the two.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal, Protocol, runtime_checkable
 
 Source = Literal[
@@ -64,6 +64,11 @@ class Intent:
     category: str | None = None  # merchant category code
     made_at: int = 0
     facts: Mapping[str, Value] = field(default_factory=dict)  # extra values to compare
+
+    def bound(self) -> Intent:
+        """The part an approval and a receipt are tied to. The time it was made and the
+        agent's free text may differ when a framework runs the same tool call again."""
+        return replace(self, made_at=0, purpose="")
 
     def values(self) -> dict[str, Value]:
         """Every fact about this payment, by the name a `Term` uses in `about`."""
@@ -165,6 +170,7 @@ class Decision:
     verdict: Verdict
     findings: tuple[Finding, ...]
     covered: tuple[str, ...]
+    confirmed: tuple[str, ...]  # covered by an exact value, not only by a limit
     policy: str
     decided_at: int
     expires_at: int
@@ -204,7 +210,8 @@ class Facts(Protocol):
 @runtime_checkable
 class Rail(Protocol):
     """Something that moves money. `pay` must be idempotent on `intent.id`, and `status`
-    must answer for an intent whose `pay` call timed out."""
+    must answer for an intent whose `pay` call timed out: None only when the rail is sure it
+    has no such payment, an `unknown` outcome when it cannot tell."""
 
     name: str
 

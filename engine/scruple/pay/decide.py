@@ -72,6 +72,7 @@ def decide(
     values = intent.values()
     found: list[Finding] = []
     first: dict[str, Term] = {}  # the first exact value given for each fact
+    exact: set[str] = set()
     ceiling: int | None = None
     stops: set[str] = set()
     holding: set[str] = set()
@@ -99,6 +100,8 @@ def decide(
             bad(about, "missing", t, f"The payment does not say its {name}", False)
         elif actual is not None and holds(t, actual):
             found.append(Finding(about, "ok", t.source, t.ref))
+            if t.relation == "is":
+                exact.add(about)
         else:
             bad(about, "fail", t, _say(t, actual), about not in policy.hold_on)
     spoken = {f.about for f in found if f.result != "ignored"}
@@ -108,7 +111,7 @@ def decide(
             bad(about, "missing", None, text, policy.on_missing == "stop")
 
     verdict: Verdict = "stop" if stops else "hold" if holding else "approve"
-    intent_digest = digest(intent)
+    intent_digest = digest(intent.bound())
     not_sure = {f.about for f in found if f.result not in ("ok", "ignored")}
     only_amount = stops == {"amount"} and not holding
     return Decision(
@@ -118,6 +121,7 @@ def decide(
         verdict=verdict,
         findings=tuple(found),
         covered=tuple(sorted({f.about for f in found if f.result == "ok"} - not_sure)),
+        confirmed=tuple(sorted(exact - not_sure)),
         policy=f"{policy.id}@{policy.version}",
         decided_at=now,
         expires_at=now + ttl_ms,

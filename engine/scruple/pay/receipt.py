@@ -6,8 +6,9 @@ the chain. Anyone with the public key can check a receipt without asking us."""
 from __future__ import annotations
 
 import base64
+import hashlib
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
@@ -29,6 +30,16 @@ def _unb64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+def thumbprint(public: str) -> str:
+    """The key's name: RFC 7638, as used by the JWKS."""
+    return _b64(hashlib.sha256(canonical({"crv": "Ed25519", "kty": "OKP", "x": public})).digest())
+
+
+def mask(account: str) -> str:
+    """Enough of an account number to recognise it, not enough to use it."""
+    return "*" * 4 + account[-4:] if len(account) > 6 else "*" * 4
+
+
 @dataclass(frozen=True, slots=True)
 class Receipt:
     body: Mapping[str, Any]
@@ -48,7 +59,7 @@ class Signer:
         self._key = key or Ed25519PrivateKey.generate()
         raw = self._key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         self.public = _b64(raw)
-        self.kid = digest(self.public)[:16]
+        self.kid = thumbprint(self.public)
 
     @classmethod
     def from_seed(cls, seed: bytes) -> Signer:
@@ -65,16 +76,17 @@ class Signer:
 def body_for(
     intent: Intent, decision: Decision, *, tenant: str, seq: int, prev: str, mode: Mode
 ) -> dict[str, Any]:
-    if decision.intent_digest != digest(intent):
+    if decision.intent_digest != digest(intent.bound()):
         raise ValueError("this decision was made for a different payment")
+    shown = intent if intent.account is None else replace(intent, account=mask(intent.account))
     return {"schema": SCHEMA, "tenant": tenant, "seq": seq, "prev": prev, "mode": mode,
-            "intent": plain(intent), "decision": plain(decision)}  # fmt: skip
+            "intent": plain(shown), "decision": plain(decision)}  # fmt: skip
 
 
 def verify(receipt: Receipt | Mapping[str, Any], public: str) -> bool:
     r = receipt if isinstance(receipt, Receipt) else Receipt(
         receipt["body"], receipt["kid"], receipt["signature"])  # fmt: skip
-    if r.kid != digest(public)[:16]:
+    if r.kid != thumbprint(public):
         return False
     try:
         key = Ed25519PublicKey.from_public_bytes(_unb64(public))

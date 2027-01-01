@@ -20,11 +20,11 @@ from .model import (
     Term,
 )
 from .receipt import Receipt, Signer, verify, verify_chain
-from .state import MemoryStore, Spend, Store
+from .state import Approval, MemoryStore, Spend, Store
 
 __all__ = [
-    "AUTHORITY", "Decision", "Facts", "Finding", "Intent", "Line", "Mandate", "MemoryStore",
-    "Outcome", "PayError", "Policy", "Rail", "Receipt", "Result", "Scrumple", "Signer",
-    "Spend", "Store", "Term", "canonical", "decide", "differences", "digest",
+    "AUTHORITY", "Approval", "Decision", "Facts", "Finding", "Intent", "Line", "Mandate",
+    "MemoryStore", "Outcome", "PayError", "Policy", "Rail", "Receipt", "Result", "Scrumple",
+    "Signer", "Spend", "Store", "Term", "canonical", "decide", "differences", "digest",
     "mandate_terms", "money", "verify", "verify_chain",
 ]  # fmt: skip

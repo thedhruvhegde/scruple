@@ -29,7 +29,7 @@ from .model import (
     Term,
 )
 from .receipt import GENESIS, Receipt, Signer, body_for
-from .state import MemoryStore, Store
+from .state import Approval, MemoryStore, Store
 
 
 def clock() -> int:
@@ -67,7 +67,6 @@ class Scrumple:
     def __post_init__(self) -> None:
         self._lock = threading.Lock()
         self._seq, self._head = 0, GENESIS
-        self._waived: dict[str, frozenset[str]] = {}
         self.receipts: list[Receipt] = []
 
     def terms(self, intent: Intent, now: int) -> tuple[Term, ...]:
@@ -86,22 +85,26 @@ class Scrumple:
     def authorize(self, intent: Intent, terms: Iterable[Term] = ()) -> Result:
         """Decide and sign, without paying. Extra `terms` may come from the caller's own
         records. They must not come from the agent: it has no say over its own limits."""
-        now = self.now()
+        now, yes = self.now(), self.store.approval(digest(intent.bound()))
         extra = tuple(terms)
         if any(t.source in OWNER for t in extra):
             raise PayError("terms_source", "Pass the owner's rules in the mandate or a Facts")
         d = decide(intent, (*self.terms(intent, now), *extra), policy=self.policy, now=now,
-                   waived=self._waived.get(digest(intent), frozenset()))  # fmt: skip
+                   waived=frozenset(yes.facts if yes else ()))  # fmt: skip
         return self._done(Result(intent, d, self._sign(intent, d)))
 
-    def approve(self, result: Result, facts: Iterable[str] | None = None) -> None:
+    def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:
         """A person has looked and accepted. Applies to this exact payment only, and only to
-        facts that hold a payment: a stopped payment needs a changed payment, not a yes."""
+        facts that hold a payment: a stopped payment needs a changed payment, not a yes.
+        Pay again afterwards: every other check runs again on the state at that time."""
         d = result.decision
         if d.verdict != "hold":
             raise PayError("not_held", "Only a held payment can be approved")
         open_ = {f.about for f in d.findings if f.result in ("fail", "conflict", "missing")}
-        self._waived[d.intent_digest] = frozenset(facts) if facts is not None else frozenset(open_)
+        if by == result.intent.agent:
+            raise PayError("self_approval", "An agent cannot approve its own payment")
+        chosen = open_ if facts is None else open_ & set(facts)
+        self.store.approve(Approval(d.intent_digest, tuple(sorted(chosen)), by, self.now()))
 
     def pay(self, intent: Intent) -> Result:
         if self.rail is None:
@@ -109,15 +112,18 @@ class Scrumple:
         r = self.authorize(intent)
         if self.mode == "enforce" and not r.decision.approved:
             return r
-        counted = True
+        counted, before = True, None
         try:
-            self.store.reserve(self.mandate, intent, r.decision.intent_digest, self.now())
+            s = self.store.reserve(self.mandate, intent, r.decision.intent_digest, self.now())
+            if not s.fresh:
+                before = self.rail.status(intent.id)
         except PayError:
             if self.mode == "enforce":
                 raise
             counted = False
         try:
-            o = self.rail.pay(intent)
+            # a rail forgets idempotency keys in time, so a retry asks before it pays
+            o = before or self.rail.pay(intent)
         except (TimeoutError, ConnectionError, OSError):
             # the money may have moved: ask, and keep the reservation until someone knows
             o = self.rail.status(intent.id) or Outcome(intent.id, "unknown", at=self.now())
