@@ -1,0 +1,162 @@
+"""One rule: each fact about a payment must agree with whoever has the right to decide it.
+
+    decide(intent, terms, policy=..., now=...) -> Decision
+
+A term from a source with no say over that fact is kept and marked `ignored`; an invoice
+can claim a new bank account, but only a verified record can set it. Two entitled sources
+that disagree are a `conflict`, which a person settles. A required fact nobody entitled has
+spoken about is `missing`.
+
+`waived` names facts a person has looked at and accepted. It can lift a hold, never a stop.
+
+`decide` is a pure function: same inputs, same decision. It reads no clock, file or network.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from .canon import digest
+from .model import Decision, Finding, Intent, Mandate, Policy, Result, Source, Term, Value, Verdict
+
+OWNER: frozenset[Source] = frozenset({"principal", "policy"})
+KNOWN: frozenset[Source] = OWNER | {"record", "bank"}
+# who may decide what; a fact not listed here may be set by anyone in KNOWN
+AUTHORITY: Mapping[str, frozenset[Source]] = {
+    "agent": OWNER, "plan": OWNER, "extras": OWNER, "method": OWNER, "rail": OWNER,
+    "category": OWNER, "approval": frozenset({"principal"}), "item": OWNER | {"record"},
+    "quantity": OWNER | {"record"}, "account": frozenset({"record"}),
+    "amount": KNOWN, "currency": KNOWN, "payee": KNOWN, "reference": KNOWN,
+    "already_paid": frozenset({"bank", "record"}),
+}  # fmt: skip
+TTL_MS = 10 * 60 * 1000
+
+
+def holds(term: Term, actual: Value) -> bool:
+    want = term.value
+    match term.relation:
+        case "is":
+            return type(actual) is type(want) and actual == want
+        case "is_not":
+            return actual != want
+        case "in":
+            return isinstance(want, tuple) and actual in want
+        case "not_in":
+            return isinstance(want, tuple) and actual not in want
+        case "deny":
+            return False
+        case "at_most":
+            return isinstance(actual, int) and isinstance(want, int) and actual <= want
+        case "at_least":
+            return isinstance(actual, int) and isinstance(want, int) and actual >= want
+
+
+def _say(term: Term, actual: Value | None) -> str:
+    return term.text or (
+        f"{term.about.replace('_', ' ')} is {actual}; "
+        f"{term.source} says {term.relation.replace('_', ' ')} {term.value}"
+    )
+
+
+def decide(
+    intent: Intent,
+    terms: Iterable[Term],
+    *,
+    policy: Policy | None = None,
+    now: int,
+    ttl_ms: int = TTL_MS,
+    waived: frozenset[str] = frozenset(),
+) -> Decision:
+    policy = policy or Policy()
+    values = intent.values()
+    found: list[Finding] = []
+    first: dict[str, Term] = {}  # the first exact value given for each fact
+    ceiling: int | None = None
+    stops: set[str] = set()
+    holding: set[str] = set()
+
+    def bad(about: str, result: Result, t: Term | None, text: str, stop: bool) -> None:
+        if not stop and about in waived:
+            result = "waived"
+        else:
+            (stops if stop else holding).add(about)
+        found.append(Finding(about, result, t.source if t else None, t.ref if t else "", text))
+
+    for t in terms:
+        about, name = t.about, t.about.replace("_", " ")
+        actual = values.get(about)
+        if t.source not in AUTHORITY.get(about, KNOWN):
+            found.append(Finding(about, "ignored", t.source, t.ref, _say(t, actual)))
+            continue
+        if t.relation == "is" and first.setdefault(about, t).value != t.value:
+            text = f"{first[about].source} and {t.source} disagree about the {name}"
+            bad(about, "conflict", t, text, False)
+            continue
+        if about == "amount" and t.relation in ("is", "at_most") and isinstance(t.value, int):
+            ceiling = t.value if ceiling is None else min(ceiling, t.value)
+        if actual is None and t.relation != "deny":
+            bad(about, "missing", t, f"The payment does not say its {name}", False)
+        elif actual is not None and holds(t, actual):
+            found.append(Finding(about, "ok", t.source, t.ref))
+        else:
+            bad(about, "fail", t, _say(t, actual), about not in policy.hold_on)
+    spoken = {f.about for f in found if f.result != "ignored"}
+    for about in (*policy.required, *policy.required_by_rail.get(intent.rail, ())):
+        if about not in spoken and policy.on_missing != "approve":
+            text = f"No trusted source confirms the {about.replace('_', ' ')}"
+            bad(about, "missing", None, text, policy.on_missing == "stop")
+
+    verdict: Verdict = "stop" if stops else "hold" if holding else "approve"
+    intent_digest = digest(intent)
+    not_sure = {f.about for f in found if f.result not in ("ok", "ignored")}
+    only_amount = stops == {"amount"} and not holding
+    return Decision(
+        id="dec_" + digest([intent_digest, found, policy, now])[:24],
+        intent=intent.id,
+        intent_digest=intent_digest,
+        verdict=verdict,
+        findings=tuple(found),
+        covered=tuple(sorted({f.about for f in found if f.result == "ok"} - not_sure)),
+        policy=f"{policy.id}@{policy.version}",
+        decided_at=now,
+        expires_at=now + ttl_ms,
+        suggested_minor=ceiling if only_amount and ceiling else None,
+    )
+
+
+def mandate_terms(m: Mandate, now: int) -> tuple[Term, ...]:
+    """What a mandate says about any one payment. Running totals come from `state`."""
+    ref = f"mandate {m.id} v{m.version}"
+
+    def t(about: str, relation: Any, value: Value, text: str) -> Term:
+        return Term(about, relation, value, "policy", ref, text)
+
+    out = [
+        t("agent", "is", m.agent, "This agent may not spend under this mandate"),
+        t("currency", "is", m.currency, f"The mandate is in {m.currency}"),
+        t("amount", "at_least", 1, "The amount must be more than zero"),
+        t("amount", "at_most", m.per_payment_minor,
+          f"The mandate allows at most {money(m.per_payment_minor, m.currency)} a payment"),
+        t("plan", "in", m.plans, "The mandate does not allow this payment plan"),
+    ]  # fmt: skip
+    if not m.valid_from <= now < m.valid_until:
+        out.append(t("mandate_valid", "deny", True, "The mandate is not valid at this time"))
+    for about, allow, block in (
+        ("payee", m.payees, m.blocked_payees),
+        ("rail", m.rails, ()),
+        ("method", m.methods, ()),
+        ("category", m.categories, m.blocked_categories),
+    ):
+        if allow:
+            out.append(t(about, "in", allow, f"The mandate does not allow this {about}"))
+        if block:
+            out.append(t(about, "not_in", block, f"The mandate blocks this {about}"))
+    return tuple(out)
+
+
+def money(minor: int, currency: str) -> str:
+    if currency in ("JPY", "KRW", "VND", "CLP"):
+        return f"{minor:,} {currency}"
+    sign = "-" if minor < 0 else ""
+    return f"{sign}{abs(minor) // 100:,}.{abs(minor) % 100:02d} {currency}"

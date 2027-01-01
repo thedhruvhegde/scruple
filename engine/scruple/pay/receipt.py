@@ -1,0 +1,94 @@
+"""Signed receipts: proof of what was decided, on what evidence, in which order.
+
+Each receipt carries the digest of the one before it, so removing or changing one breaks
+the chain. Anyone with the public key can check a receipt without asking us."""
+
+from __future__ import annotations
+
+import base64
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+from .canon import canonical, digest, plain
+from .model import Decision, Intent, Mode
+
+SCHEMA = "scrumple.receipt/1"
+GENESIS = "0" * 64
+
+
+def _b64(b: bytes) -> str:
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def _unb64(s: str) -> bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+@dataclass(frozen=True, slots=True)
+class Receipt:
+    body: Mapping[str, Any]
+    kid: str
+    signature: str
+
+    @property
+    def digest(self) -> str:
+        return digest(self.body)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"body": plain(self.body), "kid": self.kid, "signature": self.signature}
+
+
+class Signer:
+    def __init__(self, key: Ed25519PrivateKey | None = None) -> None:
+        self._key = key or Ed25519PrivateKey.generate()
+        raw = self._key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        self.public = _b64(raw)
+        self.kid = digest(self.public)[:16]
+
+    @classmethod
+    def from_seed(cls, seed: bytes) -> Signer:
+        """A fixed key for tests and the sandbox. Never use one for real receipts."""
+        return cls(Ed25519PrivateKey.from_private_bytes(seed.ljust(32, b"\0")[:32]))
+
+    def sign(self, body: Mapping[str, Any]) -> Receipt:
+        return Receipt(plain(body), self.kid, _b64(self._key.sign(canonical(body))))
+
+    def jwk(self) -> dict[str, str]:
+        return {"kty": "OKP", "crv": "Ed25519", "x": self.public, "kid": self.kid, "use": "sig"}
+
+
+def body_for(
+    intent: Intent, decision: Decision, *, tenant: str, seq: int, prev: str, mode: Mode
+) -> dict[str, Any]:
+    if decision.intent_digest != digest(intent):
+        raise ValueError("this decision was made for a different payment")
+    return {"schema": SCHEMA, "tenant": tenant, "seq": seq, "prev": prev, "mode": mode,
+            "intent": plain(intent), "decision": plain(decision)}  # fmt: skip
+
+
+def verify(receipt: Receipt | Mapping[str, Any], public: str) -> bool:
+    r = receipt if isinstance(receipt, Receipt) else Receipt(
+        receipt["body"], receipt["kid"], receipt["signature"])  # fmt: skip
+    if r.kid != digest(public)[:16]:
+        return False
+    try:
+        key = Ed25519PublicKey.from_public_bytes(_unb64(public))
+        key.verify(_unb64(r.signature), canonical(r.body))
+    except (InvalidSignature, ValueError, TypeError):
+        return False
+    return True
+
+
+def verify_chain(receipts: Iterable[Receipt], public: str, head: str = GENESIS) -> int | None:
+    """The position of the first receipt that is wrong, or None. A chain cut short at the
+    end still verifies, so compare the last digest with one published elsewhere."""
+    for n, r in enumerate(receipts):
+        if r.body.get("prev") != head or not verify(r, public):
+            return n
+        head = r.digest
+    return None
