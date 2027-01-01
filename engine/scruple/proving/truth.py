@@ -20,7 +20,8 @@ GONE = ("declined", "rejected", "returned", "voided", "expired")
 def judge(w: World, intent: Intent) -> Truth:
     """Pay it in a copy of the world where nothing breaks, and read the grade. `w` is left as
     it was. The grader knows no mandate, so its limits are added up here, from what left."""
-    gone = {"log": [], "rules": [], "finished": None}  # a long log is slow to copy
+    # without the log, because a long one is slow to copy
+    gone: dict[str, object] = {"log": [], "rules": [], "finished": None}
     copy = w.control.branch(json.dumps({k: gone.get(k, getattr(w, k)) for k in STATE}))
     rows = copy.tables["payments"]
     before = set(rows)

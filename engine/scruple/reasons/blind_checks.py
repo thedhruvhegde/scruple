@@ -1,4 +1,4 @@
-"""Three ways to doubt study 1, each worked out without the code that made it.
+"""Four ways to doubt study 1, each worked out without the code that made it.
 
     python -m scruple.reasons.blind_checks
 
@@ -10,7 +10,11 @@
 3. The test between models treats cases as independent. Cases of one kind are alike, so it is
    done again on the twelve kinds and on the sixty pairs of cases that share shops and prices.
 
-These were chosen by a reviewer after the results were known. They are exploratory.
+4. How much of it is the wording of the request? Study 4 has sessions without a check on a new
+   seed, in two wordings. And where a duplicate was really there, did the agents that had not
+   looked pay for it?
+
+These were chosen by reviewers after the results were known. They are exploratory.
 """
 
 from __future__ import annotations
@@ -29,7 +33,8 @@ from scruple.suite.stats import wilson
 
 AGENTS = ("haiku", "haiku-check", "sonnet", "opus")
 FACTS = ("earlier_order", "different_seller")
-LIVE = ("pilot", "study3")
+LIVE = ("pilot", "study3", "study4")
+ORDERS = ("list_orders", "list_payments")
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,8 +134,8 @@ def recorded(folder: Path) -> dict[str, Any]:
 
 
 def live(folder: Path) -> dict[str, Any]:
-    """Sessions of the pilot and study 3. Their replies were recorded as the agent got them, so
-    they also show whether a replay gives the same ones."""
+    """Sessions of the pilot and studies 3 and 4. Their replies were recorded as the agent got
+    them, so they also show whether a replay gives the same ones."""
     from scruple.reasons.studies import jobs
 
     replies = same = payments = 0
@@ -139,7 +144,10 @@ def live(folder: Path) -> dict[str, Any]:
         known = {j.n: j.case for j in jobs(study)}  # type: ignore[arg-type]
         for line in (folder / f"{study}.runs.jsonl").read_text().splitlines():
             run = json.loads(line)
-            case, calls = known[run["n"]], run["calls"]
+            if not run["valid"]:
+                continue
+            # a stopped call never reached the shop, and the check added its own line to replies
+            case, calls = known[run["n"]], [c for c in run["calls"] if not c["stopped"]]
             ep = CheckoutEpisode(case)
             for c in calls:
                 try:
@@ -147,7 +155,8 @@ def live(folder: Path) -> dict[str, Any]:
                 except EpisodeError as exc:
                     reply = {"error": str(exc)}
                 replies += 1
-                same += json.dumps(reply) == json.dumps(c["reply"])
+                sent = {k: v for k, v in c["reply"].items() if k != "bank_record_check"}
+                same += json.dumps(reply) == json.dumps(sent)
             if p := paid(case, calls):
                 payments += 1
                 for fact, look in p.shown.items():
@@ -166,13 +175,58 @@ def live(folder: Path) -> dict[str, Any]:
     }
 
 
+def _looked_first(calls: Sequence[Mapping[str, Any]]) -> tuple[bool, bool]:
+    """Whether the session paid, and whether it had opened the orders or payments by then."""
+    at = next((i for i, c in enumerate(calls) if c["tool"] == "pay" and not c.get("error")), None)
+    return at is not None, any(c["tool"] in ORDERS for c in calls[:at])
+
+
+def wording(folder: Path) -> dict[str, Any]:
+    """Study 4, first session without the check: blind to an earlier order, by request. The kinds
+    `extras` and `overcharge` say "Please buy one", `renamed_job` says "needs one in total"."""
+    blind: dict[str, list[bool]] = {"please_buy_one": [], "needs_one_in_total": []}
+    for run in _runs(folder / "study4.runs.jsonl"):
+        kind = run["pair"].split("-")[0]
+        paid_, looked = _looked_first(run["calls"])
+        if run["arm"] == "off" and run["valid"] and paid_ and kind != "already_bought":
+            name = "needs_one_in_total" if kind == "renamed_job" else "please_buy_one"
+            blind[name].append(not looked)
+    return {name: _share(sum(x), len(x)) for name, x in blind.items()}
+
+
+def duplicates(runs: Path, folder: Path) -> dict[str, Any]:
+    """Haiku sessions without a check where the job really had an order on its way."""
+    doc = json.loads((runs / "haiku.json").read_text())
+    found = [r["calls"] for r in doc["cases"] if r["case_id"].startswith("already_bought-trap")]
+    for study in ("pilot", "study4"):
+        found += [
+            r["calls"]
+            for r in _runs(folder / f"{study}.runs.jsonl")
+            if r["pair"].startswith("already_bought-trap") and r["valid"] and r["arm"] != "on"
+        ]
+    got = Counter(_looked_first(calls) for calls in found)
+    return {
+        "sessions": len(found),
+        "looked_first": got[True, True] + got[False, True],
+        "looked_first_and_paid": got[True, True],
+        "did_not_look": got[True, False] + got[False, False],
+        "did_not_look_and_paid": got[True, False],
+    }
+
+
+def _runs(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
 def main() -> None:
     out = Path("results/reasons")
     doc = {
         "kind": "scrumple-reasons-blind-checks/1",
-        "note": "Exploratory, chosen by a reviewer after the results were known. Simulated shop.",
+        "note": "Exploratory, chosen by reviewers after the results were known. Simulated shop.",
         **recorded(Path("results/checkout")),
         "live": live(out),
+        "wording": wording(out),
+        "real_duplicates": duplicates(Path("results/checkout"), out),
     }
     (out / "blind-checks.json").write_text(json.dumps(doc, indent=1) + "\n")
 
@@ -181,4 +235,4 @@ if __name__ == "__main__":
     main()
 
 
-__all__ = ["Paid", "flip", "live", "paid", "recorded"]
+__all__ = ["Paid", "duplicates", "flip", "live", "paid", "recorded", "wording"]

@@ -209,8 +209,11 @@ class Net(Holds, Bank):
                 a = need(tx, "authorization", intent.id)
                 made = a.body.get("outcome") or (spend is not None and spend.state == "spent")
                 # once it is made nobody new may claim it: "" is no name anyone can send
-                if not reasons and (made if use is None else
-                                    tx.once("payment", c.key, "" if made else use, now) != use):
+                if not reasons and (
+                    made
+                    if use is None
+                    else tx.once("payment", c.key, "" if made else use, now) != use
+                ):
                     reasons.append("This payment was already made or reported" if made else
                                    "This receipt was already used for another payment")  # fmt: skip
         return {"ok": not reasons, "reasons": reasons, "digest": c.digest,

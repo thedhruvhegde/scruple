@@ -1,0 +1,464 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=black!70!green,citecolor=black!70!green,urlcolor=black!70!green]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={Pricing a Guarantee Before the First Loss: What can be said about covering the payments of AI agents}, pdfauthor={Dhruv Hegde}, pdfsubject={Pricing cover for AI agent payments with no loss history}, pdfkeywords={AI agents, payments, guarantee pricing, credibility, sequential monitoring, correlated risk}}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=1pt}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.2ex \@plus .4ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+
+% Every measured number comes from generated/, made by make_numbers.py.
+\input{generated/numbers.tex}
+\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{No value named #1}\fi}
+\makeatletter\newcommand{\rows}[1]{\@@input generated/#1.tex }\makeatother
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{blue1}{HTML}{257DE0}
+\definecolor{blue2}{HTML}{7FB2EE}
+\definecolor{orange1}{HTML}{F47230}
+\definecolor{ink2}{HTML}{666666}
+\pgfplotsset{
+  quiet/.style={axis line style={black!30}, tick style={black!30}, tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\small}, axis lines*=left, clip=false, ymajorgrids, grid style={black!8}},
+  low/.style={blue2, line width=1.2pt, mark=none, densely dashed},
+  mid/.style={blue1, line width=1.4pt, mark=none},
+  high/.style={orange1, line width=1.2pt, mark=none, densely dashdotted},
+  pricepanel/.style={quiet, width=6.5cm, height=5cm, xmin=10, xmax=100000, ymin=.03, ymax=100, ytick={.1,1,10,100}, yticklabels={0.1,1,10,100}, xlabel={Clean payments seen}},
+  racepanel/.style={quiet, width=6.5cm, height=5.2cm, ymin=.03, ymax=180, ytick={.1,1,10,100}, yticklabels={0.1,1,10,100}, xmin=-.15, xmax=2.15, xtick={0,1,2}, xticklabels={at once,7,60}, xlabel={Mean delay of reports, days}},
+  shipped/.style={blue1, line width=1.4pt, mark=*, mark size=2pt},
+  cusum/.style={blue2, line width=1.1pt, mark=square*, mark size=1.8pt, densely dashed, mark options={solid}},
+  review/.style={orange1, line width=1.1pt, mark=triangle*, mark size=2.4pt, mark options={solid}},
+  single/.style={ink2, line width=1.1pt, mark=diamond*, mark size=2.4pt, densely dotted, mark options={solid}},
+}
+\tikzset{tag/.style={font=\footnotesize, inner sep=2pt, text=black}}
+
+\title{Pricing a Guarantee Before the First Loss\\[2pt] {\large\itshape What can be said about covering the payments of AI agents}}
+\author{Dhruv Hegde\\ {\normalsize University of Michigan}\\ {\normalsize\texttt{dhegde@umich.edu}}}
+\date{Preprint, January 1, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Software agents have begun to pay invoices and buy goods. Someone may one day promise to make good the payments an agent gets wrong. What should that promise cost when no record of such losses exists? We describe a price whose parts can be inspected, and a way of running it in shadow: a price for every payment, a record of what would have been paid, and no promise to anyone. All losses in this paper are simulated, and the assumed loss rates are judgements. Four results follow. First, with little data the assumption sets the price: a \$100 payment costs \val{bp.1.500.0} basis points before any evidence and \val{bp.1.500.3000} after 3{,}000 clean payments, and changing the assumed rate by a factor of three moves the second figure between \val{bp.0.33.500.3000} and \val{bp.3.500.3000}. Second, the discount on sandbox tests can be derived from how far the sandbox may differ from live use, and if part of the risk never shows in the sandbox, no number of tests earns more than a fixed credit. Third, customers who share one model fail together: a price set for a fault that raises losses 20 times runs out of money in \val{shock.20x.100x} of years if the fault is 100 times. Fourth, an alarm with a bound on false alarms stops such a fault on a busy model within half a day when losses are reported at once. When reports take 60 days on average, it is slower than a monthly review against the milder fault. A customer who knows the alarm can stay under it. Fixed limits, and not statistics, bound that loss.
+
+\par\smallskip\noindent\textbf{Keywords}\quad AI agents, payments, guarantee pricing, credibility, sequential monitoring, correlated risk
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A company lets a program pay its suppliers. One day the program pays an invoice twice, or sends money to an account that arrived in a forged email. The company that runs the payment check could promise to make such losses good. A promise of that kind has a price, and the usual way to find it is to look at past losses. For payments made by AI agents there is no such record that we know of.
+
+There are two easy mistakes. One is to price from what has been seen: no losses so far, so no charge. The other is to quote a figure with confidence and keep quiet about where it came from. This paper tries to do neither. It asks what can honestly be said about the price before the first loss, and which parts of the answer are evidence, which are arithmetic and which are judgement.
+
+We study a \emph{shadow guarantee}. For every payment that a check approves, a program works out what cover would cost. When a loss is reported, it applies fixed rules and records what would have been paid. Nobody is promised anything and no money moves. The point of the exercise is to have a dated record of prices to compare with what later happens.
+
+\Cref{sec:price} gives a price in five visible parts that never reaches zero. \Cref{sec:sandbox} turns the question ``how much is a sandbox test worth?'' into assumptions that can be checked. \Cref{sec:book} simulates customers who share models. \Cref{sec:alarm} compares four ways to stop cover when losses rise. \Cref{sec:fail} tests the method where its assumptions are false: a wrong prior, a wrong shared fault, customers who choose, and an attacker who adapts.
+
+\paragraph{What this paper does not show.} No real payment has been priced, no claim has been paid and no insurer has reviewed the terms. The loss rates are our judgements. The simulations show how the method behaves \emph{if} the stated assumptions hold, and how it breaks when they do not. They say nothing about how often agents really lose money. A paid promise to cover another party's loss may be regulated as insurance. That is a question for counsel, and we do not address it.
+
+\section{Related work}\label{sec:related}
+
+We could not open every source. Where a description rests only on an abstract or a catalogue record, we say so.
+
+\paragraph{Insuring agents.} \citet{hua2026} propose a settlement standard in which an underwriter prices an agent's job, holds collateral and compensates the user. In their simulation, which they say is not calibrated to real rates, the underwriter goes broke when it charges the expected loss and nothing more. \citet{xu2026} price an agent's work from its recorded steps, in a testbed where the loss model is given. We take up the step before that, when the loss model is itself a guess. \citet{zhu2026} argues that insurers cannot wait for a full claims history, and proposes exposure inventories, event libraries and borrowed severity data. \citet{trout2026} list what an insurance market for agents would need, and name dependence on a few model providers as a threat. \citet{leung2026} code public insurance materials and reach a similar view of model concentration (abstract only).
+
+\paragraph{How agents lose money.} Benchmarks show that agents do make costly errors. \citet{marro2026} report loss rates of 5.6\% to 74.3\% for ten models under attack, \citet{chen2026money} report that nine of twelve models fell for a seller's trap at least once, and \citet{uchibeke2026} finds 140 forbidden transfers in 76{,}842 evaluations without a fixed check and none in 69{,}297 with one (all abstracts only). These are chosen tests. They are not loss rates in ordinary use, and we do not price from them.
+
+\paragraph{Zero events.} If nothing goes wrong in $n$ trials, the 95\% upper limit on the rate is about $3/n$ \citep[described in later sources; we did not open it]{hanley1983}. \citet{winkler2002} argue that such problems call for an informative prior, stated openly (abstract only). That is our position too. Weighting an individual's record against a class rate is \emph{credibility} in actuarial work; \citet[ch.~9]{frees2018} gives the version used here. Discounting older or less relevant data by a fractional weight is a \emph{power prior} \citep[abstract only]{ye2022}. \Cref{sec:sandbox} offers one way to choose that weight.
+
+\paragraph{Shared failure.} Language models tend to make the same errors: \citet{kim2025} study over 350 models and find, on one dataset, that two models agree 60\% of the time when both are wrong. \citet{bommasani2022} study how shared components make the same people fail everywhere (both abstracts only). In cyber insurance, correlation between customers was recognised early as an obstacle \citep[catalogue abstract only]{bohme2006}.
+
+\paragraph{Watching and choosing.} Tests that stay valid however often one looks are surveyed by \citet[abstract only]{ramdas2022}. \citet{shin2022} build change detectors from sums of such tests. Our alarm is a special case of a construction they remark on. CUSUM is due to \citet[catalogue record only]{page1954}. For the line between approving and holding a payment we use conformal risk control \citep{angelopoulos2022} and Learn then Test \citep[abstract only]{angelopoulos2021}. That customers who know their own risk can undermine an insurance market is classical \citep[opening pages only]{rothschild1976}.
+
+\section{What is being priced}\label{sec:setup}
+
+\paragraph{Terms.} A \emph{basis point} (bp) is 0.01\%. The \emph{peril} of a loss is the way it happened. We use five: the same invoice paid twice, a wrong amount, a wrong payee, a payment above the owner's limit, and a payment diverted by an attacker. A payment is \emph{clean} if no loss has been found. Cover pays a share of each loss above a \emph{deductible}, up to a limit. The share the customer keeps is called \emph{coinsurance}. For a loss $X$,
+\begin{equation}\label{eq:covered}
+Y=(1-c)\,\min\{\max(X-d,0),\,L\},
+\end{equation}
+with $c=20\%$, $d=0$ and $L=\$1{,}000$ unless stated. Caps then apply to the yearly total of each customer (\$10{,}000), of everyone on one \emph{agent version}, meaning the same model, prompt and tools (\$50{,}000), and of the whole book (\$100{,}000). All of these terms are our choices.
+
+\paragraph{Which payments count.} Only payments that the check approved, that someone entitled to decide had confirmed in amount and payee, and that were then made unchanged. A claim is settled by fixed rules on the bank's entries and the customer's records. Neither the agent's word nor the customer's own account of the loss is an input. This matters for pricing because a loss must be something two parties can agree happened.
+
+\section{A price that shows its parts}\label{sec:price}
+
+\paragraph{Frequency.} For each peril $j$, let $p_j$ be the chance that an approved payment is lost that way. We start from a Beta prior with mean $m_j$ and \emph{worth} $s$: the assumption counts as much as $s$ payments of evidence. After $n$ payments with $k_j$ losses,
+\begin{equation}\label{eq:post}
+\E[p_j \mid \text{data}] = \frac{m_j s + k_j}{s+n}.
+\end{equation}
+The record therefore gets weight $n/(n+s)$ and the prior the rest. With $k_j=0$ the estimate falls as $n$ grows and never reaches zero. We set $s=500$ and rates of 2, 3, 2, 1 and 2 bp, in the order the perils are listed above. They add up to 10 bp. \emph{These are judgements.} We set them before seeing any loss, because there is none to see.
+
+A worth of 500 at 2 bp is a weaker opinion than it may look. It equals 0.1 prior losses. The standard deviation of the rate under that prior is about 3.2 times its mean, so the prior says ``probably far lower, possibly much higher''.
+
+\paragraph{The price.} For a payment of a given size,
+\begin{equation}\label{eq:price}
+\text{price}=\frac{\text{expected loss}+\text{uncertainty}+\text{shared faults}+\text{capital}}{1-e}.
+\end{equation}
+\begin{itemize}
+\item \emph{Expected loss} is the sum over perils of \cref{eq:post} times the expected payout. Each peril has an assumed share of the payment that is never recovered, from 30\% for a wrong amount to 100\% for a wrong payee.
+\item \emph{Uncertainty} is 1.28 standard deviations of that sum under the posterior. This is a charge for not knowing the rate.
+\item \emph{Shared faults} and \emph{capital} come from the simulated book in \cref{sec:book}: the extra average loss from faults that hit many customers, and a 15\% yearly charge on the money that must stand ready for a 1 in 200 year.
+\item $e=30\%$ is the share kept for expenses and profit.
+\end{itemize}
+For a \$100 payment with no evidence the parts are \val{part.expected_loss}, \val{part.uncertainty}, \val{part.shared_shock}, \val{part.capital} and \val{part.expense} bp, which make \val{part.total} bp. The charge for not knowing is twice the expected loss.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[baseline]
+\begin{loglogaxis}[pricepanel, title={Assumed rate}, ylabel={Price, bp of the payment}]
+\input{generated/fig_rate.tex}
+\node[tag,anchor=west] at (axis cs:104000,.30) {30 bp};
+\node[tag,anchor=west] at (axis cs:104000,.118) {10 bp};
+\node[tag,anchor=west] at (axis cs:104000,.048) {3.3 bp};
+\end{loglogaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline]
+\begin{loglogaxis}[pricepanel, title={Worth of the assumption}]
+\input{generated/fig_worth.tex}
+\node[tag,anchor=west] at (axis cs:104000,.33) {2{,}000};
+\node[tag,anchor=west] at (axis cs:104000,.118) {500};
+\node[tag,anchor=west] at (axis cs:104000,.041) {100};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\textbf{The assumption sets the price.} The price of cover for a \$100 payment after a run of clean payments of the same size. Left: three assumed loss rates, each worth 500 payments. Right: the 10 bp assumption held with three strengths. Both axes are logarithmic. These curves are computed from the formula, not simulated.}\label{fig:price}
+\end{figure}
+
+\paragraph{How long the assumption rules.} \Cref{fig:price} answers this. After 288 clean payments the price is \val{bp.1.500.288} bp. After 3{,}000 it is \val{bp.1.500.3000}. With a third or three times the assumed rate it is \val{bp.0.33.500.3000} or \val{bp.3.500.3000}. The data has not settled the matter, and could not: with no losses in 3{,}000 payments, rates up to \val{zero.3000} bp remain inside the one-sided 95\% limit, and after 288 payments rates up to \val{zero.288} bp do.
+
+It is tempting to say that a stronger prior always means a higher price when no loss has been seen. That holds for the expected loss, which by \cref{eq:post} rises with $s$ whenever $n>0$. It is false for the full price. At $n=0$ a worth of 100, 500 and 2{,}000 gives \val{bp.1.100.0}, \val{bp.1.500.0} and \val{bp.1.2000.0} bp, because a firmer opinion carries less uncertainty to charge for. At $n=3{,}000$ the order is reversed: \val{bp.1.100.3000}, \val{bp.1.500.3000} and \val{bp.1.2000.3000}. So no single choice of $s$ is the cautious one. We recommend printing the price at several.
+
+\paragraph{Cheap evidence.} An early version of our code counted payments and ignored their size. Three thousand payments of two cents, \$60 in all, then earned the same low price for a \$1{,}250 transfer as three thousand transfers of that size: \val{game.3000.same.size} bp instead of \val{game.nothing}. We now give no more credit than the same money would have earned at the size being priced, and the trick leaves the price at \val{game.3000.of.2.cents} bp. This is a rule against gaming. It is not an estimate of how risk varies with size, about which we know nothing.
+
+\section{What is a sandbox test worth?}\label{sec:sandbox}
+
+Tests against simulated shops and banks are cheap, and a new agent has nothing else to show. Counting a test as a payment would be wrong, and ignoring it would waste information. Two simple models show what the right discount depends on. Both treat losses as rare, so that the chance of $N$ clean runs at rate $q$ is $e^{-Nq}$, and both describe the prior of one peril by a gamma distribution with shape $a=ms$ and mean $m$. The \emph{credit} of $N$ clean runs is the number $n$ of clean live payments that would give the same expected live rate. In this model that is the $n$ for which the expected rate equals $a/(s+n)$.
+
+\begin{proposition}[A sandbox that is off by an unknown factor]\label{prop:scaled}
+Let the sandbox loss rate be $q=p\,e^{tZ}$, where $p$ is the live rate and $Z$ is a standard normal variable independent of $p$. Then, as $N\to\infty$,
+\[
+\frac{\text{credit}}{N}\;\longrightarrow\; w=e^{-(a+\frac12)t^2}.
+\]
+\end{proposition}
+\begin{proof}
+Integrating over the gamma prior, and writing $G=s+Ne^{tZ}$,
+\[
+\E[p\mid N\text{ clean runs}]=\frac{\E[p\,e^{-Nq}]}{\E[e^{-Nq}]}=a\,\frac{\E[G^{-(a+1)}]}{\E[G^{-a}]}.
+\]
+Multiply the numerator by $N^{a+1}$ and the denominator by $N^{a}$. Each integrand is at most $e^{-ktZ}$ with $k=a+1$ or $k=a$, and converges to it, so by dominated convergence the expectations tend to $e^{(a+1)^2t^2/2}$ and $e^{a^2t^2/2}$. Hence $N\,\E[p\mid\cdot]\to a\,e^{(a+\frac12)t^2}$. Setting $\E[p\mid\cdot]=a/(s+n)$ and solving for $n$ gives the limit.
+\end{proof}
+
+\begin{proposition}[A sandbox that cannot show some losses]\label{prop:hidden}
+Let $p=v+h$, where $v$ and $h$ are independent gamma variables with the same scale and means $(1-f)m$ and $fm$, and let the sandbox show only losses of the first kind. Then the credit of any number of clean runs is below
+\[
+s\,\frac{1-f}{f}.
+\]
+\end{proposition}
+\begin{proof}
+Clean runs tell us nothing about $h$, so $\E[p\mid\cdot]=(1-f)a/(s+N)+fa/s> fa/s$. The credit $n$ solves $a/(s+n)=\E[p\mid\cdot]$, so $s+n<s/f$.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Credit per clean sandbox run} when the sandbox is off by an unknown factor $e^{tZ}$, for a peril at 2 bp worth 500 payments. The second column is the factor one standard deviation from the middle. Numerical integration for finite $N$; the last column is \cref{prop:scaled}.}\label{tab:transfer}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Runs $N$} & \\
+\cmidrule(lr){3-6}
+$t$ & Factor $e^t$ & 1{,}000 & 10{,}000 & 100{,}000 & 1{,}000{,}000 & Limit \\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two models give different kinds of discount. An unknown \emph{factor} costs a fixed share of every run in the limit, and enough runs still buy any credit (\cref{tab:transfer}). A \emph{blind spot} puts a ceiling on the credit that no number of runs can lift.
+
+Our code uses a weight of one tenth and a ceiling equal to the prior's worth. We chose both by judgement, before deriving these results. The propositions say what the choices amount to. For a peril at 2 bp, a weight of one tenth is right in the limit if $t=\val{t.tenth}$: the sandbox rate is typically wrong by a factor of about \val{t.tenth.factor} in either direction. A ceiling of $s$ is right if half of the live risk never appears in the sandbox. We have no evidence that either figure is correct. But both can be measured once live losses exist, and ``a factor of seven, and half unseen'' is easier to argue with than ``one tenth''. The ceiling does real work. Without it, ten million clean runs, which cost almost nothing, would cut the price of a \$1{,}250 transfer from \val{game.nothing} to \val{game.sandbox.no.ceiling} bp. With it the price is \val{game.sandbox} bp.
+
+Both models assume that the tests were not chosen to look good. An owner who tunes an agent until the sandbox is clean breaks that assumption, and no weight repairs it.
+
+\section{A book of customers who share models}\label{sec:book}
+
+\paragraph{The example book.} Fifty customers each make 20{,}000 payments a year. Sizes are lognormal with a median of about \$55 and a mean of \$\val{mean.payment}, \$\val{volume} million in all. Each customer's loss rate is drawn from a gamma distribution with mean 5 bp and shape 1. A lost payment is lost whole. Everyone uses the same agent version. In one year in five, a shared fault multiplies every customer's loss rate for 14 days: think of a model update that misreads invoices. Apart from the payment limit, the 20\% coinsurance and the customer cap, no limit applies unless stated. We simulate whole years and read off the mean and the \emph{1 in 200 year loss}, which one year in 200 exceeds.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{One simulated book, four kinds of fault.} Covered loss in dollars per year, 40{,}000 simulated years each. Standard errors from simulation in parentheses. They do not cover wrong assumptions.}\label{tab:worked}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Shared fault, in one year of five & Mean loss & 1 in 200 year loss \\
+\midrule
+\rows{worked}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:worked} shows the results. The shared fault moves the mean modestly and the bad year a great deal. For the 20 times case, \cref{eq:price} without the uncertainty charge (the simulation already draws the rates) gives \$\val{price.dollars}, or \val{price.bp} bp of volume. It also gives the two loads used in \cref{sec:price}: shared faults add \val{load.shock} to the expected loss, and the capital is \val{load.capital} times the mean loss.
+
+As a check on the simulator, the mean without a customer cap has a closed form: \$\val{exact.20} for 20 times and \$\val{exact.100} for 100 times. The simulation gives \$\val{nocap.20} (standard error \val{nocap.20.se}) and \$\val{nocap.100} (\val{nocap.100.se}). The spread of rates between customers is an assumption that matters: with everything else fixed, the 1 in 200 year loss is \$\val{shape.same} if all customers have the same rate and \$\val{shape.low} if they differ more (shape 0.5).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[quiet, width=10.5cm, height=4.2cm, xmin=1, xmax=50, ymin=0, ymax=250, xtick={1,2,5,10,50}, xticklabels={1,2,5,10,50}, xlabel={Independent agent versions in a book of 50 customers}, ylabel={1 in 200 year loss, \$1{,}000}]
+\input{generated/fig_versions.tex}
+\node[tag,anchor=west] at (axis cs:3.2,219) {100 times the losses};
+\node[tag,anchor=west] at (axis cs:3.2,117) {20 times the losses};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{\textbf{More customers do not help if they share a model.} The same 50 customers and the same mean loss, spread over more agent versions that fail independently. 20{,}000 simulated years per point. Standard errors are below \$1{,}800.}\label{fig:versions}
+\end{figure}
+
+\paragraph{Diversity.} An insurer's comfort is that many customers average out. \Cref{fig:versions} keeps the customers and the mean loss fixed and changes only how many versions they use. With a fault of 100 times, the 1 in 200 year loss falls from \$\val{v1.100.tail} on one version to \$\val{v50.100.tail} on fifty, and the price from \val{v1.100.bp} to \val{v50.100.bp} bp. This is the most favourable case. Versions here fail independently, and the evidence on language models is that they do not \citep{kim2025}.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{What each limit does when the fault is 100 times.} One term is changed at a time. Dollars per year, 20{,}000 simulated years, standard errors in parentheses. The first row repeats the third case of \cref{tab:worked} with fewer years. The last column is the share of years in which cover ran out for the whole version.}\label{tab:caps}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Terms & Mean loss & 1 in 200 year loss & Ran out \\
+\midrule
+\rows{caps}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Limits.} \Cref{tab:caps} compares the tools. Coinsurance lowers the mean and the bad year by similar shares. Caps act mainly on the bad year, which is where the ignorance is. But a cap does not remove a loss. It hands it back to the customer, in the very year when everyone needs the cover. With our default version cap of \$50{,}000 the example book runs out of cover in \val{default.ranout} of years even with the 20 times fault. A seller must say this plainly. A promise that fails in three years of ten is a different product from the one the word ``guarantee'' suggests.
+
+\section{Stopping when losses rise}\label{sec:alarm}
+
+If a fault is caught early and new cover stops, the bad year shrinks. In \cref{tab:worked} a stop after one day cuts it \val{tail.ratio} times. But that one day was assumed. This section measures it.
+
+\paragraph{The alarm.} Let $p_0$ be a loss rate the book can live with and $p_1$ one it must notice. We use 5 and 50 bp. A lost payment multiplies a score by $p_1/p_0$ and a clean one by $(1-p_1)/(1-p_0)$. Such a score is slow to see a new fault after a long clean run, which has driven it close to zero. So a fresh score starts every $B=1{,}000$ payments, and the alarm watches a weighted sum,
+\begin{equation}\label{eq:score}
+S_n=\sum_{k\ge0} w_k \prod_{i=kB+1}^{n} \Bigl(\frac{p_1}{p_0}\Bigr)^{X_i}\Bigl(\frac{1-p_1}{1-p_0}\Bigr)^{1-X_i},\qquad w_k=\frac{1}{(k+1)(k+2)},
+\end{equation}
+where $X_i=1$ if payment $i$ is lost, and products that have not begun equal 1. New cover stops when $S_n\ge 1/\alpha$. A loss not yet reported counts as clean until it is.
+
+\begin{proposition}\label{prop:alarm}
+If the chance that each payment is lost, given everything before it, is at most $p_0$, then the alarm is ever raised with probability at most $\alpha$, however late losses are reported.
+\end{proposition}
+\begin{proof}
+Given the past, a factor in \cref{eq:score} has expectation $p\,p_1/p_0+(1-p)(1-p_1)/(1-p_0)$ for some $p\le p_0$. This increases in $p$ and equals 1 at $p_0$. So each product is a nonnegative supermartingale from 1, and so is their sum, as the weights add up to 1. Ville's inequality bounds the chance that it ever reaches $1/\alpha$ by $\alpha$. A late report replaces a loss factor by the smaller clean factor for a time, so the score in use is never above the one in the proof.
+\end{proof}
+
+The construction, with weights that add up to one, is described by \citet[Remark 2.7]{shin2022}, who also state its cost: the later the change, the slower the alarm. The part about late reports is a direct consequence of using only losses as bad news. We run one alarm per customer and one per agent version, and divide $\alpha=1\%$ among them so that the bound covers all of them together.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{False alarms in one year at the accepted rate of 5 bp.} \val{false.runs} simulated years per cell. ``None'' means no run, so a true rate up to 0.15\% is not ruled out at the 95\% level. The restarted score is shown with its share of $\alpha$, as used in our code (first version, 25th customer). CUSUM's threshold was set so that it has 1\% here with no delay. The review tests each month at the 1\% level.}\label{tab:false}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{A version, 1{,}000{,}000 payments} & \multicolumn{2}{c}{A customer, 20{,}000 payments} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & No delay & 60 day delay & No delay & 60 day delay \\
+\midrule
+\rows{false}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The comparison.} A fault starts after about 195 clean days and lasts until cover stops. We compare our alarm with a single score that is never restarted, with CUSUM, and with a review every 30 days that stops cover if the month's losses would be exceeded in fewer than 1\% of months at $p_0$. \Cref{tab:false,fig:race} give false alarms and time to stop.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[baseline]
+\begin{semilogyaxis}[racepanel, title={20 times the losses}, ylabel={Mean days until cover stops}]
+\input{generated/fig_race20.tex}
+\end{semilogyaxis}
+\end{tikzpicture}\hspace{2mm}
+\begin{tikzpicture}[baseline]
+\begin{semilogyaxis}[racepanel, title={100 times the losses}]
+\input{generated/fig_race100.tex}
+\node[tag,anchor=west] at (axis cs:2.08,43) {One score};
+\node[tag,anchor=west] at (axis cs:2.08,16) {30 day review};
+\node[tag,anchor=west] at (axis cs:2.08,6.6) {Restarted score};
+\node[tag,anchor=west] at (axis cs:2.08,3.1) {CUSUM};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\textbf{Late reports undo the advantage of a fast alarm.} Mean days from the start of a shared fault until new cover stops, for one agent version with about 2{,}740 payments a day. Delays are exponential. Up to 500 simulated runs per point; runs in which a method raised an alarm before the fault are left out, at most \val{runs.early} of them. The vertical axis is logarithmic. Lines only join the points of one method.}\label{fig:race}
+\end{figure}
+
+With losses reported at once, the restarted score stops a 20 times fault after \val{days.20.0.restarts} days, at a cost of about \val{lost.20.0.restarts} in covered losses. The review takes \val{days.20.0.review} days and \val{lost.20.0.review}. The single score, whose bound is just as good on paper, takes \val{days.20.0.one} days. Restarting is essential.
+
+Delay changes the picture. If reports take 60 days on average, the restarted score needs, against a 20 times fault, \val{days.20.60.restarts} days and the review \val{days.20.60.review}. The review is quicker, at the price of false alarms in \val{review.false.low} to \val{review.false.high} of clean years across our settings. CUSUM is quicker than the restarted score in every setting, and at a 60 day delay it needs about half the time. Its weakness is that its false alarm rate is only what our simulation shows. It has no bound if, for example, volume grows. We kept the bounded rule. Someone who trusts their simulation could fairly choose CUSUM. If every report takes exactly 60 days, no method can react sooner than that, and the restarted score takes \val{days.fixed60} days.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{The bad year with the stop we measured.} The example book when new cover stops after the mean time found in \cref{fig:race} for the restarted score. Faults last at most 14 days. 20{,}000 simulated years, standard errors in parentheses.}\label{tab:stop}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{20 times the losses} & \multicolumn{2}{c}{100 times the losses} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Losses are & Days to stop & 1 in 200 year loss & Days to stop & 1 in 200 year loss \\
+\midrule
+\rows{stop}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:stop} feeds these times back into the book. If losses are known at once, the alarm removes almost all of the harm of a shared fault. With a 60 day delay it does nothing at all against a 20 times fault, which is over before the alarm sounds. Faster news of losses is worth more here than a better statistic. Matching payments with bank entries daily may do more than any formula in this paper. The table uses the mean time to stop, and a full model would draw it at random.
+
+\paragraph{The alarm disagrees with the price.} The alarm accepts 5 bp, and our priors add up to 10. At a steady 10 bp, the rate our own price assumes, an agent version as busy as this one sets off the alarm in \val{steady.version} of years. We report this as an inconsistency between two judgements. Nothing in the data tells us which one to change.
+
+\section{Where the method fails}\label{sec:fail}
+
+\subsection{The prior is wrong}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{A wrong assumed loss rate.} Loss ratio is the mean covered loss over the price. Above 0.70, losses eat into the 30\% kept for expenses and profit; above 1 they exceed the whole price. Left: a fixed price for the example book. Ruin is the share of years in which losses exceed the net price and the capital together (standard error). Right: the price of \cref{sec:price}, updated every 100 payments for \val{learn.people} simulated customers and averaged over three stretches of the year. No shared faults on the right.}\label{tab:wrong}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Fixed price} & \multicolumn{3}{c}{Learning, no delay} & \multicolumn{3}{c}{Learning, 30 day delay} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+True rate & Ratio & Ruin & to 500 & to 5k & to 20k & to 500 & to 5k & to 20k \\
+\midrule
+\rows{wrong}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:wrong} prices a book on one rate and lets it live through another. A fixed price set three times too low is ruinous: losses are \val{fixed.three_times.ratio} times the price and the money runs out in \val{fixed.three_times.ruin} of years. A price that learns does much better. Even in the first 500 payments the loss ratio is \val{learn.three_times.0.first}, because the uncertainty charge is large while little is known.
+
+Late reports spoil part of that. In this experiment a payment counts as clean at once and as lost only when the report arrives, 30 days later on average. The program then sees a clean record that is not clean, lowers its price and asks too little: the ratio is \val{learn.three_times.30.first} and \val{learn.three_times.30.500} in the first two stretches. Even with the \emph{right} prior, the price drops to \val{learnbp.right.30.500} bp in the middle stretch and then rises to \val{learnbp.right.30.5000} as the reports come in. The remedy is to give a payment credit only bit by bit as the time for reporting passes. Our ledger does this. The simulation does not, and shows why it is needed.
+
+A prior that is too high harms the customer and not the seller. At a third of the assumed rate the fixed price charges about five times the losses.
+
+\subsection{The shared fault is worse than assumed}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{A price set for one fault, in a world with another.} The chance of a fault is 20\% a year throughout, unless there is none. Premium in bp of volume, capital in dollars. Ruin as in \cref{tab:wrong}, over 20{,}000 years; none in 20{,}000 leaves a true rate up to \val{none.years}\% possible.}\label{tab:wrongshock}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Priced for & Lived through & Premium & Capital & Loss ratio & Ruin (s.e.) \\
+\midrule
+\rows{wrongshock}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:wrongshock} is the result that worries us most. A seller who assumes independent customers and meets a 20 times fault runs out of money in \val{shock.none.20x} of years. One who allows for 20 times and meets 100 runs out in \val{shock.20x.100x}, which is every year with a fault. Yet the average looks healthy: a loss ratio of \val{shock.20x.100x.ratio}, still below 1. Four good years in five would give no sign. No past data can settle the size of a fault that has not happened. The honest answers are to hold capital for the worse case, which raises the price from \val{shock.20x.20x.bp} to \val{shock.100x.100x.bp} bp, or to cap the promise and say so.
+
+\subsection{Customers choose}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{One price, and only those who think they are risky buy.} ``Error 1'' means that a customer's estimate of their own loss rate has a standard deviation of 1 on the log scale, a typical factor of 2.7. Capital shrinks with volume. A smaller book is also less spread out, so compare each row with the ``nothing'' row of the same size.}\label{tab:selection}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+Who buys & What they know of their own risk & Loss ratio & Ruin (s.e.) \\
+\midrule
+\rows{selection}
+\bottomrule
+\end{tabular}
+\end{table}
+
+If cover is optional, those with the worst agents want it most. In \cref{tab:selection} half of the customers buy, and the loss ratio rises from \val{sel.0.5.100.ratio} when they know nothing of their own risk to \val{sel.0.5.0.ratio} when they know it exactly. With one in five buying it reaches \val{sel.0.2.0.ratio}. Rough knowledge does much of the same harm. The same would hold inside one customer's account: if they can choose which payments to cover, they will choose the doubtful ones. So the shadow record prices every payment, and we would not offer a choice per payment.
+
+\subsection{An attacker who adapts}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[quiet, width=10.5cm, height=4.8cm, xmin=100, xmax=20000, ymin=0, ymax=50, xtick={100,1000,10000}, xticklabels={100,1{,}000,10{,}000}, xlabel={Payments made by the attacker's account}, ylabel={Losses taken without an alarm}]
+\input{generated/fig_attack.tex}
+\addplot[ink2, densely dotted, line width=1pt, domain=100:20000, samples=40] {5e-4*x};
+\draw[black!60, line width=.6pt] (axis cs:100,12.5) -- (axis cs:20000,12.5);
+\node[tag,anchor=south west] at (axis cs:100,12.5) {customer cap reached};
+\node[tag,anchor=west] at (axis cs:20600,51.5) {1{,}000th customer};
+\node[tag,anchor=west] at (axis cs:20600,44) {25th};
+\node[tag,anchor=west] at (axis cs:20600,36.5) {1st};
+\node[tag,anchor=west] at (axis cs:20600,10) {5 bp, accepted};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{\textbf{Staying under the alarm.} The most losses a customer can take, one whenever it would not set off their own alarm. Later customers have a smaller share of $\alpha$ and so a slower alarm. Each loss pays \$\val{attack.each} here. Computed with the alarm's code at eight points per line, with losses reported at once.}\label{fig:attack}
+\end{figure}
+
+\Cref{prop:alarm} limits false alarms. It does not promise that bad behaviour is caught. Suppose a dishonest customer pays an accomplice, calls it a wrong payee, and knows the alarm's code. They take a loss whenever it would not set off their own alarm. \Cref{fig:attack} shows the result: the 25th customer gets \val{attack.25.100} losses within 100 payments and \val{attack.25.20000} within a year of 20{,}000, against an expected 10 at the accepted rate. At \$\val{attack.each} each, \val{attack.cap.losses} losses reach the \$\val{attack.cap} customer cap, which happens somewhere between 2{,}000 and 5{,}000 payments with no alarm. A customer of the example book pays about \$\val{attack.premium} a year. New accounts make it worse. Each one gets a smaller share of $\alpha$, so the 1{,}000th customer gets \val{attack.1000.100} losses in their first 100 payments, and \val{attack.accounts} accounts that each reach their cap use up the version's \$50{,}000. The alarm for the whole version would see some of this; we did not simulate it.
+
+This loss is bounded by the caps, by rules that demand evidence from the bank and from records the customer cannot edit afterwards, and by knowing who the customers are. The statistics do not bound it.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Choosing when to hold a payment, aiming at 10 bp of bad approvals.} \val{cut.sets} simulated calibration sets per row. The risk is the average true rate of bad approvals per payment submitted, with its standard error. ``Over'' is the share of sets whose cut exceeds 10 bp. In the last column an attacker makes 0.5\% of payments score just below the cut.}\label{tab:thresholds}
+\begin{tabular}{@{}rlrrrr@{}}
+\toprule
+Past payments & Rule & Approved & Risk, bp (s.e.) & Over & Attacked, bp \\
+\midrule
+\rows{thresholds}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The same lesson holds one step earlier, where a risk score decides which payments to approve. Two methods choose the cut with a guarantee. Conformal risk control keeps the \emph{average} rate of bad approvals below a target. Learn then Test keeps \emph{this} cut below it with 95\% confidence. Both must refuse when there is too little data, and the numbers are sobering: with a 10 bp target the first needs 999 past payments of known outcome and the second \val{ltt.need}, even if none of them was bad. \Cref{tab:thresholds} uses a made-up score whose true risk is known. Both keep their promise within simulation error. Without the correction the average risk with 2{,}000 payments is \val{cut.plug.2000} bp. With the conformal rule it is \val{cut.conformal.2000}, although \val{over.conformal.2000} of single cuts are still over. Then an attacker who can place 0.5\% of payments just under the line raises every rule to \val{bad.learn.20000} bp or more. The guarantees assume that new payments resemble old ones, and an attacker sees to it that they do not. So checks of the payee, of the owner's limit and for duplicates must remain fixed rules outside the score.
+
+\section{What can honestly be said}\label{sec:honest}
+
+Before the first loss, a seller can state the following, and each statement can be checked.
+\begin{enumerate}
+\item \emph{The price and its assumptions}, side by side, at several strengths of the prior. With a few hundred clean payments, the price is mostly the assumption.
+\item \emph{The most that can be lost}, per payment, customer, version and book. These hold whatever the loss rates are, as long as the caps are enforced.
+\item \emph{How often the caps would leave customers uncovered}, under stated faults.
+\item \emph{The false alarm rate} of the stopping rule, which has a bound, and the time to stop, which depends on how late losses are reported.
+\item \emph{What sandbox evidence was counted}, at what weight, and what that weight assumes.
+\end{enumerate}
+They cannot state the loss rate of agent payments, the size of a shared fault, or the chance of ruin. What looks like a 1 in 200 year in our tables is 1 in 200 \emph{of the years we imagined}.
+
+The use of a shadow record is that these statements can be found wrong later. A seller who is wrong by a factor of three learns that from the record instead of from ruin.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{Everything is simulated}, on one family of made-up books. We did not fit any input to data. Fraud rates are published for cards and bank transfers. We could not open those sources to check them, and none that we know of measures agents, so we left them out.
+\item \textbf{Losses are all or nothing} in the book, sizes are lognormal, and volume is steady. The payment limit makes the far tail of sizes matter less. Without a limit, the results would depend on it heavily.
+\item \textbf{Perils are treated as independent} in the uncertainty charge. An agent that gets payees wrong probably gets amounts wrong too, so the charge is probably too low.
+\item \textbf{A shared fault has one shape}: a sudden start, a fixed length and the same multiple for everyone. A slow drift would be harder to see. Common suppliers or a common attacker would add correlation that we do not model.
+\item \textbf{The price learns one customer at a time.} With many customers one could estimate the spread between them and choose $s$ from data. With none, that is not possible.
+\item \textbf{The attacker is limited} to the schemes in \cref{sec:fail}. We did not search for the best attack.
+\item \textbf{The author builds the product} that this price is meant for, and has an interest in a guarantee appearing possible. The code, settings and results are in the repository so that others can look for errors.
+\end{itemize}
+
+\section{Conclusion}\label{sec:conclusion}
+
+A guarantee on the payments of AI agents can be priced before the first loss, in the sense that a number can be computed whose parts are visible and which never pretends that zero losses mean zero risk. In our examples that number is mostly assumption for the first few hundred payments, and the part that could ruin the seller, a fault shared by everyone on one model, is assumption throughout. Statistics help us learn from clean payments and notice a change, if losses are reported quickly. Against attackers and a fault of unknown size, what holds is a fixed limit, clearly stated. Until real losses have been compared with prices written down in advance, the right amount to promise is nothing, and the right thing to do is to keep the record.
+
+\section*{Reproducing the results}
+
+\begin{sloppypar}
+The code is in the package \texttt{scruple.cover}. The experiments run with \texttt{python -m scruple.cover.experiments all} and write to \path{results/cover/}. The runs made only for this paper are in \path{docs/paper/cover/extra.py}, with their output in \path{data/extra.json} beside it. Every measured number, table row and curve is written into this text by \texttt{make\_numbers.py} from those files. The random seed is fixed.
+\end{sloppypar}
+
+\section*{Acknowledgements and disclosure}
+
+AI tools were used for the code, the experiments and the drafting of this paper. The author develops Scrumple, the payment software in which this shadow price runs. Scrumple offers no cover, and nothing here is an offer of any.
+
+{\footnotesize\setlength{\bibsep}{2pt}
+\bibliographystyle{plainnat}
+\bibliography{cover}
+}
+\end{document}

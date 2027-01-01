@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from scruple.integrations.signing import LinkSigner
 from scruple.net.model import Caller
 from scruple.net.service import Net
@@ -189,3 +191,67 @@ def test_a_yes_is_worth_nothing_once_the_mandate_is_revoked(w: World) -> None:
     w.net.revoke(OWNER, "m1")
     answer = w.ask(amount=30_000)
     assert (answer["status"], answer["fresh"]) == ("stopped", False)
+
+
+@pytest.mark.parametrize("change", ["account", "closed", "limit"])
+def test_a_yes_the_agent_has_not_heard_is_checked_again(w: World, change: str) -> None:
+    w.net.approve(ANA, w.held())
+    w.at += MINUTE
+    if change == "account":
+        w.payee(account="GB11NEW00000000012345")
+    elif change == "closed":
+        w.net.put_record(ERP, "payee", "s1", {"name": "Oak Furniture", "active": False})
+    else:
+        w.mandate(per_payment_minor=100, ask_over_minor=None, two_over=None)
+    answer = w.ask(amount=30_000)
+    assert (answer["status"], answer["fresh"]) == ("stopped", False)
+
+
+def test_a_yes_that_still_holds_is_signed_once(w: World) -> None:
+    w.net.approve(ANA, w.held())
+    signed = w.net.authorization(ANA, "p1")["receipt"]
+    answer = w.ask(amount=30_000)
+    assert (answer["receipt"], answer["fresh"]) == (signed, True)
+
+
+def test_a_yes_lasts_a_day_and_ends_with_a_release(w: World) -> None:
+    w.net.approve(ANA, w.held())
+    w.at += DAY
+    assert w.ask(amount=30_000)["status"] == "held"
+    w.net.approve(ANA, w.net.holds(ANA)["items"][0]["id"])
+    assert w.ask(amount=30_000)["fresh"]
+    w.at += 11 * MINUTE
+    w.net.release(BEN, "p1", "Cancelled, do not pay")
+    assert w.ask(amount=30_000)["status"] == "held"
+
+
+def test_two_people_have_to_accept_the_same_problem(w: World) -> None:
+    w.net.put_record(ERP, "invoice", "INV-other", {"payee": "s1", "currency": "USD",
+                     "total_minor": 1})  # fmt: skip
+    hold = w.held(amount=45_000)
+    w.net.approve(ANA, hold, ["approval"])
+    with refused("bad_facts"):
+        w.net.approve(BEN, hold, ["reference"])
+    assert w.net.approve(BEN, hold)["state"] == "overtaken"  # nobody else accepted the reference
+
+
+def test_a_second_id_shows_what_was_turned_down_before(w: World) -> None:
+    w.net.reject(ANA, w.held("p1", reference="INV-5"), "fraud")
+    again = w.net.hold(BEN, w.held("p2", reference="inv 5"))
+    assert again["turned_down"] == ["p1: ana turned this payment down: fraud"]
+    assert w.net.hold(BEN, w.held("p3"))["turned_down"] == []
+
+
+def test_a_hold_that_ran_out_is_listed_as_expired_at_once(w: World) -> None:
+    hold = w.held()
+    w.at += DAY
+    assert [h["id"] for h in w.net.holds(ANA, state="expired")["items"]] == [hold]
+
+
+def test_a_name_too_long_for_a_link_is_refused_when_the_link_is_made(w: World) -> None:
+    hold = w.held()
+    assert w.net.open_link(w.net.link(OWNER, hold, "a" * 200))["id"] == hold
+    with refused("bad_input"):
+        w.net.link(OWNER, hold, "a" * 201)
+    with refused("self_approval"):
+        w.net.release(Caller("acme", " Buyer "), "p1")

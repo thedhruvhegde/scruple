@@ -279,7 +279,7 @@ def test_asking_for_help_runs_nothing(
 ) -> None:
     monkeypatch.setattr("sys.argv", ["x", "--help"])
     with pytest.raises(SystemExit):
-        runpy.run_path(script.__file__, run_name="__main__")
+        runpy.run_module(script.__name__, run_name="__main__")
     assert "usage" in capsys.readouterr().out
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from typing import Any
 
@@ -18,6 +19,7 @@ def check(project: Project, names: Sequence[str] = ()) -> list[tuple[Tool, Ran]]
     if not project.targets:
         raise CliError("scrumple.json names no tools. Run `scrumple init`.")
     out = []
+    logging.getLogger("scrumple").addHandler(logging.NullHandler())  # the cases go wrong on purpose
     for target in project.targets:
         tool = project.tool(target)
         policy = getattr(tool.gate.pay, "policy", Policy())

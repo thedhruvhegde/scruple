@@ -131,9 +131,13 @@ def test_a_route_refuses_every_key_without_its_permission(route: tuple[str, str]
 def test_a_statement_for_one_company_does_not_speak_to_another() -> None:
     w, _ = acme()
     term = Term("amount", "is", 4_200, "payee", text="The cart is 42.00")
-    said = sign(SELLER, Subject("payee", "chairs"), [term], now=NOW).to_dict()
+    said = sign(SELLER, Subject("payee", "chairs"), [term], now=NOW, audience="acme").to_dict()
     body = {"payer": "globex-2", "statement": said}
     unknown_payer = w.call("", "POST", "/v1/statements", body)
     not_trusted = w.call("", "POST", "/v1/statements", body | {"payer": "globex"})
     assert unknown_payer == not_trusted and unknown_payer[0] in (403, 404)
     w.ok("", "POST", "/v1/statements", body | {"payer": "acme"})
+    # globex trusts the same seller, and has a supplier with the same id
+    w.ok("owner", "PUT", f"/v1/trust/{SELLER.kid}", TRUST, tenant="globex")
+    replayed = w.call("", "POST", "/v1/statements", body | {"payer": "globex"})
+    assert replayed == not_trusted

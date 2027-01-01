@@ -1,0 +1,2857 @@
+{
+ "simulated": true,
+ "notice": "Simulated. Not an offer of cover.",
+ "seed": 20270101,
+ "years": 20000,
+ "prices": {
+  "rows": [
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 0,
+    "bp": 21.639,
+    "expected_bp": 1.6533
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 10,
+    "bp": 19.679,
+    "expected_bp": 1.503
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 13,
+    "bp": 19.159,
+    "expected_bp": 1.4631
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 18,
+    "bp": 18.35,
+    "expected_bp": 1.4011
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 24,
+    "bp": 17.465,
+    "expected_bp": 1.3333
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 32,
+    "bp": 16.41,
+    "expected_bp": 1.2525
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 42,
+    "bp": 15.258,
+    "expected_bp": 1.1643
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 56,
+    "bp": 13.892,
+    "expected_bp": 1.0598
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 75,
+    "bp": 12.388,
+    "expected_bp": 0.94476
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 100,
+    "bp": 10.843,
+    "expected_bp": 0.82667
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 133,
+    "bp": 9.3097,
+    "expected_bp": 0.70959
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 178,
+    "bp": 7.8051,
+    "expected_bp": 0.59473
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 237,
+    "bp": 6.4404,
+    "expected_bp": 0.49061
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 288,
+    "bp": 5.5948,
+    "expected_bp": 0.42612
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 316,
+    "bp": 5.2186,
+    "expected_bp": 0.39744
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 422,
+    "bp": 4.1597,
+    "expected_bp": 0.31673
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 562,
+    "bp": 3.2806,
+    "expected_bp": 0.24975
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 750,
+    "bp": 2.5554,
+    "expected_bp": 0.19451
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 1000,
+    "bp": 1.9748,
+    "expected_bp": 0.1503
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 1334,
+    "bp": 1.515,
+    "expected_bp": 0.1153
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 1778,
+    "bp": 1.1569,
+    "expected_bp": 0.08804
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 2371,
+    "bp": 0.87932,
+    "expected_bp": 0.066911
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 3000,
+    "bp": 0.70093,
+    "expected_bp": 0.053336
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 3162,
+    "bp": 0.66613,
+    "expected_bp": 0.050686
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 4217,
+    "bp": 0.50336,
+    "expected_bp": 0.038302
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 5623,
+    "bp": 0.37971,
+    "expected_bp": 0.028892
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 7499,
+    "bp": 0.28597,
+    "expected_bp": 0.02176
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 10000,
+    "bp": 0.21517,
+    "expected_bp": 0.016373
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 13335,
+    "bp": 0.16176,
+    "expected_bp": 0.012308
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 17783,
+    "bp": 0.12153,
+    "expected_bp": 0.009249
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 23714,
+    "bp": 0.091259,
+    "expected_bp": 0.006944
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 31623,
+    "bp": 0.068513,
+    "expected_bp": 0.005215
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 42170,
+    "bp": 0.051418,
+    "expected_bp": 0.003913
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 56234,
+    "bp": 0.038583,
+    "expected_bp": 0.002938
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 74989,
+    "bp": 0.02895,
+    "expected_bp": 0.002205
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 100,
+    "clean": 100000,
+    "bp": 0.021715,
+    "expected_bp": 0.001653
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 0,
+    "bp": 11.431,
+    "expected_bp": 1.6533
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 10,
+    "bp": 11.207,
+    "expected_bp": 1.6209
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 13,
+    "bp": 11.141,
+    "expected_bp": 1.6114
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 18,
+    "bp": 11.034,
+    "expected_bp": 1.5959
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 24,
+    "bp": 10.908,
+    "expected_bp": 1.5776
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 32,
+    "bp": 10.744,
+    "expected_bp": 1.5539
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 42,
+    "bp": 10.546,
+    "expected_bp": 1.5252
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 56,
+    "bp": 10.28,
+    "expected_bp": 1.4868
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 75,
+    "bp": 9.9408,
+    "expected_bp": 1.4377
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 100,
+    "bp": 9.5268,
+    "expected_bp": 1.3778
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 133,
+    "bp": 9.0305,
+    "expected_bp": 1.306
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 178,
+    "bp": 8.4314,
+    "expected_bp": 1.2193
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 237,
+    "bp": 7.7568,
+    "expected_bp": 1.1217
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 288,
+    "bp": 7.255,
+    "expected_bp": 1.0491
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 316,
+    "bp": 7.0062,
+    "expected_bp": 1.0131
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 422,
+    "bp": 6.201,
+    "expected_bp": 0.8966
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 562,
+    "bp": 5.3839,
+    "expected_bp": 0.77841
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 750,
+    "bp": 4.5744,
+    "expected_bp": 0.66134
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 1000,
+    "bp": 3.8122,
+    "expected_bp": 0.55111
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 1334,
+    "bp": 3.1181,
+    "expected_bp": 0.45075
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 1778,
+    "bp": 2.5104,
+    "expected_bp": 0.36289
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 2371,
+    "bp": 1.992,
+    "expected_bp": 0.28794
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 3000,
+    "bp": 1.634,
+    "expected_bp": 0.23619
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 3162,
+    "bp": 1.5617,
+    "expected_bp": 0.22574
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 4217,
+    "bp": 1.2125,
+    "expected_bp": 0.17525
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 5623,
+    "bp": 0.93408,
+    "expected_bp": 0.13501
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 7499,
+    "bp": 0.71502,
+    "expected_bp": 0.10335
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 10000,
+    "bp": 0.54472,
+    "expected_bp": 0.078732
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 13335,
+    "bp": 0.41342,
+    "expected_bp": 0.059754
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 17783,
+    "bp": 0.31284,
+    "expected_bp": 0.045217
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 23714,
+    "bp": 0.23621,
+    "expected_bp": 0.034141
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 31623,
+    "bp": 0.17806,
+    "expected_bp": 0.025737
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 42170,
+    "bp": 0.13405,
+    "expected_bp": 0.019376
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 56234,
+    "bp": 0.10083,
+    "expected_bp": 0.014575
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 74989,
+    "bp": 0.075776,
+    "expected_bp": 0.010953
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 500,
+    "clean": 100000,
+    "bp": 0.05692,
+    "expected_bp": 0.008229
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 0,
+    "bp": 7.2748,
+    "expected_bp": 1.6533
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 10,
+    "bp": 7.2386,
+    "expected_bp": 1.6451
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 13,
+    "bp": 7.2278,
+    "expected_bp": 1.6427
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 18,
+    "bp": 7.2099,
+    "expected_bp": 1.6386
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 24,
+    "bp": 7.1886,
+    "expected_bp": 1.6337
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 32,
+    "bp": 7.1603,
+    "expected_bp": 1.6273
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 42,
+    "bp": 7.1252,
+    "expected_bp": 1.6193
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 56,
+    "bp": 7.0767,
+    "expected_bp": 1.6083
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 75,
+    "bp": 7.0119,
+    "expected_bp": 1.5936
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 100,
+    "bp": 6.9284,
+    "expected_bp": 1.5746
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 133,
+    "bp": 6.8213,
+    "expected_bp": 1.5502
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 178,
+    "bp": 6.6804,
+    "expected_bp": 1.5182
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 237,
+    "bp": 6.5042,
+    "expected_bp": 1.4782
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 288,
+    "bp": 6.3592,
+    "expected_bp": 1.4452
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 316,
+    "bp": 6.2824,
+    "expected_bp": 1.4278
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 422,
+    "bp": 6.0075,
+    "expected_bp": 1.3653
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 562,
+    "bp": 5.6792,
+    "expected_bp": 1.2907
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 750,
+    "bp": 5.291,
+    "expected_bp": 1.2024
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 1000,
+    "bp": 4.8501,
+    "expected_bp": 1.1022
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 1334,
+    "bp": 4.3643,
+    "expected_bp": 0.99181
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 1778,
+    "bp": 3.8514,
+    "expected_bp": 0.87525
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 2371,
+    "bp": 3.329,
+    "expected_bp": 0.7565
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 3000,
+    "bp": 2.9102,
+    "expected_bp": 0.66134
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 3162,
+    "bp": 2.8189,
+    "expected_bp": 0.64058
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 4217,
+    "bp": 2.3406,
+    "expected_bp": 0.53188
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 5623,
+    "bp": 1.9089,
+    "expected_bp": 0.43378
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 7499,
+    "bp": 1.5319,
+    "expected_bp": 0.34811
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 10000,
+    "bp": 1.2126,
+    "expected_bp": 0.27556
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 13335,
+    "bp": 0.94892,
+    "expected_bp": 0.21563
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 17783,
+    "bp": 0.73558,
+    "expected_bp": 0.16715
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 23714,
+    "bp": 0.56591,
+    "expected_bp": 0.12859
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 31623,
+    "bp": 0.4328,
+    "expected_bp": 0.098348
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 42170,
+    "bp": 0.32946,
+    "expected_bp": 0.074866
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 56234,
+    "bp": 0.24989,
+    "expected_bp": 0.056784
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 74989,
+    "bp": 0.18902,
+    "expected_bp": 0.042952
+   },
+   {
+    "times_rate": 0.33333,
+    "worth": 2000,
+    "clean": 100000,
+    "bp": 0.14267,
+    "expected_bp": 0.03242
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 0,
+    "bp": 41.424,
+    "expected_bp": 4.96
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 10,
+    "bp": 37.671,
+    "expected_bp": 4.5091
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 13,
+    "bp": 36.675,
+    "expected_bp": 4.3894
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 18,
+    "bp": 35.126,
+    "expected_bp": 4.2034
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 24,
+    "bp": 33.432,
+    "expected_bp": 4.0
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 32,
+    "bp": 31.412,
+    "expected_bp": 3.7576
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 42,
+    "bp": 29.206,
+    "expected_bp": 3.493
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 56,
+    "bp": 26.591,
+    "expected_bp": 3.1795
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 75,
+    "bp": 23.711,
+    "expected_bp": 2.8343
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 100,
+    "bp": 20.753,
+    "expected_bp": 2.48
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 133,
+    "bp": 17.818,
+    "expected_bp": 2.1288
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 178,
+    "bp": 14.938,
+    "expected_bp": 1.7842
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 237,
+    "bp": 12.326,
+    "expected_bp": 1.4718
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 288,
+    "bp": 10.707,
+    "expected_bp": 1.2784
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 316,
+    "bp": 9.9874,
+    "expected_bp": 1.1923
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 422,
+    "bp": 7.9609,
+    "expected_bp": 0.9502
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 562,
+    "bp": 6.2783,
+    "expected_bp": 0.74925
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 750,
+    "bp": 4.8903,
+    "expected_bp": 0.58353
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 1000,
+    "bp": 3.7793,
+    "expected_bp": 0.45091
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 1334,
+    "bp": 2.8993,
+    "expected_bp": 0.34589
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 1778,
+    "bp": 2.214,
+    "expected_bp": 0.26411
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 2371,
+    "bp": 1.6827,
+    "expected_bp": 0.20073
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 3000,
+    "bp": 1.3414,
+    "expected_bp": 0.16
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 3162,
+    "bp": 1.2748,
+    "expected_bp": 0.15206
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 4217,
+    "bp": 0.96325,
+    "expected_bp": 0.1149
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 5623,
+    "bp": 0.72662,
+    "expected_bp": 0.08667
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 7499,
+    "bp": 0.54725,
+    "expected_bp": 0.065274
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 10000,
+    "bp": 0.41175,
+    "expected_bp": 0.049111
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 13335,
+    "bp": 0.30955,
+    "expected_bp": 0.036922
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 17783,
+    "bp": 0.23256,
+    "expected_bp": 0.02774
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 23714,
+    "bp": 0.17464,
+    "expected_bp": 0.02083
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 31623,
+    "bp": 0.1311,
+    "expected_bp": 0.015637
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 42170,
+    "bp": 0.098392,
+    "expected_bp": 0.011737
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 56234,
+    "bp": 0.073832,
+    "expected_bp": 0.008809
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 74989,
+    "bp": 0.055389,
+    "expected_bp": 0.006607
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 100,
+    "clean": 100000,
+    "bp": 0.041553,
+    "expected_bp": 0.004958
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 0,
+    "bp": 23.744,
+    "expected_bp": 4.96
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 10,
+    "bp": 23.279,
+    "expected_bp": 4.8627
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 13,
+    "bp": 23.143,
+    "expected_bp": 4.8343
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 18,
+    "bp": 22.92,
+    "expected_bp": 4.7876
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 24,
+    "bp": 22.657,
+    "expected_bp": 4.7328
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 32,
+    "bp": 22.317,
+    "expected_bp": 4.6617
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 42,
+    "bp": 21.905,
+    "expected_bp": 4.5756
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 56,
+    "bp": 21.354,
+    "expected_bp": 4.4604
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 75,
+    "bp": 20.649,
+    "expected_bp": 4.313
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 100,
+    "bp": 19.789,
+    "expected_bp": 4.1333
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 133,
+    "bp": 18.758,
+    "expected_bp": 3.9179
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 178,
+    "bp": 17.514,
+    "expected_bp": 3.6578
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 237,
+    "bp": 16.112,
+    "expected_bp": 3.365
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 288,
+    "bp": 15.07,
+    "expected_bp": 3.1472
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 316,
+    "bp": 14.553,
+    "expected_bp": 3.0392
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 422,
+    "bp": 12.88,
+    "expected_bp": 2.6898
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 562,
+    "bp": 11.183,
+    "expected_bp": 2.3352
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 750,
+    "bp": 9.5015,
+    "expected_bp": 1.984
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 1000,
+    "bp": 7.9183,
+    "expected_bp": 1.6533
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 1334,
+    "bp": 6.4765,
+    "expected_bp": 1.3522
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 1778,
+    "bp": 5.2144,
+    "expected_bp": 1.0887
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 2371,
+    "bp": 4.1375,
+    "expected_bp": 0.86381
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 3000,
+    "bp": 3.394,
+    "expected_bp": 0.70857
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 3162,
+    "bp": 3.2439,
+    "expected_bp": 0.67723
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 4217,
+    "bp": 2.5184,
+    "expected_bp": 0.52576
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 5623,
+    "bp": 1.9401,
+    "expected_bp": 0.40503
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 7499,
+    "bp": 1.4851,
+    "expected_bp": 0.31004
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 10000,
+    "bp": 1.1314,
+    "expected_bp": 0.23619
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 13335,
+    "bp": 0.85869,
+    "expected_bp": 0.17926
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 17783,
+    "bp": 0.64978,
+    "expected_bp": 0.13565
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 23714,
+    "bp": 0.49063,
+    "expected_bp": 0.10242
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 31623,
+    "bp": 0.36984,
+    "expected_bp": 0.077206
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 42170,
+    "bp": 0.27842,
+    "expected_bp": 0.058123
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 56234,
+    "bp": 0.20941,
+    "expected_bp": 0.043715
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 74989,
+    "bp": 0.15738,
+    "expected_bp": 0.032854
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 500,
+    "clean": 100000,
+    "bp": 0.11822,
+    "expected_bp": 0.024681
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 0,
+    "bp": 16.547,
+    "expected_bp": 4.96
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 10,
+    "bp": 16.464,
+    "expected_bp": 4.9353
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 13,
+    "bp": 16.44,
+    "expected_bp": 4.928
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 18,
+    "bp": 16.399,
+    "expected_bp": 4.9158
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 24,
+    "bp": 16.35,
+    "expected_bp": 4.9012
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 32,
+    "bp": 16.286,
+    "expected_bp": 4.8819
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 42,
+    "bp": 16.206,
+    "expected_bp": 4.858
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 56,
+    "bp": 16.096,
+    "expected_bp": 4.8249
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 75,
+    "bp": 15.949,
+    "expected_bp": 4.7807
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 100,
+    "bp": 15.759,
+    "expected_bp": 4.7238
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 133,
+    "bp": 15.515,
+    "expected_bp": 4.6507
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 178,
+    "bp": 15.194,
+    "expected_bp": 4.5546
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 237,
+    "bp": 14.794,
+    "expected_bp": 4.4345
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 288,
+    "bp": 14.464,
+    "expected_bp": 4.3357
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 316,
+    "bp": 14.289,
+    "expected_bp": 4.2832
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 422,
+    "bp": 13.664,
+    "expected_bp": 4.0958
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 562,
+    "bp": 12.917,
+    "expected_bp": 3.872
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 750,
+    "bp": 12.034,
+    "expected_bp": 3.6073
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 1000,
+    "bp": 11.032,
+    "expected_bp": 3.3067
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 1334,
+    "bp": 9.9265,
+    "expected_bp": 2.9754
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 1778,
+    "bp": 8.76,
+    "expected_bp": 2.6257
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 2371,
+    "bp": 7.5717,
+    "expected_bp": 2.2695
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 3000,
+    "bp": 6.6192,
+    "expected_bp": 1.984
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 3162,
+    "bp": 6.4115,
+    "expected_bp": 1.9217
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 4217,
+    "bp": 5.3235,
+    "expected_bp": 1.5956
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 5623,
+    "bp": 4.3417,
+    "expected_bp": 1.3013
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 7499,
+    "bp": 3.4843,
+    "expected_bp": 1.0443
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 10000,
+    "bp": 2.7581,
+    "expected_bp": 0.82667
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 13335,
+    "bp": 2.1583,
+    "expected_bp": 0.64689
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 17783,
+    "bp": 1.673,
+    "expected_bp": 0.50144
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 23714,
+    "bp": 1.2872,
+    "expected_bp": 0.38578
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 31623,
+    "bp": 0.98438,
+    "expected_bp": 0.29504
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 42170,
+    "bp": 0.74934,
+    "expected_bp": 0.22459
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 56234,
+    "bp": 0.56837,
+    "expected_bp": 0.17035
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 74989,
+    "bp": 0.42991,
+    "expected_bp": 0.12885
+   },
+   {
+    "times_rate": 1.0,
+    "worth": 2000,
+    "clean": 100000,
+    "bp": 0.3245,
+    "expected_bp": 0.097257
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 0,
+    "bp": 83.577,
+    "expected_bp": 14.88
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 10,
+    "bp": 76.003,
+    "expected_bp": 13.527
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 13,
+    "bp": 73.992,
+    "expected_bp": 13.168
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 18,
+    "bp": 70.866,
+    "expected_bp": 12.61
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 24,
+    "bp": 67.446,
+    "expected_bp": 12.0
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 32,
+    "bp": 63.37,
+    "expected_bp": 11.273
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 42,
+    "bp": 58.918,
+    "expected_bp": 10.479
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 56,
+    "bp": 53.642,
+    "expected_bp": 9.5385
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 75,
+    "bp": 47.83,
+    "expected_bp": 8.5029
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 100,
+    "bp": 41.862,
+    "expected_bp": 7.44
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 133,
+    "bp": 35.942,
+    "expected_bp": 6.3863
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 178,
+    "bp": 30.131,
+    "expected_bp": 5.3525
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 237,
+    "bp": 24.862,
+    "expected_bp": 4.4154
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 288,
+    "bp": 21.597,
+    "expected_bp": 3.8351
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 316,
+    "bp": 20.144,
+    "expected_bp": 3.5769
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 422,
+    "bp": 16.056,
+    "expected_bp": 2.8506
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 562,
+    "bp": 12.663,
+    "expected_bp": 2.2477
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 750,
+    "bp": 9.8631,
+    "expected_bp": 1.7506
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 1000,
+    "bp": 7.6222,
+    "expected_bp": 1.3527
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 1334,
+    "bp": 5.8473,
+    "expected_bp": 1.0377
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 1778,
+    "bp": 4.4651,
+    "expected_bp": 0.79234
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 2371,
+    "bp": 3.3937,
+    "expected_bp": 0.60219
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 3000,
+    "bp": 2.7052,
+    "expected_bp": 0.48
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 3162,
+    "bp": 2.5709,
+    "expected_bp": 0.45616
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 4217,
+    "bp": 1.9427,
+    "expected_bp": 0.34469
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 5623,
+    "bp": 1.4654,
+    "expected_bp": 0.26001
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 7499,
+    "bp": 1.1037,
+    "expected_bp": 0.19582
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 10000,
+    "bp": 0.83039,
+    "expected_bp": 0.14733
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 13335,
+    "bp": 0.62426,
+    "expected_bp": 0.11076
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 17783,
+    "bp": 0.469,
+    "expected_bp": 0.083211
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 23714,
+    "bp": 0.3522,
+    "expected_bp": 0.062488
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 31623,
+    "bp": 0.26439,
+    "expected_bp": 0.046907
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 42170,
+    "bp": 0.19842,
+    "expected_bp": 0.035205
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 56234,
+    "bp": 0.14889,
+    "expected_bp": 0.026417
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 74989,
+    "bp": 0.1117,
+    "expected_bp": 0.019819
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 100,
+    "clean": 100000,
+    "bp": 0.083795,
+    "expected_bp": 0.014868
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 0,
+    "bp": 52.961,
+    "expected_bp": 14.88
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 10,
+    "bp": 51.923,
+    "expected_bp": 14.588
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 13,
+    "bp": 51.62,
+    "expected_bp": 14.503
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 18,
+    "bp": 51.122,
+    "expected_bp": 14.363
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 24,
+    "bp": 50.537,
+    "expected_bp": 14.198
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 32,
+    "bp": 49.777,
+    "expected_bp": 13.985
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 42,
+    "bp": 48.86,
+    "expected_bp": 13.727
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 56,
+    "bp": 47.63,
+    "expected_bp": 13.381
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 75,
+    "bp": 46.057,
+    "expected_bp": 12.939
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 100,
+    "bp": 44.139,
+    "expected_bp": 12.4
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 133,
+    "bp": 41.839,
+    "expected_bp": 11.754
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 178,
+    "bp": 39.063,
+    "expected_bp": 10.973
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 237,
+    "bp": 35.937,
+    "expected_bp": 10.095
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 288,
+    "bp": 33.612,
+    "expected_bp": 9.4416
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 316,
+    "bp": 32.459,
+    "expected_bp": 9.1176
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 422,
+    "bp": 28.729,
+    "expected_bp": 8.0694
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 562,
+    "bp": 24.943,
+    "expected_bp": 7.0057
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 750,
+    "bp": 21.192,
+    "expected_bp": 5.952
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 1000,
+    "bp": 17.661,
+    "expected_bp": 4.96
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 1334,
+    "bp": 14.445,
+    "expected_bp": 4.0567
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 1778,
+    "bp": 11.63,
+    "expected_bp": 3.266
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 2371,
+    "bp": 9.2282,
+    "expected_bp": 2.5914
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 3000,
+    "bp": 7.5699,
+    "expected_bp": 2.1257
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 3162,
+    "bp": 7.235,
+    "expected_bp": 2.0317
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 4217,
+    "bp": 5.617,
+    "expected_bp": 1.5773
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 5623,
+    "bp": 4.3272,
+    "expected_bp": 1.2151
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 7499,
+    "bp": 3.3124,
+    "expected_bp": 0.93012
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 10000,
+    "bp": 2.5234,
+    "expected_bp": 0.70857
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 13335,
+    "bp": 1.9152,
+    "expected_bp": 0.53777
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 17783,
+    "bp": 1.4492,
+    "expected_bp": 0.40694
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 23714,
+    "bp": 1.0943,
+    "expected_bp": 0.30726
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 31623,
+    "bp": 0.82486,
+    "expected_bp": 0.23161
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 42170,
+    "bp": 0.62098,
+    "expected_bp": 0.17436
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 56234,
+    "bp": 0.46704,
+    "expected_bp": 0.13114
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 74989,
+    "bp": 0.35101,
+    "expected_bp": 0.098559
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 500,
+    "clean": 100000,
+    "bp": 0.26366,
+    "expected_bp": 0.074033
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 0,
+    "bp": 40.497,
+    "expected_bp": 14.88
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 10,
+    "bp": 40.295,
+    "expected_bp": 14.806
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 13,
+    "bp": 40.235,
+    "expected_bp": 14.784
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 18,
+    "bp": 40.136,
+    "expected_bp": 14.747
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 24,
+    "bp": 40.017,
+    "expected_bp": 14.704
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 32,
+    "bp": 39.859,
+    "expected_bp": 14.646
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 42,
+    "bp": 39.664,
+    "expected_bp": 14.574
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 56,
+    "bp": 39.394,
+    "expected_bp": 14.475
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 75,
+    "bp": 39.033,
+    "expected_bp": 14.342
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 100,
+    "bp": 38.569,
+    "expected_bp": 14.171
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 133,
+    "bp": 37.972,
+    "expected_bp": 13.952
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 178,
+    "bp": 37.188,
+    "expected_bp": 13.664
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 237,
+    "bp": 36.207,
+    "expected_bp": 13.304
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 288,
+    "bp": 35.4,
+    "expected_bp": 13.007
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 316,
+    "bp": 34.972,
+    "expected_bp": 12.85
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 422,
+    "bp": 33.442,
+    "expected_bp": 12.287
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 562,
+    "bp": 31.615,
+    "expected_bp": 11.616
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 750,
+    "bp": 29.454,
+    "expected_bp": 10.822
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 1000,
+    "bp": 26.999,
+    "expected_bp": 9.92
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 1334,
+    "bp": 24.295,
+    "expected_bp": 8.9262
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 1778,
+    "bp": 21.44,
+    "expected_bp": 7.8772
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 2371,
+    "bp": 18.531,
+    "expected_bp": 6.8085
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 3000,
+    "bp": 16.2,
+    "expected_bp": 5.952
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 3162,
+    "bp": 15.692,
+    "expected_bp": 5.7652
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 4217,
+    "bp": 13.029,
+    "expected_bp": 4.7869
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 5623,
+    "bp": 10.626,
+    "expected_bp": 3.904
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 7499,
+    "bp": 8.5277,
+    "expected_bp": 3.133
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 10000,
+    "bp": 6.7504,
+    "expected_bp": 2.48
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 13335,
+    "bp": 5.2824,
+    "expected_bp": 1.9407
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 17783,
+    "bp": 4.0947,
+    "expected_bp": 1.5043
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 23714,
+    "bp": 3.1503,
+    "expected_bp": 1.1573
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 31623,
+    "bp": 2.4093,
+    "expected_bp": 0.88511
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 42170,
+    "bp": 1.834,
+    "expected_bp": 0.67376
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 56234,
+    "bp": 1.3911,
+    "expected_bp": 0.51104
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 74989,
+    "bp": 1.0522,
+    "expected_bp": 0.38655
+   },
+   {
+    "times_rate": 3.0,
+    "worth": 2000,
+    "clean": 100000,
+    "bp": 0.79419,
+    "expected_bp": 0.29177
+   }
+  ],
+  "parts_bp": {
+   "expected_loss": 4.96,
+   "uncertainty": 10.085,
+   "shared_shock": 0.72912,
+   "capital": 0.8474,
+   "expense": 7.1233,
+   "total": 23.744
+  }
+ },
+ "size_game": {
+  "nothing": 20.218,
+  "3000_same_size": 2.8899,
+  "3000_of_2_cents": 20.218,
+  "sandbox_no_ceiling": 0.010111,
+  "sandbox": 10.112
+ },
+ "transfer": {
+  "rate": 0.0002,
+  "worth": 500,
+  "shape": 0.1,
+  "scaled": [
+   {
+    "t": 0.0,
+    "runs": 1000,
+    "mean_bp": 0.66667,
+    "credit": 999.99,
+    "credit_per_run": 0.99999,
+    "limit": 1.0
+   },
+   {
+    "t": 0.0,
+    "runs": 10000,
+    "mean_bp": 0.095239,
+    "credit": 9999.9,
+    "credit_per_run": 0.99999,
+    "limit": 1.0
+   },
+   {
+    "t": 0.0,
+    "runs": 100000,
+    "mean_bp": 0.0099504,
+    "credit": 99999.0,
+    "credit_per_run": 0.99999,
+    "limit": 1.0
+   },
+   {
+    "t": 0.0,
+    "runs": 1000000,
+    "mean_bp": 0.00099951,
+    "credit": 999990.0,
+    "credit_per_run": 0.99999,
+    "limit": 1.0
+   },
+   {
+    "t": 0.5,
+    "runs": 1000,
+    "mean_bp": 0.69041,
+    "credit": 948.41,
+    "credit_per_run": 0.94841,
+    "limit": 0.86071
+   },
+   {
+    "t": 0.5,
+    "runs": 10000,
+    "mean_bp": 0.10811,
+    "credit": 8750.0,
+    "credit_per_run": 0.875,
+    "limit": 0.86071
+   },
+   {
+    "t": 0.5,
+    "runs": 100000,
+    "mean_bp": 0.011531,
+    "credit": 86225.0,
+    "credit_per_run": 0.86225,
+    "limit": 0.86071
+   },
+   {
+    "t": 0.5,
+    "runs": 1000000,
+    "mean_bp": 0.001161,
+    "credit": 860850.0,
+    "credit_per_run": 0.86085,
+    "limit": 0.86071
+   },
+   {
+    "t": 1.0,
+    "runs": 1000,
+    "mean_bp": 0.74397,
+    "credit": 844.15,
+    "credit_per_run": 0.84415,
+    "limit": 0.54881
+   },
+   {
+    "t": 1.0,
+    "runs": 10000,
+    "mean_bp": 0.15031,
+    "credit": 6152.7,
+    "credit_per_run": 0.61527,
+    "limit": 0.54881
+   },
+   {
+    "t": 1.0,
+    "runs": 100000,
+    "mean_bp": 0.017771,
+    "credit": 55771.0,
+    "credit_per_run": 0.55771,
+    "limit": 0.54881
+   },
+   {
+    "t": 1.0,
+    "runs": 1000000,
+    "mean_bp": 0.0018174,
+    "credit": 549740.0,
+    "credit_per_run": 0.54974,
+    "limit": 0.54881
+   },
+   {
+    "t": 2.0,
+    "runs": 1000,
+    "mean_bp": 0.85788,
+    "credit": 665.67,
+    "credit_per_run": 0.66567,
+    "limit": 0.090718
+   },
+   {
+    "t": 2.0,
+    "runs": 10000,
+    "mean_bp": 0.31149,
+    "credit": 2710.4,
+    "credit_per_run": 0.27104,
+    "limit": 0.090718
+   },
+   {
+    "t": 2.0,
+    "runs": 100000,
+    "mean_bp": 0.067958,
+    "credit": 14215.0,
+    "credit_per_run": 0.14215,
+    "limit": 0.090718
+   },
+   {
+    "t": 2.0,
+    "runs": 1000000,
+    "mean_bp": 0.0096719,
+    "credit": 102890.0,
+    "credit_per_run": 0.10289,
+    "limit": 0.090718
+   }
+  ],
+  "hidden": [
+   {
+    "f": 0.1,
+    "runs": 1000,
+    "credit": 750.0,
+    "limit": 4500.0
+   },
+   {
+    "f": 0.1,
+    "runs": 100000,
+    "credit": 4285.7,
+    "limit": 4500.0
+   },
+   {
+    "f": 0.1,
+    "runs": 10000000,
+    "credit": 4497.8,
+    "limit": 4500.0
+   },
+   {
+    "f": 0.5,
+    "runs": 1000,
+    "credit": 250.0,
+    "limit": 500.0
+   },
+   {
+    "f": 0.5,
+    "runs": 100000,
+    "credit": 495.05,
+    "limit": 500.0
+   },
+   {
+    "f": 0.5,
+    "runs": 10000000,
+    "credit": 499.95,
+    "limit": 500.0
+   },
+   {
+    "f": 0.9,
+    "runs": 1000,
+    "credit": 35.714,
+    "limit": 55.556
+   },
+   {
+    "f": 0.9,
+    "runs": 100000,
+    "credit": 55.249,
+    "limit": 55.556
+   },
+   {
+    "f": 0.9,
+    "runs": 10000000,
+    "credit": 55.552,
+    "limit": 55.556
+   }
+  ],
+  "t_for_a_tenth": 1.959
+ },
+ "wrong_shock": {
+  "priced_none_lived_none": {
+   "premium": 65623.0,
+   "premium_bp": 5.8504,
+   "capital": 19801.0,
+   "loss_ratio": 0.65537,
+   "ruin": 0.00135,
+   "ruin_se": 0.00025963,
+   "years": 20000,
+   "mean": 43008.0,
+   "mean_se": 48.767,
+   "var995": 62085.0,
+   "var995_se": 177.09,
+   "tvar99": 62937.0,
+   "tvar99_se": 259.44,
+   "unreported": 0.0
+  },
+  "priced_none_lived_20x": {
+   "premium": 65623.0,
+   "premium_bp": 5.8504,
+   "capital": 19801.0,
+   "loss_ratio": 0.74893,
+   "ruin": 0.151,
+   "ruin_se": 0.0025318,
+   "years": 20000,
+   "mean": 49147.0,
+   "mean_se": 103.64,
+   "var995": 96619.0,
+   "var995_se": 542.75,
+   "tvar99": 97989.0,
+   "tvar99_se": 513.88,
+   "unreported": 0.0
+  },
+  "priced_none_lived_100x": {
+   "premium": 65623.0,
+   "premium_bp": 5.8504,
+   "capital": 19801.0,
+   "loss_ratio": 1.0976,
+   "ruin": 0.2038,
+   "ruin_se": 0.0028484,
+   "years": 20000,
+   "mean": 72026.0,
+   "mean_se": 415.58,
+   "var995": 230690.0,
+   "var995_se": 826.4,
+   "tvar99": 233590.0,
+   "tvar99_se": 963.02,
+   "unreported": 0.0
+  },
+  "priced_20x_lived_20x": {
+   "premium": 80469.0,
+   "premium_bp": 7.174,
+   "capital": 48523.0,
+   "loss_ratio": 0.61076,
+   "ruin": 0.0009,
+   "ruin_se": 0.00021204,
+   "years": 20000,
+   "mean": 49147.0,
+   "mean_se": 103.64,
+   "var995": 96619.0,
+   "var995_se": 542.75,
+   "tvar99": 97989.0,
+   "tvar99_se": 513.88,
+   "unreported": 0.0
+  },
+  "priced_20x_lived_100x": {
+   "premium": 80469.0,
+   "premium_bp": 7.174,
+   "capital": 48523.0,
+   "loss_ratio": 0.89508,
+   "ruin": 0.20225,
+   "ruin_se": 0.0028403,
+   "years": 20000,
+   "mean": 72026.0,
+   "mean_se": 415.58,
+   "var995": 230690.0,
+   "var995_se": 826.4,
+   "tvar99": 233590.0,
+   "tvar99_se": 963.02,
+   "unreported": 0.0
+  },
+  "priced_100x_lived_20x": {
+   "premium": 136220.0,
+   "premium_bp": 12.144,
+   "capital": 160460.0,
+   "loss_ratio": 0.36079,
+   "ruin": 0.0,
+   "ruin_se": 0.0,
+   "years": 20000,
+   "mean": 49147.0,
+   "mean_se": 103.64,
+   "var995": 96619.0,
+   "var995_se": 542.75,
+   "tvar99": 97989.0,
+   "tvar99_se": 513.88,
+   "unreported": 0.0
+  },
+  "priced_100x_lived_100x": {
+   "premium": 136220.0,
+   "premium_bp": 12.144,
+   "capital": 160460.0,
+   "loss_ratio": 0.52874,
+   "ruin": 0.00025,
+   "ruin_se": 0.00011179,
+   "years": 20000,
+   "mean": 72026.0,
+   "mean_se": 415.58,
+   "var995": 230690.0,
+   "var995_se": 826.4,
+   "tvar99": 233590.0,
+   "tvar99_se": 963.02,
+   "unreported": 0.0
+  }
+ },
+ "measured_stop": [
+  {
+   "multiple": 20.0,
+   "delay_days": 0.0,
+   "stop_after_days": 0.39879,
+   "years": 20000,
+   "mean": 43167.0,
+   "mean_se": 49.092,
+   "var995": 63105.0,
+   "var995_se": 260.79,
+   "tvar99": 63929.0,
+   "tvar99_se": 308.28,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 20.0,
+   "delay_days": 7.0,
+   "stop_after_days": 4.4607,
+   "years": 20000,
+   "mean": 44913.0,
+   "mean_se": 57.778,
+   "var995": 70071.0,
+   "var995_se": 342.81,
+   "tvar99": 71198.0,
+   "tvar99_se": 389.14,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 20.0,
+   "delay_days": 60.0,
+   "stop_after_days": 28.762,
+   "years": 20000,
+   "mean": 49050.0,
+   "mean_se": 103.26,
+   "var995": 97573.0,
+   "var995_se": 813.68,
+   "tvar99": 98408.0,
+   "tvar99_se": 541.1,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 20.0,
+   "delay_days": null,
+   "stop_after_days": null,
+   "years": 20000,
+   "mean": 49050.0,
+   "mean_se": 103.26,
+   "var995": 97573.0,
+   "var995_se": 813.68,
+   "tvar99": 98408.0,
+   "tvar99_se": 541.1,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 100.0,
+   "delay_days": 0.0,
+   "stop_after_days": 0.069743,
+   "years": 20000,
+   "mean": 43140.0,
+   "mean_se": 49.143,
+   "var995": 62617.0,
+   "var995_se": 173.09,
+   "tvar99": 63656.0,
+   "tvar99_se": 289.83,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 100.0,
+   "delay_days": 7.0,
+   "stop_after_days": 1.3136,
+   "years": 20000,
+   "mean": 45961.0,
+   "mean_se": 67.971,
+   "var995": 77336.0,
+   "var995_se": 567.26,
+   "tvar99": 78758.0,
+   "tvar99_se": 454.64,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 100.0,
+   "delay_days": 60.0,
+   "stop_after_days": 6.0595,
+   "years": 20000,
+   "mean": 56582.0,
+   "mean_se": 205.67,
+   "var995": 144420.0,
+   "var995_se": 944.12,
+   "tvar99": 146130.0,
+   "tvar99_se": 652.56,
+   "unreported": 0.0
+  },
+  {
+   "multiple": 100.0,
+   "delay_days": null,
+   "stop_after_days": null,
+   "years": 20000,
+   "mean": 71286.0,
+   "mean_se": 412.52,
+   "var995": 231750.0,
+   "var995_se": 892.29,
+   "tvar99": 234060.0,
+   "tvar99_se": 889.24,
+   "unreported": 0.0
+  }
+ ],
+ "attacker": {
+  "rows": [
+   {
+    "order": 1,
+    "payments": 100,
+    "losses": 3,
+    "expected_at_p0": 0.05
+   },
+   {
+    "order": 1,
+    "payments": 200,
+    "losses": 3,
+    "expected_at_p0": 0.1
+   },
+   {
+    "order": 1,
+    "payments": 500,
+    "losses": 3,
+    "expected_at_p0": 0.25
+   },
+   {
+    "order": 1,
+    "payments": 1000,
+    "losses": 4,
+    "expected_at_p0": 0.5
+   },
+   {
+    "order": 1,
+    "payments": 2000,
+    "losses": 6,
+    "expected_at_p0": 1.0
+   },
+   {
+    "order": 1,
+    "payments": 5000,
+    "losses": 12,
+    "expected_at_p0": 2.5
+   },
+   {
+    "order": 1,
+    "payments": 10000,
+    "losses": 22,
+    "expected_at_p0": 5.0
+   },
+   {
+    "order": 1,
+    "payments": 20000,
+    "losses": 41,
+    "expected_at_p0": 10.0
+   },
+   {
+    "order": 25,
+    "payments": 100,
+    "losses": 5,
+    "expected_at_p0": 0.05
+   },
+   {
+    "order": 25,
+    "payments": 200,
+    "losses": 5,
+    "expected_at_p0": 0.1
+   },
+   {
+    "order": 25,
+    "payments": 500,
+    "losses": 6,
+    "expected_at_p0": 0.25
+   },
+   {
+    "order": 25,
+    "payments": 1000,
+    "losses": 7,
+    "expected_at_p0": 0.5
+   },
+   {
+    "order": 25,
+    "payments": 2000,
+    "losses": 9,
+    "expected_at_p0": 1.0
+   },
+   {
+    "order": 25,
+    "payments": 5000,
+    "losses": 15,
+    "expected_at_p0": 2.5
+   },
+   {
+    "order": 25,
+    "payments": 10000,
+    "losses": 25,
+    "expected_at_p0": 5.0
+   },
+   {
+    "order": 25,
+    "payments": 20000,
+    "losses": 44,
+    "expected_at_p0": 10.0
+   },
+   {
+    "order": 1000,
+    "payments": 100,
+    "losses": 8,
+    "expected_at_p0": 0.05
+   },
+   {
+    "order": 1000,
+    "payments": 200,
+    "losses": 9,
+    "expected_at_p0": 0.1
+   },
+   {
+    "order": 1000,
+    "payments": 500,
+    "losses": 9,
+    "expected_at_p0": 0.25
+   },
+   {
+    "order": 1000,
+    "payments": 1000,
+    "losses": 10,
+    "expected_at_p0": 0.5
+   },
+   {
+    "order": 1000,
+    "payments": 2000,
+    "losses": 12,
+    "expected_at_p0": 1.0
+   },
+   {
+    "order": 1000,
+    "payments": 5000,
+    "losses": 18,
+    "expected_at_p0": 2.5
+   },
+   {
+    "order": 1000,
+    "payments": 10000,
+    "losses": 28,
+    "expected_at_p0": 5.0
+   },
+   {
+    "order": 1000,
+    "payments": 20000,
+    "losses": 47,
+    "expected_at_p0": 10.0
+   }
+  ],
+  "dollars_per_loss": 800.0,
+  "customer_cap": 10000.0,
+  "version_cap": 50000.0,
+  "premium_per_customer": 1609.4
+ }
+}

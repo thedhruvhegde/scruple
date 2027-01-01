@@ -117,7 +117,12 @@ def steps(c: Setup, s: State) -> Iterator[tuple[str, State]]:
                     f"{name} a lease of {a}, reply lost",
                     with_lease(c, s, None, new._replace(live=())),
                 )
-        unspent = sum(x.limit - u for x in s.leases if x.left > -SKEW for u in x.live)
+        unspent = sum(
+            x.limit - u
+            for x in s.leases
+            if x.left > -SKEW or not c.on("clock_skew")
+            for u in x.live
+        )
         yield "revoke", s._replace(revoked=True, after=unspent)
     for i, x in enumerate(s.leases):
         for label, y, t in lease_steps(c, s, x):

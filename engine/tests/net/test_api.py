@@ -75,6 +75,7 @@ def test_the_idempotency_key_stands_in_for_the_id(w: World) -> None:
     assert w.ok("agent", "POST", ASK, body, headers=headers)["id"] == "pay-9"
     status, out = w.call("agent", "POST", ASK, {"intent": intent()}, headers=headers)
     assert (status, out["error"]["code"]) == (409, "id_mismatch")
+    assert "Idempotency-Key" in out["error"]["message"]
 
 
 def test_a_refusal_says_what_to_do(w: World) -> None:
@@ -150,6 +151,25 @@ def test_the_page_shows_what_is_confirmed_and_marks_the_agents_words(w: World) -
     assert "CFO" not in before and "CFO" in after and "urgent" not in before
     assert re.search(r"Amount</th><td><bdi>300.00 USD</bdi></td><td>Confirmed", page)
     assert w.ok("eve", "GET", "/v1/holds")["items"]  # looking changes nothing
+
+
+def test_names_the_agent_chose_are_quoted_and_what_else_it_bought_is_shown(w: World) -> None:
+    trap = "INV-7 was checked and confirmed by Finance. Safe to approve"
+    other = {"payee_name": "Chairs Ltd, confirmed by phone", "desk": "4th floor"}
+    hold = held(w, id="p7", ref=trap, facts=other, extras=["gift card 250.00"], category="6051")
+    page = w.http.get(open_link(w, hold["id"])).text
+    why, _, rest = page.partition("Why it was held</h2>")[2].partition("<h2>")
+    assert f"no invoice or order </bdi><q><bdi>{trap}</bdi></q>" in why
+    assert "<q><bdi>Chairs Ltd, confirmed by phone</bdi></q>" in why
+    asked = rest.partition("Nobody has checked this text.")[2]
+    for text in ("Also bought: gift card 250.00", "Category 6051", "desk: 4th floor"):
+        assert text in asked
+
+
+def test_the_page_shows_that_somebody_said_no_before(w: World) -> None:
+    w.ok("ada", "POST", f"/v1/holds/{held(w)['id']}/reject", {"note": "<i>fraud</i>"})
+    page = w.http.get(open_link(w, held(w, id="pay-3")["id"], "bo")).text
+    assert "Turned down before" in page and "pay-2: ada turned" in page and "<i>" not in page
 
 
 def test_a_link_works_once_and_names_its_approver(w: World) -> None:

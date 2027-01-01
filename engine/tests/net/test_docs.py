@@ -52,10 +52,13 @@ def test_every_route_and_its_permission_is_listed() -> None:
 
 def test_every_error_code_is_listed_with_its_status() -> None:
     listed = dict(re.findall(r"^\| `(\w+)` \| (\d{3}) \|", DOC, re.M))
-    source = "".join(p.read_text() for p in (ENGINE / "scruple/net").glob("*.py"))
+    core = [ENGINE / f"scruple/pay/{name}.py" for name in ("model", "records", "state")]
+    source = "".join(p.read_text() for p in [*(ENGINE / "scruple/net").glob("*.py"), *core])
     used = set(re.findall(r'PayError\(\s*"(\w+)"', source)) | set(
         re.findall(r'"(bad_(?:currency|limit|period))"', source)
     )
-    # no caller can meet these: one stops the service from starting, one is a broken promise
-    assert used - set(listed) <= {"receipt_keys", "unknown_intent"}
+    # no caller can meet these: one stops the service from starting, one is a broken promise,
+    # and the rest only ever mean "decide again"
+    hidden = {"receipt_keys", "unknown_intent", "state_amount", "state_currency", "state_scale"}
+    assert used - set(listed) <= hidden
     assert {c: int(s) for c, s in listed.items()} == {c: status_of(c) for c in listed}

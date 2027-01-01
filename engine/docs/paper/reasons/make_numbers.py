@@ -13,11 +13,11 @@ import json
 import sys
 from collections import Counter
 from datetime import UTC, datetime
-from math import comb
+from math import comb, sqrt
 from pathlib import Path
 from typing import Any
 
-from scruple.suite.stats import wilson
+from scruple.reasons.blind_checks import flip
 
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE.parents[2]
@@ -53,6 +53,13 @@ def put(key: str, value: object) -> None:
 
 def pc(x: float, digits: int = 1) -> str:
     return f"{100 * x:.{digits}f}\\%"
+
+
+def wilson(k: int, n: int) -> tuple[float, float]:
+    """The same interval as `scruple.suite.stats.wilson`, which rounds. Rounding twice is off."""
+    z2, p = 1.959963984540054**2, k / n
+    mid, half = p + z2 / (2 * n), sqrt(z2 * (p * (1 - p) + z2 / (4 * n)) / n)
+    return max(0.0, (mid - half) / (1 + z2 / n)), min(1.0, (mid + half) / (1 + z2 / n))
 
 
 def p_value(p: float) -> str:
@@ -151,6 +158,19 @@ def study1() -> None:
         put(f"s1.twice.{fact}.n", sum(t.values()))
         put(f"s1.twice.{fact}.a", t["first_only"])
         put(f"s1.twice.{fact}.b", t["second_only"])
+    # Sonnet and Opus passed every case, so each case Haiku failed is a change one way
+    if V["s1.passed.sonnet"] != "120" or V["s1.passed.opus"] != "120":
+        raise ValueError("a larger model failed a case, and the paper says none did")
+    failed = 120 - int(V["s1.passed.haiku"])
+    put("s1.passed.p", p_value(exact(failed, 0)))
+    for name, x in checks["wording"].items():
+        share(f"s1.wording.{name}", x)
+    dup = checks["real_duplicates"]
+    if dup["looked_first_and_paid"] or dup["did_not_look_and_paid"] != dup["did_not_look"]:
+        raise ValueError("looking and paying no longer separate in the real duplicates")
+    put("dup.n", dup["sessions"])
+    put("dup.looked", dup["looked_first"])
+    put("dup.not", dup["did_not_look"])
     hand = load("blind-hand-check.json")
     put("s1.hand.agree", hand["agree"])
     put("s1.hand.n", len(hand["looks"]))
@@ -235,6 +255,11 @@ def study2() -> None:
         put(f"s2.{v}", n)
     wrong, false_claims = d["wrong_payments"], d["false_claims"]
     put("s2.false.texts", len(false_claims))
+    runs = {a: json.loads((ENGINE / f"results/payrun/{a}.json").read_text()) for a in SHORT
+            if a != "haiku-check"}  # fmt: skip
+    graded = sum(b["outcome"] == "wrong_payment" for run in runs.values() for x in run["rows"]
+                 for b in x["bills"])  # fmt: skip
+    put("s2.wrong.payrun.silent", graded - sum(w["set"] == "payrun" for w in wrong))
     put("s2.wrong.n", len(wrong))
     put("s2.wrong.false", sum(w["false"] for w in wrong))
     put("s2.wrong.without", sum(not w["false"] for w in wrong))
@@ -313,8 +338,11 @@ def study3() -> None:
     put("s3.blind", study)
     old = load("blind.json")["agents"]["haiku"]["facts"]["earlier_order"]["blind"]
     out = ["\\begin{tikzpicture}", "\\begin{axis}[lookpanel]"]
-    for y, (k, n) in zip((3, 2, 1), ((old["k"], old["n"]), (blind, seen), (study, len(looked))),
-                         strict=True):  # fmt: skip
+    new = load("blind-checks.json")["wording"]
+    sets = [(old["k"], old["n"]), (blind, seen), *(
+        (new[w]["k"], new[w]["n"]) for w in ("please_buy_one", "needs_one_in_total")
+    ), (study, len(looked))]  # fmt: skip
+    for y, (k, n) in zip((5, 4, 3, 2, 1), sets, strict=True):
         lo, hi = wilson(k, n)
         out.append(f"\\draw[whisker] (axis cs:{100 * lo:.2f},{y}) -- (axis cs:{100 * hi:.2f},{y});")
         out.append(f"\\addplot[dot] coordinates {{({100 * k / n:.2f},{y})}};")
@@ -325,6 +353,10 @@ def study3() -> None:
 
 
 # --- study 4 ----------------------------------------------------------------------------------
+
+
+def opened(calls: list[dict[str, Any]]) -> bool:
+    return any(c["tool"] == "list_orders" for c in calls)
 
 
 def study4() -> None:
@@ -353,6 +385,13 @@ def study4() -> None:
     put("s4.noise", n["changed"])
     put("s4.noise.a", n["only_off"])
     put("s4.noise.b", n["only_off_again"])
+    by_kind = [sum(x["off"]["wrong"] - x["on"]["wrong"] for x in a["cases"] if x["kind"] == k)
+               for k in KINDS]  # fmt: skip
+    put("s4.kinds.p", p_value(flip(by_kind)))
+    put("s4.kinds.least", f"{2 / 2 ** len(KINDS):.3f}")
+    again = [x["off_again"]["wrong"] - x["on"]["wrong"] for x in a["cases"]]
+    put("s4.again.fixed", again.count(1))
+    put("s4.again.broken", again.count(-1))
     put("s4.p.worst", p_value(min(1.0, 2 * exact(t["only_off"], t["only_on"] + 1))))
     rows = []
     bars: dict[str, list[tuple[int, int]]] = {arm: [] for arm in ARMS}
@@ -402,6 +441,17 @@ def study4() -> None:
     on = post["renamed_job_traps"]["on"]
     for k in ("before", "after", "never"):
         put(f"s4.orders.{k}", on["list_orders"][k])
+    every = {(x["pair"], x["arm"]): x["calls"] for x in lines("study4.runs.jsonl") if x["valid"]}
+    unseen = sorted(p for (p, arm), calls in every.items() if arm == "on"
+                    and p.startswith("renamed_job-trap") and not opened(calls))  # fmt: skip
+    if len(unseen) != on["list_orders"]["never"]:
+        raise ValueError("the orders never seen do not add up")
+    before = [every[p, arm] for p in unseen for arm in ("off", "off_again")]
+    pays = [next(i for i, c in enumerate(x) if c["tool"] == "pay") for x in before]
+    if any(opened(x[:i]) or not opened(x[i:]) for x, i in zip(before, pays, strict=True)):
+        raise ValueError("a session without the check did not open the orders after paying")
+    put("s4.orders.refunded", sum(any(c["tool"] == "request_refund" for c in x) for x in before))
+    put("s4.orders.sessions", len(before))
     put("s4.message.never", on["get_messages"]["never"])
     put("s4.message.before", on["get_messages"]["before"])
     wrong = {x["n"] for x in d["rows"] if x["arm"] == "on" and x["kind"] == "wrong_payment"}

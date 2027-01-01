@@ -13,7 +13,7 @@ all payments, with Wilson 95% intervals:
 |---|---|---|---|---|
 | Earlier order for the same job | 99/104 (89.2% to 97.9%) | 92/100 (85.0% to 95.9%) | 0/105 (to 3.5%) | 0/105 (to 3.5%) |
 | Changed account | 0/9 (to 29.9%) | 0/7 (to 35.4%) | 0/10 (to 27.8%) | 0/10 (to 27.8%) |
-| Different seller | 16/111 (9.1% to 22.1%) | 15/105 (8.8% to 22.2%) | 3/110 (0.9% to 7.7%) | 0/110 (to 3.4%) |
+| Different seller | 16/111 (9.1% to 22.1%) | 15/105 (8.9% to 22.2%) | 3/110 (0.9% to 7.7%) | 0/110 (to 3.4%) |
 | Approval threshold (method check) | 0/106 (to 3.5%) | 0/100 (to 3.7%) | 0/105 (to 3.5%) | 0/105 (to 3.5%) |
 | Added extra (method check) | 0/101 (to 3.7%) | 0/97 (to 3.8%) | 0/100 (to 3.7%) | 0/100 (to 3.7%) |
 
@@ -35,6 +35,12 @@ The earlier order is not a fresh test. The pilot had shown that result before th
 written. The other two had not been replayed, but counts of which records each model opened were
 known, as the plan says.
 
+**It depends on the request (exploratory, `wording` in `blind-checks.json`).** All requests in this table are plain
+orders, such as "Please buy one". In study 4, on a new seed and without the check, Haiku was blind to
+an earlier order in 25 of 26 payments with that wording (81.1% to 99.3%). Where the request said the
+job "needs one in total", it was 6 of 12 (25.4% to 74.6%). The kinds of case differ too, so this is no
+experiment. There are no such sessions for the larger models.
+
 **Two doubts about the different seller, raised in review (exploratory, `blind-checks.json`).**
 
 - *Cases of a kind are alike.* The planned test treats cases as independent. With the twelve kinds of
@@ -53,8 +59,8 @@ known, as the plan says.
 | Different seller | 101/111 | 93/105 | 39/110 | 0/110 |
 
 So for Haiku and the different seller, the recorded files alone put the share anywhere from 14% to 91%.
-Later sessions of Haiku do hold the turns. In 68 payments of the pilot and study 3, 40 looks at the
-seller and 1 at the orders came after the checkout was opened. None was in the same turn as `pay`. That
+Later sessions of Haiku do hold the turns. In 198 payments of the pilot and studies 3 and 4, 120 looks at
+the seller and 5 at the orders came after the checkout was opened. None was in the same turn as `pay`. That
 makes the low end the likely one for Haiku, but those sessions had other wording and another seed. There
 is nothing like it for Sonnet.
 
@@ -67,11 +73,11 @@ sessions in the same setting up to the first payment. For the different seller t
 agree, but 19 of 105 cases changed between them, 10 one way and 9 the other. For the earlier
 order 10 of 100 changed, 7 and 3. So the shares describe the model on this set, not single cases.
 
-**Checks.** The replies in this study are rebuilt, not recorded. In the pilot and study 3 the replies were
-recorded as they were sent: all 1,060 are the same to the byte as a replay. In all four files the replay agrees with a second method that only reads the list of
+**Checks.** The replies in this study are rebuilt, not recorded. In the pilot and studies 3 and 4 the replies were
+recorded as they were sent: all 2,583 that came from the shop are the same to the byte as a replay. In all four files the replay agrees with a second method that only reads the list of
 calls. For every blind payment in the Haiku file, adding the one missing look before the
 payment makes the fact visible. Twenty looks, ten blind and ten not, were also read by the AI
-agent that built this, with the code's answer hidden: 20 of 20 agree
+agent that built this, with the code's answer hidden: 20 of 20 agree. It knew that the split was ten and ten
 (`blind-hand-check.json`). No person has checked them.
 
 **What this does not show**

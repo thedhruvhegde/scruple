@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrumple debugger</title>
+<link rel="stylesheet" href="/debug/page.css">
+<script src="/debug/page.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Scrumple debugger</h1>
+  <p class="sim">Simulated. No real money moves here.</p>
+  <div class="acts" id="acts" hidden>
+    <button type="button" id="do-compare" aria-keyshortcuts="c">Compare runs</button>
+    <button type="button" id="do-open">Open a run</button>
+    <input type="file" id="file" accept=".json,application/json" aria-label="A saved run or a world export" hidden>
+    <button type="button" id="do-theme">Light</button>
+    <button type="button" id="do-help" aria-keyshortcuts="?">Keys</button>
+  </div>
+</header>
+
+<p id="say" role="status"></p>
+<p id="bad" role="alert"></p>
+<noscript><p>This page needs JavaScript. It loads nothing from outside this machine.</p></noscript>
+
+<form id="ask" hidden>
+  <h2>Which world?</h2>
+  <p>Open the address that <code>debug open</code> printed, or paste the control key here. It starts
+    with <code>sk_control_</code>. It stays in this browser tab.</p>
+  <label for="key">Control key</label>
+  <input id="key" type="password" autocomplete="off" spellcheck="false" required>
+  <button class="main">Open</button>
+</form>
+
+<main id="main" hidden>
+  <div id="top">
+    <section aria-labelledby="h-runs"><h2 id="h-runs">Runs</h2><ol id="runs"></ol></section>
+    <section aria-labelledby="h-wrong" id="wrong"></section>
+  </div>
+  <div id="work">
+    <section aria-labelledby="h-steps" id="timeline">
+      <h2 id="h-steps">Timeline <small>times are UTC</small></h2>
+      <ol id="steps"></ol>
+    </section>
+    <section id="detail" aria-label="The chosen step"></section>
+  </div>
+  <section id="compare" aria-labelledby="h-compare" tabindex="-1" hidden></section>
+</main>
+
+<dialog id="help" aria-labelledby="h-help">
+  <h2 id="h-help">Keys</h2>
+  <dl>
+    <dt><kbd>j</kbd> or <kbd>↓</kbd></dt><dd>Next step</dd>
+    <dt><kbd>k</kbd> or <kbd>↑</kbd></dt><dd>Step before</dd>
+    <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First and last step</dd>
+    <dt><kbd>b</kbd></dt><dd>Branch at this step</dd>
+    <dt><kbd>w</kbd></dt><dd>Why the mistake happened</dd>
+    <dt><kbd>c</kbd></dt><dd>Compare two runs</dd>
+    <dt><kbd>?</kbd></dt><dd>This list</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close what is open</dd>
+  </dl>
+  <p>Letters do nothing while you type in a field.</p>
+  <form method="dialog"><button class="main">Close</button></form>
+</dialog>
+</body>
+</html>

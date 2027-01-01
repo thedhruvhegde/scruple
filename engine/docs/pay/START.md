@@ -8,18 +8,18 @@ You need Python 3.11 or later. You do not need an account, a key or a database. 
 
 | Step | Machine time | Your time (estimate) |
 |---|---|---|
-| 1. Install | 1.5 s | 1 min |
-| 2. See one payment stopped | 0.6 s | 2 min |
-| 3. Put the check in front of your tool | 0.6 s | 5 min |
-| 4. Run the simulated cases | 0.8 s | 3 min |
-| 5. Let your agent pay once, in watch mode | 0.8 s | 3 min |
-| 6. Set the limits and enforce them | 0.6 s | 7 min |
-| 7. Approve a held payment | 1.9 s | 2 min |
-| 8. Send receipts to your webhook handler | 1.1 s | 3 min |
-| 9. Run the checks in CI | 1.3 s | 2 min |
-| **Total** | **9.9 s** | **28 min** |
+| 1. Install | 0.5 s | 1 min |
+| 2. See one payment stopped | 0.2 s | 2 min |
+| 3. Put the check in front of your tool | 0.5 s | 5 min |
+| 4. Run the simulated cases | 0.3 s | 3 min |
+| 5. Let your agent pay once, in watch mode | 0.5 s | 3 min |
+| 6. Set the limits and enforce them | 0.3 s | 7 min |
+| 7. Approve a held payment | 0.7 s | 2 min |
+| 8. Send receipts to your webhook handler | 0.6 s | 3 min |
+| 9. Run the checks in CI | 0.6 s | 2 min |
+| **Total** | **4.9 s** | **28 min** |
 
-Machine time was measured on 1 January 2027 by [`packaging/scrumple/time_to_first.sh`](../../packaging/scrumple/time_to_first.sh): Python 3.12 on Linux, 4 cores that other jobs were also using, and packages already in the local `uv` cache. Three other runs that day took 10.9, 12.4 and 22.3 seconds. A first download takes longer. The script uses a small example project and a pretend provider. Run it yourself:
+Machine time was measured on 1 January 2027 by [`packaging/scrumple/time_to_first.sh`](../../packaging/scrumple/time_to_first.sh): Python 3.12 on Linux, 4 cores that other jobs were also using, and packages already in the local `uv` cache. Four earlier runs that day took between 9.9 and 22.3 seconds, when the machine was busier. A first download takes longer. The script uses a small example project and a pretend provider. Run it yourself:
 
     packaging/scrumple/time_to_first.sh python3.12
 
@@ -68,8 +68,10 @@ def pay_invoice(invoice_id, supplier, account, amount_cents): ...
 
 - `amount`: with `unit="major"`, 12.50 means 12.50. Without it, 1250 means 12.50.
 - `payee` and `account`: who gets the money, and where it goes.
-- `reference`: the invoice or order being paid. This is what makes a second attempt the same payment.
+- `reference`: the invoice or order being paid. This is what makes a second attempt the same payment. Each reference is paid once. Without one, the same amount to the same payee is paid once and then always stopped.
 - `rail`: `card`, `ach`, `rtp`, `fednow`, `wire`, `sepa`, `stablecoin`, `wallet` or `credit_line`.
+
+`init` also lists the arguments that are not checked. An approval is still tied to them: if one changes, a person must say yes again.
 
 `init` also writes `scrumple_setup.py`, which is yours to edit, `scrumple.json`, and one line in `.gitignore`.
 
@@ -85,7 +87,7 @@ Twelve cases use your mapping and your mandate: a changed account, the same invo
 
     scrumple test --case timeout_retry
 
-**The code inside your function does not run here.** It may hold live keys. So this tests the mapping, the mandate and the check, and not your call to the provider. Your supplier list is not used either: each case brings its own records.
+**The code inside your function does not run here.** It may hold live keys. But `test` and `doctor` import the file the function is in, so code outside any function does run, as with any import. A guarded payment made there is refused. So this tests the mapping, the mandate and the check, and not your call to the provider. Your supplier list is not used either: each case brings its own records.
 
 ## 5. Let your agent pay once, in watch mode
 
@@ -93,7 +95,7 @@ Run your agent as you do today. The mode is `watch`, so **every payment still go
 
     scrumple verify
 
-You see the decision, the reasons, the outcome, and whether every receipt is as it was signed. Most likely it says `hold`: nobody is on your supplier list yet.
+You see the decision, the reasons, the outcome, and whether the receipts here are as they were signed. Receipts deleted from the end would not show. Most likely it says `hold`: nobody is on your supplier list yet.
 
 ## 6. Set the limits and enforce them
 
@@ -110,28 +112,53 @@ Now a payment to an account that is not on file is stopped. A payment to somebod
     scrumple holds
     scrumple approve pay_1a2b --by maria
 
-The approval covers that exact payment. Let the agent make the same call again: every other check runs once more, and the payment leaves once. If the amount, the payee or the account has changed, the approval does not count.
+The approval covers that exact payment. Let the agent make the same call again: every other check runs once more, and the payment leaves once. If the amount, the payee or the account has changed, the approval does not count. If something new is wrong with it, it is held again with the new reason.
+
+`scrumple holds` also lists payments that got no clear answer, for example after a timeout. Ask the provider what became of each, and then say so:
+
+    scrumple settle pay_1a2b paid --by maria
+    scrumple settle pay_1a2b failed --by maria
+
+After `paid` it is never sent again. After `failed` the budget is free and the agent may try again. So check first: a wrong `failed` can pay twice.
 
 ## 8. Send receipts to your webhook handler
 
     scrumple listen --forward-to http://localhost:3000/hook
 
-It prints a signing secret and sends every new receipt, signed in the [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) form. Events: `authorization.approved`, `authorization.held`, `authorization.stopped`, `outcome.recorded`. It tries each one three times and then moves on. `--once` sends all receipts so far and stops.
+It prints a signing secret and sends every new receipt, signed in the [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) form. Events: `authorization.approved`, `authorization.held`, `authorization.stopped`, `outcome.recorded`. It tries each one three times. If nobody answers at the address, it stops there. `--once` sends all receipts so far and stops.
 
 ## 9. Run the checks in CI
 
     scrumple doctor
     scrumple ci init
 
-`doctor` looks for payments that go round the check: unguarded tools, direct provider calls, and hooks that let a payment through when they crash. `ci init` writes a GitHub Actions file that runs `doctor` and `test`.
+`doctor` looks for payments that go round the check: unguarded tools, direct provider calls and refunds, and hooks that let a payment through when they crash. `ci init` writes a GitHub Actions file that runs `doctor` and `test`.
 
 ## What this does not protect
 
 - **The check runs inside your program, so it is not a security boundary.** An agent with a shell, or with the provider's key, can go round it. It could also run `scrumple approve` itself. Keep the key and the `.scrumple` folder away from the agent, or let another service hold the key.
-- `doctor` and `init` recognise names and common provider calls. They can miss a payment.
+- `doctor` and `init` recognise names, common provider calls and the web addresses of some providers. They can miss a payment.
 - A normal return from your function counts as paid in full. If its answer can say "declined", pass `outcome=` to read it.
-- Any exception from your function counts as unknown, because the money may have moved. The budget stays reserved, and the payment is not sent again until you settle it. Pass `status=` to let the check ask your provider. If your function knows that it sent nothing, raise `scrumple.PayError("declined", "...")`.
-- A receipt shows what was decided, and that nobody changed it since. The key on this machine is a sandbox key: it does not show who you are.
+- Any exception from your function counts as unknown, because the money may have moved. The budget stays reserved, and the payment is not sent again until somebody settles it, as in step 7. Your code can settle it too, see below. If your function knows that it sent nothing, raise `scrumple.PayError("declined", "...")`.
+- A receipt shows what was decided, and that its text is as it was signed. The key on this machine is a sandbox key. It does not show who you are, and whoever can write to `.scrumple` can sign with it.
+
+## Let the check ask your provider
+
+Send the payment's id with the payment, and look it up by that id:
+
+```python
+def status(intent):  # asked after a timeout, before anything is sent again
+    found = provider.find(order_id=intent.id)
+    if found is None:
+        return None  # not known: nothing is sent, and a person must look
+    return scrumple.Outcome(intent.id, "succeeded", found.cents, "USD")
+
+@scrumple.guard(scrumple_setup.pay, fields, status=status)
+def pay_invoice(invoice_id, supplier, account, amount_cents):
+    provider.send(..., order_id=scrumple.payment_id())
+```
+
+"Not found" never sends the payment again, because a provider can be slow to show a new one. Only an answer of `failed` lets the agent try again.
 
 ## Frameworks
 
@@ -155,7 +182,17 @@ To check the payment tools of an MCP server you did not write, run it behind the
 
     scrumple mcp proxy --config scrumple.json -- npx some-payment-server
 
-The top of `scrumple/pay/adapters/mcp.py` shows the config.
+Name its payment tools in `scrumple.json`, with the same fields as above:
+
+```json
+{
+  "version": 1,
+  "pay": "scrumple_setup:pay",
+  "mcp": {"create_payment": {"amount": "amount", "payee": "vendor", "reference": "invoice"}}
+}
+```
+
+If the server has no tool with one of these names, every tool that is not named is refused until you correct it. Otherwise a spelling mistake would turn the check off. `scrumple holds`, `approve` and `settle` work for these payments too.
 
 ## Exit codes
 

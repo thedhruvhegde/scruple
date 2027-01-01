@@ -79,7 +79,7 @@ def test_the_skill_names_only_commands_that_exist() -> None:
     said = re.findall(r"`scrumple ([a-z][^`]*)`", SKILL.read_text())
     assert {"init --dry-run", "init --yes", "init --undo", "test", "doctor"} <= set(said)
     for line in said:
-        if line != "approve":  # named only to forbid it
+        if line not in ("approve", "settle"):  # named only to forbid it
             a = parser().parse_args(shlex.split(line))
             if scenario := getattr(a, "scenario", None):
                 assert load_scenario(scenario)
@@ -87,7 +87,8 @@ def test_the_skill_names_only_commands_that_exist() -> None:
 
 def test_the_skill_leaves_the_decisions_to_the_user() -> None:
     text = " ".join(SKILL.read_text().split())
-    for words in ("Never run `scrumple approve`", "Moving from `watch` to `enforce`",
+    for words in ("Never run `scrumple approve` or `scrumple settle`",
+                  "Moving from `watch` to `enforce`",
                   "Do not open, print, copy or replace", "Never run the user's payment function",
                   "is not a security boundary"):  # fmt: skip
         assert words in text

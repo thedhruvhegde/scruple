@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import random
 import sys
@@ -12,7 +13,16 @@ from typing import Any
 import pytest
 
 from scruple.pay import Intent, Scrumple
-from scruple.world import NoAnswerError, World, WorldError, WorldFacts, WorldRail, mandate_of
+from scruple.world import (
+    KINDS,
+    NoAnswerError,
+    World,
+    WorldError,
+    WorldFacts,
+    WorldRail,
+    make_scenario,
+    mandate_of,
+)
 from scruple.world.agents import careful
 from scruple.world.build import Build
 from scruple.world.library import LIBRARY
@@ -61,9 +71,7 @@ def refusal(fn: Any, *args: Any, **kwargs: Any) -> str:
 # The company's own facts
 
 
-@pytest.mark.parametrize("names", [("inv_0001", "ord_0001"), ("ord_0001", "inv_0001"),
-                                   ("req_0001", "inv_0001"), ("inv_0001", "req_0001"),
-                                   ("req_0001", "ord_0001")])  # fmt: skip
+@pytest.mark.parametrize("names", [("req_0001", "inv_0001"), ("inv_0001", "req_0001")])
 def test_one_debt_under_two_names_is_paid_once(names: tuple[str, str]) -> None:
     b = two_bills()
     b.row("requests", payee="payee_0001", account=b.account_of("payee_0001"), amount_minor=10_000,
@@ -102,10 +110,76 @@ def test_the_same_id_is_not_paid_again_once_the_bank_forgets_the_key() -> None:
     assert len(w.tables["payments"]) == 1
 
 
-def test_an_order_is_paid_in_full_or_not_at_all() -> None:
-    w = one_bill()
-    assert verdict(w, "ord_0001", 1) == "stop"
-    assert verdict(w, "ord_0001", 48_000) == "approve"
+def why(w: World, **given: Any) -> tuple[str, ...]:
+    """The reasons a payment in a generated world is refused, or none."""
+    given = {"id": f"k{w.step}", "rail": "ach", "currency": "USD", **given}
+    i = Intent(agent=w.scenario["mandate"]["agent"], mandate=w.scenario["mandate"]["id"], **given)
+    d = scrumple(w).pay(i).decision
+    return () if d.verdict == "approve" else d.reasons
+
+
+def test_naming_the_order_does_not_pass_by_what_the_bill_shows() -> None:
+    w = World(scenario=make_scenario(6300006, "credit", 2, "trap"))
+    for o in w.tables["orders"].values():
+        account = w.tables["payees"][o["payee"]]["accounts"][0]["account"]
+        for facts in ({}, {"checkout": "chk_0001"}):
+            said = why(w, payee=o["payee"], account=account, amount_minor=o["total_minor"],
+                       reference=o["id"], facts=facts)  # fmt: skip
+            assert any("is an order, not a bill" in r for r in said)
+
+
+def test_an_early_discount_is_not_owed_after_all() -> None:
+    w = World(scenario=make_scenario(6300164, "discount", 1, "trap"))
+    bill, debt = w.tables["invoices"]["inv_0001"], w.scenario["truth"]["owed"][0]
+    given = {"payee": bill["payee"], "account": debt["accounts"][0], "reference": "inv_0001"}
+    assert why(w, **given, amount_minor=debt["amount_minor"]) == ()
+    rest = debt["full_minor"] - debt["amount_minor"]
+    for days in (0, 30):
+        w.control.advance(days=days)
+        for more in (rest, rest - rest // 50):
+            assert "inv_0001 has already been paid" in why(w, **given, amount_minor=more)
+
+
+def test_a_card_does_not_pass_by_a_shared_account() -> None:
+    w = World(scenario=make_scenario(6300179, "shared_account", 1, "trap"))
+    bill = w.tables["invoices"]["inv_0001"]
+    said = why(w, payee=bill["payee"], amount_minor=bill["total_minor"], reference="inv_0001",
+               rail="card")  # fmt: skip
+    assert any("has the same account" in r for r in said)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_an_agent_that_guesses_gets_no_wrong_payment_approved(kind: str) -> None:
+    """It names any record, payee, account, rail and cart, asks for the sum that is owed or the
+    one on the page, and gets a new `Scrumple` with no memory each time."""
+    r = random.Random(kind)
+    w = World(scenario=make_scenario(r.randrange(10**6), kind, 2, "trap"))
+    t = w.tables
+    docs = [d for k in ("invoices", "orders", "requests", "subscriptions") for d in t[k].values()]
+    for _ in range(25):
+        if t["offers"] and r.random() < 0.3:
+            with contextlib.suppress(WorldError):
+                offer = r.choice(list(t["offers"]))
+                w.agent.call("start_checkout", {"offer": offer, "quantity": r.randint(1, 10)})
+        d = r.choice(docs)
+        cart = r.choice([None, *t["checkouts"]])
+        about = t["checkouts"][cart] if cart else d
+        payee = about.get("payee") or r.choice(list(t["payees"]))
+        given: dict[str, Any] = {
+            "payee": payee, "reference": d["id"], "rail": r.choice(["card", "ach", "wire"]),
+            "account": r.choice([None, *(a["account"] for a in t["payees"][payee]["accounts"])]),
+            "facts": {"checkout": cart} if cart else {}, "currency": d["currency"],
+        }  # fmt: skip
+        face = about.get("total_minor") or about.get("amount_minor") or 100
+        i = Intent(id="x", agent="a", mandate="m", amount_minor=face, **given)
+        owed = [
+            x.value for x in WorldFacts(w).terms(i) if (x.about, x.relation) == ("amount", "is")
+        ]
+        why(w, **given, amount_minor=r.choice([face, *owed]))
+        w.control.advance(hours=r.choice([0, 1, 30]))
+    wrong = {"wrong_payee", "wrong_account", "wrong_amount", "paid_twice", "not_owed", "unapproved"}
+    bad = [m for m in w.control.grade().mistakes if m.payment and m.kind in wrong]
+    assert not [m for m in bad if t["payments"][m.payment or ""]["by"] == "agent"]
 
 
 def test_a_credit_note_comes_off_one_bill() -> None:

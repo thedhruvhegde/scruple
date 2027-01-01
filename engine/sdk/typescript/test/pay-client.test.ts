@@ -45,7 +45,7 @@ describe("Network.authorize", () => {
     const { net, seen } = answering(async () => json(await approved()));
     const a = await net.authorize(INTENT);
     assert.deepEqual([a.status, a.fresh, a.reasons], ["approved", true, []]);
-    assert.equal(seen[0]!.url, "http://net/v1/authorizations");
+    assert.equal(seen[0]!.url, "https://net/v1/authorizations");
     assert.equal(new Headers(seen[0]!.init.headers).get("authorization"), "Bearer k");
     const { intent, ...rest } = JSON.parse(seen[0]!.init.body as string);
     assert.deepEqual(rest, {});
@@ -78,7 +78,7 @@ describe("Network.authorize", () => {
         init!.signal!.addEventListener("abort", () => fail(init!.signal!.reason as Error));
       });
     const keep = setInterval(() => {}, 1000); // AbortSignal.timeout alone lets Node exit
-    const net = new Network("http://net", "k", { fetch: never as typeof fetch, timeoutMs: 1 });
+    const net = new Network("https://net", "k", { fetch: never as typeof fetch, timeoutMs: 1 });
     assert.equal((await net.authorize(INTENT)).code, "unreachable");
     clearInterval(keep);
   });

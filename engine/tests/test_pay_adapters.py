@@ -240,13 +240,17 @@ def state(g: Gate) -> str | None:
     return spend.state if spend else None
 
 
-def test_any_error_from_the_tool_is_unknown_and_never_paid_again() -> None:
+def test_any_error_from_the_tool_is_unknown_and_never_paid_again(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     g = gate()
     r = ends(raises(RuntimeError("GET /pay?key=sk_live_1 timed out")), g)
     assert (r.ran, r.code, r.ok, state(g)) == (True, "unknown", False, "held")
     assert "Do not pay again" in r.answer
     assert "RuntimeError" in r.answer
-    assert "sk_live" not in r.answer  # an exception's text can hold a key
+    assert "sk_live" not in r.answer + caplog.text  # an exception's text can hold a key
+    assert "raised RuntimeError" in caplog.text
+    assert ", in raises" in caplog.text or ", in run" in caplog.text
     again = ends(raises(AssertionError("ran twice")), g)
     assert (again.ran, again.code) == (False, "unknown")
     assert "Do not pay again" in again.answer

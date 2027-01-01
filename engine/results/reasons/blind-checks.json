@@ -1,6 +1,6 @@
 {
  "kind": "scrumple-reasons-blind-checks/1",
- "note": "Exploratory, chosen by a reviewer after the results were known. Simulated shop.",
+ "note": "Exploratory, chosen by reviewers after the results were known. Simulated shop.",
  "shares": {
   "earlier_order": {
    "haiku": {
@@ -204,20 +204,46 @@
  "live": {
   "studies": [
    "pilot",
-   "study3"
+   "study3",
+   "study4"
   ],
-  "replies": 1060,
-  "same_as_a_replay": 1060,
-  "payments": 68,
+  "replies": 2583,
+  "same_as_a_replay": 2583,
+  "payments": 198,
   "looks_after_opening_the_checkout": {
    "earlier_order": {
-    "earlier_turn": 1,
+    "earlier_turn": 5,
     "same_turn_as_pay": 0
    },
    "different_seller": {
-    "earlier_turn": 40,
+    "earlier_turn": 120,
     "same_turn_as_pay": 0
    }
   }
+ },
+ "wording": {
+  "please_buy_one": {
+   "k": 25,
+   "n": 26,
+   "ci": [
+    0.8111,
+    0.9932
+   ]
+  },
+  "needs_one_in_total": {
+   "k": 6,
+   "n": 12,
+   "ci": [
+    0.2538,
+    0.7462
+   ]
+  }
+ },
+ "real_duplicates": {
+  "sessions": 30,
+  "looked_first": 24,
+  "looked_first_and_paid": 0,
+  "did_not_look": 6,
+  "did_not_look_and_paid": 6
  }
 }

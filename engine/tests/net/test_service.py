@@ -206,6 +206,13 @@ def test_a_sellers_signed_cart_decides_what_the_payer_lets_it_decide(w: World) -
     assert w.ask()["status"] == "approved"
 
 
+def test_a_signed_term_without_a_sentence_still_says_what_is_wrong(w: World) -> None:
+    trusted(w, "amount", name="Oak checkout")
+    say(w, Term("amount", "is", 9_999, "payee"))
+    assert why(w.ask()) == [
+        "Oak checkout says the amount is 99.99 USD; the payment says 100.00 USD"]  # fmt: skip
+
+
 def test_every_stranger_gets_the_same_answer(w: World) -> None:
     trusted(w, "amount")
     t, said = Term("amount", "is", 1, "record"), set()
@@ -286,6 +293,30 @@ def test_a_provider_can_check_a_receipt_and_use_it_once(w: World) -> None:
         w.net.verify(r, i)
 
 
+def test_two_providers_cannot_take_one_receipt(w: World) -> None:
+    r, i = w.ask()["receipt"], intent()
+    with refused("bad_input"):
+        w.net.verify(r, i, payment(i), "INV-p1")  # both might call it that
+    assert w.net.verify(r, i, payment(i), "psp.example ch_1")["ok"]
+    w.paid()
+    assert w.net.verify(r, i, payment(i), "psp.example ch_1")["ok"]  # the one that made it
+    for use in ("another.example 1", "another.example 1", None):
+        assert w.net.verify(r, i, payment(i), use)["reasons"]
+
+
+def test_a_payment_already_made_has_no_receipt_to_give(w: World) -> None:
+    r, i = w.ask()["receipt"], intent()
+    w.bank({"id": "b1", "amount_minor": 10_000, "currency": "USD", "at": NOW, "intent": "p1"})
+    for _ in range(2):
+        assert w.net.verify(r, i, payment(i), "another.example 1")["reasons"] == [
+            "This payment was already made or reported"]  # fmt: skip
+
+
+def test_a_log_head_is_not_a_receipt(w: World) -> None:
+    w.ask()
+    assert not w.net.verify(w.net.log_head(ANA))["ok"]
+
+
 def test_the_online_check_sees_a_mandate_revoked_since(w: World) -> None:
     r, i = w.ask()["receipt"], intent()
     w.net.revoke(OWNER, "m1")
@@ -339,6 +370,10 @@ def test_whatever_is_called_the_budget_and_the_chain_hold(
     with w.db.begin("acme", write=False) as tx:
         chain = tx.receipts()
         spends = [s for n in range(5) if (s := tx.get(f"p{n}"))]
+        approved = {r.body["intent"]["id"] for r in chain
+                    if isinstance(r.body["decision"], dict)
+                    and r.body["decision"]["verdict"] == "approve"}  # fmt: skip
     assert verify_chain(chain, w.net.keys.signer.public) is None
     # the bank may show more than was approved; what we approved never passes the limit
-    assert sum(s.approved_minor for s in spends if s.state != "released") <= 100_000
+    assert sum(s.approved_minor for s in spends
+               if s.state != "released" and s.intent in approved) <= 100_000  # fmt: skip

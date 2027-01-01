@@ -1,14 +1,14 @@
 # The core: one check before an agent pays
 
-An agent's payment can be within its limit and still wrong: wrong supplier, wrong account, already paid. The core asks one question first. **Does each fact about this payment agree with whoever has the right to decide it?**
+A payment can be within its limit and still be wrong: wrong supplier, wrong account, already paid. The core asks one question first. **Does each fact about this payment agree with whoever has the right to decide it?**
 
-An invoice can claim a new bank account. Only your own verified record can set it.
+An invoice can claim a new bank account. Only your verified record can set it.
 
-The code is `engine/scruple/pay`. It needs Python 3.11 and `cryptography`. The examples run in order.
+[Start](START.md) installs it as `scrumple.pay`. In this repository it is `scruple.pay`. The examples run in order.
 
-## Your records, a limit and a rail
+## Your records, a mandate and a rail
 
-Amounts are whole numbers of the smallest unit, so `80_000` is 800.00 USD. Times are milliseconds since 1970.
+A mandate is what the owner allows the agent to spend. Amounts are in the smallest unit: `80_000` is 800.00 USD. Times are milliseconds since 1970.
 
 ```python
 import time
@@ -32,9 +32,9 @@ mandate = Mandate("m1", principal="acme", agent="buyer", currency="USD",
                   valid_from=now - DAY, valid_until=now + 30 * DAY)
 ```
 
-`Credit` holds credit notes. `Paid` holds money sent outside Scrumple: its own payments are counted from its store.
+Also list credit notes (`Credit`) and money sent outside Scrumple (`Paid`). It counts its own payments.
 
-A rail is anything that moves money. This one is a pretend bank.
+A rail moves money. This one is a pretend bank.
 
 ```python
 class PretendBank:
@@ -72,7 +72,7 @@ print(result.decision.verdict, result.paid)  # approve True
 print(pay.pay(bill).paid, len(pay.rail.done))  # True 1
 ```
 
-A new id or account does not get past the records:
+A new id or account does not help:
 
 ```python
 from dataclasses import replace
@@ -87,12 +87,12 @@ print(moved.decision.verdict)  # stop
 ## The three verdicts
 
 - **approve**: everyone entitled agrees, and the money is set aside in the budget.
-- **hold**: a person should look. Nobody confirmed a fact, two records disagree, or a limit asks for approval.
+- **hold**: a person should look. A fact is unconfirmed, records disagree, or a limit asks for approval.
 - **stop**: something is wrong, and no approval lifts it.
 
-`decision.reasons` holds sentences for a person. `decision.covered` lists the facts that fit what someone entitled said, if only a limit. `decision.confirmed` lists those with an exact value. **Nothing outside `covered` was checked.**
+`decision.reasons` are sentences for a person. `decision.covered` lists the facts that fit what someone entitled said, if only a limit. `decision.confirmed` lists those with an exact value. **A fact in neither `covered` nor a reason was confirmed by nobody.**
 
-Each `Term` is one statement with a source: `principal`, `policy`, `record`, `bank`, `payee`, `message` or `agent`. The last three never confirm a fact that someone else decides. Any object with `terms(intent)` can be a source in `facts`. If it raises, the payment is held.
+Each `Term` has a source: `principal`, `policy`, `record`, `bank`, `payee`, `message` or `agent`. The last three never confirm a fact someone else decides. Any object with `terms(intent)` can be a source in `facts`. If it raises, the payment is held. `Policy` sets which facts must be confirmed and which problems hold instead of stop.
 
 ## When a person says yes
 
@@ -104,15 +104,15 @@ careful.approve(held, by="dana")
 print(careful.pay(bill).paid)  # True
 ```
 
-The yes covers this exact payment and the problems Dana saw. Every other check runs again. Make sure that `by` is a real person.
+The yes covers this exact payment and the problems Dana saw. Every other check runs again. Your screen must make sure `by` is a real person.
 
-An invoice may be paid in parts. `per_payment_minor` limits each part. `ask_over_minor` counts what the invoice took so far.
+Invoices may be paid in parts. `per_payment_minor` limits each. `ask_over_minor` counts what the invoice took so far.
 
 ## When the rail does not answer
 
-A timeout is not a failure. The outcome is `unknown`, `paid` is false, and the budget stays reserved. Call `pay` again later: it asks the rail before it pays.
+A timeout is not a failure. The outcome is `unknown`, `paid` is false, and the budget stays reserved. Call `pay` again later: it asks the rail first.
 
-To send the money yourself, call `authorize(intent)`. Send only if the answer is approved **and** `fresh`: otherwise an earlier run may have sent it. Then call `settle`, or `void` if you never paid.
+To send the money yourself, call `authorize(intent)`. Send only if it is approved **and** `fresh`: if not, an earlier run may have sent it. Then call `settle`, or `void` if you never paid.
 
 ```python
 ok = pay.authorize(Intent("lamps", "buyer", "m1", 30_000, "USD", "nordic", reference="PO-2"))
@@ -122,11 +122,11 @@ receipt = pay.void("lamps")
 print(receipt.body["outcome"]["status"])  # voided
 ```
 
-`refund(intent_id)` asks the rail for the money back. The budget returns once the rail says `refunded`.
+`refund(intent_id)` asks the rail for the money back. The budget returns once it says `refunded`.
 
 ## Comparing with the bank
 
-Give `reconcile` the receipts and the bank's lines for the same period, without money your customers pay you. `payee` must use your own names.
+Give `reconcile` the receipts and the bank's lines for the same period, without money customers pay you. `payee` must use your own names.
 
 ```python
 from scruple.pay import BankEntry, reconcile
@@ -142,13 +142,13 @@ for d in reconcile(pay.receipts, lines, now=now):
 # no_receipt b3 9900
 ```
 
-`no_receipt` is how you find an agent that went around the check. The other kinds are `more_than_approved`, `less_than_approved`, `wrong_account`, `wrong_currency`, `not_charged`, `refund_missing` and `not_approved`.
+`no_receipt` finds an agent that went around the check. Other kinds are `more_than_approved`, `less_than_approved`, `wrong_account`, `wrong_currency`, `not_charged`, `refund_missing` and `not_approved`.
 
-A line is matched by payment id, then the rail's reference, then invoice. A line that could belong to several payments, or pays a batch, is reported, not guessed. Accounts are compared by their last four characters.
+A line is matched by payment id, then the rail's reference, then invoice. A line that could belong to several payments is reported, not guessed. Accounts are compared by their last four characters.
 
 ## Receipts
 
-Each decision and each outcome gets a signed receipt that names the one before it.
+Each decision and outcome gets a signed receipt that names the one before.
 
 ```python
 from scruple.pay import verify_chain
@@ -156,11 +156,11 @@ from scruple.pay import verify_chain
 print(verify_chain(pay.receipts, pay.signer.public))  # None
 ```
 
-`None` means nothing is broken. A chain cut short still verifies, so keep the latest digest elsewhere. A receipt is evidence of what was decided, and nothing more. Share it with care: it hides account numbers, but a short one can be worked out from its digest.
+`None`: nothing is broken. A chain cut short still verifies, so keep the latest digest elsewhere. A receipt is evidence of what was decided, no more. Share it with care: a short account number can be worked out from its digest.
 
 ## Keeping it after a restart
 
-By default the store and the key live in memory. For real use:
+By default the store and key live in memory. For real use:
 
 ```python
 import tempfile
@@ -191,13 +191,13 @@ inbox.add(sign(bank, Subject("payee", "nordic"),
 print([t.source for t in inbox.terms(bill)])  # ['record']
 ```
 
-`RemoteScrumple(url, key, rail)` has the same calls and asks a service to decide. If it cannot be reached, the payment is held.
+`RemoteScrumple(url, key, rail)` asks a service to decide. It has `authorize`, `pay`, `settle` and `void`: people approve on the service. If that cannot be reached, the payment is held.
 
 ## What this does not do
 
 - A library inside the agent's process is **not a security boundary**. Keep the bank login away from the agent, run the check as a service, and reconcile.
-- It cannot see a wrong record, wrong goods in the right box, or a refund nobody asked for.
+- It cannot see a wrong record, wrong goods in the right box, a payment nobody made, or a refund nobody asked for.
 - Without a `Book`, a repeat is found only by payee and `reference`. `INV-7` and `INV-07` are two references, and a payment with none is never a repeat.
 - An approval is not a cap. A card merchant can take more.
-- Across processes, only the rail's own protection against repeats stops two calls at the same moment, and `void` cannot see a payment another process is sending.
-- It does not convert currencies, and it refuses card numbers.
+- Across processes, only the rail's own protection against repeats stops two calls at the same moment. `void` cannot see another process sending.
+- It converts no currencies and refuses card numbers.

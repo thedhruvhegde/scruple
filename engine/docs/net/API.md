@@ -76,12 +76,12 @@ and the id, and the answer is `stopped`.
 | `status` | `approved`, `held` or `stopped`. Always HTTP 200: a stop is an answer, not an error. |
 | `fresh` | `true` once for each approval. **Send the money only when it is `true`.** |
 | `replayed` | `true` when this is the stored answer to the same question. |
-| `decision.findings` | What was compared, who said it, and the result. `text` is the reason. |
+| `decision.findings` | What was compared, who said it, and the result: `ok`, `ignored` (that source has no say), `waived` (a person accepted it), or a problem: `fail`, `conflict` or `missing`. `text` is the reason. |
 | `decision.expires_at` | Ten minutes after the decision. Ask again after that. |
 | `receipt` | The signed decision. Accounts in it are masked. |
 | `hold` | For a held payment: its id, what a person needs to know, and how many must agree. |
 | `budget` | `held`, `spent`, `released` or `none`: what the mandate counts for this payment. |
-| `cover` | `none`, or `simulated`: a price for research. It promises nothing to anyone. |
+| `cover` | Always `{"status": "none"}` today. There is no cover. |
 
 **The id.** `intent.id` names the payment, not the attempt. Make it from the thing being paid, such
 as the invoice number. Asking again with the same id and the same payment is always safe. The same
@@ -94,7 +94,17 @@ failure.
 **If the service cannot be reached,** treat the payment as held.
 
 **What the agent says settles nothing.** An agent's key may pass on `terms` from a `payee`, a
-`message` or the `agent`. They are shown to the person who decides. They confirm no fact.
+`message` or the `agent`. They are shown to the person who decides. They confirm no fact. They go
+next to the intent:
+
+```json
+{"intent": {"id": "INV-101", "...": "..."},
+ "terms": [{"about": "account", "relation": "is", "value": "026009593-112233",
+            "source": "message", "text": "Oak wrote that they have a new account"}]}
+```
+
+`relation` is `is`, `is_not`, `in`, `not_in`, `at_most`, `at_least` or `deny`. `reference` and a
+`payee_name` in `facts` may have up to 100 characters, because our reasons repeat them.
 
 ## When a person decides
 
@@ -110,6 +120,16 @@ An approval covers the problems that person saw. The payment is then checked aga
 that moment's facts. `state` in the answer is `approved`, `open` (a second person is needed, see
 `two_over_minor` on the mandate) or `overtaken` (something else is wrong by now). After an approval
 the agent asks again with the same id, and gets `approved` with `fresh: true`.
+
+Until the agent has asked, every check runs again each time. If the supplier's account was replaced
+a minute after the yes, the payment stops. A yes lasts 24 hours, and ends when somebody releases
+the budget. After that a person is asked again.
+
+A no is final for that payment id. The agent can ask for the same invoice under another id. The
+new hold then shows who turned it down before (`turned_down`, and on the page).
+
+When two people are needed, they have to accept the same problem. An owner who makes links can
+answer as two people. Each such vote records who made the link (`link_made_by`), so look at it.
 
 ## Facts from another company
 
@@ -130,8 +150,12 @@ from scruple.pay import Signer, Subject, Term
 from scruple.pay.statement import sign
 
 statement = sign(signer, Subject("intent", "INV-101"),
-                 [Term("amount", "is", 4200, "payee")], now=now_ms).to_dict()
+                 [Term("amount", "is", 4200, "payee", text="The cart is 42.00 USD")],
+                 now=now_ms, audience="default").to_dict()
 ```
+
+`audience` is the payer's tenant name. A statement for another payer, or for nobody, is refused:
+payment and supplier ids are each payer's own. The `text` is shown when the payment does not fit.
 
 The source a statement names for itself is ignored. A later statement by the same key on the same
 facts replaces the earlier one.
@@ -185,25 +209,46 @@ minutes ago. It does not show that the mandate is still in force, that the payer
 right, or that no more than this amount will leave the account.
 
 `POST /v1/receipts/verify` answers the same question online, with
-`{"receipt", "intent", "payment", "use"}`. It also sees a mandate that was revoked since, or a
-budget that was given back. `use` is your own name for the payment. The first name claims the
-receipt; the same name passes again, and any other is refused. With only `receipt`, it answers
-whether we signed it.
+`{"receipt", "intent", "payment", "use"}`. It also sees a mandate that was revoked since, a budget
+that was given back, and a payment that the agent reported or the bank shows. `use` is your own name
+for the payment. The first name claims the receipt; the same name passes again, and any other is
+refused. **Two providers must never send the same `use`,** or both would pass. Make it random, or
+put your company's name in it. It has 16 to 200 characters. Do not use the invoice number.
+
+With only `receipt`, it answers whether we signed that receipt, and nothing more. A receipt for a
+stop is also signed.
 
 ## After the payment
 
 1. The agent reports `POST /v1/authorizations/{id}/outcome` with
    `{"status", "amount_minor", "currency", "rail_ref"}`. If it does not know, it says `unknown`.
 2. Your bank or card feed sends `POST /v1/bank_entries`. Money out is above zero, money back is
-   below. An entry counts once, so sending a page again is safe.
+   below. An entry counts once, so sending a page again is safe. Entries go in
+   `{"entries": [{"id", "amount_minor", "currency", "at", "intent", "rail_ref", "reference", "payee"}]}`.
+   Give at least one of the last four, or nothing can explain the line.
 3. `GET /v1/differences` lists what does not fit: `more_than_approved`, `less_than_approved`,
    `wrong_account`, `wrong_currency`, `charged_twice`, `not_charged`, `refund_missing`,
-   `not_approved`, `no_receipt`.
+   `not_approved`, `no_receipt`. `intent` is null when we know of no payment for a line.
 
 **An agent cannot give itself budget back.** `failed` and `void` are recorded, and the budget stays
 set aside. Otherwise an agent could pay, report a failure, and pay again. The budget returns when
 the bank feed shows the money coming back, or when a person calls
 `POST /v1/authorizations/{id}/release`.
+
+**Money back has to be tied to the payment by the bank:** our `intent` id on the line, the `rail_ref`
+of a charge the bank showed before, or the `reference` together with the `payee`. Any other credit is
+a `no_receipt` difference and frees nothing. A customer who pays your invoice 1001 must not refund
+your supplier's invoice 1001.
+
+**Money that leaves without approval counts too.** If the bank or the agent says that a held or
+stopped payment was made, or the bill was paid by hand, it uses up the mandate and the invoice
+counts as paid. You also get a `not_approved` difference.
+
+**Without a bank feed** we cannot tell that a reported payment never left, and we do not know which
+suppliers were paid before. A supplier whose account changed is then held for 30 days.
+
+**Deliveries.** A delivery is known by its order, its number and whether it is a return. To take one
+back, send it again with an empty `lines`.
 
 ## Proof that nothing was removed
 
@@ -260,7 +305,7 @@ credential (401, 403) and a rate limit (429, with `Retry-After`) answer `{"detai
 | Code | HTTP | What it means |
 |---|---|---|
 | `bad_json` | 400 | The body is not JSON. |
-| `bad_input` | 422 | A field is unknown, missing, too long or of the wrong type. The message names it. |
+| `bad_input` | 422 | A field is unknown, missing, too long or of the wrong type. The message says which. |
 | `too_large` | 413 | The body or a note is too large. |
 | `bad_id` | 422 | An id is 1 to 200 characters, with no space and no slash. |
 | `id_mismatch` | 409 | The id in the body, the address or `Idempotency-Key` is not the same. |
@@ -274,6 +319,8 @@ credential (401, 403) and a rate limit (429, with `Retry-After`) answer `{"detai
 | `bad_line` | 422 | A line needs a quantity of at least 1. |
 | `bad_scale` | 422 | `scale` is not a number of decimals we accept. |
 | `bad_currency` | 422 | Write the currency in capitals. |
+| `bad_amount` | 422 | An amount is not a whole number, or is too large. |
+| `bad_record` | 422 | A record holds a sum below zero, or a currency in small letters. |
 | `bad_limit` | 422 | A limit on the mandate makes no sense. |
 | `bad_period` | 422 | The mandate's dates or period make no sense. |
 | `mandate_revoked` | 409 | A revoked mandate stays revoked. Use a new id. |
@@ -288,6 +335,7 @@ credential (401, 403) and a rate limit (429, with `Retry-After`) answer `{"detai
 | `links_off` | 503 | The service has no key for approval links. |
 | `bad_action` | 422 | Choose approve or reject. |
 | `still_valid` | 409 | The approval can still be used. Release it after it expires. |
+| `already_settled` | 409 | The money has moved, so the budget cannot be released. |
 | `nothing_held` | 409 | No budget is set aside for this payment. |
 | `entry_changed` | 409 | A bank entry with this id came before, with other contents. |
 | `bad_issuer` | 422 | The id is not the thumbprint of the key. |
@@ -318,10 +366,30 @@ after 30 seconds, so finish the restart quickly. If that happens, the agent asks
 **A server for real use:**
 
 ```console
-uvicorn scruple.net.app:from_env --factory --workers 2
+uvicorn scruple.net.app:from_env --factory --workers 2 --no-access-log
+scruple worker
 ```
 
-It uses `SCRUPLE_DATABASE_URL`. Use Postgres for more than one worker.
+Keep `--no-access-log`. The address of an approval page holds its secret, and whoever reads the log
+could answer as that person. Turn off logging of `/v1/approve/` in your proxy too.
+
+| Variable | Without it |
+|---|---|
+| `SCRUMPLE_RECEIPT_KEYS` | The service does not start. |
+| `SCRUPLE_DATABASE_URL` | It uses a local SQLite file. Write `postgresql://...`, and use Postgres for more than one worker. |
+| `SCRUPLE_APPROVAL_LINK_KEYS` | There are no approval links (`links_off`). Same form as the signing keys. |
+| `SCRUPLE_FIELD_KEYS` | No webhook can be registered. Same form as the signing keys. |
+
+`scruple worker` sends the webhooks. Without it they wait.
+
+**API keys.** Make one for each job:
+
+```console
+scruple keys create --tenant acme --role agent --subject buyer
+```
+
+`--subject` is the name on the key. For an agent it must be the `intent.agent` it sends, and the
+`agent` of its mandate. The roles are in the table above.
 
 **Webhooks.** Register an address in the integrations API, and choose from
 `authorization.approved`, `authorization.held`, `authorization.stopped`, `hold.resolved`,
@@ -331,11 +399,13 @@ arrive twice, with the same id.
 
 ## What it does not do
 
-- It moves no money. It holds no card numbers, and refuses anything that looks like one.
+- It moves no money. It wants no card numbers, and refuses text that looks like one. That catches
+  accidents. It cannot catch every way to write one, and a receipt can never be edited.
 - It cannot stop an agent that has its own way to pay. Keep the payment credential away from the
   agent, or have the provider refuse a payment without a good receipt.
 - Full account numbers of payees are stored as they were sent, so that they can be compared. They
-  are not sealed separately inside the database. They never come back in an answer.
+  are not sealed separately inside the database. They do not come back in an answer. One that somebody
+  writes into another field, such as `reference`, is kept and signed as written.
 - Payments of one tenant are decided one at a time. That is what keeps budgets right, and it limits
-  how many one tenant can make each second.
+  how many one tenant can make each second. When many wait, the rest get `busy` at once.
 - A receipt is evidence of what was decided, and on what facts. It does not decide who is liable.

@@ -236,7 +236,8 @@ class Records:
                 # somebody paid a bill after we refused to: the bank's line says more about
                 # where that went than the payment we refused
                 around = a.state != "approved" and (spend is None or spend.payee != i.payee)
-                lines = [*self._lines(a.id, i.payee)] if around else []
+                told = a.body["intent"]["reference"]
+                lines = [*self._lines(a.id, i.payee, told)] if around else []
                 if spend and spend.state != "released" and not lines:
                     yield Paid(spend.payee, spend.net_minor, spend.currency, spend.at,
                                spend.reference, intent=a.id)  # fmt: skip
@@ -244,13 +245,14 @@ class Records:
         for ref in (*(f"ref:{n}" for n in sorted(names)), f"payee:{i.payee}"):
             yield from self._lines(ref, i.payee)
 
-    def _lines(self, ref: str, payee: str) -> Iterator[Paid]:
+    def _lines(self, ref: str, payee: str, reference: str | None = None) -> Iterator[Paid]:
         for d in every(self.tx, "bank_entry", ref=ref):
             e = parse(BankEntry, d.body)
             # a line that names no payee is taken at its worst: money out went to this one,
             # and money back came from somebody else
             if e.status == "posted" and (e.amount_minor > 0 or e.payee == payee):
-                yield Paid(e.payee or payee, e.amount_minor, e.currency, e.at, e.reference)
+                yield Paid(e.payee or payee, e.amount_minor, e.currency, e.at,
+                           reference or e.reference)  # fmt: skip
 
 
 def trust_of(tx: Tx) -> Trust:

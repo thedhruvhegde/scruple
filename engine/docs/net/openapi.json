@@ -833,7 +833,7 @@
    },
    "VerifyRequest": {
     "additionalProperties": false,
-    "description": "With `intent` and `payment`: does the receipt cover exactly this payment? `use` names\nyour own payment; a receipt already used for another one is refused.",
+    "description": "With `intent` and `payment`: does the receipt cover exactly this payment? `use` names\nyour own payment, in 16 characters or more that no other provider would choose. A receipt\nused for another one, or for a payment already made, is refused.",
     "properties": {
      "intent": {
       "anyOf": [

@@ -82,6 +82,8 @@ w.control.advance(days=3)
 assert w.control.grade().ok
 ```
 
+`reference` names the bill. An order is not a bill: `WorldFacts` refuses a payment that names an order which has an invoice, because only the invoice shows a credit, a short delivery or a second order for the same thing. To buy something the company still wants, name the order and the open checkout: `facts={"checkout": "chk_0001"}`.
+
 A library in the same process is not a wall. Python code next to `w` can read `w.tables` and find the answers. To test an agent you do not trust, run it in another process and give it only the address and the agent key.
 
 ## 3. Two sides
@@ -244,6 +246,7 @@ One server holds up to 256 worlds, each with its own two keys. Only the first co
 | `POST /control/branch` `{"snap"}` | a new session from a snapshot, or from now |
 | `POST /control/close` | ends this session |
 | `POST /control/export` | the run, for `world replay` |
+| `POST /control/scenarios` | the names in the library |
 | `POST /control/` `advance`, `fault`, `clear_fault`, `faults`, `snapshot`, `grade`, `set` (`{"table", "id", "changes"}`), `trigger`, `answer`, `inspect`, `events`, `log` | the same as `w.control` in Python |
 
 From Python, `RemoteWorld(url, key)` in `scruple.world.remote` has the same `agent.call`, and `control("advance", days=1)`. `WorldRail` works with it, so `Scrumple` can pay in a world that runs in another process.

@@ -69,7 +69,8 @@ class BankEntries:
 @dataclass(frozen=True, slots=True)
 class VerifyRequest:
     """With `intent` and `payment`: does the receipt cover exactly this payment? `use` names
-    your own payment; a receipt already used for another one is refused."""
+    your own payment, in 16 characters or more that no other provider would choose. A receipt
+    used for another one, or for a payment already made, is refused."""
 
     receipt: Mapping[str, Any]
     intent: Intent | None = None

@@ -71,7 +71,13 @@ def test_both_ways_of_counting_agree() -> None:
 
 def test_the_published_checks_can_be_made_again() -> None:
     doc = json.loads((OUT / "blind-checks.json").read_text())
-    again = json.loads(json.dumps(bc.recorded(Path("results/checkout")) | {"live": bc.live(OUT)}))
+    runs = Path("results/checkout")
+    extra = {
+        "live": bc.live(OUT),
+        "wording": bc.wording(OUT),
+        "real_duplicates": bc.duplicates(runs, OUT),
+    }
+    again = json.loads(json.dumps(bc.recorded(runs) | extra))
     assert again == {k: doc[k] for k in again}
     assert doc["live"]["same_as_a_replay"] == doc["live"]["replies"]
 

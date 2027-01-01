@@ -382,7 +382,7 @@ def test_an_empty_budget_is_not_asked_for_on_every_tick() -> None:
     assert s.error.code == "state_amount"
     renew = d.boss.renew
     asked: list[Lease] = []
-    d.boss.renew = lambda x: asked.append(x) or renew(x)  # type: ignore[method-assign,func-returns-value]
+    d.boss.renew = lambda x: asked.append(x) or renew(x)  # type: ignore[method-assign,assignment,func-returns-value]
     s.tick()
     assert asked == []
     d.clock.t += 250
@@ -551,7 +551,7 @@ def test_close_stops_payments_before_it_waits_for_the_authority() -> None:
         asked.set()
         return answer.wait(10)
 
-    source.live = slow  # type: ignore[method-assign]
+    source.live = slow  # type: ignore[method-assign,assignment]
     s = d.holder(source)
     s.start(1)
     assert asked.wait(10)

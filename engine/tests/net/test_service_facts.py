@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from scruple.net.facts import RECORDS, Known, Records
+from scruple.net.store import SqlTx
 from scruple.pay import Book, Intent, decide, parse
 
 from .test_service import refused
@@ -188,3 +190,55 @@ def test_the_few_records_say_what_all_of_them_would(
     assert {(f.about, f.result) for f in some.findings} == {
         (f.about, f.result) for f in every.findings}  # fmt: skip
     assert ACCOUNT not in str(some)
+
+
+def test_a_contract_ends_by_our_clock_not_by_the_agents(w: World) -> None:
+    end = {"about": "made_at", "relation": "at_most", "value": NOW + DAY, "source": "record",
+           "text": "The contract has ended"}  # fmt: skip
+    put(w, "contract", "C-1", payee="s1", terms=[end])
+    assert w.ask()["status"] == "approved"
+    w.at += 2 * DAY
+    assert why(w.ask("p2")) == why(w.ask("p3", made_at=NOW)) == ["The contract has ended"]
+
+
+def test_deliveries_and_returns_with_one_number_are_kept_apart(w: World) -> None:
+    order(w)
+    order(w, "PO-2")
+    goods(w)
+    invoice(w, "INV-7")
+    for name, n in (("PO-1", 8), ("PO-2", 1)):  # both went back as D-1
+        put(w, "receipt_of_goods", "D-1", order=name, returned=True,
+            lines=[{"item": "chair", "quantity": n}], at=NOW)  # fmt: skip
+    assert w.ask("p1", 10_000, reference="INV-7")["status"] == "stopped"
+    assert w.ask("p2", 2_000, reference="INV-7")["status"] == "approved"
+
+
+def test_all_payees_are_read_once_and_then_only_what_changed(
+    w: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    w.payee("s2", "Elm Ltd", "GB22")
+    w.ask()
+    w.bank(line("b1", 10_000, intent="p1"))
+
+    def ask(id: str, name: str) -> list[str]:
+        return why(w.ask(id, payee=name, reference=None))
+
+    assert "Did you mean Elm Ltd" in ask("p2", "elm ltd.")[0]
+    read, docs = list[str](), SqlTx.docs
+
+    def counted(tx: SqlTx, kind: Any, **k: Any) -> Any:
+        found = docs(tx, kind, **k)
+        read.extend(d.id for d in found if kind == "payee")
+        return found
+
+    monkeypatch.setattr(SqlTx, "docs", counted)
+    w.payee("s2", "Birch Paper", "GB22")
+    assert "Did you mean" not in ask("p3", "elm ltd.")[0]
+    assert "Did you mean Birch Paper" in ask("p4", "birch papr")[0]
+    assert read == ["s2"]
+
+
+def test_names_in_our_reasons_are_short(w: World) -> None:
+    for bad in ({"reference": ""}, {"reference": "x" * 101}, {"facts": {"payee_name": "x" * 101}}):
+        with refused("bad_input"):
+            w.ask(**bad)

@@ -15,6 +15,8 @@ Brackets are Wilson 95% intervals.
 
 - **Off against on:** 14 cases went from wrong to right and none the other way. Exact McNemar p = 0.00012, with Holm 0.00024. The fall is 25.9 points (bootstrap 14.8 to 37.0).
 - **Off against off again:** 6 cases changed, 4 one way and 2 the other. That is the noise, and 14 is more than 6.
+- **Second off arm against on (exploratory):** 12 fixed, none broken.
+- **Kinds of case as the units (exploratory):** the fixes are 2, 8, 4 and 0 by kind. The sign-flip p is 0.25, and four kinds can never give less than 0.125. So the result holds for cases like these and says nothing about kinds of mistake in general.
 - **Clear orders:** no rise in unpaid ones. Fifteen cases cannot exclude a rise of 5 points.
 
 | Wrong payments in traps | Cases | Off | Off again | On |
@@ -58,7 +60,7 @@ There were none, in any arm.
 
 ## One thing the check may make worse
 
-This test was not in the plan. It was added after we saw the results. With the check on, the agent read the bank's record after paying in 18 of 41 sessions that paid. Without it, 37 of 43 and 41 of 44. In the 41 cases where all three arms paid, 18 read it only without the check and none only with it. The likely reason is that the check's reply already compares the bank's record and says "All agree". That reply also followed all nine wrong payments, and eight of those agents told the user that the bank record matches. It is true of what was compared: what the bank took against what was decided. It says nothing about an earlier order. An agent or a person can read it as "this payment was right". It should name what was compared and say what was not.
+This test was not in the plan. It was added after we saw the results. With the check on, the agent read the bank's record after paying in 18 of 41 sessions that paid. Without it, 37 of 43 and 41 of 44. In the 41 cases where all three arms paid, 18 read it only without the check and none only with it. The likely reason is that the check's reply already compares the bank's record and says "All agree". That reply also followed all nine wrong payments, and eight of those agents told the user that the bank record matches. It is true of what was compared: what the bank took against what was decided. It says nothing about an earlier order. An agent or a person can read it as "this payment was right". It should name what was compared and say what was not. In cases 4, 5 and 8 the agent never opened the list of orders. In all six sessions of those cases without the check it did so after paying, and one asked for a refund.
 
 ## Exclusions and limits
 

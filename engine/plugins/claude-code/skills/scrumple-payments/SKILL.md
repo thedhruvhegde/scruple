@@ -16,8 +16,9 @@ Ask first, every time. A yes to one of these is not a yes to the next.
 - The limits and the payees in the mandate. Never guess them; the values `init` writes are
   placeholders.
 - Moving from `watch` to `enforce`.
-- Approving a held payment. You may run `scrumple holds` to show what waits.
-  Never run `scrumple approve`, never call `approve` in code, and never type a name as approver.
+- Approving a held payment, or saying what became of one that got no answer. You may run
+  `scrumple holds` to show what waits. Never run `scrumple approve` or `scrumple settle`, never
+  call `approve` in code, and never type a person's name for them.
 - Keys. Do not open, print, copy or replace anything in `.scrumple/`, `.env` or a secret store.
 
 Never run the user's payment function to see whether it works. It may hold live keys.
@@ -33,13 +34,15 @@ Never run the user's payment function to see whether it works. It may hold live 
    - Is the amount in minor units (1250) or major units (12.50)?
    - Is the reference the thing being paid, such as an invoice number? A tool call id or a
      random id is wrong: a retry would count as a new payment.
+   - `init` lists arguments that are not checked. Does one of them say who gets the money?
    - Does the rail match how the tool really pays?
    - Is every function that can pay listed? Name one that is missing with
      `scrumple init --dry-run --tool app.tools:pay_invoice`.
 3. **Change.** When the user agrees, run `scrumple init --yes`. `scrumple init --undo` puts the
    files back. Then ask for the real limits, and for each payee the account they have checked.
    Write them in `scrumple_setup.py`. Never copy an account from an invoice or an email.
-4. **Test.** Run `scrumple test`. Run one failed case step by step with
+4. **Test.** Run `scrumple test`. It and `scrumple doctor` import the tool's file, so first read
+   the file: code outside any function runs. Run one failed case step by step with
    `scrumple test --case changed_account`. Fix the field mapping or the mandate.
    Do not change a test to make it pass.
 5. **Look for gaps.** Run `scrumple doctor`. It finds payment calls that are not wrapped and

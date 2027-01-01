@@ -278,8 +278,13 @@ class Core:
             "asked_by": a.body["by"],
             "needed": self._needed(tx, i),
             # the agent may ask again under a new id after a person said no
-            "turned_down": [f"{x.id}: {x.body['rejected']}" for x in same if x.id != a.id
-                            and x.body.get("rejected") and x.body["intent"]["payee"] == i["payee"]],
+            "turned_down": [
+                f"{x.id}: {x.body['rejected']}"
+                for x in same
+                if x.id != a.id
+                and x.body.get("rejected")
+                and x.body["intent"]["payee"] == i["payee"]
+            ],
             **h.body,
         }
 

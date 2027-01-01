@@ -9,7 +9,7 @@ What does not fit is reported as a difference."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import replace
 from fractions import Fraction
 from math import ceil, floor
@@ -218,8 +218,9 @@ class Bank(Core):
             return a.state == "approved", same, back == bool(
                 tx.docs("bank_entry", ref=a.id, limit=1))  # fmt: skip
 
+        anyone = e.payee is None and not back
         found = [a for a in every(tx, "authorization", ref=reference_key(e.reference))
-                 if e.payee == a.body["intent"]["payee"] or (e.payee is None and not back)]  # fmt: skip
+                 if anyone or e.payee == a.body["intent"]["payee"]]  # fmt: skip
         return max(found, key=fit).id if found else None
 
     def _late(self, tx: Tx, rail_ref: str | None, now: int) -> list[str]:

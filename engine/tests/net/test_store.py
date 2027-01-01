@@ -165,6 +165,18 @@ def test_the_service_role_can_do_its_work_and_no_more(pg: PostgresStorage) -> No
 # several workers
 
 
+def test_one_tenant_may_not_keep_every_thread_waiting(
+    db: SqlDb, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(net_store, "WAITERS", 0)
+    short = SqlDb.of(SQLiteStorage(":memory:"))
+    with pytest.raises(PayError) as e, short.begin("acme"):
+        pass
+    assert e.value.code == "busy"
+    with short.begin("acme", write=False):
+        pass
+
+
 def _second(storage: House) -> SqlDb:
     """Another process's view of the same database."""
     if isinstance(storage, PostgresStorage):

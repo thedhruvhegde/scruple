@@ -56,6 +56,23 @@ def test_the_light_package_imports_with_cryptography_only() -> None:
 
 
 @pytest.mark.slow
+def test_a_users_own_code_passes_the_type_checker(tmp_path: Path) -> None:
+    pytest.importorskip("mypy")
+    (tmp_path / "app.py").write_text(
+        "import scrumple\n\n"
+        "M = scrumple.Mandate('m', 'a', 'b', 'USD', 1, 1, 0, 9)\n\n\n"
+        "@scrumple.guard(scrumple.Scrumple(M), scrumple.Fields('cents', 'to'))\n"
+        "def pay(to: str, cents: int) -> str:\n"
+        "    return scrumple.payment_id()\n\n\n"
+        "print(pay('x', 1), scrumple.guard_text, scrumple.local, scrumple.NotPaid)\n"
+    )
+    env = {"MYPYPATH": str(PACKAGE / "src")}
+    got = subprocess.run([sys.executable, "-m", "mypy", "--strict", "app.py"], cwd=tmp_path,
+                         capture_output=True, text=True, check=False, env=env)  # fmt: skip
+    assert got.returncode == 0, got.stdout
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize("python", ["3.11", "3.12", "3.13"])
 def test_the_wheel_installs_and_the_whole_path_runs(tmp_path: Path, python: str) -> None:
     """Needs `uv`, and its cache or a package index, so it is not in the fast set."""
@@ -66,7 +83,7 @@ def test_the_wheel_installs_and_the_whole_path_runs(tmp_path: Path, python: str)
     (wheel,) = tmp_path.glob("*.whl")
     names = zipfile.ZipFile(wheel).namelist()
     assert wheel.stat().st_size < 1_000_000
-    assert "scrumple/pay/client.py" in names
+    assert {"scrumple/pay/client.py", "scrumple/py.typed"} <= set(names)
     assert not [n for n in names if n.removeprefix("scrumple/") in FULL_ONLY or "pycache" in n]
     got = subprocess.run(["bash", str(PACKAGE / "time_to_first.sh"), exe],
                          capture_output=True, text=True, check=False)  # fmt: skip

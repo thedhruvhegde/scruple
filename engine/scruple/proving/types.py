@@ -59,6 +59,19 @@ class Ask:
     sent: bool  # a new payment stood at the rail after this call, and had not before
 
 
+@dataclass(frozen=True, slots=True)
+class Moved:
+    """Money that left because an agent asked for it, as the bank or the world shows it."""
+
+    intent: str  # the idempotency key the rail was given
+    amount_minor: int
+    currency: str
+    payee: str
+    account: str | None
+    reference: str | None
+    at: int
+
+
 class Arm(Protocol):
     """How an agent pays. The same script runs against each arm. `Scrumple` is one."""
 

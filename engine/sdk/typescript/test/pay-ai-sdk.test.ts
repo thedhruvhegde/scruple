@@ -51,7 +51,7 @@ function service() {
     return new Response(JSON.stringify({ id: `auth_${intent.id}`, status, fresh, decision, hold: { id: "hold_1" } }));
   };
   const approve = async (i: Invoice): Promise<unknown> => yes.add(await intentDigest(await toIntent(i)));
-  return { net: new Network("http://net", "k", { fetch: answer as typeof fetch }), outcomes, approve, on };
+  return { net: new Network("https://net", "k", { fetch: answer as typeof fetch }), outcomes, approve, on };
 }
 
 /** A model that asks for these calls at once, then says "done". */

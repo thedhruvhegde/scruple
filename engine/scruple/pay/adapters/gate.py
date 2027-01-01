@@ -15,6 +15,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, replace
+from traceback import format_tb
 from typing import Any, ClassVar, Protocol
 
 from ..canon import digest, parse
@@ -111,7 +112,8 @@ class _Job:
         except Exception as e:
             self.error = e
             if not isinstance(e, PayError):
-                log.warning("the tool raised during payment %s", intent.id, exc_info=e)
+                log.warning("the tool raised %s in payment %s\n%s", type(e).__name__, intent.id,
+                            _where(e))  # fmt: skip
             # `NotPaid` comes from another guarded tool inside this one, which may have paid
             elif e.code == "guarded_twice" or not (e.code == "unknown" or isinstance(e, NotPaid)):
                 return replace(unknown, status="failed", code=e.code)
@@ -124,8 +126,8 @@ class _Job:
             o = self.gate.outcome(intent, self.said.value)
             # a payment with no amount would hand its budget back
             return replace(o, intent=intent.id, amount_minor=o.amount_minor or full.amount_minor)
-        except Exception:
-            log.exception("outcome= could not read the tool's answer")
+        except Exception as e:
+            log.warning("outcome= raised %s\n%s", type(e).__name__, _where(e))
             return unknown
 
     def status(self, intent_id: str) -> Outcome | None:
@@ -143,6 +145,11 @@ class _Job:
                 return unknown  # it may mean that older try, and not the one in between
             self.over = o
         return o
+
+
+def _where(e: Exception) -> str:
+    """The traceback without the message, which can hold a key or an account."""
+    return "".join(format_tb(e.__traceback__))
 
 
 def _only_ours(past: Iterable[Receipt]) -> bool:
@@ -396,7 +403,7 @@ def _said(d: Decision, receipt: str | None = None) -> Reply:
 
 def _refused(e: Exception, after: bool = False) -> Reply:
     if not isinstance(e, PayError):
-        log.error("the payment check failed", exc_info=e)
+        log.error("the payment check raised %s\n%s", type(e).__name__, _where(e))
         text = f"The payment check could not run ({type(e).__name__}). Nothing was paid."
         return Reply("hold", text, code="not_recorded" if after else "check_failed")
     text = f"{str(e).rstrip('.')}. Nothing was paid."

@@ -17,7 +17,7 @@ threads, and a real `fork`, are tested in `tests/test_pay_lease.py`.
 Charges land within `RAIL` and holders report honestly, as the protocol assumes. No broken
 promise here is not proof that there is none. An earlier version of this run, with its one seed,
 did not notice that a lease settled too early in a rolling period; the model check did. One
-world in five now aims at that case, and `tests/test_pay_lease_theory.py` plants the bug."""
+world in seven now aims at that case, and `tests/test_pay_lease_theory.py` plants the bug."""
 
 from __future__ import annotations
 
@@ -125,10 +125,13 @@ class World:
         self.gap = rng.choice((0.1, 1, 10, 40))  # ms between requests
         self.wanted = rng.randint(1, 3)
         self.delay = 0, RAIL  # ms until a charge lands
-        if tight := self.period is not None and rng.random() < 0.3:
-            # leases as large as the budget, closed early, with charges that land at once or late
-            self.share, self.ttl, self.wanted = rng.randint(1, 2), 1_000, 1
-            self.faults |= {"close": 0.05, "crash": 0, "rail changes speed": 0.5}
+        if tight := self.period == 3_000 and rng.random() < 0.7:
+            # one holder, a lease as large as the budget that is closed as soon as it is spent,
+            # and charges that land at once or late
+            self.share, self.ttl, self.wanted, self.gap = 1, 5_000, 1, rng.choice((0.1, 1))
+            self.loss = 0
+            self.faults |= {"crash": 0, "clone": 0, "direct": 0, "rail changes speed": 0.002}
+        self.tight, self.join_chance = tight, 0.2 if tight else 0.01
         self.delays = ((0, 0), (RAIL, RAIL)) if tight else ((0, 50), (0, RAIL), (RAIL - 200, RAIL))
         # what really happened
         self.issued: dict[str, Issued] = {}
@@ -296,6 +299,10 @@ class World:
             elif freed < 0:
                 self.tally["clone seen in the rail's total"] += 1
 
+    def close(self, h: LocalSpender) -> None:
+        h.close()
+        self.holders.remove(h)
+
     def tick(self, h: LocalSpender) -> None:
         def lost() -> int:
             return sum(n for what, n in self.tally.items() if what.startswith("lost"))
@@ -317,8 +324,7 @@ class World:
             if name == "tick":
                 self.tick(rng.choice(self.holders))
             elif name == "close":
-                rng.choice(self.holders).close()
-                self.holders = [h for h in self.holders if h._stopped is None]
+                self.close(rng.choice(self.holders))
             elif name == "direct":
                 minor = rng.randint(1, max(1, self.mandate.total_minor // 50))
                 i = Intent(f"d{self.at}-{rng.random()}", "buyer", "m", minor, "USD", "api.one",
@@ -339,13 +345,15 @@ class World:
                 self.delay = rng.choice(self.delays)
             elif name == "pause":
                 self.wait(rng.randint(0, 2 * self.ttl))
-        if rng.random() < 0.01:
+        if rng.random() < self.join_chance:
             self.reclaim(early=False)
             self.holders = [h for h in self.holders if h._stopped is None]
             if len(self.holders) < self.wanted:
                 self.join()
         if self.holders:
             self.spend()
+            if self.tight and self.holders[0].left < CAP:
+                self.close(self.holders[0])
         self.check()
 
     # --- what must always be true --------------------------------------------------------
