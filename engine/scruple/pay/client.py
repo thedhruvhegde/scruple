@@ -34,7 +34,7 @@ from .model import (
     Term,
 )
 from .receipt import OUTCOME, SCHEMA, Receipt, Signer, body_for, mask, outcome_body
-from .state import SCALE, TOTALS, Approval, Held, MemoryStore, Spend, Store
+from .state import SCALE, TOTALS, Approval, Held, MemoryStore, Spend, Store, units
 
 PROBLEMS = ("fail", "conflict", "missing")
 log = logging.getLogger("scrumple")
@@ -103,37 +103,63 @@ class AtRail:
         """What became of this payment, sent now if it is `allowed` and nobody has sent it.
         `state` is what the budget holds for it, and `told` gives the last word we have."""
         assert self.rail is not None
-        rail, o = self.rail, None
+        rail, o, sent = self.rail, None, self._usual(i)
         if (allowed or state) and not fresh:
             # a rail forgets idempotency keys in time, so a retry asks before it pays
-            o = self._status(i.id)
+            o = self._status(i.id, i)
             lost = o is None or o.status in ("failed", "voided", "unknown")
             if state and (o is None or (lost and state == "spent")):
                 o = told() or o  # the rail has forgotten it, and we have not
         if allowed and (o is None or o.status == "failed"):
-            o = self._hear(i.id, lambda: rail.pay(i)) or Outcome(i.id, "unknown", at=self.now())
+            o = self._hear(i.id, lambda: rail.pay(sent), i)
+            o = o or Outcome(i.id, "unknown", at=self.now())
             if o.status == "unknown":
                 # the money may have moved: ask, and keep the budget until someone knows
-                later = self._status(i.id)
+                later = self._status(i.id, i)
                 o = later if later is not None and later.status != "unknown" else o
         return o
 
-    def _hear(self, intent_id: str, ask: Callable[[], Outcome | None]) -> Outcome | None:
-        """The rail's answer, under our id. After any exception, or an answer that is not a
-        sound `Outcome`, we do not know."""
+    def _finer(self, i: Intent | Spend | None) -> int:
+        """How many more decimals this payment counts in than the rail does. A rail that reads
+        `Intent.scale` says so with `scales = True`. Any other gets the currency's usual units:
+        it would read 0.5000 as 50.00."""
+        if i is None or i.scale is None or getattr(self.rail, "scales", False):
+            return 0
+        return i.scale - places(i.currency)
+
+    def _usual(self, i: Intent) -> Intent:
+        """The payment as the rail reads it. Refused before any budget is set aside when it
+        has a part too small for the rail."""
+        if (n := self._finer(i)) == 0:
+            return i
+        amount, rest = divmod(i.amount_minor * 10 ** max(-n, 0), 10 ** max(n, 0))
+        if rest:
+            raise PayError("amount_too_fine", "This rail does not say that it reads `scale`, and "
+                           "the amount is finer than its currency's smallest unit")  # fmt: skip
+        lines = tuple(replace(x, unit_minor=None) for x in i.lines)  # a price may not fit
+        return replace(i, amount_minor=amount, scale=None, lines=lines)
+
+    def _hear(self, intent_id: str, ask: Callable[[], Outcome | None],
+              like: Intent | Spend | None = None) -> Outcome | None:  # fmt: skip
+        """The rail's answer, under our id and in the units of the payment it is `like`. After
+        any exception, or an answer that is not a sound `Outcome`, we do not know."""
         try:
             if (o := ask()) is None:
                 return None
             o = replace(o, intent=intent_id)
             parse(Outcome, plain(replace(o, raw={})))
+            n = self._finer(like)
+            if n and like is not None and o.currency in ("", like.currency):
+                up, down = 10 ** max(n, 0), 10 ** max(-n, 0)
+                o = replace(o, amount_minor=-(-o.amount_minor * up // down))
             return o
         except Exception as e:
             return Outcome(intent_id, "unknown", code=type(e).__name__, at=self.now())
 
-    def _status(self, intent_id: str) -> Outcome | None:
+    def _status(self, intent_id: str, like: Intent | None = None) -> Outcome | None:
         assert self.rail is not None
         rail = self.rail
-        return self._hear(intent_id, lambda: rail.status(intent_id))
+        return self._hear(intent_id, lambda: rail.status(intent_id), like)
 
     def _done(self, r: Result, again: bool = False) -> Result:
         if self.on_result is not None and (again or not r.decision.approved):
@@ -211,13 +237,14 @@ class Scrumple(AtRail):
             d = decide(intent, terms, policy=self.policy, now=now, waived=waived)
             if not d.approved and self.mode == "enforce":
                 break
-            lifted = TOTALS  # watch mode counts what it lets through, room or no room
+            # watch mode counts what it lets through, room or no room
+            lifted = TOTALS | {f.about for f in d.findings if f.result in PROBLEMS}
             if self.mode == "enforce":
                 lifted = frozenset(f.about for f in d.findings if f.result == "waived")
                 lifted &= frozenset(self.policy.hold_on)
             try:
                 spend = self.store.reserve(
-                    self.mandate, intent, key, now, owed=owed(terms), waived=lifted
+                    self._counting(intent), intent, key, now, owed=owed(terms), waived=lifted
                 )
                 break
             except PayError as e:
@@ -234,6 +261,15 @@ class Scrumple(AtRail):
             intent, d, tenant=self.tenant, seq=seq, prev=prev, mode=self.mode,
             approved_by=by)))  # fmt: skip
         return Result(intent, d, receipt, fresh=spend is not None and spend.fresh), spend
+
+    def _counting(self, i: Intent) -> Mandate:
+        """The mandate to count a payment under. Watch mode may let one through in a currency
+        or unit the mandate cannot add up. It is kept apart, so its bill is known as paid."""
+        m = self.mandate
+        if self.mode == "enforce" or units(i.currency, i.scale) == units(m.currency, m.scale):
+            return m
+        name = f"{m.id} in {i.currency} {places(i.currency, i.scale)}"
+        return replace(m, id=name, currency=i.currency, scale=i.scale)
 
     def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:
         """A person has looked and accepted. Applies to this exact payment and these exact
@@ -260,18 +296,22 @@ class Scrumple(AtRail):
         same payment: a retry asks the rail first."""
         if self.rail is None:
             raise PayError("no_rail", "Give Scrumple a rail to pay with")
+        self._usual(intent)
         with self._turns.take(intent.id):
             r, spend = self._check(intent)
             allowed = r.decision.approved or self.mode == "watch"
             if not allowed:  # an earlier try may have paid, and the caller has to know
                 old = self.store.get(intent.id)
-                if old and old.state != "released" and old.digest == r.decision.intent_digest:
-                    spend = old
+                if old and old.digest == r.decision.intent_digest:
+                    spend = old  # also when it was voided: that may have raced the sending
             o = self._at_most_once(intent, allowed=allowed, fresh=r.fresh,
                            state=spend.state if spend else None,
                            told=lambda: self._told(spend) if spend else None)  # fmt: skip
+            late = spend is not None and spend.state == "released" and not allowed
+            if late and o is not None and o.status in ("failed", "voided", "unknown"):
+                o = None  # it was voided and never left, so there is nothing to tell
             if o is not None:
-                found = differences(intent, o)
+                found = differences(spend if late and spend else intent, o)
                 if spend is not None:
                     try:
                         self._move(o, spend)
@@ -297,14 +337,21 @@ class Scrumple(AtRail):
         """Give back the budget of an approved payment that was never sent. With a rail, the
         rail is asked first, and a `pay` running in this process is waited for. Another process
         that is sending it right now cannot be seen: its budget is free until that `pay`
-        returns. Without a rail this trusts the caller, and `reconcile` finds a lie."""
+        returns. Without a rail this trusts the caller, and `reconcile` finds a lie. A lease
+        is given back by its own authority: what its holder spent is not known here."""
         with self._turns.take(intent_id):
+            held = self.store.get(intent_id)
+            if held is not None and held.payee.startswith("lease:"):
+                raise PayError("is_a_lease", "Close or reclaim the lease at its LeaseAuthority")
             seen = self._status(intent_id) if self.rail is not None else None
             if seen is not None and seen.status not in ("failed", "voided"):
                 text = f"The rail says {seen.status}, so it cannot be voided"
                 if seen.status == "unknown":
                     text = "The rail cannot say whether it was sent, so it cannot be voided yet"
                 raise PayError("already_sent", text)
+            if seen is None and held is not None and self.rail is not None and self._told(held):
+                raise PayError("already_sent", "The rail had this payment before and now does not "
+                               "know it. Settle it when you know what became of it")  # fmt: skip
             return self.settle(Outcome(intent_id, "voided", at=self.now()))
 
     def refund(self, intent_id: str, amount_minor: int | None = None) -> Outcome:
@@ -321,7 +368,11 @@ class Scrumple(AtRail):
                 raise PayError("refund_amount", f"At most {most} can still be refunded")
             # the key names this refund by what had come back before it, so a retry repeats it
             key = f"{intent_id}:refund:{s.refunded_minor}"
-            o = self._hear(intent_id, lambda: rail.refund(intent_id, amount, key))
+            n = self._finer(s)
+            asked, rest = divmod(amount * 10 ** max(-n, 0), 10 ** max(n, 0))
+            if rest:
+                raise PayError("amount_too_fine", "The rail cannot refund a part this small")
+            o = self._hear(intent_id, lambda: rail.refund(intent_id, asked, key), s)
             if o is not None and o.status == "refunded":
                 if o.amount_minor < s.refunded_minor + amount:  # not the total: see `Rail`
                     return Outcome(intent_id, "unknown", code="refund_total", at=self.now())

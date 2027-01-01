@@ -35,13 +35,18 @@ from .state import (
     repeated,
     returned,
     spending_terms,
+    units,
 )
 
 WAIT_S = 10.0
-VERSION = 1
+VERSION = 2
 SPEND = ("intent", "digest", "mandate", "payee", "reference", "amount_minor", "at", "state",
          "approved_minor", "refunded_minor", "currency", "account", "scale")  # fmt: skip
+# added in version 2. Payments a person let through although no record fitted their reference
+UNNAMED = """CREATE TABLE unnamed (
+    tenant TEXT, payee TEXT, intent TEXT, PRIMARY KEY (tenant, payee, intent)) WITHOUT ROWID"""
 TABLES = (
+    UNNAMED,
     """CREATE TABLE spends (
     tenant TEXT, intent TEXT, digest TEXT, mandate TEXT, payee TEXT, reference TEXT,
     amount_minor INTEGER, at INTEGER, state TEXT, approved_minor INTEGER,
@@ -140,14 +145,19 @@ class SqliteStore:
                            (*who, period, since, spent, count))  # fmt: skip
         if me and me.mandate == m.id and me.counts_at is not None and me.counts_at > since:
             spent, count = spent - me.net_minor, count - 1  # leave this payment out
-        paid = 0
+        paid = other = 0
         if i.reference is not None:
-            paid = db.execute(
-                "SELECT COALESCE(SUM(net), 0) FROM spends "
-                "WHERE tenant=? AND payee=? AND reference_key=? AND intent<>?",
+            unit = units(i.currency, i.scale)
+            for net, currency, scale in db.execute(
+                "SELECT SUM(net), currency, scale FROM spends WHERE tenant=? AND payee=? "
+                "AND reference_key=? AND intent<>? GROUP BY currency, scale",
                 (self._tenant, i.payee, reference_key(i.reference), i.id),
-            ).fetchone()[0]
-        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed)
+            ):
+                if units(currency, scale) == unit:
+                    paid += net
+                else:
+                    other += net
+        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed, other=other)
 
     def terms(
         self, mandate: Mandate, intent: Intent, now: int, *, owed: int | None = None
@@ -170,6 +180,9 @@ class SqliteStore:
             if (again := repeated(old, digest)) is not None:
                 return again
             refuse(mandate, intent, self._terms(db, mandate, intent, now, owed, old, True), waived)
+            if "reference" in waived:
+                db.execute("INSERT OR IGNORE INTO unnamed VALUES (?,?,?)",
+                           (self._tenant, intent.payee, intent.id))  # fmt: skip
             return self._save(db, old, opened(mandate, intent, digest, now, fresh=old is None))
 
     def _change(self, intent_id: str, change: Callable[[Spend], Spend]) -> Spend:
@@ -201,6 +214,14 @@ class SqliteStore:
                 (self._tenant, payee, reference_key(reference)),
             ).fetchone()[0]
             return total
+
+    def unnamed(self, payee: str) -> tuple[Spend, ...]:
+        """Payments a person let through although no record fitted their reference."""
+        with self._tx(write=False) as db:
+            ids = db.execute("SELECT intent FROM unnamed WHERE tenant=? AND payee=?",
+                             (self._tenant, payee)).fetchall()  # fmt: skip
+            found = [self._get(db, id) for (id,) in ids]
+        return tuple(s for s in found if s is not None and s.net_minor > 0)
 
     def approve(self, approval: Approval) -> None:
         with self._tx() as db:
@@ -293,12 +314,14 @@ def _transaction(db: sqlite3.Connection, write: bool) -> Iterator[None]:
 def _create(db: sqlite3.Connection, path: str) -> None:
     with _transaction(db, True):
         found = db.execute("PRAGMA user_version").fetchone()[0]  # another process may be first
-        if found not in (0, VERSION):
+        if found == 1:
+            db.execute(UNNAMED)
+        elif found not in (0, VERSION):
             raise PayError("store_version", f"{path} was written by another version of Scrumple")
         if found == 0:
             for sql in TABLES:
                 db.execute(sql)
-            db.execute(f"PRAGMA user_version={VERSION}")
+        db.execute(f"PRAGMA user_version={VERSION}")
 
 
 # SQLite must not be open across a fork: the child would believe it holds its parent's locks.

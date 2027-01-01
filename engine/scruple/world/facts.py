@@ -41,6 +41,10 @@ class WorldFacts:
     def terms(self, intent: Intent) -> tuple[Term, ...]:
         t, ref = self.w.tables, intent.reference or ""
         out = list(self._payee(intent))
+        owner = (t["invoices"].get(ref) or t["orders"].get(ref) or {}).get("payee", intent.payee)
+        if owner != intent.payee:  # no yes should send one company's money to another
+            name = t["payees"].get(owner, {}).get("name", owner)
+            return (*out, deny("payee", ref, f"{ref} belongs to {name}, not to this payee"))
         if ref in t["requests"]:  # a request is a claim: look at what it says it is for
             claim = t["requests"][ref]
             out += self._same(intent, claim, ref)
@@ -132,7 +136,8 @@ class WorldFacts:
     def _others_paid(self, v: Row, item: str) -> Iterator[tuple[Row, int]]:
         """The payee's other invoices for `item` that are paid, or being paid, and the units."""
         for o in self.w.tables["invoices"].values():
-            paid = o["status"] == "paid" or (o["status"] == "open" and self._live({o["id"]}))
+            # a withdrawn bill that we had paid counts too: its goods may be billed again
+            paid = o["status"] == "paid" or self._live({o["id"]})
             if paid and o["id"] != v["id"] and o["payee"] == v["payee"]:
                 yield o, sum(x["quantity"] for x in o["lines"] if x["item"] == item)
 
@@ -171,23 +176,29 @@ class WorldFacts:
         mine = {x["goods"] for x in v["lines"] if x.get("goods")}
         for o in t["invoices"].values():
             first = o["status"] == "paid" or (o["issued_at"], o["id"]) < (v["issued_at"], id)
-            if o["id"] != id and o["status"] != "void" and first:
+            withdrawn = o["status"] == "void" and not self._live({o["id"]})
+            if o["id"] != id and not withdrawn and first:
                 for g in sorted(mine & {x.get("goods") for x in o["lines"]}):
                     yield deny("debt", o["id"], f"Delivery {g} is already billed on {o['id']}")
-        yield from self._lump(v)
+        yield from self._lump(i, v)
         if order is not None:
             yield from self._approver(i, order)
         yield from self._due(i, id, self._owed(i, v))
 
-    def _lump(self, v: Row) -> Iterator[Term]:
-        """A payment without a reference that equals this invoice, alone or with others."""
+    def _lump(self, i: Intent, v: Row) -> Iterator[Term]:
+        """A payment that names nothing we know and equals this invoice, alone or with others.
+        One that we sent ourselves, because a person let it through, counts at any amount."""
         t = self.w.tables
+        known = {*t["invoices"], *t["orders"], *t["subscriptions"], *t["requests"]}
         named = {p.get("reference") for p in t["payments"].values()}
         others = [o["total_minor"] for o in t["invoices"].values()
                   if o["payee"] == v["payee"]
                   and o["id"] not in named and o["id"] != v["id"]]  # fmt: skip
         for p in t["payments"].values():
-            if (p["payee"], p["currency"]) != (v["payee"], v["currency"]) or p.get("reference"):
+            if (p["payee"], p["currency"]) != (v["payee"], v["currency"]) or (
+                # an old payment may be for a bill that is no longer in the books
+                (p.get("reference") and (p["reference"] in known or not p.get("key")))
+                or p.get("key") == i.id):  # fmt: skip
                 continue
             sums = {v["total_minor"]}
             for n in others:
@@ -196,8 +207,12 @@ class WorldFacts:
                 sums |= {s + n for s in sums if s + n <= p["amount_minor"]}
             if p["state"] in FAILED:
                 continue
-            if p["amount_minor"] in sums:
-                yield deny("already_paid", p["id"], f"Payment {p['id']} names no invoice and fits "
+            says = f"names {p['reference']}" if p.get("reference") else "names no invoice"
+            if p.get("key") and p["amount_minor"] not in sums:
+                text = f"Payment {p['id']} to this payee {says}. Check it was not for {v['id']}"
+                yield deny("reference", p["id"], text)
+            elif p["amount_minor"] in sums:
+                yield deny("already_paid", p["id"], f"Payment {p['id']} {says} and fits "
                            f"{v['id']}", "bank")  # fmt: skip
             elif len(sums) > MOST_SUMS:
                 yield deny("already_paid", p["id"], f"Payment {p['id']} names no invoice, and "

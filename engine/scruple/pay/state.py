@@ -116,13 +116,16 @@ def reference_key(reference: str) -> str:
 
 
 def spending_terms(
-    m: Mandate, intent: Intent, *, spent: int, count: int, paid: int, owed: int | None
-) -> tuple[Term, ...]:
+    m: Mandate, intent: Intent, *, spent: int, count: int, paid: int, owed: int | None,
+    other: int = 0,
+) -> tuple[Term, ...]:  # fmt: skip
     """Budget, count and repeat checks, the same for every store. All three totals leave out
     this payment itself and anything released, and are net of refunds.
 
     `spent` and `count`: this mandate's payments in the period, and its open ones of any age.
-    `paid`: what this payee got or is getting for this reference, under any mandate."""
+    `paid`: what this payee got or is getting for this reference, under any mandate, in the
+    units of this payment. `other`: the same in any other units or currency, where only
+    whether it is more than zero means something."""
     ref = f"spending under {m.id}"
     out = [Term("amount", "at_most", max(m.total_minor - spent, 0), "bank", ref,
                 "The mandate's total does not have room for this payment")]  # fmt: skip
@@ -133,7 +136,10 @@ def spending_terms(
     if m.max_payments is not None and count >= m.max_payments:
         text = f"The mandate allows {m.max_payments} payments in this period"
         out.append(Term("payments", "deny", True, "bank", ref, text))
-    if paid > 0 and owed is not None and paid < owed:
+    if other > 0:
+        text = f"{intent.reference} was paid or is being paid in another currency or unit"
+        out.append(Term("already_paid", "deny", True, "bank", ref, text))
+    elif paid > 0 and owed is not None and paid < owed:
         left = money(owed - paid, intent.currency, intent.scale)
         text = f"Only {left} of {intent.reference} is left to pay"
         out.append(Term("amount", "at_most", owed - paid, "bank", ref, text))
@@ -141,9 +147,9 @@ def spending_terms(
             text = f"{intent.reference} now comes to over {line} in all, which needs a person"
             out.append(Term("approval", "deny", True, "principal", m.id, text))
     elif paid > 0:
-        text = "paid or is being paid" if owed is None else "paid in full"
-        out.append(Term("already_paid", "deny", True, "bank", ref,
-                        f"{intent.reference} has already been {text}"))  # fmt: skip
+        text = "" if owed is None else " in full"
+        text = f"{intent.reference} has already been paid{text}, or is being paid"
+        out.append(Term("already_paid", "deny", True, "bank", ref, text))
     return tuple(out)
 
 
@@ -168,6 +174,11 @@ def repeated(old: Spend | None, digest: str) -> Spend | None:
     if old is not None and old.digest != digest:
         raise PayError("intent_reused", "This id was used for a different payment")
     return None if old is None or old.state == "released" else replace(old, fresh=False)
+
+
+def units(currency: str, scale: int | None) -> tuple[str, int]:
+    """Two amounts can be added only when these are equal."""
+    return currency, places(currency, scale)
 
 
 def opened(m: Mandate, i: Intent, digest: str, now: int, *, fresh: bool) -> Spend:
@@ -206,7 +217,9 @@ class MemoryStore:
         self._line: dict[str, list[tuple[int, str, int]]] = {}  # mandate: (counts_at, id, net)
         # mandate: {period: [start, money, payments]}, for everything in the line after start
         self._window: dict[str, dict[int | None, list[int]]] = {}
-        self._paid: dict[tuple[str, str], int] = {}  # (payee, reference_key): net money
+        # (payee, reference_key): {units: net money}
+        self._paid: dict[tuple[str, str], dict[tuple[str, int], int]] = {}
+        self._unnamed: dict[str, dict[str, None]] = {}  # payee: ids, oldest first
         self._yes: dict[str, Approval] = {}
         self._chain: list[Receipt] = []
         self._named: dict[str, list[Receipt]] = {}
@@ -226,7 +239,8 @@ class MemoryStore:
                 w[2] += sign
         if s.reference is not None:
             key = s.payee, reference_key(s.reference)
-            self._paid[key] = self._paid.get(key, 0) + sign * s.net_minor
+            by, unit = self._paid.setdefault(key, {}), units(s.currency, s.scale)
+            by[unit] = by.get(unit, 0) + sign * s.net_minor
 
     def _save(self, old: Spend | None, new: Spend) -> Spend:
         if old is not None:
@@ -248,14 +262,16 @@ class MemoryStore:
             w[0] = since
         spent, count = w[1:]
         key = None if i.reference is None else (i.payee, reference_key(i.reference))
-        paid = 0 if key is None else self._paid.get(key, 0)
+        by = {} if key is None else dict(self._paid.get(key, {}))
         me = self._by.get(i.id)
         if me is not None and (at := me.counts_at) is not None:  # leave this payment out
             if me.mandate == m.id and at > since:
                 spent, count = spent - me.net_minor, count - 1
             if me.reference is not None and (me.payee, reference_key(me.reference)) == key:
-                paid -= me.net_minor
-        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed)
+                by[units(me.currency, me.scale)] -= me.net_minor
+        paid = by.pop(units(i.currency, i.scale), 0)
+        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed,
+                              other=sum(by.values()))  # fmt: skip
 
     def terms(
         self, mandate: Mandate, intent: Intent, now: int, *, owed: int | None = None
@@ -278,6 +294,8 @@ class MemoryStore:
             if (again := repeated(old, digest)) is not None:
                 return again
             refuse(mandate, intent, self._terms(mandate, intent, now, owed), waived)
+            if "reference" in waived:
+                self._unnamed.setdefault(intent.payee, {})[intent.id] = None
             return self._save(old, opened(mandate, intent, digest, now, fresh=old is None))
 
     def _change(self, intent_id: str, change: Callable[[Spend], Spend]) -> Spend:
@@ -311,7 +329,13 @@ class MemoryStore:
     def paid(self, payee: str, reference: str) -> int:
         """What this payee got or is getting for this reference, less what came back."""
         with self._lock:
-            return self._paid.get((payee, reference_key(reference)), 0)
+            return sum(self._paid.get((payee, reference_key(reference)), {}).values())
+
+    def unnamed(self, payee: str) -> tuple[Spend, ...]:
+        """Payments a person let through although no record fitted their reference."""
+        with self._lock:
+            found = [self._by[id] for id in self._unnamed.get(payee, ())]
+        return tuple(s for s in found if s.net_minor > 0)
 
     def append(self, make: Callable[[int, str], Receipt]) -> Receipt:
         with self._lock:

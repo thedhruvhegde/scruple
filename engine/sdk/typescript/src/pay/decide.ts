@@ -163,26 +163,23 @@ function holds(t: Term, actual: Value): boolean {
   }
 }
 
-/** Python's way of printing a value, because the sentence is part of the decision's id. */
+/** A value as Python writes it, because the sentence is part of the decision's id. */
 function show(x: Value | undefined): string {
   if (x === undefined) return "None";
   if (typeof x === "boolean") return x ? "True" : "False";
-  if (!isList(x)) return String(x);
-  return `(${x.map(repr).join(", ")}${x.length === 1 ? "," : ""})`;
+  return isList(x) ? x.join(", ") || "nothing" : String(x);
 }
 
-function repr(s: string): string {
-  const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
-  const short: Record<string, string> = { "\n": "\\n", "\r": "\\r", "\t": "\\t", "\\": "\\\\" };
-  const one = (c: string): string => {
-    if (c === quote) return `\\${c}`;
-    if (short[c] !== undefined) return short[c];
-    if (c === " " || !/[\p{C}\p{Z}]/u.test(c)) return c;
-    const code = c.codePointAt(0)!;
-    const [mark, width] = code < 0x100 ? ["x", 2] : code < 0x10000 ? ["u", 4] : ["U", 8];
-    return `\\${mark}${code.toString(16).padStart(width as number, "0")}`;
-  };
-  return quote + Array.from(s, one).join("") + quote;
+/** `replaceAll`, without ever cutting a character that takes two units in half. */
+function swap(text: string, x: string, by: string): string {
+  const [signs, want] = [Array.from(text), Array.from(x)];
+  let out = "";
+  for (let i = 0; i < signs.length; ) {
+    const here = want.every((c, k) => signs[i + k] === c);
+    out += here ? by : signs[i]!;
+    i += here ? want.length : 1;
+  }
+  return out;
 }
 
 const words = (name: string): string => name.replaceAll("_", " ");
@@ -202,8 +199,8 @@ function say(t: Term, actual: Value | undefined): string {
   const size = (x: string): number => Array.from(x).length;
   return [...new Set(named)]
     .filter((x): x is string => typeof x === "string" && x !== "")
-    .sort((a, b) => size(b) - size(a))
-    .reduce((said, x) => said.replaceAll(x, () => mask(x)), text);
+    .sort((a, b) => size(b) - size(a) || byCodePoint(a, b))
+    .reduce((said, x) => swap(said, x, mask(x)), text);
 }
 
 const who = (t: Term): string => `${t.source} ${t.ref}`.trim();
@@ -308,6 +305,10 @@ export async function decide(
     [...new Set(names)].filter((n) => !notSure.has(n)).sort(byCodePoint);
   const onlyAmount =
     stops.size > 0 && holding.size === 0 && [...stops].every((s) => s === "amount" || s === "owed");
+  // no suggestion when a smaller sum would break another limit
+  const passes = all.every(
+    (t) => !["amount", "owed"].includes(t.about) || !may(t) || holds(t, ceiling ?? 0),
+  );
   return {
     id: `dec_${(await digest([intent_digest, findings, policy, now])).slice(0, 24)}`,
     intent: intent.id,
@@ -319,7 +320,7 @@ export async function decide(
     policy: `${policy.id}@${policy.version}`,
     decided_at: now,
     expires_at: now + ttlMs,
-    ...(onlyAmount && ceiling ? { suggested_minor: ceiling } : {}),
+    ...(onlyAmount && ceiling && passes ? { suggested_minor: ceiling } : {}),
   };
 }
 

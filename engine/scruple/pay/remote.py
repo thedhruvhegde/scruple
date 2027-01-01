@@ -81,6 +81,7 @@ class RemoteScrumple(AtRail):
     def pay(self, intent: Intent) -> Result:
         if self.rail is None:
             raise PayError("no_rail", "Give RemoteScrumple a rail to pay with")
+        self._usual(intent)
         with self._turns.take(intent.id):
             r, a = self._ask(intent)
             known = _last_word(intent, a)
@@ -253,7 +254,9 @@ def _last_word(i: Intent, answer: dict[str, Any]) -> Outcome | None:
     """What the service last heard, if it was that the payment had reached the rail."""
     spent = _budget(answer) == "spent"
     try:
-        o = parse(Outcome, answer["outcome"])
+        # who told the service is not part of the outcome
+        said = {k: v for k, v in answer["outcome"].items() if k != "said_by"}
+        o = parse(Outcome, said)
         if o.status in (("succeeded", "refunded") if spent else ("authorized", "pending")):
             return o
     except (KeyError, PayError):

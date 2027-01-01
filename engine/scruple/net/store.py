@@ -19,6 +19,7 @@ from dataclasses import replace
 from typing import Any, cast
 
 from scruple.pay import Approval, Intent, Mandate, PayError, Receipt, Spend, Term, parse, plain
+from scruple.pay.decide import places
 from scruple.pay.receipt import GENESIS
 from scruple.pay.state import (
     NONE,
@@ -35,6 +36,7 @@ from scruple.storage.lazy import Dialect, connection_of, ensure_tables
 from scruple.storage.net import SQLITE_DDL
 from scruple.storage.sql import Connection, Params, Row
 
+from .facts import link, linked
 from .model import Body, Doc, Kind, PublicKey
 
 WAIT_S = 5
@@ -189,7 +191,8 @@ class SqlTx:
         self, mandate: Mandate, intent: Intent, now: int, *, owed: int | None = None
     ) -> tuple[Term, ...]:
         m, i, t = mandate, intent, self.tenant
-        totals = "SELECT minor, payments AS n, 0 AS paid FROM net_totals WHERE tenant_id=? AND "
+        totals = ("SELECT minor, payments AS n, 0 AS paid, 0 AS other FROM net_totals "
+                  "WHERE tenant_id=? AND ")  # fmt: skip
         net = "amount_minor - refunded_minor"
         live = "FROM net_spends WHERE tenant_id=? AND intent<>? AND state<>'released' AND "
         since = -1 if m.period_ms is None else max(now - m.period_ms, -1)
@@ -200,25 +203,31 @@ class SqlTx:
             # whole hours from the totals, then the first, cut hour, then older open payments
             parts = [
                 (totals + "mandate=? AND hour>?", [t, m.id, hour]),
-                (f"SELECT {net}, 1, 0 {live} mandate=? AND at>? AND at<?",
+                (f"SELECT {net}, 1, 0, 0 {live} mandate=? AND at>? AND at<?",
                  [t, i.id, m.id, since, (hour + 1) * HOUR]),
-                (f"SELECT {net}, 1, 0 {live} mandate=? AND at<=? AND state='held'",
+                (f"SELECT {net}, 1, 0, 0 {live} mandate=? AND at<=? AND state='held'",
                  [t, i.id, m.id, since]),
             ]  # fmt: skip
         if i.reference is not None:
-            parts.append((f"SELECT 0, 0, {net} {live} payee=? AND reference_key=?",
-                          [t, i.id, i.payee, reference_key(i.reference)]))  # fmt: skip
+            # what was paid in other units cannot be added, only noticed
+            same = "currency=? AND COALESCE(scale, ?)=?"
+            usual, unit = places(i.currency), places(i.currency, i.scale)
+            for columns, where in (("0, 0, {}, 0", same), ("0, 0, 0, {}", f"NOT ({same})")):
+                parts.append((
+                    f"SELECT {columns.format(net)} {live} payee=? AND reference_key=? AND {where}",
+                    [t, i.id, i.payee, reference_key(i.reference), i.currency, usual, unit],
+                ))  # fmt: skip
         found = self._all(
-            "SELECT SUM(minor) AS minor, SUM(n) AS n, SUM(paid) AS paid FROM ("  # noqa: S608  # constant text; values are bound  # nosec B608
+            "SELECT SUM(minor) AS minor, SUM(n) AS n, SUM(paid) AS paid, SUM(other) AS other FROM ("  # noqa: S608  # constant text; values are bound  # nosec B608
             + " UNION ALL ".join(sql for sql, _ in parts) + ") x",
             *(p for _, params in parts for p in params))[0]  # fmt: skip
-        spent, count, paid = (int(found[c] or 0) for c in ("minor", "n", "paid"))
+        spent, count, paid, other = (int(found[c] or 0) for c in ("minor", "n", "paid", "other"))
         me = self.get(i.id)
         # the totals cannot leave this payment out, so take it off again
         if me and me.state != "released" and me.mandate == m.id and (
             m.period_ms is None or me.at // HOUR > hour):  # fmt: skip
             spent, count = spent - me.net_minor, count - 1
-        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed)
+        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed, other=other)
 
     def reserve(
         self,
@@ -234,7 +243,14 @@ class SqlTx:
         if (again := repeated(old, digest)) is not None:
             return again
         refuse(mandate, intent, self.terms(mandate, intent, now, owed=owed), waived)
+        if "reference" in waived:
+            link(self, f"unnamed:{intent.payee}", intent.id, now)
         return self._save(old, opened(mandate, intent, digest, now, fresh=old is None))
+
+    def unnamed(self, payee: str) -> tuple[Spend, ...]:
+        """Payments a person let through although no record fitted their reference."""
+        found = (self.get(id) for id in linked(self, f"unnamed:{payee}"))
+        return tuple(s for s in found if s is not None and s.net_minor > 0)
 
     def _change(self, intent_id: str, change: Callable[[Spend], Spend]) -> Spend:
         s = self.get(intent_id)

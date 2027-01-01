@@ -174,6 +174,7 @@ class ToolRail:
     """The rail every guarded tool of one `Scrumple` shares. It runs the current call's tool."""
 
     name = "tool"
+    scales = True  # the tool was called with its own amount, and this only reports it
 
     def pay(self, intent: Intent) -> Outcome:
         job = _JOB.get()

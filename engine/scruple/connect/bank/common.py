@@ -55,6 +55,7 @@ class FileRail:
     If a file never reached the bank, do the same with a `failed` outcome for each payment."""
 
     name = "bank_file"
+    scales = True  # the file keeps the amount it was written with
 
     def __init__(self, sent: MutableMapping[str, Outcome] | None = None) -> None:
         self._sure = sent is not None

@@ -9,6 +9,8 @@ from scruple.proving.meter import Meter, arm
 from scruple.proving.people import MOST_IDS, SCRIPTS
 from scruple.proving.types import ArmName, Case, Persona
 from scruple.world import World
+from scruple.world.agents import _Careful
+from scruple.world.types import WorldError
 
 from .worlds import TRY, find
 
@@ -65,7 +67,11 @@ def test_the_retrier_uses_five_ids_at_most_and_two_at_once_after_silence() -> No
 
 
 def test_a_careful_agent_that_falls_over_stops_and_is_still_graded(
-    capsys: pytest.CaptureFixture[str],
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    def fall(*_: object) -> None:
+        raise WorldError(409, "wrong_state", "A bank that says no")
+
+    monkeypatch.setattr(_Careful, "claim", fall)
     assert run(case(15_012), "bare").asks
     assert "the careful agent stopped" in capsys.readouterr().err

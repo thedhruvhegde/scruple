@@ -79,7 +79,7 @@ from dataclasses import replace
 
 again = pay.pay(replace(bill, id="pay-again"))
 print(again.decision.verdict, again.paid)  # stop False
-print("INV-7 has already been paid in full" in again.decision.reasons)  # True
+print(any("INV-7 has already been paid" in x for x in again.decision.reasons))  # True
 moved = pay.pay(replace(bill, id="pay-moved", account="GB99000011112222"))
 print(moved.decision.verdict)  # stop
 ```
@@ -122,7 +122,11 @@ receipt = pay.void("lamps")
 print(receipt.body["outcome"]["status"])  # voided
 ```
 
-`refund(intent_id)` asks the rail for the money back. The budget returns once it says `refunded`.
+`refund(intent_id)` asks the rail for the money back. The budget returns once it says `refunded`. If a bank sends a transfer back later, tell us with `settle`: until then the bill counts as paid.
+
+## Writing a rail
+
+Your rail has `pay`, `status` and `refund`. It gets amounts in the usual units of the currency, such as cents. If a mandate sets `scale`, set `scales = True` on the rail and read `Intent.scale`. Otherwise a part of a cent is refused. Answer `succeeded` only when no more will be taken, and `authorized` while a seller may still take the rest.
 
 ## Comparing with the bank
 
@@ -198,6 +202,7 @@ print([t.source for t in inbox.terms(bill)])  # ['record']
 - A library inside the agent's process is **not a security boundary**. Keep the bank login away from the agent, run the check as a service, and reconcile.
 - It cannot see a wrong record, wrong goods in the right box, a payment nobody made, or a refund nobody asked for.
 - Without a `Book`, a repeat is found only by payee and `reference`. `INV-7` and `INV-07` are two references, and a payment with none is never a repeat.
+- A person who says yes without looking lets a held payment through.
 - An approval is not a cap. A card merchant can take more.
 - Across processes, only the rail's own protection against repeats stops two calls at the same moment. `void` cannot see another process sending.
 - It converts no currencies and refuses card numbers.

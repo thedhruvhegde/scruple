@@ -59,14 +59,20 @@ def holds(term: Term, actual: Value) -> bool:
 
 def _say(term: Term, actual: Value | None) -> str:
     text = term.text or (
-        f"{term.about.replace('_', ' ')} is {actual}; "
-        f"{term.source} says {term.relation.replace('_', ' ')} {term.value}"
+        f"{term.about.replace('_', ' ')} is {_show(actual)}; "
+        f"{term.source} says {term.relation.replace('_', ' ')} {_show(term.value)}"
     )
     if term.about == "account":  # this text goes to the agent and into the receipt
         named = (actual, *(term.value if isinstance(term.value, tuple) else (term.value,)))
-        for x in sorted({x for x in named if isinstance(x, str) and x}, key=len, reverse=True):
+        for x in sorted({x for x in named if isinstance(x, str) and x}, key=lambda x: (-len(x), x)):
             text = text.replace(x, mask(x))
     return text
+
+
+def _show(x: Value | None) -> str:
+    """A list as its values, never as Python prints it: that hides spaces from the mask, and
+    changes with the version of the language."""
+    return (", ".join(x) or "nothing") if isinstance(x, tuple) else str(x)
 
 
 def _who(term: Term) -> str:
@@ -150,6 +156,11 @@ def decide(
     verdict: Verdict = "stop" if stops else "hold" if holding else "approve"
     intent_digest = digest(intent.bound())
     only_amount = bool(stops) and stops <= {"amount", "owed"} and not holding
+    if ceiling is not None and not all(
+        holds(t, ceiling) for t in terms
+        if t.about in ("amount", "owed") and t.source in AUTHORITY[t.about]
+    ):  # fmt: skip
+        ceiling = None  # a smaller sum would break another limit
     return Decision(
         id="dec_" + digest([intent_digest, found, policy, now])[:24],
         intent=intent.id,

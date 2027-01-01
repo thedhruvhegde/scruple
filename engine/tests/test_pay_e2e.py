@@ -66,7 +66,7 @@ def test_an_invoice_from_first_part_to_bank_statement_across_restarts(tmp_path: 
     assert start().pay(rest).paid and rail.calls == 2  # a retry pays nothing
 
     extra = start().pay(replace(PART, id="part-3", amount_minor=1))
-    assert extra.decision.reasons == ("INV-1 has already been paid in full",)
+    assert extra.decision.reasons == ("INV-1 has already been paid in full, or is being paid",)
     moved = start().pay(replace(PART, id="part-4", account="GB99000011112222"))
     assert moved.decision.verdict == "stop"
 

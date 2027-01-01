@@ -206,7 +206,7 @@ def test_after_a_definite_no_the_payment_can_be_corrected(s: Setup) -> None:
     assert s.pay(method="empty")[0] == 402
     assert s.pay(method="other")[0] == 200
     # and then it is paid, whatever the method
-    assert [s.pay(method=m)[0] for m in ("empty", "other", "third")] == [402, 200, 409]
+    assert [s.pay(method=m)[0] for m in ("empty", "other", "third")] == [409, 200, 409]
     assert [p["state"] for p in s.psp.payments.values()] == ["declined", "captured"]
 
 
@@ -241,7 +241,8 @@ def test_a_reply_that_is_not_json_is_not_passed_on() -> None:
 
 @pytest.mark.parametrize(
     ("state", "want"),
-    [("authorized", ("authorized", 40)), ("captured", ("succeeded", 30)),
+    [("authorized", ("authorized", 40)), ("captured", ("authorized", 40)),
+     ("settled", ("succeeded", 30)),
      ("submitted", ("pending", 50)), ("declined", ("failed", 50)), ("expired", ("voided", 50)),
      ("returned", ("refunded", 20))],
 )  # fmt: skip

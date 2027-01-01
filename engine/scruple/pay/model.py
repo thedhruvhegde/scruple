@@ -310,7 +310,13 @@ class Rail(Protocol):
     must answer for an intent whose `pay` call timed out: None only when the rail is sure it
     has no such payment, an `unknown` outcome when it cannot tell. An answer that is not a sound
     `Outcome` counts as `unknown`. `refund` is idempotent on
-    `key` and answers `refunded` with the total returned so far."""
+    `key` and answers `refunded` with the total returned so far.
+
+    Amounts come in the currency's usual units, such as cents, unless the rail has an attribute
+    `scales = True`: then it gets the payment as it is and must read `Intent.scale`.
+
+    `succeeded` is final: the budget gets back whatever was not taken. While a seller may still
+    take the rest of a card approval, answer `authorized`."""
 
     name: str
 
