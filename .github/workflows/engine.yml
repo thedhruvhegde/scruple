@@ -65,6 +65,57 @@ jobs:
           name: coverage-sqlite
           path: engine/coverage.xml
 
+  typescript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine/sdk/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: engine/sdk/typescript/package-lock.json
+      - run: npm ci
+      - run: npm run check-generated
+      - run: npm test # the same golden files as tests/test_pay_adapters_vectors.py
+
+  # The light package: a clean install, then the whole path from nothing to a checked payment.
+  light:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v6
+      - run: packaging/scrumple/time_to_first.sh python
+
+  # Each adapter against the real framework, with a fake model. Versions are the ones it was
+  # written for.
+  adapters:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: openai, package: "openai-agents==0.30.0" }
+          - { name: pydantic_ai, package: "pydantic-ai-slim==2.85.0" }
+          - { name: adk, package: "google-adk==2.17.1" }
+          - { name: crewai, package: "crewai==1.15.56" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv /tmp/fw && uv pip install --python /tmp/fw pytest cryptography "${{ matrix.package }}"
+      - run: >-
+          PYTHONPATH=. /tmp/fw/bin/python -m pytest -c /dev/null --rootdir=. --noconftest
+          -p no:cacheprovider tests/test_pay_adapters_${{ matrix.name }}.py
+
   postgres:
     runs-on: ubuntu-latest
     services:

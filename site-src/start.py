@@ -45,12 +45,13 @@ def github(path: str) -> str:
 
 def inline(text: str) -> str:
     """One line of Markdown: code, bold, links and curly quotes."""
-    code: list[str] = []
-    text = re.sub(r"`([^`]+)`", lambda m: code.append(escape(m[1], quote=False)) or f"\0{len(code) - 1}\0", text)
+    code = re.findall(r"`([^`]+)`", text)
+    spans = iter(range(len(code)))
+    text = re.sub(r"`[^`]+`", lambda _: f"\0{next(spans)}\0", text)
     text = re.sub(r'"([^"]+)"', r"“\1”", escape(text, quote=False)).replace("'", "’")
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
     text = re.sub(r"\[([^]]+)\]\(([^)]+)\)", lambda m: f'<a href="{m[2] if "://" in m[2] else github(str((SOURCE.parent / m[2]).resolve().relative_to(ROOT)))}">{m[1]}</a>', text)
-    return re.sub(r"\0(\d+)\0", lambda m: f"<code>{code[int(m[1])]}</code>", text)
+    return re.sub(r"\0(\d+)\0", lambda m: f"<code>{escape(code[int(m[1])], quote=False)}</code>", text)
 
 
 def table(rows: list[str]) -> str:
@@ -62,8 +63,10 @@ def table(rows: list[str]) -> str:
 
 def render(text: str) -> str:
     """The small part of Markdown that START.md uses."""
+
     def code(t: str) -> str:
-        return '<pre class="code">' + re.sub(r"(?m)(?<!\S)#.*$", r'<span class="c">\g<0></span>', escape(t.rstrip(), quote=False)) + "</pre>"
+        copy = f'<button class="btn sm" type="button" data-copy="{escape(t.strip())}" hidden>Copy the command</button>' if t.startswith("pip install") else ""  # too long to select on a phone
+        return '<pre class="code">' + re.sub(r"(?m)(?<!\S)#.*$", r'<span class="c">\g<0></span>', escape(t.rstrip(), quote=False)) + "</pre>" + copy
 
     def block(t: str) -> str:
         lines = t.split("\n")
@@ -89,18 +92,35 @@ def times() -> str:
 
 
 def access() -> str:
-    return '<div class="stack">' + facts([
-        ("Where it is", f'In our <a href="{GITHUB}">public repository</a>. No sign-up'), ("Licence", "None chosen yet. Reading the code gives you no right to ship it in something of yours"),
-        ("Installing", "From git. It is not on a package index, and will not be before it has a licence"), ("Version", f"The branch <code>{branch()}</code>. It is new and still changes, so write down the commit you tried"),
-        ("In a product", "Ask about a pilot first. We agree the terms in writing"), ("Real money", "We have tried it with a pretend provider only. Begin with a sandbox account at yours")]) + btn("Ask about a pilot", "/company/#contact") + "</div>"
+    return (
+        '<div class="stack">'
+        + facts(
+            [
+                ("Where it is", f'In our <a href="{GITHUB}">public repository</a>. No sign-up'),
+                ("Licence", "None chosen yet. Reading the code gives you no right to ship it in something of yours"),
+                ("Installing", "From git. It is not on a package index, and will not be before it has a licence"),
+                ("Version", f"The branch <code>{branch()}</code>. It is new and still changes, so write down the commit you tried"),
+                ("In a product", "Ask about a pilot first. We agree the terms in writing"),
+                ("Real money", "We have tried it with a pretend provider only. Begin with a sandbox account at yours"),
+            ]
+        )
+        + btn("Ask about a pilot", "/company/#contact")
+        + "</div>"
+    )
 
 
 def steps() -> str:
     clock = {r.split(". ")[0]: (m, y) for r, m, y in re.findall(r"^\| (\d+\. .+?) \| (.+?) \| (.+?) \|$", part("How long it takes"), re.M)}
     if [h.split(". ")[0] for h in NUMBERED] != list(clock) or len(clock) != 9:
         raise SystemExit(f"start page: the steps and the time table of {SOURCE.name} do not match, or there are no longer nine")
-    return "".join(f'<article class="prose" id="step-{n}"><h3>{inline(h)}</h3><p class="cap">Our machine: {clock[n][0]}, measured. You: about {clock[n][1]}, our estimate.</p>{render(section(int(n)))}</article>'
-                   for h in NUMBERED for n in [h.split(". ")[0]]) + f'<div class="prose"><h3>Exit codes</h3>{render(part("Exit codes"))}</div>'
+    return (
+        "".join(
+            f'<article class="prose" id="step-{n}"><h3>{inline(h)}</h3><p class="cap">Our machine: {clock[n][0]}, measured. You: about {clock[n][1]}, our estimate.</p>{render(section(int(n)))}</article>'
+            for h in NUMBERED
+            for n in [h.split(". ")[0]]
+        )
+        + f'<div class="prose"><h3>Exit codes</h3>{render(part("Exit codes"))}</div>'
+    )
 
 
 def frameworks() -> str:
@@ -118,15 +138,36 @@ SECTIONS = [  # id, title, lede, body, in the order of START.md, because its tex
 
 
 def start() -> str:
-    top = intro("Your first checked payment", "You have an agent, and a function it pays with. At the end of this page a check stands in front of that function. It takes nine steps and about half an hour. You need no account and no database.",
-                btn("Go to step 1", "#step-1", True) + btn("Open the code", "https://github.com/thedhruvhegde/scruple"),
-                [("You need", "Python 3.11 or later, and a function that pays"), ("You end with", "Limits, a list of checked suppliers, and a receipt for every decision"), ("Tried on", "Linux only"),
-                 ("Real money", "Not before step 5"), ("To undo it", "One command takes the last change back"), ("Licence", "None chosen yet. Ask before product use")],
-                plate("start", "Start", "Nine steps"))
+    top = intro(
+        "Your first checked payment",
+        "You have an agent, and a function it pays with. At the end of this page a check stands in front of that function. It takes nine steps and about half an hour. You need no account and no database.",
+        btn("Go to step 1", "#step-1", True) + btn("Open the code", "https://github.com/thedhruvhegde/scruple"),
+        [
+            ("You need", "Python 3.11 or later, and a function that pays"),
+            ("You end with", "Limits, a list of checked suppliers, and a receipt for every decision"),
+            ("Tried on", "Linux only"),
+            ("Real money", "Not before step 5"),
+            ("To undo it", "One command takes the last change back"),
+            ("Licence", "None chosen yet. Ask before product use"),
+        ],
+        plate("start", "Start", "Nine steps"),
+    )
     shown = [(i, t, d, html) for i, t, d, f in SECTIONS if (html := f())]
     body = top + "".join(sec(t, html, sid=i, lede=d, inset=n % 2 == 0) for n, (i, t, d, html) in enumerate(shown))
-    body += sec("Stuck, or ready for more?", '<div class="row">' + btn("Write to us", "/company/#contact", True) + btn("Practise in the sandbox", "/sandbox/") + "</div>", sid="help", inset=len(shown) % 2 == 0,
-                lede="Tell us what your agent pays for, and where you got stuck. Dhruv Hegde, the founder, reads every message.")
-    ld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Put a check in front of your agent’s payments", "url": SITE + "/start/", "description": DESC,
-          "datePublished": "2027-01-01", "author": {"@id": SITE + "/#org"}}
+    body += sec(
+        "Stuck, or ready for more?",
+        '<div class="row">' + btn("Write to us", "/company/#contact", True) + btn("Practise in the sandbox", "/sandbox/") + "</div>",
+        sid="help",
+        inset=len(shown) % 2 == 0,
+        lede="Tell us what your agent pays for, and where you got stuck. Dhruv Hegde, the founder, reads every message.",
+    )
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Put a check in front of your agent’s payments",
+        "url": SITE + "/start/",
+        "description": DESC,
+        "datePublished": "2027-01-01",
+        "author": {"@id": SITE + "/#org"},
+    }
     return page(TITLE, DESC, "/start/", body, active="/start/", name="Start", extra_ld=[ld])

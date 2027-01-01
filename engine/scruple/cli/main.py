@@ -440,6 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
     __import__("scruple.adversary.cli", fromlist=["x"]).add_adversary_parser(sub)
     __import__("scruple.world.cli", fromlist=["x"]).add_world_parser(sub)
     __import__("scruple.net.cli", fromlist=["x"]).add_net_parser(sub)
+    sub.add_parser("pay", help="check an agent's payments: init, test, trigger, holds, verify")
     __import__("scruple.labs.cli", fromlist=["x"]).add_envs_parser(sub)  # lab env families
     __import__("scruple.bank.cli", fromlist=["x"]).add_bank_parsers(sub)  # controls, evidence, bank
     __import__("scruple.leaderboard.cli", fromlist=["x"]).add_leaderboard_parsers(sub)  # + badge
@@ -457,7 +458,12 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+    words = list(sys.argv[1:] if argv is None else argv)
+    if words[:1] == ["pay"]:  # the light package's own command, which has its own parser
+        from scruple.pay.cli.main import main as pay
+
+        return pay(words[1:])
+    args = _parser().parse_args(words)
     try:
         return int(args.fn(args))
     except (OSError, ValueError, KeyError, InvalidTransitionError) as exc:

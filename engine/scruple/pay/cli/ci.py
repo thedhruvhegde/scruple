@@ -7,7 +7,7 @@ from pathlib import Path
 from .project import CliError
 
 WHERE = Path(".github", "workflows", "scrumple.yml")
-SOURCE = ("scrumple @ git+https://github.com/thedhruvhegde/scruple@site-redesign"
+SOURCE = ("scrumple @ git+https://github.com/thedhruvhegde/scruple@main"
           "#subdirectory=engine/packaging/scrumple")  # fmt: skip
 WORKFLOW = """\
 name: scrumple

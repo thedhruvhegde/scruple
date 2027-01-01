@@ -80,7 +80,8 @@ the right place. "Limits only" ran in every fourth block.
 Money lost, in dollars a world:
 
 {_rows("How the agent pays|Lost|Less than with no check, in the same worlds", lost)}
-By a rule of the grader, a debt that is not paid counts as a loss of 5% of it."""
+By a rule of the grader, a debt that is not paid counts as a loss of 5% of it. So an agent that pays
+nothing loses little: read this table beside "Debts settled right"."""
 
 
 def _groups(cells: Cells) -> str:
@@ -92,7 +93,7 @@ def _groups(cells: Cells) -> str:
             bare, c, g = (_get(cells, a, group, v) for a in ("bare", "check", "gaps"))
             lost = [_mean(bare, "loss"), _mean(c, "loss")] if whole else []
             rows.append([v.replace("_", " "), *_shares(c), _share(ratio(g, "stopped")), *lost])
-        head = ("|Wrong payments|Went through|Right payments|Stopped|Paid later|"
+        head = (f"{title.removeprefix('By ').capitalize()}|Wrong payments|Went through|Right payments|Stopped|Paid later|"
                 "Stopped, records missing")  # fmt: skip
         head += "|Lost a world: no check|Lost a world: the check" if whole else ""
         out.append(f"## {title}\n\n{_rows(head, rows)}")

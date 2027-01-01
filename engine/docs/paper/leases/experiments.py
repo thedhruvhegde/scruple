@@ -6,7 +6,8 @@
     python docs/paper/leases/experiments.py empty     what leases cost when a budget runs out
     python docs/paper/leases/experiments.py stale     the overspend of shared, stale totals
 
-A CASE is a name from `scruple.leases.load`, or METHOD@RATE. `runs.sh` has the whole list."""
+A CASE is METHOD@RATE or METHOD@RATE:SECONDS, or a name ending in _max from
+`scruple.leases.load`. `runs.sh` has the whole list."""
 
 from __future__ import annotations
 
@@ -61,18 +62,16 @@ METHODS = {
 
 
 def timed(cases: list[str]) -> None:
-    """METHOD@RATE runs for 6 seconds. A named case runs as long as `load` says."""
     for case in cases:
-        if "@" in case:
-            method, rate = case.split("@")
-            load.CASES[case] = (METHODS[method], int(rate), 6 * int(rate))
-        elif case == "nothing_20000":
-            load.CASES[case] = (nothing, 20_000, 1_000_000)
+        name, _, seconds = case.partition(":")
+        if "@" in name:
+            method, rate = name.split("@")
+            load.CASES[name] = (METHODS[method], int(rate), int(rate) * int(seconds or 4))
         with tempfile.TemporaryDirectory() as where:
-            got = load.measure(case, Path(where))
+            got = load.measure(name, Path(where))
         path = DATA / "load.json"
         runs = json.loads(path.read_text())["runs"] if path.exists() else []
-        runs.append({"case": case, **{k: v for k, v in got.items() if k != "what"}})
+        runs.append({"case": name, **{k: v for k, v in got.items() if k != "what"}})
         write("load", {"command": "sh docs/paper/leases/runs.sh", "runs": runs})
         print(json.dumps(runs[-1]), flush=True)
 

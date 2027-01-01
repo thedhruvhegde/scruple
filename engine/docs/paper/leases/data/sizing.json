@@ -1,0 +1,1424 @@
+{
+ "command": "python -m scruple.leases.sizing",
+ "at": "2027-01-01T09:04:45+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   5.91,
+   3.31,
+   1.59
+  ]
+ },
+ "seed": 20270101,
+ "n": 200000,
+ "miss": 0.001,
+ "sizes_tried": [
+  0.125,
+  0.25,
+  0.5,
+  0.71,
+  1,
+  1.41,
+  2,
+  4,
+  8
+ ],
+ "rows": [
+  {
+   "kind": "even",
+   "rate_per_s": 10.0,
+   "refill_s": 0.01,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 448,
+   "refill_at": 300,
+   "refill_sets_size": false,
+   "cost": 784.265,
+   "cost_predicted": 747.214,
+   "worse_than_best_on_grid": 0.0683,
+   "grid": {
+    "0.125": {
+     "limit": 300,
+     "cost": 734.094
+    },
+    "0.25": {
+     "limit": 300,
+     "cost": 734.094
+    },
+    "0.5": {
+     "limit": 300,
+     "cost": 734.094
+    },
+    "0.71": {
+     "limit": 318,
+     "cost": 770.094
+    },
+    "1": {
+     "limit": 448,
+     "cost": 784.265
+    },
+    "1.41": {
+     "limit": 631,
+     "cost": 763.526
+    },
+    "2": {
+     "limit": 895,
+     "cost": 905.402
+    },
+    "4": {
+     "limit": 1789,
+     "cost": 1263.675
+    },
+    "8": {
+     "limit": 3578,
+     "cost": 2111.602
+    }
+   },
+   "grants": 50000,
+   "late": 5,
+   "refused": 5,
+   "late_if_variability_is_ignored": 5,
+   "grants_then": 50000,
+   "refused_then": 5
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 10.0,
+   "refill_s": 0.01,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 4473,
+   "refill_at": 300,
+   "refill_sets_size": false,
+   "cost": 4806.512,
+   "cost_predicted": 4772.136,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 560,
+     "cost": 20620.262
+    },
+    "0.25": {
+     "limit": 1119,
+     "cost": 9926.302
+    },
+    "0.5": {
+     "limit": 2237,
+     "cost": 5944.636
+    },
+    "0.71": {
+     "limit": 3176,
+     "cost": 5114.011
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 4806.512
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 4996.349
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 5864.988
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 9786.003
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 18486.494
+    }
+   },
+   "grants": 4546,
+   "late": 1,
+   "refused": 1,
+   "late_if_variability_is_ignored": 1,
+   "grants_then": 4546,
+   "refused_then": 1
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 10.0,
+   "refill_s": 0.5,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 1400,
+   "refill_at": 1400,
+   "refill_sets_size": true,
+   "cost": 2121.212,
+   "cost_predicted": 2171.429,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "0.25": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "0.5": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "0.71": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "1": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "1.41": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "2": {
+     "limit": 1400,
+     "cost": 2121.212
+    },
+    "4": {
+     "limit": 1789,
+     "cost": 2420.509
+    },
+    "8": {
+     "limit": 3578,
+     "cost": 3239.577
+    }
+   },
+   "grants": 14286,
+   "late": 8,
+   "refused": 14,
+   "late_if_variability_is_ignored": 8,
+   "grants_then": 14286,
+   "refused_then": 14
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 10.0,
+   "refill_s": 0.5,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 4473,
+   "refill_at": 1400,
+   "refill_sets_size": false,
+   "cost": 5927.044,
+   "cost_predicted": 5872.136,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 1400,
+     "cost": 9201.095
+    },
+    "0.25": {
+     "limit": 1400,
+     "cost": 9201.095
+    },
+    "0.5": {
+     "limit": 2237,
+     "cost": 7061.425
+    },
+    "0.71": {
+     "limit": 3176,
+     "cost": 6239.152
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 5927.044
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 6097.052
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 6974.273
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 10887.599
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 19599.52
+    }
+   },
+   "grants": 4546,
+   "late": 1,
+   "refused": 2,
+   "late_if_variability_is_ignored": 1,
+   "grants_then": 4546,
+   "refused_then": 2
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.01,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 4473,
+   "refill_at": 2200,
+   "refill_sets_size": false,
+   "cost": 6730.27,
+   "cost_predicted": 6672.136,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 2200,
+     "cost": 7801.615
+    },
+    "0.25": {
+     "limit": 2200,
+     "cost": 7801.615
+    },
+    "0.5": {
+     "limit": 2237,
+     "cost": 7875.615
+    },
+    "0.71": {
+     "limit": 3176,
+     "cost": 7060.407
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 6730.27
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 6897.927
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 7784.63
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 11696.716
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 20395.078
+    }
+   },
+   "grants": 4546,
+   "late": 4,
+   "refused": 7,
+   "late_if_variability_is_ignored": 4,
+   "grants_then": 4546,
+   "refused_then": 7
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.01,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 44722,
+   "refill_at": 2200,
+   "refill_sets_size": false,
+   "cost": 46943.043,
+   "cost_predicted": 46921.36,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 5591,
+     "cost": 187094.426
+    },
+    "0.25": {
+     "limit": 11181,
+     "cost": 97994.431
+    },
+    "0.5": {
+     "limit": 22361,
+     "cost": 58247.693
+    },
+    "0.71": {
+     "limit": 31753,
+     "cost": 49632.976
+    },
+    "1": {
+     "limit": 44722,
+     "cost": 46943.043
+    },
+    "1.41": {
+     "limit": 63058,
+     "cost": 49653.307
+    },
+    "2": {
+     "limit": 89443,
+     "cost": 58143.614
+    },
+    "4": {
+     "limit": 178886,
+     "cost": 97446.98
+    },
+    "8": {
+     "limit": 357771,
+     "cost": 184152.834
+    }
+   },
+   "grants": 448,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 0,
+   "grants_then": 448,
+   "refused_then": 0
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.5,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 57200,
+   "refill_at": 57200,
+   "refill_sets_size": true,
+   "cost": 85960.893,
+   "cost_predicted": 85974.825,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "0.25": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "0.5": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "0.71": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "1": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "1.41": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "2": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "4": {
+     "limit": 57200,
+     "cost": 85960.893
+    },
+    "8": {
+     "limit": 57200,
+     "cost": 85960.893
+    }
+   },
+   "grants": 351,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 0,
+   "grants_then": 351,
+   "refused_then": 0
+  },
+  {
+   "kind": "even",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.5,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 1.0,
+   "limit": 57200,
+   "refill_at": 57200,
+   "refill_sets_size": true,
+   "cost": 103355.817,
+   "cost_predicted": 103282.517,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 57200,
+     "cost": 103355.817
+    },
+    "0.25": {
+     "limit": 57200,
+     "cost": 103355.817
+    },
+    "0.5": {
+     "limit": 57200,
+     "cost": 103355.817
+    },
+    "0.71": {
+     "limit": 57200,
+     "cost": 103355.817
+    },
+    "1": {
+     "limit": 57200,
+     "cost": 103355.817
+    },
+    "1.41": {
+     "limit": 63058,
+     "cost": 104751.051
+    },
+    "2": {
+     "limit": 89443,
+     "cost": 113144.438
+    },
+    "4": {
+     "limit": 178886,
+     "cost": 152325.049
+    },
+    "8": {
+     "limit": 357771,
+     "cost": 238739.777
+    }
+   },
+   "grants": 351,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 0,
+   "grants_then": 351,
+   "refused_then": 0
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 10.0,
+   "refill_s": 0.01,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 549,
+   "refill_at": 549,
+   "refill_sets_size": true,
+   "cost": 993.809,
+   "cost_predicted": 1005.649,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 549,
+     "cost": 993.809
+    },
+    "0.25": {
+     "limit": 549,
+     "cost": 993.809
+    },
+    "0.5": {
+     "limit": 549,
+     "cost": 993.809
+    },
+    "0.71": {
+     "limit": 549,
+     "cost": 993.809
+    },
+    "1": {
+     "limit": 549,
+     "cost": 993.809
+    },
+    "1.41": {
+     "limit": 631,
+     "cost": 1041.605
+    },
+    "2": {
+     "limit": 895,
+     "cost": 1134.028
+    },
+    "4": {
+     "limit": 1789,
+     "cost": 1492.996
+    },
+    "8": {
+     "limit": 3578,
+     "cost": 2343.648
+    }
+   },
+   "grants": 39111,
+   "late": 196,
+   "refused": 3055,
+   "late_if_variability_is_ignored": 514,
+   "grants_then": 44414,
+   "refused_then": 5872
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 10.0,
+   "refill_s": 0.01,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 4473,
+   "refill_at": 549,
+   "refill_sets_size": false,
+   "cost": 5027.982,
+   "cost_predicted": 5021.136,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 560,
+     "cost": 20033.601
+    },
+    "0.25": {
+     "limit": 1119,
+     "cost": 10560.003
+    },
+    "0.5": {
+     "limit": 2237,
+     "cost": 6255.931
+    },
+    "0.71": {
+     "limit": 3176,
+     "cost": 5326.735
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 5027.982
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 5275.24
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 6118.772
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 10031.414
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 18694.608
+    }
+   },
+   "grants": 4541,
+   "late": 17,
+   "refused": 201,
+   "late_if_variability_is_ignored": 66,
+   "grants_then": 4465,
+   "refused_then": 603
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 10.0,
+   "refill_s": 0.5,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 2196,
+   "refill_at": 2196,
+   "refill_sets_size": true,
+   "cost": 3288.992,
+   "cost_predicted": 3339.537,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "0.25": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "0.5": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "0.71": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "1": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "1.41": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "2": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "4": {
+     "limit": 2196,
+     "cost": 3288.992
+    },
+    "8": {
+     "limit": 3578,
+     "cost": 4040.219
+    }
+   },
+   "grants": 9635,
+   "late": 116,
+   "refused": 216,
+   "late_if_variability_is_ignored": 1034,
+   "grants_then": 14923,
+   "refused_then": 1980
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 10.0,
+   "refill_s": 0.5,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 4473,
+   "refill_at": 2196,
+   "refill_sets_size": false,
+   "cost": 6752.888,
+   "cost_predicted": 6668.136,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 2196,
+     "cost": 8063.924
+    },
+    "0.25": {
+     "limit": 2196,
+     "cost": 8063.924
+    },
+    "0.5": {
+     "limit": 2237,
+     "cost": 8026.571
+    },
+    "0.71": {
+     "limit": 3176,
+     "cost": 7095.771
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 6752.888
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 6959.881
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 7777.24
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 11682.076
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 20347.923
+    }
+   },
+   "grants": 4609,
+   "late": 30,
+   "refused": 54,
+   "late_if_variability_is_ignored": 232,
+   "grants_then": 4565,
+   "refused_then": 374
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.01,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 4473,
+   "refill_at": 3293,
+   "refill_sets_size": false,
+   "cost": 7874.219,
+   "cost_predicted": 7765.136,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 3293,
+     "cost": 8049.19
+    },
+    "0.25": {
+     "limit": 3293,
+     "cost": 8049.19
+    },
+    "0.5": {
+     "limit": 3293,
+     "cost": 8049.19
+    },
+    "0.71": {
+     "limit": 3293,
+     "cost": 8049.19
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 7874.219
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 8084.421
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 8892.044
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 12789.972
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 21469.902
+    }
+   },
+   "grants": 4619,
+   "late": 27,
+   "refused": 47,
+   "late_if_variability_is_ignored": 229,
+   "grants_then": 4568,
+   "refused_then": 499
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.01,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 44722,
+   "refill_at": 3293,
+   "refill_sets_size": false,
+   "cost": 48164.813,
+   "cost_predicted": 48014.36,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 5591,
+     "cost": 190423.212
+    },
+    "0.25": {
+     "limit": 11181,
+     "cost": 99907.325
+    },
+    "0.5": {
+     "limit": 22361,
+     "cost": 59710.909
+    },
+    "0.71": {
+     "limit": 31753,
+     "cost": 50961.133
+    },
+    "1": {
+     "limit": 44722,
+     "cost": 48164.813
+    },
+    "1.41": {
+     "limit": 63058,
+     "cost": 50752.369
+    },
+    "2": {
+     "limit": 89443,
+     "cost": 59263.814
+    },
+    "4": {
+     "limit": 178886,
+     "cost": 98774.618
+    },
+    "8": {
+     "limit": 357771,
+     "cost": 185907.704
+    }
+   },
+   "grants": 451,
+   "late": 4,
+   "refused": 13,
+   "late_if_variability_is_ignored": 18,
+   "grants_then": 451,
+   "refused_then": 36
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.5,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 62010,
+   "refill_at": 62010,
+   "refill_sets_size": true,
+   "cost": 93127.1,
+   "cost_predicted": 93176.264,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "0.25": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "0.5": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "0.71": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "1": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "1.41": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "2": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "4": {
+     "limit": 62010,
+     "cost": 93127.1
+    },
+    "8": {
+     "limit": 62010,
+     "cost": 93127.1
+    }
+   },
+   "grants": 326,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 17,
+   "grants_then": 353,
+   "refused_then": 225
+  },
+  {
+   "kind": "uneven",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.5,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 2.74,
+   "limit": 62010,
+   "refill_at": 62010,
+   "refill_sets_size": true,
+   "cost": 109283.07,
+   "cost_predicted": 109141.431,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 62010,
+     "cost": 109283.07
+    },
+    "0.25": {
+     "limit": 62010,
+     "cost": 109283.07
+    },
+    "0.5": {
+     "limit": 62010,
+     "cost": 109283.07
+    },
+    "0.71": {
+     "limit": 62010,
+     "cost": 109283.07
+    },
+    "1": {
+     "limit": 62010,
+     "cost": 109283.07
+    },
+    "1.41": {
+     "limit": 63058,
+     "cost": 109781.691
+    },
+    "2": {
+     "limit": 89443,
+     "cost": 118149.63
+    },
+    "4": {
+     "limit": 178886,
+     "cost": 157141.331
+    },
+    "8": {
+     "limit": 357771,
+     "cost": 244306.323
+    }
+   },
+   "grants": 326,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 17,
+   "grants_then": 353,
+   "refused_then": 225
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 10.0,
+   "refill_s": 0.01,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 4000,
+   "refill_at": 4000,
+   "refill_sets_size": true,
+   "cost": 5026.421,
+   "cost_predicted": 6025.0,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "0.25": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "0.5": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "0.71": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "1": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "1.41": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "2": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "4": {
+     "limit": 4000,
+     "cost": 5026.421
+    },
+    "8": {
+     "limit": 4000,
+     "cost": 5026.421
+    }
+   },
+   "grants": 5001,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 9955,
+   "grants_then": 9957,
+   "refused_then": 160176
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 10.0,
+   "refill_s": 0.01,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 4473,
+   "refill_at": 4000,
+   "refill_sets_size": false,
+   "cost": 8410.067,
+   "cost_predicted": 8472.136,
+   "worse_than_best_on_grid": 0.1225,
+   "grid": {
+    "0.125": {
+     "limit": 4000,
+     "cost": 7491.998
+    },
+    "0.25": {
+     "limit": 4000,
+     "cost": 7491.998
+    },
+    "0.5": {
+     "limit": 4000,
+     "cost": 7491.998
+    },
+    "0.71": {
+     "limit": 4000,
+     "cost": 7491.998
+    },
+    "1": {
+     "limit": 4473,
+     "cost": 8410.067
+    },
+    "1.41": {
+     "limit": 6306,
+     "cost": 8670.072
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 9607.948
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 13474.644
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 21990.169
+    }
+   },
+   "grants": 4547,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 3328,
+   "grants_then": 3329,
+   "refused_then": 53528
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 10.0,
+   "refill_s": 0.5,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 8000,
+   "refill_at": 8000,
+   "refill_sets_size": true,
+   "cost": 11014.038,
+   "cost_predicted": 12012.5,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "0.25": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "0.5": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "0.71": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "1": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "1.41": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "2": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "4": {
+     "limit": 8000,
+     "cost": 11014.038
+    },
+    "8": {
+     "limit": 8000,
+     "cost": 11014.038
+    }
+   },
+   "grants": 2501,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 7984,
+   "grants_then": 7986,
+   "refused_then": 88210
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 10.0,
+   "refill_s": 0.5,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 8000,
+   "refill_at": 8000,
+   "refill_sets_size": true,
+   "cost": 12247.073,
+   "cost_predicted": 13250.0,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 8000,
+     "cost": 12247.073
+    },
+    "0.25": {
+     "limit": 8000,
+     "cost": 12247.073
+    },
+    "0.5": {
+     "limit": 8000,
+     "cost": 12247.073
+    },
+    "0.71": {
+     "limit": 8000,
+     "cost": 12247.073
+    },
+    "1": {
+     "limit": 8000,
+     "cost": 12247.073
+    },
+    "1.41": {
+     "limit": 8000,
+     "cost": 12247.073
+    },
+    "2": {
+     "limit": 8945,
+     "cost": 13605.063
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 17503.83
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 26082.245
+    }
+   },
+   "grants": 2501,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 1444,
+   "grants_then": 4150,
+   "refused_then": 17448
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.01,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 10000,
+   "refill_at": 10000,
+   "refill_sets_size": true,
+   "cost": 15000.283,
+   "cost_predicted": 16000.0,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "0.25": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "0.5": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "0.71": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "1": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "1.41": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "2": {
+     "limit": 10000,
+     "cost": 15000.283
+    },
+    "4": {
+     "limit": 17889,
+     "cost": 19413.876
+    },
+    "8": {
+     "limit": 35778,
+     "cost": 28218.23
+    }
+   },
+   "grants": 2001,
+   "late": 1,
+   "refused": 20,
+   "late_if_variability_is_ignored": 1504,
+   "grants_then": 3955,
+   "refused_then": 26028
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.01,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 44722,
+   "refill_at": 10000,
+   "refill_sets_size": false,
+   "cost": 54848.91,
+   "cost_predicted": 54721.36,
+   "worse_than_best_on_grid": 0.0,
+   "grid": {
+    "0.125": {
+     "limit": 10000,
+     "cost": 113652.952
+    },
+    "0.25": {
+     "limit": 11181,
+     "cost": 105414.089
+    },
+    "0.5": {
+     "limit": 22361,
+     "cost": 65960.255
+    },
+    "0.71": {
+     "limit": 31753,
+     "cost": 57285.978
+    },
+    "1": {
+     "limit": 44722,
+     "cost": 54848.91
+    },
+    "1.41": {
+     "limit": 63058,
+     "cost": 57010.393
+    },
+    "2": {
+     "limit": 89443,
+     "cost": 65658.735
+    },
+    "4": {
+     "limit": 178886,
+     "cost": 104403.229
+    },
+    "8": {
+     "limit": 357771,
+     "cost": 193008.281
+    }
+   },
+   "grants": 448,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 151,
+   "grants_then": 442,
+   "refused_then": 2553
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.5,
+   "cost_ratio": 1.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 86000,
+   "refill_at": 86000,
+   "refill_sets_size": true,
+   "cost": 128522.757,
+   "cost_predicted": 129116.279,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "0.25": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "0.5": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "0.71": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "1": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "1.41": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "2": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "4": {
+     "limit": 86000,
+     "cost": 128522.757
+    },
+    "8": {
+     "limit": 86000,
+     "cost": 128522.757
+    }
+   },
+   "grants": 234,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 85,
+   "grants_then": 341,
+   "refused_then": 5700
+  },
+  {
+   "kind": "bursts",
+   "rate_per_s": 1000.0,
+   "refill_s": 0.5,
+   "cost_ratio": 100.0,
+   "n": 200000,
+   "variability": 20.0,
+   "limit": 86000,
+   "refill_at": 86000,
+   "refill_sets_size": true,
+   "cost": 140059.351,
+   "cost_predicted": 140627.907,
+   "worse_than_best_on_grid": -0.0,
+   "grid": {
+    "0.125": {
+     "limit": 86000,
+     "cost": 140059.351
+    },
+    "0.25": {
+     "limit": 86000,
+     "cost": 140059.351
+    },
+    "0.5": {
+     "limit": 86000,
+     "cost": 140059.351
+    },
+    "0.71": {
+     "limit": 86000,
+     "cost": 140059.351
+    },
+    "1": {
+     "limit": 86000,
+     "cost": 140059.351
+    },
+    "1.41": {
+     "limit": 86000,
+     "cost": 140059.351
+    },
+    "2": {
+     "limit": 89443,
+     "cost": 141602.395
+    },
+    "4": {
+     "limit": 178886,
+     "cost": 181062.048
+    },
+    "8": {
+     "limit": 357771,
+     "cost": 268533.008
+    }
+   },
+   "grants": 234,
+   "late": 0,
+   "refused": 0,
+   "late_if_variability_is_ignored": 85,
+   "grants_then": 341,
+   "refused_then": 5700
+  }
+ ]
+}

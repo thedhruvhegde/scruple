@@ -27,6 +27,18 @@ uv run scrumple guard certify --mandate docs/guard/mandates/office_supplies.yaml
 uv run scrumple lens monitor --traces - --baseline baseline/                    # drift alarms
 ```
 
+## agent payments: check, simulate, explain
+
+one check before an agent pays, and a simulated company to test it in. start: [docs/pay/START.md](docs/pay/START.md), install to a tested check in about half an hour.
+
+- [the check](docs/pay/CORE.md) (`scruple/pay`): approve, hold or stop, with the reasons and a signed receipt. python and typescript, adapters for seven agent frameworks, five [examples](examples/pay/README.md).
+- [the simulated company](docs/world/WORLD.md) (`scruple/world`): a bank, nine payment rails, suppliers, an inbox and a clock. every run replays, and is graded in money.
+- [the network service](docs/net/API.md) (`scruple/net`): the same check over http, with people who approve, tenants and a log anyone can verify.
+- [protocols and bank files](docs/net/CONNECT.md) (`scruple/connect`): reads agent payment protocols and bank files. none has been tested against a live provider.
+- [small, fast payments](docs/pay/LEASES.md) (`scruple/pay/lease.py`), [the run debugger](docs/debugger/DEBUGGER.md) and [shadow cover](docs/cover/COVER.md), which offers no guarantee.
+
+everything in it is simulated or modelled. no real money has moved through it.
+
 ## results
 
 real data and real models are labelled real. everything else is synthetic, and says so.
@@ -106,6 +118,15 @@ real data and real models are labelled real. everything else is synthetic, and s
 ## what's in it
 
 ```
+scruple/pay          the check before a payment: mandates, records, receipts, adapters
+scruple/net          the check as a service: tenants, approvals, webhooks, log
+scruple/world        a simulated company with a bank, nine rails and a grade in money
+scruple/connect      readers for agent payment protocols and bank files, and a gateway
+scruple/debugger     why a run went wrong: change one fact, play it again
+scruple/cover        shadow pricing of losses, from simulation only
+scruple/leases       studies of small, fast payments without overspending
+scruple/reasons      studies of what paying agents checked and said
+scruple/proving      large simulated runs over all of the above
 scruple/sim          dispute engine, reason codes, lifecycle, scenarios, fidelity
 scruple/verifiers    weighted checks, ledger invariants, exploits, traces
 scruple/stats        e-processes, e-bh, planning, hacking-gap bounds
@@ -130,7 +151,7 @@ scruple/reports      agent report and model-risk evidence pack (html, pdf, json)
 scruple/observability prometheus metrics, tracing, readiness
 deploy/              helm chart, terraform skeleton, release workflows
 sdk/typescript       typed client
-plugins/claude-code  /scruple-gate and /scruple-episode
+plugins/claude-code  /scrumple-setup, /scruple-gate and /scruple-episode
 docs/pilot           offer, scope, success criteria, data checklist, security, demo script, terms draft
 ```
 

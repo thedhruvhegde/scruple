@@ -137,6 +137,9 @@ include = [
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.format]
+exclude = ["*.md"]  # examples in the docs keep their layout: tests run them and count words
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "N"]
 ignore = ["S101", "S311"]  # asserts used sparingly; seeded PRNGs are intentional (no crypto use)

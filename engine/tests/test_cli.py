@@ -104,3 +104,8 @@ def test_audit_verify_never_writes(tmp_path: Path) -> None:
     s = SQLiteStorage(db)
     assert len(s.list_audit()) == n
     s.close()
+
+
+def test_pay_hands_over_to_the_light_command(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["pay", "trigger", "changed_bank_details"]) == 0
+    assert "not an account we have on record" in capsys.readouterr().out

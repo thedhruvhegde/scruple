@@ -27,7 +27,7 @@ Never run the user's payment function to see whether it works. It may hold live 
 
 1. **Is it there?** Run `scrumple --help`. If the command is missing, say that the package is
    not published, and ask before you install it from git:
-   `pip install "scrumple @ git+https://github.com/thedhruvhegde/scruple@site-redesign#subdirectory=engine/packaging/scrumple"`
+   `pip install "scrumple @ git+https://github.com/thedhruvhegde/scruple@main#subdirectory=engine/packaging/scrumple"`
 2. **Look.** Run `scrumple init --dry-run` in the app's directory. It changes nothing. Show the
    user the diff. The argument names, the unit and the rail in `Fields(...)` are guesses, so read
    the tool yourself and check:

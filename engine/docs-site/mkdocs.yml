@@ -40,6 +40,15 @@ nav:
   - Quickstart: quickstart.md
   - Concepts: concepts.md
   - Install: install.md
+  - Agent payments:
+      - Start in 30 minutes: pay/START.md
+      - The check: pay/CORE.md
+      - Small, fast payments: pay/LEASES.md
+      - The simulated company: pay/WORLD.md
+      - The network service: pay/NETWORK.md
+      - Protocols and bank files: pay/CONNECT.md
+      - The run debugger: pay/DEBUGGER.md
+      - Shadow cover: pay/COVER.md
   - Pilot:
       - Overview: pilot/README.md
       - Scope: pilot/SCOPE.md

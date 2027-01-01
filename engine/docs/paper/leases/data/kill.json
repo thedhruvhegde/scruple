@@ -1,6 +1,6 @@
 {
  "command": "python docs/paper/leases/experiments.py kill",
- "at": "2027-01-01T11:11:13+00:00",
+ "at": "2027-01-01T11:14:28+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,9 +8,9 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   3.42,
-   3.13,
-   3.61
+   4.35,
+   4.01,
+   3.88
   ]
  },
  "what": "real processes ended with SIGKILL; no money moves",
@@ -18,25 +18,424 @@
  "rate": 20000,
  "rows": [
   {
-   "approved": 25334,
-   "on_disk": 25261,
+   "approved": 25293,
+   "on_disk": 25260,
    "limit": 40000,
    "rail_total_given": false,
    "booked": 40000
   },
   {
-   "approved": 23840,
-   "on_disk": 23799,
+   "approved": 23843,
+   "on_disk": 23827,
    "limit": 40000,
    "rail_total_given": true,
    "booked": 30000
   },
   {
-   "approved": 24341,
-   "on_disk": 24267,
+   "approved": 24344,
+   "on_disk": 24203,
    "limit": 40000,
    "rail_total_given": false,
    "booked": 40000
+  },
+  {
+   "approved": 8813,
+   "on_disk": 8777,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 15517,
+   "on_disk": 15402,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 23076,
+   "on_disk": 22524,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 24722,
+   "on_disk": 24634,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 11805,
+   "on_disk": 11690,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
+  },
+  {
+   "approved": 19220,
+   "on_disk": 19166,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 9136,
+   "on_disk": 8984,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 15343,
+   "on_disk": 15165,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 8467,
+   "on_disk": 8411,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 23039,
+   "on_disk": 22996,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 18730,
+   "on_disk": 18690,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
+  },
+  {
+   "approved": 8857,
+   "on_disk": 8857,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 6252,
+   "on_disk": 6175,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 25234,
+   "on_disk": 25169,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 27288,
+   "on_disk": 27227,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 28090,
+   "on_disk": 28037,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 26143,
+   "on_disk": 26133,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 14688,
+   "on_disk": 14593,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 7565,
+   "on_disk": 7552,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 15998,
+   "on_disk": 15977,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 25135,
+   "on_disk": 25047,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 3431,
+   "on_disk": 3337,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 18559,
+   "on_disk": 18456,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
+  },
+  {
+   "approved": 10883,
+   "on_disk": 10776,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 7683,
+   "on_disk": 7672,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 22722,
+   "on_disk": 22675,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 25817,
+   "on_disk": 25698,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 28677,
+   "on_disk": 28592,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 20587,
+   "on_disk": 20504,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 20127,
+   "on_disk": 20103,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 24365,
+   "on_disk": 24265,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 6742,
+   "on_disk": 6684,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 23291,
+   "on_disk": 23227,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 4657,
+   "on_disk": 4600,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 22384,
+   "on_disk": 22278,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 10989,
+   "on_disk": 10964,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 6280,
+   "on_disk": 6264,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 16167,
+   "on_disk": 16008,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 9883,
+   "on_disk": 9799,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 16180,
+   "on_disk": 16040,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 18155,
+   "on_disk": 18102,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
+  },
+  {
+   "approved": 15466,
+   "on_disk": 15443,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 24241,
+   "on_disk": 24205,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 9171,
+   "on_disk": 9163,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 28100,
+   "on_disk": 27997,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 30000
+  },
+  {
+   "approved": 11566,
+   "on_disk": 11566,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 16108,
+   "on_disk": 15990,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
+  },
+  {
+   "approved": 18588,
+   "on_disk": 18588,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 16812,
+   "on_disk": 16707,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
+  },
+  {
+   "approved": 9205,
+   "on_disk": 9109,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 8016,
+   "on_disk": 7928,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 28880,
+   "on_disk": 28805,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 7621,
+   "on_disk": 7550,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 18612,
+   "on_disk": 18548,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 9095,
+   "on_disk": 8980,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 10000
+  },
+  {
+   "approved": 7724,
+   "on_disk": 7695,
+   "limit": 40000,
+   "rail_total_given": false,
+   "booked": 40000
+  },
+  {
+   "approved": 12065,
+   "on_disk": 12001,
+   "limit": 40000,
+   "rail_total_given": true,
+   "booked": 20000
   }
  ]
 }

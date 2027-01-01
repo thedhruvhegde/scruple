@@ -29,7 +29,7 @@ Your time is our estimate for reading, checking and deciding. We have not yet ti
 
 Scrumple is not on a package index yet, because it has no licence yet. Install it from git:
 
-    pip install "scrumple @ git+https://github.com/thedhruvhegde/scruple@site-redesign#subdirectory=engine/packaging/scrumple"
+    pip install "scrumple @ git+https://github.com/thedhruvhegde/scruple@main#subdirectory=engine/packaging/scrumple"
 
 It needs one other package, `cryptography`. On Windows, run `git config --global core.symlinks true` first. We have only run it on Linux.
 

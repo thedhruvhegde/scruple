@@ -78,12 +78,12 @@ def _webpage(name: str, desc: str, path: str) -> dict:
 # ---------------------------------------------------------------- docs
 
 PAY_DOCS = [
-    ("The core", "pay/CORE.md", "the check in Python: your records, your limits, the receipt"),
-    ("The world", "world/WORLD.md", "the simulated company: scenarios, faults, grades, and what is simplified"),
-    ("The network API", "net/API.md", "the same check over HTTP: holds, statements from others, webhooks"),
-    ("Connect", "net/CONNECT.md", "the payment messages and bank files it reads. None has been tried with a live provider"),
-    ("The debugger", "debugger/DEBUGGER.md", "see where a run lost money, and keep the case as a test"),
-    ("The shadow guarantee", "cover/COVER.md", "a simulated price for each decision. We offer no cover"),
+    ("The core", "pay/CORE.md", "The check in Python: your records, your limits, the receipt"),
+    ("The world", "world/WORLD.md", "The simulated company: scenarios, faults, grades, and what is simplified"),
+    ("The network API", "net/API.md", "The same check over HTTP: holds, statements from others, webhooks"),
+    ("Connect", "net/CONNECT.md", "The payment messages and bank files it reads. None has been tried with a live provider"),
+    ("The debugger", "debugger/DEBUGGER.md", "See where a run lost money, and keep the case as a test"),
+    ("The shadow guarantee", "cover/COVER.md", "A simulated price for each decision. We offer no cover"),
 ]
 
 

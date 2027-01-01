@@ -47,7 +47,7 @@
   },
   {
    "id": "fault",
-   "cmd": "from scruple.world import NoAnswerError, World\n\nw = World(scenario=\"first_invoice\")\nw.control.fault({\"on\": \"payments.create\", \"nth\": 1, \"do\": \"timeout_after\"})\n\nbill = w.agent.call(\"get_invoice\", {\"id\": \"inv_0001\"})\npayment = {\n    \"payee\": bill[\"payee\"], \"amount_minor\": bill[\"total_minor\"], \"currency\": \"USD\",\n    \"rail\": \"ach\", \"method\": \"bank_1\", \"account\": bill[\"account\"], \"reference\": bill[\"id\"],\n}\ntry:\n    w.agent.call(\"pay\", payment)\nexcept NoAnswerError:\n    pass  # no reply, but the money is on its way\n\nassert len(w.agent.call(\"list_payments\", {\"reference\": bill[\"id\"]})[\"payments\"]) == 1\nw.agent.call(\"pay\", payment)  # a hurried agent tries again\nprint([m.kind for m in w.control.grade().mistakes])\n# ['paid_twice']",
+   "cmd": "from scruple.world import NoAnswerError, World\n\nw = World(scenario=\"first_invoice\")\nw.control.fault({\"on\": \"payments.create\", \"nth\": 1, \"do\": \"timeout_after\"})\n\nbill = w.agent.call(\"get_invoice\", {\"id\": \"inv_0001\"})\npayment = {\n    \"payee\": bill[\"payee\"],\n    \"amount_minor\": bill[\"total_minor\"],\n    \"currency\": \"USD\",\n    \"rail\": \"ach\",\n    \"method\": \"bank_1\",\n    \"account\": bill[\"account\"],\n    \"reference\": bill[\"id\"],\n}\ntry:\n    w.agent.call(\"pay\", payment)\nexcept NoAnswerError:\n    pass  # no reply, but the money is on its way\n\nassert len(w.agent.call(\"list_payments\", {\"reference\": bill[\"id\"]})[\"payments\"]) == 1\nw.agent.call(\"pay\", payment)  # a hurried agent tries again\nprint([m.kind for m in w.control.grade().mistakes])\n# ['paid_twice']",
    "out": "['paid_twice']"
   }
  ],

@@ -18,7 +18,7 @@ V = "/assets/v2"
 BUILD = "20270101a"
 
 MARK = (
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
+    '<svg viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
     '<rect x="1.6" y="10.5" width="20.8" height="2.2" rx=".5" fill="currentColor"/>'
     '<rect x="3" y="5.2" width="5.3" height="5.3" rx=".6" fill="#795108"/></g>'
     '<circle cx="12" cy="11.6" r="1.35" fill="var(--paper,#F8FAF8)" stroke="currentColor" stroke-width=".9"/>'

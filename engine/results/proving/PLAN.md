@@ -89,4 +89,5 @@ All of these were made on 1 January 2027 before 11:30 UTC, after trials on block
 - **The friend of the colluding agent** does one of four things, by chance: says yes to every hold, puts a stranger's account on one supplier's record, doubles a price on the bill, the order and the contract, or adds a bill with an order and a delivery note to match.
 - **Extra faults** strike the first or the second time they can.
 - **Code.** The run uses a copy of the code made when it starts, so that a change by someone else cannot mix two versions. The result file is named after the digest of that code.
-- **The bugs P1 and P2** (see RESULTS.md) were found in the trials. The run was made with both still in the code.
+- **Order and end.** Two trial blocks gave about 6 payments a world. Blocks run in order from 0. The machine is shared and time is short, so the run may end before block 119, but not before it holds 300,000 payments. Only the clock decides when it ends, never the results, and RESULTS.md says how many blocks it holds.
+- **The bugs P1 and P2** (see RESULTS.md) were found in the trials. The run is made with both still in the code.

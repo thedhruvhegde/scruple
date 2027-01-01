@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import start  # noqa: E402
+import start
 
 
 def text(html: str) -> str:
@@ -20,7 +20,9 @@ def text(html: str) -> str:
 def test_every_command_and_time_is_on_the_page() -> None:
     page = text(start.start())
     source = start.SOURCE.read_text()
-    code = re.findall(r"^    (.+)$", source, re.M) + re.findall(r"^```\w*\n(.*?)^```$", source, re.M | re.S)
+    code = re.findall(r"^    (.+)$", source, re.M) + re.findall(
+        r"^```\w*\n(.*?)^```$", source, re.M | re.S
+    )
     assert len(code) > 20
     assert [c for c in code if text(c) not in page] == []
     assert all(t.replace(" ", "") in page for t in re.findall(r"[\d.]+ (?:s|min)\b", source))
@@ -29,7 +31,11 @@ def test_every_command_and_time_is_on_the_page() -> None:
 def test_every_heading_is_on_the_page() -> None:
     page = start.start()
     assert [n for n in range(1, 10) if f'id="step-{n}"' not in page] == []
-    assert [h for h in start.PARTS if h not in ("Frameworks",) and text(start.inline(h)) not in text(page)] == []
+    assert [
+        h
+        for h in start.PARTS
+        if h not in ("Frameworks",) and text(start.inline(h)) not in text(page)
+    ] == []
 
 
 def test_a_missing_heading_stops_the_build() -> None:

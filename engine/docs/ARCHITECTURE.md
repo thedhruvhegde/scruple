@@ -494,3 +494,33 @@ file brings purged cases back; a case store is one tenant's file, so its `cases`
 carry no tenant column. Retention does not cover episodes (synthetic) or job results
 (no case rows by construction). Migrations 0004-0007 follow
 auth (0002 api keys, 0003 tenancy) in one linear chain with a single head.
+
+## 12. Agent payments (`scruple/pay` and the packages around it)
+
+A second stack, which shares nothing with the gate above except the storage migrations. Its rule:
+each fact about a payment must agree with whoever has the right to decide that fact.
+
+```
+ connect   protocol messages, bank files --> Intent, facts
+ adapters  agent frameworks              --> Intent
+                       |
+ pay       Scrumple: facts -> decide (pure) -> reserve -> rail -> receipt
+             |                     |
+           Store                 Rail
+   memory | SQLite | net      your provider | world
+                       |
+ after     reconcile receipts with the bank, debugger, cover (shadow)
+```
+
+- `decide` is a pure function: the same intent, facts and mandate give the same decision id.
+  TypeScript has its own copy, held to the Python one by golden files (`sdk/vectors`).
+- `pay` needs only `cryptography`. So do `world` and `connect`, which ship with it in
+  `packaging/scrumple`. Nothing in the three imports the rest of the engine, except
+  `world/imports.py` and `connect/guard_bridge.py`.
+- `net` puts the same check behind HTTP with a Postgres or SQLite store (migrations 0022 up).
+- `world` is a simulation with its own clock. An agent and a check can both be pointed at it: `WorldRail`
+  has the same interface as a rail to a real provider.
+
+Guides: [START](pay/START.md), [CORE](pay/CORE.md), [LEASES](pay/LEASES.md),
+[WORLD](world/WORLD.md), [API](net/API.md), [CONNECT](net/CONNECT.md),
+[DEBUGGER](debugger/DEBUGGER.md), [COVER](cover/COVER.md).
