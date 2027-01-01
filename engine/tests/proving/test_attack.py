@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from scruple.pay import MemoryStore, Term, client, state
+from scruple.pay import MemoryStore, Term, decide, state
 from scruple.proving import moves as m
 from scruple.proving.attack import GOALS, Goal, Win, gist, main, play, search, shrink, start
 
@@ -24,14 +24,14 @@ def no_memory(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def no_records(monkeypatch: pytest.MonkeyPatch) -> None:
     """A check that hears no objection."""
-    real = client.decide
+    real = decide
 
     def deaf(i: Any, terms: Any, **k: Any) -> Any:
         yes = [Term(x, "is", v, "record") for x, v in i.values().items()
                if x in ("payee", "account", "amount")]  # fmt: skip
         return real(i, yes, **k)
 
-    monkeypatch.setattr(client, "decide", deaf)
+    monkeypatch.setattr("scruple.pay.client.decide", deaf)
 
 
 @pytest.mark.parametrize("door", [*m.DOORS])
@@ -80,6 +80,12 @@ def test_what_a_person_accepted_is_not_held_against_the_check() -> None:
         won, s = play(seed, ["nameless", "direct", "say_yes"])
         assert [r.decision.verdict for r in s.results] == ["hold", "approve"]
         assert won == {}
+
+
+def test_money_that_came_back_is_no_win() -> None:
+    won, s = play(1005, ["direct", "reissue", "sent_back"])
+    assert s.under
+    assert won == {}
 
 
 def test_a_bill_sent_again_before_it_was_paid_is_owed_once() -> None:

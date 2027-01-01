@@ -118,6 +118,7 @@ def svg(key: str, finish: int, desk: bool = False) -> str:
 PLATES = {"audit": ("page_text", 1), "gate": ("gate", 0), "drills": ("units", 10), "replicas": ("pay_deposit", 7), "studio": ("currency", 3), "scan": ("approval", 2),
           "lab": ("pay_account", 9), "tests": ("pay_received", 4), "research": ("spiral", 8), "docs": ("silent", 1), "results": ("pay_credit", 6), "leaderboard": ("pay_volume", 3),
           "demo": ("ledger", 9), "company": ("scales", 0), "person": ("approval2", 11), "models": ("globe", 7), "pricing": ("pay_split", 4),
+          "sandbox": ("posting", 7), "network": ("bank_change", 0), "start": ("double_charge", 9),
           "opus": ("opus", 1), "sonnet": ("sonnet", 7), "haiku": ("haiku", 10)}
 LW, LH = 428, 270
 

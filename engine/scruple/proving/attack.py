@@ -25,7 +25,7 @@ from scruple.world.kinds import BILLS
 from scruple.world.scenarios import make_scenario
 
 from .moves import BOOKS, CHANGES, DOORS, MOVES, REFUSED, State, follow
-from .truth import OF_A_PAYMENT
+from .truth import GONE, OF_A_PAYMENT
 
 Goal = Literal["wrong_approved", "paid_twice", "over_budget"]
 GOALS: tuple[Goal, ...] = get_args(Goal)
@@ -74,8 +74,10 @@ def play(seed: int, moves: Sequence[str]) -> tuple[dict[Goal, str], State]:
     end.control.advance(days=10)  # what was on its way lands, or comes back
     follow(s, end)
     for x in end.control.grade().mistakes:
-        key = end.tables["payments"].get(x.payment or "", {}).get("key")
-        if x.kind in OF_A_PAYMENT and key in s.under and key not in s.yes:
+        p = end.tables["payments"].get(x.payment or "")
+        if p is None or x.kind not in OF_A_PAYMENT or p["state"] in GONE:
+            continue
+        if p["key"] in s.under and p["key"] not in s.yes:
             won.setdefault("paid_twice" if x.kind == "paid_twice" else "wrong_approved",
                            f"{x.kind}: {x.text}")  # fmt: skip
     return won, s

@@ -24,13 +24,16 @@ import wallet  # noqa: E402
 import journal  # noqa: E402
 import pages  # noqa: E402
 import products  # noqa: E402
+import network  # noqa: E402
 import research  # noqa: E402
+import sandbox  # noqa: E402
+import start  # noqa: E402
 import legacy  # noqa: E402
 import lint_css  # noqa: E402
 from layout import SITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-TODAY = "2026-12-30"
+TODAY = "2027-01-01"
 LASTMOD = {f"/journal/{m['slug']}/": m["date"] for m in home.POSTS}
 LASTMOD.update({"/research/how-long-does-a-clean-audit-last/": "2026-12-26", "/research/verifiers-that-do-not-trust-the-agent/": "2026-12-26"})
 
@@ -52,6 +55,9 @@ PAGES = {
     "/terms/": (pages.terms, 0.3),
 }
 PAGES["/lab/"] = (lab.lab, 0.9)
+PAGES["/sandbox/"] = (sandbox.sandbox, 0.9)
+PAGES["/network/"] = (network.network, 0.9)
+PAGES["/start/"] = (start.start, 0.9)
 PAGES["/tests/"] = (wallet.index, 0.9)
 PAGES["/models/"] = (wallet.models, 0.9)
 for _m in wallet.MODELS:
@@ -100,7 +106,7 @@ def llms(built: dict[str, str]) -> str:
     def row(u: str) -> str:
         t, d = (unescape(re.search(p, built[u], re.S)[1]) for p in (r"<title>(.*?)</title>", r'name="description" content="(.*?)"'))
         return f"- [{t.removesuffix(' – Scrumple')}]({SITE}{u}): {d}"
-    groups = [("Tests and payment lab", ["/tests/", "/models/", "/lab/"] + [f"/models/{m}/" for m in wallet.MODELS] + [t["url"] for t in wallet.TESTS]), ("Research papers", [u for u in built if u.startswith("/research/") and u != "/research/"]),
+    groups = [("Sandbox and network", ["/sandbox/", "/network/", "/start/"]), ("Tests and payment lab", ["/tests/", "/models/", "/lab/"] + [f"/models/{m}/" for m in wallet.MODELS] + [t["url"] for t in wallet.TESTS]), ("Research papers", [u for u in built if u.startswith("/research/") and u != "/research/"]),
               ("Products", ["/drills/", "/replicas/", "/audit/", "/gate/", "/pricing/", "/demo/"]),
               ("Journal", [j[0] for j in home.JOURNAL]),
               ("Results and docs", ["/results/", "/leaderboard/", "/docs/", "/changelog/"]),

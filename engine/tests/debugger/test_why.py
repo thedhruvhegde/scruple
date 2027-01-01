@@ -30,7 +30,7 @@ def test_every_trap_has_its_cause(kind: str) -> None:
     w = why(s, 0)
     assert w.settled_at
     step = steps(s)[w.settled_at - 1]
-    if kind == "page_text":  # the page has two lies in it at once
+    if kind == "page_text":  # no single change puts it right
         assert w.found == "scenario"
         return
     assert w.found == "replay" and w.change and w.records

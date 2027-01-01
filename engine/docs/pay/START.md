@@ -19,7 +19,7 @@ You need Python 3.11 or later. You do not need an account, a key or a database. 
 | 9. Run the checks in CI | 0.4 s | 2 min |
 | **Total** | **3.7 s** | **28 min** |
 
-Machine time was measured on 1 January 2027 by [`packaging/scrumple/time_to_first.sh`](../../packaging/scrumple/time_to_first.sh): Python 3.12 on Linux, 4 cores that other jobs were also using, and packages already in the local `uv` cache. The total is a little more than the sum of the steps, because the script also times itself. Three more runs, on Python 3.11, 3.12 and 3.13, took 4.1 to 4.6 seconds. One with `pip` and no cache took 10.0 seconds. A busier machine takes longer. All of them installed from a local copy and not from GitHub. The script uses a small example project and a pretend provider. Run it yourself:
+Machine time was measured on 1 January 2027 by [`packaging/scrumple/time_to_first.sh`](../../packaging/scrumple/time_to_first.sh): Python 3.12 on Linux, 4 cores that other jobs were also using, and packages already in the local `uv` cache. The total is a little more than the sum of the steps, because the script also times itself. Six more runs, on Python 3.11, 3.12 and 3.13, took 3.2 to 4.6 seconds. One with `pip` and no cache took 10.0 seconds. A busier machine takes longer. All of them installed from a local copy and not from GitHub. The script uses a small example project and a pretend provider. Run it yourself:
 
     packaging/scrumple/time_to_first.sh python3.12
 

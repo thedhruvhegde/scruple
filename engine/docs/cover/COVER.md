@@ -4,7 +4,11 @@
 
 Why build it? Nobody has a loss history for payments made by AI agents. A price made up in advance would be a guess. So we record a price for every decision now, compare it with what goes wrong, and find out whether the price was any good.
 
+The method, the simulations and where they fail are in the [paper](../paper/cover/cover.pdf). The result files are in `results/cover/`.
+
 ## See it work
+
+From `engine/`, with the environment active:
 
     python -m scruple.cover.example
 
@@ -67,6 +71,8 @@ Two quotes for one payment are one covered payment.
 
     price = (expected loss + uncertainty + shared faults + capital) / (1 - expenses)
 
+Uncertainty is the charge for not knowing the loss rate. Shared faults are those that hit many customers at once, such as a bad model update. Capital is the yearly cost of money kept ready for a very bad year. Expenses are a share of the price, 30%.
+
 `quote.price` shows each part, in millionths of a cent. `quote.perils` shows the loss rate assumed for each kind of loss before any evidence, and how many payments that assumption counts as. **These rates are judgements.** With few payments they decide the price. Zero losses so far never means a price of zero.
 
 A payment counts as clean only bit by bit, because losses are reported late. After one day, 50 payments count as 1. When the agent's version changes, its clean record counts for a tenth, and its losses count in full.
@@ -89,7 +95,7 @@ Each claim also needs the signed receipt for this customer and decision, a poste
 
 If one invoice was paid twice, one loss is counted, under one of the two payments. Once the second is claimed as the duplicate, the first stands as the good one and cannot be claimed as `wrong_payee`.
 
- Money that came back is taken off. Then the customer's 20% share and the limits apply. All of these numbers are in `Terms`, and all are our judgement.
+Money that came back is taken off. Then the customer's 20% share and the limits apply. All of these numbers are in `Terms`, and all are our judgement.
 
 The answer is one of three:
 

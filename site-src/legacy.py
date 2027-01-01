@@ -15,6 +15,7 @@ import re
 from html import escape
 from pathlib import Path
 
+from start import github
 from layout import BUILD, EMAIL, SITE, V, btn, facts, intro, page, plate, sec
 
 HERE = Path(__file__).resolve().parent
@@ -76,13 +77,33 @@ def _webpage(name: str, desc: str, path: str) -> dict:
 
 # ---------------------------------------------------------------- docs
 
+PAY_DOCS = [
+    ("The core", "pay/CORE.md", "the check in Python: your records, your limits, the receipt"),
+    ("The world", "world/WORLD.md", "the simulated company: scenarios, faults, grades, and what is simplified"),
+    ("The network API", "net/API.md", "the same check over HTTP: holds, statements from others, webhooks"),
+    ("Connect", "net/CONNECT.md", "the payment messages and bank files it reads. None has been tried with a live provider"),
+    ("The debugger", "debugger/DEBUGGER.md", "see where a run lost money, and keep the case as a test"),
+    ("The shadow guarantee", "cover/COVER.md", "a simulated price for each decision. We offer no cover"),
+]
+
+
+def pay_docs() -> str:
+    rows = "".join(f'<li><b><a href="{github("engine/docs/" + f)}">{n}</a></b><span>{d}.</span></li>' for n, f, d in PAY_DOCS)
+    return ('<section id="pay" aria-labelledby="pay-h"><h2 id="pay-h">Sandbox and network</h2>'
+            '<p>The newest part, and separate from the commands below: a simulated company where your agent can practise paying, and a check that answers before each payment. '
+            'To try it, <a href="/start/">follow the nine steps</a>. The reference is in the repository:</p>'
+            f'<ul class="spec">{rows}</ul></section>')
+
+
 def docs() -> str:
     s = _src("docs")
     lede = _one(r'<p class="lede">(.*?)</p>', s)
     notice = _one(r'<div class="notice" role="note">\s*<p>(.*?)</p>', s)
     toc = re.findall(r'<li><a href="(#[\w-]+)">([^<]+)</a></li>', _one(r'<nav class="toc"[^>]*>(.*?)</nav>', s))
     secs = re.findall(r'<section class="doc-sec".*?</section>', s, re.S)
-    body = "\n".join(secs)
+    at = next(i for i, x in enumerate(secs) if 'id="report"' in x)
+    body = "\n".join([*secs[:at], pay_docs(), *secs[at:]])
+    toc.insert(at, ("#pay", "Sandbox and network"))
     body = re.sub(r'<span class="num" aria-hidden="true">\d+</span>', "", body)
     body = body.replace('<span class="st rel">Beta</span>', '<span class="state beta">Beta</span>')
     body = _rename(body, {"doc-sec": "", "st": "state", "rel": "", "dgrid": "trio", "wf": "win", "wf-bar": "win-b", "term": ""})

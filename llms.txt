@@ -2,6 +2,12 @@
 
 > See how Scrumple tests payment agents in simulated finance apps. Inspect a wrong-account payment, review the grading method and compare audit options.
 
+## Sandbox and network
+
+- [Payment sandbox for AI agents](https://www.scrumple.org/sandbox/): Point your AI agent at a simulated company with a bank, suppliers, bills and an inbox. Break things on purpose, replay any run, and get a grade in money.
+- [Payment authorization for AI agents](https://www.scrumple.org/network/): One call before an AI agent pays. Scrumple answers approve, hold or stop, with plain reasons and a signed receipt. Change a payment and watch the rule decide.
+- [Start: put a check in front of your agent’s payments](https://www.scrumple.org/start/): Nine steps from nothing to a payment tool that is checked, tested and leaves a signed receipt. With measured machine times, and what the check does not protect.
+
 ## Tests and payment lab
 
 - [AI payment agent tests: 36 cards, every attempt](https://www.scrumple.org/tests/): 36 tests of AI agents that pay for things, with 1272 recorded attempts. See the request, the right answer, what each model did and what the bank recorded.

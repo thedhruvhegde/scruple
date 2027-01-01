@@ -1,6 +1,6 @@
 {
  "command": "python -m scruple.leases.load",
- "at": "2027-01-01T11:03:54+00:00",
+ "at": "2027-01-01T11:05:34+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,9 +8,9 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   2.44,
-   3.61,
-   4.14
+   1.56,
+   2.96,
+   3.85
   ]
  },
  "cases": {
@@ -702,6 +702,40 @@
     "load_after": 2.44,
     "nice": 5,
     "at": 1798801434
+   }
+  ],
+  "lease_200": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 200,
+    "from_schedule_us": {
+     "p50": 30.563,
+     "p99": 156.347,
+     "p99.9": 2078.016,
+     "max": 4088.863
+    },
+    "service_us": {
+     "p50": 29.171,
+     "p99": 83.691,
+     "p99.9": 188.78,
+     "max": 769.77
+    },
+    "until_durable_us": {
+     "p50": 3031.898,
+     "p99": 6584.52,
+     "p99.9": 13078.538,
+     "max": 36569.745
+    },
+    "batches": 17660,
+    "records_on_disk": 20000,
+    "load_before": 2.44,
+    "load_after": 1.56,
+    "nice": 5,
+    "at": 1798801534
    }
   ]
  },

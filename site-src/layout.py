@@ -15,7 +15,7 @@ LINKEDIN = ""  # add the company page URL once it is known
 SCHOLAR = ""  # Dhruv Hegde's Google Scholar profile URL, once known
 PERSON_ID = SITE + "/people/dhruv-hegde/#person"
 V = "/assets/v2"
-BUILD = "20261231a"
+BUILD = "20270101a"
 
 MARK = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-7 12 11.6)">'
@@ -25,7 +25,8 @@ MARK = (
     '<path d="M12 13.4 17.2 20.6H6.8Z" fill="currentColor"/><rect x="5" y="21.4" width="14" height="1.3" rx=".4" fill="currentColor"/></svg>'
 )
 
-PRODUCTS = [("Audit", "/audit/", "One-time review of an agent or a grader"), ("Gate", "/gate/", "Release checks on every version"),
+PRODUCTS = [("Sandbox", "/sandbox/", "A simulated company for your agent"), ("Network", "/network/", "Approve, hold or stop before it pays"),
+            ("Audit", "/audit/", "One-time review of an agent or a grader"), ("Gate", "/gate/", "Release checks on every version"),
             ("Drills", "/drills/", "Training tasks, graded from the ledger"), ("Replicas", "/replicas/", "Working copies of finance apps")]
 READ = [("Papers", "/research/", "Two preprints, in full"), ("Payment lab", "/lab/", "The check that runs before a payment"), ("Results", "/results/", "Public complaints and replayed models"),
         ("Leaderboard", "/leaderboard/", "Models and scripts on finance tasks"), ("Journal", "/journal/", "The Scrumple Gazette")]
@@ -151,7 +152,7 @@ def header(active: str = "") -> str:
 <a class="brand" href="/">{MARK}Scrumple</a>
 <nav class="navl" aria-label="Main"><details class="drop{on}"><summary>Products</summary><div class="pop">{prods}</div></details>{"".join(a(*n) for n in NAV[:2])}<details class="drop{at}"><summary>Research</summary><div class="pop">{read}</div></details>{"".join(a(*n) for n in NAV[2:])}</nav>
 <a class="btn go sm" href="/company/#contact">Partner with us</a>
-<details class="menu"><summary>Menu</summary><nav class="pop" aria-label="Menu"><p>Products</p>{prods}<p>Research</p>{read}<p>More</p>{links}{a("Partner with us", "/company/#contact")}</nav></details>
+<details class="menu"><summary>Menu</summary><nav class="pop" aria-label="Menu"><p>Products</p>{prods}<p>Research</p>{read}<p>More</p>{a("Start", "/start/")}{links}{a("Partner with us", "/company/#contact")}</nav></details>
 </div></header>
 """
 
@@ -159,13 +160,13 @@ def header(active: str = "") -> str:
 def footer(scripts: str = "") -> str:
     return f"""<footer class="ftr"><div class="wrap">
 <div class="cols">
-<nav aria-label="Products"><p>Products</p><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
+<nav aria-label="Products"><p>Products</p><a href="/sandbox/">Sandbox</a><a href="/network/">Network</a><a href="/audit/">Audit</a><a href="/gate/">Gate</a><a href="/drills/">Drills</a><a href="/replicas/">Replicas</a><a href="/pricing/">Pricing</a></nav>
 <nav aria-label="Research"><p>Research</p><a href="/tests/">Tests</a><a href="/models/">Models</a><a href="/lab/">Payment lab</a><a href="/research/">Papers</a><a href="/journal/">Journal</a><a href="/results/">Results</a><a href="/leaderboard/">Leaderboard</a><a href="/research/#claims">Claims and sources</a></nav>
-<nav aria-label="Use it"><p>Use it</p><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="{GITHUB}">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
+<nav aria-label="Use it"><p>Use it</p><a href="/start/">Start</a><a href="/demo/">Demo</a><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="{GITHUB}">GitHub</a><a href="/feed.xml">Atom feed</a></nav>
 <nav aria-label="Company"><p>Company</p><a href="/company/">About</a><a href="/people/dhruv-hegde/">Dhruv Hegde</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </div>
 <p class="word" aria-hidden="true">Scrumple</p>
-<div class="base"><span class="brand">{MARK}Scrumple</span><span>© 2026 Scrumple</span><a href="mailto:{EMAIL}">{EMAIL}</a>{f'<a href="{LINKEDIN}">LinkedIn</a>' if LINKEDIN else ""}</div>
+<div class="base"><span class="brand">{MARK}Scrumple</span><span>© 2027 Scrumple</span><a href="mailto:{EMAIL}">{EMAIL}</a>{f'<a href="{LINKEDIN}">LinkedIn</a>' if LINKEDIN else ""}</div>
 </div></footer>
 <script src="{V}/app.js?v={BUILD}" defer></script>
 {scripts}

@@ -39,3 +39,7 @@
 
 - Study 5 was not run and no session was spent on it. The plan allowed it only if time was left.
 - 297 sessions were started, of at most 400: 10 in the pilot, 120 in study 3 and 167 in study 4. 294 gave a session that could be graded.
+
+## Which version of the check was tested
+
+- The check in study 4 was a copy of `scruple.pay`, made before the pilot. Its core files can be found in the history of this repository: `decide.py`, `state.py`, `client.py`, `receipt.py`, `canon.py` and `__init__.py` are the same as in commit `5761569`, and `model.py` is the same as in commit `5151a30`. Later versions were not tested with a model.

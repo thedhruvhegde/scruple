@@ -1,6 +1,6 @@
 {
  "command": "python -m scruple.leases.costs",
- "at": "2027-01-01T09:40:21+00:00",
+ "at": "2027-01-01T11:06:34+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,70 +8,70 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   5.67,
-   5.27,
-   5.92
+   1.64,
+   2.73,
+   3.71
   ]
  },
  "core_hour_usd": 0.05,
  "network_us": 20000,
  "checks": {
   "lease": {
-   "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+   "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
    "rate": 20000,
    "n": 200000,
    "service_us": {
-    "p50": 6.198,
-    "p99": 63.99,
-    "p99.9": 307.857,
-    "max": 67632.62
+    "p50": 4.588,
+    "p99": 13.785,
+    "p99.9": 52.33,
+    "max": 8084.927
    },
    "from_schedule_us": {
-    "p50": 21.919,
-    "p99": 23605.689,
-    "p99.9": 64582.126,
-    "max": 73160.916
+    "p50": 4.918,
+    "p99": 347.394,
+    "p99.9": 2194.932,
+    "max": 8202.905
    },
-   "load_before": 4.86,
-   "load_after": 4.89
+   "load_before": 1.56,
+   "load_after": 1.78
   },
   "local": {
    "what": "The full decision in this process: records, rules, reservation in memory, signature.",
    "rate": 200,
    "n": 5000,
    "service_us": {
-    "p50": 471.612,
-    "p99": 1247.303,
-    "p99.9": 4626.057,
-    "max": 19189.214
+    "p50": 360.591,
+    "p99": 546.728,
+    "p99.9": 1173.51,
+    "max": 19446.106
    },
    "from_schedule_us": {
-    "p50": 478.524,
-    "p99": 3924.712,
-    "p99.9": 6943.692,
-    "max": 19189.523
+    "p50": 361.687,
+    "p99": 607.959,
+    "p99.9": 5302.572,
+    "max": 19446.777
    },
-   "load_before": 4.89,
-   "load_after": 4.62
+   "load_before": 1.78,
+   "load_after": 1.44
   },
   "remote": {
    "what": "One HTTP request per payment to another process on this machine. A real service adds the network, TLS, sign-in and a database.",
    "rate": 200,
    "n": 5000,
    "service_us": {
-    "p50": 2331.193,
-    "p99": 10090.451,
-    "p99.9": 18686.216,
-    "max": 77872.665
+    "p50": 804.286,
+    "p99": 1390.759,
+    "p99.9": 2564.924,
+    "max": 20284.703
    },
    "from_schedule_us": {
-    "p50": 2703.953,
-    "p99": 11983.27,
-    "p99.9": 54750.074,
-    "max": 77872.85
+    "p50": 805.479,
+    "p99": 1397.828,
+    "p99.9": 2565.363,
+    "max": 20285.387
    },
-   "load_before": 4.62,
-   "load_after": 5.67
+   "load_before": 1.44,
+   "load_after": 1.64
   }
  },
  "rows": [
@@ -83,19 +83,19 @@
    "source": "our example; one on-chain x402 settlement takes about 1.6 s in the middle case (30 payments, one blog: https://dev.to/bykamo/one-0001-price-two-settlement-models-x402-on-base-vs-mpp-sessions-on-tempo-3n1g, seen in search results only)",
    "check": {
     "lease": {
-     "share_of_time_p50": 0.006198,
-     "share_of_time_p99": 0.06399,
-     "share_of_value": 8.608333333333335e-08
+     "share_of_time_p50": 0.0049180000000000005,
+     "share_of_time_p99": 0.347394,
+     "share_of_value": 6.372222222222223e-08
     },
     "local": {
-     "share_of_time_p50": 0.471612,
-     "share_of_time_p99": 1.247303,
-     "share_of_value": 6.550166666666667e-06
+     "share_of_time_p50": 0.36168700000000004,
+     "share_of_time_p99": 0.6079589999999999,
+     "share_of_value": 5.008208333333333e-06
     },
     "remote": {
-     "share_of_time_p50": 22.331193,
-     "share_of_time_p99": 30.090451,
-     "share_of_value": 3.237768055555556e-05
+     "share_of_time_p50": 20.805479,
+     "share_of_time_p99": 21.397828,
+     "share_of_value": 1.1170638888888889e-05
     }
    },
    "path": "lease",
@@ -109,23 +109,23 @@
    "source": "https://docs.stripe.com/issuing/controls/real-time-authorizations.md, page read",
    "check": {
     "lease": {
-     "share_of_time_p50": 3.0990000000000003e-06,
-     "share_of_time_p99": 3.1995e-05,
-     "share_of_value": 2.049603174603175e-12
+     "share_of_time_p50": 2.459e-06,
+     "share_of_time_p99": 0.000173697,
+     "share_of_value": 1.5171957671957674e-12
     },
     "local": {
-     "share_of_time_p50": 0.000235806,
-     "share_of_time_p99": 0.0006236515000000001,
-     "share_of_value": 1.5595634920634923e-10
+     "share_of_time_p50": 0.0001808435,
+     "share_of_time_p99": 0.00030397949999999997,
+     "share_of_value": 1.1924305555555555e-10
     },
     "remote": {
-     "share_of_time_p50": 0.0111655965,
-     "share_of_time_p99": 0.0150452255,
-     "share_of_value": 7.708971560846562e-10
+     "share_of_time_p50": 0.010402739499999999,
+     "share_of_time_p99": 0.010698914,
+     "share_of_value": 2.6596759259259257e-10
     }
    },
    "path": "local",
-   "why": "Can be disputed later, and needs nothing from other agents"
+   "why": "Can be disputed later, so the full decision here is enough, as long as all agents on this budget share one store"
   },
   {
    "kind": "instant transfer",
@@ -135,19 +135,19 @@
    "source": "https://www.frbservices.org/wp-content/uploads/121526-fednow-service-operating-procedures.pdf, seen in search results only",
    "check": {
     "lease": {
-     "share_of_time_p50": 3.0990000000000004e-07,
-     "share_of_time_p99": 3.1995e-06,
-     "share_of_value": 1.721666666666667e-13
+     "share_of_time_p50": 2.459e-07,
+     "share_of_time_p99": 1.73697e-05,
+     "share_of_value": 1.2744444444444445e-13
     },
     "local": {
-     "share_of_time_p50": 2.35806e-05,
-     "share_of_time_p99": 6.236515000000001e-05,
-     "share_of_value": 1.3100333333333334e-11
+     "share_of_time_p50": 1.8084350000000002e-05,
+     "share_of_time_p99": 3.0397949999999996e-05,
+     "share_of_value": 1.0016416666666667e-11
     },
     "remote": {
-     "share_of_time_p50": 0.00111655965,
-     "share_of_time_p99": 0.00150452255,
-     "share_of_value": 6.475536111111112e-11
+     "share_of_time_p50": 0.0010402739499999999,
+     "share_of_time_p99": 0.0010698914,
+     "share_of_value": 2.2341277777777778e-11
     }
    },
    "path": "remote",
@@ -161,19 +161,19 @@
    "source": "https://www.corpay.com/resources/blog/same-day-ach, seen in search results only",
    "check": {
     "lease": {
-     "share_of_time_p50": 6.886666666666668e-10,
-     "share_of_time_p99": 7.1100000000000005e-09,
-     "share_of_value": 4.3041666666666675e-14
+     "share_of_time_p50": 5.464444444444445e-10,
+     "share_of_time_p99": 3.8599333333333336e-08,
+     "share_of_value": 3.1861111111111113e-14
     },
     "local": {
-     "share_of_time_p50": 5.240133333333333e-08,
-     "share_of_time_p99": 1.3858922222222225e-07,
-     "share_of_value": 3.2750833333333335e-12
+     "share_of_time_p50": 4.0187444444444445e-08,
+     "share_of_time_p99": 6.7551e-08,
+     "share_of_value": 2.504104166666667e-12
     },
     "remote": {
-     "share_of_time_p50": 2.4812436666666665e-06,
-     "share_of_time_p99": 3.3433834444444447e-06,
-     "share_of_value": 1.618884027777778e-11
+     "share_of_time_p50": 2.3117198888888886e-06,
+     "share_of_time_p99": 2.3775364444444447e-06,
+     "share_of_value": 5.5853194444444445e-12
     }
    },
    "path": "remote",
@@ -187,19 +187,19 @@
    "source": "https://docs.stripe.com/issuing/controls/real-time-authorizations.md, page read",
    "check": {
     "lease": {
-     "share_of_time_p50": 3.0990000000000003e-06,
-     "share_of_time_p99": 3.1995e-05,
-     "share_of_value": 2.049603174603175e-12
+     "share_of_time_p50": 2.459e-06,
+     "share_of_time_p99": 0.000173697,
+     "share_of_value": 1.5171957671957674e-12
     },
     "local": {
-     "share_of_time_p50": 0.000235806,
-     "share_of_time_p99": 0.0006236515000000001,
-     "share_of_value": 1.5595634920634923e-10
+     "share_of_time_p50": 0.0001808435,
+     "share_of_time_p99": 0.00030397949999999997,
+     "share_of_value": 1.1924305555555555e-10
     },
     "remote": {
-     "share_of_time_p50": 0.0111655965,
-     "share_of_time_p99": 0.0150452255,
-     "share_of_value": 7.708971560846562e-10
+     "share_of_time_p50": 0.010402739499999999,
+     "share_of_time_p99": 0.010698914,
+     "share_of_value": 2.6596759259259257e-10
     }
    },
    "path": "remote",

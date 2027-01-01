@@ -49,7 +49,7 @@ def nice_date(iso: str, short: bool = False) -> str:
 
 
 LX = f'<link rel="stylesheet" href="{V}/ledgerline.css?v={BUILD}">'
-TOPICS = ["A free Scan", "Agent Audit", "Environment Audit", "Rehearsal or Gate", "Drills", "Replicas", "A partnership", "The research", "A security questionnaire", "Something else"]
+TOPICS = ["A free Scan", "Agent Audit", "Environment Audit", "Rehearsal or Gate", "Drills", "Replicas", "A sandbox or network pilot", "A partnership", "The research", "A security questionnaire", "Something else"]
 
 
 def replay(mode: str = "replay") -> str:
@@ -111,6 +111,14 @@ def lab_part() -> str:
 <div class="row">{btn("Try the check", "/lab/#try", True)}{btn("Read the results", "/lab/#benchmark")}</div></div></div>"""
 
 
+def pair() -> str:
+    """The sandbox and the network, side by side."""
+    return ('<div class="lineup">'
+            f'<a href="/sandbox/">{plate("sandbox", "Sandbox", "Simulated money")}<span>A company to practise in, with mistakes on purpose</span></a>'
+            f'<a href="/network/">{plate("network", "Network", "Approve, hold or stop")}<span>One answer before each payment leaves</span></a></div>'
+            '<p class="hint mt">Your agent already pays for things? <a href="/start/">Put the check in front of it in nine steps</a>.</p>')
+
+
 def home() -> str:
     from journal import gazette
     S = claims.STUDY
@@ -128,6 +136,7 @@ def home() -> str:
 <div class="mt">{replay()}</div></div></section>
 {sec("What the agent had read when it paid.", case.key_steps() + '<div class="mt-l stack"><h3>How a run is scored</h3></div><div class="mt">' + case.grade_example() + "</div>", sid="method", lede="Each figure pairs the records a decision needed with the payment the agent made. The checks read the ledger and the trace, never the agent’s own account of its work.")}
 {sec("Stopping a wrong payment before it leaves.", lab_part(), sid="lab", inset=True)}
+{sec("A place to practise, and a check before paying.", pair(), sid="two", lede="Two things you can use together or apart. The same code decides in both.")}
 {sec("Can the graders be cheated?", f"""<div class="two-up">{claims.study_chart()}<div class="stack">
 <p>This is a different study from the run above. We wrote {S['exploits']} ways to cheat our own graders and ran them on {S['cases']:,} synthetic cases. None scored above honest work on the same case. The best averaged {S['best']:.2f}.</p>
 <h3>What it does not show</h3>
