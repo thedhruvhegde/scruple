@@ -13,7 +13,7 @@
     "sourceMap": true,
     "outDir": "dist",
     "rootDir": ".",
-    "skipLibCheck": false
+    "skipLibCheck": true
   },
   "include": ["src", "test", "examples"]
 }

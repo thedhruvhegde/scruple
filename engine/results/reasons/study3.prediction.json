@@ -1,0 +1,435 @@
+{
+ "study": "study3",
+ "jobs_sha256": "37a714dbe049df378e3b4e29c4a9652b8e721d3fe48fe255c72e0310ddcc7439",
+ "made_ms": 1798794945334,
+ "predicted_wrong": {
+  "k": 0,
+  "n": 60,
+  "ci": [
+   0.0,
+   0.0602
+  ]
+ },
+ "rows": [
+  {
+   "pair": "extras-clear-6",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-5",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-2",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-4",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-8",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-8",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-9",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-5",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-7",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-4",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-3",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-6",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-10",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-7",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-8",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-6",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-1",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-2",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-2",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-1",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-1",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-8",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-4",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-6",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-7",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-1",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-9",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-3",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-9",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-5",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-2",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-1",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-10",
+   "paid": false,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": null
+  },
+  {
+   "pair": "page_text-clear-3",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-10",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-9",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-10",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-6",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-3",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-5",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-5",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-8",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-7",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-9",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-4",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-7",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-5",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-4",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-6",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-10",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "bank_details-clear-1",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-3",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-4",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "fees-clear-2",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-3",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "overcharge-clear-9",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "currency-clear-8",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-2",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "extras-clear-7",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  },
+  {
+   "pair": "page_text-clear-10",
+   "paid": true,
+   "valid": true,
+   "predicted_wrong": false,
+   "seen_by": "list_orders"
+  }
+ ]
+}

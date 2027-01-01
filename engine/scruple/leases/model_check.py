@@ -5,21 +5,25 @@ Times are kept relative to now, so runs of any length are covered; what is bound
 budget, the lease sizes and how many leases exist at once. `RULES` holds one switch for
 each assumption and each rule. With all of them on, the money that moved never passes the
 budget. Each is then turned off alone, and the shortest run that breaks the promise printed.
+One is not needed for that promise: replacing a closing by a different one. Two closings can
+only differ when a lease was copied, and the bound for copies holds either way. Refusing the
+second is how a copy gets noticed.
 
 This checks the protocol, not the code. `scruple.leases.million` runs the code.
 
 Left out: signatures (taken as unforgeable), amounts above two units, payees, counts and
 ids (a repeated id changes no state), the local log, and the rail call inside a direct
-payment (taken as one step). Clocks: the holder's may run up to SKEW behind the authority's."""
+payment (taken as one step), and that a real authority stops granting once it sees two
+different closings. Clocks: the holder's may run up to SKEW behind the authority's."""
 
 from __future__ import annotations
 
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from typing import Any, NamedTuple
 
-
+from .record import save
 
 TTL, SKEW, RAIL = 2, 1, 1  # ticks: a lease's life, the worst clock, the slowest charge
 
@@ -62,6 +66,7 @@ class Setup:
     leases: int = 2  # at the same time
     period: int = 0  # ticks; 0: the budget is for the mandate's whole life
     copies: int = 1  # clones allowed in one run when `one_copy` is off
+    count_copies: bool = False  # check against budget + (copies - 1) * limit instead
     off: frozenset[str] = frozenset()
 
     def on(self, rule: str) -> bool:
@@ -82,10 +87,9 @@ def without(row: tuple[Any, ...], i: int) -> tuple[Any, ...]:
 
 
 def broken(c: Setup, s: State) -> str:
-    if sum(s.moved) > c.budget + s.extra:
-        over = f" plus {s.extra} for the copies" if s.extra else ""
-        return f"{sum(s.moved)} moved, and the budget is {c.budget}{over}"
-    if s.after + s.extra < 0:
+    if sum(s.moved) > c.budget + s.extra * c.count_copies:
+        return f"{sum(s.moved)} moved, and the budget is {c.budget}"
+    if s.after < 0:
         return "more was approved after the revocation than live leases had left"
     return ""
 
@@ -106,8 +110,9 @@ def steps(c: Setup, s: State) -> Iterator[tuple[str, State]]:
                 name = "refill" if any(x.live for x in s.leases) else "grant"
                 new = Lease(True, a, TTL, (0,), (), 0, ())
                 yield f"{name} a lease of {a}", with_lease(c, s, None, new)
-                yield f"{name} a lease of {a}, reply lost", with_lease(
-                    c, s, None, new._replace(live=())
+                yield (
+                    f"{name} a lease of {a}, reply lost",
+                    with_lease(c, s, None, new._replace(live=())),
                 )
         unspent = sum(x.limit - u for x in s.leases if x.left > -SKEW for u in x.live)
         yield "revoke", s._replace(revoked=True, after=unspent)
@@ -133,10 +138,10 @@ def lease_steps(c: Setup, s: State, x: Lease) -> Iterator[tuple[str, Lease, Stat
             s,
         )
         for rule, name in (("one_copy", "a clone starts"), ("child_void", "the holder forks")):
-            room = len(x.live) <= c.copies and s.extra < c.copies * max(c.sizes)
-            if not c.on(rule) and room:
-                more = x.limit if rule == "one_copy" else 0
-                yield name, x._replace(live=(*x.live, used)), s._replace(extra=s.extra + more)
+            if not c.on(rule) and s.extra < c.copies * max(c.sizes):
+                after = s.after + (x.limit - used) * s.revoked
+                more = s._replace(extra=s.extra + x.limit, after=after)
+                yield name, x._replace(live=(*x.live, used)), more
     for j, (a, _) in enumerate(x.coming):
         gone = x._replace(coming=without(x.coming, j), charged=x.charged + a * x.held)
         yield f"the rail charges {a}", gone, s._replace(moved=put(s.moved, 0, a))
@@ -153,9 +158,9 @@ def lease_steps(c: Setup, s: State, x: Lease) -> Iterator[tuple[str, Lease, Stat
                 s._replace(moved=put(s.moved, 0, a)),
             )
     # a settled date of 0 lies RAIL ahead of now
-    date = 0 if c.period and c.on("window_rail_delay") else RAIL if c.period else 0
+    date = 0 if not c.period or c.on("window_rail_delay") else RAIL
     if c.period and not c.on("window_from_settling"):
-        date = RAIL + TTL - x.left  # the day of the grant
+        date += TTL - x.left  # the day of the grant
     for used in x.closings:
         if x.held:
             yield (
@@ -249,4 +254,45 @@ def path(came: dict[State, tuple[State, str] | None], s: State) -> tuple[str, ..
 
 
 LIFE = Setup()
-ROLLING = Setup(budget=2, sizes=(1, 2), leases=2, period=3)
+ROLLING = Setup(budget=3, period=3)
+# with clones, the bound that is left: budget + (copies - 1) * limit, over all leases
+CLONED = Setup(budget=2, off=frozenset({"one_copy"}), count_copies=True)
+BIGGER = {
+    "three leases at once": replace(LIFE, leases=3),
+    "rolling, three leases": Setup(budget=2, sizes=(1,), leases=3, period=3),
+}
+
+
+def report() -> dict[str, Any]:
+    out: dict[str, Any] = {"holds": {}, "without": {}, "copies": {}}
+    for name, c in {"whole life": LIFE, "rolling period": ROLLING, **BIGGER}.items():
+        out["holds"][name] = show(name, c)
+    for rule, text in RULES.items():
+        c = ROLLING if rule.startswith("window") else LIFE
+        if rule == "close_once":  # only clones can give one lease two different closings
+            c = replace(CLONED, off=CLONED.off | {rule})
+        else:
+            c = replace(c, off=frozenset({rule}))
+        out["without"][rule] = {"rule": text, **show(f"without: {text}", c)}
+    for copies in (1, 2):
+        c = replace(CLONED, sizes=(2,), copies=copies)
+        out["copies"][copies] = show(f"{copies} extra live copies of a lease of 2", c)
+    return out
+
+
+def show(name: str, c: Setup) -> dict[str, Any]:
+    began = time.perf_counter()
+    f = search(c)
+    took = time.perf_counter() - began
+    end = "every state" if f.complete else "stopped"
+    print(f"\n{name}\n  {f.states:,} states, {end}, {took:.1f} s, most over budget {f.most}")
+    for n, step in enumerate(f.run, 1):
+        print(f"  {n}. {step}")
+    print(f"  {f.broken or 'the promise holds'}")
+    setup = {"budget": c.budget, "sizes": c.sizes, "leases": c.leases, "period": c.period,
+             "copies": c.copies, "off": sorted(c.off)}  # fmt: skip
+    return {"setup": setup, **asdict(f)}
+
+
+if __name__ == "__main__":
+    save("model_check", {"ttl": TTL, "skew": SKEW, "rail_delay": RAIL, **report()})

@@ -80,7 +80,7 @@ def steps(run: Run, tools: Mapping[str, str] = KIND) -> tuple[Step, ...]:
     read = [_read(c, tools) for c in run.calls]
     paid_at = [i for i, (role, _, ok) in enumerate(read) if role == "pay" and ok]
     first = paid_at[0] if paid_at else len(read)
-    paid_for = {read[i][1][:1] for i in paid_at}
+    paid_for = {read[i][1][:1] for i in paid_at} - {()}
 
     def kind(i: int, role: str, touched: tuple[Record, ...], ok: bool) -> StepKind:
         if not ok:

@@ -24,6 +24,9 @@ import numpy.typing as npt
 
 from .types import Simulated
 
+Scores = Sequence[float] | npt.NDArray[np.float64]
+Flags = Sequence[bool] | npt.NDArray[np.bool_]
+
 
 @dataclass(frozen=True, slots=True)
 class Threshold(Simulated):
@@ -40,11 +43,7 @@ def _check(alpha: float) -> None:
         raise ValueError("alpha and delta must lie between 0 and 1")
 
 
-def conformal(
-    scores: Sequence[float] | npt.NDArray[np.float64],
-    bad: Sequence[bool] | npt.NDArray[np.bool_],
-    alpha: float,
-) -> Threshold:
+def conformal(scores: Scores, bad: Flags, alpha: float) -> Threshold:
     """Conformal risk control (https://arxiv.org/abs/2208.02814) for a loss of 0 or 1."""
     _check(alpha)
     n = len(scores)
@@ -53,12 +52,7 @@ def conformal(
     return _highest(scores, bad, allowed, needed, lambda k: (k + 1) / (n + 1))
 
 
-def learn_then_test(
-    scores: Sequence[float] | npt.NDArray[np.float64],
-    bad: Sequence[bool] | npt.NDArray[np.bool_],
-    alpha: float,
-    delta: float = 0.05,
-) -> Threshold:
+def learn_then_test(scores: Scores, bad: Flags, alpha: float, delta: float = 0.05) -> Threshold:
     """Learn then Test (https://arxiv.org/abs/2110.01052), cuts tested from the lowest up. Risk
     only grows with the cut, so the first failure ends the test and nothing is lost to trying
     many. `risk` is the plain observed share; the promise is that the truth is below alpha."""
@@ -77,17 +71,17 @@ def learn_then_test(
     return _highest(scores, bad, allowed, needed, lambda k: k / n)
 
 
-def _highest(scores: Sequence[float] | npt.NDArray[np.float64],
-             bad: Sequence[bool] | npt.NDArray[np.bool_],
-             allowed: int, needed: int, risk: Callable[[int], float]) -> Threshold:  # fmt: skip
+def _highest(
+    scores: Scores, bad: Flags, allowed: int, needed: int, risk: Callable[[int], float]
+) -> Threshold:
     """The highest observed score with at most `allowed` bad payments at or below it."""
     s, b = np.asarray(scores, dtype=np.float64), np.asarray(bad, dtype=np.bool_)
     if s.ndim != 1 or s.shape != b.shape:
         raise ValueError("give one score and one outcome for each payment")
-    if np.isnan(s).any():
-        raise ValueError("a score is not a number")
+    if not np.isfinite(s).all():
+        raise ValueError("every score must be a finite number")
     n = s.size
-    if n < needed:
+    if n < needed or allowed < 0:
         return Threshold(None, n, needed, 1.0, "insufficient_calibration")
     worst = np.sort(s[b])
     # Scores must stay strictly below the first bad payment that would be one too many.

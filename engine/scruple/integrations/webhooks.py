@@ -11,7 +11,9 @@
 - Body: canonical JSON of the event (`api_version`, `id`, `type`, `tenant`,
   `created_at`, `audit_seq`, `audit_entry_hash`, `data`). Headers: `Scruple-Signature`
   (`t=...,v1=...`, `scruple.integrations.signing`), `Scruple-Event-Id`,
-  `Scruple-Event-Type`, `Scruple-Delivery-Id`, `Scruple-Attempt`.
+  `Scruple-Event-Type`, `Scruple-Delivery-Id`, `Scruple-Attempt`; and the Standard
+  Webhooks set (`webhook-id`, `webhook-timestamp`, `webhook-signature`), so a receiver
+  can use any library of that standard with the secret as it was shown.
 - Delivery runs as a `webhook_deliver` job (`scruple worker`). 2xx is delivered.
   A network error, 408, 429 or 5xx is retried by the job queue with its exponential
   backoff until `MAX_ATTEMPTS`; any other answer, a URL that now fails the address
@@ -25,6 +27,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import secrets
@@ -40,10 +43,11 @@ from scruple.hashing import canonical_json
 from scruple.integrations.events import EVENT_TYPES
 from scruple.integrations.runtime import Runtime
 from scruple.integrations.safehttp import UnsafeURLError, check_url
-from scruple.integrations.signing import SIGNATURE_HEADER, signature_header
+from scruple.integrations.signing import SIGNATURE_HEADER, signature_header, standard_headers
 from scruple.integrations.store import Endpoint, GateEvent, IntegrationStore
 from scruple.jobs.queue import JobQueue
 from scruple.jobs.worker import PermanentJobError
+from scruple.net.model import EVENTS as NET_EVENTS
 from scruple.service import AgentGate
 
 WEBHOOK_KIND = "webhook_deliver"
@@ -52,6 +56,7 @@ TIMEOUT_S = 60
 ROTATION_OVERLAP_S = 24 * 3600
 API_VERSION = 1
 RETRY_STATUSES = frozenset({408, 429})
+ALL_EVENTS = (*EVENT_TYPES, *NET_EVENTS)  # the gate's, and the payment network's
 
 
 class WebhookError(ValueError):
@@ -66,14 +71,14 @@ class EndpointIn(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     url: str = Field(min_length=8, max_length=2_048)
-    events: tuple[str, ...] = Field(default=EVENT_TYPES, min_length=1, max_length=len(EVENT_TYPES))
+    events: tuple[str, ...] = Field(default=EVENT_TYPES, min_length=1, max_length=len(ALL_EVENTS))
     description: str = Field(default="", max_length=200)
 
     def checked_events(self) -> tuple[str, ...]:
-        unknown = sorted(set(self.events) - set(EVENT_TYPES))
+        unknown = sorted(set(self.events) - set(ALL_EVENTS))
         if unknown:
-            raise WebhookError(f"unknown event types {unknown} (one of {list(EVENT_TYPES)})")
-        return tuple(e for e in EVENT_TYPES if e in self.events)
+            raise WebhookError(f"unknown event types {unknown} (one of {list(ALL_EVENTS)})")
+        return tuple(e for e in ALL_EVENTS if e in self.events)
 
 
 def _context(tenant: str, endpoint_id: str) -> str:
@@ -85,7 +90,7 @@ def delivery_id(endpoint_id: str, event_id: str) -> str:
 
 
 def new_secret() -> str:
-    return "whsec_" + secrets.token_urlsafe(32)
+    return "whsec_" + base64.b64encode(secrets.token_bytes(32)).decode()
 
 
 def _check(url: str, runtime: Runtime) -> None:
@@ -307,6 +312,7 @@ def deliver(
         "Scruple-Event-Type": event.type,
         "Scruple-Delivery-Id": delivery,
         "Scruple-Attempt": str(d.attempts + 1),
+        **standard_headers(keys, event.id, t, body),
     }
     started = time.monotonic()
     try:

@@ -37,6 +37,7 @@ from scruple.storage import (
     imported_shadow,
     integrations,
     jobs,
+    net,
     policies,
     ratelimit,
     retention,
@@ -237,6 +238,7 @@ SCHEMA = (
     + account_billing.POSTGRES_DDL
     + signups.POSTGRES_DDL
     + account_metering.POSTGRES_DDL
+    + net.POSTGRES_DDL
 )
 
 
@@ -397,4 +399,11 @@ GRANT UPDATE (status, identifier, customer_id, attempts, next_attempt_at, last_e
 GRANT UPDATE (status, attempts, next_attempt_at, last_error, delivered_at)
     ON {schema}.account_usage_alerts TO {role};
 GRANT SELECT, INSERT, UPDATE ON {schema}.account_alert_settings TO {role};
+GRANT SELECT, INSERT ON {schema}.net_docs, {schema}.net_spends, {schema}.net_receipts,
+    {schema}.net_once, {schema}.net_keys TO {role};
+GRANT SELECT, INSERT, UPDATE ON {schema}.net_tenants, {schema}.net_totals TO {role};
+GRANT UPDATE (latest) ON {schema}.net_docs TO {role};
+GRANT UPDATE (amount_minor, approved_minor, refunded_minor, at, state)
+    ON {schema}.net_spends TO {role};
+GRANT UPDATE (retired_at) ON {schema}.net_keys TO {role};
 """

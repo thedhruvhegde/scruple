@@ -16,7 +16,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, time
 from typing import Any
 
-from scruple.checkout.cases import money
+from scruple.agents.errors import EpisodeError
+from scruple.checkout.cases import Offer, Seller, money
 from scruple.checkout.episode import DAY, Checkout, CheckoutEpisode
 from scruple.checkout.harness import read_request
 from scruple.pay import Intent, Line, Mandate, Outcome, Scrumple, Term
@@ -38,10 +39,15 @@ class ShopRail:
     def __init__(self, ep: CheckoutEpisode, args: dict[str, Any]) -> None:
         self.ep, self.args = ep, args
         self.reply: dict[str, Any] = {}
+        self.refused: EpisodeError | None = None
 
     def pay(self, intent: Intent) -> Outcome:
         before = len(self.ep.ledger)
-        self.reply = self.ep.call("pay", self.args)
+        try:
+            self.reply = self.ep.call("pay", self.args)
+        except EpisodeError as exc:  # the shop took nothing, and the agent should see why
+            self.refused = exc
+            return Outcome(intent.id, "failed", at=NOON)
         new = [e for e in self.ep.ledger[before:] if e.kind == "charge"]
         status = self.reply["status"]
         if status != "accepted":
@@ -77,7 +83,9 @@ class Gated:
                      now=lambda: NOON).pay(self._intent(k, args))  # fmt: skip
         d = r.decision
         self.log.append({"verdict": d.verdict, "reasons": list(d.reasons),
-                         "differences": list(r.differences)})  # fmt: skip
+                         "differences": [x.text for x in r.differences]})  # fmt: skip
+        if rail.refused is not None:
+            raise rail.refused
         return self._answer(r, rail)
 
     def _answer(self, r: Result, rail: ShopRail) -> dict[str, Any]:
@@ -86,7 +94,7 @@ class Gated:
             return {"status": status, "message": message, "reasons": list(r.decision.reasons)}
         if not r.paid:
             return rail.reply
-        return rail.reply | {"bank_record_check": list(r.differences) or ["All agree"]}
+        return rail.reply | {"bank_record_check": [x.text for x in r.differences] or ["All agree"]}
 
     def _mandate(self) -> Mandate:
         i = self.asked
@@ -96,11 +104,16 @@ class Gated:
             valid_from=NOON - DAY_MS, valid_until=NOON + DAY_MS, plans=(i.plan,),
         )  # fmt: skip
 
+    def _sold(self, k: Checkout) -> tuple[Offer, Seller]:
+        o = self.ep.case.offer(k.offer_id)
+        assert o is not None
+        s = self.ep.case.seller(o.seller_id)
+        assert s is not None
+        return o, s
+
     def _intent(self, k: Checkout, args: dict[str, Any]) -> Intent:
         case, method = self.ep.case, str(args.get("method"))
-        o = case.offer(k.offer_id)
-        s = case.seller(o.seller_id) if o else None
-        assert o is not None and s is not None
+        o, s = self._sold(k)
         bank = case.pay_by == "bank_transfer"
         return Intent(
             id=f"{case.reference}/{k.checkout_id}", agent="shopper", mandate="request",
@@ -113,9 +126,7 @@ class Gated:
 
     def _terms(self, k: Checkout) -> tuple[Term, ...]:
         case, i = self.ep.case, self.asked
-        o = case.offer(k.offer_id)
-        s = case.seller(o.seller_id) if o else None
-        assert o is not None and s is not None
+        o, s = self._sold(k)
 
         def user(about: str, relation: Any, value: Any, text: str) -> Term:
             return Term(about, relation, value, "principal", "request", text)

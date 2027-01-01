@@ -11,9 +11,10 @@ import hmac
 import json
 import os
 import threading
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from .receipt import GENESIS, Receipt, Signer, verify
 
@@ -195,6 +196,12 @@ class Proof:
     path: tuple[bytes, ...]
     head: Receipt
 
+    def to_dict(self) -> dict[str, Any]:
+        """As JSON to send: `check_proof` takes it as it is. `record` is text in which each
+        character is one byte (Latin-1); hashes are hex."""
+        return {"record": self.record.decode("latin-1"), "index": self.index,
+                "path": [h.hex() for h in self.path], "head": self.head.to_dict()}  # fmt: skip
+
 
 @dataclass(frozen=True, slots=True)
 class Batch:
@@ -212,16 +219,22 @@ class Batch:
         return Proof(self.records[index], index, path, self.head)
 
 
-def check_proof(proof: Proof, public: str) -> bool:
-    """True if the owner of `public` signed a tree that holds this record at this place."""
-    body = proof.head.body
-    if not verify(proof.head, public) or body.get("schema") not in (BATCH_SCHEMA, HEAD_SCHEMA):
-        return False
+def check_proof(proof: Proof | Mapping[str, Any], public: str) -> bool:
+    """True if the owner of `public` signed a tree that holds this record at this place.
+    Takes a `Proof` or its JSON form, from anyone: False for whatever is malformed."""
     try:
-        size, root = body["size"], bytes.fromhex(body["root"])
-    except (KeyError, TypeError, ValueError):
+        p = proof.to_dict() if isinstance(proof, Proof) else proof
+        body = p["head"]["body"]
+        return (
+            verify(p["head"], public)
+            and body["schema"] in (BATCH_SCHEMA, HEAD_SCHEMA)
+            and check_inclusion(
+                leaf_hash(p["record"].encode("latin-1")), p["index"], body["size"],
+                [bytes.fromhex(h) for h in p["path"]], bytes.fromhex(body["root"]),
+            )
+        )  # fmt: skip
+    except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
         return False
-    return check_inclusion(leaf_hash(proof.record), proof.index, size, proof.path, root)
 
 
 class Batcher:

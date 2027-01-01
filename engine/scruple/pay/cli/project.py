@@ -41,6 +41,7 @@ class Project:
     targets: tuple[str, ...]
 
     def _load(self, module: str) -> Any:
+        sys.dont_write_bytecode = True  # our look at the project leaves nothing behind in it
         if str(self.root) not in sys.path:
             sys.path.insert(0, str(self.root))
         try:
@@ -59,17 +60,28 @@ class Project:
         module, _, name = target.partition(":")
         made = getattr(self._load(module), name, None)
         for fn in _inside(made):
-            gate = getattr(fn, "__scrumple__", None)
+            gate = _gate(fn)
             if gate is not None:
-                plain = callable(fn) and not isinstance(made, type) and hasattr(fn, "__wrapped__")
-                return Tool(target, gate, dict(inspect.signature(fn).parameters) if plain else None)
+                plain = next((f for f in _inside(made) if inspect.isfunction(f)), None)
+                params = dict(inspect.signature(plain).parameters) if plain else {}
+                return Tool(target, gate, params if gate.fields.amount in params else None)
         raise CliError(f"{target} has no check in front of it. Run `scrumple init` again, or put "
                        "`@scrumple.guard(...)` directly above its `def`.", PROBLEM)  # fmt: skip
 
 
+def _gate(fn: Any) -> Gate | None:
+    """The gate of a guarded function. The Claude Agent SDK's tools have no place to name it,
+    so there we look at what the wrapped handler holds on to."""
+    from ..adapters.gate import Gate
+
+    held = [c.cell_contents for c in getattr(fn, "__closure__", None) or ()]
+    found = [getattr(fn, "__scrumple__", None), *held]
+    return next((g for g in found if isinstance(g, Gate)), None)
+
+
 def _inside(made: Any) -> list[Callable[..., Any]]:
     """The object, and the functions frameworks keep inside a tool object."""
-    names = ("func", "coroutine", "handler", "function")
+    names = ("func", "coroutine", "handler", "function", "__wrapped__")
     return [x for x in (made, *(getattr(made, n, None) for n in names)) if x is not None]
 
 
@@ -82,6 +94,7 @@ def load(folder: Path | None = None) -> Project:
         doc = json.loads(path.read_text("utf-8"))
         if doc["version"] != 1:
             raise CliError(f"{CONFIG} was written by another version of scrumple")
-        return Project(folder, (folder / doc["root"]).resolve(), tuple(doc["tools"]))
+        return Project(folder, (folder / doc.get("root", ".")).resolve(),
+                       tuple(doc.get("tools", ())))  # fmt: skip
     except (ValueError, KeyError, TypeError) as e:
         raise CliError(f"{CONFIG} is not valid: {type(e).__name__}: {e}") from e

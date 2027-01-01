@@ -11,6 +11,7 @@ from pathlib import Path
 
 SKIP = {"node_modules", "venv", "env", "build", "dist", "site-packages", "__pycache__", "tests",
         "test"}  # fmt: skip
+NOT_TOOLS = ("test_", "scrumple_setup")
 MAX_BYTES = 1_000_000
 FRAMEWORKS = {
     "agents": "OpenAI Agents", "langgraph": "LangGraph", "langchain": "LangChain",
@@ -53,11 +54,7 @@ class Found:
     name: str
     line: int  # of `def`, from 1
     end: int
-    indent: int
-    column: int  # how many things it is nested in
     guarded: bool
-    frameworks: frozenset[str]
-    decorated: bool
     dict_tool: bool  # the Claude Agent SDK's shape: one dict of arguments
     fields: Mapping[str, str] = field(default_factory=dict)  # as `Fields` takes them
     problem: str = ""  # why it cannot be wrapped for you
@@ -82,8 +79,8 @@ class Module:
 
     @property
     def frameworks(self) -> frozenset[str]:
-        return frozenset(name for key, name in FRAMEWORKS.items()
-                         if any(i == key or i.startswith(key + ".") for i in self.imports))  # fmt: skip
+        starts = {".".join(i.split(".")[:n]) for i in self.imports for n in (1, 2)}
+        return frozenset(name for key, name in FRAMEWORKS.items() if key in starts)
 
 
 def read(folder: Path) -> tuple[list[Module], list[str]]:
@@ -96,7 +93,7 @@ def read(folder: Path) -> tuple[list[Module], list[str]]:
             continue
         for name in sorted(names):
             path = Path(at, name)
-            if not name.endswith(".py") or name.startswith(("test_", "scrumple_setup")):
+            if not name.endswith(".py") or path.is_symlink() or name.startswith(NOT_TOOLS):
                 continue
             try:
                 if path.stat().st_size > MAX_BYTES:
@@ -137,11 +134,11 @@ def tools(m: Module) -> list[Found]:
         calls = any(True for _ in _provider(fn))
         if not (calls or PAYS & set(name)) or (READS & set(name[:1])):
             continue
-        source = ast.get_source_segment(m.text.removeprefix("\ufeff"), fn) or ""
         marks = [ast.unparse(d) for d in fn.decorator_list]
         args = _dict_args(fn) if "Claude Agent SDK" in m.frameworks else None
         names = args if args is not None else _params(fn)
-        found = _fields(names, source)
+        source = ast.get_source_segment(m.text.removeprefix("\ufeff"), fn) or ""
+        found = _fields(names, f"{source} {' '.join(names)}")
         if not calls and "amount" not in found:
             continue  # its name says pay, but nothing in it is money
         problem = ""
@@ -149,9 +146,9 @@ def tools(m: Module) -> list[Found]:
             problem = "it is inside a class or another function"
         elif missing := {"amount", "payee"} - set(found):
             problem = f"no argument looks like the {' or the '.join(sorted(missing))}"
-        out.append(Found(m.file, fn.name, fn.lineno, fn.end_lineno or fn.lineno, fn.col_offset,
-                         depth, any("guard" in d for d in marks) or fn.name in later,
-                         m.frameworks, bool(marks), args is not None, found, problem))  # fmt: skip
+        out.append(Found(m.file, fn.name, fn.lineno, fn.end_lineno or fn.lineno,
+                         any("guard" in d for d in marks) or fn.name in later,
+                         args is not None, found, problem))  # fmt: skip
     return out
 
 
@@ -176,8 +173,12 @@ def _dict_args(fn: Def) -> dict[str, str] | None:
         if isinstance(d, ast.Call) and ast.unparse(d.func).endswith("tool"):
             for given in (*d.args, *(k.value for k in d.keywords)):
                 if isinstance(given, ast.Dict):
-                    return {k.value: ast.unparse(v) for k, v in zip(given.keys, given.values, strict=True)
-                            if isinstance(k, ast.Constant) and isinstance(k.value, str)}  # fmt: skip
+                    pairs = zip(given.keys, given.values, strict=True)
+                    return {
+                        str(k.value): ast.unparse(v)
+                        for k, v in pairs
+                        if isinstance(k, ast.Constant)
+                    }
     return None
 
 

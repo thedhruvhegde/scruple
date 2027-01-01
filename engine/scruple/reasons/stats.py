@@ -15,7 +15,8 @@ def mcnemar(b: int, c: int) -> float:
     if b < 0 or c < 0:
         raise ValueError("counts cannot be negative")
     n = b + c
-    return min(1.0, 2 * sum(math.comb(n, i) for i in range(min(b, c) + 1)) / 2**n)
+    tail: int = sum(math.comb(n, i) for i in range(min(b, c) + 1))
+    return min(1.0, 2 * tail / 2.0**n)
 
 
 def holm(p: Mapping[str, float]) -> dict[str, float]:

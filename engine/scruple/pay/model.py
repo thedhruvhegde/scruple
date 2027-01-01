@@ -38,7 +38,7 @@ Kind = Literal[
     "charged_twice",
     "not_charged",
     "refund_missing",
-    "not_approved",  # money moved for a payment that was held or stopped
+    "not_approved",  # money moved for a payment that was held, stopped, voided or failed
     "no_receipt",  # money moved and nobody asked: an agent went around the check
 ]
 # names the core works out itself, so a payment may not state them in `Intent.facts`
@@ -91,6 +91,8 @@ class Intent:
         if said := COMPUTED & set(self.facts):
             names = ", ".join(sorted(said))
             raise PayError("reserved_fact", f"Set {names} on the payment itself, not in facts")
+        if self.scale is not None and not 0 <= self.scale <= 30:
+            raise PayError("bad_scale", "An amount has between 0 and 30 decimals")
 
     def bound(self) -> Intent:
         """The part an approval and a receipt are tied to. The time it was made and the
@@ -190,7 +192,10 @@ class Policy:
             r: ("account",) for r in ("ach", "rtp", "fednow", "wire", "sepa", "stablecoin")
         }
     )
-    hold_on: tuple[str, ...] = ("approval", "payments", "reference", "records")
+    hold_on: tuple[str, ...] = (
+        "approval", "payments", "reference", "records",
+        "account_change", "similar_name", "shared_account",
+    )  # fmt: skip
     on_missing: Literal["hold", "stop", "approve"] = "hold"
 
 
@@ -248,12 +253,14 @@ class Difference:
     ref: str = ""  # the bank entry or rail reference that showed it
     amount_minor: int = 0
     currency: str = ""
+    scale: int | None = None  # the payment's own, when it set one
 
 
 @dataclass(frozen=True, slots=True)
 class BankEntry:
-    """One line of a bank or card feed. Money out is above zero, money back is below. Only
-    `posted` lines count as money that moved."""
+    """One line of a bank or card feed. Money out is above zero, money back is below, in the
+    currency's usual units. `account` and `payee` are where the money went, by the names your
+    payments use. Only `posted` lines count as money that moved."""
 
     id: str
     amount_minor: int

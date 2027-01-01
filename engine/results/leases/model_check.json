@@ -1,0 +1,389 @@
+{
+ "command": "python -m scruple.leases.model_check",
+ "at": "2027-01-01T09:13:23+00:00",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cryptography": "50.0.2",
+  "load_average": [
+   9.23,
+   10.55,
+   6.2
+  ]
+ },
+ "ttl": 2,
+ "skew": 1,
+ "rail_delay": 1,
+ "holds": {
+  "whole life": {
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": []
+   },
+   "states": 126332,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 0
+  },
+  "rolling period": {
+   "setup": {
+    "budget": 3,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 3,
+    "copies": 1,
+    "off": []
+   },
+   "states": 216884,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 0
+  },
+  "three leases at once": {
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 3,
+    "period": 0,
+    "copies": 1,
+    "off": []
+   },
+   "states": 1317313,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 0
+  },
+  "rolling, three leases": {
+   "setup": {
+    "budget": 2,
+    "sizes": [
+     1
+    ],
+    "leases": 3,
+    "period": 3,
+    "copies": 1,
+    "off": []
+   },
+   "states": 36769,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 0
+  }
+ },
+ "without": {
+  "one_copy": {
+   "rule": "A1. A lease is live in one process only",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "one_copy"
+    ]
+   },
+   "states": 15192,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "a clone starts",
+    "holder approves 2",
+    "holder approves 2",
+    "the rail charges 2",
+    "the rail charges 2"
+   ],
+   "most": 1
+  },
+  "rail_exact": {
+   "rule": "A2. The rail takes no more than was approved",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "rail_exact"
+    ]
+   },
+   "states": 484,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 2",
+    "grant a lease of 2",
+    "holder approves 2",
+    "the rail charges 3 for 2"
+   ],
+   "most": 1
+  },
+  "one_charge": {
+   "rule": "A3. One approval leads to at most one charge",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "one_charge"
+    ]
+   },
+   "states": 906,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "holder approves 2",
+    "the rail charges 2, and will again",
+    "the rail charges 2"
+   ],
+   "most": 1
+  },
+  "child_void": {
+   "rule": "A forked child cannot spend the parent's lease",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "child_void"
+    ]
+   },
+   "states": 15192,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "the holder forks",
+    "holder approves 2",
+    "holder approves 2",
+    "the rail charges 2",
+    "the rail charges 2"
+   ],
+   "most": 1
+  },
+  "reclaim_waits": {
+   "rule": "Reclaim waits for expiry, clock skew and the rail's delay",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "reclaim_waits"
+    ]
+   },
+   "states": 4514,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "holder approves 2",
+    "reclaim on the rail's total, 0 booked",
+    "direct payment of 2",
+    "the rail charges 2"
+   ],
+   "most": 1
+  },
+  "whole_lease": {
+   "rule": "After a crash, with no total from the rail, the whole lease is spent",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "whole_lease"
+    ]
+   },
+   "states": 44456,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "holder approves 2",
+    "the rail charges 2",
+    "a tick passes",
+    "a tick passes",
+    "a tick passes",
+    "a tick passes",
+    "reclaim without the rail's total, 0 booked",
+    "direct payment of 2"
+   ],
+   "most": 1
+  },
+  "window_from_settling": {
+   "rule": "In a rolling period, spending is dated when the lease settles",
+   "setup": {
+    "budget": 3,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 3,
+    "copies": 1,
+    "off": [
+     "window_from_settling"
+    ]
+   },
+   "states": 33058,
+   "complete": false,
+   "broken": "4 moved, and the budget is 3",
+   "run": [
+    "grant a lease of 2",
+    "a tick passes",
+    "holder approves 2",
+    "a tick passes",
+    "the rail charges 2",
+    "a tick passes",
+    "a tick passes",
+    "reclaim without the rail's total, 2 booked",
+    "direct payment of 2"
+   ],
+   "most": 1
+  },
+  "window_rail_delay": {
+   "rule": "That date allows for charges still on their way to the rail",
+   "setup": {
+    "budget": 3,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 3,
+    "copies": 1,
+    "off": [
+     "window_rail_delay"
+    ]
+   },
+   "states": 33969,
+   "complete": false,
+   "broken": "4 moved, and the budget is 3",
+   "run": [
+    "grant a lease of 2",
+    "holder approves 2",
+    "holder closes, used 2",
+    "the closing arrives, 2 booked",
+    "a tick passes",
+    "the rail charges 2",
+    "a tick passes",
+    "a tick passes",
+    "direct payment of 2"
+   ],
+   "most": 1
+  },
+  "close_once": {
+   "rule": "A second, different closing does not replace the first",
+   "setup": {
+    "budget": 2,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "close_once",
+     "one_copy"
+    ]
+   },
+   "states": 1525899,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 3
+  }
+ },
+ "copies": {
+  "1": {
+   "setup": {
+    "budget": 2,
+    "sizes": [
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "one_copy"
+    ]
+   },
+   "states": 3800,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 2
+  },
+  "2": {
+   "setup": {
+    "budget": 2,
+    "sizes": [
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 2,
+    "off": [
+     "one_copy"
+    ]
+   },
+   "states": 28928,
+   "complete": true,
+   "broken": "",
+   "run": [],
+   "most": 4
+  }
+ }
+}

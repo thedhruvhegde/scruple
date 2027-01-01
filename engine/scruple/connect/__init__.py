@@ -4,7 +4,8 @@ Standard library plus `cryptography` and only relative imports, because this shi
 light package too. The one exception is `guard_bridge`, which needs the full engine and is
 never imported from here."""
 
-from .model import Ask, BankEntry, ConnectError, Reader, Reading, Readings, intent_for, purchase
+from ..pay import BankEntry
+from .model import Ask, ConnectError, Reader, Reading, Readings, intent_for, purchase
 
 __all__ = [
     "Ask", "BankEntry", "ConnectError", "Reader", "Reading", "Readings", "intent_for", "purchase",

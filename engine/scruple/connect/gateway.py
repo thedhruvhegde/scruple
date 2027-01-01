@@ -2,8 +2,9 @@
 
     upstream = Upstream("https://api.psp.example", ("Authorization", "Bearer sk_..."),
                         reads=("/v1/invoices", "/v1/invoices/{id}"))
-    gateway = Gateway(lambda rail, facts: Scrumple(mandate, rail, [facts, records]),
-                      upstream, ask=lambda call: Ask("buyer", mandate.id, clock()), token=token)
+    scrumple = Scrumple(mandate, facts=[records])
+    ask = lambda call: Ask(mandate.agent, mandate.id, time.time_ns() // 1_000_000)
+    gateway = Gateway(scrumple, upstream, ask, token)
     serve(gateway, 8790).serve_forever()
 
 The agent sends its payment to the gateway with `token`. The gateway reads it into an
@@ -12,13 +13,14 @@ the intent. So the API gets exactly what was judged, in whatever words the agent
 call that is not listed is refused.
 
 This is a boundary only if the agent cannot read the gateway's memory or reach the API some
-other way with its own key: run it as another process, under another user. It speaks plain
-HTTP on 127.0.0.1 and does not encrypt. An upstream that holds its own key can always leak
-it in a disguise; replies that hold it plainly, escaped or in base64 are withheld."""
+other way with its own key. The payer runs it, as another process under another user. It speaks
+plain HTTP on 127.0.0.1 and does not encrypt. An upstream that holds its own key can always
+leak it in a disguise; replies that hold it plainly, escaped or in base64 are withheld."""
 
 from __future__ import annotations
 
 import base64
+import contextlib
 import hmac
 import http.client
 import json
@@ -32,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import quote, urlsplit
 
-from ..pay import Facts, Intent, Outcome, PayError, Rail, Result, Scrumple, canonical
+from ..pay import Intent, Outcome, PayError, RemoteScrumple, Result, Scrumple, canonical
 from . import wire
 from .model import Ask, ConnectError, Reader, Reading, Readings, intent_for
 
@@ -82,7 +84,7 @@ def read_payment(data: bytes, ask: Ask) -> Reading:
     """The plain JSON payment body. Every field is the agent's own word, so no terms."""
     obj = wire.load(data)
     if extra := set(obj) - set(FIELDS):
-        raise ConnectError("unknown_field", f"{len(extra)} fields are not known",
+        raise ConnectError("unknown_field", f"The payment has {len(extra)} unknown field(s)",
                            "Use only: " + ", ".join(FIELDS))  # fmt: skip
     got = {k: wire.text(obj, k) for k in FIELDS if k != "amount_minor" and obj.get(k) is not None}
     for name in ("payee", "currency", "rail"):
@@ -103,43 +105,46 @@ def read_payment(data: bytes, ask: Ask) -> Reading:
 def write_payment(i: Intent) -> bytes:
     """The same body again. An API that knows payees or accounts by other names than the
     payer's records needs its own writer."""
-    return canonical({
+    body = {
         "payee": i.payee, "amount_minor": i.amount_minor, "currency": i.currency,
         "rail": i.rail, "method": i.method, "account": i.account, "reference": i.reference,
         "checkout": i.facts.get("checkout"), "memo": i.purpose or None,
         "plan": None if i.plan == "once" else i.plan,
-    })  # fmt: skip
+    }  # fmt: skip
+    return canonical({k: v for k, v in body.items() if v is not None})
 
 
 FIELDS = ("payee", "amount_minor", "currency", "rail", "method", "account", "reference",
           "checkout", "memo", "plan")  # fmt: skip
-_STATUS: Mapping[str, Any] = {
-    "authorized": "authorized", "partially_authorized": "authorized",
-    **dict.fromkeys(("succeeded", "captured", "settled", "accepted"), "succeeded"),
-    **dict.fromkeys(("pending", "submitted", "not_posted"), "pending"),
-    **dict.fromkeys(("failed", "declined", "rejected", "returned", "voided", "expired"), "failed"),
-    "refunded": "refunded",
-}  # fmt: skip
+# the API's state -> ours, and the field that says how much money that is
+_STATES: Mapping[str, tuple[Any, str]] = {
+    **dict.fromkeys(("authorized", "partially_authorized"), ("authorized", "authorized_minor")),
+    **dict.fromkeys(("captured", "settled", "accepted"), ("succeeded", "taken_minor")),
+    **dict.fromkeys(("pending", "submitted", "not_posted"), ("pending", "amount_minor")),
+    **dict.fromkeys(("declined", "rejected"), ("failed", "amount_minor")),
+    **dict.fromkeys(("voided", "expired"), ("voided", "amount_minor")),
+    # a bank's return is money that came back, not a payment to try again
+    **dict.fromkeys(("refunded", "returned"), ("refunded", "refunded_minor")),
+}
 
 
 def payment_outcome(reply: Reply, key: str) -> Outcome:
     """A refusal is `failed`. Anything else must be a payment whose state we know."""
     if reply.status >= 400:
         return Outcome(key, "failed", code=f"http_{reply.status}")
-    obj = wire.load(reply.body)
-    status = _STATUS.get(wire.text(obj, "status"))
-    if status is None:
+    obj = wire.load(reply.body, skip=frozenset(("account", "id")))
+    if obj.get("state") not in _STATES:
         raise ConnectError("bad_field", "The payment is in a state we do not know")
-    account, code = obj.get("account"), obj.get("code")
+    status, amount = _STATES[obj["state"]]
     return Outcome(
-        key, status, wire.minor(obj.get("amount_minor")), wire.currency(obj.get("currency")),
-        account=account if isinstance(account, str) else None, rail_ref=wire.text(obj, "id"),
-        code=code if isinstance(code, str) else None,
+        key, status, wire.minor(obj.get(amount)), wire.currency(obj.get("currency")),
+        account=obj.get("account"), rail_ref=wire.text(obj, "id"), code=obj.get("code"),
     )  # fmt: skip
 
 
+# The payment call of `scruple.world`. A real provider needs its own route.
 PAYMENTS = Route("/v1/payments", read_payment, write_payment, payment_outcome,
-                 "/v1/payments/by_key/{id}")  # fmt: skip
+                 "/v1/payment_keys/{id}")  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -155,16 +160,16 @@ class Upstream:
 
 
 class Gateway:
-    """Also the `Rail` its own `Scrumple` pays through: there is one payment loop, in
-    `Scrumple.pay`. `pay` builds that `Scrumple` once; it is then `self.scrumple`, where a
-    person's approval goes. `ask` gets the agent's call, which the agent controls: take the
-    mandate and the time from your own side, never from the call."""
+    """It makes itself the rail of the `Scrumple` it is given: there is one payment loop, in
+    `Scrumple.pay`. Approve a held payment on that same `Scrumple`. `ask` gets the agent's
+    call, which the agent controls: take the mandate and the time from your own side, never
+    from the call."""
 
     name = "gateway"
 
     def __init__(
         self,
-        pay: Callable[[Rail, Facts], Scrumple],
+        scrumple: Scrumple | RemoteScrumple,
         upstream: Upstream,
         ask: Callable[[Call], Ask],
         token: str,
@@ -183,10 +188,15 @@ class Gateway:
             raise ConnectError("weak_key", "The agent's token must not be the API's key")
         self._up, self._ask, self._token, self._send = upstream, ask, token, send or _http
         self._secret = _finder(secret)
-        self._reads = [(p, re.compile(re.escape(p).replace(r"\{id\}", _ID))) for p in upstream.reads]
+        self._reads = [
+            (p, re.compile(re.escape(p).replace(r"\{id\}", _ID))) for p in upstream.reads
+        ]
         self._readings = Readings()
         self._here = threading.local()  # what this thread's call has sent and heard
-        self.scrumple = pay(self, self._readings)
+        self._scrumple = scrumple
+        scrumple.rail = self
+        if isinstance(scrumple, Scrumple):
+            scrumple.facts = (*scrumple.facts, self._readings)
 
     # The agent's side
 
@@ -198,7 +208,9 @@ class Gateway:
             return self._handle(call)
         except PayError as e:
             if not self._here.sent:
-                status = 409 if e.code == "intent_reused" else 402 if e.code[:6] == "state_" else 400
+                status = (
+                    409 if e.code == "intent_reused" else 402 if e.code[:6] == "state_" else 400
+                )
                 return _say(status, e.code, str(e), fix=getattr(e, "fix", ""))
             _log.error("the payment was sent, but recording it failed: %s", e.code)
         except Exception as e:  # its text may hold the agent's input or a key
@@ -232,10 +244,15 @@ class Gateway:
     def _pay(self, call: Call) -> Reply:
         if len(call.body) > wire.MAX_BYTES:
             raise ConnectError("too_large", f"The message is over {wire.MAX_BYTES} bytes")
-        intent = self._readings.add(self._up.pay.read(call.body, self._ask(call)))
+        reading = self._up.pay.read(call.body, self._ask(call))
+        if reading.terms and not isinstance(self._scrumple, Scrumple):
+            raise ConnectError("terms_not_sent", "The message sets limits that the service "
+                               "would not see", "Use a local Scrumple")  # fmt: skip
+        intent = self._readings.add(reading)
         if not _KEY.fullmatch(intent.id):  # it becomes a header and part of a path
             raise ConnectError("bad_id", "The payment's id has characters we cannot send")
-        r = self.scrumple.pay(intent)
+        self._up.pay.write(intent)  # a writer that fails must fail before budget is reserved
+        r = self._scrumple.pay(intent)
         status = r.outcome.status if r.outcome else "not sent"
         _log.info("POST %s %s %s %s", self._up.pay.path, intent.id, r.decision.verdict, status)
         if r.differences:
@@ -254,7 +271,8 @@ class Gateway:
             text = json.dumps(json.loads(reply.body or b"null", object_pairs_hook=list),
                               ensure_ascii=False)  # fmt: skip
         except (ValueError, RecursionError):
-            return _say(502, "bad_reply", "The payment API's answer was not JSON", seal=seal)
+            return _say(reply.status if reply.status >= 400 else 502, "bad_reply",
+                        "The payment API's answer was not JSON", seal=seal)  # fmt: skip
         raw = reply.body.decode("utf-8", "replace")
         if self._secret.search(text) or self._secret.search(raw):
             _log.warning("a reply held the API's key and was withheld")
@@ -323,16 +341,17 @@ def _say(
 
 
 def _refused(r: Result, seal: Mapping[str, str]) -> Reply:
-    held = r.decision.verdict == "hold"
-    return _say(202 if held else 402, "held" if held else "stopped",
-                "A person must approve this payment. Nothing was paid. Send it again after that"
-                if held else "This payment was stopped. Nothing was paid",
-                reasons=r.decision.reasons, receipt=r.receipt.digest, seal=seal)  # fmt: skip
+    status, code, message = 402, "stopped", "This payment was stopped. Nothing was sent"
+    if r.decision.verdict == "hold":
+        status, code = 202, "held"
+        message = "A person must approve this payment. Send it again after that"
+    return _say(status, code, message, reasons=r.decision.reasons, receipt=r.receipt.digest,
+                seal=seal)  # fmt: skip
 
 
 def _unknown(seal: Mapping[str, str] | None = None) -> Reply:
     return _say(504, "outcome_unknown", "The payment may have gone through",
-                fix="Ask again with the same payment. Do not make a new one", seal=seal)  # fmt: skip
+                fix="Send the same payment again. Do not make a new one", seal=seal)  # fmt: skip
 
 
 def _http(base: str, call: Call, timeout: float) -> Reply:
@@ -362,10 +381,8 @@ def _http(base: str, call: Call, timeout: float) -> Reply:
 
 
 def _hang_up(conn: http.client.HTTPConnection) -> None:
-    try:
+    with contextlib.suppress(OSError, AttributeError):  # not connected, or already closed
         conn.sock.shutdown(2)
-    except (OSError, AttributeError):
-        pass
 
 
 def serve(gateway: Gateway, port: int = 0) -> ThreadingHTTPServer:

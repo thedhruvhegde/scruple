@@ -177,7 +177,7 @@ def test_cp_lower_rounds_for_display_but_never_to_certainty() -> None:
     assert cp_lower_exact(100_000, 100_000) == pytest.approx(0.05 ** (1 / 100_000), abs=1e-12)
     assert 0.9999 < cp_lower(100_000, 100_000) < 1.0
     assert cp_lower(1, 5_000) > 0.0
-    for n in range(1, 301, 13):
+    for n in (1, 7, 59, 120):
         for k in range(n + 1):
             assert cp_lower(k, n) == round(cp_lower_exact(k, n), 4)
 

@@ -15,6 +15,7 @@ Tests: PYTHONPATH=. <env>/bin/python -m pytest -c /dev/null --rootdir=. --noconf
 tests/test_pay_adapters_adk.py
 """
 
+# mypy: disable-error-code="import-not-found,import-untyped"
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -31,7 +32,8 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
 
     if type(tool) is not FunctionTool:
         raise PayError(
-            "not_supported", f"Pass a FunctionTool, not {type(tool).__name__}. Use @guard for others"
+            "not_supported",
+            f"Pass a FunctionTool, not {type(tool).__name__}. Use @guard for others",
         )
 
     def ask(ctx: Any, args: dict[str, Any]) -> str | None:
@@ -42,8 +44,7 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
             if not answer.confirmed:
                 return "Not paid. A person said no to this payment."
             return accept(gate, args, approver, ctx)
-        held = gate.check(args)
-        if held.verdict != "hold":
+        if (held := gate.held(args)) is None:
             return None
         ctx.request_confirmation(hint=held.text)
         ctx.actions.skip_summarization = True

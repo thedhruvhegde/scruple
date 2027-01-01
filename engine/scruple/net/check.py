@@ -7,7 +7,9 @@ The payer's agent sends the receipt and the intent. The provider builds `payment
 it is really about to do, and never from what it was sent. `jwks` is the service's
 `/.well-known/jwks.json`, kept by the provider; fetch it again when a key is unknown.
 
-This shows that the service approved exactly this payment a short while ago. It cannot show
+`verify_proof` and `verify_consistency` do the same for the transparency log.
+
+`check` shows that the service approved exactly this payment a short while ago. It cannot show
 that the mandate was not revoked since, or that the payer's records were right."""
 
 from __future__ import annotations
@@ -17,7 +19,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from scruple.pay import Intent, digest, money, verify
+from scruple.pay.decide import places
+from scruple.pay.log import HEAD_SCHEMA, check_consistency, check_inclusion, leaf_hash
 from scruple.pay.receipt import SCHEMA
+
+BAD = (KeyError, TypeError, ValueError, AttributeError, RecursionError)
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +37,7 @@ class Payment:
     payee: str
     account: str | None
     rail: str
+    scale: int | None = None  # decimals in the amount, as in `Intent.scale`
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,15 +93,14 @@ def check(
 
 
 def _compare(tenant: str, i: Intent, p: Payment) -> list[tuple[bool, str]]:
+    asked, approved = ((x.amount_minor, x.currency, places(x.currency, x.scale)) for x in (p, i))
     return [
         (p.payer != tenant, f"The receipt belongs to {tenant}, not {p.payer}"),
-        ((p.amount_minor, p.currency) != (i.amount_minor, i.currency),
-         f"The payment is {money(p.amount_minor, p.currency)}; "
-         f"{money(i.amount_minor, i.currency)} was approved"),
+        (asked != approved, f"The payment is {money(*asked)}; {money(*approved)} was approved"),
         (p.payee != i.payee, f"The payment is to {p.payee}; {i.payee} was approved"),
         (p.account != i.account, "The payment goes to an account that was not approved"),
         (p.rail != i.rail, f"The payment is by {p.rail}; {i.rail} was approved"),
-    ]  # fmt: skip
+    ]
 
 
 def _signed_by(receipt: Mapping[str, Any], jwks: Mapping[str, Any]) -> Mapping[str, Any] | str:
@@ -107,6 +113,44 @@ def _signed_by(receipt: Mapping[str, Any], jwks: Mapping[str, Any]) -> Mapping[s
             return "The signing key is unknown. Fetch the public keys again, once"
         if verify(receipt, jwk["x"]):
             return jwk
-    except (KeyError, TypeError, AttributeError, RecursionError):
+    except BAD:
         return "This is not a receipt"
     return "The signature is wrong, so the receipt was changed or is not ours"
+
+
+def verify_proof(proof: Mapping[str, Any], jwks: Mapping[str, Any]) -> bool:
+    """Whether the receipt with this digest is in the log whose signed head is in the proof."""
+    try:
+        head = _head(proof["head"], jwks)
+        path = [bytes.fromhex(h) for h in proof["path"]]
+        return head["size"] == proof["size"] and check_inclusion(
+            leaf(proof["digest"]), proof["index"], head["size"], path, bytes.fromhex(head["root"])
+        )
+    except BAD:
+        return False
+
+
+def verify_consistency(
+    old: Mapping[str, Any], proof: Mapping[str, Any], jwks: Mapping[str, Any]
+) -> bool:
+    """Whether the log in `proof` still starts with everything under `old`, a head you kept."""
+    try:
+        was, now = _head(old, jwks), _head(proof["head"], jwks)
+        roots = bytes.fromhex(was["root"]), bytes.fromhex(now["root"])
+        path = [bytes.fromhex(h) for h in proof["path"]]
+        return was["log"] == now["log"] and check_consistency(
+            was["size"], now["size"], *roots, path
+        )
+    except BAD:
+        return False
+
+
+def leaf(digest: str) -> bytes:
+    return leaf_hash(bytes.fromhex(digest))
+
+
+def _head(signed: Mapping[str, Any], jwks: Mapping[str, Any]) -> Mapping[str, Any]:
+    body: Mapping[str, Any] = signed["body"]
+    if isinstance(_signed_by(signed, jwks), str) or body["schema"] != HEAD_SCHEMA:
+        raise ValueError("not a signed log head")
+    return body

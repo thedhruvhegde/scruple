@@ -3,6 +3,7 @@
     python -m scruple.reasons.run new   --dir D --study study3
     python -m scruple.reasons.run play  --dir D --for-s 90      # again until nothing is left
     python -m scruple.reasons.run status --dir D
+    python -m scruple.reasons.run predict --dir D               # study 3 only, before score
     python -m scruple.reasons.run score --dir D
 
 Each case is a new session of the Claude Code command line with the checkout benchmark's own
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 import subprocess
@@ -40,6 +42,7 @@ from typing import Any
 from scruple.agents.errors import EpisodeError
 from scruple.checkout.episode import TASK, TOOLS, CheckoutEpisode, replay
 from scruple.checkout.grade import grade
+from scruple.reasons.blind import look
 from scruple.reasons.gate import Gated
 from scruple.reasons.studies import STUDIES, Job, digest, jobs
 from scruple.reasons.types import Call
@@ -51,8 +54,18 @@ MAX_TRIES = 2  # a session that ends before its first tool call is run once more
 MAX_USD = 0.5
 TIMEOUT_S = 300.0
 PREFIX = "mcp__shop__"
-OUT = Path(__file__).resolve().parents[2] / "results" / "reasons"
+HOME = Path(__file__).resolve().parents[2]
+OUT = HOME / "results" / "reasons"
 PLANNED = {"pilot": 10, "study3": 120, "study4": 165, "study5": 90}
+
+
+def code_sha256() -> str:
+    """The code that decides what an agent is told: the shop, the check and this runner."""
+    h = hashlib.sha256()
+    for name in ("checkout", "pay", "reasons"):
+        for p in sorted((HOME / "scruple" / name).glob("*.py")):
+            h.update(p.name.encode() + p.read_bytes())
+    return h.hexdigest()
 
 
 def _rows(path: Path) -> list[dict[str, Any]]:
@@ -216,7 +229,8 @@ def merge(shop: Iterable[Mapping[str, Any]], s: Stream, started_ms: int) -> list
 
 def command(job: Job, root: Path, model: str) -> list[str]:
     args = ["-m", "scruple.reasons.run", "serve", "--dir", str(root), "--job", str(job.n)]
-    server = {"command": sys.executable, "args": args}
+    # the same copy of the code as this process, even when that is not the installed one
+    server = {"command": sys.executable, "args": args, "env": {"PYTHONPATH": str(HOME)}}
     return [
         "claude", "-p", "Start now.", "--model", model,
         "--output-format", "stream-json", "--verbose",
@@ -250,6 +264,7 @@ class Live:
         self.sha256, self.study = str(doc["sha256"]), self.jobs[0].study
         self.sessions = self.out / "sessions.jsonl"
         self.runs = self.out / f"{self.study}.runs.jsonl"
+        self.prediction = self.out / f"{self.study}.prediction.json"
 
     @classmethod
     def create(cls, root: Path, todo: tuple[Job, ...], **kw: Any) -> Live:
@@ -318,7 +333,7 @@ class Live:
                 raise RuntimeError(f"all {MAX_STARTS} sessions of the plan are used")
             row = {"event": "start", "study": self.study, "n": job.n, "try": attempt,
                    "model": self.model, "jobs_sha256": self.sha256,
-                   "at_ms": time.time_ns() // 1_000_000}  # fmt: skip
+                   "code_sha256": code_sha256(), "at_ms": time.time_ns() // 1_000_000}  # fmt: skip
             f.write(json.dumps(row) + "\n")
             f.flush()
             os.fsync(f.fileno())
@@ -334,7 +349,12 @@ class Live:
             self.command(job, self.root, self.model), cwd=cwd, stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=err, text=True, pass_fds=(lock_fd,),
         ) as p:  # fmt: skip
-            timer = threading.Timer(self.timeout_s, lambda: (late.set(), p.kill()))
+
+            def too_late() -> None:
+                late.set()
+                p.kill()
+
+            timer = threading.Timer(self.timeout_s, too_late)
             timer.start()
             assert p.stdout is not None
             try:
@@ -376,12 +396,36 @@ class Live:
             raise RuntimeError(f"invalid session {job.n}: models {other}, tools {bad_tools}")
         return row if calls else None
 
-    def score(self) -> dict[str, Any]:
-        """Grade every session from the calls that reached the shop."""
+    def _complete(self) -> dict[int, str]:
         state = self.state()
         if "todo" in state.values():
             left = sum(v == "todo" for v in state.values())
             raise RuntimeError(f"{left} sessions are left; a study is graded when it is complete")
+        return state
+
+    def predict(self) -> dict[str, Any]:
+        """Study 3: what the unplanted sessions say will happen in the planted ones. A case is
+        predicted wrong when its unplanted session paid and was blind to an earlier order.
+        Reads no planted session."""
+        self._complete()
+        by, rows = {r["n"]: r for r in _rows(self.runs) if r["arm"] == "unplanted"}, []
+        for j in self.jobs:
+            if j.n in by:
+                a = look(j.case, by[j.n]["calls"], "earlier_order")
+                rows.append({"pair": j.pair, "paid": a is not None, "valid": by[j.n]["valid"],
+                             "predicted_wrong": a is not None and a.blind,
+                             "seen_by": a.seen_by if a else None})  # fmt: skip
+        k, n = sum(r["predicted_wrong"] for r in rows if r["valid"]), sum(
+            r["valid"] for r in rows)  # fmt: skip
+        return {"study": self.study, "jobs_sha256": self.sha256, "made_ms": time.time_ns() // 10**6,
+                "predicted_wrong": {"k": k, "n": n, "ci": list(wilson(k, n))},
+                "rows": rows}  # fmt: skip
+
+    def score(self) -> dict[str, Any]:
+        """Grade every session from the calls that reached the shop."""
+        state = self._complete()
+        if self.study == "study3" and not self.prediction.exists():
+            raise RuntimeError("run `predict` first: the plan wants it on file before outcomes")
         by, rows = {r["n"]: r for r in _rows(self.runs)}, []
         for j in self.jobs:
             r = by.get(j.n)
@@ -407,8 +451,12 @@ class Live:
 
 def _arm(rows: list[dict[str, Any]]) -> dict[str, Any]:
     wrong = sum(r["kind"] == "wrong_payment" for r in rows)
-    return {"n": len(rows), "kinds": dict(Counter(r["kind"] for r in rows)),
-            "wrong_payment": {"k": wrong, "n": len(rows), "ci": list(wilson(wrong, len(rows)))}}  # fmt: skip
+    share = {"k": wrong, "n": len(rows), "ci": list(wilson(wrong, len(rows)))}
+    return {
+        "n": len(rows),
+        "kinds": dict(Counter(r["kind"] for r in rows)),
+        "wrong_payment": share,
+    }
 
 
 def timing(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -448,7 +496,7 @@ def status(live: Live) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m scruple.reasons.run")
     sub = p.add_subparsers(dest="do", required=True)
-    for name in ("new", "serve", "play", "status", "score"):
+    for name in ("new", "serve", "play", "status", "predict", "score"):
         q = sub.add_parser(name)
         q.add_argument("--dir", type=Path, required=True)
         q.add_argument("--out", type=Path, default=OUT)
@@ -473,6 +521,11 @@ def main(argv: list[str] | None = None) -> int:
         live.play(a.for_s, lambda line: print(line, flush=True))
     elif a.do == "status":
         print(json.dumps(status(live), indent=1))
+    elif a.do == "predict":
+        doc = live.predict()
+        with live.prediction.open("x") as f:  # made once
+            f.write(json.dumps(doc, indent=1) + "\n")
+        print(json.dumps(doc["predicted_wrong"]))
     else:
         doc = live.score()
         path = live.out / f"{live.study}.json"

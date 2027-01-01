@@ -14,6 +14,13 @@ own clock (replay) and accept any `v1` that matches one of its secrets.
 `verify_webhook` is the reference verifier; docs/INTEGRATIONS.md has a standalone
 snippet that the tests run against `sign_webhook`.
 
+The same deliveries also carry the Standard Webhooks headers (standardwebhooks.com):
+
+    webhook-id: evt_...    webhook-timestamp: 1700000000
+    webhook-signature: v1,<base64(HMAC-SHA256(key, f"{id}.{timestamp}.{raw body}"))> ...
+
+where the key is the base64 after `whsec_`. Signatures are separated by spaces.
+
 Slack requests (Slack signs, scruple verifies), per Slack's public documentation
 "Verifying requests from Slack" (api.slack.com/authentication/verifying-requests-from-slack):
 
@@ -78,6 +85,24 @@ def signature_header(secrets: Sequence[str | bytes], timestamp: int, body: bytes
         raise ValueError("an endpoint needs at least one signing secret")
     sigs = ",".join(f"v1={sign_webhook(s, timestamp, body)}" for s in secrets)
     return f"t={timestamp},{sigs}"
+
+
+def standard_headers(
+    secrets: Sequence[str], event_id: str, timestamp: int, body: bytes
+) -> dict[str, str]:
+    """Standard Webhooks headers, one signature per active secret."""
+    message = f"{event_id}.{timestamp}.".encode() + body
+    signatures = []
+    for s in secrets:
+        text = s.removeprefix("whsec_").rstrip("=")  # older secrets are base64url, unpadded
+        key = base64.b64decode(text + "=" * (-len(text) % 4), altchars=b"-_")
+        mac = hmac.new(key, message, hashlib.sha256).digest()
+        signatures.append("v1," + base64.b64encode(mac).decode())
+    return {
+        "webhook-id": event_id,
+        "webhook-timestamp": str(timestamp),
+        "webhook-signature": " ".join(signatures),
+    }
 
 
 def verify_webhook(

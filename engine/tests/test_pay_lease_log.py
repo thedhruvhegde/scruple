@@ -4,6 +4,7 @@ record, and a file that survives a crash."""
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 import threading
 from dataclasses import replace
@@ -175,6 +176,9 @@ def test_batches_chain_and_prove_every_record() -> None:
             assert check_proof(p, KEY.public)
             assert not check_proof(p, OTHER.public)
             assert not check_proof(replace(p, record=b"r9"), KEY.public)
+            sent = json.loads(json.dumps(p.to_dict()))
+            assert check_proof(sent, KEY.public)
+            assert not check_proof({**sent, "index": p.index + 1}, KEY.public)
     for outside in (4, 6, -1):
         with pytest.raises(ValueError):
             got[1].proof(outside)
@@ -191,6 +195,21 @@ def test_batches_chain_and_prove_every_record() -> None:
 )
 def test_only_a_well_formed_head_counts(body: dict[str, object]) -> None:
     assert not check_proof(Proof(b"r", 0, (), KEY.sign(body)), KEY.public)
+
+
+def test_a_malformed_proof_from_a_stranger_is_false() -> None:
+    deep: list[object] = []
+    for _ in range(100_000):
+        deep = [deep]
+    good = Proof(b"r", 0, (), sign_head(KEY, "x", Tree([leaf_hash(b"r")]), 1)).to_dict()
+    assert check_proof(good, KEY.public)
+    bad: list[dict[str, object]] = [
+        {}, {**good, "head": None}, {**good, "record": 7}, {**good, "record": "\u20ac"},
+        {**good, "path": ["zz"]}, {**good, "path": None}, {**good, "index": "0"},
+        {**good, "head": {**good["head"], "body": {"schema": deep}}},
+        {**good, "head": {**good["head"], "signature": "!"}},
+    ]  # fmt: skip
+    assert not any(check_proof(p, KEY.public) for p in bad)
 
 
 def test_a_failed_sink_gets_the_same_batch_again() -> None:

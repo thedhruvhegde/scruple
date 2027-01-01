@@ -60,7 +60,7 @@ def method(w: World, id: str) -> Row:
 def available(w: World, method: str) -> int:
     m = w.get("methods", method)
     held = sum(h["amount_minor"] for h in w.tables["holds"].values() if h["method"] == method)
-    return w.balance(method, m["currency"]) + int(m.get("limit_minor") or 0) - held
+    return w.balance(method, m["currency"]) + int(m.get("limit_minor") or 0) - int(held)
 
 
 def need(w: World, method: str, amount_minor: int) -> None:
@@ -175,8 +175,8 @@ def _move(w: World, line_id: str, other_id: str, amount: int, text: str) -> Row:
     """Money from the credit line to one of the company's accounts; negative sends it back."""
     to, other = method(w, line_id), method(w, other_id)
     if to["kind"] != "credit_line" or "limit_minor" in other:
-        raise WorldError(422, "wrong_method", "This moves money between a credit line and a bank "
-                         "account", "Give a credit_line as `line` and an account as `method`")  # fmt: skip
+        raise WorldError(422, "wrong_method", "This is not a credit line and a bank account",
+                         "Give a credit_line as `line` and a bank account as `method`")  # fmt: skip
     if to["currency"] != other["currency"]:
         raise WorldError(422, "wrong_currency", "Both accounts must use the same currency")
     w.post("credit_line", line_id, to["currency"], [(line_id, -amount), (other_id, amount)])

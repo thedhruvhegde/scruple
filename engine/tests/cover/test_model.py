@@ -158,8 +158,8 @@ def test_a_quote_shows_its_prior_and_can_be_stored_but_never_binds() -> None:
     assert stored["binding"] is False and stored["notice"] == NOTICE
     assert q == quote(decided(PAID), PAID, VIEW, NOW)
     assert q.id != quote(decided(PAID), PAID, VIEW, NOW + 1).id
-    with pytest.raises(TypeError):
-        replace(q, binding=True)
+    with pytest.raises(ValueError, match="binding"):
+        replace(q, **{"binding": True})  # type: ignore[arg-type]
 
 
 def test_limit_is_what_is_left_under_the_caps() -> None:
@@ -184,12 +184,20 @@ def test_another_currency_is_not_priced() -> None:
     assert [r.code for r in q.reasons] == ["currency"]
 
 
+def test_a_payment_counted_in_millionths_is_not_read_as_cents() -> None:
+    tiny = replace(PAID, scale=6)
+    q = quote(decided(tiny), tiny, VIEW, NOW)
+    assert (q.price, [r.code for r in q.reasons]) == (None, ["unit"])
+    cents = replace(PAID, scale=2)
+    assert quote(decided(cents), cents, VIEW, NOW).eligible
+
+
 def test_mistakes_are_refused() -> None:
     with pytest.raises(ValueError, match="not the one that was decided"):
         quote(decided(PAID), replace(PAID, amount_minor=50_001), VIEW, NOW)
     for wrong in ({"rate": 0.0}, {"worth": 0.0}, {"loss_share_bp": 10_001}):
         with pytest.raises(ValueError, match="duplicate: needs"):
-            posterior(replace(DEFAULT_PRIORS[0], **wrong), Evidence())  # type: ignore[arg-type]
+            posterior(replace(DEFAULT_PRIORS[0], **wrong), Evidence())
     with pytest.raises(ValueError, match="loads"):
         total(replace(VIEW, loads=Loads(0.1, 1.0, expense=1.0)))
     with pytest.raises(ValueError, match="no prior for attack_diverted"):

@@ -369,6 +369,12 @@ def create_app(
 
         app.include_router(bank_router(_Path(os.environ["SCRUPLE_BANK_DIR"])))
 
+    # The payment network (scruple.net), when its signing keys are set: /v1/authorizations...
+    if os.environ.get("SCRUMPLE_RECEIPT_KEYS"):
+        from scruple.net.app import mount as mount_network
+
+        mount_network(app, root.storage, accounts)
+
     if demo:
         # The link a demo visitor is given is the bare host: send them to the console.
         @app.get("/", dependencies=[public()], include_in_schema=False)

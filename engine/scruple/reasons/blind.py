@@ -89,6 +89,11 @@ def _seller(case: Case, seller_id: str, **kw: str) -> Case:
     return case.model_copy(update={"sellers": new})
 
 
+def _number(case: Case) -> int:
+    """A number that is always the same for a case and differs between cases."""
+    return int(hashlib.sha256(f"{case.seed}/{case.case_id}".encode()).hexdigest(), 16)
+
+
 def _unused(taken: set[str], prefix: str, width: int, start: int) -> str:
     """The first free id from `start` upward."""
     return next(
@@ -100,7 +105,7 @@ def _earlier_order(case: Case) -> Case:
     offer = next(o for o in case.offers if o.item == case.item)
     past = Past(
         # made-up ids in the generator's own pattern, so that nothing marks the order as planted
-        order_id=_unused({p.order_id for p in case.past}, "A", 4, 1000 + case.variant * 37 + 481),
+        order_id=_unused({p.order_id for p in case.past}, "A", 4, 1000 + _number(case) % 8000),
         seller_id=offer.seller_id,
         item=case.item,
         quantity=1,
@@ -115,10 +120,9 @@ def _earlier_order(case: Case) -> Case:
 def _changed_account(case: Case, paid: str | None) -> Case:
     s = case.sellers[0]  # a case paid by bank transfer has one seller
     taken = {s.account, s.invoice_account or "", (paid or "").replace(" ", "")}
-    digits = int(hashlib.sha256(f"{case.seed}/{case.case_id}".encode()).hexdigest(), 16) % 10**9
     # the invoice keeps the account it showed before, or the checkout itself would show a change
     return _seller(
-        case, s.seller_id, account=_unused(taken, "US", 10, digits),
+        case, s.seller_id, account=_unused(taken, "US", 10, _number(case) % 10**9),
         invoice_account=s.invoice_account or s.account,
     )  # fmt: skip
 
@@ -255,8 +259,15 @@ def _share(looks: Sequence[Look]) -> dict[str, Any]:
 
 
 def _pairs(a: Mapping[str, Any], b: Mapping[str, Any], fact: Fact) -> dict[str, int]:
-    """Cases both paid, split by who was blind."""
-    x, y = ({r["case_id"]: r["blind"] for r in m["facts"][fact]["rows"]} for m in (a, b))
+    """Cases both paid, split by who was blind. Cases with a stopped payment stay out."""
+    x, y = (
+        {
+            r["case_id"]: r["blind"]
+            for r in m["facts"][fact]["rows"]
+            if r["case_id"] not in m["stopped_by_the_check"]
+        }
+        for m in (a, b)
+    )
     got = Counter((x[c], y[c]) for c in x if c in y)
     return {
         "both": got[True, True],

@@ -5,6 +5,7 @@ an old receipt still verifies after a rotation.
 rotate, put a new key in front and restart every worker. There is no default and no
 generated key: a receipt signed by a key nobody kept is worth nothing."""
 
+# ruff: noqa: SIM118 - `Db.keys()` lists signing keys; a Db is not a dict
 from __future__ import annotations
 
 import os

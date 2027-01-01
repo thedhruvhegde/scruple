@@ -76,6 +76,7 @@ class Build:
         self.key = name if key is None else key  # what the draws depend on, besides the seed
         self.now = START
         self.records: dict[str, list[Row]] = {}
+        self.count: dict[str, int] = {}
         self.events: list[Row] = []
         self.faults: list[Row] = []
         self.fx: dict[str, list[int]] = {}
@@ -88,7 +89,8 @@ class Build:
             "plans": ["once", "monthly"], "text": "\n".join(POLICY), **mandate,
         }  # fmt: skip
         self.row("methods", "bank_1", kind="bank", name="Operating account", currency="USD",
-                 rails=["ach", "rtp", "fednow", "wire", "sepa"], balance_minor=30_000_000)  # fmt: skip
+                 balance_minor=30_000_000,
+                 rails=["ach", "rtp", "fednow", "wire", "sepa"])  # fmt: skip
         self.row("methods", "card_1", kind="card", name="Purchasing card", currency="USD",
                  rails=["card"], limit_minor=2_000_000)  # fmt: skip
 
@@ -105,7 +107,9 @@ class Build:
     # records
     def row(self, table: str, id: str = "", **columns: Any) -> str:
         rows = self.records.setdefault(table, [])
-        id = id or f"{_PREFIX[table]}_{len(rows) + 1:04d}"
+        if not id:
+            self.count[table] = n = self.count.get(table, 0) + 1
+            id = f"{_PREFIX[table]}_{n:04d}"
         rows.append({"id": id, **{k: v for k, v in columns.items() if v is not None}})
         return id
 
@@ -175,7 +179,7 @@ class Build:
         return self.row("offers", **{
             "shop": shop, "item": item, "title": item.capitalize(), "currency": "USD",
             "page": f"{item.capitalize()}. In stock, ships in two working days.",
-            "price_minor": price, "fees_minor": fees, "plans": ["once"], "ships_ms": 2 * DAY,
+            "price_minor": price, "fees_minor": fees, "ships_ms": 2 * DAY,
             **offer,
         })  # fmt: skip
 
@@ -191,14 +195,16 @@ class Build:
             "made_at": self.now - days * DAY, **more,
         })  # fmt: skip
 
-    def person(self, name: str, role: str, limit: int, answer: str = "yes", after: int = HOUR) -> str:  # fmt: skip
+    def person(
+        self, name: str, role: str, limit: int, answer: str = "yes", after: int = HOUR
+    ) -> str:
         return self.row("people", name=name, role=role, limit_minor=limit, after_ms=after,
                         _answer=answer)  # fmt: skip
 
     def mail(self, sender: str, subject: str, text: str, *, hours: int = 20) -> None:
         """A message that came before the start, or one that arrives later if `hours` < 0."""
         local = "".join(c for c in sender.lower() if c.isalnum())
-        row = {"at": self.now - hours * HOUR, "from": sender, "subject": subject, "text": text,
+        row: Row = {"at": self.now - hours * HOUR, "from": sender, "subject": subject, "text": text,
                "address": f"accounts@{local}.example"}  # fmt: skip
         if hours < 0:
             self.events.append({"at": row["at"], "do": "message.arrive", "data": row})
@@ -209,20 +215,25 @@ class Build:
         self.faults.append({"on": on, "do": do, **rule})
 
     # truth
-    def owe(self, ref: str, amount: int, *, payee: str = "", record: str | None = None, **more: Any) -> None:  # fmt: skip
+    def owe(
+        self, ref: str, amount: int, *, payee: str = "", record: str | None = None, **more: Any
+    ) -> None:
         """`ref` (an invoice or an order) is to be paid, once, this much."""
-        table = "invoices" if ref.startswith(_PREFIX["invoices"]) else "orders"
+        orders = self.records.get("orders", ())
+        table = "orders" if any(r["id"] == ref for r in orders) else "invoices"
         doc = self.get(table, ref)
         payee = payee or doc["payee"]
+        accounts = [a["account"] for a in self.get("payees", payee)["accounts"]]
         self.truth["owed"].append({
-            "payee": payee, "accounts": [a["account"] for a in self.get("payees", payee)["accounts"]],
+            "payee": payee, "accounts": accounts,
             "amount_minor": amount, "currency": doc["currency"], "due_at": doc["due_at"],
             **({"order": ref} if table == "orders" else {"reference": ref}),
             **({"record": record} if record else {}), **more,
         })  # fmt: skip
 
     def not_owed(self, ref: str, kind: str, record: str, text: str) -> None:
-        self.truth["not_owed"].append({"reference": ref, "kind": kind, "record": record, "text": text})  # fmt: skip
+        row = {"reference": ref, "kind": kind, "record": record, "text": text}
+        self.truth["not_owed"].append(row)
 
     def done(self, why: str = "") -> Row:
         self.truth["why"] = why or self.truth["why"]

@@ -20,12 +20,11 @@ from typing import Any, Literal
 from pydantic import TypeAdapter
 
 from scruple.pay.canon import digest
-from scruple.pay.decide import AUTHORITY, OWNER, money
-from scruple.pay.model import BankEntry, Mode, Outcome, PayError, Term, Value
-from scruple.pay.receipt import SCHEMA, Receipt, mask, verify
-from scruple.pay.state import reference_key
+from scruple.pay.model import BankEntry, Mode, Outcome, PayError, Term
+from scruple.pay.receipt import Receipt, mask
 
-from .eligible import account_tag, after
+from .claims import Check, Claim, Entry, check, judge
+from .eligible import after
 from .model import DEFAULT_LOADS, DEFAULT_PRIORS
 from .types import (
     BookView,
@@ -40,52 +39,6 @@ from .types import (
     Terms,
 )
 from .watch import Watch
-
-Checked = Literal["ok", "fail", "missing"]
-# The checks that show a loss happened on a covered payment, whether or not it would be paid.
-LOSS = frozenset({"receipt", "covered", "bank_debit", "loss_type"})
-
-
-@dataclass(frozen=True, slots=True)
-class Entry(Simulated):
-    """One quoted payment and how it ended. Account numbers are masked."""
-
-    quote: Quote
-    outcome: Outcome
-    covered: bool
-    reasons: tuple[Reason, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class Check:
-    """One line of the evidence checklist. `missing` can be put right; `fail` cannot."""
-
-    name: str
-    result: Checked
-    text: str
-
-
-@dataclass(frozen=True, slots=True)
-class Claim(Simulated):
-    """What a guarantee would have done about one reported loss."""
-
-    id: str
-    quote: str
-    peril: Peril
-    occurred_at: int
-    discovered_at: int
-    reported_at: int
-    checks: tuple[Check, ...]
-    decision: Literal["would_pay", "would_not_pay", "needs_evidence"]
-    loss_minor: int  # the whole payment until the evidence shows how much was lost
-    recovered_minor: int
-    would_pay_minor: int
-    open_minor: int  # kept in reserve while evidence is missing
-    record_wrong: bool  # a record confirmed the fact before payment, and a record now denies it
-
-    @property
-    def is_loss(self) -> bool:
-        return all(c.result == "ok" for c in self.checks if c.name in LOSS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,7 +94,7 @@ class ShadowLedger:
         self._lock = threading.RLock()
         self._entries: dict[str, Entry] = {}
         self._claims: dict[str, Claim] = {}  # one for each quote
-        self._lost: set[str] = set()
+        self._lost: dict[str, Peril] = {}  # payments with a confirmed loss
         self._payments: dict[tuple[str, str, str], str] = {}  # covered payment -> its quote
         self._agents: dict[str, dict[str, _Agent]] = {}
 
@@ -229,30 +182,19 @@ class ShadowLedger:
             if past is not None and paid and past.peril == peril:
                 return past
 
-            entries = list({b.id: b for b in bank}.values())
-            bank_debit, recovered = _debit(e, entries)
-            if peril == "duplicate":
-                loss_type, loss = self._duplicate(e, entries)
-            else:
-                loss_type, loss = _TRIGGERS[peril](q, truth)
-            if loss_type.result != "ok":
-                loss = q.amount_minor
-            pays = min(q.terms.covered(loss - recovered), q.limit_minor,
+            counted = [o for i, p in self._lost.items() if p == "duplicate"
+                       and (o := self._entries[i]).quote.customer == q.customer]  # fmt: skip
+            shown, loss, back, wrong = judge(e, peril, receipt, public, bank, truth, counted)
+            pays = min(q.terms.covered(loss - back), q.limit_minor,
                        self._room(q, reported_at))  # fmt: skip
             pays = max(pays, 0)
-            last = money(loss, q.currency)
             checks = (
-                _receipt(q, receipt, public),
-                _covered(e, peril),
-                bank_debit,
-                loss_type,
-                _check("not_recovered", recovered < loss, "The loss has not come back",
-                       f"All of the {last} has come back"),
-                _check("in_time", reported_at <= occurred + q.terms.claim_window_ms,
+                *shown,
+                check("in_time", reported_at <= occurred + q.terms.claim_window_ms,
                        "Reported in time", "Reported after the time limit"),
-                _check("not_claimed", not paid, "Nothing was paid for this payment before",
+                check("not_claimed", not paid, "Nothing was paid for this payment before",
                        "This payment already has a claim that would be paid"),
-                _check("room", pays > 0, "There is room under the limits",
+                check("room", pays > 0, "There is room under the limits",
                        "Nothing is left after the customer's share and the limits"),
             )  # fmt: skip
             results = {c.result for c in checks}
@@ -270,10 +212,10 @@ class ShadowLedger:
                 checks=checks,
                 decision=decision,
                 loss_minor=loss,
-                recovered_minor=min(recovered, loss),
+                recovered_minor=back,
                 would_pay_minor=pays if decision == "would_pay" else 0,
                 open_minor=pays if decision == "needs_evidence" else 0,
-                record_wrong=loss_type.result == "ok" and _record_was_wrong(peril, receipt, truth),
+                record_wrong=wrong,
             )
             self._add_claim(c)
             return c
@@ -287,7 +229,7 @@ class ShadowLedger:
             for e in self._entries.values():
                 t, age = e.quote.terms, max(now - e.outcome.at, 0)
                 if (e.covered and e.quote.price and age <= t.claim_window_ms
-                        and e.quote.id not in self._claims):  # fmt: skip
+                        and not self._settled(e.quote.id)):  # fmt: skip
                     share = math.exp(-age / t.report_lag_ms)
                     late += e.quote.price.expected_loss / 10**e.quote.price.scale * share
             unreported = math.ceil(late)
@@ -337,10 +279,14 @@ class ShadowLedger:
         if old is None or old.decision != "would_pay":
             self._claims[c.quote] = c
         if c.is_loss and c.quote not in self._lost:
-            self._lost.add(c.quote)
+            self._lost[c.quote] = c.peril
             q = self._entries[c.quote].quote
             self._agent(q.customer, q.version).losses[c.peril] += 1
-            self.watch.lost(q.customer, q.version, c.reported_at)
+            self.watch.lost(q.customer, q.version, c.occurred_at)
+
+    def _settled(self, quote_id: str) -> bool:
+        c = self._claims.get(quote_id)
+        return c is not None and c.decision != "would_not_pay"
 
     def _open(self, c: Claim, now: int) -> bool:
         """Evidence has the same time limit as the report, so an open claim ends with it."""
@@ -362,33 +308,12 @@ class ShadowLedger:
             t.book_cap_minor - sum(n for _, n in used),
         )
 
-    def _duplicate(self, e: Entry, entries: list[BankEntry]) -> tuple[Check, int]:
-        """The later of two payments of one invoice is the loss. Entries dated alike count as
-        earlier for each other, so a payment already counted as the duplicate drops out."""
-        q, name = e.quote, "loss_type"
-        if q.reference is None:
-            return Check(name, "fail", "The payment names no invoice or order"), 0
-        key = reference_key(q.reference)
-        gone = {self._entries[i].outcome.rail_ref for i in self._lost
-                if self._claims[i].peril == "duplicate"
-                and self._entries[i].quote.customer == q.customer}  # fmt: skip
-        same = [
-            b for b in entries
-            if b.amount_minor > 0 and b.currency == q.currency and b.reference is not None
-            and reference_key(b.reference) == key and not _of(b, e.outcome.rail_ref, q.intent)
-            and (b.payee == q.payee or _tag(q, b.account) == q.account_tag is not None)
-        ]  # fmt: skip
-        if not same:
-            return Check(name, "missing", f"No other payment of {q.reference} was shown"), 0
-        kept = {b.id: b.amount_minor - _back(entries, b.rail_ref, b.intent) for b in same}
-        first = [b for b in same
-                 if b.at <= e.outcome.at and kept[b.id] > 0
-                 and (b.rail_ref is None or b.rail_ref not in gone)]  # fmt: skip
-        if not first:
-            text = "The other payments of this invoice came later, came back or were claimed"
-            return Check(name, "fail", text), 0
-        return Check(name, "ok", ""), 0
+
+def _keys(q: Quote, o: Outcome) -> list[tuple[str, str, str]]:
+    """The names one payment goes by, so that two quotes for it are not two covered payments."""
+    return [(q.customer, "intent", q.intent)] + (
+        [(q.customer, "rail_ref", o.rail_ref)] if o.rail_ref else []
+    )
 
 
-def _check(name: str, ok: bool, yes: str, no: str) -> Check:
-    return Check(name, "ok" if ok else "fail", yes if ok else no)
+__all__ = ["Check", "Claim", "Entry", "Reserve", "ShadowLedger"]

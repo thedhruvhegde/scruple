@@ -39,17 +39,14 @@ def guard(
                 args.update(args.pop(n))
             return args
 
-        if inspect.iscoroutinefunction(fn):
+        def paid(*a: P.args, **k: P.kwargs) -> Any:
+            return _value(gate.call(named(a, k), lambda: fn(*a, **k)))
 
-            async def paid(*a: P.args, **k: P.kwargs) -> Any:
-                return _value(await gate.acall(named(a, k), lambda: fn(*a, **k)))
-        else:
+        async def apaid(*a: P.args, **k: P.kwargs) -> Any:
+            return _value(await gate.acall(named(a, k), lambda: cast("Any", fn(*a, **k))))
 
-            def paid(*a: P.args, **k: P.kwargs) -> Any:
-                return _value(gate.call(named(a, k), lambda: fn(*a, **k)))
-
-        out = functools.wraps(fn)(paid)
-        out.__scrumple__ = gate  # type: ignore[attr-defined]
+        out: Any = functools.wraps(fn)(apaid if inspect.iscoroutinefunction(fn) else paid)
+        out.__scrumple__ = gate
         return cast("Callable[P, T]", out)
 
     return wrap

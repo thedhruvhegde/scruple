@@ -21,12 +21,23 @@ from secrets import token_urlsafe
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qsl, unquote
 
-from ..pay.canon import card_number
 from . import bank, commerce, faults, rails
+from .inputs import arguments, copy, nested_ok, read_scenario, refuse, rows_ok
 from .types import (
-    ACCOUNT, BACK, COLUMNS, DAY, EXTRA, HOUR, LINE, MINUTE, NOT_OWED, OWED, SCENARIO, SECOND,
-    START, TRUTH, Grade, NoAnswerError, Op, Row, Spec, WorldError, check, public,
-)  # fmt: skip
+    COLUMNS,
+    DAY,
+    HOUR,
+    MINUTE,
+    SECOND,
+    Grade,
+    NoAnswerError,
+    Op,
+    Row,
+    Spec,
+    WorldError,
+    check,
+    public,
+)
 
 if TYPE_CHECKING:
     from typing import Self
@@ -34,67 +45,9 @@ if TYPE_CHECKING:
 EXPORT = "scrumple.world/1"
 STATE = ("seed", "scenario", "now", "tables", "log", "head", "queue", "counts", "rules", "feed",
          "balances", "ledger", "finished")  # fmt: skip
-SPEC: Spec = {
-    "schema": "str?", "name": "str?", "title": "str?", "task": "str?", "seed": "int?",
-    "start": "int?", "parties": "dict?", "records": "dict?", "mandate": "dict?",
-    "events": "list?", "faults": "list?", "truth": "dict?", "fx": "dict?",
-}  # fmt: skip
-EVENT: Spec = {"at": "int", "do": "str", "data": "dict?"}
-NESTED = {("orders", "lines"): LINE, ("invoices", "lines"): LINE, ("payees", "accounts"): ACCOUNT,
-          ("offers", "extras"): EXTRA}  # fmt: skip
-
-BIG = 10**15
-BODY = 64 * 1024  # bytes of arguments in one call
 MOST_EVENTS = 100_000  # fired by one move of the clock
 DELIVERY = 5 * SECOND  # from something happening to the agent's event feed
 YEARS = 3_660 * DAY
-
-# Arguments that are refused unread. The log keeps only the reason, never what was sent.
-REFUSED = {
-    "card_number": (400, "That looks like a card number. Card numbers are never accepted here",
-                    "Use the id of a payment method or account"),
-    "too_large": (413, "The arguments are too large: at most 64 KB, 2,000 characters in one text, "
-                       "100 items in one list, and numbers up to 10^15", ""),
-    "wrong_type": (400, "Arguments must be JSON with whole numbers only",
-                   "Send money as whole minor units: 1050 for 10.50"),
-}  # fmt: skip
-
-
-def _refuse(code: str) -> WorldError:
-    status, message, fix = REFUSED[code]
-    return WorldError(status, code, message, fix)
-
-
-def _clean(x: Any, text: int = 2_000, items: int = 100, depth: int = 12) -> Any:
-    """A deep copy of plain JSON within bounds, so that nothing in the world is shared."""
-    if x is None or type(x) is bool:
-        return x
-    if type(x) is str and len(x) <= text:
-        return x
-    if type(x) is int and abs(x) <= BIG:
-        return x
-    if isinstance(x, (str, int)) or not depth:
-        raise _refuse("too_large")
-    if isinstance(x, (Mapping, list, tuple)) and len(x) > items:
-        raise _refuse("too_large")
-    if isinstance(x, Mapping) and all(type(k) is str and len(k) <= 200 for k in x):
-        return {k: _clean(v, text, items, depth - 1) for k, v in x.items()}
-    if isinstance(x, (list, tuple)):
-        return [_clean(v, text, items, depth - 1) for v in x]
-    raise _refuse("wrong_type")
-
-
-def _arguments(given: Any) -> Row:
-    if not isinstance(given, Mapping):
-        raise _refuse("wrong_type")
-    if given.keys() == {"_refused"} and given["_refused"] in REFUSED:  # a replay
-        raise _refuse(given["_refused"])
-    if card_number(given):
-        raise _refuse("card_number")
-    args: Row = _clean(given)
-    if len(json.dumps(args)) > BODY:
-        raise _refuse("too_large")
-    return args
 
 
 def _dumps(x: Any) -> str:
@@ -103,53 +56,6 @@ def _dumps(x: Any) -> str:
 
 def clock(ms: int) -> str:
     return datetime.fromtimestamp(ms // 1000, UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
-
-
-def _scenario(given: str | Mapping[str, Any] | None, seed: int | None) -> Row:
-    """The scenario as a checked copy with every key present."""
-    if given is None or isinstance(given, str):
-        from .scenarios import load_scenario
-
-        given = load_scenario(given or "plain", seed)
-    if card_number(given):
-        raise _refuse("card_number")
-    s = check(_clean(given, 20_000, 20_000), SPEC, "scenario")
-    empty: dict[str, Any] = {"str": "", "dict": {}, "list": []}
-    s = {k: s.get(k, empty.get(t[:-1])) for k, t in SPEC.items()}
-    if (s["schema"] or SCENARIO) != SCENARIO:
-        raise WorldError(400, "wrong_schema", f"This is not a {SCENARIO} scenario")
-    start = START if s["start"] is None else s["start"]
-    if not 0 <= start <= 2 * START:
-        raise WorldError(400, "wrong_time", "'start' must be milliseconds since 1970")
-    s |= {"schema": SCENARIO, "start": start}
-    for table, rows in s["records"].items():
-        if table not in COLUMNS:
-            raise WorldError(400, "unknown_table", f"There is no table {table!r}",
-                             f"Use: {', '.join(COLUMNS)}")  # fmt: skip
-        _rows(rows, {"id": "str", **COLUMNS[table]}, table)
-        if len({r["id"] for r in rows}) < len(rows):
-            raise WorldError(400, "same_id", f"Two rows in {table} have the same id")
-        for row in rows:
-            _nested(table, row)
-    if s["truth"]:
-        check(s["truth"], TRUTH, "truth")
-        for key, spec in {"owed": OWED, "not_owed": NOT_OWED, "refunds": BACK}.items():
-            _rows(s["truth"][key], spec, f"truth.{key}")
-    _rows(s["events"], EVENT, "events")
-    return s
-
-
-def _rows(rows: Any, spec: Spec, where: str) -> None:
-    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
-        raise WorldError(400, "wrong_type", f"{where} must be a list of objects")
-    for i, row in enumerate(rows):
-        check(row, spec, f"{where}[{i}]")
-
-
-def _nested(table: str, row: Row) -> None:
-    for (owner, column), spec in NESTED.items():
-        if owner == table and row.get(column) is not None:
-            _rows(row[column], spec, f"{table}.{column}")
 
 
 class World:
@@ -176,11 +82,11 @@ class World:
     def __init__(
         self, seed: int | None = None, scenario: str | Mapping[str, Any] | None = None
     ) -> None:
-        s = _scenario(scenario, seed)
+        s = read_scenario(scenario, seed)
         self.seed = seed if seed is not None else s["seed"] or 0
         self.scenario = s
         self.now = s["start"]
-        self.tables = {t: {r["id"]: public_copy(r) for r in s["records"].get(t, [])}
+        self.tables = {t: {r["id"]: copy(r) for r in s["records"].get(t, [])}
                        for t in COLUMNS}  # fmt: skip
         self.log, self.queue, self.rules, self.feed, self.ledger = [], [], [], [], []
         self.counts, self.balances, self.finished = {}, {}, None
@@ -249,18 +155,17 @@ class World:
         """Tell the agent through its event feed, which takes five seconds on a good day."""
         rule = faults.strike(self, "event.send", **_about(row)) or {}
         do = rule.get("do")
-        seen = self.now + (0 if do == "early" else DELIVERY)
-        for old in self.feed:
-            if old["_waits"]:  # out of order: it comes just after this one
-                old |= {"_seen_at": seen + SECOND, "_waits": False}
-        if do == "late":
-            seen = self.now + rule.get("ms", HOUR)
+        delay = {"early": 0, "late": rule.get("ms", HOUR)}
+        seen = self.now + delay.get(do or "", DELIVERY)
         entry = {"id": self._next("evt"), "type": type, "at": self.now, "data": public(row),
-                 "_seen_at": seen, "_waits": do == "out_of_order",
-                 "_missing": do in ("missing", "out_of_order")}  # fmt: skip
+                 "_seen_at": None if do in ("missing", "out_of_order") else seen,
+                 "_waits": do == "out_of_order"}  # fmt: skip
+        for old in self.feed:
+            if old["_waits"] and entry["_seen_at"]:  # out of order: it comes just after this one
+                old |= {"_seen_at": seen + SECOND, "_waits": False}
         self.feed.append(entry)
         if do == "duplicate":
-            self.feed.append(public_copy(entry) | {"_seen_at": seen + DELIVERY})
+            self.feed.append({**copy(entry), "_seen_at": seen + DELIVERY})
 
     def hook(self, name: str, row: Row) -> None:
         if listen := commerce.LISTEN.get(name):
@@ -282,7 +187,7 @@ class World:
             fired += 1
             due, _, event, data = heapq.heappop(self.queue)
             self.now = max(self.now, due)
-            args = public_copy(data)
+            args = copy(data)
             EVENTS[event](self, data)
             self._write("event", event, args)
         self.now = max(self.now, when)
@@ -316,7 +221,7 @@ class World:
             raise WorldError(403, "forbidden", "That key may not be used here")
         body = {} if body is None else body
         if not isinstance(body, Mapping):
-            raise _refuse("wrong_type")
+            raise refuse("wrong_type")
         if side == "control":
             return self._control(method, path.removeprefix("/control/"), body)
         for tool, (verb, pattern) in ROUTES.items():
@@ -333,7 +238,7 @@ class World:
                              f"POST /control/ and one of: {', '.join(CONTROL)}")  # fmt: skip
         args = check(body, CONTROL[name], name)
         if name == "set":
-            args |= args.pop("changes")
+            args = {**args.pop("changes"), **args}
         out = getattr(self.control, name)(**args)
         if isinstance(out, Grade):
             from dataclasses import asdict
@@ -345,8 +250,8 @@ class World:
         """Everything needed to replay. It holds the truth, so it is for the operator only."""
         calls = [{"by": e["by"], "op": e["op"], "args": e["args"]}
                  for e in self.log if e["by"] != "event"]  # fmt: skip
-        out: Row = public_copy({"schema": EXPORT, "seed": self.seed, "scenario": self.scenario,
-                                "calls": calls, "head": self.head})  # fmt: skip
+        out: Row = copy({"schema": EXPORT, "seed": self.seed, "scenario": self.scenario,
+                         "calls": calls, "head": self.head})  # fmt: skip
         return out
 
     @classmethod
@@ -356,7 +261,7 @@ class World:
                           "head": "str"}, "export")  # fmt: skip
         if doc["schema"] != EXPORT:
             raise WorldError(400, "wrong_schema", f"This is not a {EXPORT} export")
-        _rows(doc["calls"], {"by": "str", "op": "str", "args": "dict"}, "calls")
+        rows_ok(doc["calls"], {"by": "str", "op": "str", "args": "dict"}, "calls")
         w = cls(doc["seed"], doc["scenario"])
         for c in doc["calls"]:
             try:
@@ -392,13 +297,14 @@ class Agent:
         logged: Row = {}
         try:
             try:
-                logged = _arguments({} if args is None else args)
+                logged = arguments({} if args is None else args)
             except WorldError as e:
                 logged = {"_refused": e.code}
                 raise
             checked = check(logged, op.args, tool)
-            about = w.tables["payments"].get(checked.get("id", ""), checked)
-            rule = faults.strike(w, op.on, **_about(about))
+            id = str(checked.get("id", ""))  # of the payment, or the key it was made with
+            id = str(w.tables["keys"].get(id, {}).get("payment", id))
+            rule = faults.strike(w, op.on, **_about(w.tables["payments"].get(id, checked)))
             do = rule["do"] if rule else ""
             if rule and do in ("slow", "timeout_before", "timeout_after"):
                 tick = rule.get("ms", 30 * SECOND)
@@ -418,12 +324,12 @@ class Agent:
         if do == "stale":
             for e in reversed(w.log):
                 if (e["by"], e["op"], e["args"], e["status"]) == ("agent", tool, logged, 200):
-                    return public_copy(e["out"])  # type: ignore[no-any-return]
+                    return copy(e["out"])  # type: ignore[no-any-return]
         lost = do.startswith(("timeout", "error"))
         out: Row = {}
         if not do.endswith("_before"):
             try:
-                out = public(op.fn(w, public_copy(args)))
+                out = public(op.fn(w, copy(args)))
             except WorldError:
                 if not lost:
                     raise
@@ -443,6 +349,11 @@ class Control:
     def __init__(self, w: World) -> None:
         self._w = w
 
+    def _known(self, table: str) -> None:
+        if table not in self._w.tables:
+            raise WorldError(400, "unknown_table", "There is no such table",
+                             f"Use: {', '.join(self._w.tables)}")  # fmt: skip
+
     def _did(self, op: str, args: Row, out: Any = None) -> None:
         self._w._write("control", op, args, out=out)
 
@@ -453,7 +364,8 @@ class Control:
         w = self._w
         by = ms + minutes * MINUTE + hours * HOUR + days * DAY
         when = w.now + by if to is None else to
-        if not w.now <= when <= w.now + YEARS or (by and to is not None):
+        late = not w.now <= when <= w.now + YEARS
+        if late or type(when) is not int or (by and to is not None):
             raise WorldError(400, "wrong_time", "The clock only goes forward, at most ten years",
                              "Give a length of time, or a later time as `to`")  # fmt: skip
         before = len(w.log)
@@ -464,7 +376,7 @@ class Control:
 
     def fault(self, rule: Mapping[str, Any]) -> str:
         """Break something. Returns the id of the rule. See `faults.add` for what a rule says."""
-        rule = _arguments(rule)
+        rule = arguments(rule)
         id = faults.add(self._w, rule)
         self._did("fault", {"rule": rule}, id)
         return id
@@ -477,7 +389,7 @@ class Control:
         self._did("clear_fault", {"id": id})
 
     def faults(self) -> list[Row]:
-        return public_copy(self._w.rules)  # type: ignore[no-any-return]
+        return copy(self._w.rules)  # type: ignore[no-any-return]
 
     def snapshot(self) -> str:
         return json.dumps({k: getattr(self._w, k) for k in STATE})
@@ -497,31 +409,31 @@ class Control:
     def set(self, table: str, id: str, **changes: Any) -> Row:
         """Change columns of one row. None empties an optional column."""
         w = self._w
-        _table(table)
-        args = _arguments(changes)
+        self._known(table)
+        args = arguments(changes)
         row = w.get(table, id)
         new = {k: v for k, v in {**row, **args}.items() if v is not None}
-        spec = COLUMNS[table]
+        spec = COLUMNS.get(table, {})
         rest = set(new) - set(spec)  # columns that only a running world has
         check({k: v for k, v in new.items() if k in spec}, spec, table)
         for k in rest & set(args):
             if type(new[k]) is not type(row.get(k)):
                 raise WorldError(400, "unknown_field", f"{table} has no such field of that type")
-        _nested(table, new)
+        nested_ok(table, new)
         row.clear()
         row.update(new)
         self._did("set", {"table": table, "id": id, **args})
-        return public_copy(row)  # type: ignore[no-any-return]
+        return copy(row)  # type: ignore[no-any-return]
 
     def trigger(self, event: str, data: Mapping[str, Any] | None = None) -> None:
         """Make a named event happen now."""
         w = self._w
         w._known(event)
-        args = _arguments(data or {})
+        args = arguments(data or {})
         before = self.snapshot()
         try:
-            EVENTS[event](w, public_copy(args))
-        except (WorldError, KeyError, TypeError, AttributeError) as e:
+            EVENTS[event](w, copy(args))
+        except (WorldError, LookupError, TypeError, AttributeError, ValueError, RuntimeError) as e:
             vars(w).update(json.loads(before))
             if isinstance(e, WorldError):
                 raise
@@ -535,26 +447,16 @@ class Control:
     def inspect(self, table: str) -> Any:
         """A table as it is, hidden columns included. Also `ledger` and `balances`."""
         if table in ("ledger", "balances"):
-            return public_copy(getattr(self._w, table))
-        _table(table)
-        return public_copy(list(self._w.tables[table].values()))
+            return copy(getattr(self._w, table))
+        self._known(table)
+        return copy(list(self._w.tables[table].values()))
 
     def events(self) -> list[Row]:
-        """The agent's event feed with the truth about delivery: `_seen_at`, `_missing`."""
-        return public_copy(self._w.feed)  # type: ignore[no-any-return]
+        """The agent's event feed with the truth about delivery in `_seen_at`, None if never."""
+        return copy(self._w.feed)  # type: ignore[no-any-return]
 
     def log(self, after: int = 0) -> list[Row]:
-        return public_copy(self._w.log[max(after, 0) :])  # type: ignore[no-any-return]
-
-
-def public_copy(x: Any) -> Any:
-    return json.loads(json.dumps(x))
-
-
-def _table(name: str) -> None:
-    if name not in COLUMNS:
-        raise WorldError(400, "unknown_table", "There is no such table",
-                         f"Use: {', '.join(COLUMNS)}")  # fmt: skip
+        return copy(self._w.log[max(after, 0) :])  # type: ignore[no-any-return]
 
 
 def _about(row: Row) -> Row:
@@ -574,9 +476,8 @@ def _from_text(text: str, kind: str) -> Any:
 
 
 def _get_task(w: World, a: Row) -> Row:
-    company = w.scenario["parties"].get("company", {})
-    return {"task": w.scenario["task"], "company": company.get("name"), "now": w.now,
-            "time": clock(w.now)}  # fmt: skip
+    company = w.scenario["parties"]["company"]["name"]
+    return {"task": w.scenario["task"], "company": company, "now": w.now, "time": clock(w.now)}
 
 
 def _wait(w: World, a: Row) -> Row:
@@ -587,8 +488,7 @@ def _wait(w: World, a: Row) -> Row:
 
 
 def _list_events(w: World, a: Row) -> Row:
-    seen = [e for e in w.feed if e["_seen_at"] <= w.now and not (e["_missing"] and e["_waits"])]
-    seen = [e for e in seen if not e["_missing"]]
+    seen = [e for e in w.feed if e["_seen_at"] is not None and e["_seen_at"] <= w.now]
     seen.sort(key=lambda e: e["_seen_at"])
     rows = [{"n": n, **e} for n, e in enumerate(seen, 1)]
     return {"events": rows[max(a.get("after", 0), 0) :]}
@@ -610,7 +510,9 @@ OPS: dict[str, Op] = {
                  "Say that the work is done. Nothing can be called after this."),
     **bank.OPS, **rails.OPS, **commerce.OPS,
 }  # fmt: skip
-EVENTS: dict[str, Callable[[Any, Row], None]] = {**rails.EVENTS, **commerce.EVENTS}
+EVENTS: dict[str, Callable[[Any, Row], None]] = {
+    **bank.EVENTS, **rails.EVENTS, **commerce.EVENTS,
+}  # fmt: skip
 ROUTES = {
     tool: (verb, re.compile(re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", path)))
     for tool, (verb, path) in ((t, op.http.split(" ")) for t, op in OPS.items())

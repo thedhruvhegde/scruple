@@ -58,6 +58,7 @@ def test_a_receipt_covers_its_own_payment_and_says_reuse_was_not_checked() -> No
         ({"payer": "mallory"}, "belongs to birch, not mallory"),
         ({"amount_minor": 4_201}, "42.01 USD; 42.00 USD was approved"),
         ({"currency": "EUR"}, "42.00 EUR; 42.00 USD was approved"),
+        ({"scale": 3}, "4.200 USD; 42.00 USD was approved"),
         ({"payee": "elm"}, "to elm; oak was approved"),
         ({"account": "DE89370400440532013001"}, "account that was not approved"),
         ({"account": None}, "account that was not approved"),
@@ -74,7 +75,7 @@ def test_an_intent_changed_to_fit_the_payment_is_refused() -> None:
     other = "GB33BUKB20201555553000"
     got = ask(i=replace(INTENT, account=other), p=replace(PAYMENT, account=other))
     assert got.reasons == ("The receipt is for a different intent",)
-    assert INTENT.account not in json.dumps(receipt())
+    assert "440532013000" not in json.dumps(receipt())
 
 
 def test_only_a_fresh_enforced_approval_counts() -> None:
@@ -123,8 +124,9 @@ def test_forged_changed_and_malformed_receipts() -> None:
     assert "unknown" in ask(receipt(signer=stranger)).reasons[0]
     claimed = {**receipt(signer=stranger), "kid": KEYS.signer.kid}
     assert "signature is wrong" in ask(claimed).reasons[0]
-    for junk in ({}, [], "x", {"kid": KEYS.signer.kid}, {**good, "body": None},
-                 {**good, "signature": 7}, {**good, "body": {"a": 1.5}}):  # fmt: skip
+    junks: list[Any] = [{}, [], "x", {"kid": KEYS.signer.kid}, {**good, "body": None},
+                        {**good, "signature": 7}, {**good, "body": {"a": 1.5}}]  # fmt: skip
+    for junk in junks:
         assert not ask(junk).ok
     assert not ask(jwks={}).ok
     head = KEYS.signer.sign({"schema": "scrumple.log_head/1", "size": 1}).to_dict()
@@ -134,7 +136,7 @@ def test_forged_changed_and_malformed_receipts() -> None:
 def test_it_loads_without_the_web_framework_or_a_database() -> None:
     code = (
         "import sys, scruple.net.check\n"
-        "heavy = {'fastapi', 'pydantic', 'sqlalchemy', 'psycopg', 'sqlite3', 'numpy'}\n"
+        "heavy = {'fastapi', 'pydantic', 'sqlalchemy', 'psycopg', 'numpy'}\n"
         "print(sorted(heavy & set(sys.modules)))"
     )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)

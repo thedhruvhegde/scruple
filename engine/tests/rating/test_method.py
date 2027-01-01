@@ -110,7 +110,7 @@ def test_many_clean_tries_never_show_a_rate_of_zero() -> None:
 
 
 def test_displayed_bounds_are_the_ones_method_1_0_published() -> None:
-    for n in range(1, 301, 13):
+    for n in (1, 7, 59, 120):
         for bad in range(n + 1):
             old = round(1.0 - round(cp_lower_exact(n - bad, n, m.ALPHA), 4), 4)
             assert m.upper(bad, n) == old

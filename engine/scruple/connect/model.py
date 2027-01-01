@@ -9,10 +9,13 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from threading import Lock
 
 from ..pay import Intent, Line, PayError, Term, digest
+from ..pay.decide import places
+
+MAX_MINOR = 10**15  # ten trillion dollars: above this it is an attack or a unit mistake
 
 
 class ConnectError(PayError):
@@ -37,6 +40,8 @@ class Ask:
     reference: str | None = None  # the payer's own name for the debt: invoice, order
     lines: tuple[Line, ...] = ()
     payees: Mapping[str, str] = field(default_factory=dict)  # name on the wire -> payer's id
+    host: str | None = None  # the host the agent was really talking to, from our own client
+    scale: int | None = None  # the mandate's `scale`, for amounts smaller than a cent
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,23 +57,16 @@ class Reading:
     notes: tuple[str, ...] = ()
 
 
-@dataclass(frozen=True, slots=True)
-class BankEntry:
-    """One line a bank reports. `amount_minor` is never negative: `direction` says which way
-    the money went, seen from our account. Accounts are references from `wire.account_ref`."""
-
-    id: str
-    account: str
-    direction: str  # "out" or "in"
-    amount_minor: int
-    currency: str
-    at: int  # booking date, midnight UTC when the file gives only a day
-    status: str = "booked"  # booked, pending, returned
-    counterparty: str = ""
-    counterparty_account: str | None = None
-    reference: str | None = None  # the payer's end-to-end id when the file carries one
-    code: str | None = None  # the bank's own transaction or return code
-    text: str = ""
+def rescale(n: int, have: int, want: int) -> int:
+    """An amount with `have` decimals, rewritten with `want`. Exact or refused."""
+    up, down = int(10 ** max(want - have, 0)), int(10 ** max(have - want, 0))
+    whole, rest = divmod(n * up, down)
+    if rest:
+        raise ConnectError("inexact_amount", "The amount is finer than your mandate can count",
+                           "Set scale on the mandate and in Ask")  # fmt: skip
+    if whole > MAX_MINOR:
+        raise ConnectError("amount", "The amount is too large to be real")
+    return whole
 
 
 Reader = Callable[[bytes, Ask], Reading]
@@ -110,11 +108,19 @@ def intent_for(
     category: str | None = None,
     purpose: str = "",
     facts: Mapping[str, int | str | bool | tuple[str, ...]] | None = None,
+    scale: int | None = None,
 ) -> Intent:
     """The one place a payment is assembled, so every protocol names it in the same way.
     The payer's own reference wins over the protocol's, or one debt paid by two protocols
     would look like two debts. The id is made from the debt, never from a nonce or a tool
-    call, because those change on a retry. Instalments on one debt need their own `Ask.id`."""
+    call, because those change on a retry. Instalments on one debt need their own `Ask.id`.
+
+    `scale` is how many decimals the amounts passed in have. They are rewritten, exactly, with
+    the decimals the mandate counts in, which `ask.scale` says. `ask.lines` already are."""
+    have, want = places(currency, scale), places(currency, ask.scale)
+    amount_minor = rescale(amount_minor, have, want)
+    if have != want:
+        lines = tuple(replace(x, unit_minor=rescale(x.unit_minor or 0, have, want)) for x in lines)
     if amount_minor < 1:
         raise ConnectError("amount", "The amount must be more than zero")
     if lines and ask.lines and lines != ask.lines:
@@ -129,8 +135,21 @@ def intent_for(
         agent=ask.agent, mandate=ask.mandate, amount_minor=amount_minor, currency=currency,
         payee=who, account=account, rail=rail, method=method, purpose=purpose, reference=ref,
         lines=lines or ask.lines, plan=plan, extras=extras, category=category,
-        made_at=ask.now, facts=dict(facts or {}),
+        made_at=ask.now, facts=dict(facts or {}), scale=ask.scale,
     )  # fmt: skip
+
+
+def heard_from(ask: Ask, claimed: str) -> tuple[Term, ...]:
+    """Is the seller a message names the one we were talking to? Any site can send a message
+    with someone else's name in it, so an unconfirmed name is a hold and a wrong one is
+    refused. Otherwise an impostor could borrow a name the mandate allows."""
+    if ask.host is None:
+        return (Term("approval", "deny", True, "principal", "seller name",
+                     "The message names a seller, and nobody confirmed who sent it"),)  # fmt: skip
+    if ask.host.lower() != claimed.lower():
+        raise ConnectError("wrong_seller", "Another site sent this message in the seller's name",
+                           "Do not pay. Check the address the agent used")  # fmt: skip
+    return ()
 
 
 def purchase(intent: Intent) -> str:
@@ -139,4 +158,4 @@ def purchase(intent: Intent) -> str:
     comparing messages: approvals and receipts bind `digest(intent.bound())`, which has them."""
     i = intent
     return digest([i.id, i.agent, i.mandate, i.amount_minor, i.currency, i.payee, i.reference,
-                   i.lines, i.plan, sorted(i.extras)])  # fmt: skip
+                   i.lines, i.plan, sorted(i.extras), i.scale])  # fmt: skip

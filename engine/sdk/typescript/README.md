@@ -56,6 +56,47 @@ const sim = await McpStdioClient.spawn("scruple", ["mcp", "sim"]);
 const { episode_id } = await sim.callTool("start_dispute_episode", { seed: 7 });
 ```
 
+## pay: check a payment before it is made
+
+`@scruple/client/pay` needs no other package and runs in node and the browser. it talks to the
+authorization network (`python -m scruple.net` starts one on your machine and prints its keys).
+
+```ts
+import { generateText, isStepCount, tool } from "ai";
+import { Network, guardTool, paymentId } from "@scruple/client/pay";
+
+const network = new Network("http://127.0.0.1:8789", process.env.SCRUMPLE_AGENT_KEY!);
+
+const pay_invoice = guardTool(network, tool({ description, inputSchema, execute }), async (i) => ({
+  id: await paymentId("man_1", i.supplier, i.invoice), // one invoice, one payment
+  agent: "agent",
+  mandate: "man_1",
+  amount_minor: i.amount_cents,
+  currency: "USD",
+  payee: i.supplier,
+  reference: i.invoice,
+}));
+await generateText({ model, prompt, tools: { pay_invoice }, stopWhen: isStepCount(5) });
+```
+
+- your `execute` runs only after an approval, and once per payment `id`. otherwise the model
+  gets `{ scrumple: "held" | "stopped" | "refused" | "already_sent" | "unknown", text }`.
+- **held**: a person approves it in scrumple with their own key. then the same call pays. the
+  network being down is also a hold.
+- **a tool that throws may have paid**, so the outcome is `unknown`, the budget stays reserved
+  and it is not paid again. throw a `PayError` only if nothing was sent. a normal return counts
+  as paid in full, unless you pass a fourth argument, `(intent, result) => outcome`.
+- `toolApproval(network, "pay_invoice", toIntent)` also shows a held payment as the sdk's own
+  approval request. a yes in the chat pays nothing by itself: chat history comes from the client.
+- `verifyReceipt(json, publicKey)` checks a receipt without asking us. a browser needs Ed25519 in
+  WebCrypto.
+- `decide(intent, terms, { now })` is the same rule as in python. `sdk/vectors/*.json` are made
+  by python (`python sdk/vectors/make.py`) and checked in both languages. set `CHROMIUM` to a
+  chromium binary to check them in a browser too.
+- `new WorldClient(url, key).call("POST", "/control/advance", { days: 1 })` drives the sandbox.
+- this runs inside your agent's process, so it is not a security boundary. code that holds the
+  payment key can still pay without asking.
+
 ## examples
 
 - `examples/gate-flow.ts`: propose, evaluate, approve, report, verify. it acts as two

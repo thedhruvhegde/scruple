@@ -69,7 +69,7 @@ def _tables(url: str) -> set[str]:
 
 
 def test_single_linear_head() -> None:
-    assert m.head() == "0021"
+    assert m.head() == "0022"
 
 
 @pytest.mark.parametrize(
@@ -101,7 +101,7 @@ def test_upgrade_head_on_empty_db_matches_the_backend(postgres_url: str, empty_d
         row = c.execute("SELECT version_num FROM alembic_version").fetchone()
     assert row is not None and row[0] == m.head()
     migrated = _catalog(empty_db)
-    assert len(migrated["triggers"]) == 87 and len(migrated["functions"]) == 4
+    assert len(migrated["triggers"]) == 102 and len(migrated["functions"]) == 4
 
     name = f"m_{uuid.uuid4().hex[:16]}"
     with psycopg.connect(postgres_url, autocommit=True) as c:
@@ -174,6 +174,13 @@ def test_upgrade_is_idempotent_and_downgrade_removes_everything(empty_db: str) -
         "account_usage_outbox",
         "account_alert_settings",
         "account_usage_alerts",
+        "net_tenants",
+        "net_docs",
+        "net_spends",
+        "net_totals",
+        "net_receipts",
+        "net_once",
+        "net_keys",
     }
     m.downgrade(empty_db)
     assert _tables(empty_db) == {"alembic_version"}

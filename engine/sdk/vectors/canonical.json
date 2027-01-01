@@ -1,0 +1,122 @@
+{
+ "accepted": [
+  {
+   "name": "empty object",
+   "json": "{}",
+   "canonical": "{}",
+   "digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "name": "empty lists and text",
+   "json": "{\"lines\":[],\"extras\":[],\"text\":\"\"}",
+   "canonical": "{\"extras\":[],\"lines\":[],\"text\":\"\"}",
+   "digest": "27a45e90a3c80243c6e32a499a3a9bf77e963cf24382fbd601d28b226d8ac9d8"
+  },
+  {
+   "name": "keys are sorted",
+   "json": "{\"b\":1,\"a\":2,\"B\":3,\"10\":4,\"9\":5}",
+   "canonical": "{\"10\":4,\"9\":5,\"B\":3,\"a\":2,\"b\":1}",
+   "digest": "522acdcc57991f7686c7b6e6021df4a1b33c5ffd6aec8caf880fdcd869540ae5"
+  },
+  {
+   "name": "nested keys are sorted",
+   "json": "{\"z\":{\"b\":[{\"d\":1,\"c\":2}],\"a\":null}}",
+   "canonical": "{\"z\":{\"a\":null,\"b\":[{\"c\":2,\"d\":1}]}}",
+   "digest": "e678d96d8a2c68b39c172c3b39e5d8087472ad5123a8e9aa87527b82710045f4"
+  },
+  {
+   "name": "null stays in an object and a list",
+   "json": "{\"a\":null,\"b\":[null]}",
+   "canonical": "{\"a\":null,\"b\":[null]}",
+   "digest": "f254b98c43ad56987091b92ecbf111d8cee417acd53ae4a1c9c125ccf56d9123"
+  },
+  {
+   "name": "emoji sort after full-width letters",
+   "json": "{\"\\ud83d\\ude00\":1,\"\\uff21\":2,\"\\ue000\":3,\"z\":4}",
+   "canonical": "{\"z\":4,\"\ue000\":3,\"\uff21\":2,\"\ud83d\ude00\":1}",
+   "digest": "9960867263db0ac32d9a025cf347f87576828f84c02cb047807a3b7cbbecf0b4"
+  },
+  {
+   "name": "escapes",
+   "json": "\"quote \\\" slash \\/ back \\\\ \\b\\f\\n\\r\\t \\u0000 \\u001f \\u007f\"",
+   "canonical": "\"quote \\\" slash / back \\\\ \\b\\f\\n\\r\\t \\u0000 \\u001f \u007f\"",
+   "digest": "c3187bae1238db11204b8dfc498485c0e3bb82564960c6dcd3633dcc513ed770"
+  },
+  {
+   "name": "line separators stay as they are",
+   "json": "\"\\u2028\\u2029\"",
+   "canonical": "\"\u2028\u2029\"",
+   "digest": "e3a0e2262ac7790f4df36b522a8fbdd4ee3370d568eb15dc25c5f1775f14ed6c"
+  },
+  {
+   "name": "accents are not normalised",
+   "json": "[\"\\u00e9\",\"e\\u0301\"]",
+   "canonical": "[\"\u00e9\",\"e\u0301\"]",
+   "digest": "4f9aefe2a56dde33aa0522021cb5e8692f35b700043dbee664b3611e2b92f724"
+  },
+  {
+   "name": "largest exact double",
+   "json": "[9007199254740991,-9007199254740991]",
+   "canonical": "[9007199254740991,-9007199254740991]",
+   "digest": "84bad60c1793654a7cdca854230af90af531ecc8f7656e2c7b2bd91890017b37"
+  },
+  {
+   "name": "past the largest exact double",
+   "json": "[9007199254740993,123456789012345678901234567890]",
+   "canonical": "[9007199254740993,123456789012345678901234567890]",
+   "digest": "7cc2bd918b33f814f158acc13aafcb158ba24044873d483a1e4ca1f6e33c8522"
+  },
+  {
+   "name": "minus zero",
+   "json": "-0",
+   "canonical": "0",
+   "digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  {
+   "name": "a key that is a prototype name",
+   "json": "{\"__proto__\":1,\"constructor\":{\"toString\":2}}",
+   "canonical": "{\"__proto__\":1,\"constructor\":{\"toString\":2}}",
+   "digest": "b8ef519ca3f8a7577c60d99b8797374cba2aad8ba7d6d7318c529702cbb8c543"
+  },
+  {
+   "name": "numbers inside text",
+   "json": "{\"n1\":\"2\",\"\\\"3\":\"s4 5 \\\\\",\"s\":\"n6\"}",
+   "canonical": "{\"\\\"3\":\"s4 5 \\\\\",\"n1\":\"2\",\"s\":\"n6\"}",
+   "digest": "1f5723654064cab222284a56367ded099387b143718087283e1616cd29aa8f44"
+  },
+  {
+   "name": "the last of two equal keys wins",
+   "json": "{\"a\":1,\"a\":2}",
+   "canonical": "{\"a\":2}",
+   "digest": "7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c"
+  },
+  {
+   "name": "true is not one",
+   "json": "[true,false,1,0]",
+   "canonical": "[true,false,1,0]",
+   "digest": "ab585d1e436ff88a76f9f5c4f29a6ed8dc0e09175f9e46b483e1b328969a033e"
+  }
+ ],
+ "refused": [
+  {
+   "name": "a fraction",
+   "json": "[1.5]"
+  },
+  {
+   "name": "a whole number written as a fraction",
+   "json": "[1.0]"
+  },
+  {
+   "name": "an exponent",
+   "json": "[1e3]"
+  },
+  {
+   "name": "half a surrogate pair",
+   "json": "\"\\ud83d\""
+  },
+  {
+   "name": "half a surrogate pair in a key",
+   "json": "{\"\\ude00\":1}"
+  }
+ ]
+}

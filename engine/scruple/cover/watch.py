@@ -14,6 +14,11 @@ Losses are reported late. A payment counts as clean when it is made, and is corr
 loss is reported. Until then the score is too low, never too high, so delay costs time and
 not false alarms.
 
+What that costs, from `results/cover/alarm_race.json` (simulated). Against one score never
+restarted it stops far sooner. CUSUM is quicker, most of all when reports come 60 days late,
+but its false alarm rate is only what a simulation shows and has no bound. With such late
+reports a 30 day review can also beat this alarm, at many times the false alarms.
+
 There is one stream per customer and one per agent version, and they share `alpha`."""
 
 from __future__ import annotations
@@ -114,7 +119,7 @@ class Watch:
                 whose = "this customer" if kind == "customer" else "everyone on this agent version"
                 found.append(Reason(f"loss_alarm_{kind}", (
                     f"New cover is stopped for {whose}: {alarm.losses} of {alarm.payments:,} "
-                    "payments were lost, more often than the price allows for. "
+                    "payments were lost. Bad luck alone would rarely do this at the rate we accept. "
                     "A named person has to look and reopen it.")))  # fmt: skip
         return tuple(found)
 

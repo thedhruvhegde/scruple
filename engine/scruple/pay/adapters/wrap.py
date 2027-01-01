@@ -46,6 +46,10 @@ def wrap(
         )
         sig = sig.replace(parameters=[first, *sig.parameters.values()])
     rest = [p.name for p in sig.parameters.values() if p.kind is p.VAR_KEYWORD]
+    f = gate.fields
+    for name in (f.amount, f.payee, f.account, f.reference, f.part, f.currency):
+        if name is not None and name not in sig.parameters and not rest:
+            raise TypeError(f"{getattr(fn, '__name__', 'The tool')} has no argument named '{name}'")
 
     def split(
         a: tuple[Any, ...], k: dict[str, Any]
@@ -96,18 +100,16 @@ def _now(run: Callable[[], Any]) -> Any:
 def accept(
     gate: Gate, args: dict[str, Any], approver: Callable[[Any], str], ctx: Any
 ) -> str | None:
-    """The framework says a person approved this call. Record who, if it is on hold.
+    """The framework says a person approved this call. Record who.
     Returns why the yes did not count, or None to go on to the check."""
-    if gate.check(args).verdict != "hold":
+    if gate.held(args) is None:  # no yes is needed: the check decides
         return None
     try:
         by = approver(ctx)
     except (AttributeError, LookupError, TypeError):  # the name was not sent
         by = ""
-    if not isinstance(by, str) or not by.strip():
-        return "Not paid. The approval does not say who gave it, so it does not count."
     try:
-        gate.approve(args, by.strip())
+        gate.approve(args, by)
     except PayError as e:
         return f"Not paid. {e}"
     return None

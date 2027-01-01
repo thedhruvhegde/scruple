@@ -107,3 +107,18 @@ def test_required_fields_are_checked_for_shape() -> None:
     wire.screen({"trace": "4242424242424242"}, skip=frozenset({"trace"}))
     assert code(wire.atomic, 5, 6, "USD") == code(wire.atomic, "5", 99, "USD") == "amount"
     assert code(wire.account_ref, " - ", b"k" * 16) == "bad_field"
+
+
+@pytest.mark.parametrize("before", ["7 ", "INV 12-", "2027 01 ", "x", ""])
+def test_a_card_number_is_found_next_to_other_numbers(before: str) -> None:
+    found = wire.has_card_number(f"{before}{CARD} 99")
+    assert found == (before != "x")
+    assert not wire.has_card_number("1" * 100_000)
+
+
+def test_a_skipped_field_is_still_checked_for_everything_else() -> None:
+    skip = frozenset({"trace"})
+    for bad, code in (("\ud800", "bad_text"), ({"x": "4242424242424242"}, "card_number")):
+        with pytest.raises(ConnectError) as e:
+            wire.screen({"trace": bad}, skip=skip)
+        assert e.value.code == code

@@ -14,7 +14,7 @@ from fractions import Fraction
 from scruple.pay.canon import digest
 from scruple.pay.model import Decision, Intent
 
-from .eligible import account_tag, before, perils_for
+from .eligible import account_tag, before, perils_for, same_money
 from .types import (
     PERILS,
     SCALE,
@@ -76,8 +76,13 @@ def _expected_payout(amount: int, share_bp: int, t: Terms, limit: int) -> Fracti
     return min(paid, Fraction(limit))
 
 
-def _up(x: Fraction) -> int:
-    return math.ceil(x * 10**SCALE)
+def _exact(x: float) -> Fraction:
+    """The decimal a person wrote: 0.0002 is 2 in 10,000, without the binary remainder."""
+    return Fraction(str(x))
+
+
+def _up(x: Fraction, scale: int = SCALE) -> int:
+    return math.ceil(x * int(10**scale))
 
 
 def price(
@@ -99,18 +104,18 @@ def price(
         payout = _expected_payout(amount_minor, prior.loss_share_bp, view.terms, limit_minor)
         variance += (sd * float(payout)) ** 2
         lines.append(PerilPrice(
-            name, math.ceil(Fraction(prior.rate) * 10**9), math.ceil(prior.worth), prior.source,
+            name, _up(_exact(prior.rate), 9), math.ceil(prior.worth), prior.source,
             e.live.losses.get(name, 0) + e.older.losses.get(name, 0),
-            math.ceil(Fraction(mean) * 10**9), _up(Fraction(mean) * payout),
+            _up(_exact(mean), 9), _up(_exact(mean) * payout),
         ))  # fmt: skip
     loss = sum(x.expected_loss for x in lines)
-    doubt = _up(SPREAD * Fraction(math.sqrt(variance)))
-    shock = math.ceil(loss * Fraction(loads.shock))
+    doubt = _up(SPREAD * _exact(math.sqrt(variance)))
+    shock = math.ceil(loss * _exact(loads.shock))
     capital = math.ceil(
-        (loss + shock) * Fraction(loads.capital_ratio) * Fraction(loads.cost_of_capital)
+        (loss + shock) * _exact(loads.capital_ratio) * _exact(loads.cost_of_capital)
     )
     net = loss + doubt + shock + capital
-    expense = math.ceil(net * Fraction(loads.expense) / (1 - Fraction(loads.expense)))
+    expense = math.ceil(net * _exact(loads.expense) / (1 - _exact(loads.expense)))
     return Price(loss, doubt, shock, capital, expense, net + expense), tuple(lines)
 
 
@@ -120,8 +125,10 @@ def quote(decision: Decision, intent: Intent, book: BookView, now: int) -> Quote
     if digest(intent.bound()) != decision.intent_digest:
         raise ValueError("the payment is not the one that was decided")
     terms, room = book.terms, book.room_minor()
-    cost, lines, limit = None, (), 0
-    if intent.currency == terms.currency:
+    cost: Price | None = None
+    lines: tuple[PerilPrice, ...] = ()
+    limit = 0
+    if same_money(intent, terms):
         limit = min(terms.covered(intent.amount_minor), room)
         cost, lines = price(
             intent.amount_minor, book, room or terms.payment_limit_minor, perils_for(intent)

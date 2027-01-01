@@ -8,17 +8,19 @@ import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any
+from urllib.parse import parse_qs
 
 from fastapi import Request
 from pydantic import TypeAdapter
 
-from scruple.net.model import RecordKind
-from scruple.pay import BankEntry, Intent, Mandate, Outcome, PayError, Term
+from scruple.net.check import Payment
+from scruple.pay import BankEntry, Intent, Mandate, Outcome, PayError, Term, parse
 from scruple.pay.canon import BIG, card_number
 from scruple.security.pan import FORMAT_CHARS
 
 MAX_BODY, MAX_TEXT, MAX_ITEMS, MAX_DEPTH = 512 * 1024, 4_000, 1_000, 12
+MAX_FORM = 16 * 1024
 ID = re.compile(r"[^\s/\x00-\x1f\x7f]{1,200}")
 
 
@@ -70,8 +72,8 @@ class VerifyRequest:
     your own payment; a receipt already used for another one is refused."""
 
     receipt: Mapping[str, Any]
-    intent: Mapping[str, Any] | None = None
-    payment: Mapping[str, Any] | None = None
+    intent: Intent | None = None
+    payment: Payment | None = None
     use: str | None = None
 
 
@@ -93,7 +95,7 @@ def _bounded(x: Any, depth: int = 0) -> None:
     if isinstance(x, str):
         if len(x) > MAX_TEXT:
             raise PayError("bad_input", f"Text may have at most {MAX_TEXT} characters")
-        if "\0" in x or not x.isprintable() and any("\ud800" <= c <= "\udfff" for c in x):
+        if "\0" in x or (not x.isprintable() and any("\ud800" <= c <= "\udfff" for c in x)):
             raise PayError("bad_input", "The body holds text that cannot be stored")
         scan(x)
     elif isinstance(x, int) and abs(x) > BIG:
@@ -116,6 +118,17 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def read[T](cls: type[T], data: dict[str, Any]) -> T:
+    """`parse`, with errors that name the fields and not our class."""
+    try:
+        return parse(cls, data)
+    except PayError as e:
+        name = cls.__name__.lower()
+        text = str(e).removeprefix(f"{name}.")
+        text = f"The body{text.removeprefix(name)}" if text.startswith(f"{name} ") else text
+        raise PayError(e.code, text) from None
+
+
 async def read_json(request: Request) -> dict[str, Any]:
     """The request's JSON object, or a `PayError` that never repeats what was sent."""
     raw = await request.body()
@@ -131,6 +144,18 @@ async def read_json(request: Request) -> dict[str, Any]:
         raise PayError("bad_input", "The body must be a JSON object")
     _bounded(data)
     return data
+
+
+async def read_form(request: Request) -> dict[str, str]:
+    """The approval page's form: the first value of each field."""
+    raw = await request.body()
+    try:
+        given = parse_qs(raw[:MAX_FORM].decode(), max_num_fields=5)
+    except ValueError:
+        raise PayError("bad_input", "This is not a form we made") from None
+    form = {k: v[0] for k, v in given.items()}
+    _bounded(form)
+    return form
 
 
 MODELS: tuple[type, ...] = (
@@ -150,6 +175,3 @@ def components() -> dict[str, Any]:
         if "properties" in d:
             d["additionalProperties"] = False
     return defs
-
-
-__all__ = ["BankEntry", "Literal", "RecordKind"]

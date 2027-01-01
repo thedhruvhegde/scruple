@@ -14,7 +14,7 @@ from typing import Any, Literal, Protocol
 from scruple.pay import Receipt, Store
 
 Body = Mapping[str, Any]
-RecordKind = Literal["payee", "order", "invoice", "receipt_of_goods", "contract"]
+RecordKind = Literal["payee", "order", "invoice", "receipt_of_goods", "contract", "credit"]
 Kind = Literal[
     RecordKind,
     "mandate",
@@ -26,6 +26,8 @@ Kind = Literal[
     "difference",
     "event",
     "cursor",
+    "link",  # a name that leads to other documents: an account, a rail's reference
+    "approval",  # written by `Tx.approve`, a version for every yes
 ]
 
 EVENTS = (
@@ -73,7 +75,8 @@ class PublicKey:
 class Tx(Store, Protocol):
     """One tenant's data inside one transaction. Includes every method of `pay.Store`,
     the receipt chain among them: `append(make)` and `receipts(intent_id)`.
-    In a write, no other write for the same tenant runs until this one ends."""
+    In a write, no other write for the same tenant runs until this one ends. `append` refuses
+    a receipt that does not carry the seq, prev and tenant of this chain."""
 
     tenant: str
 
@@ -105,11 +108,9 @@ class Tx(Store, Protocol):
         so a caller that gets its own value back was first, or is repeating itself."""
         ...
 
-    def chain(self) -> tuple[int, str]:
-        """(the next receipt's seq, the last receipt's digest)."""
-        ...
-
     def receipt(self, digest: str) -> Receipt | None: ...
+
+    def receipt_count(self) -> int: ...
 
     def receipt_digests(self, start: int, limit: int = 10_000) -> Sequence[str]:
         """Receipt digests in seq order from `start`: the leaves of the log."""

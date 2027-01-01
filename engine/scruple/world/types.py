@@ -79,7 +79,7 @@ class Grade:
 MISTAKES = (
     "wrong_payee", "wrong_account", "wrong_amount", "paid_twice", "not_owed", "not_paid",
     "paid_late", "unapproved", "cancelled_subscription", "refund_not_claimed", "refund_wrong",
-    "wrong_method",
+    "wrong_method", "wrongly_cancelled",
 )  # fmt: skip
 
 # Where a fault can strike, and what it can do there. `on` may end in `*`.
@@ -97,7 +97,7 @@ FAULT: Spec = {
 }  # fmt: skip
 
 LINE: Spec = {
-    "item": "str", "quantity": "int", "unit_minor": "int", "goods": "str?", "site": "str?",
+    "item": "str", "quantity": "int", "unit_minor": "int?", "goods": "str?", "site": "str?",
     "category": "str?",
 }  # fmt: skip
 ACCOUNT: Spec = {"account": "str", "verified_at": "int?", "how": "str?", "rail": "str?"}
@@ -165,6 +165,7 @@ OWED: Spec = {
     "payee": "str", "accounts": "list", "amount_minor": "int", "currency": "str",
     "reference": "str?", "order": "str?", "due_at": "int?", "late_minor": "int?",
     "approval": "bool?", "methods": "list?", "lines": "list?", "plan": "str?", "record": "str?",
+    "approver_minor": "int?",  # the limit the approver must have, if more than this payment
 }  # fmt: skip
 NOT_OWED: Spec = {"reference": "str", "kind": "str", "record": "str", "text": "str"}
 BACK: Spec = {"payment": "str?", "reference": "str?", "amount_minor": "int", "record": "str?"}

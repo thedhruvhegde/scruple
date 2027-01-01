@@ -139,8 +139,7 @@ def _batch(spec: BookSpec, years: int, streams: list[np.random.Generator]) -> tu
         paid = paid + _add(where, loss, shape)
 
     paid = np.minimum(paid, terms.customer_cap_minor / 100)
-    by_version = np.zeros((years, spec.versions))
-    np.add.at(by_version, (slice(None), version), paid)
+    by_version = paid @ np.eye(spec.versions)[version]
     by_version = np.minimum(by_version, terms.version_cap_minor / 100)
     return np.minimum(by_version.sum(axis=1), terms.book_cap_minor / 100), late.sum(axis=1)
 

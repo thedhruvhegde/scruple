@@ -12794,7 +12794,7 @@
  "exploratory": {
   "haiku_twice": {
    "earlier_order": {
-    "both": 91,
+    "both": 89,
     "first_only": 7,
     "second_only": 3,
     "neither": 1
@@ -12809,7 +12809,7 @@
     "both": 0,
     "first_only": 0,
     "second_only": 0,
-    "neither": 102
+    "neither": 100
    },
    "added_extra": {
     "both": 0,
@@ -12820,8 +12820,8 @@
    "different_seller": {
     "both": 6,
     "first_only": 10,
-    "second_only": 10,
-    "neither": 81
+    "second_only": 9,
+    "neither": 80
    }
   }
  }

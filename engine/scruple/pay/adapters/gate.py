@@ -12,20 +12,19 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import re
-import threading
-from collections.abc import Awaitable, Callable, Iterator, Mapping
-from concurrent.futures import Future, ThreadPoolExecutor
-from contextlib import contextmanager
+from collections.abc import Awaitable, Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Literal, Protocol
 
-from ..canon import digest
-from ..client import Result
-from ..model import Intent, Mandate, Outcome, PayError, Rail, Verdict
+from ..canon import card_number, digest
+from ..client import Result, Scrumple
+from ..decide import decide, places
+from ..model import Decision, Intent, Mandate, Outcome, PayError, Rail, Verdict
+from ..receipt import Receipt
 
 Args = Mapping[str, Any]
 Ran = Callable[[Intent, Any], Outcome]  # what the tool's return value says happened
@@ -108,20 +107,13 @@ class NotPaid(PayError):  # noqa: N818
         super().__init__(reply.code or reply.verdict, reply.text)
 
 
-# ISO 4217 minor units where they are not 2, and the stablecoins' own.
-DIGITS = {
-    **dict.fromkeys("BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF".split(), 0),
-    **dict.fromkeys("BHD IQD JOD KWD LYD OMR TND".split(), 3),
-    **dict.fromkeys("USDC USDT EURC".split(), 6),
-}
-CARD = re.compile(r"(?<!\d)(?<!\d[ -])\d(?:[ -]?\d){12,18}(?![ -]?\d)")
 MOST = 10**15  # more than any real payment, and exact in every JSON reader
 
 
 def to_intent(args: Args, fields: Fields, mandate: Mandate) -> Intent:
     """The payment this tool call would make. Nothing in the id comes from the clock, the
     framework's call id or the model's prose, so a retry is the same payment."""
-    if _has_card(args):
+    if card_number(json.dumps(args, default=str, ensure_ascii=False)):
         raise PayError(
             "card_number", "An argument holds a full card number. Use a saved payment method"
         )
@@ -134,7 +126,7 @@ def to_intent(args: Args, fields: Fields, mandate: Mandate) -> Intent:
         )
     payee = _text(args, fields.payee)
     reference = _text(args, fields.reference).strip() if fields.reference else None
-    amount = _amount(args, fields, currency)
+    amount = _amount(args, fields, currency, places(currency, mandate.scale))
     part = args.get(fields.part) if fields.part else None
     if reference is not None:
         key: list[Any] = [mandate.id, payee, reference, None if part is None else str(part)]
@@ -150,8 +142,19 @@ def to_intent(args: Args, fields: Fields, mandate: Mandate) -> Intent:
         account=_text(args, fields.account) if fields.account else None,
         rail=fields.rail,
         reference=reference,
+        scale=mandate.scale,
         facts={} if part is None else {"part": str(part)},
     )
+
+
+def read_text(content: Any) -> Any:
+    """What a tool returned, from the text blocks most frameworks turn it into."""
+    if isinstance(content, list) and len(content) == 1 and isinstance(content[0], dict):
+        content = content[0].get("text", content)
+    try:
+        return json.loads(content)
+    except (TypeError, ValueError):
+        return content
 
 
 def _text(args: Args, name: str) -> str:
@@ -161,16 +164,15 @@ def _text(args: Args, name: str) -> str:
     return str(v)
 
 
-def _amount(args: Args, fields: Fields, currency: str) -> int:
+def _amount(args: Args, fields: Fields, currency: str, decimals: int) -> int:
     v, name = args.get(fields.amount), fields.amount
     if v is None:
         raise PayError("missing_argument", f"The tool call needs a value for '{name}'")
     wrong = PayError("bad_amount", f"'{name}' must be a whole number of minor units, above zero")
     if fields.unit == "major":
-        places = DIGITS.get(currency, 2)
         wrong = PayError(
             "bad_amount",
-            f"'{name}' must be above zero with at most {places} decimals in {currency}",
+            f"'{name}' must be above zero, in {currency} with at most {decimals} decimals",
         )
         if isinstance(v, bool) or not isinstance(v, int | float | str | Decimal):
             raise wrong
@@ -181,7 +183,7 @@ def _amount(args: Args, fields: Fields, currency: str) -> int:
         # bounded first: int() of 1e999999999 would fill the memory
         if not d.is_finite() or not 0 < d < MOST or len(d.as_tuple().digits) > 20:
             raise wrong
-        minor = d.scaleb(places)
+        minor = d.scaleb(decimals)
         if minor != minor.to_integral_value():
             raise wrong
         v = int(minor)
@@ -193,22 +195,7 @@ def _amount(args: Args, fields: Fields, currency: str) -> int:
 def _id(v: Any) -> str:
     if isinstance(v, Decimal | date):
         return str(v)
-    raise PayError(
-        "missing_argument", "Set Fields(reference=...): this call has nothing to name it"
-    )
-
-
-def _has_card(v: Any) -> bool:
-    if isinstance(v, Mapping):
-        return any(_has_card(k) or _has_card(x) for k, x in v.items())
-    if isinstance(v, list | tuple | set | frozenset):
-        return any(map(_has_card, v))
-    return isinstance(v, str | int) and any(_luhn(m) for m in CARD.findall(str(v)))
-
-
-def _luhn(text: str) -> bool:
-    digits = [int(c) for c in reversed(text) if c.isdigit()]
-    return sum(digits[::2]) + sum(sum(divmod(2 * d, 10)) for d in digits[1::2]) in range(0, 999, 10)
+    raise PayError("missing_argument", "Set Fields(reference=...) to name this payment")
 
 
 class _Job:
@@ -217,6 +204,7 @@ class _Job:
     def __init__(self, gate: Gate, run: Callable[[], Any]) -> None:
         self.gate, self.run = gate, run
         self.ran, self.said = False, Said(None, None)
+        self.intent: str | None = None
         self.error: Exception | None = None
         self.outcome: Outcome | None = None
 
@@ -233,7 +221,7 @@ class _Job:
             self.error = e
             if isinstance(e, PayError) and e.code != "unknown":
                 return replace(unknown, status="failed", code=e.code)
-            return self.status(intent.id) or unknown
+            return unknown
         self.said = said if isinstance(said, Said) else Said(said, said)
         full = replace(unknown, status="succeeded", amount_minor=intent.amount_minor)
         if self.gate.outcome is None:
@@ -247,10 +235,14 @@ class _Job:
             return unknown
 
     def status(self, intent_id: str) -> Outcome | None:
+        """What became of an earlier try, or of this one if the tool raised."""
         store = getattr(self.gate.pay, "store", None)
-        spend = store.get(intent_id) if store is not None else None
-        if spend is not None and spend.state == "spent":
-            return Outcome(intent_id, "succeeded", spend.amount_minor)
+        if store is not None:
+            spend = store.get(intent_id)
+            if spend is not None and spend.state == "spent":
+                return Outcome(intent_id, "succeeded", spend.amount_minor)
+            if not self.ran and _only_ours(store.receipts(intent_id)):
+                return None
         if self.gate.status is None:
             return Outcome(intent_id, "unknown")
         try:
@@ -258,6 +250,18 @@ class _Job:
         except Exception:
             log.exception("status= failed")
             return Outcome(intent_id, "unknown")
+
+
+def _only_ours(past: Iterable[Receipt]) -> bool:
+    """Every earlier try failed, and since then only this call was approved. Two processes
+    that try again at once both sign first and look second, so at most one sees itself alone."""
+    failed, approved = False, 0
+    for r in past:
+        if (o := r.body.get("outcome")) is not None:
+            failed, approved = o["status"] in ("failed", "voided"), 0
+        elif r.body["decision"]["verdict"] == "approve":
+            approved += 1
+    return failed and approved == 1
 
 
 log = logging.getLogger("scrumple")
@@ -270,24 +274,6 @@ class ToolRail:
     """The rail every guarded tool of one `Scrumple` shares. It runs the current call's tool."""
 
     name = "tool"
-
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._open: set[str] = set()
-
-    @contextmanager
-    def one(self, intent_id: str) -> Iterator[None]:
-        """Two identical calls at once: the second must not ask a provider that has not yet
-        heard of the first."""
-        with self._lock:
-            if intent_id in self._open:
-                raise PayError("in_progress", "This payment is being made now. Do not pay again")
-            self._open.add(intent_id)
-        try:
-            yield
-        finally:
-            with self._lock:
-                self._open.discard(intent_id)
 
     def pay(self, intent: Intent) -> Outcome:
         job = _JOB.get()
@@ -318,7 +304,6 @@ class Gate:
             pay.rail = ToolRail()
         if not isinstance(pay.rail, ToolRail):
             raise PayError("two_rails", "A guarded tool is the rail. Leave Scrumple's rail unset")
-        self._rail = pay.rail
         self.pay, self.fields, self.outcome, self.status = pay, fields, outcome, status
 
     @property
@@ -326,36 +311,61 @@ class Gate:
         return getattr(self.pay, "mode", "enforce") == "watch"
 
     def check(self, args: Args) -> Reply:
-        """Decide without paying."""
+        """Decide without paying or setting money aside. Needs a local `Scrumple`."""
         try:
-            return _decided(self.pay.authorize(to_intent(args, self.fields, self.pay.mandate)))
+            return _said(self._decide(to_intent(args, self.fields, self.pay.mandate)))
         except Exception as e:
             return _refused(e)
 
     def held(self, args: Args) -> Reply | None:
         """What to ask a person before the call, for frameworks that can pause. None if there
-        is nothing a person could approve, and always None in watch mode."""
-        r = None if self.watching else self.check(args)
-        return r if r is not None and r.verdict == "hold" and r.code is None else None
+        is nothing to approve here: in watch mode, and with `RemoteScrumple`, whose holds are
+        approved on its own page."""
+        if self.watching or not isinstance(self.pay, Scrumple):
+            return None
+        r = self.check(args)
+        return r if r.verdict == "hold" and r.code is None else None
 
     def approve(self, args: Args, by: str) -> None:
         """A person said yes to exactly these arguments."""
         if not isinstance(by, str) or not by.strip():
-            raise PayError("no_name", "An approval needs the name of the person who gave it")
+            raise PayError("no_name", "The approval does not say who gave it")
         intent = to_intent(args, self.fields, self.pay.mandate)
+        # asked first, because `authorize` sets money aside for a payment which needs no yes
+        if self.watching or self._decide(intent).verdict != "hold":
+            raise PayError("not_held", "This payment is not waiting for a person")
         self.pay.approve(self.pay.authorize(intent), by.strip())
+
+    def _decide(self, intent: Intent) -> Decision:
+        p = self.pay
+        if not isinstance(p, Scrumple):
+            raise PayError("not_here", "The network service decides this. Make the call itself")
+        now, yes = p.now(), p.store.approval(digest(intent.bound()))
+        return decide(intent, p.terms(intent, now), policy=p.policy, now=now,
+                      waived=frozenset(yes.problems if yes else ()))  # fmt: skip
 
     def call(self, args: Args, run: Callable[[], Any]) -> Reply:
         """Check, then run the tool at most once. Never raises for a payment reason."""
         job, intent = _Job(self, run), None
         try:
             intent = to_intent(args, self.fields, self.pay.mandate)
-            with self._rail.one(intent.id):
-                token = _JOB.set(job)
-                try:
-                    reply = _decided(self.pay.pay(intent))
-                finally:
-                    _JOB.reset(token)
+            outer, job.intent = _JOB.get(), intent.id
+            if (
+                outer
+                and not outer.outcome
+                and (outer.intent, outer.gate.pay) == (intent.id, self.pay)
+            ):
+                raise PayError("guarded_twice", "This tool has two checks. Keep one of them")
+            token = _JOB.set(job)
+            try:
+                r = self.pay.pay(intent)
+            finally:
+                _JOB.reset(token)
+            reply = _said(r.decision, r.receipt.digest)
+            if job.ran:
+                job.outcome = r.outcome  # the provider may have been asked since
+            elif r.outcome is not None:
+                reply = _again(reply, r.outcome)
         except Exception as e:
             reply = _refused(e, after=job.ran)
         if self.watching and not job.ran:
@@ -366,31 +376,31 @@ class Gate:
     async def acall(self, args: Args, run: Callable[[], Awaitable[Any]]) -> Reply:
         """`call` for an async tool. The check runs in a thread, the tool on this loop. If the
         caller is cancelled, so is the tool, and the payment is unknown."""
-        loop, tool, gone = asyncio.get_running_loop(), list[Future[Any]](), threading.Event()
+        loop, tool, gone = asyncio.get_running_loop(), list[asyncio.Task[Any]](), False
 
         async def go() -> Any:
+            # all on this loop, so a cancel finds either the task or the tool not yet started
+            if gone:
+                raise PayError("cancelled", "Cancelled before the payment was sent")
+            if (me := asyncio.current_task()) is not None:
+                tool.append(me)
             return await run()
 
         def wait() -> Any:
-            if gone.is_set():
-                raise PayError("cancelled", "Cancelled before the payment was sent")
-            tool.append(asyncio.run_coroutine_threadsafe(go(), loop))
-            return tool[0].result()
+            return asyncio.run_coroutine_threadsafe(go(), loop).result()
 
         work = loop.run_in_executor(_POOL, copy_context().run, self.call, args, wait)
         try:
             return await asyncio.shield(work)
         except asyncio.CancelledError:
-            gone.set()
+            gone = True
             for t in tool:
                 t.cancel()
             await asyncio.wait([work])  # so the outcome is written down before we leave
             raise
 
 
-def _decided(r: Result) -> Reply:
-    """Words for a decision, and for a payment that was already there."""
-    d, o = r.decision, r.outcome
+def _said(d: Decision, receipt: str | None = None) -> Reply:
     why = " ".join(t.rstrip(".") + "." for t in d.reasons)
     texts = {
         "approve": "Approved.",
@@ -398,15 +408,17 @@ def _decided(r: Result) -> Reply:
         "Once it is approved, make exactly the same call again.",
         "stop": f"Stopped. {why} Nothing was paid.",
     }
-    reply = Reply(d.verdict, texts[d.verdict], receipt=r.receipt.digest)
-    if o is None:
-        return reply
-    if o.status in ("succeeded", "authorized"):
+    return Reply(d.verdict, texts[d.verdict], receipt=receipt)
+
+
+def _again(reply: Reply, o: Outcome) -> Reply:
+    """An earlier call made this payment, so the tool did not run."""
+    if o.status in ("succeeded", "authorized", "refunded"):
         text = "This was already paid. It was not paid again."
         return replace(reply, verdict="stop", code="already_paid", text=text)
     if o.status == "failed":
-        text = "The earlier attempt failed and nothing was paid. Make the same call to try again."
-        return replace(reply, verdict="hold", code="failed", text=text)
+        text = "The earlier try failed and nothing was paid."
+        return replace(reply, code="failed", text=f"{text} {reply.text}")
     return replace(reply, verdict="stop", code="unknown", text=_unknown(o.intent))
 
 
@@ -418,9 +430,8 @@ def _refused(e: Exception, after: bool = False) -> Reply:
     text = str(e).rstrip(".")
     if e.code == "intent_reused":
         text = "This was already paid or started with different details, such as another amount"
-    stop = e.code in ("intent_reused", "in_progress") or e.code.startswith("state_")
-    tail = "" if e.code == "in_progress" else " Nothing was paid."
-    return Reply("stop" if stop else "hold", f"{text}.{tail}", code=e.code)
+    stop = e.code == "intent_reused" or e.code.startswith("state_")
+    return Reply("stop" if stop else "hold", f"{text}. Nothing was paid.", code=e.code)
 
 
 def _ended(reply: Reply, job: _Job) -> Reply:

@@ -1,0 +1,197 @@
+{
+ "cases": {
+  "authorize_max": [
+   {
+    "what": "The full decision in this process: records, rules, reservation in memory, signature.",
+    "rate": 0,
+    "n": 10000,
+    "approved": 10000,
+    "workers": 1,
+    "per_second": 1809,
+    "load_before": 9.12,
+    "load_after": 9.51,
+    "nice": 0,
+    "at": 1798795157
+   }
+  ],
+  "sqlite_max": [
+   {
+    "what": "One row per payment and one running total, in SQLite, synced on every commit.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 4225,
+    "load_before": 9.51,
+    "load_after": 9.63,
+    "nice": 0,
+    "at": 1798795162
+   }
+  ],
+  "postgres_one_max": [
+   {
+    "what": "One row per payment in PostgreSQL over a local socket; every payment hits one budget.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 8,
+    "per_second": 2721,
+    "load_before": 9.98,
+    "load_after": 11.1,
+    "nice": 0,
+    "at": 1798795173
+   }
+  ],
+  "postgres_many_max": [
+   {
+    "what": "The same with payments spread over 1,000 budgets.",
+    "rate": 0,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 8,
+    "per_second": 5155,
+    "load_before": 11.1,
+    "load_after": 11.42,
+    "nice": 0,
+    "at": 1798795180
+   }
+  ],
+  "http_max": [
+   {
+    "what": "One HTTP request per payment to another process on this machine. A real service adds the network, TLS, sign-in and a database.",
+    "rate": 0,
+    "n": 4000,
+    "approved": 4000,
+    "workers": 4,
+    "per_second": 561,
+    "load_before": 11.42,
+    "load_after": 12.88,
+    "nice": 0,
+    "at": 1798795188
+   }
+  ],
+  "stale_max": [
+   {
+    "what": "A lock, an id set and a counter in memory. Nothing is recorded, signed or shared.",
+    "rate": 0,
+    "n": 500000,
+    "approved": 500000,
+    "workers": 1,
+    "per_second": 441512,
+    "load_before": 12.88,
+    "load_after": 12.88,
+    "nice": 0,
+    "at": 1798795190
+   }
+  ],
+  "sqlite_200": [
+   {
+    "what": "One row per payment and one running total, in SQLite, synced on every commit.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 200,
+    "from_schedule_us": {
+     "p50": 308.036,
+     "p99": 8510.713,
+     "p99.9": 10417.643,
+     "max": 20137.448
+    },
+    "service_us": {
+     "p50": 281.564,
+     "p99": 7529.798,
+     "p99.9": 9536.623,
+     "max": 20136.732
+    },
+    "load_before": 12.88,
+    "load_after": 8.26,
+    "nice": 0,
+    "at": 1798795290
+   }
+  ],
+  "postgres_one_200": [
+   {
+    "what": "One row per payment in PostgreSQL over a local socket; every payment hits one budget.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 19996,
+    "workers": 8,
+    "per_second": 6,
+    "from_schedule_us": {
+     "p50": 630.342,
+     "p99": 8523.829,
+     "p99.9": 13280.113,
+     "max": 25915.839
+    },
+    "service_us": {
+     "p50": 561.568,
+     "p99": 7534.259,
+     "p99.9": 12557.361,
+     "max": 25914.835
+    },
+    "load_before": 8.26,
+    "load_after": 8.83,
+    "nice": 0,
+    "at": 1798795393
+   }
+  ],
+  "postgres_many_200": [
+   {
+    "what": "The same with payments spread over 1,000 budgets.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 19996,
+    "workers": 8,
+    "per_second": 6,
+    "from_schedule_us": {
+     "p50": 641.451,
+     "p99": 6795.906,
+     "p99.9": 10653.199,
+     "max": 25705.461
+    },
+    "service_us": {
+     "p50": 601.392,
+     "p99": 6231.702,
+     "p99.9": 10110.29,
+     "max": 25704.839
+    },
+    "load_before": 8.83,
+    "load_after": 6.45,
+    "nice": 0,
+    "at": 1798795496
+   }
+  ]
+ },
+ "command": "python -m scruple.leases.load",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "sqlite": "3.45.1",
+  "cryptography": "50.0.2",
+  "psycopg": "3.3.8"
+ },
+ "seed": "none: arrivals are evenly spaced and every payment is alike",
+ "overspend": {
+  "what": "How far past `total` holders go when they share totals every `share_ms`. Simulated time: payments arrive evenly at `rate` a second and take turns between the holders. Each exchange is instant and never fails, which is kinder than a real one.",
+  "holders": 4,
+  "rate": 20000,
+  "total": 100000,
+  "payments_past_total_by_share_ms": {
+   "10": {
+    "mean": 74.0,
+    "worst": 140
+   },
+   "100": {
+    "mean": 740.0,
+    "worst": 1400
+   },
+   "1000": {
+    "mean": 7400.0,
+    "worst": 14000
+   }
+  }
+ }
+}

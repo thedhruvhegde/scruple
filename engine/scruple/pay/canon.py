@@ -21,26 +21,40 @@ BIG = 2**53 - 1  # the largest whole number every JSON reader keeps exact
 _DIGITS = re.compile(r"(?<![0-9A-Za-z])[2-6](?:[ -]?\d){12,18}(?![0-9A-Za-z])")
 
 
+_names = cache(lambda cls: tuple(f.name for f in fields(cls)) if is_dataclass(cls) else None)
+_SCALAR = frozenset({str, int, bool, types.NoneType})
+
+
 def plain(x: Any) -> Any:
-    if is_dataclass(x) and not isinstance(x, type):
-        return {f.name: plain(v) for f in fields(x) if (v := getattr(x, f.name)) is not None}
-    if isinstance(x, Mapping):
-        return {str(k): plain(v) for k, v in x.items()}
+    t = type(x)
+    if t in _SCALAR:
+        return x
+    if (names := _names(t)) is not None:  # type: ignore[arg-type]
+        return {n: v if type(v) in _SCALAR else plain(v)
+                for n in names if (v := getattr(x, n)) is not None}  # fmt: skip
     if isinstance(x, (list, tuple)):
-        return [plain(v) for v in x]
+        return [v if type(v) in _SCALAR else plain(v) for v in x]
+    if isinstance(x, Mapping):
+        return {str(k): v if type(v) in _SCALAR else plain(v) for k, v in x.items()}
     if isinstance(x, (set, frozenset)):
         return sorted(plain(v) for v in x)
     if isinstance(x, float):
         raise TypeError("floats have no canonical form here; use integer minor units")
-    if x is None or isinstance(x, (str, int, bool)):
+    if isinstance(x, (str, int)):
         return x
-    raise TypeError(f"no canonical form for {type(x).__name__}")
+    raise TypeError(f"no canonical form for {t.__name__}")
+
+
+_json = json.JSONEncoder(sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def encode(p: Any) -> bytes:
+    """The bytes of something `plain` has already been through."""
+    return _json.encode(p).encode()
 
 
 def canonical(x: Any) -> bytes:
-    return json.dumps(
-        plain(x), sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-    ).encode()
+    return encode(plain(x))
 
 
 def digest(x: Any) -> str:

@@ -7,16 +7,21 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
+import tempfile
 from collections.abc import Iterable, Mapping
+from contextlib import suppress
 from dataclasses import dataclass, replace
+from functools import cached_property
+from pathlib import Path
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from .canon import canonical, digest, plain
-from .model import Decision, Difference, Intent, Mode, Outcome
+from .canon import canonical, digest, encode, plain
+from .model import Decision, Difference, Intent, Mode, Outcome, PayError
 
 SCHEMA = "scrumple.receipt/1"
 OUTCOME = "scrumple.outcome/1"
@@ -41,13 +46,13 @@ def mask(account: str) -> str:
     return "*" * 4 + account[-4:] if len(account) > 6 else "*" * 4
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class Receipt:
-    body: Mapping[str, Any]
+    body: Mapping[str, Any]  # never change it: make a new receipt
     kid: str
     signature: str
 
-    @property
+    @cached_property
     def digest(self) -> str:
         return digest(self.body)
 
@@ -67,8 +72,35 @@ class Signer:
         """A fixed key for tests and the sandbox. Never use one for real receipts."""
         return cls(Ed25519PrivateKey.from_private_bytes(seed.ljust(32, b"\0")[:32]))
 
+    @classmethod
+    def from_file(cls, path: str | Path) -> Signer:
+        """The key kept in this file, made the first time. Keep the file as long as the store:
+        with a new key, the chain no longer verifies under one key."""
+        path = Path(path)
+        if not path.exists():
+            fd, new = tempfile.mkstemp(dir=path.parent)  # only its owner may read it
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    f.write(os.urandom(32))
+                    f.flush()
+                    os.fsync(fd)
+                with suppress(FileExistsError):  # another process was first: use its key
+                    os.link(new, path)
+            finally:
+                os.unlink(new)
+        if os.name == "posix" and path.stat().st_mode & 0o077:
+            raise PayError("open_key", f"Other users can read {path}; run chmod 600 on it")
+        seed = path.read_bytes()
+        if len(seed) != 32:
+            raise PayError("bad_key", f"{path} does not hold a 32-byte key")
+        return cls(Ed25519PrivateKey.from_private_bytes(seed))
+
     def sign(self, body: Mapping[str, Any]) -> Receipt:
-        return Receipt(plain(body), self.kid, _b64(self._key.sign(canonical(body))))
+        p = plain(body)
+        raw = encode(p)
+        r = Receipt(p, self.kid, _b64(self._key.sign(raw)))
+        r.__dict__["digest"] = hashlib.sha256(raw).hexdigest()  # the next receipt needs it
+        return r
 
     def jwk(self) -> dict[str, str]:
         return {"kty": "OKP", "crv": "Ed25519", "x": self.public, "kid": self.kid, "use": "sig"}

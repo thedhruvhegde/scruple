@@ -15,6 +15,7 @@ Tests: PYTHONPATH=. <env>/bin/python -m pytest -c /dev/null --rootdir=. --noconf
 tests/test_pay_adapters_pydantic_ai.py
 """
 
+# mypy: disable-error-code="import-not-found,import-untyped"
 from __future__ import annotations
 
 import copy
@@ -36,8 +37,7 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
             return None
         if ctx.tool_call_approved:
             return accept(gate, args, approver, ctx)
-        held = gate.check(args)
-        if held.verdict == "hold":
+        if (held := gate.held(args)) is not None:
             raise ApprovalRequired(metadata={"reason": held.text})
         return None
 

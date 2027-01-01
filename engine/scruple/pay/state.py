@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import threading
+from bisect import bisect_left
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from typing import Literal, Protocol
@@ -21,6 +22,8 @@ from .receipt import GENESIS, Receipt
 
 Held = Literal["held", "spent", "released"]
 NONE: frozenset[str] = frozenset()
+TOTALS = frozenset({"amount", "payments", "already_paid"})  # the facts `spending_terms` speaks to
+NEVER, FOREVER = -(2**62), 2**62
 SCALE = "The payment and the mandate count in different units"
 
 
@@ -44,6 +47,13 @@ class Spend:
     @property
     def net_minor(self) -> int:
         return 0 if self.state == "released" else self.amount_minor - self.refunded_minor
+
+    @property
+    def counts_at(self) -> int | None:
+        """Where it stands in time: a mandate's period covers every payment with a later
+        `counts_at` than its start. An open one never leaves the period; a released one
+        counts nowhere."""
+        return {"held": FOREVER, "spent": self.at, "released": None}[self.state]
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +152,24 @@ def refuse(
             raise PayError(f"state_{t.about}", t.text)
 
 
+def repeated(old: Spend | None, digest: str) -> Spend | None:
+    """What `reserve` answers when it already has this payment, or None: reserve it now."""
+    if old is not None and old.digest != digest:
+        raise PayError("intent_reused", "This id was used for a different payment")
+    return None if old is None or old.state == "released" else replace(old, fresh=False)
+
+
+def opened(m: Mandate, i: Intent, digest: str, now: int, *, fresh: bool) -> Spend:
+    return Spend(i.id, digest, m.id, i.payee, i.reference, i.amount_minor, now,
+                 approved_minor=i.amount_minor, fresh=fresh, currency=i.currency,
+                 account=i.account, scale=i.scale)  # fmt: skip
+
+
+def returned(s: Spend, total: int) -> Spend:
+    """`total` is everything that came back so far, so hearing it twice changes nothing."""
+    return replace(s, state="spent", refunded_minor=max(0, min(total, s.amount_minor)))
+
+
 def moved(s: Spend, to: Held, amount: int | None = None, at: int | None = None) -> Spend:
     """The spend after `commit` or `release`. Money that moved counts even after a release:
     the rail's word is stronger than our plan. A payment that moved is never released, and its
@@ -157,25 +185,66 @@ def moved(s: Spend, to: Held, amount: int | None = None, at: int | None = None) 
 
 
 class MemoryStore:
-    """In-process state. `SqliteStore` and the Postgres store keep the same promises."""
+    """In-process state. `SqliteStore` and the Postgres store keep the same promises.
+
+    Totals are kept as payments change, so no check looks through the past."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._by: dict[str, Spend] = {}
+        self._line: dict[str, list[tuple[int, str, int]]] = {}  # mandate: (counts_at, id, net)
+        # mandate: {period: [start, money, payments]}, for everything in the line after start
+        self._window: dict[str, dict[int | None, list[int]]] = {}
+        self._paid: dict[tuple[str, str], int] = {}  # (payee, reference_key): net money
         self._yes: dict[str, Approval] = {}
         self._chain: list[Receipt] = []
         self._named: dict[str, list[Receipt]] = {}
 
+    def _count(self, s: Spend, sign: int) -> None:
+        if (at := s.counts_at) is None:
+            return
+        line, entry = self._line.setdefault(s.mandate, []), (at, s.intent, s.net_minor)
+        k = bisect_left(line, entry)
+        if sign > 0:
+            line.insert(k, entry)
+        else:
+            del line[k]
+        for w in self._window.get(s.mandate, {}).values():
+            if at > w[0]:
+                w[1] += sign * s.net_minor
+                w[2] += sign
+        if s.reference is not None:
+            key = s.payee, reference_key(s.reference)
+            self._paid[key] = self._paid.get(key, 0) + sign * s.net_minor
+
+    def _save(self, old: Spend | None, new: Spend) -> Spend:
+        if old is not None:
+            self._count(old, -1)
+        self._count(new, 1)
+        self._by[new.intent] = new
+        return new
+
     def _terms(self, m: Mandate, i: Intent, now: int, owed: int | None) -> tuple[Term, ...]:
-        since = None if m.period_ms is None else now - m.period_ms
-        live = [s for s in self._by.values() if s.state != "released" and s.intent != i.id]
-        mine = [s for s in live if s.mandate == m.id
-                and (since is None or s.state == "held" or s.at > since)]  # fmt: skip
-        key = None if i.reference is None else reference_key(i.reference)
-        paid = sum(s.net_minor for s in live if s.payee == i.payee and s.reference is not None
-                   and reference_key(s.reference) == key)  # fmt: skip
-        spent = sum(s.net_minor for s in mine)
-        return spending_terms(m, i, spent=spent, count=len(mine), paid=paid, owed=owed)
+        line = self._line.get(m.id, [])
+        w = self._window.setdefault(m.id, {}).setdefault(
+            m.period_ms, [FOREVER, 0, 0])  # fmt: skip
+        since = NEVER if m.period_ms is None else now - m.period_ms
+        if since != w[0]:  # move the start, and count only what passes it
+            a, b = bisect_left(line, (w[0] + 1,)), bisect_left(line, (since + 1,))
+            for sign, part in ((-1, line[a:b]), (1, line[b:a])):
+                w[1] += sign * sum(net for _, _, net in part)
+                w[2] += sign * len(part)
+            w[0] = since
+        spent, count = w[1:]
+        key = None if i.reference is None else (i.payee, reference_key(i.reference))
+        paid = 0 if key is None else self._paid.get(key, 0)
+        me = self._by.get(i.id)
+        if me is not None and (at := me.counts_at) is not None:  # leave this payment out
+            if me.mandate == m.id and at > since:
+                spent, count = spent - me.net_minor, count - 1
+            if me.reference is not None and (me.payee, reference_key(me.reference)) == key:
+                paid -= me.net_minor
+        return spending_terms(m, i, spent=spent, count=count, paid=paid, owed=owed)
 
     def terms(
         self, mandate: Mandate, intent: Intent, now: int, *, owed: int | None = None
@@ -195,34 +264,23 @@ class MemoryStore:
     ) -> Spend:
         with self._lock:
             old = self._by.get(intent.id)
-            if old is not None:
-                if old.digest != digest:
-                    raise PayError("intent_reused", "This id was used for a different payment")
-                if old.state != "released":
-                    return replace(old, fresh=False)
+            if (again := repeated(old, digest)) is not None:
+                return again
             refuse(mandate, intent, self._terms(mandate, intent, now, owed), waived)
-            new = Spend(intent.id, digest, mandate.id, intent.payee, intent.reference,
-                        intent.amount_minor, now, approved_minor=intent.amount_minor,
-                        fresh=old is None, currency=intent.currency,
-                        account=intent.account, scale=intent.scale)  # fmt: skip
-            self._by[intent.id] = new
-            return new
+            return self._save(old, opened(mandate, intent, digest, now, fresh=old is None))
 
     def _change(self, intent_id: str, change: Callable[[Spend], Spend]) -> Spend:
         with self._lock:
             s = self._by.get(intent_id)
             if s is None:
                 raise PayError("unknown_intent", "Nothing was reserved for this payment")
-            self._by[intent_id] = s = change(s)
-            return s
+            return self._save(s, change(s))
 
     def commit(self, intent_id: str, amount_minor: int, at: int | None = None) -> Spend:
         return self._change(intent_id, lambda s: moved(s, "spent", amount_minor, at))
 
     def refund(self, intent_id: str, total_minor: int) -> Spend:
-        """`total_minor` is everything returned so far, so hearing it twice changes nothing."""
-        return self._change(intent_id, lambda s: replace(
-            s, state="spent", refunded_minor=max(0, min(total_minor, s.amount_minor))))  # fmt: skip
+        return self._change(intent_id, lambda s: returned(s, total_minor))
 
     def release(self, intent_id: str) -> Spend:
         return self._change(intent_id, lambda s: moved(s, "released"))

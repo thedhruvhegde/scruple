@@ -6,10 +6,10 @@ what the rail reported. Nothing here takes the agent's word."""
 from __future__ import annotations
 
 from scruple.pay.canon import digest
-from scruple.pay.decide import money
+from scruple.pay.decide import money, places
 from scruple.pay.model import Decision, Intent, Outcome, Status
 
-from .types import PERILS, BookView, Peril, Quote, Reason
+from .types import PERILS, BookView, Peril, Quote, Reason, Terms
 
 # Rails where the card or wallet network, not an account number, says who is paid. Any other
 # rail name needs a confirmed account, so an invented one cannot skip that rule.
@@ -29,6 +29,13 @@ def account_tag(decision_id: str, account: str) -> str:
     """Lets a later step check that an account is the same one without storing it. It is not
     a secret: anyone who knows the decision id can test a guess."""
     return digest(["scrumple.cover.account", decision_id, account])
+
+
+def same_money(intent: Intent, terms: Terms) -> bool:
+    """A payment counted in millionths must not be read as if they were cents."""
+    return intent.currency == terms.currency and places(intent.currency, intent.scale) == places(
+        terms.currency
+    )
 
 
 def perils_for(intent: Intent) -> tuple[Peril, ...]:
@@ -53,6 +60,10 @@ def before(decision: Decision, intent: Intent, book: BookView, now: int) -> tupl
     if intent.currency != terms.currency:
         no("currency", f"Cover is worked out in {terms.currency}; this payment is in "
                        f"{intent.currency}")  # fmt: skip
+    elif not same_money(intent, terms):
+        no("unit", "The payment is counted in a smaller unit than cover is, so it is not priced")
+    elif terms.covered(intent.amount_minor) == 0:
+        no("nothing_to_cover", "The payment is so small that the customer's own share is all of it")
     # `confirmed`, not `covered`: being under a limit does not show that an amount is right.
     # The list is ours, because a customer's own policy could ask for nothing.
     sure = set(decision.confirmed)
@@ -63,8 +74,6 @@ def before(decision: Decision, intent: Intent, book: BookView, now: int) -> tupl
         if fact not in sure:
             no(f"{fact}_not_confirmed",
                f"No one entitled to set the {fact} has confirmed this exact {fact}")  # fmt: skip
-    if terms.covered(intent.amount_minor) == 0:
-        no("nothing_to_cover", "The payment is so small that the customer's own share is all of it")
     for code, used, cap, whose in (
         ("customer_cap", book.customer_used_minor, terms.customer_cap_minor, "this customer"),
         ("version_cap", book.version_used_minor, terms.version_cap_minor, "this agent version"),
@@ -91,7 +100,7 @@ def after(quote: Quote, outcome: Outcome) -> tuple[Reason, ...]:
     if quote.account_tag is not None:
         if outcome.account is None:
             out.append(Reason("account_not_shown",
-                "The rail did not say which account was paid, so it cannot be checked"))  # fmt: skip
+                "The rail did not say which account it paid, so nobody can check it"))  # fmt: skip
         elif account_tag(quote.decision, outcome.account) != quote.account_tag:
             out.append(Reason("account_changed", "The money went to a different account"))
     # whole seconds, because many rails report no finer time
@@ -104,4 +113,4 @@ def after(quote: Quote, outcome: Outcome) -> tuple[Reason, ...]:
     return tuple(out)
 
 
-__all__ = ["NO_ACCOUNT", "account_tag", "after", "before", "perils_for"]
+__all__ = ["NO_ACCOUNT", "account_tag", "after", "before", "perils_for", "same_money"]

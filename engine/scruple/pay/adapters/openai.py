@@ -11,10 +11,13 @@ approver's name where the function can read it on resume, never where the model 
     guard_tool(gate, tool, approver=lambda ctx: ctx.context.approved_by)
     state.approve(item)          # not always_approve: a yes is for one payment
 
+The SDK also pauses, whatever we say, when the model leaves out an argument that has a default.
+
 Tests: PYTHONPATH=. <env>/bin/python -m pytest -c /dev/null --rootdir=. --noconftest
 tests/test_pay_adapters_openai.py
 """
 
+# mypy: disable-error-code="import-not-found,import-untyped"
 from __future__ import annotations
 
 import copy
@@ -57,7 +60,7 @@ def guard_tool(gate: Gate, tool: Any, *, approver: Callable[[Any], str] | None =
         asked = tool.needs_approval
         if callable(asked):
             asked = await asked(ctx, args, call_id)
-        return bool(asked) or gate.check(args).verdict == "hold"
+        return bool(asked) or gate.held(args) is not None
 
     inner = function_tool(
         wrap(gate, fn, context=ToolContext[Any],

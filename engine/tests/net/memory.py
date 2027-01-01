@@ -4,14 +4,14 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import replace
 from typing import Any
 
 from scruple.net.model import Body, Doc, Kind, PublicKey, Tx
-from scruple.pay import MemoryStore, Receipt, plain
-from scruple.pay.receipt import GENESIS
+from scruple.pay import Approval, MemoryStore, Receipt, Spend, plain
+from scruple.storage import ImmutableHistoryError
 
 
 class MemoryTx(MemoryStore):
@@ -23,10 +23,14 @@ class MemoryTx(MemoryStore):
         self._once: dict[tuple[str, str], str] = {}
         self._seq = 0
 
+    def _may_write(self) -> None:
+        if not self.writing:
+            raise ImmutableHistoryError("this transaction only reads")
+
     def put(
         self, kind: Kind, id: str, body: Body, *, at: int, by: str, state: str = "", ref: str = ""
     ) -> Doc:
-        assert self.writing
+        self._may_write()
         self._seq += 1
         past = self._docs.setdefault((kind, id), [])
         past.append(Doc(kind, id, len(past) + 1, self._seq, plain(body), at, by, state, ref))
@@ -51,11 +55,35 @@ class MemoryTx(MemoryStore):
         return sorted(found, key=lambda d: d.seq)[:limit]
 
     def once(self, purpose: str, key: str, value: str, at: int) -> str:
-        assert self.writing
+        self._may_write()
         return self._once.setdefault((purpose, key), value)
 
-    def chain(self) -> tuple[int, str]:
-        return len(self._chain), self._chain[-1].digest if self._chain else GENESIS
+    def reserve(self, *args: Any, **k: Any) -> Spend:
+        self._may_write()
+        return super().reserve(*args, **k)
+
+    def _change(self, *args: Any) -> Spend:
+        self._may_write()
+        return super()._change(*args)
+
+    def approve(self, approval: Approval) -> None:
+        a = approval
+        self.put("approval", a.intent_digest, plain(a), at=a.at, by=a.by)
+        super().approve(a)
+
+    def append(self, make: Callable[[int, str], Receipt]) -> Receipt:
+        self._may_write()
+
+        def checked(seq: int, prev: str) -> Receipt:
+            r = make(seq, prev)
+            if [r.body.get(k) for k in ("seq", "prev", "tenant")] != [seq, prev, self.tenant]:
+                raise ValueError("this receipt does not belong at the end of this tenant's chain")
+            return r
+
+        return super().append(checked)
+
+    def receipt_count(self) -> int:
+        return len(self._chain)
 
     def receipt(self, digest: str) -> Receipt | None:
         return next((r for r in self._chain if r.digest == digest), None)
@@ -103,7 +131,8 @@ class MemoryDb:
         self._keys.setdefault(kid, PublicKey(kid, public, at))
 
     def retire_key(self, kid: str, at: int) -> None:
-        self._keys[kid] = replace(self._keys[kid], retired_at=at)
+        if (k := self._keys.get(kid)) and k.retired_at is None:
+            self._keys[kid] = replace(k, retired_at=at)
 
     def close(self) -> None:
         pass

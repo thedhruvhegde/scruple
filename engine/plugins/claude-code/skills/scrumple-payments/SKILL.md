@@ -16,7 +16,8 @@ Ask first, every time. A yes to one of these is not a yes to the next.
 - The limits and the payees in the mandate. Never guess them; the values `init` writes are
   placeholders.
 - Moving from `watch` to `enforce`.
-- Approving a held payment. Never call `approve`, and never type a name as the approver.
+- Approving a held payment. You may run `scrumple holds` to show what waits.
+  Never run `scrumple approve`, never call `approve` in code, and never type a name as approver.
 - Keys. Do not open, print, copy or replace anything in `.scrumple/`, `.env` or a secret store.
 
 Never run the user's payment function to see whether it works. It may hold live keys.
@@ -27,18 +28,23 @@ Never run the user's payment function to see whether it works. It may hold live 
    not published, and ask before you install it from git:
    `pip install "scrumple @ git+https://github.com/thedhruvhegde/scruple@site-redesign#subdirectory=engine/packaging/scrumple"`
 2. **Look.** Run `scrumple init --dry-run` in the app's directory. It changes nothing. Show the
-   user the diff, which tool it found, and which argument it takes as the amount, the payee,
-   the account and the reference. Read the tool yourself and check three things:
+   user the diff. The argument names, the unit and the rail in `Fields(...)` are guesses, so read
+   the tool yourself and check:
    - Is the amount in minor units (1250) or major units (12.50)?
    - Is the reference the thing being paid, such as an invoice number? A tool call id or a
      random id is wrong: a retry would count as a new payment.
-   - Is every function that can pay listed?
+   - Does the rail match how the tool really pays?
+   - Is every function that can pay listed? Name one that is missing with
+     `scrumple init --dry-run --tool app.tools:pay_invoice`.
 3. **Change.** When the user agrees, run `scrumple init --yes`. `scrumple init --undo` puts the
-   files back. Then ask for the real limits and payees and write them in `scrumple_setup.py`.
-4. **Test.** Run `scrumple test`. For each failure give the reason it prints and its replay
-   command. Fix the field mapping or the mandate. Do not change a test to make it pass.
+   files back. Then ask for the real limits, and for each payee the account they have checked.
+   Write them in `scrumple_setup.py`. Never copy an account from an invoice or an email.
+4. **Test.** Run `scrumple test`. Run one failed case step by step with
+   `scrumple test --case changed_account`. Fix the field mapping or the mandate.
+   Do not change a test to make it pass.
 5. **Look for gaps.** Run `scrumple doctor`. It finds payment calls that are not wrapped and
-   hooks that let a payment through when they crash.
+   hooks that let a payment through when they crash. `scrumple trigger changed_bank_details`
+   shows one simulated payment with the check and without.
 6. **Report.** Say what you changed, the test results as printed, what `doctor` still finds,
    and that the mode is `watch`: it records what it would have done and stops nothing.
 

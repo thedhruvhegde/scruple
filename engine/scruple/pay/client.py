@@ -9,17 +9,20 @@ acts on the verdict. The sandbox and production use the same class with a differ
 
 from __future__ import annotations
 
+import threading
 import time
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace
 
-from .canon import card_number, digest
+from .canon import card_number, digest, parse
 from .decide import OWNER, decide, mandate_terms, money, owed, places
 from .model import (
     Decision,
     Difference,
     Facts,
     Intent,
+    Kind,
     Mandate,
     Mode,
     Outcome,
@@ -28,8 +31,8 @@ from .model import (
     Rail,
     Term,
 )
-from .receipt import OUTCOME, SCHEMA, Receipt, Signer, body_for, outcome_body
-from .state import SCALE, Approval, MemoryStore, Spend, Store
+from .receipt import OUTCOME, SCHEMA, Receipt, Signer, body_for, mask, outcome_body
+from .state import SCALE, TOTALS, Approval, MemoryStore, Spend, Store
 
 PROBLEMS = ("fail", "conflict", "missing")
 
@@ -66,6 +69,10 @@ class Scrumple:
     tenant: str = "local"
     now: Callable[[], int] = clock
     on_result: Callable[[Result], None] | None = None
+    _busy: set[str] = field(default_factory=set, init=False, repr=False, compare=False)
+    _turn: threading.Condition = field(
+        default_factory=threading.Condition, init=False, repr=False, compare=False
+    )
 
     @property
     def receipts(self) -> list[Receipt]:
@@ -114,11 +121,13 @@ class Scrumple:
             d = decide(intent, terms, policy=self.policy, now=now, waived=waived)
             if not d.approved and self.mode == "enforce":
                 break
-            lifted = {f.about for f in d.findings if f.result == "waived"}
-            lifted &= set(self.policy.hold_on)
+            lifted = TOTALS  # watch mode counts what it lets through, room or no room
+            if self.mode == "enforce":
+                lifted = frozenset(f.about for f in d.findings if f.result == "waived")
+                lifted &= frozenset(self.policy.hold_on)
             try:
                 spend = self.store.reserve(
-                    self.mandate, intent, key, now, owed=owed(terms), waived=frozenset(lifted)
+                    self.mandate, intent, key, now, owed=owed(terms), waived=lifted
                 )
                 break
             except PayError as e:
@@ -143,92 +152,156 @@ class Scrumple:
         d = result.decision
         if d.verdict != "hold":
             raise PayError("not_held", "Only a held payment can be approved")
-        if by == result.intent.agent:
+        if not by.strip():
+            raise PayError("no_approver", "Say who approves this payment")
+        if by.strip().casefold() == result.intent.agent.strip().casefold():
             raise PayError("self_approval", "An agent cannot approve its own payment")
         chosen = {f.about for f in d.findings} if facts is None else set(facts)
         yes = [f for f in d.findings
                if f.result == "waived" or (f.result in PROBLEMS and f.about in chosen)]  # fmt: skip
+        if not yes:
+            raise PayError("nothing_approved", "None of these facts is holding the payment")
         self.store.approve(
             Approval(d.intent_digest, tuple(sorted({f.about for f in yes})), by, self.now(),
                      tuple(sorted({f.key for f in yes}))))  # fmt: skip
 
     def pay(self, intent: Intent) -> Result:
+        """Check, pay at most once, and record what the rail said. Safe to call again with the
+        same payment: a retry asks the rail first."""
         if self.rail is None:
             raise PayError("no_rail", "Give Scrumple a rail to pay with")
-        r, spend = self._check(intent)
-        if self.mode == "enforce" and not r.decision.approved:
-            return self._done(r)
-        # a rail forgets idempotency keys in time, so a retry asks before it pays
-        o = self._status(intent.id) if spend is None or not spend.fresh else None
-        if o is None or o.status == "failed":
-            try:
-                o = self.rail.pay(intent)
-            except Exception as e:
-                # the money may have moved: ask, and keep the reservation until someone knows
-                o = self._status(intent.id) or Outcome(
-                    intent.id, "unknown", code=type(e).__name__, at=self.now())  # fmt: skip
-        found = differences(intent, o)
-        if spend is not None:
-            self._move(o, spend)
-        return self._done(
-            Result(intent, r.decision, r.receipt, o, found, self._record(o, found)), again=True
-        )
+        rail = self.rail
+        with self._alone(intent.id):
+            r, spend = self._check(intent)
+            allowed = r.decision.approved or self.mode == "watch"
+            if not allowed:  # an earlier try may have paid, and the caller has to know
+                old = self.store.get(intent.id)
+                if old and old.state != "released" and old.digest == r.decision.intent_digest:
+                    spend = replace(old, fresh=False)
+            o = None
+            if (allowed or spend) and not (spend and spend.fresh):
+                # a rail forgets idempotency keys in time, so a retry asks before it pays
+                o = self._status(intent.id)
+                lost = o is None or o.status in ("failed", "voided", "unknown")
+                if spend and (o is None or (lost and spend.state == "spent")):
+                    o = self._told(spend) or o  # the rail has forgotten it, and we have not
+            if allowed and (o is None or o.status == "failed"):
+                o = self._hear(intent.id, lambda: rail.pay(intent)) or Outcome(
+                    intent.id, "unknown", at=self.now())  # fmt: skip
+                if o.status == "unknown":
+                    # the money may have moved: ask, and keep the reservation until someone knows
+                    later = self._status(intent.id)
+                    o = later if later is not None and later.status != "unknown" else o
+            if o is not None:
+                found = differences(intent, o)
+                if spend is not None:
+                    self._move(o, spend)
+                r = Result(intent, r.decision, r.receipt, o, found, self._record(o, found))
+        return self._done(r, again=r.outcome is not None)
 
     def settle(self, o: Outcome) -> Receipt:
         """Record the rail's word and sign it. Call it again when an unknown payment is
         resolved, a card authorization is captured or money comes back."""
         spend = self.store.get(o.intent)
-        if spend is None:
-            raise PayError("unknown_intent", "Nothing was reserved for this payment")
-        self._move(o, spend)
-        return self._record(o, differences(spend, o))
+        if spend is not None:
+            self._move(o, spend)
+            return self._record(o, differences(spend, o))
+        for r in reversed(self.store.receipts(o.intent)):
+            if r.body.get("mode") == "watch":  # let through without room in the budget
+                return self._record(o, differences(parse(Intent, r.body["intent"]), o))
+        raise PayError("unknown_intent", "Nothing was reserved for this payment")
 
     def void(self, intent_id: str) -> Receipt:
         """Give back the budget of an approved payment that was never sent. With a rail, the
-        rail is asked first. Without one this trusts the caller, and `reconcile` finds a lie."""
-        seen = self._status(intent_id) if self.rail is not None else None
-        if seen is not None and seen.status not in ("failed", "voided"):
-            raise PayError("already_sent", f"The rail says {seen.status}, so it cannot be voided")
-        return self.settle(Outcome(intent_id, "voided", at=self.now()))
+        rail is asked first, and a `pay` running in this process is waited for. Another process
+        that is sending it right now cannot be seen: its budget is free until that `pay`
+        returns. Without a rail this trusts the caller, and `reconcile` finds a lie."""
+        with self._alone(intent_id):
+            seen = self._status(intent_id) if self.rail is not None else None
+            if seen is not None and seen.status not in ("failed", "voided"):
+                text = f"The rail says {seen.status}, so it cannot be voided"
+                if seen.status == "unknown":
+                    text = "The rail cannot say whether it was sent, so it cannot be voided yet"
+                raise PayError("already_sent", text)
+            return self.settle(Outcome(intent_id, "voided", at=self.now()))
 
     def refund(self, intent_id: str, amount_minor: int | None = None) -> Outcome:
         """Ask the rail to return money: all that is left, or part. The budget gets it back
         once the rail says `refunded`. Repeating a refund that timed out is safe."""
-        s = self.store.get(intent_id)
-        if self.rail is None or s is None or s.state != "spent":
-            raise PayError("nothing_to_refund", "No money is known to have moved for this payment")
-        amount = s.net_minor if amount_minor is None else amount_minor
-        if not 1 <= amount <= s.net_minor:
-            raise PayError("refund_amount", f"Between 1 and {s.net_minor} can still be refunded")
-        try:
+        with self._alone(intent_id):
+            s, rail = self.store.get(intent_id), self.rail
+            if rail is None or s is None or s.state != "spent":
+                raise PayError("nothing_to_refund", "We know of no money sent for this payment")
+            left = s.net_minor
+            amount = left if amount_minor is None else amount_minor
+            if not 1 <= amount <= left:
+                most = money(left, s.currency, s.scale)
+                raise PayError("refund_amount", f"At most {most} can still be refunded")
             # the key names this refund by what had come back before it, so a retry repeats it
-            o = self.rail.refund(intent_id, amount, f"{intent_id}:refund:{s.refunded_minor}")
+            key = f"{intent_id}:refund:{s.refunded_minor}"
+            o = self._hear(intent_id, lambda: rail.refund(intent_id, amount, key))
+            if o is None:
+                return Outcome(intent_id, "unknown", at=self.now())
+            if o.status == "refunded":
+                self.settle(o)
+            return o
+
+    @contextmanager
+    def _alone(self, intent_id: str) -> Iterator[None]:
+        """One call at a time for one payment, so `void` never runs inside its `pay`."""
+        with self._turn:
+            self._turn.wait_for(lambda: intent_id not in self._busy)
+            self._busy.add(intent_id)
+        try:
+            yield
+        finally:
+            with self._turn:
+                self._busy.discard(intent_id)
+                self._turn.notify_all()
+
+    def _hear(self, intent_id: str, ask: Callable[[], Outcome | None]) -> Outcome | None:
+        """The rail's answer, under our id. Any exception means we do not know."""
+        try:
+            o = ask()
         except Exception as e:
             return Outcome(intent_id, "unknown", code=type(e).__name__, at=self.now())
-        if o.status == "refunded":
-            self.settle(o)
-        return o
+        return o if o is None or o.intent == intent_id else replace(o, intent=intent_id)
 
     def _status(self, intent_id: str) -> Outcome | None:
         assert self.rail is not None
-        try:
-            return self.rail.status(intent_id)
-        except Exception as e:
-            return Outcome(intent_id, "unknown", code=type(e).__name__, at=self.now())
+        rail = self.rail
+        return self._hear(intent_id, lambda: rail.status(intent_id))
+
+    def _told(self, s: Spend) -> Outcome | None:
+        """What we last heard, if it was that the payment had reached the rail."""
+        spent = s.state == "spent"
+        for r in reversed(self.store.receipts(s.intent)):
+            if r.body["schema"] != OUTCOME:
+                continue
+            o = parse(Outcome, r.body["outcome"])
+            if o.status in (("succeeded", "refunded") if spent else ("authorized", "pending")):
+                return o
+            if not spent:
+                return None
+        if not spent:
+            return None
+        return Outcome(s.intent, "succeeded", s.amount_minor, s.currency, s.account, at=s.at)
 
     def _move(self, o: Outcome, s: Spend) -> None:
         if o.status == "succeeded":
-            same = o.currency in ("", s.currency)
-            # an amount in another currency cannot be counted here; `differences` reports it
-            amount = o.amount_minor if same else s.approved_minor
-            self.store.commit(o.intent, amount, self.now())
+            # without an amount we can count, what was set aside stays counted; `differences`
+            # reports it
+            told = o.amount_minor > 0 and o.currency in ("", s.currency)
+            self.store.commit(o.intent, o.amount_minor if told else s.amount_minor, self.now())
         elif o.status == "refunded":
             self.store.refund(o.intent, o.amount_minor)
         elif o.status in ("failed", "voided"):
             self.store.release(o.intent)
 
     def _record(self, o: Outcome, found: tuple[Difference, ...]) -> Receipt:
-        """Sign an outcome, once: hearing the same thing again returns the same receipt."""
+        """Sign an outcome, once: hearing the same thing again, at whatever time, returns the
+        same receipt. A rail that gives no time gets ours: `reconcile` counts from it."""
+        o = o if o.at else replace(o, at=self.now())
         past = self.store.receipts(o.intent)
         decision = next((r.digest for r in reversed(past) if r.body["schema"] == SCHEMA), None)
         last = next((r for r in reversed(past) if r.body["schema"] == OUTCOME), None)
@@ -239,7 +312,7 @@ class Scrumple:
 
         if last is not None:
             shown = outcome_body(o, found, decision=None, tenant="", seq=0, prev="")
-            if last.body["outcome"] == shown["outcome"]:
+            if {**last.body["outcome"], "at": o.at} == shown["outcome"]:
                 return last
         return self.store.append(make)
 
@@ -255,18 +328,27 @@ def differences(approved: Intent | Spend, o: Outcome) -> tuple[Difference, ...]:
         return ()
     a = approved
     want, name = (a.approved_minor, a.intent) if isinstance(a, Spend) else (a.amount_minor, a.id)
-    got, ref = o.currency or a.currency, o.rail_ref or ""
+    got, took = o.currency or a.currency, o.amount_minor
     out = []
+
+    def add(kind: Kind, text: str, amount: int = took) -> None:
+        # the scale is the payment's: it says nothing about another currency
+        scale = a.scale if got == a.currency else None
+        out.append(Difference(kind, text, name, o.rail_ref or "", amount, got, scale))
+
+    if isinstance(a, Spend) and a.state == "released" and o.status == "succeeded":
+        add("not_approved", "This payment was recorded as voided or failed, and then money moved")
     if got != a.currency:
-        out.append(Difference("wrong_currency", f"The rail used {got}, not {a.currency}",
-                              name, ref, o.amount_minor, got))  # fmt: skip
-    elif o.amount_minor != want:
-        out.append(Difference(
-            "more_than_approved" if o.amount_minor > want else "less_than_approved",
-            f"The rail took {money(o.amount_minor, got, a.scale)}; "
-            f"the decision was for {money(want, a.currency, a.scale)}",
-            name, ref, o.amount_minor - want, got))  # fmt: skip
-    if o.account is not None and a.account is not None and o.account != a.account:
-        out.append(Difference("wrong_account", "The money went to a different account",
-                              name, ref, o.amount_minor, got))  # fmt: skip
+        add("wrong_currency", f"The rail used {got}, not {a.currency}")
+    elif took != want:
+        kind: Kind = "more_than_approved" if took > want else "less_than_approved"
+        add(kind, f"The rail took {money(took, got, a.scale)}; "
+                  f"the decision was for {money(want, got, a.scale)}", took - want)  # fmt: skip
+    if o.account and a.account and not same_account(o.account, a.account):
+        add("wrong_account", "The money went to a different account")
     return tuple(out)
+
+
+def same_account(a: str, b: str) -> bool:
+    """Whether two references can be one account when either may be masked."""
+    return a == b or mask(a) == b or a == mask(b)

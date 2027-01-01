@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Sequence
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from .. import Facts, Mandate, Scrumple, Signer, SqliteStore
+from .. import Facts, Mandate, Result, Scrumple, Signer, SqliteStore, money
 from ..model import Mode
+
+log = logging.getLogger("scrumple")
 
 
 def local(
@@ -26,7 +29,16 @@ def local(
     folder = Path(home)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     return Scrumple(mandate, facts=facts, mode=mode, signer=Signer(_key(folder / "sandbox.key")),
-                    store=SqliteStore(folder / "payments.db"))  # fmt: skip
+                    store=SqliteStore(folder / "payments.db"), on_result=_tell)  # fmt: skip
+
+
+def _tell(r: Result) -> None:
+    """Say on the program's own log what was stopped, or would have been."""
+    d, i = r.decision, r.intent
+    if not d.approved:
+        what = f"{money(i.amount_minor, i.currency)} to {i.payee}"
+        went = " Watch mode let it through." if r.outcome else ""
+        log.warning("scrumple: %s %s. %s.%s", d.verdict, what, ". ".join(d.reasons), went)
 
 
 def _key(path: Path) -> Ed25519PrivateKey:
