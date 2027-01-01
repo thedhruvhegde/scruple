@@ -1,8 +1,22 @@
 # Leases: thousands of small payments, one budget
 
-An agent that pays per API call cannot wait for a full check each time. A lease settles the risk once. It sets aside part of a mandate's budget, for named payees, up to a fixed amount for each payment, for at most ten minutes. The holder then approves each payment in memory. Read [the core](CORE.md) first.
+An agent that pays for every API call should not wait for a full check each time. A lease does the check once, for many payments. It sets aside part of a budget, for named payees, up to a fixed amount for each payment, for at most ten minutes. After that, each payment is approved in memory. Read [the core](CORE.md) first.
 
-Use a lease for many small payments to payees you already know. Invoices, new payees, wires and instant transfers need the full decision. `path_for(intent, lease)` tells you which way to send a payment.
+Five words used here:
+
+- **Mandate**: what the owner allows the agent to spend. Its total is the budget.
+- **Authority**: the code that keeps the budget in a database and grants leases.
+- **Holder**: the one process that spends a lease.
+- **Rail**: whatever moves the money, such as a card or a stablecoin.
+- **Unit**: the smallest amount in a lease. With `scale=2`, 100 units are one cent.
+
+## Do you need one?
+
+Use a lease when one caller makes many small payments, one after another, to payees you already know. Invoices, new payees, wires and instant transfers need the full decision. Do not lease to a supplier who also sends you bills: a bill paid through the lease could be paid again under its own number. `path_for(intent, lease)` tells you which way to send a payment.
+
+If many payments wait at the same moment next to one database, deciding them together in one transaction is simpler, and every approval is then on disk.
+
+In our test of 20,000 payments a second, the median approval took 5.1 microseconds and the 99.9th percentile 1.2 milliseconds, counted from when each payment was due. Its signed record was on disk after a median of 4.3 milliseconds. That was one shared machine with 4 cores, no network and no real money. [The paper](../paper/leases/leases.pdf) has the method, the proof and the comparisons.
 
 ## An example
 
@@ -28,7 +42,7 @@ lease = authority.grant("m1", holder_key=holder.public, payees={"weather": "0x00
                         limit_minor=100, per_payment=500, scale=2)
 spender = LocalSpender(lease, holder, authority_key=authority.signer.public, source=authority,
                        log=Batcher(holder, "worker-1", FileSink(folder / "worker-1.log")))
-spender.start()  # refills, signing and revocation, in a thread
+spender.start()  # a thread that fetches the next lease, signs the log and notices a revocation
 
 answer = spender.spend("weather", 12, "call-1")  # 0.0012 USD: units are 100 times smaller than a cent
 print(isinstance(answer, Ticket), answer.fresh)
@@ -55,16 +69,17 @@ If your rail takes an `Intent`, pass the same one to `spend_intent` and to the r
 
 ## What you must run
 
-- **Reclaim lost leases.** Every minute or so, call `authority.reclaim(lease, charged)` for each of `authority.overdue()`. `charged` is the rail's own total, once it is final. Without it the whole lease counts as spent.
+- **Reclaim lost leases.** If a holder crashes, its money stays set aside until you act. Every minute or so, call `authority.reclaim(lease, charged)` for each of `authority.overdue()`. `charged` is the rail's own total, once it is final. Without it the whole lease counts as spent.
 - **Keep the list of leases.** Pass `leases=` a mapping that lasts. Otherwise a crash of the authority's process leaves money set aside that nobody can name.
 - **Give every change of a mandate a new version.** Holders then move to the new terms at their next `tick`. To revoke, return None for it.
-- **Put the same limit on the rail.** `scruple.pay.lease_rails` has the settings for an x402 deposit, an MPP session and a card.
+- **End a lease with `close` or `reclaim`.** `Scrumple.void` refuses a lease, because the holder may have spent its money already.
+- **Put the same limit on the rail.** `scruple.pay.lease_rails` has the settings for an x402 deposit, a Machine Payments Protocol (MPP) session and a card. x402 and MPP are protocols for payments by software.
 
 ## What holds, and when it does not
 
 Payments never pass the mandate's total while these are true:
 
-1. A lease is live in one process. With k copies of a lease of size g, up to (k - 1) * g more can be spent. A fork is noticed. A copied container is noticed only when the copies close.
+1. A lease is live in one process. If k copies of a lease of size g run, up to (k - 1) * g more can be spent. A fork is noticed, and the child's copy stops. A copied container is noticed only when the copies close.
 2. The rail takes no more than was approved.
 3. One approval leads to at most one charge.
 4. The holder reports all that it used, or you give the rail's total to `close`.
