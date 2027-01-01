@@ -3,11 +3,13 @@
 Standard library plus `cryptography`, and only relative imports, because this package is
 also shipped on its own as the SDK (`import scrumple`)."""
 
-from .canon import canonical, digest
+from .canon import canonical, card_number, digest, parse, plain
 from .client import Result, Scrumple, differences
 from .decide import AUTHORITY, decide, mandate_terms, money
 from .model import (
+    BankEntry,
     Decision,
+    Difference,
     Facts,
     Finding,
     Intent,
@@ -20,11 +22,61 @@ from .model import (
     Term,
 )
 from .receipt import Receipt, Signer, verify, verify_chain
+from .reconcile import reconcile
+from .records import Account, Book, Credit, Goods, Invoice, Order, Paid, Payee
+from .remote import RemoteScrumple
+from .sqlite import SqliteStore
 from .state import Approval, MemoryStore, Spend, Store
+from .statement import Inbox, Speaker, Statement, Subject, Trust
 
 __all__ = [
-    "AUTHORITY", "Approval", "Decision", "Facts", "Finding", "Intent", "Line", "Mandate",
-    "MemoryStore", "Outcome", "PayError", "Policy", "Rail", "Receipt", "Result", "Scrumple",
-    "Signer", "Spend", "Store", "Term", "canonical", "decide", "differences", "digest",
-    "mandate_terms", "money", "verify", "verify_chain",
-]  # fmt: skip
+    "AUTHORITY",
+    "Account",
+    "Approval",
+    "BankEntry",
+    "Book",
+    "Credit",
+    "Decision",
+    "Difference",
+    "Facts",
+    "Finding",
+    "Goods",
+    "Inbox",
+    "Intent",
+    "Invoice",
+    "Line",
+    "Mandate",
+    "MemoryStore",
+    "Order",
+    "Outcome",
+    "Paid",
+    "PayError",
+    "Payee",
+    "Policy",
+    "Rail",
+    "Receipt",
+    "RemoteScrumple",
+    "Result",
+    "Scrumple",
+    "Signer",
+    "Speaker",
+    "Spend",
+    "SqliteStore",
+    "Statement",
+    "Store",
+    "Subject",
+    "Term",
+    "Trust",
+    "canonical",
+    "card_number",
+    "decide",
+    "differences",
+    "digest",
+    "mandate_terms",
+    "money",
+    "parse",
+    "plain",
+    "reconcile",
+    "verify",
+    "verify_chain",
+]

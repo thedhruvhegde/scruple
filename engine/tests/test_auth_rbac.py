@@ -240,6 +240,9 @@ def test_role_table() -> None:
         Role.APPROVER: {P.READ, P.APPROVE},
         Role.RISK_ADMIN: {P.READ, P.APPROVE, P.ADMIN},
         Role.AUDITOR: {P.READ},
+        Role.AGENT: {P.READ, P.AUTHORIZE},
+        Role.RECORDS: {P.READ, P.RECORDS},
+        Role.BANK_FEED: {P.READ, P.BANK},
     } == ROLE_PERMISSIONS
     for perms in ROLE_PERMISSIONS.values():
         check_separation(perms)  # no role breaks separation of duties alone
@@ -285,6 +288,12 @@ def test_one_key_cannot_propose_and_approve(roles: Any, scopes: Any) -> None:
     keys = ApiKeyService(SQLiteStorage(":memory:"), params=FAST, permissions_for=key_permissions)
     with pytest.raises(SeparationOfDutiesError):
         keys.create("both-hats", scopes, "local-admin", roles=roles)
+
+
+@pytest.mark.parametrize("other", [P.APPROVE, P.ADMIN, P.RECORDS, P.BANK])
+def test_a_key_that_pays_cannot_also_decide_or_supply_the_evidence(other: P) -> None:
+    with pytest.raises(SeparationOfDutiesError):
+        check_separation({P.READ, P.AUTHORIZE, other})
 
 
 def test_a_stored_key_that_breaks_separation_does_not_authenticate() -> None:

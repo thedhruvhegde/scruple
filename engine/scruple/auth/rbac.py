@@ -6,6 +6,9 @@
     approver     read, approve               a named human approver
     risk_admin   read, approve, admin        model risk: approvals, keys, policy
     auditor      read                        read-only review, audit verification
+    agent        read, authorize             an agent that pays (scruple.net)
+    records      read, records               the system that holds suppliers and orders
+    bank_feed    read, bank                  the system that sends bank entries
 
 A credential carries roles, scopes (permissions named directly) or both. Roles
 alone grant their permissions; scopes alone grant themselves; both grant the
@@ -16,7 +19,10 @@ Separation of duties, on top of the gate's own rule (the owner, proposer and age
 of a rule can never approve it, `scruple.gate.approval` and `AgentGate.approve`):
 no single credential may hold both `propose` and `approve`. Key creation refuses
 it and a token that grants both is refused, so the identity that registers rules
-and the identity that activates them are always different credentials.
+and the identity that activates them are always different credentials. In the same way
+an agent that holds `authorize` can never hold `approve`, `admin`, `records` or `bank`:
+it does not say yes to its own payment, set its own limits, write the record it is
+checked against or report the bank's word.
 
 Role names and their grants are configuration of this engine, not a statement of
 what any institution requires (ASSUMPTION).
@@ -38,6 +44,9 @@ class Role(StrEnum):
     APPROVER = "approver"
     RISK_ADMIN = "risk_admin"
     AUDITOR = "auditor"
+    AGENT = "agent"
+    RECORDS = "records"
+    BANK_FEED = "bank_feed"
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -46,9 +55,15 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.APPROVER: frozenset({P.READ, P.APPROVE}),
     Role.RISK_ADMIN: frozenset({P.READ, P.APPROVE, P.ADMIN}),
     Role.AUDITOR: frozenset({P.READ}),
+    Role.AGENT: frozenset({P.READ, P.AUTHORIZE}),
+    Role.RECORDS: frozenset({P.READ, P.RECORDS}),
+    Role.BANK_FEED: frozenset({P.READ, P.BANK}),
 }
 
-CONFLICTING: tuple[frozenset[Permission], ...] = (frozenset({P.PROPOSE, P.APPROVE}),)
+CONFLICTING: tuple[frozenset[Permission], ...] = (
+    frozenset({P.PROPOSE, P.APPROVE}),
+    *(frozenset({P.AUTHORIZE, p}) for p in (P.APPROVE, P.ADMIN, P.RECORDS, P.BANK)),
+)
 
 
 class SeparationOfDutiesError(ValueError):

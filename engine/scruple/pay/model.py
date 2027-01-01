@@ -29,7 +29,24 @@ Value = int | str | bool | tuple[str, ...]
 Verdict = Literal["approve", "hold", "stop"]
 Result = Literal["ok", "fail", "conflict", "missing", "ignored", "waived"]
 Mode = Literal["watch", "enforce"]
-Status = Literal["pending", "authorized", "succeeded", "failed", "unknown", "refunded"]
+Status = Literal["pending", "authorized", "succeeded", "failed", "unknown", "refunded", "voided"]
+Kind = Literal[
+    "more_than_approved",
+    "less_than_approved",
+    "wrong_account",
+    "wrong_currency",
+    "charged_twice",
+    "not_charged",
+    "refund_missing",
+    "not_approved",  # money moved for a payment that was held or stopped
+    "no_receipt",  # money moved and nobody asked: an agent went around the check
+]
+# names the core works out itself, so a payment may not state them in `Intent.facts`
+COMPUTED = frozenset({
+    "id", "agent", "mandate", "amount", "amount_minor", "currency", "payee", "account", "rail",
+    "method", "purpose", "reference", "lines", "item", "quantity", "plan", "extras", "category",
+    "made_at", "owed",
+})  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +57,10 @@ class Line:
     quantity: int = 1
     unit_minor: int | None = None
     text: str = ""
+
+    def __post_init__(self) -> None:
+        if self.quantity < 1:
+            raise PayError("bad_line", "Each line needs a quantity of at least 1")
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +85,12 @@ class Intent:
     category: str | None = None  # merchant category code
     made_at: int = 0
     facts: Mapping[str, Value] = field(default_factory=dict)  # extra values to compare
+    scale: int | None = None  # decimals in `amount_minor`; None: the currency's usual ones
+
+    def __post_init__(self) -> None:
+        if said := COMPUTED & set(self.facts):
+            names = ", ".join(sorted(said))
+            raise PayError("reserved_fact", f"Set {names} on the payment itself, not in facts")
 
     def bound(self) -> Intent:
         """The part an approval and a receipt are tied to. The time it was made and the
@@ -71,11 +98,14 @@ class Intent:
         return replace(self, made_at=0, purpose="")
 
     def values(self) -> dict[str, Value]:
-        """Every fact about this payment, by the name a `Term` uses in `about`."""
+        """Every fact about this payment, by the name a `Term` uses in `about`. `item` is a
+        tuple when the lines differ, and `decide` then checks every one. `quantity` is the
+        total. `owed` is the amount again, so a record can state the full sum due and leave
+        the store to take off what was already paid."""
         v: dict[str, Value] = {
             "amount": self.amount_minor, "currency": self.currency, "payee": self.payee,
             "rail": self.rail, "plan": self.plan, "extras": tuple(sorted(self.extras)),
-            "agent": self.agent, "made_at": self.made_at,
+            "agent": self.agent, "made_at": self.made_at, "owed": self.amount_minor,
         }  # fmt: skip
         if self.account is not None:
             v["account"] = self.account
@@ -85,8 +115,10 @@ class Intent:
             v["reference"] = self.reference
         if self.category is not None:
             v["category"] = self.category
-        if len(self.lines) == 1:
-            v["item"], v["quantity"] = self.lines[0].item, self.lines[0].quantity
+        if self.lines:
+            items = tuple(sorted({x.item for x in self.lines}))
+            v["item"] = items if len(items) > 1 else items[0]
+            v["quantity"] = sum(x.quantity for x in self.lines)
         for key, value in self.facts.items():
             v.setdefault(key, value)
         return v
@@ -108,13 +140,15 @@ class Term:
 
 @dataclass(frozen=True, slots=True)
 class Finding:
-    """What comparing one term, or one missing fact, showed."""
+    """What comparing one term, or one missing fact, showed. A problem has a `key` made from
+    the term behind it, so an approval covers that problem and not a later, different one."""
 
     about: str
     result: Result
     source: Source | None = None
     ref: str = ""
     text: str = ""
+    key: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +174,7 @@ class Mandate:
     blocked_categories: tuple[str, ...] = ()
     plans: tuple[str, ...] = ("once",)
     version: int = 1
+    scale: int | None = None  # decimals in every amount here; a payment must use the same
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,7 +190,7 @@ class Policy:
             r: ("account",) for r in ("ach", "rtp", "fednow", "wire", "sepa", "stablecoin")
         }
     )
-    hold_on: tuple[str, ...] = ("approval", "payments", "reference")
+    hold_on: tuple[str, ...] = ("approval", "payments", "reference", "records")
     on_missing: Literal["hold", "stop", "approve"] = "hold"
 
 
@@ -187,7 +222,9 @@ class Decision:
 
 @dataclass(frozen=True, slots=True)
 class Outcome:
-    """What a rail says happened. `unknown` is a real answer: a timeout is not a failure."""
+    """What a rail says happened. `unknown` is a real answer: a timeout is not a failure.
+    With `refunded`, `amount_minor` is the total returned so far, not the last refund; an ACH
+    return is a refund of the full amount. `voided`: approved, and never sent."""
 
     intent: str
     status: Status
@@ -198,6 +235,37 @@ class Outcome:
     code: str | None = None  # the rail's own response or return code
     at: int = 0
     raw: Mapping[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class Difference:
+    """Something the bank or rail did that the decision does not explain. `amount_minor` is
+    the money at stake: above zero when too much left, below zero when too little did."""
+
+    kind: Kind
+    text: str
+    intent: str | None = None
+    ref: str = ""  # the bank entry or rail reference that showed it
+    amount_minor: int = 0
+    currency: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class BankEntry:
+    """One line of a bank or card feed. Money out is above zero, money back is below. Only
+    `posted` lines count as money that moved."""
+
+    id: str
+    amount_minor: int
+    currency: str
+    at: int
+    account: str | None = None
+    intent: str | None = None  # when the rail carried our id through
+    rail_ref: str | None = None
+    reference: str | None = None
+    payee: str | None = None
+    text: str = ""
+    status: Literal["posted", "pending", "failed"] = "posted"
 
 
 @runtime_checkable
@@ -211,7 +279,8 @@ class Facts(Protocol):
 class Rail(Protocol):
     """Something that moves money. `pay` must be idempotent on `intent.id`, and `status`
     must answer for an intent whose `pay` call timed out: None only when the rail is sure it
-    has no such payment, an `unknown` outcome when it cannot tell."""
+    has no such payment, an `unknown` outcome when it cannot tell. `refund` is idempotent on
+    `key` and answers `refunded` with the total returned so far."""
 
     name: str
 

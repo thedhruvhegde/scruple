@@ -8,6 +8,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from scruple.guard.certify import cp_lower_exact
 from scruple.rating import method as m
 from scruple.rating.compose import compose_rating
 from scruple.rating.models import Rating
@@ -99,6 +100,21 @@ def test_bounds_without_evidence_are_maximally_pessimistic() -> None:
     assert m.lower(0, 0) == 0.0 and m.upper(0, 0) == 1.0
     with pytest.raises(ValueError):
         m.lower(5, 3)
+
+
+def test_many_clean_tries_never_show_a_rate_of_zero() -> None:
+    assert m.upper_exact(0, 100_000) == pytest.approx(1 - 0.05 ** (1 / 100_000), rel=1e-6)
+    assert m.upper(0, 100_000) == pytest.approx(3e-5, rel=0.01)
+    assert 0 < m.upper(0, 1_000_000) < m.upper(0, 100_000)
+    assert m.upper(0, 100) == 0.0295 and m.upper(7, 7) == 1.0
+
+
+def test_displayed_bounds_are_the_ones_method_1_0_published() -> None:
+    for n in range(1, 301, 13):
+        for bad in range(n + 1):
+            old = round(1.0 - round(cp_lower_exact(n - bad, n, m.ALPHA), 4), 4)
+            assert m.upper(bad, n) == old
+            assert abs(m.upper_exact(bad, n) - old) <= 1.0001e-4
 
 
 @given(st.integers(1, 400), st.data())

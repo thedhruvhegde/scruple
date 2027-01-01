@@ -8,7 +8,7 @@
     {
       "name": "scruple",
       "source": "./claude-code",
-      "description": "Run the scruple gate and play synthetic dispute episodes from Claude Code."
+      "description": "Check and test agent payments, run the scruple gate and play synthetic dispute episodes from Claude Code."
     }
   ]
 }

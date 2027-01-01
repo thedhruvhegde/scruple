@@ -9,6 +9,7 @@ import pytest
 
 from scruple.pay import (
     Intent,
+    Line,
     Mandate,
     Outcome,
     PayError,
@@ -17,6 +18,9 @@ from scruple.pay import (
     Term,
     decide,
     digest,
+    money,
+    parse,
+    plain,
     verify,
     verify_chain,
 )
@@ -45,6 +49,7 @@ class FakeRail:
     def __init__(self, timeout: bool = False, takes: int = 0) -> None:
         self.paid: dict[str, Outcome] = {}
         self.timeout, self.takes, self.calls = timeout, takes, 0
+        self.refunds: dict[str, int] = {}
 
     def pay(self, i: Intent) -> Outcome:
         self.calls += 1
@@ -58,7 +63,8 @@ class FakeRail:
         return None if self.timeout else self.paid.get(intent_id)
 
     def refund(self, intent_id: str, amount_minor: int, key: str) -> Outcome:
-        raise NotImplementedError
+        was = self.refunds.setdefault(key, sum(self.refunds.values()) + amount_minor)
+        return Outcome(intent_id, "refunded", was)
 
 
 def client(rail: FakeRail | None = None, m: Mandate = M, **k: object) -> Scrumple:
@@ -161,7 +167,7 @@ def test_watch_mode_records_but_never_blocks() -> None:
 
 def test_the_rail_taking_more_is_reported() -> None:
     r = client(FakeRail(takes=500)).pay(intent())
-    assert r.differences and "105.00" in r.differences[0]
+    assert r.differences and "105.00" in r.differences[0].text
 
 
 def test_receipts_chain_and_show_edits() -> None:
@@ -232,3 +238,134 @@ def test_receipts_hide_the_account_and_say_what_was_confirmed() -> None:
     assert "US1" not in str(r.receipt.to_dict()["body"]["intent"])
     assert set(r.decision.confirmed) >= {"payee", "account"}
     assert "amount" not in r.decision.confirmed  # only limited, never stated by a record
+
+
+def test_authorizing_sets_the_money_aside_and_void_gives_it_back() -> None:
+    c = client(m=replace(M, total_minor=15_000))
+    assert c.authorize(intent()).decision.approved
+    assert c.authorize(intent("p2")).decision.verdict == "stop"
+    c.void("p1")
+    assert c.pay(intent("p2")).paid
+    with pytest.raises(PayError, match="cannot be voided"):
+        c.void("p2")
+
+
+def test_money_that_moved_after_a_void_still_counts() -> None:
+    c = client(m=replace(M, total_minor=15_000))
+    c.authorize(intent())
+    c.void("p1")
+    c.settle(Outcome("p1", "succeeded", 10_000, "USD"))
+    assert c.authorize(intent("p2")).decision.verdict == "stop"
+
+
+def test_refunds_return_budget_and_the_same_invoice_can_be_paid_again() -> None:
+    c = client(m=replace(M, total_minor=15_000))
+    c.pay(intent(reference="INV-1"))
+    assert c.pay(intent("p2", reference="inv 1")).decision.verdict == "stop"
+    assert c.refund("p1", 4_000).amount_minor == 4_000
+    assert c.refund("p1").amount_minor == 10_000
+    with pytest.raises(PayError):
+        c.refund("p1", 1)
+    assert c.pay(intent("p2", reference="INV-1")).paid
+
+
+def test_a_mixed_cart_cannot_be_described_as_one_thing() -> None:
+    with pytest.raises(PayError) as e:
+        intent(facts={"item": "paper"})
+    assert e.value.code == "reserved_fact"
+    paper = Term("item", "is", "paper", "record", "order 1")
+    terms = [PAYEE, ACCOUNT, Term("amount", "at_most", 10**6, "policy"), paper]
+    cart = (Line("paper"), Line("gift card"))
+    assert decide(intent(lines=cart), terms, now=NOW).verdict == "stop"
+    assert decide(intent(lines=(Line("paper", 2), Line("paper"))), terms, now=NOW).approved
+
+
+def test_an_approval_covers_the_problem_that_was_seen_and_no_other() -> None:
+    claims = [Term("payee", "is", "s2", "bank", "feed")]
+    c = client()
+    c.facts = [Book(PAYEE, ACCOUNT), type("F", (), {"terms": lambda _, i: tuple(claims)})()]
+    r = c.pay(intent())
+    assert r.decision.verdict == "hold"
+    c.approve(r, "dana")
+    claims[0] = replace(claims[0], value="s3")
+    assert c.pay(intent()).decision.verdict == "hold"
+    claims[0] = replace(claims[0], value="s2")
+    paid = c.pay(intent())
+    assert paid.paid and paid.receipt.body["approved_by"] == "dana"
+
+
+def test_instalments_stop_at_what_is_owed() -> None:
+    c = client()
+    c.facts = [Book(PAYEE, ACCOUNT, Term("owed", "at_most", 25_000, "record", "INV-1"))]
+    assert c.pay(intent("a", reference="INV-1")).paid
+    d = c.pay(intent("b", 20_000, reference="INV-1")).decision
+    assert d.verdict == "stop" and d.suggested_minor == 15_000 and "150.00" in d.reasons[0]
+    assert c.pay(intent("b2", 15_000, reference="INV-1")).paid
+    assert "in full" in c.pay(intent("c", 1, reference="INV-1")).decision.reasons[0]
+
+
+def test_the_outcome_has_its_own_receipt_in_the_same_chain() -> None:
+    c = client(FakeRail(takes=500))
+    r = c.pay(intent())
+    assert r.settled is not None and r.settled.body["decision"] == r.receipt.digest
+    assert r.settled.body["differences"][0]["kind"] == "more_than_approved"
+    assert c.settle(Outcome("p1", "succeeded", 10_500, "USD", "US1")) == r.settled
+    assert [x.body["seq"] for x in c.receipts] == [0, 1]
+    assert verify_chain(c.receipts, c.signer.public) is None
+
+
+def test_records_that_cannot_be_read_hold_the_payment() -> None:
+    c = client()
+    c.facts = [*c.facts, type("Orders", (), {"terms": lambda _, i: 1 // 0})()]
+    d = c.pay(intent()).decision
+    assert d.verdict == "hold" and "could not read Orders" in d.reasons[0]
+
+
+def test_a_count_limit_a_person_lifted_is_lifted_when_reserving_too() -> None:
+    c = client(m=replace(M, max_payments=1))
+    c.pay(intent())
+    r = c.pay(intent("p2"))
+    assert r.decision.verdict == "hold"
+    c.approve(r, "dana")
+    assert c.pay(intent("p2")).paid
+
+
+def test_input_from_outside_is_read_strictly() -> None:
+    i = intent(lines=(Line("paper", 2, 50),), extras=("gift",), facts={"site": "A"})
+    assert parse(Intent, plain(i)) == i
+    for change in ({"x": 1}, {"amount_minor": True}, {"amount_minor": 2**60}, {"plan": None}):
+        with pytest.raises(PayError) as e:
+            parse(Intent, {**plain(i), **change})
+        assert e.value.code == "bad_input"
+    with pytest.raises(PayError, match="card number"):
+        client().authorize(intent(purpose="card 4242 4242 4242 4242"))
+
+
+def test_units_must_match_the_mandate_and_are_shown_as_they_are() -> None:
+    d = client().pay(intent(scale=6)).decision
+    assert d.verdict == "stop" and "different units" in " ".join(d.reasons)
+    tiny = client(m=replace(M, scale=6)).pay(intent(amount=1_200, scale=6))
+    assert tiny.paid
+    shown = [money(1_234, "KWD"), money(500, "ISK"), money(42_000_000, "USDC"), money(-5, "USD")]
+    assert shown == ["1.234 KWD", "500 ISK", "42.000000 USDC", "-0.05 USD"]
+
+
+def test_a_second_word_from_the_rail_cannot_free_budget() -> None:
+    c = client(m=replace(M, total_minor=15_000))
+    c.pay(intent())
+    with pytest.raises(PayError, match="cannot go down"):
+        c.settle(Outcome("p1", "succeeded", 1, "USD"))
+    assert c.authorize(intent("p2")).decision.verdict == "stop"
+
+
+def test_a_late_settlement_counts_from_when_the_money_moved() -> None:
+    at = [NOW]
+    c = Scrumple(replace(M, period_ms=1_000, total_minor=15_000), FakeRail(),
+                 [Book(PAYEE, ACCOUNT)], now=lambda: at[0])  # fmt: skip
+    c.authorize(intent())
+    at[0] += 900
+    c.settle(Outcome("p1", "succeeded", 10_000, "USD"))
+    at[0] += 500
+    assert c.authorize(intent("p2")).decision.verdict == "stop"
+    at[0] += 600
+    assert c.authorize(intent("p2")).decision.approved

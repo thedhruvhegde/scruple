@@ -16,9 +16,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from .canon import canonical, digest, plain
-from .model import Decision, Intent, Mode
+from .model import Decision, Difference, Intent, Mode, Outcome
 
 SCHEMA = "scrumple.receipt/1"
+OUTCOME = "scrumple.outcome/1"
 GENESIS = "0" * 64
 
 
@@ -74,13 +75,39 @@ class Signer:
 
 
 def body_for(
-    intent: Intent, decision: Decision, *, tenant: str, seq: int, prev: str, mode: Mode
+    intent: Intent,
+    decision: Decision,
+    *,
+    tenant: str,
+    seq: int,
+    prev: str,
+    mode: Mode,
+    approved_by: str | None = None,
 ) -> dict[str, Any]:
     if decision.intent_digest != digest(intent.bound()):
         raise ValueError("this decision was made for a different payment")
     shown = intent if intent.account is None else replace(intent, account=mask(intent.account))
     return {"schema": SCHEMA, "tenant": tenant, "seq": seq, "prev": prev, "mode": mode,
-            "intent": plain(shown), "decision": plain(decision)}  # fmt: skip
+            "intent": plain(shown), "decision": plain(decision),
+            **({"approved_by": approved_by} if approved_by else {})}  # fmt: skip
+
+
+def outcome_body(
+    o: Outcome,
+    found: Iterable[Difference],
+    *,
+    decision: str | None,
+    tenant: str,
+    seq: int,
+    prev: str,
+) -> dict[str, Any]:
+    """What the rail said, chained after the decision it belongs to (`decision` is the digest
+    of that receipt). The rail's raw answer stays out: it can hold anything."""
+    shown = plain(o) | ({"account": mask(o.account)} if o.account else {})
+    del shown["raw"]
+    return {"schema": OUTCOME, "tenant": tenant, "seq": seq, "prev": prev,
+            "intent": {"id": o.intent}, "decision": decision, "outcome": shown,
+            "differences": plain(tuple(found))}  # fmt: skip
 
 
 def verify(receipt: Receipt | Mapping[str, Any], public: str) -> bool:

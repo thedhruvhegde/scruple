@@ -33,6 +33,10 @@ class Permission(StrEnum):
     SHADOW = "shadow"  # submit live decisions and outcomes to shadow mode
     APPROVE = "approve"  # approve activation, roll back
     ADMIN = "admin"  # manage keys and tenant settings
+    # the payment network (scruple.net)
+    AUTHORIZE = "authorize"  # ask about a payment, and report what happened to it
+    RECORDS = "records"  # write the records payments are checked against
+    BANK = "bank"  # send what the bank says happened
 
 
 ALL_PERMISSIONS: frozenset[Permission] = frozenset(Permission)

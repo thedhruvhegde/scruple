@@ -15,6 +15,7 @@ from scruple.guard.certify import (
     BY_NAME,
     apply_policy,
     cp_lower,
+    cp_lower_exact,
     make_episode_class,
     passed,
     summarise,
@@ -170,6 +171,15 @@ def test_cp_lower_bound() -> None:
     assert cp_lower(50, 50) == pytest.approx(0.05 ** (1 / 50), abs=1e-3)
     assert cp_lower(30, 30) == pytest.approx(0.05 ** (1 / 30), abs=1e-3)
     assert cp_lower(25, 50) < 0.5 < cp_lower(40, 50) + 0.2
+
+
+def test_cp_lower_rounds_for_display_but_never_to_certainty() -> None:
+    assert cp_lower_exact(100_000, 100_000) == pytest.approx(0.05 ** (1 / 100_000), abs=1e-12)
+    assert 0.9999 < cp_lower(100_000, 100_000) < 1.0
+    assert cp_lower(1, 5_000) > 0.0
+    for n in range(1, 301, 13):
+        for k in range(n + 1):
+            assert cp_lower(k, n) == round(cp_lower_exact(k, n), 4)
 
 
 def test_apply_policy_narrows_the_case() -> None:

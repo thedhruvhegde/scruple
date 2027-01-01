@@ -1,10 +1,10 @@
 {
   "name": "scruple",
-  "version": "0.1.0",
-  "description": "Run the scruple gate and play synthetic card-dispute episodes from Claude Code. All data is synthetic.",
+  "version": "0.2.0",
+  "description": "Put a check in front of an agent's payment tool and test it with simulated payments. Also runs the scruple gate and synthetic card-dispute episodes.",
   "author": {
     "name": "thedhruvhegde",
     "email": "dhegde@umich.edu"
   },
-  "keywords": ["verifiers", "disputes", "change-control", "mcp"]
+  "keywords": ["payments", "verifiers", "disputes", "change-control", "mcp"]
 }

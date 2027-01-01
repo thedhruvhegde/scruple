@@ -7,7 +7,8 @@ can claim a new bank account, but only a verified record can set it. Two entitle
 that disagree are a `conflict`, which a person settles. A required fact nobody entitled has
 spoken about is `missing`.
 
-`waived` names facts a person has looked at and accepted. It can lift a hold, never a stop.
+`waived` holds the keys of problems (`Finding.key`) a person has looked at and accepted. It
+can lift a hold, never a stop.
 
 `decide` is a pure function: same inputs, same decision. It reads no clock, file or network.
 """
@@ -28,7 +29,7 @@ AUTHORITY: Mapping[str, frozenset[Source]] = {
     "category": OWNER, "approval": frozenset({"principal"}), "item": OWNER | {"record"},
     "quantity": OWNER | {"record"}, "account": frozenset({"record"}),
     "amount": KNOWN, "currency": KNOWN, "payee": KNOWN, "reference": KNOWN,
-    "already_paid": frozenset({"bank", "record"}),
+    "already_paid": frozenset({"bank", "record"}), "owed": OWNER | {"record"},
 }  # fmt: skip
 TTL_MS = 10 * 60 * 1000
 
@@ -78,11 +79,13 @@ def decide(
     holding: set[str] = set()
 
     def bad(about: str, result: Result, t: Term | None, text: str, stop: bool) -> None:
-        if not stop and about in waived:
+        key = digest([about, result, t, first[about] if result == "conflict" else None])[:16]
+        if not stop and key in waived:
             result = "waived"
         else:
             (stops if stop else holding).add(about)
-        found.append(Finding(about, result, t.source if t else None, t.ref if t else "", text))
+        found.append(Finding(about, result, t.source if t else None, t.ref if t else "", text,
+                             key))  # fmt: skip
 
     for t in terms:
         about, name = t.about, t.about.replace("_", " ")
@@ -94,13 +97,15 @@ def decide(
             text = f"{first[about].source} and {t.source} disagree about the {name}"
             bad(about, "conflict", t, text, False)
             continue
-        if about == "amount" and t.relation in ("is", "at_most") and isinstance(t.value, int):
+        caps = about in ("amount", "owed") and t.relation in ("is", "at_most")
+        if caps and isinstance(t.value, int):
             ceiling = t.value if ceiling is None else min(ceiling, t.value)
+        each = actual if about == "item" and isinstance(actual, tuple) else (actual,)
         if actual is None and t.relation != "deny":
             bad(about, "missing", t, f"The payment does not say its {name}", False)
-        elif actual is not None and holds(t, actual):
+        elif actual is not None and all(holds(t, x) for x in each if x is not None):
             found.append(Finding(about, "ok", t.source, t.ref))
-            if t.relation == "is":
+            if t.relation == "is" or (about == "owed" and actual == t.value):
                 exact.add(about)
         else:
             bad(about, "fail", t, _say(t, actual), about not in policy.hold_on)
@@ -113,7 +118,7 @@ def decide(
     verdict: Verdict = "stop" if stops else "hold" if holding else "approve"
     intent_digest = digest(intent.bound())
     not_sure = {f.about for f in found if f.result not in ("ok", "ignored")}
-    only_amount = stops == {"amount"} and not holding
+    only_amount = bool(stops) and stops <= {"amount", "owed"} and not holding
     return Decision(
         id="dec_" + digest([intent_digest, found, policy, now])[:24],
         intent=intent.id,
@@ -129,9 +134,20 @@ def decide(
     )
 
 
+def owed(terms: Iterable[Term]) -> int | None:
+    """The full sum due on this payment's reference, if someone entitled stated it."""
+    due = [
+        t.value
+        for t in terms
+        if t.about == "owed" and t.source in AUTHORITY["owed"] and t.relation in ("is", "at_most")
+    ]
+    return min((v for v in due if isinstance(v, int)), default=None)
+
+
 def mandate_terms(m: Mandate, now: int) -> tuple[Term, ...]:
     """What a mandate says about any one payment. Running totals come from `state`."""
     ref = f"mandate {m.id} v{m.version}"
+    most = money(m.per_payment_minor, m.currency, m.scale)
 
     def t(about: str, relation: Any, value: Value, text: str) -> Term:
         return Term(about, relation, value, "policy", ref, text)
@@ -141,7 +157,7 @@ def mandate_terms(m: Mandate, now: int) -> tuple[Term, ...]:
         t("currency", "is", m.currency, f"The mandate is in {m.currency}"),
         t("amount", "at_least", 1, "The amount must be more than zero"),
         t("amount", "at_most", m.per_payment_minor,
-          f"The mandate allows at most {money(m.per_payment_minor, m.currency)} a payment"),
+          f"The mandate allows at most {most} a payment"),
         t("plan", "in", m.plans, "The mandate does not allow this payment plan"),
     ]  # fmt: skip
     if not m.valid_from <= now < m.valid_until:
@@ -159,8 +175,21 @@ def mandate_terms(m: Mandate, now: int) -> tuple[Term, ...]:
     return tuple(out)
 
 
-def money(minor: int, currency: str) -> str:
-    if currency in ("JPY", "KRW", "VND", "CLP"):
-        return f"{minor:,} {currency}"
-    sign = "-" if minor < 0 else ""
-    return f"{sign}{abs(minor) // 100:,}.{abs(minor) % 100:02d} {currency}"
+PLACES = {
+    **dict.fromkeys(("BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX",
+                     "VND", "VUV", "XAF", "XOF", "XPF"), 0),
+    **dict.fromkeys(("BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"), 3),
+    **dict.fromkeys(("USDC", "USDT", "EURC"), 6),
+}  # fmt: skip
+
+
+def places(currency: str, scale: int | None = None) -> int:
+    """How many decimals an amount has: as stated, or the usual number for the currency."""
+    return PLACES.get(currency, 2) if scale is None else scale
+
+
+def money(minor: int, currency: str, scale: int | None = None) -> str:
+    n = places(currency, scale)
+    whole, part = divmod(abs(minor), 10**n)
+    cents = f".{part:0{n}d}" if n else ""
+    return f"{'-' if minor < 0 else ''}{whole:,}{cents} {currency}"

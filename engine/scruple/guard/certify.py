@@ -232,8 +232,9 @@ def _log_binom_tail(k: int, n: int, p: float) -> float:
     return m + math.log(sum(math.exp(t - m) for t in terms))
 
 
-def cp_lower(k: int, n: int, alpha: float = 0.05) -> float:
-    """One-sided (1 - alpha) Clopper-Pearson lower bound for a binomial proportion."""
+def cp_lower_exact(k: int, n: int, alpha: float = 0.05) -> float:
+    """One-sided (1 - alpha) Clopper-Pearson lower bound for a binomial proportion, unrounded.
+    Use this, not `cp_lower`, wherever rates of a few in 10,000 matter."""
     if n == 0 or k == 0:
         return 0.0
     lo, hi = 0.0, 1.0
@@ -244,7 +245,18 @@ def cp_lower(k: int, n: int, alpha: float = 0.05) -> float:
             lo = mid
         else:
             hi = mid
-    return round(lo, 4)
+    return lo
+
+
+def show_rate(x: float) -> float:
+    """A rate to 4 decimals. One strictly between 0 and 1 is never shown as 0 or 1."""
+    shown = round(x, 4)
+    return x if shown in (0.0, 1.0) else shown
+
+
+def cp_lower(k: int, n: int, alpha: float = 0.05) -> float:
+    """`cp_lower_exact`, rounded for display."""
+    return show_rate(cp_lower_exact(k, n, alpha))
 
 
 # --- running the pack ------------------------------------------------------------------------
@@ -641,9 +653,11 @@ __all__ = [
     "cert_adapter",
     "certify",
     "cp_lower",
+    "cp_lower_exact",
     "make_episode_class",
     "passed",
     "run_pack",
+    "show_rate",
     "summarise",
     "write_certificate",
 ]

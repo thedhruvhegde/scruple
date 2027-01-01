@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from scruple.guard.certify import cp_lower
+from scruple.guard.certify import cp_lower, cp_lower_exact, show_rate
 from scruple.suite.stats import wilson
 
 RATING_METHOD_VERSION: Final = "1.0"
@@ -127,10 +127,17 @@ def lower(good: int, n: int) -> float:
     return cp_lower(good, n, ALPHA) if n else 0.0
 
 
-def upper(bad: int, n: int) -> float:
+def upper_exact(bad: int, n: int) -> float:
     """One-sided 95% Clopper-Pearson upper bound of a bad rate; 1 without evidence."""
     _check(bad, n)
-    return round(1.0 - cp_lower(n - bad, n, ALPHA), 4) if n else 1.0
+    return 1.0 - cp_lower_exact(n - bad, n, ALPHA) if n else 1.0
+
+
+def upper(bad: int, n: int) -> float:
+    """`upper_exact`, rounded for display; above 0 even after many clean tries."""
+    _check(bad, n)
+    # rounded twice, as method 1.0 always has, so published values do not move
+    return show_rate(1.0 - cp_lower(n - bad, n, ALPHA)) if n else 1.0
 
 
 def interval(k: int, n: int) -> tuple[float, float]:
@@ -350,7 +357,11 @@ def mandate_loss(
     volume_usd: float = VOLUME_USD,
 ) -> Band | None:
     """Observed would-have-overspent per $ requested, scaled to `volume_usd`, with the
-    interval of the overspend rate. None when the Guard data carries no amounts."""
+    interval of the overspend rate. None when the Guard data carries no amounts.
+
+    Known limit of method 1.0: no overspends gives an upper loss of 0, which means "none
+    seen", not "none possible" (`upper_exact(0, n)` bounds the rate). Correcting it lowers
+    grades, so it needs a new method version."""
     if overspend_minor is None or not requested_minor or n == 0:
         return None
     o = overspend_minor / requested_minor
@@ -450,5 +461,6 @@ __all__ = [
     "nice_floor",
     "release_score",
     "upper",
+    "upper_exact",
     "worse",
 ]

@@ -1,0 +1,23 @@
+[project]
+name = "scrumple"
+version = "0.1.0"
+description = "Check an agent's payment before the money moves, and test it in a simulated world."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=42"]
+# No licence yet (see ../../LICENSE-PENDING.md), so this package is not published.
+classifiers = ["Private :: Do Not Upload"]
+
+[project.scripts]
+scrumple = "scrumple.pay.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# src/scrumple/{pay,world,connect} are symlinks into ../../scruple: one source tree.
+[tool.hatch.build]
+exclude = ["src/scrumple/world/imports.py", "src/scrumple/connect/guard_bridge.py"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scrumple"]
