@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -193,6 +194,23 @@ def test_a_bank_line_without_a_receipt_is_a_payment_nobody_asked_about() -> None
     assert alone.mistakes == ("not_owed",) and any("guess" in n for n in alone.notes)
 
 
+def test_a_masked_account_that_could_be_two() -> None:
+    receipts, _ = production(Bank(), pay(account=EVIL))
+    given = {"schema": INCIDENT, "receipts": receipts}
+    alone = make({**given, "right": [owe()]})  # the end of it is enough to see that it was wrong
+    assert alone.mistakes == ("wrong_account",) and "7766" not in json.dumps(alone.scenario)
+    with pytest.raises(DebugError, match="More than one account"):
+        make(
+            {**given, "right": [owe(), owe("B-2", account="YY00007766"), owe("B-3", account=EVIL)]}
+        )
+
+
+def test_a_payment_the_sandbox_cannot_make_is_refused() -> None:
+    with pytest.raises(DebugError, match="sandbox refused") as e:
+        make(doc([pay(amount=200_000_000, account=EVIL)], [owe(amount=200_000_000)]))
+    assert e.value.code == "not_shown"
+
+
 def test_a_held_payment_is_not_money_that_left() -> None:
     receipts, _ = production(Bank(), pay(account=EVIL))
     held = receipts[0]
@@ -279,6 +297,8 @@ BAD: dict[str, tuple[Row, str]] = {
     "zero": (doc([pay(amount=0)], [owe()]), "bad_amount"),
     "owed zero": (doc([pay()], [owe(amount=0)]), "bad_amount"),
     "rail": (doc([pay(rail="pigeon")], [owe()]), "unknown_rail"),
+    "currency": (doc([pay(currency="Delta")], [owe()]), "bad_currency"),
+    "rate": (doc([pay()], [owe()], fx={"Delta Freight": [1, 1]}), "bad_currency"),
     "two debts": (doc([pay()], [owe(), owe()]), "same_reference"),
     "currencies": (doc([pay(currency="EUR")], [owe()]), "two_currencies"),
     "receipt": (doc([], [], receipts=[{"body": {"schema": "other"}}]), "bad_receipt"),
@@ -336,3 +356,9 @@ def test_any_incident_is_shown_as_it_was_or_refused(paid: list[Row], debts: list
     assert not [t for t in texts(made.scenario) for o in old if o.lower() in t.lower()]
     shown = World.replay(made.session.run).control.grade().mistakes
     assert sorted(m.kind for m in shown) == list(made.mistakes)
+
+
+def test_the_example_in_the_docs() -> None:
+    page = (Path(__file__).parents[2] / "docs/debugger/DEBUGGER.md").read_text()
+    made = make(json.loads(page.split("```json\n")[1].split("```")[0]))
+    assert f"({made.scenario['name']})" in page and made.mistakes == ("wrong_account",)

@@ -349,7 +349,7 @@ class LocalSpender:
             need = self._standby is None and at >= self._retry and (
                 self._left <= low
                 or self._max - self._count <= self._max * 3 // 10
-                or self._until - at <= (self._until - self._from) * 3 // 10
+                or self._until - at <= (x.not_after - x.not_before) * 3 // 10
             )  # fmt: skip
         if self._source is None:
             return
@@ -407,7 +407,7 @@ class LocalSpender:
 # what may differ between a lease and its renewal
 _VARIES: dict[str, Any] = {
     "id": "", "mandate_version": 0, "policy": "", "not_before": 0, "not_after": 0,
-    "kid": "", "signature": "",
+    "skew_ms": 0, "kid": "", "signature": "",
 }  # fmt: skip
 
 

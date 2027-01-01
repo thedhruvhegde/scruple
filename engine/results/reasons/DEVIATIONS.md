@@ -34,3 +34,8 @@
 - Study 1: `blind-checks.json` now also uses the sessions of study 4 (2,583 replies, not 1,060). It has two new exploratory parts: `wording`, blind shares in study 4 by the wording of the request, and `real_duplicates`, what Haiku did when an earlier order was really there.
 - Study 4: the paper gives the test with kinds of case as the units (p = 0.25). Study 1 had been held to that test and study 4 had not.
 - The paper prints intervals rounded once. Some had been rounded twice and were off by 0.1 points.
+
+## Study 5 and the budget
+
+- Study 5 was not run and no session was spent on it. The plan allowed it only if time was left.
+- 297 sessions were started, of at most 400: 10 in the pilot, 120 in study 3 and 167 in study 4. 294 gave a session that could be graded.

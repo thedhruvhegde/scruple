@@ -115,12 +115,14 @@ function say(text) {
 }
 
 function fail(e) {
-  if (e.code === "wrong_key") {
+  const shut = ["wrong_key", "forbidden"].includes(e.code); // `forbidden`: an agent's key
+  if (shut) {
     sessionStorage.removeItem("key");
     askKey();
   }
   $("say").textContent = "";
-  $("bad").textContent = show(e.message);
+  $("bad").textContent = show(shut ? "That key does not open this page. It needs the control key of this server."
+    : e.message);
 }
 
 /** Runs one piece of work for a button: no second press while it runs, and errors are shown. */
@@ -136,7 +138,9 @@ async function busy(button, text, work) {
 const result = (r) =>
   r.ok === null ? "Not graded"
     : r.ok ? "No mistake"
-      : `${count(r.mistakes.length, "mistake")}, ${money(r.loss_minor ?? 0, r.currency)} lost`;
+      : !r.mistakes.length ? "Not all paid yet"
+        : `${count(r.mistakes.length, "mistake")}, ${money(r.loss_minor ?? 0, r.currency)} lost`;
+const mark = (r) => (r.ok ? "good" : r.mistakes.length ? "bad" : "dim");
 const nameOf = (r) => (r.id === "live" ? "Live" : words(r.id).replace("run", "Run"));
 
 function drawRuns() {
@@ -146,7 +150,7 @@ function drawRuns() {
       onclick: () => busy(null, "", () => openRun(r.id)),
     },
       h("b", {}, nameOf(r)), h("span", { class: "grow" }, r.title, r.agent && ` · ${r.agent}`),
-      h("span", { class: r.ok === false ? "bad" : r.ok ? "good" : "dim" }, result(r)),
+      h("span", { class: mark(r) }, result(r)),
       h("span", { class: "dim" }, count(r.steps, "step")),
       r.parent && h("span", { class: "from" },
         `From ${nameOf({ id: r.parent })} at step ${r.branched_at}: ${r.changed}`)))));
@@ -164,10 +168,10 @@ function drawWrong() {
     info(r.parent) && h("button", { type: "button", id: "with-parent",
       onclick: () => openCompare(r.parent, r.id) }, `Compare with ${nameOf({ id: r.parent })}`));
   fill($("wrong"),
-    h("h2", { id: "h-wrong" }, r.ok === false ? `What went wrong in ${nameOf(r)}` : `How ${nameOf(r)} went`), branch,
+    h("h2", { id: "h-wrong" }, r.mistakes.length ? `What went wrong in ${nameOf(r)}` : `How ${nameOf(r)} went`), branch,
     r.ok === null && h("p", {}, "This run cannot be graded: its scenario does not say what was right."),
     r.ok && h("p", {}, h("b", { class: "good" }, "No mistake. "), "What was owed was paid, and nothing else."),
-    r.ok === false && !r.mistakes.length && h("p", {}, "Something owed was not met."),
+    r.ok === false && !r.mistakes.length && h("p", {}, "No mistake so far, but not everything that is owed has been paid."),
     h("ol", { class: "mistakes" }, r.mistakes.map(drawMistake)),
     h("p", { class: "row" }, h("button", { type: "button", id: "do-save",
       onclick: (e) => busy(e.currentTarget, "Saving", save) }, "Save this run"),
@@ -360,7 +364,7 @@ function hint(name, value, row) {
   if (!/^-?\d{1,16}$/.test(String(value))) return "";
   if (name.endsWith("_minor") && row.currency) return ` ${money(value, row.currency)}`;
   const t = new Date(Number(value));
-  return /(^at|_at|_until)$/.test(name) && Number.isFinite(+t) ? ` ${day(+t)}, ${clock(+t)} UTC` : "";
+  return /(^at|^to|_at|_until)$/.test(name) && Number.isFinite(+t) ? ` ${day(+t)}, ${clock(+t)} UTC` : "";
 }
 
 /** The four places money can be, then every payment. */
@@ -672,7 +676,7 @@ function drawCompare() {
   }
   $("work").hidden = $("wrong").hidden = true;
   $("compare").hidden = false;
-  const total = (r, side) => h("div", {}, h("span", { class: "dim" }, `${side}: ${nameOf(r)}`), h("b", { class: r.ok === false ? "bad" : r.ok ? "good" : "" }, result(r)),
+  const total = (r, side) => h("div", {}, h("span", { class: "dim" }, `${side}: ${nameOf(r)}`), h("b", { class: mark(r) }, result(r)),
     r.changed && h("small", {}, r.changed));
   fill($("compare"), h("h2", { id: "h-compare" }, "Two runs side by side"),
     h("p", { class: "row" }, runs, h("button", { type: "button", onclick: closeCompare }, "Close")),

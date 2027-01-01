@@ -1,12 +1,13 @@
 /** Runs the golden vectors. The same code runs in Node and in a browser page. */
 
-import { canonicalText, digest, parse } from "../src/pay/canon.js";
+import { canonicalText, digest, parse, refuseCards } from "../src/pay/canon.js";
 import { decide, verifyReceipt, type Decision } from "../src/pay/index.js";
 
 interface Vectors {
   canonical: {
     accepted: { name: string; json: string; canonical: string; digest: string }[];
     refused: { name: string; json: string }[];
+    cards: { text: string; card: boolean }[];
   };
   decide: { cases: { name: string; given: string; decision?: Decision; digest?: string }[] };
   receipts: { public: string; cases: { name: string; receipt: string; valid: boolean }[] };
@@ -29,15 +30,18 @@ export async function check(
     expect(c.name, canonicalText(parse(c.json)), c.canonical);
     expect(`${c.name}, digest`, await digest(parse(c.json)), c.digest);
   }
-  for (const c of v.canonical.refused) {
-    let refused = false;
+  const refuses = (run: () => unknown): boolean => {
     try {
-      canonicalText(parse(c.json));
+      run();
+      return false;
     } catch {
-      refused = true;
+      return true;
     }
-    expect(c.name, refused, true);
+  };
+  for (const c of v.canonical.refused) {
+    expect(c.name, refuses(() => canonicalText(parse(c.json))), true);
   }
+  for (const c of v.canonical.cards) expect(c.text, refuses(() => refuseCards(c.text)), c.card);
   for (const c of v.decide.cases) {
     const { intent, terms, ...options } = parse(c.given) as any;
     const got = await decide(intent, terms, options);

@@ -87,6 +87,8 @@ def prices() -> None:
         FILES[f"{name}.tex"] = "".join(
             curve(style, [(n, at[f, w, n]["bp"]) for n in counts]) for f, w, style in lines
         )
+    for n, x in d["reach"].items():
+        put(f"reach.{n}", pct(x, 0))
     for k, x in EXTRA["size_game"].items():
         put(f"game.{k.replace('_', '.')}", x, 1 if x >= 1 else 2)
     put("none.years", 100 * (1 - 0.05 ** (1 / EXTRA["years"])), 3)
@@ -98,6 +100,7 @@ def transfer() -> None:
     d = EXTRA["transfer"]
     put("t.tenth", d["t_for_a_tenth"], 2)
     put("t.tenth.factor", math.exp(d["t_for_a_tenth"]), 1)
+    put("sd.short", d["sd_short_at_a_tenth"], 1)
     body: dict[float, list[str]] = {}
     for r in d["scaled"]:
         body.setdefault(r["t"], [f"{r['t']:g}", f"{math.exp(r['t']):.1f}"]).append(
@@ -169,6 +172,7 @@ def book() -> None:
         body.append([label, *tail(by[term]), pct(out) if out else "never"])
     rows("caps", body)
     put("default.ranout", pct(c["default_terms"]["ran_out"]))
+    put("default.ranout.calm", pct(EXTRA["cap_without_fault"]))
 
     versions = load("correlation")["rows"]
     out = ""
@@ -189,61 +193,68 @@ def tail(r: dict[str, Any]) -> list[str]:
 
 # --- the alarm ---------------------------------------------------------------------------------
 
-METHODS = {"restarts_as_shipped": "Restarted score", "cusum": "CUSUM",
-           "review_30_days": "30 day review", "one_score": "One score"}  # fmt: skip
+# From alarm_race.json, and from simple_reviews in extra.json for the plain counts.
+METHODS = {"restarts_as_shipped": ("Restarted score", "shipped"), "cusum": ("CUSUM", "cusum"),
+           "review_1": ("Daily count", "daily"), "review_7": ("Weekly count", ""),
+           "review_30": ("30 day count", "review"),
+           "one_score": ("One score", "single")}  # fmt: skip
 
 
 def alarm() -> None:
     d = load("alarm_race")
-    false = {(r["stream"], r["delay_days"]): r for r in d["false_alarms_in_a_year_at_p0"]}
-    body = []
-    for m, label in METHODS.items():
-        cells = [label]
-        for stream in ("one_version", "one_customer"):
-            for days in (0.0, 60.0):
-                x = false[stream, days][m]
-                cells.append(pct(x) if x else "none")
-        body.append(cells)
-    rows("false", body)
-    low = min(r["review_30_days"] for r in false.values())
-    put("review.false.low", pct(low))
-    put("review.false.high", pct(max(r["review_30_days"] for r in false.values())))
-    put("false.runs", next(iter(false.values()))["runs"])
-    race = {(r["stream"], r["multiple"], r["delay"], r["delay_days"], r["method"]): r
-            for r in d["races"]}  # fmt: skip
+    plain = EXTRA["simple_reviews"]
+    false = {(r["delay_days"], m): r[m] for r in d["false_alarms_in_a_year_at_p0"]
+             if r["stream"] == "one_version" for m in METHODS if m in r}  # fmt: skip
+    false |= {(r["delay_days"], r["method"]): r["share"] for r in plain["false"]}
+    rows("false", [[label, *(pct(x, 2) if x else "none" for x in
+                             (false[late, m] for late in (0.0, 7.0, 60.0)))]
+                   for m, (label, _) in METHODS.items()])  # fmt: skip
+    put("false.runs", d["false_alarms_in_a_year_at_p0"][0]["runs"])
+    race = {(r["multiple"], r["delay"], r["delay_days"], r["method"]): r
+            for r in d["races"] if r["stream"] == "one_version"}  # fmt: skip
+    for r in plain["races"]:
+        race[r["multiple"], "exponential" if r["delay_days"] else "none", r["delay_days"],
+             r["method"]] = r  # fmt: skip
     for multiple in (20.0, 100.0):
         out = ""
-        for m, style in zip(METHODS, ("shipped", "cusum", "review", "single"), strict=True):
+        for m, (_, style) in METHODS.items():
             points = []
             for i, days in enumerate((0.0, 7.0, 60.0)):
-                shape = "exponential" if days else "none"
-                r = race["one_version", multiple, shape, days, m]
+                r = race[multiple, "exponential" if days else "none", days, m]
                 points.append((i, r["days_mean"]))
-                key = f"{multiple:g}.{days:g}.{m.split('_')[0]}"
+                key = f"{multiple:g}.{days:g}.{m.removesuffix('_as_shipped')}"
                 put(f"days.{key}", r["days_mean"], 2 if r["days_mean"] < 1 else 1)
-                put(f"lost.{key}", usd(r["dollars_mean"], 100))
-            out += curve(style, points)
+                if "dollars_mean" in r:
+                    put(f"lost.{key}", usd(r["dollars_mean"], 100))
+            if style:
+                out += curve(style, points)
         FILES[f"fig_race{multiple:g}.tex"] = out
-    fixed = race["one_version", 20.0, "fixed", 60.0, "restarts_as_shipped"]
-    put("days.fixed60", fixed["days_mean"], 1)
-    put("runs.early", pct(max(r["alarmed_before_fault"] for r in d["races"]
-                              if r["method"] == "review_30_days")))  # fmt: skip
+    put("days.fixed60", race[20.0, "fixed", 60.0, "restarts_as_shipped"]["days_mean"], 1)
+    shown = [r for k, r in race.items() if k[1] != "fixed" and k[3] in METHODS]
+    put("runs.early", pct(1 - min(r["runs"] for r in shown) / 500))
+    for r in d["races"]:
+        if (r["stream"], r["method"], r["delay"]) == (
+            "one_customer",
+            "restarts_as_shipped",
+            "none",
+        ):
+            put(f"customer.days.{r['multiple']:g}", r["days_mean"], 1)
     steady = {(r["stream"], r["rate"]): r for r in d["steady_rates_as_shipped"]}
     put("steady.version", pct(steady["one_version", 1e-3]["alarm_in_a_year"]))
-    put("steady.customer", pct(steady["one_customer", 1e-3]["alarm_in_a_year"]))
-    put("steady.20bp.days", steady["one_customer", 2e-3]["days_median"])
+    stops = {(r["multiple"], r["delay_days"], r["method"]): r for r in EXTRA["measured_stop"]}
     body = []
-    stops = {(r["multiple"], r["delay_days"]): r for r in EXTRA["measured_stop"]}
     for late, label in ((0.0, "Reported at once"), (7.0, "7 days late on average"),
-                        (60.0, "60 days late on average"), (None, "No alarm")):  # fmt: skip
+                        (60.0, "60 days late on average")):  # fmt: skip
         cells = [label]
         for multiple in (20.0, 100.0):
-            r = stops[multiple, late]
-            stop = r["stop_after_days"]
-            cells += ["--" if stop is None else num(stop, 2 if stop < 1 else 1),
-                      with_se(r["var995"], r["var995_se"])]  # fmt: skip
-            put(f"stop.{multiple:g}.{'none' if late is None else f'{late:g}'}", r["var995"])
+            for m in ("alarm", "review_1"):
+                r = stops[multiple, late, m]
+                cells.append(with_se(r["var995"], r["var995_se"]))
+                put(f"stop.{multiple:g}.{late:g}.{m}", r["var995"])
         body.append(cells)
+    for multiple in (20.0, 100.0):
+        r = stops[multiple, None, None]
+        put(f"stop.{multiple:g}.never", with_se(r["var995"], r["var995_se"]))
     rows("stop", body)
 
 
@@ -269,6 +280,8 @@ def wrong() -> None:
         body.append(cells)
     rows("wrong", body)
     put("learn.people", d["learning"]["customers"])
+    for k, x in EXTRA["never_learns"].items():
+        put(f"never.{k}", x, 2)
     names = {"none": "no fault", "20x": "20 times", "100x": "100 times"}
     body = []
     for k, r in EXTRA["wrong_shock"].items():
@@ -302,6 +315,11 @@ def attack() -> None:
         curve(style, [(r["payments"], r["losses"]) for r in by[order]])
         for order, style in ((1, "low"), (25, "mid"), (1_000, "high"))
     )
+    for order, n in d["capped_at"].items():
+        put(f"attack.capped.{order}", n)
+    for k in ("first", "last", "all"):
+        x = d[f"learned_price_{k}"]
+        put(f"attack.fee.{k}", x, 0 if x > 10 else 2)
     put("attack.each", d["dollars_per_loss"])
     put("attack.cap", d["customer_cap"])
     put("attack.cap.losses", math.ceil(d["customer_cap"] / d["dollars_per_loss"]))

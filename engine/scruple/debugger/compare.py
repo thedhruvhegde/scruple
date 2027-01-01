@@ -66,5 +66,5 @@ def _lost(one: Info, two: Info) -> str:
         if i.loss_minor is not None:
             each.append(
                 f"{name} loses {money(i.loss_minor, i.currency) if i.loss_minor else 'nothing'}"
-            )  # noqa: E501
+            )
     return f"{'. '.join(each)}." if each else "There is no truth to grade them by."

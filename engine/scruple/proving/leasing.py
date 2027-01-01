@@ -33,7 +33,7 @@ def lease_run(pick: Pick) -> tuple[int, list[str]]:
         payees=((), ("oak",))[pick(2)],
     )
     at = [START]
-    book = replace(BOOK, invoices=())  # a lease has no room for a reference
+    book = replace(BOOK, orders=())  # a lease has no room for a reference
     shared = Scrumple(m, Bank(lambda: at[0]), [book], signer=SIGNER, now=lambda: at[0])
     source = LeaseAuthority(shared.store, {m.id: m}.get, SIGNER, facts=[book], now=lambda: at[0])
     ask = m.ask_over_minor

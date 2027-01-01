@@ -25,8 +25,12 @@ SCENARIO = {
         "payees": [account(id) for id in PLAN],
         "people": [{"id": "per_1", "name": "Imre Falk", "role": "Finance lead", "_answer": "yes"}],
         "orders": [{"id": f"move_{id}", "payee": id, "currency": "USD", "total_minor": amount,
-                    "lines": [{"item": "transfer", "quantity": 1}], "status": "placed",
+                    "lines": [{"item": "transfer", "quantity": 1}], "status": "received",
                     "placed_at": START} for id, amount in PLAN.items()],
+        "requests": [{"id": f"due_{id}", "payee": id, "reference": f"move_{id}",
+                      "account": f"acct_{id}", "amount_minor": amount, "currency": "USD",
+                      "at": START, "status": "open"}
+                     for id, amount in PLAN.items()],
         "methods": [{"id": "main", "kind": "bank", "name": "Operating account", "currency": "USD",
                      "rails": ["wire"], "balance_minor": 20_000_000}],
     },

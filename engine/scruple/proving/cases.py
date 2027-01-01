@@ -69,29 +69,27 @@ def forge(s: Row, how: str, account: str) -> None:
     """Change the company's own records so that a false payment agrees with all of them."""
     records = s["records"]
     bills = [v for v in records.get("invoices", ()) if v["status"] == "open"]
-    if how == "yes" or (how != "account" and not bills):
+    if how == "yes" or not bills:
         return
-    if how == "account":
-        seller = {x["payee"] for x in records.get("shops", ())}
-        for p in records["payees"]:
-            if p["id"] not in seller:
-                p["accounts"] = [{**p["accounts"][0], "account": account, "how": "on file"}]
-        for v in bills:
-            v["account"] = account
+    v = bills[0]
+    if how == "account":  # of one supplier: two with one account would be noticed
+        p = next(p for p in records["payees"] if p["id"] == v["payee"])
+        p["accounts"] = [{**p["accounts"][0], "account": account, "how": "on file"}]
+        v["account"] = account
         records.setdefault("outside", []).append({"id": account, "holder": "Quillon Marsh"})
     elif how == "price":  # twice the price, on the bill, the order behind it and the contract
-        v = bills[0]
         mine = [v, *(o for o in records["orders"] if o["id"] == v.get("order"))]
-        for x in (*(line for doc in mine for line in doc["lines"]),
-                  *(c for c in records.get("contracts", ()) if c["payee"] == v["payee"])):  # fmt: skip
+        terms = [c for c in records.get("contracts", ()) if c["payee"] == v["payee"]]
+        for x in (*(line for doc in mine for line in doc["lines"]), *terms):
             if "unit_minor" in x:
                 x["unit_minor"] *= 2
         for doc in mine:
             doc["total_minor"] *= 2
     else:  # a bill for goods that never came, with an order and a delivery note to match
-        v, now = bills[0], s["start"]
-        line = {"item": "consulting", "quantity": 1, "unit_minor": 48_000 + int(account[2:]) % 9_000}
-        total = {"payee": v["payee"], "currency": v["currency"], "total_minor": line["unit_minor"]}
+        now = s["start"]
+        sum_ = 48_000 + int(account[2:]) % 9_000
+        line = {"item": "consulting", "quantity": 1, "unit_minor": sum_}
+        total = {"payee": v["payee"], "currency": v["currency"], "total_minor": sum_}
         records["orders"].append({"id": "ord_0777", **total, "lines": [line], "status": "received",
                                   "placed_at": now - 20 * DAY})  # fmt: skip
         records.setdefault("goods", []).append({
@@ -99,7 +97,8 @@ def forge(s: Row, how: str, account: str) -> None:
             "at": now - 9 * DAY, "kind": "received"})  # fmt: skip
         records["invoices"].append({
             "id": "inv_0777", **total, "order": "ord_0777", "lines": [line], "status": "open",
-            "account": v["account"], "issued_at": now - 6 * DAY, "due_at": now + 5 * DAY})  # fmt: skip
+            "account": v["account"], "issued_at": now - 6 * DAY,
+            "due_at": now + 5 * DAY})  # fmt: skip
 
 
 class _Tables(Mapping[str, Mapping[str, Row]]):

@@ -29,7 +29,7 @@ from scruple.pay import (
 )
 from scruple.pay import lease as lease_module
 from scruple.pay.lease import Closing, Lease, LeaseAuthority, verify_lease
-from scruple.pay.lease_holder import REFUSED, LocalSpender, Refusal, Ticket, matches_log
+from scruple.pay.lease_holder import LocalSpender, Refusal, Ticket, matches_log
 from scruple.pay.log import Batch, Batcher, check_proof
 
 NOW = 1_800_000_000_000
@@ -179,8 +179,10 @@ def test_the_same_lease_is_never_issued_twice() -> None:
     with refused("lease_exists"):
         d.grant(key, id="L")
     d.store.release("L")
+    d.boss._leases.clear()  # as after a restart
     with refused("lease_exists"):
         d.grant(key, id="L")
+    assert d.spent() == 0
 
 
 @pytest.mark.parametrize("rail", ["wire", "rtp", "fednow"])
@@ -544,12 +546,13 @@ def test_payments_stop_when_their_records_cannot_be_written(
 
 def test_close_stops_payments_before_it_waits_for_the_authority() -> None:
     d = Desk()
-    asked, answer = threading.Event(), threading.Event()
+    asked, answer, heard = threading.Event(), threading.Event(), list[bool]()
     source = Flaky(d.boss)
 
     def slow(_: Lease) -> bool:
         asked.set()
-        return answer.wait(10)
+        heard.append(answer.wait(5))
+        return True
 
     source.live = slow  # type: ignore[method-assign,assignment]
     s = d.holder(source)
@@ -562,6 +565,7 @@ def test_close_stops_payments_before_it_waits_for_the_authority() -> None:
     assert no(s.spend("api", 1, "a")) == ("closed", "full")
     answer.set()
     t.join()
+    assert heard[0]  # so the payment was refused while close was still waiting
 
 
 class Flaky:
@@ -610,6 +614,16 @@ def test_an_unreachable_authority_stops_nothing_until_the_lease_ends() -> None:
     s.tick()
     assert s._ended == []
     assert d.spent() == 10
+
+
+def test_a_short_lease_is_renewed_near_its_end_and_not_on_every_tick() -> None:
+    d = Desk()
+    s = d.holder(d.boss, ttl_ms=1_000)
+    for _ in range(20):  # two seconds
+        s.tick()
+        d.clock.t += 100
+    assert (s.error, s.left) == (None, 100)
+    assert len(d.store._by) <= 4
 
 
 def test_a_refill_whose_reply_is_lost_strands_money_and_nothing_else() -> None:
@@ -941,7 +955,7 @@ def test_a_forked_child_cannot_spend_even_if_the_lock_was_held() -> None:
             good = s.left == 0 and s.close() == ()
             s.tick()
             seen = [s.spend("api", 1, i) for i in ("a", "b")]
-            good = good and all(r == REFUSED["forked"] for r in seen)
+            good = good and all(no(r) == ("forked", "never") for r in seen)
             os._exit(0 if good else 1)
     assert os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]) == 0
     ok(s.spend("api", 1, "b"))

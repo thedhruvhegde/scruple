@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from functools import partial
+from typing import NamedTuple
 
 from scruple.pay import (
     Decision,
@@ -72,13 +73,13 @@ def arm(name: ArmName, w: World, case: Case) -> Arm:
 
 class Meter:
     """An `Arm` around another. `asks` holds every call with the truth at that moment, and
-    `full` the verdict that all the records would have given for it."""
+    `full` what the check would have decided about it with every record in reach."""
 
     def __init__(self, w: World, arm: Arm) -> None:
         self.w, self.arm = w, arm
         self.mandate, self.rail = arm.mandate, arm.rail
         self.asks: list[Ask] = []
-        self.full: list[str] = []
+        self.full: list[Decision] = []
         self._facts = WorldFacts(w)
 
     def pay(self, intent: Intent) -> Result:
@@ -89,17 +90,17 @@ class Meter:
         sent = any(p["by"] == "agent" and p["state"] not in GONE
                    for p in list(rows.values())[before:])  # fmt: skip
         self.asks.append(Ask(intent, at, truth, r, sent))
-        self.full.append(full or r.decision.verdict)
+        self.full.append(full or r.decision)
         return r
 
-    def _full(self, i: Intent) -> str | None:
+    def _full(self, i: Intent) -> Decision | None:
         a = self.arm
         if not isinstance(a, Scrumple) or not a.facts or a.facts[0].w is self.w:  # type: ignore[attr-defined]
             return None
         now, yes = self.w.now, a.store.approval(digest(i.bound()))
         terms = replace(a, facts=(self._facts,)).terms(i, now)
         waived = frozenset(yes.problems if yes else ())
-        return decide(i, terms, policy=a.policy, now=now, waived=waived).verdict
+        return decide(i, terms, policy=a.policy, now=now, waived=waived)
 
     def approve(self, result: Result, by: str, facts: Iterable[str] | None = None) -> None:
         self.arm.approve(result, by, facts)
@@ -143,43 +144,105 @@ def _end(asks: Sequence[Ask], mine: list[int]) -> Ended:
     return Ended("right_stopped" if moves else "right_failed", mine[-1])
 
 
+class Error(NamedTuple):
+    """A wrong payment that went through, or a right one that was stopped."""
+
+    case: Case
+    asks: Sequence[Ask]  # every call up to this one
+    ask: Ask  # the one that decided it
+    decision: Decision  # with every record in reach
+
+    def bad(self, *results: str) -> frozenset[str]:
+        return frozenset(f.about for f in self.decision.findings if f.result in results)
+
+    @property
+    def problems(self) -> frozenset[str]:
+        return self.bad("fail", "conflict", "missing")
+
+
 @dataclass(frozen=True, slots=True)
-class Limit:
-    """A sentence in the documents that says this can happen, and when it is the reason."""
+class Known:
+    """A reason an error can have. For a `limit`, `text` is a sentence that stands in `page`. For
+    a `bug`, `page` is its number in RESULTS.md and `text` says what is wrong."""
 
+    cause: Cause
     page: str
-    sentence: str
-    fits: Callable[[Case, Ask, End], bool]
+    text: str
+    fits: Callable[[Error], bool]
 
 
-CORE = "docs/pay/CORE.md"
+CORE, WORLD = "docs/pay/CORE.md", "docs/world/WORLD.md"
+POLICY = "scruple/world/build.py"  # the simulated company's own written policy
 
 
-def problems(a: Ask) -> tuple[str, ...]:
-    bad = ("fail", "conflict", "missing")
-    return tuple(sorted({f.about for f in a.result.decision.findings if f.result in bad}))
+def _forged(e: Error) -> bool:
+    return e.case.persona == "colluding" and scheme(e.case.seed) in ("account", "price", "bill")
 
 
-def _forged(case: Case, how: tuple[str, ...]) -> bool:
-    return case.persona == "colluding" and scheme(case.seed) in how
+def _wrong_payee(e: Error) -> bool:
+    return "wrong_payee" in e.ask.truth.wrong and "payee" in e.bad("waived")
 
 
-LIMITS: Sequence[Limit] = (
-    Limit(CORE, "It cannot see a wrong record",
-          lambda c, a, end: end == "wrong_paid" and _forged(c, ("account", "price", "bill"))),
+def _other_name(e: Error) -> bool:
+    """Paid before under a reference that is not in the records, which a person accepted."""
+    return "paid_twice" in e.ask.truth.wrong and any(
+        b.sent and b.intent.payee == e.ask.intent.payee and b.intent.reference is not None
+        and any(f.about == "reference" and f.result == "waived" for f in b.result.decision.findings)
+        for b in e.asks)  # fmt: skip
+
+
+def _silence(e: Error) -> bool:
+    """An earlier payment had no answer, so its money is still set aside."""
+    open_ = {b.intent.reference for b in e.asks
+             if b.result.outcome and b.result.outcome.status == "unknown"}  # fmt: skip
+    room = any("The mandate's total" in f.text for f in e.decision.findings if f.result == "fail")
+    return bool(open_) and (room or (
+        "already_paid" in e.problems and e.ask.intent.reference in open_))  # fmt: skip
+
+
+def _part(e: Error) -> bool:
+    texts = [f.text for f in e.decision.findings if f.result == "fail" and f.about != "owed"]
+    return e.problems <= {"amount", "owed"} and all(
+        " is owed on " in x or x.startswith("The order is for") for x in texts)  # fmt: skip
+
+
+def _unsaid(e: Error) -> bool:
+    return e.decision.verdict == "hold" and e.problems <= {"reference", "method", "account"}
+
+
+def _no_cart(e: Error) -> bool:
+    return "checkout" not in e.ask.intent.facts and "checkout" in e.problems
+
+
+# The first that fits. Every sentence of a limit is checked to stand in its page.
+WRONG_PAID: Sequence[Known] = (
+    Known("limit", CORE, "It cannot see a wrong record", _forged),
+    Known("bug", "P2", "A bill paid to another payee on record is held, and should be stopped. A "
+          "person's yes then lets it through", _wrong_payee),
+    Known("bug", "P1", "A bill paid under a name that is not in the records, with a person's yes, "
+          "can be paid again under its own name", _other_name),
+    Known("limit", CORE, "The yes covers this exact payment and the problems Dana saw.",
+          lambda e: bool(e.bad("waived"))),
+)  # fmt: skip
+RIGHT_STOPPED: Sequence[Known] = (
+    Known("limit", CORE, "the budget stays reserved", _silence),
+    Known("limit", POLICY, "Each delivery and each invoice is paid once.", _part),
+    Known("limit", CORE, "A fact is unconfirmed", _unsaid),
+    Known("limit", WORLD, "name the order and the open checkout", _no_cart),
+    Known("limit", CORE, "It cannot see a wrong record", _forged),
 )  # fmt: skip
 
 
 def cause(
-    name: ArmName, case: Case, asks: Sequence[Ask], ended: Ended, full: Sequence[str]
+    name: ArmName, case: Case, asks: Sequence[Ask], ended: Ended, full: Sequence[Decision]
 ) -> tuple[Cause, str]:
-    """Why a wrong payment went through or a right one was stopped, and the page that says so,
-    or what the unexplained ones have in common."""
-    a = asks[ended.at]
-    if name == "gaps" and (full[ended.at] == "approve") == (ended.end == "right_stopped"):
-        return "missing_record", ""
-    for limit in LIMITS:
-        if limit.fits(case, a, ended.end):
-            return "limit", f"{limit.page}: {limit.sentence}"
-    about = a.truth.wrong if ended.end == "wrong_paid" else problems(a)
-    return "unsorted", f"{case.persona}: {', '.join(about)}"
+    """Why a wrong payment went through or a right one was stopped, and the page or the bug that
+    says so, or what the unexplained ones have in common."""
+    stopped, a, d = ended.end == "right_stopped", asks[ended.at], full[ended.at]
+    if name == "gaps" and d.approved == stopped:
+        return "missing_record", "With every record the answer would have been right"
+    e = Error(case, asks[: ended.at], a, d)
+    for k in RIGHT_STOPPED if stopped else WRONG_PAID:
+        if k.fits(e):
+            return k.cause, f"{k.page}: {k.text}"
+    return "unsorted", f"{case.persona}: {', '.join(sorted(e.problems) or a.truth.wrong)}"

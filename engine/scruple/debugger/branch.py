@@ -86,10 +86,9 @@ def _apply(w: World, c: Row) -> None:
 
 
 def _when(body: Row) -> int:
-    """When a receipt was written. An outcome's receipt has its decision's digest in `decision`."""
-    at = body["decision"]["decided_at"] if isinstance(body.get("decision"), Mapping) else (
-        body.get("outcome", {}).get("at"))  # fmt: skip
-    return at if type(at) is int else 0
+    """When a receipt was written."""
+    at: int = body["outcome"]["at"] if "outcome" in body else body["decision"]["decided_at"]
+    return at
 
 
 def _take_over(w: World, who: str) -> list[Row]:

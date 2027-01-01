@@ -154,10 +154,10 @@ describe("the other calls", () => {
 
 describe("helpers", () => {
   it("finds card numbers, and only them", () => {
-    for (const x of ["4242424242424242", { a: ["5555-5555-5555-4444"] }, { "378282246310005": 1 }]) {
+    for (const x of ["4242424242424242", { a: ["5555-5555-5555-4444"] }, { "378282246310005": 1 }, 4242424242424242]) {
       assert.throws(() => refuseCards(x), PayError);
     }
-    refuseCards(["4242424242424241", "pay4242424242424242", 4242424242424242, "INV-2026-0001", null]);
+    refuseCards(["4242424242424241", "pi_3Mt4242424242424242Lk", "INV-2026-0001", null]);
   });
 
   it("names a payment by its invoice", async () => {

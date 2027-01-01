@@ -6,6 +6,10 @@ also shipped on its own as the SDK (`import scrumple`)."""
 from .canon import canonical, card_number, digest, parse, plain
 from .client import Result, Scrumple, differences
 from .decide import AUTHORITY, decide, mandate_terms, money
+from .lease import Lease, LeaseAuthority
+from .lease_holder import LocalSpender, Refusal, Ticket
+from .lease_plan import lease_size, path_for
+from .log import Batcher, FileSink
 from .model import (
     BankEntry,
     Decision,
@@ -34,17 +38,22 @@ __all__ = [
     "Account",
     "Approval",
     "BankEntry",
+    "Batcher",
     "Book",
     "Credit",
     "Decision",
     "Difference",
     "Facts",
+    "FileSink",
     "Finding",
     "Goods",
     "Inbox",
     "Intent",
     "Invoice",
+    "Lease",
+    "LeaseAuthority",
     "Line",
+    "LocalSpender",
     "Mandate",
     "MemoryStore",
     "Order",
@@ -55,6 +64,7 @@ __all__ = [
     "Policy",
     "Rail",
     "Receipt",
+    "Refusal",
     "RemoteScrumple",
     "Result",
     "Scrumple",
@@ -66,15 +76,18 @@ __all__ = [
     "Store",
     "Subject",
     "Term",
+    "Ticket",
     "Trust",
     "canonical",
     "card_number",
     "decide",
     "differences",
     "digest",
+    "lease_size",
     "mandate_terms",
     "money",
     "parse",
+    "path_for",
     "plain",
     "reconcile",
     "verify",

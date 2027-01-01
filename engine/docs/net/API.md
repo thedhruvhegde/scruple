@@ -23,7 +23,8 @@ Start the service. It listens on `127.0.0.1:8789` and keeps its data in `scrumpl
 python -m scruple.net
 ```
 
-The first run prints one API key for each job. Put four of them in your shell:
+The first run prints one API key for each job, once. In a second terminal, put four of them in
+your shell:
 
 ```console
 export URL=http://127.0.0.1:8789
@@ -66,8 +67,23 @@ curl -sS $URL/v1/authorizations -H "X-API-Key: $AGENT" -o answer.json -d '{"inte
 curl -sS $URL/.well-known/jwks.json -o jwks.json
 ```
 
-`answer.json` holds `"status": "approved"` and `"fresh": true`. Change the account in the intent
-and the id, and the answer is `stopped`.
+`answer.json` holds `"status": "approved"` and `"fresh": true`. Ask again with another `id` and
+another `account`, and the answer is `stopped`.
+
+A payment over the `ask_over_minor` of the mandate waits for a person:
+
+```sh
+ask_for_desk() {
+  curl -sS $URL/v1/authorizations -H "X-API-Key: $AGENT" -o desk.json -d '{"intent": {
+    "id": "PO-8", "agent": "agent", "mandate": "office", "amount_minor": 150000,
+    "currency": "USD", "payee": "oak", "account": "021000021-998877", "rail": "ach",
+    "reference": "PO-8"}}'
+}
+ask_for_desk    # "status": "held", with the reasons
+HOLD=$(python -c 'import json; print(json.load(open("desk.json"))["hold"]["id"])')
+curl -sS $URL/v1/holds/$HOLD/approve -H "X-API-Key: $APPROVER" -d '{}'
+ask_for_desk    # "status": "approved", "fresh": true
+```
 
 ## The answer
 
@@ -282,7 +298,7 @@ A key has one or more permissions. The roles printed on the first run have the o
 |---|---|---|
 | `authorize` | `agent` | `POST /v1/authorizations`, `POST /v1/authorizations/{id}/outcome`, `POST /v1/authorizations/{id}/void` |
 | `approve` | `approver` | `POST /v1/holds/{id}/approve`, `POST /v1/holds/{id}/reject`, `POST /v1/authorizations/{id}/release`, `POST /v1/mandates/{id}/revoke` |
-| `admin` | `risk_admin` | `PUT /v1/mandates/{id}`, `PUT /v1/trust/{id}`, `POST /v1/holds/{id}/links` |
+| `admin` | `risk_admin`, which may also `approve` | `PUT /v1/mandates/{id}`, `PUT /v1/trust/{id}`, `POST /v1/holds/{id}/links` |
 | `records` | `records` | `PUT /v1/records/{kind}/{id}`, where kind is `payee`, `order`, `invoice`, `receipt_of_goods`, `credit` or `contract` |
 | `bank` | `bank_feed` | `POST /v1/bank_entries` |
 | `read` | every role | `GET /v1/authorizations/{id}`, `GET /v1/holds`, `GET /v1/holds/{id}`, `GET /v1/mandates/{id}`, `GET /v1/trust`, `GET /v1/differences`, `GET /v1/receipts/{id}`, `GET /v1/log/head`, `GET /v1/log/proof/{id}`, `GET /v1/log/consistency` |
@@ -391,11 +407,22 @@ scruple keys create --tenant acme --role agent --subject buyer
 `--subject` is the name on the key. For an agent it must be the `intent.agent` it sends, and the
 `agent` of its mandate. The roles are in the table above.
 
-**Webhooks.** Register an address in the integrations API, and choose from
-`authorization.approved`, `authorization.held`, `authorization.stopped`, `hold.resolved`,
-`outcome.recorded`, `difference.found` and `mandate.revoked`. Deliveries carry the Standard
-Webhooks headers `webhook-id`, `webhook-timestamp` and `webhook-signature`. The same event may
-arrive twice, with the same id.
+**Webhooks.** An `admin` key registers an address with `POST /integrations/webhooks`. This route
+needs the header `Content-Type: application/json`. The answer shows the signing secret once. The
+address must be public: private ones are refused.
+
+```json
+{"url": "https://example.com/hook", "events": ["authorization.held", "difference.found"]}
+```
+
+The events are `authorization.approved`, `authorization.held`, `authorization.stopped`,
+`hold.resolved`, `outcome.recorded`, `difference.found` and `mandate.revoked`. Deliveries carry the
+Standard Webhooks headers `webhook-id`, `webhook-timestamp` and `webhook-signature`. The same event
+may arrive twice, with the same id.
+
+**Limits.** Each API key may send 600 requests a minute, and 100 at once. Change this with
+`SCRUPLE_RATE_LIMIT_PER_MINUTE` and `SCRUPLE_RATE_LIMIT_BURST`. Each worker counts on its own, unless
+`SCRUPLE_RATE_LIMIT_BACKEND` is `database`.
 
 ## What it does not do
 

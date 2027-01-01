@@ -207,7 +207,7 @@ class DebugServer(WorldServer):
 
 
 class DebugHandler(Handler):
-    def do_GET(self) -> None:
+    def do_GET(self) -> None:  # noqa: N802
         file = FILES.get(self.path.partition("?")[0])
         if file is None or "Content-Length" in self.headers or "Transfer-Encoding" in self.headers:
             return super().do_GET()

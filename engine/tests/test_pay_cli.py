@@ -466,6 +466,8 @@ def test_a_person_settles_a_payment_that_got_no_answer(ready: Shop) -> None:
     assert shop.pay_invoice(**OK) == {"status": "paid"}
     with pytest.raises(adapters.NotPaid, match="already paid"):
         shop.pay_invoice(**{**OK, "invoice_id": "INV-2"})
+    text = ready.run("verify")[1]
+    assert "outcome   unknown\n" in text  # and no 0.00, which would be an answer
     last = load(ready.folder).pay().receipts
     assert "said by maria" in [r.body.get("outcome", {}).get("code") for r in last]
 
@@ -494,6 +496,18 @@ def test_verify_finds_a_changed_receipt(ready: Shop) -> None:
     assert ready.run("verify", "lines.jsonl", "--key", pay.signer.public)[0] == 0
     ready.write("bad.json", "{}")
     assert ready.run("verify", "bad.json", "--key", "x")[0] == 2
+    ready.write("one.json", json.dumps(first.to_dict()))
+    assert ready.run("verify", "one.json", "--key", "-starts-with-a-dash")[0] == 1
+
+
+def test_small_amounts_are_shown_as_they_are(ready: Shop, caplog: pytest.LogCaptureFixture) -> None:
+    ready.edit_setup(SUPPLIER, ("Mandate(", "Mandate(scale=4, "))
+    ready.tools().pay_invoice(**OK)
+    ready.tools().pay_invoice(**{**OK, "invoice_id": "INV-2", "supplier": "Nobody"})
+    text = ready.run("verify")[1]
+    assert "approve   0.4200 USD to Acme Paper" in text
+    assert "outcome   succeeded 0.4200 USD" in text
+    assert "0.4200 USD to Nobody" in caplog.text
 
 
 def test_ci_writes_one_file_once(ready: Shop) -> None:

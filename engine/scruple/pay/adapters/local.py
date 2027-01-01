@@ -39,7 +39,7 @@ def _tell(r: Result) -> None:
     """Say on the program's own log what was stopped, or would have been."""
     d, i = r.decision, r.intent
     if not d.approved:
-        what = f"{money(i.amount_minor, i.currency)} to {i.payee}"
+        what = f"{money(i.amount_minor, i.currency, i.scale)} to {i.payee}"
         went = " Watch mode let it through." if r.outcome else ""
         log.warning("scrumple: %s %s. %s.%s", d.verdict, what, ". ".join(d.reasons), went)
 

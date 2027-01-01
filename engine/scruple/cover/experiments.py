@@ -280,13 +280,14 @@ def _path(method: str, events: Events, p0: float, p1: float,
     return np.concatenate(out) if out else line
 
 
-def _review(events: Events, per_day: float, days: float, p0: float, phase: float) -> float:
-    """The payment count at the first 30 day review that finds too many losses reported since
-    the last one: more than 99% of months would show at p0."""
-    month = 30 * per_day
+def _review(events: Events, per_day: float, days: float, p0: float, phase: float,
+            every: float = 30.0, sure: float = 0.99) -> float:  # fmt: skip
+    """The payment count at the first review, one `every` so many days, that finds too many
+    losses reported since the last one: more than a share `sure` of periods would show at p0."""
+    month = every * per_day
     level, chance, limit = month * p0, 0.0, 0
     term = math.exp(-level)
-    while (chance := chance + term) < 0.99:
+    while (chance := chance + term) < sure:
         limit += 1
         term *= level / limit
     edges = np.arange(phase * month, days * per_day + 1, month)

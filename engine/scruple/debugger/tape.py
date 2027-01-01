@@ -14,6 +14,7 @@ from typing import Any
 from scruple.debugger.types import SESSION, DebugError, Row, Session
 from scruple.pay import PayError
 from scruple.pay.canon import digest
+from scruple.pay.receipt import OUTCOME, SCHEMA
 from scruple.world import World, WorldError
 from scruple.world.kernel import CONTROL, EXPORT
 from scruple.world.types import check
@@ -87,14 +88,20 @@ def load(doc: Mapping[str, Any]) -> Session:
         raise debug_error(e) from e
 
 
-def _receipt(r: Any) -> Row:
+def _receipt(given: Any) -> Row:
     """Its shape only. A receipt does not carry its public key, so the signature is not checked."""
-    r = check(r, {"body": "dict", "kid": "str", "signature": "str"}, "receipt")
+    r: Row = check(given, {"body": "dict", "kid": "str", "signature": "str"}, "receipt")
     try:
         digest(r["body"])
     except (PayError, TypeError, ValueError) as e:
         raise DebugError("bad_receipt", f"One receipt cannot be read: {e}") from e
-    if "decision" in (body := r["body"]):
+    body = r["body"]
+    if body.get("schema") == OUTCOME:
+        if type(body["outcome"]["at"]) is not int:
+            raise DebugError("bad_receipt", "One receipt does not say when its payment ended")
+    elif body.get("schema") != SCHEMA:
+        raise DebugError("bad_receipt", f"One receipt is neither a {SCHEMA} nor a {OUTCOME}")
+    else:
         decision, intent = body["decision"], body["intent"]
         texts = [decision["verdict"], intent["id"], intent["payee"], intent["currency"],
                  *(x for f in decision["findings"] for x in (f["text"], f["result"]))]  # fmt: skip

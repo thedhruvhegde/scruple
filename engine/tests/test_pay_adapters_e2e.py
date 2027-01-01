@@ -120,9 +120,10 @@ def test_the_proxy_does_not_serve_when_a_named_tool_is_missing() -> None:
 
 
 def test_every_signed_outcome_names_its_currency(ledger: Ledger) -> None:
-    store = MemoryStore()
+    store, lost = MemoryStore(), invoice("INV-2")
     for _ in range(2):
         pay(gate(store), ledger, invoice())
+        gate(store, status=lambda _: None).call(lost, lambda: 1 / 0)
     ids = {r.body["intent"]["id"] for r in store.receipts() if "intent" in r.body}
     outcomes = [o for i in ids for r in store.receipts(i) if (o := r.body.get("outcome"))]
     assert outcomes

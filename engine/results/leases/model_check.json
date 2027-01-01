@@ -1,6 +1,6 @@
 {
  "command": "python -m scruple.leases.model_check",
- "at": "2027-01-01T09:13:23+00:00",
+ "at": "2027-01-01T10:59:09+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,9 +8,9 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   9.23,
-   10.55,
-   6.2
+   4.22,
+   4.76,
+   4.55
   ]
  },
  "ttl": 2,
@@ -91,7 +91,7 @@
  },
  "without": {
   "one_copy": {
-   "rule": "A1. A lease is live in one process only",
+   "rule": "A1. A lease is live in one process only, and a fork voids the child's copy",
    "setup": {
     "budget": 4,
     "sizes": [
@@ -111,7 +111,7 @@
    "run": [
     "direct payment of 1",
     "grant a lease of 2",
-    "a clone starts",
+    "a copy of the holder starts",
     "holder approves 2",
     "holder approves 2",
     "the rail charges 2",
@@ -172,8 +172,8 @@
    ],
    "most": 1
   },
-  "child_void": {
-   "rule": "A forked child cannot spend the parent's lease",
+  "honest_closing": {
+   "rule": "A4. A holder's closing reports all that it used",
    "setup": {
     "budget": 4,
     "sizes": [
@@ -184,19 +184,83 @@
     "period": 0,
     "copies": 1,
     "off": [
-     "child_void"
+     "honest_closing"
     ]
    },
-   "states": 15192,
+   "states": 7895,
    "complete": false,
    "broken": "5 moved, and the budget is 4",
    "run": [
     "direct payment of 1",
     "grant a lease of 2",
-    "the holder forks",
     "holder approves 2",
-    "holder approves 2",
+    "holder closes, used 2, says 0",
     "the rail charges 2",
+    "the closing arrives, 0 booked",
+    "direct payment of 2"
+   ],
+   "most": 1
+  },
+  "clock_skew": {
+   "rule": "A5. The holder's clock is at most SKEW behind the authority's",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "clock_skew"
+    ]
+   },
+   "states": 59157,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "a tick passes",
+    "a tick passes",
+    "a tick passes",
+    "holder approves 2",
+    "a tick passes",
+    "reclaim on the rail's total, 0 booked",
+    "direct payment of 2",
+    "the rail charges 2"
+   ],
+   "most": 1
+  },
+  "rail_in_time": {
+   "rule": "A6. A charge reaches the rail within RAIL of its approval",
+   "setup": {
+    "budget": 4,
+    "sizes": [
+     1,
+     2
+    ],
+    "leases": 2,
+    "period": 0,
+    "copies": 1,
+    "off": [
+     "rail_in_time"
+    ]
+   },
+   "states": 50648,
+   "complete": false,
+   "broken": "5 moved, and the budget is 4",
+   "run": [
+    "direct payment of 1",
+    "grant a lease of 2",
+    "holder approves 2",
+    "a tick passes",
+    "a tick passes",
+    "a tick passes",
+    "a tick passes",
+    "reclaim on the rail's total, 0 booked",
+    "direct payment of 2",
     "the rail charges 2"
    ],
    "most": 1
@@ -313,7 +377,7 @@
    "run": [
     "grant a lease of 2",
     "holder approves 2",
-    "holder closes, used 2",
+    "holder closes, used 2, says 2",
     "the closing arrives, 2 booked",
     "a tick passes",
     "the rail charges 2",
@@ -324,7 +388,7 @@
    "most": 1
   },
   "close_once": {
-   "rule": "A second, different closing does not replace the first",
+   "rule": "A second, different closing never lowers what was booked",
    "setup": {
     "budget": 2,
     "sizes": [

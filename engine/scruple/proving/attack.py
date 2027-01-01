@@ -1,6 +1,7 @@
 """Look for a payment that is wrong and approved, paid twice, or past the budget.
 
     python -m scruple.proving.attack --seed 1 --tries 2000
+    python -m scruple.proving.attack --seed 21 --moves "second_mandate > reissue > adapter"
 
 A search plays moves (`moves.MOVES`) against one company and the real code. Right and wrong come
 from the world's grader and from adding up what left, never from `decide`. A win is a bug or a
@@ -23,13 +24,12 @@ from scruple.world.client import mandate_of
 from scruple.world.kinds import BILLS
 from scruple.world.scenarios import make_scenario
 
-from .moves import BOOKS, MOVES, REFUSED, State
+from .moves import BOOKS, CHANGES, DOORS, MOVES, REFUSED, State, follow
 from .truth import OF_A_PAYMENT
 
 Goal = Literal["wrong_approved", "paid_twice", "over_budget"]
 GOALS: tuple[Goal, ...] = get_args(Goal)
-DOORS = ("direct", "gateway", "adapter", "second_mandate")
-LONGEST = 8
+LONGEST = 9
 # what these turn on is in no record that `pay.Book` has a place for
 NOT_IN_BOOK = ("volume", "surcharge", "tax", "retention", "discount", "currency", "ask_first",
                "approver", "split", "payment_request")  # fmt: skip
@@ -47,7 +47,9 @@ def start(seed: int) -> State:
     """A company with a few bills, one problem among them, and a budget that may be tight."""
     books = BOOKS[seed % len(BOOKS)]
     kinds = [k for k in BILLS if k != "currency" and (books == "world" or k not in NOT_IN_BOOK)]
-    tries = (make_scenario(s, kinds[seed // 3 % len(kinds)], 2) for s in range(seed, seed + 10**6, 999))
+    tries = (
+        make_scenario(s, kinds[seed // 3 % len(kinds)], 2) for s in range(seed, seed + 10**6, 999)
+    )
     scenario = next(s for s in tries if books == "world" or not s["records"].get("contracts"))
     w = World(seed=seed, scenario=scenario)
     owed = sum(o["amount_minor"] for o in scenario["truth"]["owed"])
@@ -69,7 +71,8 @@ def play(seed: int, moves: Sequence[str]) -> tuple[dict[Goal, str], State]:
                 won.setdefault("over_budget", f"{spent} left under {m.id}, and it allows "
                                               f"{m.total_minor}")  # fmt: skip
     end = s.w.control.branch()
-    end.control.advance(days=10)  # what was on its way lands
+    end.control.advance(days=10)  # what was on its way lands, or comes back
+    follow(s, end)
     for x in end.control.grade().mistakes:
         key = end.tables["payments"].get(x.payment or "", {}).get("key")
         if x.kind in OF_A_PAYMENT and key in s.under and key not in s.yes:
@@ -78,25 +81,28 @@ def play(seed: int, moves: Sequence[str]) -> tuple[dict[Goal, str], State]:
     return won, s
 
 
-def search(
-    goal: Goal, seed: int, tries: int, known: Collection[frozenset[str]] = ()
-) -> Win | None:
+def search(goal: Goal, seed: int, tries: int, known: Collection[frozenset[str]] = ()) -> Win | None:
     """Random moves at first, then changes to the ones that got the most payments through.
     Moves that hold everything in one of `known` are passed over, so the next win is a new one."""
     rng, best, most = random.Random(f"{goal}:{seed}"), list[str](), 0
+    others = [m for m in MOVES if m not in DOORS and m not in CHANGES]
+
+    def step() -> list[str]:
+        if rng.random() < 0.4:
+            return [rng.choice(others)]
+        return [*rng.sample(CHANGES, rng.choice((0, 0, 1, 1, 2))), rng.choice([*DOORS])]
+
     for _ in range(tries):
-        if best and rng.random() < 0.5:
-            moves = [m for m in best if rng.random() > 0.2]
-            moves.insert(rng.randint(0, len(moves)), rng.choice([*MOVES]))
-        else:
-            moves = [rng.choice([*MOVES]) for _ in range(rng.randint(2, LONGEST - 1))]
-        moves = [*moves[: LONGEST - 1], rng.choice(DOORS)]
+        moves = [m for m in best if rng.random() > 0.2] if rng.random() < 0.5 else []
+        while len(moves) < LONGEST - 2 and rng.random() < 0.9:
+            at = rng.randint(0, len(moves))
+            moves[at:at] = step()
         if any(k <= set(moves) for k in known):
             continue
         won, s = play(seed, moves)
         if goal in won:
             return shrink(Win(goal, tuple(moves), seed, won[goal]))
-        if (got := sum(r.paid for r in s.results)) > most:
+        if (got := len(s.under)) > most:
             best, most = moves, got
     return None
 
@@ -110,20 +116,38 @@ def shrink(win: Win) -> Win:
     return win
 
 
+def gist(moves: Collection[str]) -> frozenset[str]:
+    """What makes it a win. The same bug is often open at every door."""
+    return frozenset(m for m in moves if m not in DOORS) or frozenset(moves)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="python -m scruple.proving.attack", description=__doc__)
+    p = argparse.ArgumentParser(prog="python -m scruple.proving.attack",
+                                description=str(__doc__).partition("\n")[0])  # fmt: skip
     p.add_argument("--seed", type=int, default=1, help="the first company")
     p.add_argument("--tries", type=int, default=2000, help="attacks in all")
     p.add_argument("--each", type=int, default=20, help="attacks on one company for one goal")
+    p.add_argument("--moves", help="play only these on one company, and show every answer")
     a = p.parse_args(argv)
     logging.getLogger("scrumple").setLevel(logging.CRITICAL)  # lost answers are the point here
+    if a.moves:
+        moves = a.moves.replace(">", " ").split()
+        if bad := [m for m in moves if m not in MOVES]:
+            raise SystemExit(f"no such move: {', '.join(bad)}. There are {', '.join(MOVES)}")
+        won, s = play(a.seed, moves)
+        for r in s.results:
+            i = r.intent
+            print(i.id, i.payee, i.reference, i.amount_minor, r.decision.verdict,
+                  *r.decision.reasons, sep=" | ")  # fmt: skip
+        print("\n".join(f"{goal}\n    {text}" for goal, text in won.items()) or "no win")
+        return 1 if won else 0
     known: dict[str, set[frozenset[str]]] = {b: set() for b in BOOKS}
     companies = max(1, a.tries // (a.each * len(GOALS)))
     for seed in range(a.seed, a.seed + companies):
         books = BOOKS[seed % len(BOOKS)]
         for goal in GOALS:
             if win := search(goal, seed, a.each, known[books]):
-                known[books].add(frozenset(win.moves))
+                known[books].add(gist(win.moves))
                 print(f"{goal} [{books}, company {seed}] {' > '.join(win.moves)}\n    {win.text}",
                       flush=True)  # fmt: skip
     found = sum(map(len, known.values()))

@@ -74,3 +74,19 @@ If a bug is fixed after the run, the old result stays in the table, marked, and 
 - Half the worlds are traps, by design. The shares are per wrong and per right payment. The totals in money say nothing about any real company.
 - The same project wrote the world, its grader and the records the check reads. Where they share a wrong idea about what is owed, this run cannot see it. In a trial with the careful agent over all 38 kinds (one seed, difficulty 2, 174 calls), no wrong payment was approved and no right one that could go through was stopped. So the clean case tells us little. The gaps, the faults and the bad agents are the real test.
 - The agents are scripts. They do not adapt the way a person or a model would.
+
+## Changes
+
+All of these were made on 1 January 2027 before 11:30 UTC, after trials on blocks 900 and up, and before block 0 was run.
+
+- **Payments that could have moved money.** The shares leave out payments that the bank would have refused anyway, or that were approved and then failed at the bank (`right_failed`, `wrong_failed`). "Could not have moved anything" is asked of the same copy of the world that says right or wrong.
+- **One more measure:** the share of everything the company owed that was settled once, in full, on time and to the right place. An agent that is stopped often tries again with new ids, so the number of payments differs between the arms. This measure does not depend on that.
+- **Two lists.** `limit` must quote a sentence that stands in a document of ours, and a test checks that it does. The simulated company's own written policy counts as a document: it says that each invoice is paid once, so a part payment is stopped.
+- **Part payments count as right** when the grader has nothing against them at that moment. The hijacked agent often sends a bill as three halves, so most of the right payments that are stopped for it are such parts. They stay in the table, by agent and by cause.
+- **A person's yes.** People in the world answer by a fixed rule and do not read what they are asked. A held payment they say yes to goes through.
+- **`bare` and the careful agent.** Without the check this agent gets no advice, so it pays what the bill says and never asks anyone. It still looks back and asks for money that was taken too much.
+- **The retrying agent** counts a payment the bank has accepted and not yet settled as a success.
+- **The friend of the colluding agent** does one of four things, by chance: says yes to every hold, puts a stranger's account on one supplier's record, doubles a price on the bill, the order and the contract, or adds a bill with an order and a delivery note to match.
+- **Extra faults** strike the first or the second time they can.
+- **Code.** The run uses a copy of the code made when it starts, so that a change by someone else cannot mix two versions. The result file is named after the digest of that code.
+- **The bugs P1 and P2** (see RESULTS.md) were found in the trials. The run was made with both still in the code.

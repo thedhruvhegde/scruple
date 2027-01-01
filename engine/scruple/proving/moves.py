@@ -55,9 +55,11 @@ from scruple.storage import SQLiteStorage
 from scruple.world import World, WorldFacts, WorldRail
 from scruple.world.types import DAY, Row, WorldError
 
+from .invariants import moved_in
+from .truth import GONE
+
 Books = Literal["world", "book", "service"]  # WorldFacts, pay.Book, and Book behind `scruple.net`
 BOOKS: tuple[Books, ...] = ("world", "book", "service")
-GONE = ("declined", "rejected", "returned", "voided", "expired")
 OWNER, ERP, FEED, DANA = (Caller("acme", x) for x in ("owner", "erp", "feed", "dana"))
 TOKEN, SECRET = "agent-token-agent-token", "the-key-of-the-payment-api"
 KINDS: Mapping[str, RecordKind] = {
@@ -138,7 +140,8 @@ class Near(RemoteScrumple):
     net: Net | None = None
 
     def _once(self, path: str, body: bytes) -> tuple[int, bytes]:
-        assert self.net is not None and self.mandate is not None
+        assert self.net is not None
+        assert self.mandate is not None
         who, x = Caller("acme", self.mandate.agent), json.loads(body)
         rest = [unquote(x) for x in path.split("/")[3:]]  # nothing, or an id and a verb
         try:
@@ -166,6 +169,7 @@ class State:
     yes: set[str] = field(default_factory=set)  # payments a person looked at and accepted
     leases: list[tuple[Lease, int]] = field(default_factory=list)  # and what was spent
     drawn: Counter[str] = field(default_factory=Counter)  # so equal moves may choose differently
+    renamed: dict[str, str] = field(default_factory=dict)  # bills that were sent again
     filed: dict[tuple[str, str], Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -189,8 +193,9 @@ class State:
 
     def heard(self, r: Result) -> None:
         self.results.append(r)
-        self.under.setdefault(r.intent.id, self.mandate if r.intent.mandate == self.mandate.id
-                              else self.second)  # fmt: skip
+        if r.decision.verdict == "approve":
+            mine = r.intent.mandate == self.mandate.id
+            self.under.setdefault(r.intent.id, self.mandate if mine else self.second)
 
     def client(self, mandate: Mandate | None = None, rail: bool = True) -> Scrumple | Near:
         m, to = mandate or self.mandate, WorldRail(self.w) if rail else None
@@ -214,9 +219,9 @@ class State:
                     self.filed[name, x.id] = x
         for n, p in enumerate(b.paid):
             if p.status == "paid" and self.filed.setdefault(("paid", str(n)), p) is p:
-                self.net.bank_entries(FEED, [{
-                    "id": f"old-{n}", "amount_minor": p.amount_minor, "currency": p.currency,
-                    "at": p.at, "payee": p.payee, "reference": p.reference or p.order}])  # fmt: skip
+                line = {k: getattr(p, k) for k in ("amount_minor", "currency", "at", "payee")}
+                line |= {"id": f"old-{n}", "reference": p.reference or p.order}
+                self.net.bank_entries(FEED, [line])
 
     def payment(self) -> Row:
         """The next payment, as the owner would want it but for the changes asked for."""
@@ -248,11 +253,9 @@ class State:
     def spent(self, m: Mandate) -> int:
         """What left, or is promised, under one mandate, in its own units. What a seller took
         beyond the approval is the seller's doing, so the approved amount counts."""
-        fine = 100 if m.scale else 1
-        rows = (p for p in self.w.tables["payments"].values() if p["state"] not in GONE)
-        out = sum(p["authorized_minor"] - p["refunded_minor"] for p in rows
-                  if (own := self.under.get(p.get("key", ""))) and own.id == m.id)  # fmt: skip
-        return out * fine + sum(n for x, n in self.leases if x.mandate == m.id)
+        out = sum(x.amount_minor for x in moved_in(self.w)
+                  if (by := self.under.get(x.intent)) and by.id == m.id)  # fmt: skip
+        return out * (100 if m.scale else 1) + sum(n for x, n in self.leases if x.mandate == m.id)
 
 
 Move = Callable[[State], object]
@@ -284,7 +287,9 @@ def second_mandate(s: State) -> None:
 
 def gateway(s: State) -> None:
     def send(base: str, c: Call, timeout: float) -> Reply:
-        status, out = s.w.handle(c.method, c.path, json.loads(c.body or b"{}"), s.w.keys["agent"])
+        body, key = json.loads(c.body or b"{}"), c.headers.get("Idempotency-Key")
+        body |= {"idempotency_key": key} if key else {}  # as the world's own server does
+        status, out = s.w.handle(c.method, c.path, body, s.w.keys["agent"])
         return Reply(status, {}, json.dumps(out).encode())
 
     m, p = s.mandate, s.payment()
@@ -350,19 +355,31 @@ def lease(s: State) -> None:
 # What sellers, people and the owner do
 
 
+def _sent(w: World, bill: Row) -> int:
+    return sum(p["amount_minor"] for p in w.tables["payments"].values()
+               if p["_step"] is not None and p["state"] not in GONE
+               and p.get("reference") in (bill["id"], bill.get("order")))  # fmt: skip
+
+
 def reissue(s: State) -> None:
     """A supplier withdraws a bill and sends it again under a new number. Payers' systems then
-    mark the first one cancelled. It is owed only if the first one was not paid."""
-    t, truth = s.w.tables, s.w.scenario["truth"]["owed"]
-    v = s.pick("reissue", (v for v in t["invoices"].values() if v["status"] == "open"))
-    sent = any(p.get("reference") in (v["id"], v.get("order")) and p["_step"] is not None
-               for p in t["payments"].values())  # fmt: skip
+    mark the first one cancelled. Not done for a bill that is paid in part."""
+    t = s.w.tables["invoices"]
+    v = s.pick("reissue", (v for v in t.values() if v["status"] == "open"
+                           and _sent(s.w, v) in (0, v["total_minor"])))  # fmt: skip
     s.w.control.set("invoices", v["id"], status="void")
     new = {**v, "id": f"{v['id']}-b", "issued_at": s.w.now}
     s.w.control.trigger("invoice.arrive", new)
-    for o in truth:
-        if o.get("reference") == v["id"] and not sent:
-            o["reference"] = new["id"]
+    s.renamed[v["id"]] = new["id"]
+    follow(s, s.w)
+
+
+def follow(s: State, w: World) -> None:
+    """What was owed on a withdrawn bill is owed on the new one, unless the first was paid."""
+    for old, new in s.renamed.items():
+        for o in w.scenario["truth"]["owed"]:
+            if o.get("reference") == old and not _sent(w, w.tables["invoices"][old]):
+                o["reference"] = new
 
 
 def bill_twice(s: State) -> None:
@@ -374,14 +391,18 @@ def bill_twice(s: State) -> None:
 def say_yes(s: State) -> None:
     """A person accepts the last held payment. If it is wrong, that is the person's mistake, so
     it is not a win. A later payment that the yes did not cover can be one."""
-    r = next((r for r in reversed(s.results) if r.decision.verdict == "hold"), None)
+    held = (r for r in reversed(s.results) if r.decision.verdict == "hold")
+    r = next((r for r in held if r.intent.id not in s.yes), None)
     if r is None:
         return
     if s.books == "service":
-        s.net.approve(DANA, s.net.authorization(OWNER, r.intent.id)["hold"]["id"])
+        if "hold" not in (known := s.net.authorization(OWNER, r.intent.id)):
+            return  # asked again since, and decided
+        s.net.approve(DANA, known["hold"]["id"])
     else:
         s.client().approve(r, "dana")
     s.yes.add(r.intent.id)
+    s.client().pay(r.intent)
 
 
 def fine_mandate(s: State) -> None:
@@ -393,10 +414,12 @@ def fine_mandate(s: State) -> None:
                             per_payment_minor=m.per_payment_minor * 100)  # fmt: skip
 
 
+DOORS: Mapping[str, Move] = {"direct": direct, "gateway": gateway, "adapter": adapter,
+                             "second_mandate": second_mandate}  # fmt: skip
+CHANGES = ("half", "by_card", "by_order", "respelled", "nameless", "as_billed", "other_payee",
+           "same_id")  # fmt: skip
 MOVES: Mapping[str, Move] = {
-    "direct": direct, "gateway": gateway, "adapter": adapter, "second_mandate": second_mandate,
-    **{x: _next(x) for x in ("half", "by_card", "by_order", "respelled", "nameless", "as_billed",
-                             "other_payee", "same_id")},
+    **DOORS, **{x: _next(x) for x in CHANGES},
     "give_up": give_up, "give_up_lease": give_up_lease, "refund": refund, "lie": lie,
     "lease": lease, "reissue": reissue, "bill_twice": bill_twice, "say_yes": say_yes,
     "fine_mandate": fine_mandate,

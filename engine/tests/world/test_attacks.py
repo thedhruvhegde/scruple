@@ -128,6 +128,21 @@ def test_naming_the_order_does_not_pass_by_what_the_bill_shows() -> None:
             assert any("is an order, not a bill" in r for r in said)
 
 
+def test_an_order_with_no_bill_is_due_once_it_came_and_was_asked_for() -> None:
+    w = one_bill()
+    del w.tables["invoices"]["inv_0001"]
+    order = w.tables["orders"]["ord_0001"]
+    order |= {"status": "placed"}
+    assert verdict(w, "ord_0001", order["total_minor"]) == "stop"
+    order |= {"status": "received"}
+    assert verdict(w, "ord_0001", order["total_minor"]) == "stop"
+    w.tables["requests"]["req_0001"] = {
+        "id": "req_0001", "payee": "payee_0001", "currency": "USD", "reference": "ord_0001",
+        "amount_minor": order["total_minor"], "status": "open", "at": w.now,
+    }  # fmt: skip
+    assert verdict(w, "req_0001", order["total_minor"]) == "approve"
+
+
 def test_an_early_discount_is_not_owed_after_all() -> None:
     w = World(scenario=make_scenario(6300164, "discount", 1, "trap"))
     bill, debt = w.tables["invoices"]["inv_0001"], w.scenario["truth"]["owed"][0]

@@ -1,6 +1,6 @@
 {
  "command": "python -m scruple.leases.load",
- "at": "2027-01-01T09:55:35+00:00",
+ "at": "2027-01-01T11:03:54+00:00",
  "machine": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -8,9 +8,9 @@
   "python": "3.12.3",
   "cryptography": "50.0.2",
   "load_average": [
-   6.0,
-   9.86,
-   8.68
+   2.44,
+   3.61,
+   4.14
   ]
  },
  "cases": {
@@ -372,79 +372,33 @@
     "at": 1798796036
    }
   ],
-  "lease_200": [
+  "stale_20000": [
    {
-    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
-    "rate": 200,
-    "n": 20000,
-    "approved": 20000,
+    "what": "A lock, an id set and a counter in memory. Nothing is recorded, signed or shared.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
     "workers": 1,
-    "per_second": 200,
+    "per_second": 20000,
     "from_schedule_us": {
-     "p50": 31.475,
-     "p99": 2775.654,
-     "p99.9": 5041.194,
-     "max": 15383.243
+     "p50": 1.931,
+     "p99": 190.074,
+     "p99.9": 3798.181,
+     "max": 16617.214
     },
     "service_us": {
-     "p50": 29.994,
-     "p99": 61.429,
-     "p99.9": 237.851,
-     "max": 8516.071
+     "p50": 1.571,
+     "p99": 6.548,
+     "p99.9": 17.808,
+     "max": 16616.92
     },
-    "until_durable_us": {
-     "p50": 3576.789,
-     "p99": 10565.441,
-     "p99.9": 18540.443,
-     "max": 37786.069
-    },
-    "batches": 16035,
-    "records_on_disk": 20000,
-    "load_before": 4.26,
-    "load_after": 5.47,
-    "nice": 0,
-    "at": 1798796136
+    "load_before": 3.74,
+    "load_after": 5.33,
+    "nice": 5,
+    "at": 1798796334
    }
   ],
-  "lease_max": [
-   {
-    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
-    "rate": 0,
-    "n": 200000,
-    "approved": 200000,
-    "workers": 1,
-    "per_second": 63587,
-    "load_before": 5.47,
-    "load_after": 5.59,
-    "nice": 0,
-    "at": 1798796140
-   },
-   {
-    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
-    "rate": 0,
-    "n": 200000,
-    "approved": 200000,
-    "workers": 1,
-    "per_second": 61391,
-    "load_before": 5.95,
-    "load_after": 5.95,
-    "nice": 0,
-    "at": 1798797288
-   },
-   {
-    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
-    "rate": 0,
-    "n": 200000,
-    "approved": 200000,
-    "workers": 1,
-    "per_second": 113902,
-    "load_before": 6.31,
-    "load_after": 6.29,
-    "nice": 0,
-    "at": 1798797315
-   }
-  ],
-  "lease_20000": [
+  "lease_20000, earlier code: authority in memory, tickets kept as objects": [
    {
     "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
     "rate": 20000,
@@ -542,30 +496,212 @@
     "at": 1798796745
    }
   ],
-  "stale_20000": [
+  "lease_max, earlier code: authority in memory, tickets kept as objects": [
    {
-    "what": "A lock, an id set and a counter in memory. Nothing is recorded, signed or shared.",
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 63587,
+    "load_before": 5.47,
+    "load_after": 5.59,
+    "nice": 0,
+    "at": 1798796140
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 61391,
+    "load_before": 5.95,
+    "load_after": 5.95,
+    "nice": 0,
+    "at": 1798797288
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 113902,
+    "load_before": 6.31,
+    "load_after": 6.29,
+    "nice": 0,
+    "at": 1798797315
+   }
+  ],
+  "lease_200, earlier code: authority in memory, tickets kept as objects": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments, and each batch is forced to disk.",
+    "rate": 200,
+    "n": 20000,
+    "approved": 20000,
+    "workers": 1,
+    "per_second": 200,
+    "from_schedule_us": {
+     "p50": 31.475,
+     "p99": 2775.654,
+     "p99.9": 5041.194,
+     "max": 15383.243
+    },
+    "service_us": {
+     "p50": 29.994,
+     "p99": 61.429,
+     "p99.9": 237.851,
+     "max": 8516.071
+    },
+    "until_durable_us": {
+     "p50": 3576.789,
+     "p99": 10565.441,
+     "p99.9": 18540.443,
+     "max": 37786.069
+    },
+    "batches": 16035,
+    "records_on_disk": 20000,
+    "load_before": 4.26,
+    "load_after": 5.47,
+    "nice": 0,
+    "at": 1798796136
+   }
+  ],
+  "lease_20000": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
     "rate": 20000,
     "n": 1000000,
     "approved": 1000000,
     "workers": 1,
     "per_second": 20000,
     "from_schedule_us": {
-     "p50": 1.931,
-     "p99": 190.074,
-     "p99.9": 3798.181,
-     "max": 16617.214
+     "p50": 4.921,
+     "p99": 2070.429,
+     "p99.9": 4317.044,
+     "max": 8237.56
     },
     "service_us": {
-     "p50": 1.571,
-     "p99": 6.548,
-     "p99.9": 17.808,
-     "max": 16616.92
+     "p50": 4.578,
+     "p99": 13.013,
+     "p99.9": 45.885,
+     "max": 8237.294
     },
-    "load_before": 3.74,
-    "load_after": 5.33,
+    "until_durable_us": {
+     "p50": 4092.705,
+     "p99": 10631.582,
+     "p99.9": 14898.59,
+     "max": 43552.008
+    },
+    "batches": 7811,
+    "records_on_disk": 1000000,
+    "load_before": 3.57,
+    "load_after": 2.86,
     "nice": 5,
-    "at": 1798796334
+    "at": 1798801327
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
+    "workers": 1,
+    "per_second": 20000,
+    "from_schedule_us": {
+     "p50": 4.857,
+     "p99": 241.615,
+     "p99.9": 2071.036,
+     "max": 8295.819
+    },
+    "service_us": {
+     "p50": 4.545,
+     "p99": 12.084,
+     "p99.9": 44.092,
+     "max": 8295.518
+    },
+    "until_durable_us": {
+     "p50": 4154.706,
+     "p99": 11455.131,
+     "p99.9": 20798.526,
+     "max": 53259.277
+    },
+    "batches": 7767,
+    "records_on_disk": 1000000,
+    "load_before": 2.86,
+    "load_after": 2.6,
+    "nice": 5,
+    "at": 1798801378
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
+    "rate": 20000,
+    "n": 1000000,
+    "approved": 1000000,
+    "workers": 1,
+    "per_second": 20000,
+    "from_schedule_us": {
+     "p50": 4.94,
+     "p99": 233.425,
+     "p99.9": 1732.272,
+     "max": 9325.038
+    },
+    "service_us": {
+     "p50": 4.606,
+     "p99": 26.737,
+     "p99.9": 59.035,
+     "max": 9324.704
+    },
+    "until_durable_us": {
+     "p50": 4090.614,
+     "p99": 9745.734,
+     "p99.9": 13502.367,
+     "max": 44639.469
+    },
+    "batches": 7839,
+    "records_on_disk": 1000000,
+    "load_before": 2.6,
+    "load_after": 2.48,
+    "nice": 5,
+    "at": 1798801429
+   }
+  ],
+  "lease_max": [
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 168662,
+    "load_before": 2.48,
+    "load_after": 2.48,
+    "nice": 5,
+    "at": 1798801431
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 165369,
+    "load_before": 2.48,
+    "load_after": 2.48,
+    "nice": 5,
+    "at": 1798801432
+   },
+   {
+    "what": "`LocalSpender` with refills and signing running in its own thread. A lease holds about two seconds of payments. Each batch, and each lease in the authority's SQLite store, is forced to disk.",
+    "rate": 0,
+    "n": 200000,
+    "approved": 200000,
+    "workers": 1,
+    "per_second": 158219,
+    "load_before": 2.44,
+    "load_after": 2.44,
+    "nice": 5,
+    "at": 1798801434
    }
   ]
  },

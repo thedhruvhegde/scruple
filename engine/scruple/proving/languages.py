@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import unicodedata
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any, get_args
@@ -22,9 +23,10 @@ SOURCES = HERE.parents[1] / "sdk" / "typescript" / "src" / "pay"
 WORDS = (
     "oak", "US1000200", "1212", "121", "212", "****", "", " ", "a'b", 'a"b', "it's \"ok\"\\",
     "\n\r\t", "\x00", "\x1f", "\x7f", "\x85", "\xa0", "\xad", "é", "e\u0301", "\u200b", "\u2028",
-    "\u3000", "\ufeff", "\ud83d", "\ue000", "\uff21", "１２", "\U0001f600", "\U000e0001",
+    "\u3000", "\ufeff", "\ue000", "\uff21", "\uff11\uff12", "\U0001f600", "\U000e0001",
     "__proto__", "constructor", "toString", "chair", "card", "ach",
 )  # fmt: skip
+HALF = "\ud83d"  # half of an emoji, which neither side may sign
 NUMBERS = (0, 1, 2, 3, 100, -1, 2**31, 2**53 - 1, 2**53, 2**53 + 1, 10**30)
 
 
@@ -34,10 +36,16 @@ def question(pick: Pick) -> Row:
     def one[T](of: Iterable[T]) -> T:
         return (some := tuple(of))[pick(len(some))]
 
+    def sign() -> str:
+        """Any character that this Python knows. About newer ones the two differ: J-D7."""
+        return c if unicodedata.category(c := chr(pick(0x20000))) not in ("Cn", "Cs") else "x"
+
     def word() -> str:
+        if not pick(150):
+            return HALF
         if pick(4):
             return one(WORDS[:3] if pick(2) else WORDS)
-        return "".join(chr(pick(0x110000)) if not pick(3) else one(WORDS) for _ in range(pick(4)))
+        return "".join(sign() if not pick(3) else one(WORDS) for _ in range(pick(4)))
 
     def words() -> tuple[str, ...]:
         return tuple(word() for _ in range(pick(3)))
@@ -50,7 +58,7 @@ def question(pick: Pick) -> Row:
             return {word(): anything(depth - 1) for _ in range(pick(4))}
         if depth and not pick(3):
             return [anything(depth - 1) for _ in range(pick(4))]
-        return one((value, lambda: None, lambda: one((0.5, 1.0, 1e3))))()
+        return value() if not pick(3) else one((None, 0.5, 1.0, 1e3))
 
     if not pick(5):
         return {"json": json.dumps(anything(), ensure_ascii=bool(pick(2)))}
@@ -116,7 +124,7 @@ def typescript(texts: Sequence[str]) -> list[Any]:
     node = shutil.which("node")
     if node is None:
         raise FileNotFoundError("Install Node 22 or later to compare with TypeScript")
-    run = subprocess.run(
+    run = subprocess.run(  # noqa: S603  # our own script, and no shell
         [node, "--no-warnings", "--experimental-transform-types", str(HERE / "ts_decide.mjs"),
          str(SOURCES)], input="\n".join(texts) + "\n", capture_output=True, encoding="utf-8",
         check=True, timeout=120)  # fmt: skip

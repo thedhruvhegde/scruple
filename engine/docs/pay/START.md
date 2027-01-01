@@ -1,6 +1,6 @@
 # Start: a protected payment tool in under 30 minutes
 
-You have an agent, and a function or tool it uses to pay. At the end of this page a check stands in front of that tool. It stops wrong payments, holds the ones a person should see, pays each bill once, and signs a receipt for every decision.
+You have an agent, and a function or tool it uses to pay. At the end of this page a check stands in front of that tool. It stops wrong payments, holds the ones a person should see, pays each invoice number once, and signs a receipt for every decision.
 
 You need Python 3.11 or later. You do not need an account, a key or a database. Nothing on this page moves real money until step 5, where your own agent pays the way it does today.
 
@@ -8,18 +8,18 @@ You need Python 3.11 or later. You do not need an account, a key or a database. 
 
 | Step | Machine time | Your time (estimate) |
 |---|---|---|
-| 1. Install | 0.5 s | 1 min |
+| 1. Install | 0.4 s | 1 min |
 | 2. See one payment stopped | 0.2 s | 2 min |
-| 3. Put the check in front of your tool | 0.5 s | 5 min |
-| 4. Run the simulated cases | 0.3 s | 3 min |
-| 5. Let your agent pay once, in watch mode | 0.5 s | 3 min |
-| 6. Set the limits and enforce them | 0.3 s | 7 min |
-| 7. Approve a held payment | 0.7 s | 2 min |
-| 8. Send receipts to your webhook handler | 0.6 s | 3 min |
-| 9. Run the checks in CI | 0.6 s | 2 min |
-| **Total** | **4.9 s** | **28 min** |
+| 3. Put the check in front of your tool | 0.4 s | 5 min |
+| 4. Run the simulated cases | 0.2 s | 3 min |
+| 5. Let your agent pay once, in watch mode | 0.3 s | 3 min |
+| 6. Set the limits and enforce them | 0.2 s | 7 min |
+| 7. Approve a held payment | 0.6 s | 2 min |
+| 8. Send receipts to your webhook handler | 0.4 s | 3 min |
+| 9. Run the checks in CI | 0.4 s | 2 min |
+| **Total** | **3.7 s** | **28 min** |
 
-Machine time was measured on 1 January 2027 by [`packaging/scrumple/time_to_first.sh`](../../packaging/scrumple/time_to_first.sh): Python 3.12 on Linux, 4 cores that other jobs were also using, and packages already in the local `uv` cache. Four earlier runs that day took between 9.9 and 22.3 seconds, when the machine was busier. A first download takes longer. The script uses a small example project and a pretend provider. Run it yourself:
+Machine time was measured on 1 January 2027 by [`packaging/scrumple/time_to_first.sh`](../../packaging/scrumple/time_to_first.sh): Python 3.12 on Linux, 4 cores that other jobs were also using, and packages already in the local `uv` cache. The total is a little more than the sum of the steps, because the script also times itself. Three more runs, on Python 3.11, 3.12 and 3.13, took 4.1 to 4.6 seconds. One with `pip` and no cache took 10.0 seconds. A busier machine takes longer. All of them installed from a local copy and not from GitHub. The script uses a small example project and a pretend provider. Run it yourself:
 
     packaging/scrumple/time_to_first.sh python3.12
 
@@ -41,7 +41,8 @@ An invoice arrives with a new bank account. Two scripted agents deal with it in 
 
     stop      480.00 USD to payee_0001 for inv_0001
               This is not an account we have on record for Oskell Supply
-              receipt 76256a890ec9
+
+It then pays the account on record.
 
 `scrumple trigger` alone lists the other scenarios.
 
@@ -51,7 +52,7 @@ In your project folder:
 
     scrumple init
 
-It reads your Python files without running them, finds functions that pay, and shows you a diff. It writes only after you say yes. `--dry-run` only shows, `--yes` does not ask, and `--undo` takes the last run back.
+It reads your Python files without running them, finds functions that pay, and shows you a diff. It writes only after you say yes. `--dry-run` only shows, `--yes` does not ask, and `--undo` takes the last run back, unless you have edited the files since.
 
 Your function gets one decorator:
 

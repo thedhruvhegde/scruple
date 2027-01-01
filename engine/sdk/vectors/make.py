@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, get_args
 
 from scruple.pay import Intent, Line, Mandate, Policy, Scrumple, Term, canonical, decide, digest
-from scruple.pay.canon import plain
+from scruple.pay.canon import card_number, plain
 from scruple.pay.decide import AUTHORITY
 from scruple.pay.model import Outcome, Relation, Source
 from scruple.pay.receipt import Receipt, Signer, verify
@@ -196,6 +196,28 @@ def receipts() -> Iterator[dict[str, Any]]:
         yield {"name": name, "receipt": text(r.to_dict()), "valid": valid}
 
 
+def cards() -> Iterator[dict[str, Any]]:
+    """Texts that hold a card number, and texts that only look like it. The numbers are the card
+    networks' public test numbers and made-up IBANs."""
+    rng, pans = random.Random(7), ("4242424242424242", "378282246310005", "5555555555554444")
+    texts = ["4242 4242 4242 4242 12/27", "invoice 7 4242-4242-4242-4242", "4242.4242.4242.4242",
+             "\uff14\uff12\uff14\uff12 4242 4242 4242", "4242\u200b4242\u200b4242\u200b4242",
+             "DE89 3704 0044 0532 0130 00", "pi_4242424242424242", "4242424242424241",
+             "paid 2026-01-04 2026-02-05", "US1553024983", ""]  # fmt: skip
+    for _ in range(300):
+        body = "".join(rng.choices("0123456789", k=18))
+        check = 98 - int(body + "131400") % 97  # DE00
+        iban = f"DE{check:02d}{body}"
+        pan = rng.choice(pans)
+        number = rng.choice((pan, pan, pan[:-1] + "0", iban))
+        step = rng.choice((4, 4, 5, 30))
+        said = rng.choice(" -./").join(
+            number[i : i + step] for i in range(0, len(number), step))  # fmt: skip
+        before = rng.choice(("", "", "7 ", "a", "2026-01-04 ", "12/"))
+        texts.append(before + said + rng.choice(("", "", " 123", " 12/27", "x", " 2026-02-05")))
+    yield from ({"text": x, "card": card_number(x)} for x in texts)
+
+
 def text(x: Any) -> str:
     return canonical(x).decode()
 
@@ -211,6 +233,7 @@ def make() -> dict[str, str]:
                 for name, given in JSON_TEXTS.items()
             ],
             "refused": [{"name": name, "json": given} for name, given in REFUSED.items()],
+            "cards": list(cards()),
         },
         "decide": {"cases": list(decisions())},
         "receipts": {"public": public, "cases": list(receipts())},

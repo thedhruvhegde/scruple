@@ -108,20 +108,25 @@ def overlap(pick: Pick, store: Callable[[], Store]) -> list[str]:
             c = client(turns.pause)
             with suppress(PayError):
                 c.pay(wants[n])
-            if voids == n:
-                with suppress(PayError):
-                    c.void(wants[n].id)
 
         return job
 
-    voids, deaths = pick(6), pick(3)
-    turns = Turns([pay(n) for n in range(len(wants))])
+    def void() -> None:
+        with suppress(PayError):
+            client(turns.pause).void(wants[0].id)
+            voided.append(wants[0].id)
+
+    voided: list[str] = []
+    deaths, at = pick(3), -1
+    turns = Turns([*(pay(n) for n in range(len(wants))), *[void] * (not pick(4))])
 
     def who(live: Sequence[int]) -> tuple[int, bool]:
-        nonlocal deaths
+        nonlocal deaths, at
+        if at not in live or not pick(6):  # a long run on its own finds more than taking turns
+            at = live[pick(len(live))]
         dies = deaths > 0 and not pick(12)
         deaths -= dies
-        return live[pick(len(live))], dies
+        return at, dies
 
     turns.play(who)
     out = [f"raised {type(e).__name__}: {e}" for e in turns.errors]
@@ -135,4 +140,7 @@ def overlap(pick: Pick, store: Callable[[], Store]) -> list[str]:
     real = m.total_minor - sum(x.amount_minor for x in bank.moved) - bank.extra
     if left != max(real, 0):
         out.append(f"the store says {left} is left, and {real} is")
+    if any(x.intent in voided for x in bank.moved) and "paid_twice" not in out:
+        # `Scrumple.void` says it cannot see another process that is sending the payment
+        out = [f"known: voided while it was being sent, {x}" for x in out]
     return out

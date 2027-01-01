@@ -133,7 +133,7 @@ class _Job:
     def status(self, intent_id: str) -> Outcome | None:
         """What became of an earlier try, or of this one if the tool raised. None only when it
         is certain that the tool may run: an earlier try failed and nobody else is at it."""
-        unknown = Outcome(intent_id, "unknown")
+        unknown = Outcome(intent_id, "unknown", currency=self.gate.mandate.currency)
         past = self.gate.pay.store.receipts(intent_id) if self.gate.local else ()
         if not self.ran and _only_ours(past):
             return None

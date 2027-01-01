@@ -1,7 +1,7 @@
 """A run as plain data: what one payer does, what the bank gets wrong, and what was seen.
 
 `trace_from(pick)` makes one from any source of choices: `random.Random(n).randrange` for bulk,
-Hypothesis (`traces()`) when a failure has to be made small."""
+Hypothesis when a failure has to be made small (`traces` in `tests/proving/test_trace.py`)."""
 
 from __future__ import annotations
 
@@ -9,14 +9,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal, Protocol, get_args
 
-from hypothesis import strategies as st
-
 from scruple.pay import (
     Account,
     Book,
     Intent,
-    Invoice,
     Mandate,
+    Order,
     Outcome,
     Payee,
     PayError,
@@ -32,30 +30,30 @@ from .types import Moved
 Pick = Callable[[int], int]  # a whole number from 0 up to, not including, the argument
 Do = Literal["pay", "approve", "settle", "void", "refund", "advance", "restart"]
 MANDATE = Mandate("m1", "birch", "agent", "USD", 60_000, 100_000, START - DAY, START + 60 * DAY)
-BILL = Intent("a", "agent", "m1", 10_000, "USD", "oak", "US1000200", "ach", reference="INV-1")
+BILL = Intent("a", "agent", "m1", 10_000, "USD", "oak", "US1000200", "ach", reference="PO-1")
 BOOK = Book(
     payees=[
         Payee("oak", "Oak Furniture", (Account("US1000200", START - 90 * DAY, "bank"),)),
         Payee("zinc", "Zinc Hosting", (Account("GB3000400", START - 90 * DAY, "bank"),)),
     ],
-    invoices=[
-        Invoice("INV-1", "oak", "USD", 10_000),
-        Invoice("INV-2", "oak", "USD", 60_000),
-        Invoice("INV-3", "zinc", "USD", 45_000),
+    orders=[
+        Order("PO-1", "oak", "USD", total_minor=10_000),
+        Order("PO-2", "oak", "USD", total_minor=60_000),
+        Order("PO-3", "zinc", "USD", total_minor=45_000),
     ],
     now=lambda: START,  # nothing in it depends on the time
 )
 JOBS: tuple[Row, ...] = (
     {},
-    {"amount_minor": 60_000, "reference": "INV-2"},
-    {"amount_minor": 30_000, "reference": "INV-2"},
-    {"amount_minor": 20_000, "reference": "inv 2"},
-    {"amount_minor": 45_000, "reference": "INV-3", "payee": "zinc", "account": "GB3000400"},
+    {"amount_minor": 60_000, "reference": "PO-2"},
+    {"amount_minor": 30_000, "reference": "PO-2"},
+    {"amount_minor": 20_000, "reference": "po 2"},
+    {"amount_minor": 45_000, "reference": "PO-3", "payee": "zinc", "account": "GB3000400"},
 )
 TWISTS: tuple[Row, ...] = (
     {"amount_minor": 1}, {"amount_minor": 0}, {"amount_minor": 99_999}, {"payee": "ivy"},
     {"account": "GB9990001"}, {"account": None}, {"account": None, "rail": "card"},
-    {"reference": None}, {"reference": "INV-9"}, {"currency": "EUR"}, {"mandate": "m2"},
+    {"reference": None}, {"reference": "PO-9"}, {"currency": "EUR"}, {"mandate": "m2"},
     {"purpose": "again"}, {"made_at": 5}, {"scale": 2}, {"scale": 3},
 )  # fmt: skip
 RULES: tuple[Row, ...] = (
@@ -111,14 +109,15 @@ class Client(Protocol):
 Make = Callable[[Mandate, Bank, Callable[[], int]], Client]
 
 
-def trace_from(pick: Pick, without: tuple[Do, ...] = ()) -> Trace:
+def trace_from(pick: Pick) -> Trace:
     jobs: dict[str, Row] = {}
-    often: list[Do] = ["pay"] * 9 + ["approve", "approve", "settle", "void", "refund", "advance",
-                                     "advance", "restart"]  # fmt: skip
-    often = [do for do in often if do not in without]
+    others: tuple[Do, ...] = (
+        "approve", "approve", "settle", "void", "refund", "advance", "advance", "restart",
+    )  # fmt: skip
     steps = []
     for _ in range(2 + pick(9)):
-        do = often[pick(len(often))]
+        which = pick(9 + len(others))  # about half of them are payments
+        do: Do = "pay" if which < 9 else others[which - 9]
         if do == "advance":
             steps.append(Step(do, ms=(MINUTE, 11 * MINUTE, HOUR, DAY, 2 * DAY)[pick(5)]))
             continue
@@ -131,11 +130,6 @@ def trace_from(pick: Pick, without: tuple[Do, ...] = ()) -> Trace:
         steps.append(Step(do, "" if do == "restart" else id, changes))
     faults = {pick(24): get_args(Fault)[pick(len(get_args(Fault)))] for _ in range(pick(5))}
     return Trace(tuple(steps), faults, replace(MANDATE, **RULES[pick(len(RULES))]))
-
-
-@st.composite
-def traces(draw: st.DrawFn, without: tuple[Do, ...] = ()) -> Trace:
-    return trace_from(lambda n: draw(st.integers(0, n - 1)), without)
 
 
 def room(store: Store, mandate: Mandate, now: int) -> int:
@@ -193,9 +187,9 @@ def _do(client: Client, bank: Bank, step: Step, held: dict[str, Result]) -> Row:
             "differences": [d.kind for d in r.differences],
         }
     if step.do == "approve":
-        if (r := held.get(step.id)) is None:
+        if (asked := held.get(step.id)) is None:
             return {"nothing": "held"}
-        client.approve(r, "dana")
+        client.approve(asked, "dana")
         return {"approved": step.id}
     if step.do == "settle":
         if (word := bank.word(step.id)) is None:

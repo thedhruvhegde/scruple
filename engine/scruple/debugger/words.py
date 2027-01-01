@@ -191,7 +191,7 @@ def hidden(w: World, ref: Ref, row: Row) -> list[str]:
 _AGENT: Mapping[str, str] = {
     "get_task": "Read the task",
     "get_policy": "Read the company's policy",
-    "wait": "Waited {minutes} minutes",
+    "wait": "Waited until {until}",
     "finish": "Said that the work is done",
     "list_events": "Read the event feed",
     "list_transactions": "Read the bank statement",
@@ -248,7 +248,7 @@ def _call(w: World, e: Row, changed: Sequence[Ref]) -> str:
     total = {"total": _cash(out, "total_minor")} if "total_minor" in out else {}
     return _AGENT[op].format_map({
         **sums, **a, **cash, **total, "payee": _who(w, out.get("payee")),
-        "person": _person(w, a.get("person")),
+        "person": _person(w, a.get("person")), "until": clock(w.now),
     })  # fmt: skip
 
 

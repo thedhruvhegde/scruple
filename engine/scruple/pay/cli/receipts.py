@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -16,14 +16,16 @@ from ..state import Spend
 from .project import PROBLEM, CliError
 
 
-def title(r: Receipt) -> str:
-    """One line for a person."""
+def title(r: Receipt, scales: Mapping[str, int | None] | None = None) -> str:
+    """One line for a person. An outcome does not say how many decimals its amount has when that
+    is not the usual number: `scales` does, by payment id."""
     b = r.body
     if b["schema"] != SCHEMA:
-        o = b["outcome"]
-        return f"outcome   {o['status']} {money(o['amount_minor'], o['currency'] or '?')}"
+        o, scale = b["outcome"], (scales or {}).get(b["intent"]["id"])
+        amount = money(o["amount_minor"], o["currency"] or "?", scale)
+        return f"outcome   {o['status']}{f' {amount}' if o['amount_minor'] else ''}"
     i = b["intent"]
-    what = f"{money(i['amount_minor'], i['currency'])} to {i['payee']}"
+    what = f"{money(i['amount_minor'], i['currency'], i.get('scale'))} to {i['payee']}"
     ref = f" for {i['reference']}" if "reference" in i else ""
     return f"{b['decision']['verdict']:<9} {what}{ref}"
 

@@ -6,6 +6,7 @@ account number is short enough to guess from its hash. Free text is dropped, not
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
@@ -68,6 +69,10 @@ def _make(given: Mapping[str, Any]) -> Made:
     if len({r["reference"] for r in right}) < len(right):
         raise DebugError("same_reference", "Two rows of `right` have the same reference",
                          "Write what was owed in all for each bill, once")  # fmt: skip
+    codes = [r.get("currency") for r in (*right, *rows(doc, "payments"))]
+    codes += [c for pair in doc.get("fx") or {} for c in pair.split("/")]
+    if odd := [c for c in codes if not re.fullmatch("[A-Z]{3,5}", str(c))]:
+        raise DebugError("bad_currency", f"{odd[0]!r} is not a currency", "Write it as USD")
     if any(r["amount_minor"] < 1 for r in right):
         raise DebugError("bad_amount", "Each row of `right` needs an amount above zero",
                          "Leave out what was not owed")  # fmt: skip
@@ -90,8 +95,8 @@ def _make(given: Mapping[str, Any]) -> Made:
     scenario, calls = write(doc, doc.get("records") or {}, paid, right, wrong, notes)
     session = _play(scenario, calls, wrong, finish=unpaid)
     if not _tempts(scenario, wrong):
-        notes.append("The evidence does not show what misled the agent, so a simple agent may get "
-                     "this right. Add the real bill and order to `records` if you can.")  # fmt: skip
+        notes.append("The evidence does not show what misled the agent, so a simple agent may "
+                     "get it right. If you can, add the real bill to `records`.")  # fmt: skip
     return Made(scenario, session, tuple(wrong), tuple(notes))
 
 
@@ -150,7 +155,7 @@ def _payments(doc: Row, right: Sequence[Row], notes: list[str]) -> list[Paid]:
                              f"Use one of: {', '.join(RAILS)}")  # fmt: skip
         if p.amount < 1:
             raise DebugError("bad_amount", "Each payment needs an amount above zero")
-        said = told.outcomes.get(p.intent or "", ())
+        said = told.outcomes.get(p.intent or "", [])
         p.rail_refs = {o.rail_ref for o in said if o.rail_ref}
         p.unknown = any(o.status == "unknown" for o in said)
     _match(out, paid, alone=not stated, notes=notes)
@@ -170,8 +175,9 @@ def _payments(doc: Row, right: Sequence[Row], notes: list[str]) -> list[Paid]:
 
 def _stayed(p: Paid, told: _Told, seen: bool) -> bool:
     """Whether no money left. `seen`: there are bank lines, and none of them is for this."""
-    said = told.outcomes.get(p.intent or "", ())
-    return bool(said) and said[-1].status in ("failed", "voided", *(("unknown",) if seen else ()))
+    said = told.outcomes.get(p.intent or "", [])
+    last = said[-1].status if said else ""
+    return last in ("failed", "voided") or (seen and last == "unknown")
 
 
 def _accounts(paid: list[Paid], known: Sequence[str | None]) -> None:

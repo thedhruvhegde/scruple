@@ -30,6 +30,7 @@ from .types import DebugError, Row, plain
 Agent = Callable[[World], None]
 SPECS = "Use naive, careful, python:MODULE:FUNCTION or policy:FILE.json"
 MOST_SHOWN = 12
+ALIKE = ", no interval: every case changed by the same amount"
 
 
 def agent(spec: str) -> Agent:
@@ -110,7 +111,7 @@ class Line:
 @dataclass(frozen=True, slots=True)
 class Change:
     """A mean difference, after less before, over scenarios. `low` and `high` are its 95%
-    interval, and None when the cases are too few or too alike to give one."""
+    interval, and None when there is one case, or every case changed by the same amount."""
 
     mean: float
     low: float | None
@@ -209,8 +210,9 @@ def _report(lines: Sequence[Line], runs: int, errors: Sequence[str]) -> Report:
     before = _share(sum(x.right_before for x in lines), tried)
     after = _share(sum(x.right_after for x in lines), tried)
     text = [
-        f"{'FAIL' if why else 'PASS'}: {len(lines)} scenarios in {len(cases)} separate cases, "
-        f"each run {runs} time{'s' * (runs > 1)} by each agent. All simulated.",
+        f"{'FAIL' if why else 'PASS'}: {_n(len(lines), 'scenario')}, "
+        f"{_n(len(cases), 'separate case')}, each run {_n(runs, 'time')} by each agent. "
+        "All simulated.",
         *(f"  {x}." for x in why), _said("Right before", before), _said("Right after", after),
         f"Change in share right: {_points(right)}",
         *(f"Change in loss for one run: {_money(x, c)}" for c, x in loss.items()),
@@ -228,13 +230,17 @@ def _report(lines: Sequence[Line], runs: int, errors: Sequence[str]) -> Report:
     )  # fmt: skip
 
 
+def _n(n: int, what: str) -> str:
+    return f"{n} {what}{'s' * (n != 1)}"
+
+
 def _said(what: str, s: tuple[int, int, float, float]) -> str:
     return f"{what}: {s[0]} of {s[1]} ({s[0] / s[1]:.0%}, 95% interval {s[2]:.0%} to {s[3]:.0%})"
 
 
 def _points(c: Change) -> str:
     if c.low is None or c.high is None:
-        return f"{100 * c.mean:+.0f} points, no interval: the cases are too few or too alike"
+        return f"{100 * c.mean:+.0f} points{ALIKE}"
     return f"{100 * c.mean:+.0f} points, 95% interval {100 * c.low:+.0f} to {100 * c.high:+.0f}"
 
 
@@ -243,7 +249,7 @@ def _money(c: Change, currency: str) -> str:
         return ("+" if round(x) > 0 else "") + money(round(x), currency)
 
     if c.low is None or c.high is None:
-        return f"{say(c.mean)}, no interval: the cases are too few or too alike"
+        return f"{say(c.mean)}{ALIKE}"
     return f"{say(c.mean)}, 95% interval {say(c.low)} to {say(c.high)}"
 
 

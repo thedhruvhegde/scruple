@@ -27,10 +27,12 @@ def test_the_first_payment_works_as_written(tmp_path: Path) -> None:
     with demo.service(tmp_path, payer="default") as (url, keys):
         env = {**os.environ, "URL": url, "no_proxy": "127.0.0.1", "PYTHONPATH": str(ENGINE),
                "AGENT": keys["agent"], "OWNER": keys["risk_admin"],
-               "RECORDS": keys["records"]}  # fmt: skip
+               "RECORDS": keys["records"], "APPROVER": keys["approver"]}  # fmt: skip
         subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, check=True, timeout=60)
     answer = json.loads((tmp_path / "answer.json").read_text())
-    assert (answer["status"], answer["fresh"]) == ("approved", True)
+    desk = json.loads((tmp_path / "desk.json").read_text())
+    for said in (answer, desk):
+        assert (said["status"], said["fresh"]) == ("approved", True)
     done = subprocess.run([sys.executable, "-c", offline], cwd=tmp_path, env=env, text=True,
                           capture_output=True, check=True, timeout=60)  # fmt: skip
     assert done.stdout == "True ()\n"

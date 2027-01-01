@@ -152,8 +152,10 @@ def verify(a: Args) -> int:
     if not found:
         out("No receipts yet. Next: run your agent once, or make a payment with your tool.")
         return GOOD
+    scales = {r.body["intent"]["id"]: r.body["intent"].get("scale")
+              for r in found if "currency" in r.body["intent"]}  # fmt: skip
     for r in found[-10:]:
-        out(f"{r.digest[:12]}  {work.title(r)}")
+        out(f"{r.digest[:12]}  {work.title(r, scales)}")
         for why in work.reasons(r):
             out(f"{'':14}{why}")
     bad = work.wrong(found, public, whole)
@@ -338,7 +340,11 @@ def _world(sub: Any) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    a = parser().parse_args(argv)
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["verify"] and "--key" in args[:-1]:  # one key in 64 starts with a dash
+        n = args.index("--key")
+        args[n : n + 2] = [f"--key={args[n + 1]}"]
+    a = parser().parse_args(args)
     run = getattr(a, "run", None) or a.func
     try:
         return int(run(a))

@@ -18,7 +18,7 @@ Fault = Literal[
     "pending",  # the money is moving; the next question hears that it arrived
     "more",  # takes more than was asked
     "less",
-    "forget",  # drops every finished payment that it has told us about, ids included
+    "forget",  # drops every payment that it has told us about, ids included
     "crash_before",  # our process dies just before the call, or just after it
     "crash_after",
 ]
@@ -80,7 +80,7 @@ class Bank:
             raise Crash
         if fault == "lost_after":
             raise TimeoutError
-        if o is not None and o.status in ("succeeded", "refunded"):
+        if o is not None and o.status in ("succeeded", "pending", "refunded"):
             self._told.add(intent_id)
         return o
 
@@ -104,7 +104,9 @@ class Bank:
         if key in self._back:
             return self._back[key]
         made = self._made.get(id)
-        sent = next((m for m in reversed(self.moved) if m.intent == id and m.amount_minor > 0), None)
+        sent = next(
+            (m for m in reversed(self.moved) if m.intent == id and m.amount_minor > 0), None
+        )
         if made is None or sent is None or made.status == "failed":
             return Outcome(id, "failed", code="no_such_payment", at=self.now())
         before = made.amount_minor if made.status == "refunded" else 0

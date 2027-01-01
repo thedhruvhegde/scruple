@@ -34,8 +34,8 @@ from scruple.reasons.steps import steps as kinds
 from scruple.reasons.types import Call, Run
 from scruple.world import Grade, World
 from scruple.world.bank import available
-from scruple.world.payment import PAID
 from scruple.world.people import home
+from scruple.world.railrules import PAID
 from scruple.world.types import COLUMNS, public
 
 ROLES: Mapping[str, str] = {
@@ -80,12 +80,15 @@ def detail(s: Session, n: int) -> Detail:
     at = call_at(s, n)
     if not (read := _Reader(s, n)).args:
         raise DebugError("no_step", f"This run has no step {n}", "", 404)
-    before = play(s.run, s.run["calls"][:at]).tables
+    w = play(s.run, s.run["calls"][:at])
+    before = {t: tuple(w.tables[t].values()) for t in COLUMNS if w.tables[t]}
+    if w.rules:  # not a table. The branch form offers to mend one
+        before["faults"] = tuple(w.rules)
     step = steps(s)[n - 1]
     args, reply = read.args
     return Detail(
         step, args, reply, read.known, read.money,
-        {t: tuple(before[t].values()) for t in COLUMNS if before[t]}, step.by != "event",
+        before, step.by != "event",
     )  # fmt: skip
 
 
@@ -100,7 +103,7 @@ def info(s: Session, id: str, **more: Any) -> Info:
     }
     return Info(
         id, scenario["title"] or scenario["name"] or "A run", s.agent, len(w.log), home(w),
-        {c: places(c) for c in sorted(named)}, g and g.ok, g and g.loss_minor,
+        {c: places(c) for c in sorted(named)}, g.ok if g else None, g.loss_minor if g else None,
         tuple(asdict(m) for m in g.mistakes) if g else (), **more,
     )  # fmt: skip
 
@@ -155,7 +158,7 @@ class _Reader:
             n, e["at"], e["by"], op, "operator" if e["by"] == "control" else "event",
             title(w, e, changed), e["status"], tuple(dict.fromkeys(touched)),
             self.s.said.get(n, ""), "; ".join(FAULTS[r["do"]] for r in broken), told,
-            g and g.loss_minor,
+            g.loss_minor if g else None,
         )  # fmt: skip
         self.steps.append((step, args, out))
         if n == self.want:
@@ -315,6 +318,7 @@ def _with_receipts(s: Session, read: list[tuple[Step, Row]]) -> tuple[Step, ...]
             if mine:
                 out[i] = replace(step, verdict=_verdict(mine[-1]))
                 left = [r for r in left if r is not mine[-1]]
+    names = {p["id"]: p["name"] for p in s.run["scenario"]["records"].get("payees", ())}
     for r in left:
         verdict, intent = _verdict(r), r["body"]["intent"]
         if verdict.verdict == "approve":
@@ -324,7 +328,8 @@ def _with_receipts(s: Session, read: list[tuple[Step, Row]]) -> tuple[Step, ...]
         if free:
             i, when = (later[0], "Before") if later else (free[-1], "After")
             did = "held" if verdict.verdict == "hold" else "stopped"
-            what = f"{money(intent['amount_minor'], intent['currency'])} to {intent['payee']}"
+            payee = names.get(intent["payee"], intent["payee"])
+            what = f"{money(intent['amount_minor'], intent['currency'])} to {payee}"
             out[i] = replace(out[i], verdict=verdict, title=f"{out[i].title}. {when} this step, "
                              f"Scrumple {did} a payment of {what}")  # fmt: skip
     return tuple(out)

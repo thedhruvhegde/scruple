@@ -16,3 +16,4 @@ site/local/
 .env.prod
 .scruple/
 docs-site/build/
+.scrumple/
