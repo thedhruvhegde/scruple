@@ -57,6 +57,8 @@ def test_build_produces_wheel_and_sdist(dist: Path) -> None:
     names = zipfile.ZipFile(wheel).namelist()
     assert "scruple/py.typed" in names
     assert "scruple/cli/main.py" in names
+    code = {p.relative_to(ROOT).as_posix() for p in (ROOT / "scruple").rglob("*.py")}
+    assert not code - set(names)
     assert any(n.startswith("scruple/sim/scenarios/") and n.endswith(".yaml") for n in names)
     assert not [n for n in names if n.startswith(("tests/", "data/", "results/"))]
     meta = zipfile.ZipFile(wheel).read(f"scruple_engine-{v}.dist-info/METADATA").decode()

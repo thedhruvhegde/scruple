@@ -124,13 +124,15 @@ packages = ["scruple", "agent_gate"]
 # The sdist is the source a wheel is built from. Tests, data, results, the site and
 # research notes stay in the repository (the tests read repository data).
 [tool.hatch.build.targets.sdist]
-include = [
-    "/scruple",
-    "/agent_gate",
-    "/README.md",
-    "/CHANGELOG.md",
-    "/LICENSE-PENDING.md",
-    "/pyproject.toml",
+# not `include`: that walks the whole repository and meets scruple/pay first through the links
+# in packaging/scrumple, and a folder that was met once is left out the second time
+only-include = [
+    "scruple",
+    "agent_gate",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE-PENDING.md",
+    "pyproject.toml",
 ]
 
 [tool.ruff]
